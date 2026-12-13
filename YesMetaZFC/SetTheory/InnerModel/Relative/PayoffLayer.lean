@@ -24,9 +24,8 @@ theorem la_payoff_layer_l
   have hmem : ∀ x, M.mem x X → La_d S x := by
     intro x hx
     rcases (hX x).mp hx with hxA | hxB
-    · exact la_transitive_l S hM seed.2.1 A.property hxA
-    · exact la_transitive_l S hM seed.2.1
-        (lr_reals_in_seed_l hZF seed) hxB
+    · balance [la_transitive_l, seed.2.1, A.property]
+    · balance [la_transitive_l, lr_reals_in_seed_l, seed.2.1]
   obtain_dep ⟨a, U, hu, bound⟩ := la_bound_l S hM hmem
   refine ⟨a, U, hu, ?_, ?_⟩
   · intro x hx
@@ -75,7 +74,7 @@ theorem la0_layered_mem_l
   have hT : La_d S T := ⟨a, Y, hY, hTY⟩
   obtain_dep ⟨a₀, Y₀, ha, hY₀, hₐ, hxY, A, F, hcert, haA, hYF⟩ := h0
   have hY₀' : La_d S Y₀ := by balance [la_transitive_l]
-  exact ⟨hT, la_transitive_l S hM hS hY₀' hxY⟩
+  exact ⟨hT, by balance [la_transitive_l]⟩
 
 /-! 这是把递归证书族送入相对内模型所需的最小结构化证书。
 `pool` 保证证书池本身属于某个 Jensen 层，`layer` 为每个成员保留同样的
@@ -154,8 +153,8 @@ theorem la0_rd_entry_inner_outer_l
   let hE := la_model_ext_l S hM hS
   let η : Env N 3 := ((⟨fun _ => p, fun _ => p⟩ : Env N 1).push a).push b
   have hi0 := (rd_entry0_sat_l (M := N) hE η (Term.bound 2) (Term.bound 1) (Term.bound 0))
-  have hi : Formula.satisfies η (rd_entry0_m (Term.bound 2) (Term.bound 1) (Term.bound 0)) :=
-    hi0.mpr (by simpa [η, Env.push, fin_cases] using h)
+  have hi : Formula.satisfies η (rd_entry0_m (Term.bound 2) (Term.bound 1) (Term.bound 0)) := by
+    balance [hi0.mpr]
   have hd := la_model_delta_l S hM hS (rd_entry0_delta_l (Term.bound 2) (Term.bound 1) (Term.bound 0)) η
   have ho := hd.mp hi
   have hout := (rd_entry0_sat_l (M := M) hZF.1 (image_env_l (M := N) (N := M) Subtype.val η)
@@ -172,14 +171,14 @@ theorem la0_ja_value_inner_outer_l
   let N := la_model_l S hM
   let s : N.Domain := ⟨S, la_seed_l S hM⟩
   let hE := la_model_ext_l S hM hS
-  have hv : Rc_value_d (M := N) ja_op_s (ja_env_l s) a Y :=
-    (rc_value_sat_l (M := N) hE ja_op_s (ja_env_l s) a Y).mp h
+  have hv : Rc_value_d (M := N) ja_op_s (ja_env_l s) a Y := by
+    balance [Iff.mp _ h, rc_value_sat_l, ja_env_l]
   rcases hv with ⟨T, A, F, hcert, haA, hentry⟩
   have hcert' := la0_rc_cert_inner_outer_l hZF hS hcert
   have hentry' := la0_rd_entry_inner_outer_l hZF hS hentry
   have hv' : Rc_value_d (M := M) ja_op_s (ja_env_l S) a.val Y.val :=
     ⟨T.val, A.val, F.val, hcert', haA, hentry'⟩
-  exact (rc_value_sat_l (M := M) hZF.1 ja_op_s (ja_env_l S) a.val Y.val).mpr hv'
+  balance [Iff.mpr, rc_value_sat_l, hZF.1, a.val, Y.val]
 
 theorem la0_ordinal_inner_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S) {a : M.Domain}
@@ -198,7 +197,7 @@ theorem la0_ordinal_inner_l
         exact ha)
   have hi : Formula.satisfies η (KP.ord0_m Term.newest) :=
     (la_model_delta_l S hM hS (KP.ord0_delta_l Term.newest) η).mpr ho
-  exact (KP.ord0_sat_l (ZF.modelsKP (la_model_zf_l S hZF hS)) η Term.newest).mp hi
+  balance [Iff.mp, KP.ord0_sat_l, ZF.modelsKP, la_model_zf_l]
 
 theorem la0_inner_of_outer_l
     (hZF : M.Models ZF) (hS : M.TransitiveSet S) {x : M.Domain}
@@ -340,8 +339,8 @@ theorem la0_certificate_layer_fields_l
   obtain_dep ⟨a, Y, haT, hYT, ha, hxY, A, F, hcert, haA, hYF⟩ := h0
   have haU : M.mem a U := by balance [ja_transitive_l, hU.2]
   have hYU : M.mem Y U := by balance [ja_transitive_l, hU.2]
-  have hAU : M.mem A U := ja_transitive_l S hM hS hU.2 T hTU A hcert.domain
-  have hFU : M.mem F U := ja_transitive_l S hM hS hU.2 T hTU F hcert.graph
+  have hAU : M.mem A U := by balance [ja_transitive_l, hU.2, hcert.domain]
+  have hFU : M.mem F U := by balance [ja_transitive_l, hU.2, hcert.graph]
   have hxU : M.mem x U := by balance [ja_transitive_l, hU.2]
   exact_pack ⟨a, Y, A, F, U, α, hU, hTU, haU, hYU, hAU, hFU, hxU,
     ha, haT, hYT, hxY, hcert, haA, hYF⟩
@@ -425,7 +424,7 @@ theorem la0_layered_family_l
     obtain_dep ⟨T, hTC, hT⟩ := hC x' hx
     exact ⟨T.val, hTC, la0_inner_outer_l hZF hS hT⟩
   · intro T hTC
-    exact ⟨a, U, hU, ja_transitive_l S hM hS hU.2 C.val hCU T hTC⟩
+    exact ⟨a, U, hU, by balance [ja_transitive_l, hU.2, C.val]⟩
 
 theorem La0_layered_family_d.of_common_layer_l
     {S A C U : M.Domain}

@@ -97,7 +97,7 @@ theorem pn_history_start_l {ω Q L C z o a X P π ι r : M.Domain}
     ∃ H, Pn_history_d hZF ω Q L C o H ∧ Rd_entry_d z r H := by
   have only i (hi : M.mem i o) : i = z := ((ho i).mp hi).elim (fun hi => (hz i hi).elim) (hZF.1.eq_of_same_members i z)
   obtain_dep ⟨H, fn, spec⟩ := ZF.exists_constantFunction hZF I (source := o) hr
-  refine ⟨H, ⟨fn0_of_function_l (ZF.modelsKP hZF) fn, ?_, ?_⟩, (spec z r).mpr ⟨ho.predecessor_mem, rfl⟩⟩
+  refine ⟨H, ⟨by balance [fn0_of_function_l] , ?_, ?_⟩, (spec z r).mpr ⟨ho.predecessor_mem, rfl⟩⟩
   · intro i s hs
     obtain ⟨hi, rfl⟩ := (spec i s).mp hs
     exact_pack ⟨a, X, P, π, ι, cell, (only i hi).symm ▸ hq, row⟩
@@ -125,10 +125,10 @@ theorem Pn_history_d.push_l {ω Q L C m H a X P π ι s : M.Domain}
     · obtain_dep ⟨t, ht, hit⟩ := h.function.2.1 i hi
       exact ⟨t, ht, (spec i t).mpr (Or.inl hit)⟩
     · exact ⟨s, hC, (spec _ s).mpr (Or.inr ⟨rfl, rfl⟩)⟩⟩
-  refine ⟨k, G, hk, ⟨fn0_of_function_l (ZF.modelsKP hZF) fn, ?_, ?_⟩, spec⟩
+  refine ⟨k, G, hk, ⟨by balance [fn0_of_function_l] , ?_, ?_⟩, spec⟩
   · intro i t ht
     rcases (spec i t).mp ht with ht | ⟨rfl, rfl⟩
-    · exact h.rows i t ht
+    · balance [h.rows]
     · exact_pack ⟨a, X, P, π, ι, hs, hq, next⟩
   · intro i j u v a₀ X₀ P₀ π₀ ι₀ a₁ X₁ P₁ π₁ ι₁ hi hj hij cu cv
     rcases (spec j v).mp hj with hj | ⟨rfl, rfl⟩
@@ -163,7 +163,7 @@ theorem Pn_history_d.active_push_l {ω Q L C n m H r b Y N σ η ρ φ a X P π 
           ⟨emb.1.1.input_mem_of_pairMember previous.right_end, emb.1.1.input_mem_of_pairMember adjacent.left_end, hαρ⟩))).2.2
       have member := below.elim (fun eq => eq.symm ▸ inside) (fun mem => previous.target_left N mem P inside)
       exact ⟨Or.inr ⟨k, α, β, hik, (hm k).mpr (Or.inl hk), hl', first,
-        previous.trans_l hZF adjacent hαρ hβφ, adjacent.strength_l hZF hαρ exactness⟩, Or.inr member, fun _ => member⟩
+        by balance [previous.trans_l] , by balance [adjacent.strength_l]⟩, Or.inr member, fun _ => member⟩
   · have eq := hZF.1.eq_of_same_members i n eq
     subst i
     have eq := (fn0_function_l (ZF.modelsKP hZF) h.function).1.2 n u r hi hr
@@ -764,7 +764,7 @@ theorem it_cut_normalize_l {ω c T Q G E L A D o : M.Domain}
       · have eq := nice.tree.move_function.2 i p q hp hq
         obtain_dep ⟨t, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
         exact (empty u ((pair u).mpr (Or.inl rfl))).elim
-      · exact sb.eq hZF.1 succ
+      · balance [sb.eq hZF.1]
     subst b
     obtain ⟨α₀, hα₀⟩ := (cuts.height_domain k).mp hk
     obtain_dep ⟨γ₀, image₀, lt⟩ := drop i j k f α₀ β succ pred hf hα₀ (((eq_at j j hb).1 β).mp hβ)
@@ -846,7 +846,7 @@ theorem it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι : M.Domain}
     rw [read s]
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
     obtain_dep ⟨n, H, m, pair, hn, hm, hist⟩ := h
-    exact (product s).mpr ⟨n, hn, H, (seq H).mpr ⟨m, succ_mem hn hm, fn0_function_l (ZF.modelsKP hZF) hist.function⟩, pair⟩
+    exact (product s).mpr ⟨n, hn, H, (seq H).mpr ⟨m, succ_mem hn hm, by balance [fn0_function_l, hist.function]⟩, pair⟩
   have last_exists s (hs : M.mem s B) : ∃ P, Pn_last_d s P := by
     obtain_dep ⟨n, H, m, pair, _, hm, hist⟩ := (state s).mp hs
     obtain_dep ⟨r, _, hr⟩ := hist.function.2.1 n hm.predecessor_mem

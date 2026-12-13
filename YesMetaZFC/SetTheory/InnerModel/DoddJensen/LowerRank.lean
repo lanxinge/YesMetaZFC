@@ -121,7 +121,7 @@ theorem dj_lower_contains_j_l (Z : M.Models ZF) {D X U b Y : M.Domain}
   have oθ := ZF.ordinalMultiplication_isOrdinal Z I (hw.isOrdinal k) hY.1 mul
   obtain_dep ⟨δ, T, N, _, _, lt, lim, p, _, _⟩ := dj_compare_l Z oθ it it
   obtain_dep ⟨H, hH⟩ := ZF.v_exists_l I Z lim.1
-  exact ⟨δ, T, N, H, p.iterable_l Z it, hH, p.stage_l.contains_j_l Z hw hY mul lt hH⟩
+  exact ⟨δ, T, N, H, p.iterable_l Z it, hH, by balance [p.stage_l.contains_j_l]⟩
 
 /-- 有可迭代前鼠模型时，定义中的纯 L 析取项已被低部覆盖。 -/
 theorem dj_lower_iff_l (Z : M.Models ZF) {D X U x : M.Domain}
@@ -142,8 +142,8 @@ theorem Dj_lower_d.transitive_l (Z : M.Models ZF) {x y : M.Domain}
   rcases hx with h | ⟨D, X, U, V, it, hV, xX, xV⟩
   · exact .inl (l_transitive_l K h hy)
   · obtain_dep ⟨_, _, lev⟩ := (it.stage_l Z).level
-    exact .inr ⟨D, X, U, V, it, hV, ja_value_trans_l K lev x xX y hy,
-      v_transitive_l (kp_pair_l (ZF.modelsKP Z)) hV x xV y hy⟩
+    exact .inr ⟨D, X, U, V, it, hV, by balance [ja_value_trans_l] ,
+      by balance [v_transitive_l]⟩
 
 theorem dj_lower_ordinal_l (Z : M.Models ZF) {a : M.Domain} (oa : M.IsOrdinal a) :
     Dj_lower_d (ZF.modelsKP Z) a :=
@@ -170,7 +170,7 @@ theorem dj_lower_closed_l (Z : M.Models ZF) (g : Rd_sym) {a b c x : M.Domain}
     have st := s.stage_l Z
     obtain_dep ⟨β, ob, lev⟩ := st.level
     exact .inr ⟨η, A, R, H, s, hH, (ja_value_closed_l K ob lev).1 g a b c ax.1 bx.1 cx.1 x val,
-      rd_v_limit_closed_l Z st.limit_l hH g a b c ax.2 bx.2 cx.2 x val⟩
+      by balance [rd_v_limit_closed_l, st.limit_l, ax.2, bx.2, cx.2]⟩
   · have pure {y} (hy : Dj_lower_d k y) : L_d y := by
       rcases hy with hy | ⟨D, X, U, _, p, _⟩
       · exact hy

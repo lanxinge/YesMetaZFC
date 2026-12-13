@@ -85,7 +85,7 @@ theorem rd_triples_enclosed_l (hKP : M.Models KP) {C U P : M.Domain} (hC : Rd_cl
   obtain_dep ⟨T, hTC, ht, _, hPT⟩ := rd_bounded_enclosed_l hKP hC hBC hb hP (by
     intro p hpP
     obtain_dep ⟨a, b, c, ha, hb, hc, q, hq, hp⟩ := hp p hpP
-    exact pair' a q p (ua a ha) (pair b c q hb hc hq) hp)
+    balance [pair', ua, pair])
   exact ⟨T, hTC, ht, hPT⟩
 
 theorem rd_union_enclosed_l (hKP : M.Models KP) {C A B V : M.Domain} (hC : Rd_closed_d C)

@@ -144,7 +144,7 @@ theorem Cl_native_terminal_d.ideal_trace_l {ω Ω z q : M.Domain} {P : Co_pmax_c
     obtain_dep ⟨_,_,_,_,w₂,_,f₂,c₂,X₂,R₂,U₂,_,_,ηδ,_,_,_,ηf,ηc,src₂,_,_,_,_,_,_,fix₂,_⟩ := stage η ηκ
     obtain_dep ⟨g',A₂,tg,aa',_,a₂B⟩ := move succ.predecessor_mem ηκ tf₁ ηf tc₁ ηc src₁ src₂ aB
     have aSeed := seed A₁ A₂ (lift₁ A₁ A₁X) aSub (same tg tη ▸ aa')
-    have δ₂ : Rd_entry_d (w 0) (w 0) f₂ := fix₂ (w 0) (v.strict t η (w 0) (w₂ 0) succ.predecessor_mem tδ₀ ηδ)
+    have δ₂ : Rd_entry_d (w 0) (w 0) f₂ := by balance [fix₂, w, v.strict, w₂, succ.predecessor_mem]
     have em₂ := element ηf ηc src₂
     have seedRead : W.mem δ B₀ ↔ W.mem A₁ U := eq ▸
       (mem.symm.trans ((em₂.member_l I Z nw (smImage src₂) (smImage dstY)

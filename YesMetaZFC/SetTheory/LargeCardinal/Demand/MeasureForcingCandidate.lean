@@ -92,7 +92,7 @@ theorem rq_reindex_charts_l (CN : N.Models ZFC)
     obtain_dep ⟨n,X,A,δ,q,nw,code,xx,_,_⟩ := old.row U c uc
     obtain_dep ⟨A',r,cd,v,_,_,h,_⟩ := read uc code uv vd
     exact_pack ⟨e n,e X,A',e δ,r,(image_member_l e ei ef).mpr nw,cd,
-      rq_words_image_l Z ZN e ei ef hw hw' nw xx,v,h⟩
+      by balance [rq_words_image_l] ,v,h⟩
   · obtain_dep ⟨d,_,vd⟩ := kf.2.2 V (bij.1.1.output_mem_of_pairMember uv)
     obtain_dep ⟨A',r,rest⟩ := read uc code uv vd
     exact ⟨d,A',r,vd,rest⟩
@@ -166,9 +166,9 @@ private theorem rq_sections_image_l {ω P Q T s t n U l X : M.Domain} {t' U' : N
     have eq := Z.1.eq_of_same_members Y X fun a => (yy a).trans (xx a).symm
     subst Y
     exact_pack ⟨e E,U',e X,e r,nU',(rq_basis_image_mem_l e ei ef u.1 base).mp ev,
-      rq_words_image_l Z ZN e ei ef hw hw' nw xx,(rq_fn_image_l Z ZN e ei ef n ω r).mp fr,
+      by balance [rq_words_image_l] ,by balance [Iff.mp, rq_fn_image_l] ,
       (image_subset_iff_l e ei ef).mpr rs,
-      rq_tag_section_image_l Z ZN e ei ef (fn0_function_l kp fr).1.1 xx sec⟩
+      by balance [rq_tag_section_image_l, (fn0_function_l kp fr).1.1]⟩
   · rintro ⟨E,V,Y,r,nV,ev,yy,fr,rs,sec⟩
     have eq := tf'.2 (e n) V U' nV nU'
     subst V
@@ -233,11 +233,11 @@ theorem rq_candidate_image_l {ω P Q T s ℓ t κ θ U_t C L : M.Domain} {t' V_t
   · intro c
     refine ⟨fun n V nv => ?_,fun n m U V nu mv nm => ?_⟩
     · obtain_dep ⟨i,W,iw,rfl,wv⟩ := pull nv
-      exact (conc iw wv).mp (c.1 i W iw)
+      balance [Iff.mp, conc, c.1]
     · obtain_dep ⟨i,W,iw,rfl,wu⟩ := pull nu
       obtain_dep ⟨j,Y,jy,rfl,yv⟩ := pull mv
       have ij := (image_subset_iff_l e ei ef).mp nm
-      exact (back c.1 iw jy wu yv ij).mp (c.2 i j W Y iw jy ij)
+      balance [Iff.mp, back, c.1, (c.2 i j W Y iw jy ij)]
   · intro c
     have first n U (nU : Rd_entry_d n U t) : ∃ E, Td_section_test_d ω P Q T s t n E := by
       obtain_dep ⟨V,_,uv⟩ := letter nU

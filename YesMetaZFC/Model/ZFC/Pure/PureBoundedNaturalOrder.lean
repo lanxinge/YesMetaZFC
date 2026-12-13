@@ -85,6 +85,6 @@ theorem natural_order (hℳ : Theory.Models ℳ theory) {carrier bound : Carrier
   obtain_dep ⟨greatest,hGreatest,hMaximal⟩ := greatest_of_bounded hℳ hBound
     (fun input hInput => hSubset input (hSubsetCarrier input hInput)) hNonempty
   exact ⟨greatest,hGreatest,fun input hInput hNe => (epsilon_correct hℳ carrier input greatest).mpr
-    ⟨hSubsetCarrier input hInput,hSubsetCarrier greatest hGreatest,hMaximal input hInput hNe⟩⟩
+    ⟨hSubsetCarrier input hInput,by balance [hSubsetCarrier] ,by balance [hMaximal]⟩⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureBoundedNaturalOrder

@@ -50,7 +50,7 @@ theorem pi_box_predecessor_l (hM : M.Models KPi) {w a h c ω C B v : M.Domain}
   have hba : M.mem b a ∨ b = a := ((pn_lt_iff_l hp hw.1).mp hlt).elim Or.inl (fun h => Or.inr h.1)
   have sub : M.MemberSubset b a := fun x hx => hba.elim (fun hb => hw.2.1.transitive b hb x hx) (fun he => he ▸ hx)
   exact (pi_box_mem_l (KPi.models_iff_l.mp hM).1.1 hb v).mpr
-    ⟨b, hba, n, KPi.n0_in_inductive_l hM hω.1 hn, d, rd_closure_mono_l hM sub hr hc d hd, hp⟩
+    ⟨b, hba, n, KPi.n0_in_inductive_l hM hω.1 hn, d, by balance [rd_closure_mono_l] , hp⟩
 
 noncomputable def pi_test_s (φ : S1_binary 0) : Delta0BinarySchema 1 where
   code := closedₛ[by simp -implicitDefEqProofs] φ.matrix_m Fin.elim0 (.bound 1) (.bound 2) .newest
@@ -177,7 +177,7 @@ theorem pi_build_correct_l (hM : M.Models KPi) {w I : M.Domain} (hi : Pi_build_d
   have hI := (pi_slice_sat_l hM hvw valid).mp hi
   refine ⟨hvw, fun v => (hI v).trans ?_⟩
   exact ⟨fun h => ⟨valid v h.1, h.2⟩, fun h => ⟨(hD v).mpr
-    ⟨pi_box_predecessor_l hM name hω hc hb h.1 h.2, h.1⟩, h.2⟩⟩
+    ⟨by balance [pi_box_predecessor_l, h.1, h.2] , h.1⟩, h.2⟩⟩
 
 theorem pi_build_exists_l (hM : M.Models KPi) {w : M.Domain} (hw : Pn_valid_d w) : ∃ I, Pi_build_d w I := by
   obtain_dep ⟨a, h, c, hn⟩ := hw
@@ -188,7 +188,7 @@ theorem pi_build_exists_l (hM : M.Models KPi) {w : M.Domain} (hw : Pn_valid_d w)
   have family := pi_box_family_l (KPi.models_iff_l.mp hM).1.1 hn.2.1 hω hb
   obtain_dep ⟨D, hd⟩ := pg_filter_exists_l hM ht family
   have hD := (pg_filter_sat_l hM ht family).mp hd
-  have hwD := (hD w).mpr ⟨pi_box_contains_l hM hn hω hc hb, a, h, c, hn⟩
+  have hwD := (hD w).mpr ⟨by balance [pi_box_contains_l] , a, h, c, hn⟩
   obtain_dep ⟨I, hi⟩ := pi_slice_exists_l hM (show Pn_valid_d w from ⟨a, h, c, hn⟩) (fun v hv => ((hD v).mp hv).2)
   exact_pack ⟨I, a, h, c, ω, C, B, D, hn.1, hn.2.1, hω, hc, hb, hd, hwD, hi⟩
 

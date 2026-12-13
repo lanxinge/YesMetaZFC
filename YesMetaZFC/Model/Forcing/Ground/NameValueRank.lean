@@ -43,7 +43,7 @@ theorem np_small_support_l (hZF : M.Models ZF) {m V B t : M.Domain}
   obtain_dep ⟨haX,haS⟩ := (read a).mp ha
   obtain_dep ⟨s,b,pair,sS,bB⟩ := supp a haS p hp
   obtain_dep ⟨v,vp,sv⟩ := (kpair_union_l M pair s).mpr (Or.inl rfl)
-  exact ⟨s,b,pair,(read s).mpr ⟨tr v (tr p (tr a haX p hp) v vp) s sv,sS⟩,bB⟩
+  exact ⟨s,b,pair,(read s).mpr ⟨by balance [tr v, tr] ,sS⟩,bB⟩
 
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
@@ -86,7 +86,7 @@ theorem name_value_rank_l {δ X B R z b : M.Domain} (rank : V_d I δ X) (O : Con
     obtain ⟨γ,ru,rfl⟩ := rankRead u α aα
     obtain_dep ⟨V,rV⟩ := ZF.v_exists_l J ZE (old ru.ordinal)
     obtain_dep ⟨_,_,_,minimum⟩ := rv
-    apply nb (minimum (e γ) V rV ?_)
+    refine_balance [nb, minimum, e]
     intro y hy
     obtain_dep ⟨s,p,sp,_,sy⟩ := (qval_mem_l O Z g uv).mp hy
     have sS : M.mem s S := by

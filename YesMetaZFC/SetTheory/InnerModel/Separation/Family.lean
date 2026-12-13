@@ -18,7 +18,7 @@ theorem rt_tuple_closed_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C
   | succ n ih =>
     obtain_dep ⟨q, hqC, hq⟩ := ih (fun i => e i.succ) (fun i => he i.succ)
     obtain ⟨p, hp⟩ := (kp_pair_l hKP).total (e 0) q
-    exact ⟨p, hC .opair (e 0) q q (he 0) hqC hqC p (rd_opair_value_l hKP.1 hp), q, hp, hq⟩
+    exact ⟨p, by balance [hC, e, he, rd_opair_value_l, hKP.1] , q, hp, hq⟩
 
 theorem Rt_table_d.fiber_l (hKP : M.Models KP) {U R q Z : M.Domain} {n}
     {P : Rt_env U (n + 1) → Prop} (hR : Rt_table_d U P R) (e : Rt_env U n)

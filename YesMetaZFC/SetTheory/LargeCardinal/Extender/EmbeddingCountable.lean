@@ -73,21 +73,21 @@ theorem Ep_source_d.at_tree_l {ω κ V Z W A R B S e τ : M.Domain}
     apply (at_node_relative_l (ZF.modelsKP hZF) source.transitive hz (ρ.push p)
       (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest (.bound 8) (.bound 9) (.bound 10)).trans
     exact exists_congr fun n => ⟨fun ⟨hn, hf, coh, pre, el⟩ => ⟨hn, hf, coh, pre,
-      (source.at_elementary_l hZF hA hR hB hS hn hQ hJ hK).mp el⟩,
+      by balance [Iff.mp, source.at_elementary_l]⟩,
       fun h => ⟨h.length, h.function, h.coherent, h.prescribed,
         (source.at_elementary_l hZF hA hR hB hS h.length hQ hJ hK).mpr h.elementary⟩⟩
   obtain_dep ⟨T, hTZ, sub, spec⟩ := sc_separate_relative_l I hZF source.omega source.transitive hc source.theory hz φ ρ hKZ
   have nodes p : M.mem p T ↔ ∃ n, At_node_d I ω A R B S e τ n p := by
     constructor
     · intro hp
-      exact (read ⟨p, source.transitive T hTZ p hp⟩).mp ((spec ⟨p, source.transitive T hTZ p hp⟩).mp hp).2
+      balance [Iff.mp, read, ((spec ⟨p, source.transitive T hTZ p hp⟩).mp hp).2]
     · rintro ⟨n, h⟩
-      have hp := (hK p).mpr ⟨n, h.length, fn0_function_l (ZF.modelsKP hZF) h.function⟩
+      have hp := (hK p).mpr ⟨n, h.length, by balance [fn0_function_l, h.function]⟩
       exact (spec ⟨p, source.transitive K hKZ p hp⟩).mpr ⟨hp, (read _).mpr ⟨n, h⟩⟩
   refine_pack ⟨K, T, hKZ, hTZ, hK, ⟨sub, fun p hp s hs hsp => ?_⟩, nodes⟩
   obtain_dep ⟨n, hn⟩ := (nodes p).mp hp
   obtain_dep ⟨m, hm, hf⟩ := (hK s).mp hs
-  exact (nodes s).mpr ⟨m, hn.prefix_l hZF hm (fn0_of_function_l (ZF.modelsKP hZF) hf) hsp⟩
+  exact (nodes s).mpr ⟨m, by balance [hn.prefix_l, fn0_of_function_l, ZF.modelsKP]⟩
 
 /-- 完整初等嵌入给出外部枝，再取得源内枝的每个合法有限尝试。 -/
 theorem Ep_source_d.at_branch_l {ω κ V Z W c d A R B S e τ j : M.Domain}
@@ -103,12 +103,12 @@ theorem Ep_source_d.at_branch_l {ω κ V Z W c d A R B S e τ j : M.Domain}
   have branch : Branch_d K T g := (Descriptive.tree_branch_l I hZF source.omega hK gf).mpr (by
     intro n hnat
     obtain_dep ⟨p, hp, res, _⟩ := ds_prefix_l I hZF source.omega gf hnat
-    have cp : Cp0_d n A B e j p := ⟨fn0_of_function_l (ZF.modelsKP hZF) hp, fun i hi => by
+    have cp : Cp0_d n A B e j p := ⟨by balance [fn0_of_function_l] , fun i hi => by
       obtain_dep ⟨x, hx, y, hy, hix, hxy, hiy⟩ := hg.2 i (source.omega.transitive (ZF.modelsKP hZF) n hnat i hi)
       exact ⟨x, hx, y, hy, hix, hxy, (res.2 i y).mpr ⟨hi, hiy⟩⟩⟩
-    exact ⟨p, (nodes p).mpr ⟨n, at_node_of_l hZF source.omega hm hn hj he hτj hnat cp⟩, res⟩)
+    exact ⟨p, (nodes p).mpr ⟨n, by balance [at_node_of_l, source.omega]⟩, res⟩)
   obtain_dep ⟨g', hgZ, hgf, hb⟩ := source.tree_branch_l hZF branches hB hTZ hK tree gf branch
-  refine ⟨g', hgZ, fn0_of_function_l (ZF.modelsKP hZF) hgf, fun n hnat => ?_⟩
+  refine ⟨g', hgZ, by balance [fn0_of_function_l] , fun n hnat => ?_⟩
   obtain_dep ⟨p, hp, res⟩ := (Descriptive.tree_branch_l I hZF source.omega hK hgf).mp hb n hnat
   obtain_dep ⟨m, node⟩ := (nodes p).mp hp
   have fn := res.isSetFunctionFromTo hgf (source.omega.transitive (ZF.modelsKP hZF) n hnat)

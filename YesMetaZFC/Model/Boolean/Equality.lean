@@ -63,7 +63,7 @@ theorem eq_trans (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) (K : BV_graph.{
             eq_symm 𝔹 ((H.at_node b).at_node e) ((G.at_node a).at_node f),
             eq_symm 𝔹 (K.at_node d) ((G.at_node a).at_node f), 𝔹.meet_comm]
           exact ih f f.2 e d
-  exact h G.root H.root K.root
+  balance [h]
 
 theorem mem_right (G : BV_graph.{u, v} B) (H : BV_graph.{w, v} B) (K : BV_graph.{x, v} B) :
     𝔹.le (𝔹.meet (bv_eq 𝔹 H K) (bv_mem 𝔹 G H)) (bv_mem 𝔹 G K) :=

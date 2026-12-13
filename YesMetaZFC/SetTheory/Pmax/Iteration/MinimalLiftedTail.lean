@@ -120,7 +120,7 @@ theorem il_min_lifted_tail_false_l {ω N c R T Q G Q' G' A F H b Y S j y f : M.D
   have native := seed
   obtain_dep ⟨og,reg,_,_,ec,_,_,_,_,_,_,_,_,hH,_,_,_,_,_,_⟩ := native
   have minimal X := KP.mem_minimal_exists_d K (set := X)
-  have oη : M.IsOrdinal (a 2).val := image_ordinal_l e inj full kp.1 minimal (reg.1.1.mem ec)
+  have oη : M.IsOrdinal (a 2).val := by balance [image_ordinal_l, reg.1.1.mem, kp.1]
   let Lh := smdl_structure_l I (R := (s 8).val) root.1.2.1
   let η : Lh.Domain := ⟨(a 2).val,ηH⟩
   let ρ : Env Lh 1 := ⟨fun _ => η,fun _ => η⟩
@@ -206,7 +206,7 @@ theorem il_min_lifted_tail_false_l {ω N c R T Q G Q' G' A F H b Y S j y f : M.D
     enumerate onto tailSeed rt kt tht unt cert
   rcases shorter with eq | proper
   · exact min'.2.2.2 ζ' lower (eq ▸ smallB)
-  · exact min'.2.1 δ' proper (a' 1) ζ' smallB
+  · balance [min'.2.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_MinimalLiftedTail

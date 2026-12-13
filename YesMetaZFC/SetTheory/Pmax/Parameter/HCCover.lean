@@ -61,7 +61,7 @@ theorem kh_cover_members_l {ω χ D T h x : M.Domain} (hw : M.IsOmega ω) (lim :
     cover.2.2.2 a (fn.input_mem_of_pairMember ai) b (fn.input_mem_of_pairMember bi) i
       (fn.output_mem_of_pairMember ai) ai bi
   have tD := (hD T).mpr (ZF.hmem_of_subset_l I Z lim cover.1 (fun _ h => h) wχ ⟨h,fn,inj⟩)
-  exact ⟨tD,kq_function_hmem_l Z hw lim wχ hD tD (ZF.h_ordinal_l I Z lim hD wχ) fn⟩
+  exact ⟨tD,by balance [kq_function_hmem_l, ZF.h_ordinal_l]⟩
 
 /-- 目标自己的 HC 以目标实际包含的传递覆盖和计数图为准。 -/
 noncomputable def Kh_counted_in_d (Y ω x : M.Domain) : Prop :=

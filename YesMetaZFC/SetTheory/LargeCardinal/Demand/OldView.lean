@@ -74,7 +74,7 @@ theorem Ic_common_d.demand_view_l
     rcases ZF.ordinalAddition_left_eq_or_mem zx (kp_pair_l hX) ord record.twice with eq | lt
     · change ρ.bound 25 = ρ.bound 26 at eq
       exact eq.symm ▸ hd
-    · exact omega.transitive hX _ hd _ lt
+    · balance [omega.transitive]
   let ix : Fin 5 → Fin 62 := fun i => [4,25,26,27,28].get i
   have bound : ∀ i, Xn.mem (ρ.bound (ix i)) Un :=
     Fin.cases typeLow (Fin.cases (v_transitive_l (kp_pair_l hX) rank _ (low 0) _ hj)

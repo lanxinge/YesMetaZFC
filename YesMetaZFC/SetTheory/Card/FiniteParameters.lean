@@ -21,7 +21,7 @@ theorem finite_params_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) {n} (v : F
   | succ n ih =>
     obtain_dep ⟨A, ha, hA⟩ := ih (fun i => v i.succ)
     obtain ⟨B, hB⟩ := KP.exists_insert (ZF.modelsKP hZF) A (v 0)
-    refine ⟨B, finite_insert_l I hZF hω ha hB, fun x => (hB x).trans ⟨?_, ?_⟩⟩
+    refine ⟨B, by balance [finite_insert_l] , fun x => (hB x).trans ⟨?_, ?_⟩⟩
     · rintro (hx | rfl)
       · obtain ⟨i, hi⟩ := (hA x).mp hx
         exact ⟨i.succ, hi⟩

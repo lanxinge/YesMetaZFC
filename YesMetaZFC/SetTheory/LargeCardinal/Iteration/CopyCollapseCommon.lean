@@ -71,7 +71,7 @@ theorem ic_collapse_common_l
         exact ⟨a,xt x hx a hax,(mx.2 a x).mpr ⟨xt x hx a hax,hx,hax⟩,
           (graph a Q).mpr ⟨sub a hax,hQa⟩⟩
       · rintro ⟨a,_,hax,haQ⟩
-        exact (rel Q E a x ((graph a Q).mp haQ).2 hEx).mpr ((mx.2 a x).mp hax).2.2
+        balance [Iff.mpr, rel, ((graph a Q).mp haQ).2, ((mx.2 a x).mp hax).2.2]
   have pred x E (hxE : Rd_entry_d x E t) Q :
       Rd_entry_d Q E S ↔ ∃ y, Rd_entry_d y x R ∧ Rd_entry_d y Q t := by
     have hx := (graph x E).mp hxE
@@ -104,8 +104,8 @@ theorem ic_collapse_common_l
     exact (smem_formula_l I mx nx _
       (⟨fun _ => ⟨L,hLX⟩,fun _ => ⟨L,hLX⟩⟩ : Env (rt_model_l X nx) 1)).mp
         ((Formula.satisfies_isLimitOrdinal_iff ..).mpr ((rt_limit_l xt nx (ZF.modelsKP hZF) ⟨L,hLX⟩).mpr limit))
-  refine_pack ⟨l,V,t,hl,hV,graph,⟨(rr_rank_mem_l I (ZF.modelsKP hZF) mx xt hLX hWX).mpr left,
-    rawRank,nativeLimit,?_,ft,?_,pred,closed mx xt hWX left,
+  refine_pack ⟨l,V,t,hl,hV,graph,⟨by balance [Iff.mpr, rr_rank_mem_l, ZF.modelsKP] ,
+    rawRank,nativeLimit,?_,ft,?_,pred,by balance [closed] ,
     (map.rr_closed_l I hZF hw mn mp.1 hV).mpr (closed mp pt hWP right),(rep L l hLX ords).mpr hl,exact'⟩⟩
   · intro x
     exact ⟨fun hx => ⟨xt W hWX x hx,(mx.2 x W).mpr ⟨xt W hWX x hx,hWX,hx⟩⟩,

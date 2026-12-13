@@ -53,7 +53,7 @@ private theorem dj_stable_step_l {F : M.Domain} (cf : Dj_core_d k ω F) (ok : M.
     obtain_dep ⟨_, g⟩ := md
     have small := dj_core_small_l Z hw (a := B) (d := d) (ZF.exists_compositionInjection W J bm g)
     rw [bx, ed] at small
-    exact notSmall small
+    balance [notSmall]
   have kb : D.mem d B := by
     change M.mem d.val B.val
     rw [bx, ed]

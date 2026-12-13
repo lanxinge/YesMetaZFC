@@ -28,7 +28,7 @@ theorem ja_singleton_ob_l (z : M.Models ZF) {ω x B S : M.Domain} (hw : M.IsOmeg
     (fun y hy => (single y).mp hy ▸ oa_bracket_l.mpr xB)
   intro t
   obtain_dep ⟨a,Y,⟨oa,lev⟩,ht⟩ := all t
-  exact oa_bracket_l.mp (ja_oa_l z false oa seed base lev t ht)
+  balance [oa_bracket_l.mp, ja_oa_l]
 
 /-- 真实传递层重新读取原单点实数和原传递种子，内部不需要构造完整实数空间。 -/
 theorem ja_rt_singleton_ob_l (z : M.Models ZF) {ω x B S X : M.Domain} (hw : M.IsOmega ω)
@@ -47,7 +47,7 @@ theorem ja_rt_singleton_ob_l (z : M.Models ZF) {ω x B S X : M.Domain} (hw : M.I
       show M.mem B s.val from sS.symm ▸ tc.2.1,?_⟩
     intro T trT rT y hy
     have t : M.TransitiveSet T.val := fun a ha b hb =>
-      trT ⟨a,tr T.val T.property a ha⟩ ha ⟨b,tr a (tr T.val T.property a ha) b hb⟩ hb
+      trT ⟨a,tr T.val T.property a ha⟩ ha ⟨b,by balance [tr, T.val, T.property]⟩ hb
     exact tc.2.2 T.val t rT y.val (sS ▸ hy)
   exact ja_singleton_ob_l native (rt_omega_l tr nx z.1 w hw) realN
     (fun y => (single y.val).trans ⟨fun e => Subtype.ext e,fun e => congrArg Subtype.val e⟩) tcN all
@@ -90,7 +90,7 @@ theorem ja_ob_pick_l (z : M.Models ZF) {B : M.Domain} {n} (φ : UnarySchema n) (
 theorem ja_ob_zfc_l (z : M.Models ZF) (B : M.Domain) (all : ∀ x, Ob_d B x) : M.Models ZFC := by
   refine ⟨z.1,fun s hs => ?_⟩
   cases hs with
-  | zf hs => exact z.2 s hs
+  | zf hs => balance [z.2]
   | choice =>
     rw [Structure.satisfiesSentence_iff]
     intro f

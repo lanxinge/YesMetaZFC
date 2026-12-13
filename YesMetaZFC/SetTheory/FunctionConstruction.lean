@@ -335,7 +335,7 @@ theorem exists_setFunctionFromTo_of_denote
     have hOutputEq :=
       hUnique input hInput firstOutput secondOutput hFirstValue hSecondValue
     subst secondOutput
-    exact 𝕀.unique hFirstCode hSecondCode
+    balance [𝕀.unique]
   rcases exists_functionalImageOn hZF (schema.functionGraph 𝒞) env source hGraphTotal hGraphUnique with
     ⟨function, hFunctionMembers⟩
   have hPairMember (input output : ℳ.Domain) :
@@ -370,7 +370,7 @@ theorem exists_setFunctionFromTo_of_denote
   have hSetFunction : ℳ.IsSetFunction 𝕀 function := by
     refine ⟨hRelation, ?_⟩
     intro input first second hFirst hSecond
-    exact hUnique input ((hPairMember input first).mp hFirst).1 first second ((hPairMember input first).mp hFirst).2 ((hPairMember input second).mp hSecond).2
+    balance [hUnique, ((hPairMember input first).mp hFirst).1, ((hPairMember input first).mp hFirst).2, ((hPairMember input second).mp hSecond).2]
   have hDomain : ℳ.IsDomainOf 𝕀 source function := by
     intro input
     constructor
@@ -385,7 +385,7 @@ theorem exists_setFunctionFromTo_of_denote
           ℳ.PairMember 𝕀 input output function := by
     intro input hInput
     rcases hTotal input hInput with ⟨output, hOutput⟩
-    exact ⟨output, hTarget input output hInput hOutput, (hPairMember input output).mpr ⟨hInput, hOutput⟩⟩
+    exact ⟨output, by balance [hTarget] , (hPairMember input output).mpr ⟨hInput, hOutput⟩⟩
   exact ⟨function, ⟨⟨hSetFunction, hDomain, hIntoTarget⟩, hPairMember⟩⟩
 /-- 两个模型内部函数的复合仍可收集为模型内部函数。 -/
 theorem exists_compositionFunction
@@ -427,12 +427,11 @@ theorem exists_compositionFunction
           hFirst.1.2 input firstMiddle secondMiddle
             hInputFirst hInputSecond
         subst secondMiddle
-        exact hSecond.1.2 firstMiddle firstOutput secondOutput
-          hFirstOutput hSecondOutput) (by
+        balance [hSecond.1.2]) (by
         intro input output _ hValue
         rw [Definitional.Project.Formula.denote_compositionValue_iff 𝕀] at hValue
         rcases hValue with ⟨middleValue, _, hOutput⟩
-        exact hSecond.output_mem_of_pairMember hOutput) with
+        balance [hSecond.output_mem_of_pairMember]) with
     ⟨composition, hComposition, hPairs⟩
   refine ⟨composition, hComposition, fun input output => ?_⟩
   rw [hPairs input output,
@@ -537,7 +536,7 @@ theorem exists_identityBijection
   · intro input _ first second hFirst hSecond
     rw [Definitional.Project.Formula.denote_identityValue_iff hZF.1]
       at hFirst hSecond
-    exact hFirst.symm.trans hSecond
+    balance [hFirst.symm.trans]
   · intro input output hInput hValue
     rw [Definitional.Project.Formula.denote_identityValue_iff hZF.1] at hValue
     simpa [hValue] using hInput
@@ -562,7 +561,7 @@ theorem exists_inclusionInjection
   intro input hInput
   rcases hIdentity.1.1.2.2 input hInput with
     ⟨output, hOutput, hPair⟩
-  exact ⟨output, hSubset output hOutput, hPair⟩
+  exact ⟨output, by balance [hSubset] , hPair⟩
 /-- 任意固定目标值都给出从源集到目标集的常值函数。 -/
 theorem exists_constantFunction
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -635,12 +634,11 @@ theorem exists_inverseBijectionWithPairs
         intro output hOutput
         rcases hFunction.2 output hOutput with
           ⟨input, _, hPair⟩
-        exact ⟨input, (Definitional.Project.Formula.denote_inverseValue_iff
-            𝕀 env output input).mpr hPair⟩) (by
+        exact ⟨input, by balance [Iff.mpr, Definitional.Project.Formula.denote_inverseValue_iff]⟩) (by
         intro output _ first second hFirst hSecond
         rw [Definitional.Project.Formula.denote_inverseValue_iff 𝕀]
           at hFirst hSecond
-        exact hFunction.1.2 first second output hFirst hSecond) (by
+        balance [hFunction.1.2]) (by
         intro output input _ hValue
         rw [Definitional.Project.Formula.denote_inverseValue_iff 𝕀] at hValue
         exact (hFunction.1.1.2.1 input).mpr ⟨output, hValue⟩) with
@@ -651,16 +649,14 @@ theorem exists_inverseBijectionWithPairs
     have hSecondData := (hPairs second input).mp hSecond
     rw [Definitional.Project.Formula.denote_inverseValue_iff 𝕀]
       at hFirstData hSecondData
-    exact hFunction.1.1.1.2 input first second
-      hFirstData.2 hSecondData.2
+    balance [hFunction.1.1.1.2, hFirstData.2, hSecondData.2]
   have hSurjective :
       ℳ.IsSetSurjectiveOnto 𝕀 inverse target source := by
     intro input hInput
     rcases hFunction.1.1.2.2 input hInput with
       ⟨output, hOutput, hPair⟩
     exact ⟨output, hOutput, (hPairs output input).mpr
-      ⟨hOutput, (Definitional.Project.Formula.denote_inverseValue_iff
-          𝕀 env output input).mpr hPair⟩⟩
+      ⟨hOutput, by balance [Iff.mpr, Definitional.Project.Formula.denote_inverseValue_iff]⟩⟩
   refine ⟨inverse, ⟨⟨hInverse, hInjective⟩, hSurjective⟩, ?_⟩
   intro output input
   rw [hPairs output input,
@@ -693,8 +689,7 @@ theorem exists_compositionBijection
     bound := Fin.cases first <| Fin.cases second Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.compositionValue 𝒞) env
+  refine_balance [exists_setBijectionFromTo_of_denote, Definitional.Project.BinarySchema.compositionValue]
   · intro input hInput
     rcases hFirst.1.1.2.2 input hInput with
       ⟨middleValue, hMiddle, hFirstPair⟩
@@ -714,8 +709,7 @@ theorem exists_compositionBijection
       hFirst.1.1.1.2 input firstMiddle secondMiddle
         hInputFirst hInputSecond
     subst secondMiddle
-    exact hSecond.1.1.1.2 firstMiddle
-      firstOutput secondOutput hFirstOutput hSecondOutput
+    balance [hSecond.1.1.1.2]
   · intro input output _ hValue
     rw [Definitional.Project.Formula.denote_compositionValue_iff 𝕀] at hValue
     rcases hValue with ⟨middleValue, _, hOutput⟩
@@ -736,8 +730,7 @@ theorem exists_compositionBijection
       hSecond.1.2 firstMiddle secondMiddle output
         hFirstOutput hSecondOutput
     subst secondMiddle
-    exact hFirst.1.2 firstInput secondInput firstMiddle
-      hFirstPair hSecondPair
+    balance [hFirst.1.2]
   · intro output hOutput
     rcases hSecond.2 output hOutput with
       ⟨middleValue, hMiddle, hSecondPair⟩
@@ -780,8 +773,8 @@ theorem functionFromTo_of_disjoint
     intro pair hPair
     rcases (hFunctionUnion pair).mp hPair with
       hPairLeft | hPairRight
-    · exact hLeft.1.1 pair hPairLeft
-    · exact hRight.1.1 pair hPairRight
+    · balance [hLeft.1.1]
+    · balance [hRight.1.1]
   have hSingleValued :
       ∀ input first second,
         ℳ.PairMember 𝕀 input first function →
@@ -792,7 +785,7 @@ theorem functionFromTo_of_disjoint
     rw [hPairs input second] at hSecond
     rcases hFirst with hFirstLeft | hFirstRight
     · rcases hSecond with hSecondLeft | hSecondRight
-      · exact hLeft.1.2 input first second hFirstLeft hSecondLeft
+      · balance [hLeft.1.2]
       · exact False.elim <| hDisjoint input
           ⟨hLeft.input_mem_of_pairMember hFirstLeft,
             hRight.input_mem_of_pairMember hSecondRight⟩
@@ -800,7 +793,7 @@ theorem functionFromTo_of_disjoint
       · exact False.elim <| hDisjoint input
           ⟨hLeft.input_mem_of_pairMember hSecondLeft,
             hRight.input_mem_of_pairMember hFirstRight⟩
-      · exact hRight.1.2 input first second hFirstRight hSecondRight
+      · balance [hRight.1.2]
   have hDomain : ℳ.IsDomainOf 𝕀 source function := by
     intro input
     constructor

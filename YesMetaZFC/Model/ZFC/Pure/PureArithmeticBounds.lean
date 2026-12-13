@@ -96,14 +96,12 @@ theorem positive_left_addition (hℳ : Theory.Models ℳ theory) {point left rig
             (PureKuratowskiProject.interpretation hℳ) (zero_spec hℳ)).mpr rfl⟩)
   change add hℳ left right = add hℳ right left at hComm
   rw [hComm]
-  exact le_lt hℳ (arithmetic_closed hℳ .addition hRight hLeft)
-    ((le_iff_succ hℳ _ _).mpr hPoint) hRightLess
+  balance [le_lt, arithmetic_closed, Iff.mpr, le_iff_succ]
 
 theorem le_lt_transitivity (hℳ : Theory.Models ℳ theory) {point middle upper : Carrier ℳ}
     (hUpper : membership ℳ upper (omega hℳ))
     (hPoint : membership ℳ point (succ hℳ middle)) (hMiddle : membership ℳ middle upper) :
-    membership ℳ point upper :=
-  le_lt hℳ hUpper ((le_iff_succ hℳ _ _).mpr hPoint) hMiddle
+    membership ℳ point upper := by balance [le_lt, Iff.mpr, le_iff_succ]
 
 theorem exponent_index (hℳ : Theory.Models ℳ theory) {base index : Carrier ℳ}
     (hBase : membership ℳ base (omega hℳ)) (hIndex : membership ℳ index (omega hℳ))
@@ -114,8 +112,8 @@ theorem exponent_index (hℳ : Theory.Models ℳ theory) {base index : Carrier �
       (PureKuratowskiProject.interpretation hℳ) (ordinal hℳ hBase)
       ⟨zero hℳ, zero_spec hℳ, succ_project hℳ _⟩ hBaseLarge (ordinal hℳ (succ_mem hℳ hIndex))
       (arithmetic_correct hℳ .exponentiation hBase (succ_mem hℳ hIndex))
-  exact lt_le hℳ (arithmetic_closed hℳ .exponentiation hBase (succ_mem hℳ hIndex))
-    ((succ_spec hℳ index index).mpr (Or.inr rfl)) hBound
+  balance [lt_le, (arithmetic_closed hℳ .exponentiation hBase (succ_mem hℳ hIndex)),
+    ((succ_spec hℳ index index).mpr (Or.inr rfl))]
 
 theorem mul_right (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
     (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))

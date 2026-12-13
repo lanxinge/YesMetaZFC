@@ -55,7 +55,7 @@ theorem undefinable_syntax_m (parameters : SetContext)
     ¬ ∃ P : ObjectDiagonal.ParameterFormula_m parameters,
       Tarski.TruthSchema_m intrinsic_zfc_theory (predicate_m P) := by
   rintro ⟨P, h⟩
-  exact Tarski.not_truth_schema_m (liar_fixed_point_m P) (consistent_open_m hT) h
+  balance [Tarski.not_truth_schema_m, liar_fixed_point_m, consistent_open_m]
 
 /-- 同一个实际反例在每一组参数取值下否定候选真值等价式。 -/
 theorem liar_fails_at_m {ℳ : Structure.{0,0,0,x} signature}

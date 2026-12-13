@@ -230,14 +230,13 @@ theorem exists_functionSpaceTransportInjection
             hInputFunction.1.2 firstInput firstOutput secondOutput
               hFirstInput hSecondInput
           subst secondOutput
-          exact hBaseMap.1.1.2 firstOutput first second
-            hFirstBase hSecondBase) (by
+          balance [hBaseMap.1.1.2]) (by
           intro targetInput targetOutput _ hValue
           rw [Definitional.Project.Formula.denote_transportedFunctionValue_iff 𝕀]
             at hValue
           rcases hValue with
             ⟨_, sourceOutput, _, _, hBasePair⟩
-          exact hBaseMap.1.output_mem_of_pairMember hBasePair) with
+          balance [hBaseMap.1.output_mem_of_pairMember]) with
       ⟨output, hOutputFunction, hOutputPairs⟩
     refine ⟨output, (Definitional.Project.Formula.denote_functionTransportValue_iff
         𝕀 hZF.1 env input output).mpr ?_⟩
@@ -388,8 +387,7 @@ theorem exists_functionSpaceExtensionInjection
                 hInputFunction.1.2 firstInput firstOutput secondOutput
                   hFirstFunction hSecondFunction
               subst secondOutput
-              exact hBaseMap.1.1.2 firstOutput first second
-                hFirstBase hSecondBase
+              balance [hBaseMap.1.1.2]
             · exact False.elim <| hSecondDefault.1
                 ⟨firstInput, hFirstDomain⟩
           · rcases hSecond with hSecondImage | hSecondDefault
@@ -403,7 +401,7 @@ theorem exists_functionSpaceExtensionInjection
             at hValue
           rcases hValue with hImage | hDefaultValue
           · rcases hImage with ⟨_, _, _, _, hBasePair⟩
-            exact hBaseMap.1.output_mem_of_pairMember hBasePair
+            balance [hBaseMap.1.output_mem_of_pairMember]
           · simpa [hDefaultValue.2] using! hDefault) with
       ⟨output, hOutputFunction, hOutputPairs⟩
     refine ⟨output, (Definitional.Project.Formula.denote_functionExtensionValue_iff

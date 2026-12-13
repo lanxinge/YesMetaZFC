@@ -74,9 +74,9 @@ theorem cartesian_product (hℳ : Theory.Models ℳ theory) :
   apply and_congr Iff.rfl
   constructor
   · rintro ⟨left, hLeft, right, hRight, hCode⟩
-    exact ⟨left, right, hLeft, hRight, (ordered_value hℳ left right element).mpr hCode⟩
+    exact ⟨left, right, hLeft, hRight, by balance [Iff.mpr, ordered_value]⟩
   · rintro ⟨left, right, hLeft, hRight, hEqual⟩
-    exact ⟨left, hLeft, right, hRight, (ordered_value hℳ left right element).mp hEqual⟩
+    exact ⟨left, hLeft, right, hRight, by balance [Iff.mp, ordered_value]⟩
 
 theorem mapping_collection (hℳ : Theory.Models ℳ theory) :
     mapping_collection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by

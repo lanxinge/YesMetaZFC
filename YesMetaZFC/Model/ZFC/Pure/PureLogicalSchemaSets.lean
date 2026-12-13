@@ -85,7 +85,7 @@ theorem constructor_natural (hℳ : Theory.Models ℳ theory) (kind : Kind)
   | selfImplication =>
     balance [binary, hArgs]
   | weakening =>
-    balance [binary hℳ, hArgs]
+    balance [binary, hArgs]
   | contradiction =>
     exact binary hℳ _ .implication _ _ (hArgs .here)
       (binary hℳ _ .implication _ _
@@ -241,13 +241,13 @@ theorem condition_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (code 
       cases entry
 
 theorem member_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ)
-    (hMember : (member kind).satisfies (templateEnv (.cons code .nil))) : membership ℳ code (omega hℳ) :=
-  condition_bounded hℳ kind code ((openFormula_correct (E hℳ) (PureSyntaxStage.realizes hℳ) (condition kind) (.cons code .nil)).mp hMember)
+    (hMember : (member kind).satisfies (templateEnv (.cons code .nil))) : membership ℳ code (omega hℳ) := by
+  balance [condition_bounded, Iff.mp, openFormula_correct, E, PureSyntaxStage.realizes]
 
 theorem functional (hℳ : Theory.Models ℳ theory) (kind : Kind) :
     ∃ output : Carrier ℳ, (graph kind).satisfies (templateEnv (.cons output .nil)) ∧
       ∀ other, (graph kind).satisfies (templateEnv (.cons other .nil)) → other = output := by
-  balance [PureSeparation.bounded_functional, omega, member_bounded]
+  balance [PureSeparation.bounded_functional, member_bounded]
 
 theorem graph_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (output : Carrier ℳ) :
     (graph kind).satisfies (templateEnv (.cons output .nil)) ↔

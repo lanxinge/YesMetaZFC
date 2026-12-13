@@ -76,13 +76,13 @@ theorem condition_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (code 
   balance [constructor_bounded]
 
 theorem member_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ)
-    (h : (member kind).satisfies (templateEnv (.cons code .nil))) : membership ℳ code ((E hℳ).function .omega .nil) :=
-  condition_bounded hℳ kind code ((openFormula_correct (E hℳ) (PureTransformStage.realizes hℳ) (condition kind) (.cons code .nil)).mp h)
+    (h : (member kind).satisfies (templateEnv (.cons code .nil))) : membership ℳ code ((E hℳ).function .omega .nil) := by
+  balance [condition_bounded, Iff.mp, openFormula_correct, E, PureTransformStage.realizes]
 
 theorem functional (hℳ : Theory.Models ℳ theory) (kind : Kind) :
     ∃ output : Carrier ℳ, (graph kind).satisfies (templateEnv (.cons output .nil)) ∧
       ∀ other, (graph kind).satisfies (templateEnv (.cons other .nil)) → other = output := by
-  balance [PureSeparation.bounded_functional, member, member_bounded]
+  balance [PureSeparation.bounded_functional, member_bounded]
 
 theorem graph_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (output : Carrier ℳ) :
     (graph kind).satisfies (templateEnv (.cons output .nil)) ↔

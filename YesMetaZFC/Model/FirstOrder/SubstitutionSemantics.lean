@@ -175,7 +175,7 @@ theorem Term.eval_weakenBound {σ : Signature.{u, v, w}}
     (env : Env M bound free) (value : M.Carrier introduced)
     (term : Term σ bound free sort) :
     (term.weakenBound introduced).eval (env.pushBound value) =
-      term.eval env := by balance [Term.eval_rename, env.pushBound]
+      term.eval env := by balance [Term.eval_rename]
 
 /-- 异质参数列穿过新 binder 后的解释保持不变。 -/
 theorem Arguments.eval_weakenBound {σ : Signature.{u, v, w}}
@@ -185,7 +185,7 @@ theorem Arguments.eval_weakenBound {σ : Signature.{u, v, w}}
     (env : Env M bound free) (value : M.Carrier introduced)
     (arguments : Arguments σ bound free sorts) :
     (arguments.weakenBound introduced).eval (env.pushBound value) =
-      arguments.eval env := by balance [Arguments.eval_rename, env.pushBound]
+      arguments.eval env := by balance [Arguments.eval_rename]
 
 /-- 项穿过新 free 变量后，在压入环境中的解释保持不变。 -/
 theorem Term.eval_weakenFree {σ : Signature.{u, v, w}}
@@ -194,7 +194,7 @@ theorem Term.eval_weakenFree {σ : Signature.{u, v, w}}
     (env : Env M bound free) (value : M.Carrier introduced)
     (term : Term σ bound free sort) :
     (term.weakenFree introduced).eval (env.pushFree value) =
-      term.eval env := by balance [Term.eval_rename, env.pushFree]
+      term.eval env := by balance [Term.eval_rename]
 
 /-- 异质参数列穿过新 free 变量后的解释保持不变。 -/
 theorem Arguments.eval_weakenFree {σ : Signature.{u, v, w}}
@@ -204,7 +204,7 @@ theorem Arguments.eval_weakenFree {σ : Signature.{u, v, w}}
     (env : Env M bound free) (value : M.Carrier introduced)
     (arguments : Arguments σ bound free sorts) :
     (arguments.weakenFree introduced).eval (env.pushFree value) =
-      arguments.eval env := by balance [Arguments.eval_rename, env.pushFree]
+      arguments.eval env := by balance [Arguments.eval_rename]
 
 namespace Env
 
@@ -357,17 +357,16 @@ theorem satisfies_substitute {σ : Signature.{u, v, w}}
     | equal l r =>
       exact (congr (congrArg Eq (Term.eval_substitute env (.map b f) l))
         (Term.eval_substitute env (.map b f) r)).to_iff
-    | neg _ ih => exact not_congr (ih env b f)
+    | neg _ ih => balance [not_congr, ih]
     | conj _ _ l r => exact and_congr (l env b f) (r env b f)
-    | disj _ _ l r => exact or_congr (l env b f) (r env b f)
-    | imp _ _ l r => exact imp_congr (l env b f) (r env b f)
-    | iff _ _ l r => exact iff_congr (l env b f) (r env b f)
+    | disj _ _ l r => balance [or_congr, l, r]
+    | imp _ _ l r => balance [imp_congr, l, r]
+    | iff _ _ l r => balance [iff_congr, l, r]
     | forallE s _ ih | existsE s _ ih =>
       first | apply forall_congr' | apply exists_congr
       intro v
       rw [← Env.pullback_liftBound]
-      exact ih (env.pushBound v) (VariableSubstitution.liftBound s b)
-        (VariableSubstitution.weakenBound s f)
+      balance [ih]
 
 /-- 公式重命名后的满足关系等价于在拉回环境中满足原公式。 -/
 theorem satisfies_rename {σ : Signature.{u, v, w}}
@@ -486,25 +485,25 @@ theorem satisfies_weakenFree {σ : Signature.{u, v, w}}
   | conj left right ihLeft ihRight =>
       exact and_congr (ihLeft env) (ihRight env)
   | disj left right ihLeft ihRight =>
-      exact or_congr (ihLeft env) (ihRight env)
+      balance [or_congr, ihLeft, ihRight]
   | imp left right ihLeft ihRight =>
-      exact imp_congr (ihLeft env) (ihRight env)
+      balance [imp_congr, ihLeft, ihRight]
   | iff left right ihLeft ihRight =>
-      exact iff_congr (ihLeft env) (ihRight env)
+      balance [iff_congr, ihLeft, ihRight]
   | forallE sort body ih =>
       simp only [Formula.weakenFree_forallE, satisfies]
       constructor
       · intro hFormula boundValue
-        exact (ih (env.pushBound boundValue)).mp (hFormula boundValue)
+        balance [Iff.mp, ih, env.pushBound, hFormula]
       · intro hFormula boundValue
-        exact (ih (env.pushBound boundValue)).mpr (hFormula boundValue)
+        balance [Iff.mpr, ih, env.pushBound, hFormula]
   | existsE sort body ih =>
       simp only [Formula.weakenFree_existsE, satisfies]
       constructor
       · rintro ⟨boundValue, hBody⟩
-        exact ⟨boundValue, (ih (env.pushBound boundValue)).mp hBody⟩
+        exact ⟨boundValue, by balance [Iff.mp, ih, env.pushBound]⟩
       · rintro ⟨boundValue, hBody⟩
-        exact ⟨boundValue, (ih (env.pushBound boundValue)).mpr hBody⟩
+        exact ⟨boundValue, by balance [Iff.mpr, ih, env.pushBound]⟩
 
 end Formula
 end FirstOrder

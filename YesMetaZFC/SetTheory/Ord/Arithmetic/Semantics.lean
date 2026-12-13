@@ -231,9 +231,7 @@ theorem denote_ordinalAddition_iff
         ℳ.IsOrdinalAdditionStep 𝕀 (env.bound 0) := by
     funext sequence output
     apply propext
-    exact
-      denote_ordinalAdditionOperator_iff 𝕀 hExt
-        env sequence output
+    balance [denote_ordinalAdditionOperator_iff]
   rw [ordinalAddition]
   rw [Formula.denote_transfiniteRecursion_iff
     𝕀 hExt env (ordinalAdditionOperator 𝒞)
@@ -285,9 +283,7 @@ theorem denote_ordinalMultiplication_iff
         ℳ.IsOrdinalMultiplicationStep 𝕀 (env.bound 0) := by
     funext sequence output
     apply propext
-    exact
-      denote_ordinalMultiplicationOperator_iff 𝕀 hExt
-        env sequence output
+    balance [denote_ordinalMultiplicationOperator_iff]
   rw [ordinalMultiplication]
   rw [Formula.denote_transfiniteRecursion_iff
     𝕀 hExt env (ordinalMultiplicationOperator 𝒞) right product]
@@ -339,9 +335,7 @@ theorem denote_ordinalExponentiation_iff
         ℳ.IsOrdinalExponentiationStep 𝕀 (env.bound 0) := by
     funext sequence output
     apply propext
-    exact
-      denote_ordinalExponentiationOperator_iff 𝕀 hExt
-        env sequence output
+    balance [denote_ordinalExponentiationOperator_iff]
   rw [ordinalExponentiation]
   rw [Formula.denote_transfiniteRecursion_iff
     𝕀 hExt env (ordinalExponentiationOperator 𝒞) exponent power]

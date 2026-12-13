@@ -87,7 +87,7 @@ theorem mh_h_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
       have xK := (hK x).mpr ⟨T,μ,tc,lim.1.transitive (χ.eval ρ).val χθ μ μχ,count⟩
       exact (h ⟨x,xK⟩).mpr ⟨T,μ,tc,μχ,count⟩
   · intro h x
-    exact h x.val
+    balance [h]
 
 /-- 遗传片段完整读取其内部序数的正则性。
     双射、共尾图及其值域都由片段中的两个原序数给出的乘积和子集界控制。 -/
@@ -107,7 +107,7 @@ theorem mh_h_regular_absolute_l {ω θ K : M.Domain} (hw : M.IsOmega ω)
       (fun x hx => (p x).mpr ((fn0_of_function_l kp fn).1 x hx))
   have card : Formula.satisfies ρ (Formula.isCardinal kpair_convention_l .newest) ↔
       M.IsCardinal I χ.val := by
-    refine ⟨?_,rt_cardinal_formula_l kp tr nK ρ .newest⟩
+    refine ⟨?_,by balance [rt_cardinal_formula_l]⟩
     simp only [Formula.isCardinal,Formula.equinumerous,Formula.satisfies_conj_iff,
       Formula.satisfies_isOrdinal_iff,Formula.satisfies_forallMem_iff,
       Formula.satisfies_neg_iff,Formula.satisfies_exists_iff,

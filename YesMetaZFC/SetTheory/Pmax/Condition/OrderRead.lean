@@ -249,7 +249,7 @@ theorem co_history_eval_read_l {ω α T N G H B z c₀ X₀ R₀ κ J P : M.Doma
       have fn := (atomic ij ic jd src dst).1.1
       have eq := Fn0_d.ext_l Z.1 (fn0_of_function_l kp fn) (fn0_of_function_l kp em.1.1) (fun x xX => by
         obtain_dep ⟨y,_,xy⟩ := fn.2.2 x xX
-        exact ⟨y,xy,(es x y).mpr ⟨xX,ident i f ij x y xy⟩⟩)
+        exact ⟨y,xy,(es x y).mpr ⟨xX,by balance [ident]⟩⟩)
       exact eq.symm ▸ em
     rcases (order.ordinal.mem jα).classify Z.1 with empty | ⟨k,_,sk⟩ | lim
     · exact (empty i lt).elim

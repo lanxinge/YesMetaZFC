@@ -81,8 +81,8 @@ theorem rt_lower_sat_l (hE : Extensional M) {n d : Nat} (φ : Rt_form_m n) (ρ :
   induction φ generalizing d with
   | falsum => exact Formula.satisfies_falsum_iff _
   | equal i j => balance [Formula.satisfies_extensionalEq_iff_eq]
-  | member i j => exact Formula.satisfies_mem_iff _ _ _
-  | holds i => exact Formula.satisfies_mem_iff _ _ _
+  | member i j => balance [Formula.satisfies_mem_iff]
+  | holds i => balance [Formula.satisfies_mem_iff]
   | bounded φ hc _ =>
     exact (Formula.satisfies_bind ρ v φ).trans (Formula.closed_env_l φ hc rfl)
   | neg φ ih => exact (Formula.satisfies_neg_iff _ _).trans (not_congr (ih ..))

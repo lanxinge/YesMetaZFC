@@ -21,7 +21,7 @@ include hR hX
 theorem smem_subset_l (a b : (L).Domain) : (L).MemberSubset a b ↔ M.MemberSubset a.val b.val := by
   refine ⟨fun h x hx => ?_, fun h x hx => (smem_member_l I hM hR x b).mpr (h x.val ((smem_member_l I hM hR x a).mp hx))⟩
   let x' : (L).Domain := ⟨x, hX a.val a.property x hx⟩
-  exact (smem_member_l I hM hR x' b).mp (h x' ((smem_member_l I hM hR x' a).mpr hx))
+  balance [Iff.mp, smem_member_l, (h x' ((smem_member_l I hM hR x' a).mpr hx))]
 
 theorem smem_successor_l (hE : Extensional M) (s a : (L).Domain) :
     (L).SuccessorOf s a ↔ M.SuccessorOf s.val a.val := by
@@ -36,7 +36,7 @@ theorem smem_successor_l (hE : Extensional M) (s a : (L).Domain) :
       · exact Or.inr (congrArg Subtype.val (hEL.eq_of_same_members x' a hx) ▸ fun _ => Iff.rfl)
     · rintro (hx | hx)
       · let x' : (L).Domain := ⟨x, hX a.val a.property x hx⟩
-        exact (smem_member_l I hM hR x' s).mp ((h x').mpr (Or.inl ((smem_member_l I hM hR x' a).mpr hx)))
+        balance [Iff.mp, smem_member_l, ((h x').mpr (Or.inl ((smem_member_l I hM hR x' a).mpr hx)))]
       · have he := hE.eq_of_same_members x a.val hx
         exact he.symm ▸ (smem_member_l I hM hR a s).mp h.predecessor_mem
   · intro h x
@@ -52,7 +52,7 @@ theorem smem_function_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a 
   have hm (a : (L).Domain) y : M.mem y a.val ↔ ∃ s : (L).Domain, (L).mem s a ∧ s.val = y := by
     refine ⟨fun h => ⟨⟨y, hX a.val a.property y h⟩, (smem_member_l I hM hR _ a).mpr h, rfl⟩, ?_⟩
     rintro ⟨s, hs, rfl⟩
-    exact (smem_member_l I hM hR s a).mp hs
+    balance [Iff.mp, smem_member_l]
   refine ⟨fun hf => image_function_l (M := L) (N := M) (hEN := hE) (hPN := hP)
     Subtype.val (fun _ _ he => Subtype.ext he) hm hf, fun hf => ?_⟩
   have coords {a b} (hab : Entry_d M a b F.val) : M.mem a X ∧ M.mem b X := by
@@ -89,11 +89,11 @@ theorem smem_injection_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a
     have hm (a : (L).Domain) y : M.mem y a.val ↔ ∃ s : (L).Domain, (L).mem s a ∧ s.val = y := by
       refine ⟨fun h => ⟨⟨y, hX a.val a.property y h⟩, (smem_member_l I hM hR _ a).mpr h, rfl⟩, ?_⟩
       rintro ⟨s, hs, rfl⟩
-      exact (smem_member_l I hM hR s a).mp hs
+      balance [Iff.mp, smem_member_l]
     exact image_injection_l (M := L) (N := M) (hEN := hE) (hPN := hP)
       Subtype.val (fun _ _ he => Subtype.ext he) hm hf
   · intro hf
-    exact ⟨(smem_function_l I hM hR hX hE hP hL F A B).mpr hf.1, fun a b c hac hbc =>
+    exact ⟨by balance [Iff.mpr, smem_function_l, hf.1] , fun a b c hac hbc =>
       Subtype.ext (hf.2 a.val b.val c.val ((smem_entry_l I hM hR hX a c F).mp hac)
         ((smem_entry_l I hM hR hX b c F).mp hbc))⟩
 
@@ -107,7 +107,7 @@ theorem selem_omega_subset_l (hZF : M.Models ZF) {ω d N S} (hω : M.IsOmega ω)
     let φ : UnarySchema 0 := { code := closedₛ Formula.isEmpty .newest }
     let ρ : Env A 0 := ⟨Fin.elim0, fun _ => ⟨ω, hS.subset ω hωN⟩⟩
     let η : Env K 0 := ⟨Fin.elim0, fun _ => ⟨ω, hωN⟩⟩
-    let e' : A.Domain := ⟨e, hX ω (hS.subset ω hωN) e heω⟩
+    let e' : A.Domain := ⟨e, by balance [hX, hS.subset]⟩
     have read (x : A.Domain) : φ.denote ρ x ↔ ∀ u, ¬ A.mem u x :=
       readₛ Formula.satisfies_isEmpty_iff (ρ.push x) .newest
     obtain_dep ⟨a, ha⟩ := selem_witness_l I hZF hω hS he φ ρ η (fun i => Fin.elim0 i)
@@ -130,7 +130,7 @@ theorem selem_omega_subset_l (hZF : M.Models ZF) {ω d N S} (hω : M.IsOmega ω)
     let η : Env K 1 := ⟨fun _ => ⟨n, hnN⟩, fun _ => ⟨n, hnN⟩⟩
     obtain_dep ⟨s₀, hs₀, hs₀ω⟩ := hω.1.2 n hn
     have hsω : M.mem s ω := (hZF.1.eq_of_same_members s₀ s (fun x => (hs₀ x).trans (hs x).symm)) ▸ hs₀ω
-    let s' : A.Domain := ⟨s, hX ω (hS.subset ω hωN) s hsω⟩
+    let s' : A.Domain := ⟨s, by balance [hX, hS.subset]⟩
     have read (x : A.Domain) : φ.denote ρ x ↔ M.SuccessorOf x.val n := by
       apply (UnarySchema.read_open _ _ ρ x).trans
       exact (Formula.satisfies_isSuccessor_iff (ρ.push x) .newest (.bound 1)).trans

@@ -68,7 +68,7 @@ theorem cl_countable_rows_source_l {C c R : M.Domain}
     let p₀ : (W[K,src,R]).Domain := ⟨p,(owned ip).2⟩
     have y : Rd_entry_d i.val (v 12) N.val := vy.symm ▸ iY
     have j : Rd_entry_d i.val (v 15) J.val := vj.symm ▸ iV
-    exact_pack ⟨p₀,u,(rd i p₀ E).mpr ip,cl_tuple_source_l K src tr tag',cl_limit_record_source_l K src tr k cert,
+    exact_pack ⟨p₀,u,(rd i p₀ E).mpr ip,cl_tuple_source_l K src tr tag',by balance [cl_limit_record_source_l] ,
       (rd i (u 12) N).mpr y,(rd i (u 15) J).mpr j⟩
   · intro i j Y B L U ij iy il jb ju
     obtain_dep ⟨yB,trace,⟨f,fB,inj⟩,p,r,v,ip,⟨T,tB,g,gB,hc⟩,rB,tag,cert,vy,vl⟩ := h.link
@@ -84,19 +84,17 @@ theorem cl_countable_rows_source_l {C c R : M.Domain}
     let ψ : Formula 1 3 := co_ns_trace0_m (.bound 0) (.bound 1) (.bound 2)
     have read : Formula.satisfies (image_env_l (Subtype.val : (W[K,src,R]).Domain → M.Domain) ρ) ψ ↔
         Co_ns_trace0_d L.val Y.val U.val := co_ns_trace0_sat_l ..
-    have truth : Formula.satisfies ρ ψ :=
-      (smem_delta_image_l I src tr (co_ns_trace0_delta_l ..) ρ).mpr (read.mpr trace)
+    have truth : Formula.satisfies ρ ψ := by balance [Iff.mpr, smem_delta_image_l, co_ns_trace0_delta_l]
     have trace₀ : Co_ns_trace0_d L Y U := (co_ns_trace0_sat_l ρ ..).mp truth
     let χ : Formula 1 4 := kc_cover_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)
     have read₀ : Formula.satisfies (image_env_l (Subtype.val : (W[K,src,R]).Domain → M.Domain) η) χ ↔
         Kc_cover_d ω.val T g p := kc_cover_sat_l Z.1 ..
-    have truth₀ : Formula.satisfies η χ :=
-      (smem_delta_image_l I src tr (kc_cover_delta_l ..) η).mpr (read₀.mpr hc)
+    have truth₀ : Formula.satisfies η χ := by balance [Iff.mpr, smem_delta_image_l, kc_cover_delta_l]
     have hc₀ : Kc_cover_d ω T₀ g₀ p₀ := (kc_cover_sat_l k.1 η ..).mp truth₀
     have inj₀ := (co_injection_inside_l Z src tr k Y.property δ.property f₀.property).mpr inj
     exact_pack ⟨(m Y B).mpr yB,trace₀,⟨f₀,(m f₀ B).mpr fB,(co_inj0_iff_l k).mpr inj₀⟩,
       p₀,r₀,(m r₀ B).mpr rB,T₀,(m T₀ B).mpr tB,g₀,(m g₀ B).mpr gB,w,(rd i p₀ E).mpr ip,hc₀,
-      cl_tuple_source_l K src tr tag,cl_limit_record_source_l K src tr k cert,Subtype.ext vy,Subtype.ext vl⟩
+      cl_tuple_source_l K src tr tag,by balance [cl_limit_record_source_l] ,Subtype.ext vy,Subtype.ext vl⟩
   · intro x
     refine (m x X).trans ((h.union x.val).trans ⟨?_,?_⟩)
     · rintro ⟨i,iw,Y,iY,xY⟩

@@ -59,7 +59,7 @@ theorem v_small_range_l {δ ν Z D F μ : M.Domain} (hcf : M.IsCofinality I ν �
       exact rk_unique_l I hZF.1 ha (hf.1.2 i y x hiy hix ▸ hb))
     (fun i α _ h => by
       obtain_dep ⟨x, hx, _, hα⟩ := (sat i α).mp h
-      exact (rk_mem_l I hZF hα hZ).mp hx)
+      balance [Iff.mp, rk_mem_l])
   obtain_dep ⟨S, hS⟩ := exists_range_of_setFunction hZF I hg.1 hg.2.1
   have gs : M.IsSetFunctionFromTo I G D S := ⟨hg.1, hg.2.1, fun i hi =>
     (hg.2.2 i hi).imp fun α ha => ⟨(hS α).mpr ⟨i, ha.2⟩, ha.2⟩⟩

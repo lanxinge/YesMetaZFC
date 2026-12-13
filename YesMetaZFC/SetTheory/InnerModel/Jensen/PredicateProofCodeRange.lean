@@ -82,8 +82,7 @@ theorem ra_pc_param_range_l (Z : M.Models ZF) {ω a b X A Y B j y P : M.Domain}
       balance [rud, tag, cover, rd_opair_value_l, k.1]
     · balance [rud, tag, child, rd_opair_value_l, k.1]
     · obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, ⟨p, _, r, _, nt, ar, qr⟩, pa, pb, pd, _⟩ := h
-      have rr := rud .triple (child pa) (child pb) (child pd) (rd_triple_value_l k.1 ar)
-      exact rud .opair (tag nt) rr (tag nt) (rd_opair_value_l k.1 qr)) n
+      balance [rud, tag, rd_opair_value_l, k.1, child, rd_triple_value_l]) n
   obtain_dep ⟨c', cc⟩ := (sat n).mp all c y value
   let u : {x // M.mem x X} := ⟨c', fn.input_mem_of_pairMember cc⟩
   let v : {x // M.mem x Y} := ⟨c, fn.output_mem_of_pairMember cc⟩

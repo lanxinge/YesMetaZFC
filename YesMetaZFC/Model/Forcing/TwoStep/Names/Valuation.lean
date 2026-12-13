@@ -35,7 +35,7 @@ theorem curry_value_unique_l {x} {v w : Name_quot_l E Q D Q H}
   subst s
   have he := qval_unique_l ha hd
   subst d
-  exact qval_unique_l hv hw
+  balance [qval_unique_l]
 
 include O hU
 /-- 对任意内部二步名称，一次取得双重解释的值及其唯一性。 -/

@@ -30,7 +30,7 @@ theorem la_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (S x : Term d) :
 theorem la_transitive_l (hM : M.Models KPi) (hS : M.TransitiveSet S) {x y}
     (hx : La_d S x) (hy : M.mem y x) : La_d S y := by
   obtain_dep ⟨a, Y, ha, hx⟩ := hx
-  exact ⟨a, Y, ha, ja_transitive_l S hM hS ha.2 x hx y hy⟩
+  exact ⟨a, Y, ha, by balance [ja_transitive_l, ha.2]⟩
 
 theorem la_layer_l (hM : M.Models KPi) {a Y} (ha : Ja_d S a Y) : La_d S Y := by
   obtain_dep ⟨s, ho, hs⟩ := KP.ordinal_successor_l (KPi.models_iff_l.mp hM).1 ha.1
@@ -91,7 +91,7 @@ theorem la_bound_l (hM : M.Models KPi) {X} (hx : ∀ x, M.mem x X → La_d S x) 
   let hKP := (KPi.models_iff_l.mp hM).1
   have read x w T : la_s.matrix.toUnarySchema.denote (((ja_env_l S).push x).push w) T ↔ La0_d S T x := by
     simp only [la_s, schema_read]
-    exact la0_sat_l hKP _ (.bound 3) .newest (.bound 2)
+    balance [la0_sat_l]
   obtain ⟨B, hB⟩ := KP.s1_collection_l hKP la_s (ja_env_l S) X (by
     intro x hxX
     obtain_dep ⟨T, ht⟩ := (la_witness_l S hKP.1 x).mp (hx x hxX)
@@ -238,10 +238,10 @@ noncomputable def la_rel_m : {n d : Nat} → Formula 1 n → Term d → (Fin n �
       (Definitional.Term.freeSupport_bind_of_closed e he t).trans hφ.2⟩
   case atom _ _ ts =>
     simp only [la_rel_m, Definitional.Formula.FreeClosed]
-    exact (Definitional.TermVector.freeClosed_bind_iff_of_closed e he ts).mpr hφ
+    balance [Iff.mpr, Definitional.TermVector.freeClosed_bind_iff_of_closed]
   case neg φ ih =>
     simp only [la_rel_m, Definitional.Formula.FreeClosed]
-    balance [ih hφ]
+    balance [ih]
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     simp only [la_rel_m, Definitional.Formula.FreeClosed]
     exact ⟨ih hφ.1 A e hA he, jh hφ.2 A e hA he⟩
@@ -396,7 +396,7 @@ theorem ja_closed_layer_l (hZF : M.Models ZF) (hS : M.TransitiveSet S) (Φ : Lr_
   have hyL : La_d S y := by
     have h := hy
     simp only [ja_query_s, schema_read, Formula.satisfies_conj_iff] at h
-    exact (la_sat_l hKP (η.push y) (.bound 1) .newest).mp h.1
+    balance [Iff.mp _ h.1, la_sat_l]
   exact ⟨⟨y, hyL⟩, (hcut y).mpr ⟨hyV, hyL⟩, (ja_query_sat_l S hM hS q.2 ρ ⟨y, hyL⟩).mp hy⟩
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
@@ -512,7 +512,7 @@ theorem la_model_zf_l : (la_model_l S (ZF.models_kpi_l hZF)).Models ZF := by
   | emptySet =>
     obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
     exact (Axioms.satisfies_emptySet_iff f).mpr
-      ⟨⟨e, la_ordinal_l S (ZF.models_kpi_l hZF) hS (Structure.IsOrdinal.of_no_members he)⟩, fun z => he z.val⟩
+      ⟨⟨e, by balance [la_ordinal_l, ZF.models_kpi_l, Structure.IsOrdinal.of_no_members]⟩, fun z => he z.val⟩
   | pairing =>
     apply (Axioms.satisfies_pairing_iff f).mpr
     intro x y
@@ -526,16 +526,16 @@ theorem la_model_zf_l : (la_model_l S (ZF.models_kpi_l hZF)).Models ZF := by
     refine ⟨⟨y, la_closed_l S (ZF.models_kpi_l hZF) .union x.property x.property x.property hy⟩, fun z => (hy z.val).trans ?_⟩
     exact ⟨fun ⟨a, ha, hz⟩ => ⟨⟨a, la_transitive_l S hM hS x.property ha⟩, ha, hz⟩,
       fun ⟨a, ha, hz⟩ => ⟨a.val, ha, hz⟩⟩
-  | powerSet => exact (Axioms.satisfies_powerSet_iff f).mpr (la_model_power_l S hZF hS)
+  | powerSet => balance [Iff.mpr, Axioms.satisfies_powerSet_iff, la_model_power_l]
   | infinity =>
     apply (Axioms.satisfies_infinity_iff f).mpr
     obtain ⟨ω, hω⟩ := ZF.exists_omega hZF
     have hL := la_ordinal_l S (ZF.models_kpi_l hZF) hS (hω.isOrdinal (ZF.modelsKP hZF))
     refine ⟨⟨ω, hL⟩, ?_, fun x hx => ?_⟩
     · obtain_dep ⟨e, he, heω⟩ := hω.1.1
-      exact ⟨⟨e, la_transitive_l S hM hS hL heω⟩, fun z => he z.val, heω⟩
+      exact ⟨⟨e, by balance [la_transitive_l]⟩, fun z => he z.val, heω⟩
     · obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 x.val hx
-      refine ⟨⟨s, la_transitive_l S hM hS hL hsω⟩, fun z => (hs z.val).trans (or_congr_right ?_), hsω⟩
+      refine ⟨⟨s, by balance [la_transitive_l]⟩, fun z => (hs z.val).trans (or_congr_right ?_), hsω⟩
       exact ⟨fun h v => h v.val, fun h => (same z x).mp h ▸ (fun _ => Iff.rfl)⟩
   | foundation =>
     apply (Axioms.foundation_sat_iff_d f).mpr
@@ -546,11 +546,11 @@ theorem la_model_zf_l : (la_model_l S (ZF.models_kpi_l hZF)).Models ZF := by
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
     intro b
-    exact (Axioms.Schema.separation_sat_iff_d ⟨b, f⟩ φ).mpr (la_full_separation_l S hZF hS φ ⟨b, f⟩)
+    balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, la_full_separation_l]
   | collection φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ)).mpr
     intro b
-    exact (Axioms.Schema.collection_sat_iff_d ⟨b, f⟩ φ).mpr (la_full_collection_l S hZF hS φ ⟨b, f⟩)
+    balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, la_full_collection_l]
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
 
@@ -588,10 +588,10 @@ theorem la_omega_l {ω : M.Domain} (hω : M.IsOmega ω) :
   have hL := la_ordinal_l S (ZF.models_kpi_l hZF) hS (hω.isOrdinal (ZF.modelsKP hZF))
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · obtain_dep ⟨e, he, heω⟩ := hω.1.1
-    exact ⟨⟨e, la_transitive_l S hM hS hL heω⟩, fun z => he z.val, heω⟩
+    exact ⟨⟨e, by balance [la_transitive_l]⟩, fun z => he z.val, heω⟩
   · intro x hx
     obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 x.val hx
-    exact ⟨⟨s, la_transitive_l S hM hS hL hsω⟩,
+    exact ⟨⟨s, by balance [la_transitive_l]⟩,
       fun z => (hs z.val).trans (or_congr_right
         ⟨fun h v => h v.val, fun h => (same z x).mp h ▸ (fun _ => Iff.rfl)⟩), hsω⟩
   · intro T hT x hx
@@ -709,7 +709,7 @@ theorem lr_model_eq_l {ω B S : M.Domain} (h : Lr_seed_d hZF ω B S) :
 theorem lr_model_zf_l : (lr_model_l hZF).Models ZF := by
   obtain_dep ⟨ω, B, S, h⟩ := lr_seed_exists_l hZF
   rw [lr_model_eq_l hZF h]
-  exact la_model_zf_l S hZF h.2.1
+  balance [la_model_zf_l, h.2.1]
 
 theorem lr_transitive_l {x y : M.Domain} (hx : Lr_d hZF x) (hy : M.mem y x) : Lr_d hZF y := by
   obtain_dep ⟨ω, B, S, h, hx⟩ := hx
@@ -757,7 +757,7 @@ theorem ja_common_layer_l {D : Structure} (hM : M.Models KPi) (hN : N.Models KPi
   obtain_dep ⟨V,hv⟩ := ja_value_exists_l T hN β
   have image := ja_value_image_l e ei ef hu
   rw [seed,index] at image
-  exact ⟨U,V,⟨oa,hu⟩,⟨ob,hv⟩,ja_value_unique_l (f T) hD image (ja_value_image_l f fi ff hv)⟩
+  exact ⟨U,V,⟨oa,hu⟩,⟨ob,hv⟩,by balance [ja_value_unique_l, f, ja_value_image_l]⟩
 
 variable (hM : M.Models ZF) {c P R : M.Domain}
   (model : Smem_d (kp_pair_l (ZF.modelsKP hM)) c P R) (trans : M.TransitiveSet P)
@@ -862,9 +862,9 @@ theorem rf_seed_l {D B U V S : M.Domain} (trans : M.TransitiveSet D)
       balance [hA, usub]
     rcases (seed x).mp hx with rfl | hx | hx | hx | hx
     · exact hB
-    · exact bsub x hx
-    · exact usub x hx
-    · exact vsub x hx
+    · balance [bsub]
+    · balance [usub]
+    · balance [vsub]
     · obtain_dep ⟨r,hr⟩ := ne
       obtain_dep ⟨y,_,p,pair,pr⟩ := (reals r hr).2.1 x hx
       obtain_dep ⟨v,vp,xv⟩ := (kpair_union_l M pair x).mpr (Or.inl rfl)
@@ -904,10 +904,10 @@ theorem rf_seed0_sat_l (hE : Extensional M) {d} (ρ : Env M d) (D B S : Term d) 
     refine ⟨small x,fun hx => ?_⟩
     rcases hx with rfl | hx | ⟨r,hr,xr⟩ | ⟨r,hr,p,pr,xp⟩ | hx
     · exact base
-    · exact bs x hx
+    · balance [bs]
     · exact (rs r hr).1 x xr
     · exact (rs r hr).2 p pr x xp
-    · exact ds x hx
+    · balance [ds]
   · intro h
     exact ⟨(h _).mpr (Or.inl rfl),fun x hx => (h x).mpr (Or.inr (Or.inl hx)),
       fun r hr => ⟨fun x xr => (h x).mpr (Or.inr (Or.inr (Or.inl ⟨r,hr,xr⟩))),
@@ -1026,8 +1026,8 @@ set_predicate Dr_truth_fields_d / dr_m (B x:n) in M using hKP, φ, hc satisfies 
 
 theorem dr_sat_l (hM : M.Models KP) {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
     (ρ : Env M d) (B : Term d) (x : Fin n → Term d) :
-    Formula.satisfies ρ (dr_m φ B x) ↔ Dr_truth_d (B.eval ρ) φ (fun i => (x i).eval ρ) :=
-  dr_read_l hM φ hc ρ B x
+    Formula.satisfies ρ (dr_m φ B x) ↔ Dr_truth_d (B.eval ρ) φ (fun i => (x i).eval ρ) := by
+  balance [dr_read_l]
 
 /-- 固定实际种子后，原公式与真实派生模型中的见证断言精确对应。 -/
 theorem dr_model_l (hM : M.Models KPi) {B S : M.Domain} (tc : Tc_d B S)
@@ -1048,7 +1048,7 @@ theorem dr_model_l (hM : M.Models KPi) {B S : M.Domain} (tc : Tc_d B S)
     let q : D.Domain := ⟨Q,hq⟩
     let y : Fin n → D.Domain := fun i => ⟨x i,la_transitive_l S hM tc.1 inB (real i)⟩
     exact_pack ⟨b,rfl,y,fun _ => rfl,real,q,(fun a ha => sub a.val ha),
-      (st_image_l (M := D) (N := M) Subtype.val ei ef q φ hc y).mpr sat⟩
+      by balance [Iff.mpr _ sat, st_image_l, Subtype.val]⟩
   · rintro ⟨b,eq,y,images,truth⟩
     obtain_dep ⟨reals,q,sub,sat⟩ := truth
     refine_pack ⟨fun i => ?_,S,tc,q.val,q.property,?_,?_⟩

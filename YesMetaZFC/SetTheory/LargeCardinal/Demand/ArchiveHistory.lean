@@ -104,7 +104,7 @@ theorem Td_archive_d.answer_l
   refine_pack ⟨t,j,m',Da',r,E,endt,hj,succ,fn,position,clock,hm',sm,seq,tuple,graph,?_⟩
   intro n r' hr
   rcases (graph n r').mp hr with hr | ⟨rfl,rfl⟩
-  · exact kept n r' hr
+  · balance [kept]
   · exact_pack ⟨s,tuple,source,l,V,Δ,g,common,upper,roots,view⟩
 
 /-- 实数阶段的两种所有权都调用原控制，再自动保持完整档案。 -/
@@ -138,7 +138,7 @@ theorem Td_archive_d.digit_l
       (¬ Gm_even_d K p.ω n → Rd_entry_d h v σ) ∧ Tg_digit_end_d native p X C i n h v := by
     by_cases even : Gm_even_d K p.ω n
     · exact ⟨x,hx,fun _ => rfl,fun odd => (odd even).elim,
-        rules.digit_l native control hi hn hh fn div even hx letters⟩
+        by balance [rules.digit_l]⟩
     · obtain_dep ⟨v,hv,value,ending⟩ := rules.digit_strategy_l native control hi hn hh fn div even
       exact ⟨v,hv,fun he => (even he).elim,fun _ => value,ending⟩
   obtain_dep ⟨v,hv,even,odd,t,j,m,endt,hj,hm,sj,sm,ft,ht,clock,event⟩ := choose

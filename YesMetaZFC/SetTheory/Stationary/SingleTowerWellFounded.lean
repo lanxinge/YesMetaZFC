@@ -84,10 +84,10 @@ theorem ct_seed_fetch_l {ω δ V P R κ K : M.Domain} (hw : M.IsOmega ω)
     constructor
     · intro h
       obtain_dep ⟨x,hx,ix⟩ := exactT.mp h
-      exact ⟨exactS.mpr ⟨x,S_K x hx,ix⟩,(ft_image_member_l Z order generic ne ix iU).mpr hx⟩
+      exact ⟨exactS.mpr ⟨x,S_K x hx,ix⟩,by balance [Iff.mpr, ft_image_member_l]⟩
     · rintro ⟨hs,hU⟩
       obtain_dep ⟨x,_,ix⟩ := exactS.mp hs
-      exact exactT.mpr ⟨x,(ft_image_member_l Z order generic ne ix iU).mp hU,ix⟩
+      exact exactT.mpr ⟨x,by balance [Iff.mp _ hU, ft_image_member_l] ,ix⟩
   obtain_dep ⟨p,pr,constant⟩ := ft_const_on_rep_l Z r.generic r.union r.graph
   have pf := (ft_image_eq_l Z order generic ne (show Ft_image_d Z order generic r.graph _ from ⟨p,constant,rfl⟩) fi).mpr rfl
   let φ := rd_entry0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)

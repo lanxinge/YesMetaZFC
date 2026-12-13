@@ -24,7 +24,7 @@ theorem readHeader_value {free : SetContext} {code : Nat} {formula : SetOpenForm
   split at h
   · obtain_dep ⟨input, hInput, hFormula⟩ := Option.bind_eq_some_iff.mp h
     rw [SyntaxDecode.formula_encode_of_decode [] free input formula hFormula]
-    exact treeValue_of_decode hInput
+    balance [treeValue_of_decode]
   · cases h
 
 noncomputable def HeaderProvable (T : SetTheory) (code : Nat) : Prop :=

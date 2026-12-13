@@ -28,7 +28,7 @@ private theorem nm_leg_unique_l {X Y s f g h : M.Domain}
     obtain_dep ⟨a,_,ax⟩ := bij.2 x (fb x y xy)
     obtain_dep ⟨b,ab,by₀⟩ := (gcomp.2 a y).mp ((fcomp.2 a y).mpr ⟨x,ax,xy⟩)
     exact bij.1.1.1.2 a b x ab ax ▸ by₀
-  exact fg.eq_of_pairMember_iff Z.1 gg (fun x y => ⟨move fb fcomp gcomp x y,move gb gcomp fcomp x y⟩)
+  exact fg.eq_of_pairMember_iff Z.1 gg (fun x y => ⟨by balance [move] ,by balance [move]⟩)
 
 variable (hZFC : M.Models ZFC)
 local_alias "Z₀" => ZFC.models_zf_l hZFC

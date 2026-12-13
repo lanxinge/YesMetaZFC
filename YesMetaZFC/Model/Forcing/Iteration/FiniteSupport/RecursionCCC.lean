@@ -162,7 +162,7 @@ theorem row_iteration_ccc_exists_l (hZFC : M.Models ZFC) {n} {φ : BinarySchema 
     ∀ δ D V, Entry_d M δ D F → Entry_d M δ V H → Ccc_d M (kpair_interpretation_l M hZFC.1
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) ω D V D := by
   obtain_dep ⟨F, H, h⟩ := row_iteration_l (ZFC.models_zf_l hZFC) hω he hRule hγ
-  exact ⟨F, H, h, row_iteration_ccc_l hZFC hω hRule hC h⟩
+  exact ⟨F, H, h, by balance [row_iteration_ccc_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_2_RecursionCCC

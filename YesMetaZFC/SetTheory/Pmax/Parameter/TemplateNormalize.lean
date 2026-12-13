@@ -74,7 +74,7 @@ theorem kq_zero_graph_image_l {E : Structure.{v}} (ZE : E.Models ZF)
     (read : ∀ r t n, Rd_entry_d r t g → M.mem n ω → Fn0_d n ω r → Kq_zero_word_d ω o n r t) :
     Pf_map_d (kp_pair_l (ZF.modelsKP ZE)) (e ω) (e F) (e g) ∧
       ∀ r t n, Rd_entry_d r t (e g) → E.mem n (e ω) → Fn0_d n (e ω) r → Kq_zero_word_d (e ω) (e o) n r t := by
-  refine ⟨pf_map_image_l Z ZE e ei ef map,fun r t n rt nw fr => ?_⟩
+  refine ⟨by balance [pf_map_image_l] ,fun r t n rt nw fr => ?_⟩
   obtain_dep ⟨r₀,t₀,rt₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 r t).mp rt
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
   have h := read r₀ t₀ n₀ rt₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω r₀).mpr fr)
@@ -189,7 +189,7 @@ theorem kq_normalize_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (zero : Num
     obtain_dep ⟨s,ws⟩ := wt_seq_exists_l I' K' v
     obtain_dep ⟨b,bB,pack,_⟩ := rs_pack_exists_l ZE ba (num_mem_l ZE.1 ba.1 zero')
       (ws.function_l I' K' zero' (fun i => Fin.elim0 i))
-    exact_pack ⟨s,b,ws,bB,pack,kq_zero_eval_l ZE ba.1 zero' space' map' read' ws pack⟩
+    exact_pack ⟨s,b,ws,bB,pack,by balance [kq_zero_eval_l, ba.1]⟩
   | succ n ih =>
     obtain_dep ⟨g,hg,eval⟩ := ih
     obtain_dep ⟨h,hm,read⟩ := kq_norm_step_graph_l Z prod digits space hg hj
@@ -220,7 +220,7 @@ theorem kq_normalize_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (zero : Num
     obtain_dep ⟨q,fq,pq⟩ := rp_exists_l I' ZE digits' (fn0_function_l K' pack.1.1) (fn0_function_l K' fy)
     have ev' := kq_join_eval_l ZE ba.1 zero' prod' digits' table' space' j' jr'
       (fn0_of_function_l K' fq) fy pq cons pack joined
-    exact_pack ⟨t,z,eq ▸ wt,zB,joined,kq_norm_step_eval_l ZE space' prod' digits' map' read' pair pq ev ev'⟩
+    exact_pack ⟨t,z,eq ▸ wt,zB,joined,by balance [kq_norm_step_eval_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_TemplateNormalize

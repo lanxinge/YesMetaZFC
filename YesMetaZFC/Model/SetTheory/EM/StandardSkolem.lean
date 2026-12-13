@@ -92,11 +92,11 @@ theorem St_code_d.unique_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Domain}
     Wsk_unique_d I ω c X u.val a i s x.val ↔ St_unique_d φ e (St_pad_m u w) x := by
   constructor
   · intro hx
-    refine ⟨(code.witness_l I hZF hω hM u x w e seq).mp hx.2.1, ?_⟩
+    refine ⟨by balance [Iff.mp, code.witness_l, hx.2.1] , ?_⟩
     intro y hy
     exact Subtype.ext (hx.2.2 y.val y.property ((code.witness_l I hZF hω hM u y w e seq).mpr hy))
   · intro hx
-    refine ⟨x.property, (code.witness_l I hZF hω hM u x w e seq).mpr hx.1, ?_⟩
+    refine ⟨x.property, by balance [Iff.mpr, code.witness_l, hx.1] , ?_⟩
     intro y hy ht
     exact congrArg Subtype.val (hx.2 ⟨y, hy⟩ ((code.witness_l I hZF hω hM u ⟨y, hy⟩ w e seq).mp ht))
 
@@ -109,7 +109,7 @@ theorem St_code_d.value_l {n m : Nat} {φ : Formula 0 (n+1)} {a i s : M.Domain}
     · rintro ⟨y, hy⟩
       exact ⟨⟨y, hy.1⟩, (code.unique_l I hZF hω hM u ⟨y, hy.1⟩ w e seq).mp hy⟩
     · rintro ⟨y, hy⟩
-      exact ⟨y.val, (code.unique_l I hZF hω hM u y w e seq).mpr hy⟩
+      exact ⟨y.val, by balance [Iff.mpr, code.unique_l]⟩
   exact or_congr (code.unique_l I hZF hω hM u x w e seq)
     (and_congr (not_congr exists_unique) ⟨Subtype.ext, congrArg Subtype.val⟩)
 
@@ -167,7 +167,7 @@ end
 theorem st_unique_closed_l {n d} (φ : Formula 0 (n+1)) (hφ : φ.FreeClosed)
     (v : Fin n → Term d) (hv : ∀ i, (v i).freeSupport = []) (x : Term d) (hx : x.freeSupport = []) :
     (st_unique_m φ v x).FreeClosed := by
-  exact ⟨st_apply_closed_l φ hφ v hv x hx,
+  exact ⟨by balance [st_apply_closed_l] ,
     st_apply_closed_l φ hφ _ (fun i => (Definitional.Term.freeSupport_weaken _).trans (hv i)) _ rfl,
     st_eq_closed_l _ _ rfl ((Definitional.Term.freeSupport_weaken _).trans hx)⟩
 

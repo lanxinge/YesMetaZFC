@@ -51,7 +51,7 @@ theorem small_union_l (hZFC : M.Models ZFC) {ω κ A μ U} (hω : M.IsOmega ω)
     obtain ⟨Q, hQ⟩ := ZF.exists_inclusionInjection hZF I hξγ
     obtain ⟨D, hD⟩ := hγν
     obtain ⟨E, hE⟩ := ZF.exists_compositionInjection hZF I hP hQ
-    exact ZF.exists_compositionInjection hZF I hE hD) hW
+    balance [ZF.exists_compositionInjection]) hW
   obtain ⟨L, hL⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
     ⟨hν.1, Structure.Equinumerous.refl hZF I ν⟩ hW
     (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hν)

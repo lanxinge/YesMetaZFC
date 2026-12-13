@@ -134,7 +134,7 @@ theorem rmap_exists_l (hZF : M.Models ZF) {ω A B J i} (hB : Baire_d I ω B)
   obtain_dep ⟨f, hf⟩ := rg_exists_l I hZF hB he
   have eqv w x : Re_d I E w x ↔ Row_d I J i w x := and_congr_right fun _ =>
     forall_congr' fun j => forall_congr' fun v => iff_congr Iff.rfl (exists_congr fun k => and_congr_left fun _ => eqn j k)
-  exact ⟨f, ⟨hf.1, fun w x => (hf.2 w x).trans (and_congr_right fun _ => eqv w x)⟩, rg_cont_l I hZF hB hA he hf⟩
+  exact ⟨f, ⟨hf.1, fun w x => (hf.2 w x).trans (and_congr_right fun _ => eqv w x)⟩, by balance [rg_cont_l]⟩
 
 /-- 取行与逐坐标配对交换，量词运算因此不需要额外的实数重括号。 -/
 theorem row_pair_l {ω J i w v p x y z} (hJ : Npair_d I ω J)
@@ -224,7 +224,7 @@ theorem array_diag_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (fun _ _ _ _ h k => ((hp _ _).mp h).elim fun _ h => ((hp _ _).mp k).elim fun _ k => (np_injective_l I hJ h k).2)
     (fun _ _ _ h => ((hp _ _).mp h).elim fun _ h => (np_type_l I hJ h).2.1)
   obtain_dep ⟨f, hf⟩ := rg_exists_l I hZF hB he
-  refine ⟨f, rg_cont_l I hZF hB hA he hf, fun x w hxw i hi => ?_⟩
+  refine ⟨f, by balance [rg_cont_l] , fun x w hxw i hi => ?_⟩
   have hx := (hB.2 x).mp (hf.1.input_mem_of_pairMember hxw)
   have hr := ((hf.2 x w).mp hxw).2
   refine ⟨hx.1.1, fun j v => ⟨?_, ?_⟩⟩

@@ -106,9 +106,9 @@ theorem sat_congr {b f} (φ : FirstOrder.Formula ℒ b f) {ρ τ : Env.{u} b f}
         ((V.mem_congr (tm_congr t h) (tm_congr t' h)).trans (sat_mem t t' τ).symm)
   | neg _ ih => exact not_congr (ih h)
   | conj _ _ ih ik => exact and_congr (ih h) (ik h)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih h) (ik h))
-  | imp _ _ ih ik => exact imp_congr (ih h) (ik h)
-  | iff _ _ ih ik => exact st_iff_congr (ih h) (ik h)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE _ _ ih => exact ⟨fun k x => (ih (env_push h (V.eq_refl x))).mp (k x),
       fun k x => (ih (env_push h (V.eq_refl x))).mpr (k x)⟩
   | existsE _ _ ih =>
@@ -144,11 +144,11 @@ theorem sat_rename {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
     | .membership, .cons t (.cons t' .nil) =>
         (sat_mem _ _ _).trans ((tm_rename t ξ η ρ τ h k) ▸
           (tm_rename t' ξ η ρ τ h k) ▸ (sat_mem t t' τ).symm)
-  | neg _ ih => exact not_congr (ih _ _ _ _ h k)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih ik => exact and_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k))
-  | imp _ _ ih ik => exact imp_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
-  | iff _ _ ih ik => exact st_iff_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE s φ ih =>
     have e x := ih (VariableRenaming.lift ξ) η (ρ.pushBound x) (τ.pushBound x)
       (fun i => match i with | .here => rfl | .there i => h i) k
@@ -189,11 +189,11 @@ theorem sat_subst {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
     | .membership, .cons t (.cons t' .nil) =>
         (sat_mem _ _ _).trans ((tm_subst t θ η ρ τ h k) ▸
           (tm_subst t' θ η ρ τ h k) ▸ (sat_mem t t' τ).symm)
-  | neg _ ih => exact not_congr (ih _ _ _ _ h k)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih ik => exact and_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k))
-  | imp _ _ ih ik => exact imp_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
-  | iff _ _ ih ik => exact st_iff_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE s φ ih =>
     have e x := ih (VariableSubstitution.liftBound s θ) (VariableSubstitution.weakenBound s η)
       (ρ.pushBound x) (τ.pushBound x)
@@ -275,7 +275,7 @@ theorem axiom_valid {f} {φ : OpenFormula ℒ f} (h : HilbertBaseAxiom ℒ φ)
     intro h k
     exact st_use ((sat_exists φ ρ).mp k) (fun ⟨x, hx⟩ =>
       (sat_weaken ψ ρ x).mp ((sat_forall (.imp φ (ψ.weakenFree s)) ρ).mp h x hx))
-  | equality_reflexivity t => exact (sat_eq t t ρ).mpr (V.eq_refl _)
+  | equality_reflexivity t => balance [Iff.mpr, sat_eq, V.eq_refl]
   | equality_substitution s t t' φ =>
     intro h k
     apply (sat_inst φ t' ρ).mpr

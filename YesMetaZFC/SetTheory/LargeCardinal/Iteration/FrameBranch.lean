@@ -61,7 +61,7 @@ theorem It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin 
       (tree.diagram.order.trans x _ _ xv vh) (tree.diagram.order.trans y _ _ yw wh)
   · intro x y xy hy
     obtain_dep ⟨v,i,s,hs,ps,yv⟩ := (iff y).mp hy
-    exact (iff x).mpr ⟨v,i,s,hs,ps,tree.diagram.order.trans x y (v (idx 7)) xy yv⟩
+    exact (iff x).mpr ⟨v,i,s,hs,ps,by balance [tree.diagram.order.trans]⟩
   · intro i hi
     obtain_dep ⟨s,_,hs⟩ := h.function.2.1 i hi
     obtain_dep ⟨v,code,frame⟩ := h.rows i s hs

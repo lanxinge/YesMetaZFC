@@ -33,7 +33,7 @@ theorem row_pil_dense_l {ω χ H c J d N S α B R b D V E p τ K}
   have hηn := check_name_l M (check_range_l M hZF) h.base hη
   have hqE := (regular_mem_l L σ η).1 p q (k.mem p hm.1) ⟨hq, hqm.2.1, k.below q p hq hpq⟩
     ((row_mem_force_l hZF h.order L k hm.1 hσ hηn).mp hση)
-  exact_pack ⟨q, σ, γ, η, hq, hpq, hqm, row_quot_lower_mono_l hZF h L k hq hpq hK hσ hτ hν hσK hστ hl,
+  exact_pack ⟨q, σ, γ, η, hq, hpq, hqm, by balance [row_quot_lower_mono_l hZF] ,
     hσ, hγ, hη, row_quot_accept_l hZF h.order L k hσ hq hpq hK hσK hγ hl, hqE⟩
 
 end YesMetaZFC.Model.Forcing.Internal

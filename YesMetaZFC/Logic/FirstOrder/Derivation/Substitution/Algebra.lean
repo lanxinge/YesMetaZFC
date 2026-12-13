@@ -256,8 +256,8 @@ end VariableSubstitution
     (τ : VariableSubstitution σ sourceFree bound targetFree)
     {sort : σ.SortSymbol} (term : Term σ bound sourceFree sort) :
     (term.weakenFree introduced).substituteFree (VariableSubstitution.liftFree introduced τ) =
-      (term.substituteFree τ).weakenFree introduced :=
-  Term.substituteMapped_weakenFree_boundId introduced τ term
+      (term.substituteFree τ).weakenFree introduced := by
+  balance [Term.substituteMapped_weakenFree_boundId]
 
 @[subst_free] theorem Arguments.substituteFree_nil_m
     {bound sourceFree targetFree : SortContext σ}

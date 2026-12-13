@@ -48,7 +48,7 @@ theorem kc_check_hmem_l {ω θ X z f g : M.Domain} (hw : M.IsOmega ω) (dc : Dc_
   have wX := ZF.h_ordinal_l I Z lim hX wθ
   rcases kc_collapse_alternative_l Z hw dc hz zw index real shape with ⟨c,cf,d⟩ |
     ⟨D,R,Y,F,x,sub,read,root,trans,bij,zx,edges⟩
-  · exact .inl ⟨c,kq_function_hmem_l Z hw lim wθ hX wX wX (fn0_function_l kp cf),cf,d⟩
+  · exact .inl ⟨c,by balance [kq_function_hmem_l, fn0_function_l] ,cf,d⟩
   · have dX := ZF.h_subsets_l I Z lim hX wX D sub
     obtain_dep ⟨e,inv,_⟩ := ZF.exists_inverseBijectionWithPairs Z I bij
     obtain_dep ⟨i,inc⟩ := ZF.exists_inclusionInjection Z I sub
@@ -198,6 +198,6 @@ theorem kc_stage_collapse_l {ω θ K d S X a R Y e U l j A B f g b : M.Domain}
       (kc_check_hmem_l Z hw dc lim wθ hK hz zw index)
   have target := (kc_check_move_l Z hw trX trY src dst iterate
     (points wj (nj z zw) (fixed trY dst iterate wj nj fX index.fst) (fixed trY dst iterate wj nj gX index.snd))).mp source
-  exact ⟨z,hz,kc_check_recover_l target Breal bY bf valid⟩
+  exact ⟨z,hz,by balance [kc_check_recover_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

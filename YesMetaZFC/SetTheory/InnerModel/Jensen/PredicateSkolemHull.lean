@@ -65,7 +65,7 @@ theorem Ra_sw_closed_d.witness_l (Z : M.Models ZF) {ω A B α β c C R L H u a i
     ⟨fun j => [z, ⟨a, aC⟩, ⟨i, iC⟩, ⟨s, sC⟩].get j, fun _ => z⟩
   have graph := ja_skw_l Z hw oa hC hs same ρ ha hi
   obtain_dep ⟨x, hx, _⟩ := graph.2 (ex.elim fun y h => ⟨⟨y, h.1⟩, h.2⟩)
-  have val : Ra_sw_val_d k A C L u a i s x.val := (pr_skw_read_l Z oa hC ob hL hs same (ρ.push x)).mp hx
-  exact ⟨x.val, h.2 u hu a n F r ha i hi b hb s hf x.val x.property val, graph.1 x hx⟩
+  have val : Ra_sw_val_d k A C L u a i s x.val := by balance [Iff.mp, pr_skw_read_l, ρ.push]
+  exact ⟨x.val, by balance [h.2, x.val, x.property] , graph.1 x hx⟩
 
 end YesMetaZFC.SetTheory.InnerModel

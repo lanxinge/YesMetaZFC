@@ -149,7 +149,7 @@ theorem root_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hField
   rcases hField with rfl | rfl
   · exact hCode
-  · exact PureSourceCoding.quotation_natural h𝒩 formula
+  · balance [PureSourceCoding.quotation_natural]
 
 /-- 实际根节点在全部内部自然数输入上保持，不再作为行归约的额外前提。 -/
 theorem root_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -162,7 +162,7 @@ theorem root_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hField
     rcases hField with rfl | rfl
     · exact hCode
-    · exact PureSourceCoding.quotation_natural h𝒩 formula
+    · balance [PureSourceCoding.quotation_natural]
   exact (PureSourceCoding.node_agrees h𝒩 1 hFields).trans
     (congrArg (fun conclusion => PureSourceCoding.node (canonical h𝒩) 1 [code, conclusion])
       (quotation_agrees h𝒩 formula))
@@ -180,7 +180,7 @@ theorem proof_trace (code : 𝒩.Carrier .set) (formula : SetSentence) :
         ∀ row, mem 𝒩 row trace → Row 𝒩 row trace := by
   unfold Proof
   rw [ReducedProofPresentation.graph_condition]
-  exact _root_.YesMetaZFC.Automation.ObjectTrace.condition_satisfies _ _ _ _
+  balance [_root_.YesMetaZFC.Automation.ObjectTrace.condition_satisfies]
 
 /-- 比较式的证明码量词精确落在内部自然数及其初始段上。 -/
 theorem comparison_naturals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula : SetSentence) :
@@ -227,10 +227,10 @@ theorem comparison_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (for
   rw [← omega_agrees h𝒩]
   constructor
   · rintro ⟨code, hCode, hProof, hSmaller⟩
-    exact ⟨code, hCode, (hPositive code hCode).mp hProof, fun smaller hLess hProof =>
+    exact ⟨code, hCode, by balance [Iff.mp, hPositive] , fun smaller hLess hProof =>
       hSmaller smaller hLess ((hNegative smaller (member_natural h𝒩 hCode hLess)).mpr hProof)⟩
   · rintro ⟨code, hCode, hProof, hSmaller⟩
-    exact ⟨code, hCode, (hPositive code hCode).mpr hProof, fun smaller hLess hProof =>
+    exact ⟨code, hCode, by balance [Iff.mpr, hPositive] , fun smaller hLess hProof =>
       hSmaller smaller hLess ((hNegative smaller (member_natural h𝒩 hCode hLess)).mp hProof)⟩
 
 /-- 对当前句子及其否定补齐自然数证明图对应，即可填入实际纯 Rosser 合同。 -/

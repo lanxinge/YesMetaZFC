@@ -64,7 +64,7 @@ theorem wsk_choice_decode_l {ω c X u a i t s p x : M.Domain}
 theorem wsk_choice_unique_l {ω c X u p x y : M.Domain}
     (hx : Wsk_choice_d I ω c X u p x) (hy : Wsk_choice_d I ω c X u p y) : x = y := by
   obtain_dep ⟨a, i, t, s, ht, hp, hx⟩ := hx
-  exact wsk_value_unique_l I hx ((wsk_choice_decode_l I ht hp).mp hy)
+  balance [wsk_value_unique_l, Iff.mp, wsk_choice_decode_l]
 
 /-- 实际代码池、有限参数池及其完整唯一值函数图。 -/
 structure Wsk_d (ω c X u C S T D K : M.Domain) : Prop where

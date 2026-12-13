@@ -17,7 +17,7 @@ include inj full hM hN
 /-- 全内部分离的见证沿成员满图保持，固定代数句由实际同构保持。 -/
 theorem image_sc_theory_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (root : Smdl_d I c X R) (h : Sc_theory_d I ω X R) : Sc_theory_d J (e ω) (e X) (e R) := by
-  refine ⟨image_sc_separation_l e inj full hM hN hw hw' root.2.1 h.separation,fun _ η => ?_⟩
+  refine ⟨by balance [image_sc_separation_l, root.2.1, h.separation] ,fun _ η => ?_⟩
   obtain_dep ⟨f,_,onto,_,rel⟩ := image_smdl_iso_l e inj full K L root
   obtain_dep ⟨a,ha⟩ := root.2.1
   let ρ : Env (smdl_structure_l I (R := R) root.2.1) 0 := ⟨Fin.elim0,fun _ => ⟨a,ha⟩⟩
@@ -45,7 +45,7 @@ theorem image_sc_uniform_l {ω c X R D : M.Domain} (hw : M.IsOmega ω) (hw' : N.
     intro x hx
     obtain_dep ⟨y,hy,rel⟩ := total (e x) (mem.mpr hx)
     obtain ⟨y,hy₀,rfl⟩ := (full X y).mp hy
-    exact ⟨y,hy₀,(truth x y (tr A hA x hx) hy₀).mpr rel⟩
+    exact ⟨y,hy₀,by balance [Iff.mpr, truth, tr]⟩
   obtain_dep ⟨B,C,hB,hC,fn,choose⟩ := (sc_uniform_mem_l I hM.1 tr root hD).mp h
     E F n r i j f A space program hr hi hj (fun eq => hij (congrArg e eq)) hf hA sub₀ total₀
   have ff := fn0_function_l K fn
@@ -53,6 +53,6 @@ theorem image_sc_uniform_l {ω c X R D : M.Domain} (hw : M.IsOmega ω) (hw' : N.
   refine_pack ⟨e B,e C,mem.mpr hB,mem.mpr hC,fn',fun x y edge => ?_⟩
   obtain_dep ⟨a,b,edge₀,rfl,rfl⟩ := (image_entries_l e full ff.1.1 x y).mp edge
   have bounds := fn.bound_l edge₀
-  exact (truth a b (tr A hA a bounds.1) (tr C hC b bounds.2)).mp (choose a b edge₀)
+  balance [Iff.mp, truth, tr, bounds.1, bounds.2, (choose a b edge₀)]
 
 end YesMetaZFC.SetTheory.Internal

@@ -225,7 +225,7 @@ theorem woodin_rank_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
       hFX hm hn ultra crit'.image bound cover' missing
   exact_pack ⟨L, K, F, R, V₀, Y, j, hL, hκL, hνL, hωL, rL, sL, hV₀, short, source,
     J, O, Z, D, p, T, V, q, c, C, Q, system, limit, code, wf, elementary, collapse, factor, strength, exact_strength, level,
-    sc_v_inaccessible_l hZF hX hLX hωL rL sL,
+    by balance [sc_v_inaccessible_l] ,
     short.local_l hZF hX hr.isLimitOrdinal hLX hFX source.code,hYX⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -575,7 +575,7 @@ theorem woodin_game_type_l (hZFC : M.Models ZFC) {δ η : M.Domain}
     (ZF.v_ordinal_mem_l I hZF hY hμ.predecessor_mem) pool
   obtain_dep ⟨p, code⟩ := tt_max_query_l hZF hω hn.predecessor_mem pool
   exact_pack ⟨n, κ, B, U, D, P, r, t, v, p, q, hn, above, hk, language, type, drop, elastic,
-    ⟨v, drop, elastic⟩, kept, last, code, (code.2 μ Y c R r δ t η hY model type last).mpr hμ⟩
+    ⟨v, drop, elastic⟩, kept, last, code, by balance [Iff.mpr, code.2]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -630,7 +630,7 @@ theorem woodin_game_reset_l (hZFC : M.Models ZFC) {δ η B S e : M.Domain}
     nodeCode, ?_, rootCode, ?_, maxCode, maxTrue⟩
   · exact (nodeCode.2 c Y R r δ t S model (v_transitive_l I hY) type first').mpr
       ⟨e, type.constants e heU, set, (tg_node_empty_l I hZF.1 he).mpr root⟩
-  · exact (rootCode.2 c Y R r δ t S model (v_transitive_l I hY) type first').mpr root
+  · balance [Iff.mpr _ root, rootCode.2, (v_transitive_l I hY)]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -683,6 +683,6 @@ theorem woodin_elastic_step_l {δ η : M.Domain} (hd : Woodin_d I δ)
     low n s hn hs κ hκδ
   have exceeds := tx_exceeds_same_l hZF hω hκτ hY₃ upper hu hY₁ lower hw h₂ h₃.predecessor_mem
   exact_pack ⟨κ, τ, B, U, D, u, C, V, W, w, q, p, hακ, hκτ, hτδ, language, language', hu, hw,
-    elastic, elastic', exceeds, ee_one_step_l hZFC hω prog language hτ hτδ language'.rank language'.constants elastic exceeds⟩
+    elastic, elastic', exceeds, by balance [ee_one_step_l, language'.rank, language'.constants]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

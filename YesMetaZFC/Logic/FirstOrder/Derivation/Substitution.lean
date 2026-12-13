@@ -96,9 +96,7 @@ theorem forall_elim_newest {σ : Signature.{u, v, w}}
     {Γ : Context σ free} {body : OpenFormula σ (sort :: free)}
     (hUniversal : Derives T Γ (body.forallFreeTop sort)) :
     Derives T (FreshVariable.extendContext sort Γ) body := by
-  have hWeakened : Derives T (FreshVariable.extendContext sort Γ)
-      ((body.forallFreeTop sort).weakenFree sort) := by balance [free_renaming, VariableRenaming.weaken]
-  exact forall_elim_newest_weakened hWeakened
+  balance [forall_elim_newest_weakened, free_renaming, VariableRenaming.weaken]
 
 /-- fresh 上下文中的公式可用 newest 变量引入对应存在式。 -/
 theorem exists_intro_newest {σ : Signature.{u, v, w}}
@@ -146,11 +144,11 @@ theorem theory_cut {σ : Signature.{u, v, w}}
   rcases hFormula with ⟨proof⟩
   induction proof with
   | logical_axiom hAxiom =>
-      exact logical_axiom hAxiom
+      balance [logical_axiom]
   | @theory_axiom free sentence hTheory =>
       cases free with
       | nil =>
-          exact replay hTheory
+          balance [replay]
       | cons head tail =>
           simpa [Formula.fromSentence, Formula.renameFree,
             Renaming.emptyFree] using
@@ -161,9 +159,9 @@ theorem theory_cut {σ : Signature.{u, v, w}}
   | modus_ponens _ _ ihAntecedent ihImplication =>
       balance [modus_ponens]
   | forall_generalization _ ihFormula =>
-      exact forall_generalization ihFormula
+      balance [forall_generalization]
   | free_strengthening _ ihFormula =>
-      exact free_strengthening ihFormula
+      balance [free_strengthening]
   | free_substitution substitution _ ihFormula =>
       balance [free_substitution]
 

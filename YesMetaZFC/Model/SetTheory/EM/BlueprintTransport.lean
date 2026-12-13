@@ -196,7 +196,7 @@ theorem bp_elementary_rebase_l
     obtain_dep ⟨m,hm,pfn⟩ := (family.params p).mp hp'
     refine_pack ⟨hJ,a,n,p,task,fun s hs si => ?_⟩
     obtain_dep ⟨t,ht,ti,tr⟩ := lift hs si
-    exact (tr ha hn' hm (fn0_of_function_l kp pfn)).mpr (htruth t ht ti)
+    balance [Iff.mpr, tr, fn0_of_function_l, (htruth t ht ti)]
   · rintro ⟨hJ,a,n,p,task,htruth⟩
     obtain_dep ⟨v,hv,p',hp',pair⟩ := (family.domain j).mp hJ
     obtain_dep ⟨a',ha',n',hn',av⟩ := (family.labels v).mp hv
@@ -208,7 +208,7 @@ theorem bp_elementary_rebase_l
     have hs : Fn0_d n K s := (fn0_of_function_l kp sf.1.1).mono_target_l sub
     obtain_dep ⟨t,ht,ti,tr⟩ := lift hs si
     have hp := fn0_of_function_l kp pfn
-    exact (hD.read_l I ind hJ task ha hn' hm hp ht ti).mpr ((tr ha hn' hm hp).mp (htruth s hs si))
+    balance [Iff.mpr, hD.read_l, ((tr ha hn' hm hp).mp (htruth s hs si))]
 
 /-- 两边的实际坍塌层分别由各自的项商产生。在同一个种子与同一高度下，
     层与任务池的唯一性允许使用两个实际 club 逐码比较原蓝图。 -/

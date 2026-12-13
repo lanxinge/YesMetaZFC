@@ -73,7 +73,7 @@ private theorem countable_cover_l (e₀ : Nat → M.Domain) (he₀ : Function.Su
   obtain_dep ⟨v, hvω, hxv⟩ := hinj.1.2.2 x hx
   obtain ⟨i, hiω, rfl⟩ := (he ω v).mp hvω
   obtain_dep ⟨y, hyZ, hyi⟩ := selem_entry_witness_l I' hM'.2 htr' hE hω' hSub' hElem' hFN (hωZ i hiω) ⟨x, hxv⟩
-  have hxZ : x ∈ Z := hinj.2 y x (e i) hyi hxv ▸ hyZ
+  have hxZ : x ∈ Z := by balance [hinj.2 y] ▸ hyZ
   obtain_dep ⟨a, haN, haX, hax⟩ := (ng_ground_trace_l hZFC hω hχ hωχ hH hM.2 hSub hElem O hU
     (memN 0) (memN 1) (memN 2) (memN 3) (memN 4) hJ hu' hbU hm hq e hv x).mp
       ⟨(hZ x).mp hxZ, hXe.symm ▸ hxX⟩

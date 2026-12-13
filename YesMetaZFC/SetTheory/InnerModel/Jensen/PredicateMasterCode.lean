@@ -149,6 +149,6 @@ theorem Ra_p1_d.master_l (Z : M.Models ZF) {ω A α c C ρ p : M.Domain}
   obtain_dep ⟨_, _, D, no, pC, a, n, F, r, i, iw, e, ew, he, ha, spec⟩ := h.2.1
   have empty := Structure.IsSequenceOfLength.empty I he
   have hs : M.IsSetFunctionFromTo I e e ρ := ⟨empty.2.1, empty.2.2, fun b hb => (he b hb).elim⟩
-  exact no (hQ.subset_mem_l Z hw oa hC pC sub qC ew hs iw ha spec)
+  balance [no, hQ.subset_mem_l]
 
 end YesMetaZFC.SetTheory.InnerModel

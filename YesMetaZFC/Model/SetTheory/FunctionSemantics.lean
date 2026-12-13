@@ -203,9 +203,9 @@ theorem eq_of_pairMember_iff {ℳ : Structure.{u}}
   rw [hLeft.mem_iff_pairMember, hRight.mem_iff_pairMember]
   constructor
   · rintro ⟨input, output, hCode, hMember⟩
-    exact ⟨input, output, hCode, (hPairs input output).mp hMember⟩
+    exact ⟨input, output, hCode, by balance [Iff.mp, hPairs]⟩
   · rintro ⟨input, output, hCode, hMember⟩
-    exact ⟨input, output, hCode, (hPairs input output).mpr hMember⟩
+    exact ⟨input, output, hCode, by balance [Iff.mpr, hPairs]⟩
 end IsSetRelation
 namespace IsRestrictionOf
 /-- 单值函数的任意限制仍是单值函数。 -/
@@ -218,7 +218,7 @@ theorem isSetFunction {ℳ : Structure.{u}}
   constructor
   · exact hRestriction.1
   · intro input first second hFirst hSecond
-    apply hFunction.2 input first second
+    refine_balance [hFunction.2 input]
     · exact (hRestriction.2 input first).mp hFirst |>.2
     · exact (hRestriction.2 input second).mp hSecond |>.2
 /-- 函数在其定义域子集上的限制以该子集为精确定义域。 -/

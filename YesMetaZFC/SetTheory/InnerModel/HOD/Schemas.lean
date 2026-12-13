@@ -34,10 +34,10 @@ noncomputable def ha_rel_m (k : Bool) : {n d : Nat} → Formula 1 n → Term d �
       (Definitional.Term.freeSupport_bind_of_closed e he t).trans hφ.2⟩
   case atom _ _ ts =>
     simp only [ha_rel_m, Definitional.Formula.FreeClosed]
-    exact (Definitional.TermVector.freeClosed_bind_iff_of_closed e he ts).mpr hφ
+    balance [Iff.mpr, Definitional.TermVector.freeClosed_bind_iff_of_closed]
   case neg φ ih =>
     simp only [ha_rel_m, Definitional.Formula.FreeClosed]
-    balance [ih hφ]
+    balance [ih]
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     simp only [ha_rel_m, Definitional.Formula.FreeClosed]
     exact ⟨ih hφ.1 A e hA he, jh hφ.2 A e hA he⟩
@@ -136,9 +136,9 @@ theorem ha_tc_closed_l (hZF : M.Models ZF) {k : Bool} {A x S : M.Domain}
       simp only [schema_read, φ]
       exact (tc_sat_l _ _ _).trans
         ⟨fun h => tc_unique_l hZF.1 h tc,fun eq => eq.symm ▸ tc⟩)
-  apply ha_of_members_l hZF defined
+  refine_balance [ha_of_members_l]
   obtain_dep ⟨T,trans,inside,all⟩ := hx
-  exact fun y hy => ⟨T,trans,tc.2.2 T trans inside y hy,all⟩
+  exact fun y hy => ⟨T,trans,by balance [tc.2.2] ,all⟩
 
 theorem ha_power_l (hZF : M.Models ZF) {k A X} (hX : Ha_d (M := M) k A X) :
     ∃ S, Ha_d k A S ∧ ∀ z, M.mem z S ↔ M.MemberSubset z X ∧ Ha_d k A z := by
@@ -216,7 +216,7 @@ theorem ha_model_collection_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} 
   refine ⟨⟨S, hs⟩, fun x hx => ?_⟩
   obtain_dep ⟨y, hyB, hy⟩ := hB x.val hx
   obtain ⟨hyH, hyφ⟩ := (sat x.val y).mp hy
-  exact ⟨⟨y, hyH⟩, (hS y).mpr ⟨v_transitive_l I hv B hBV y hyB, hyH⟩,
+  exact ⟨⟨y, hyH⟩, (hS y).mpr ⟨by balance [v_transitive_l] , hyH⟩,
     (tr x ⟨y, hyH⟩).mp hyφ⟩
 
 end YesMetaZFC.SetTheory.InnerModel

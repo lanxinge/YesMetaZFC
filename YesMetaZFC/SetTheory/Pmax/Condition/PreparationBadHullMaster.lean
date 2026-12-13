@@ -46,7 +46,7 @@ theorem co_lcoll_prefix_l {ω κ δ Λ B R P Q p : M.Domain}
       exact_pack ⟨η,ν,hx,(kpair_injective_l M (eq ▸ uz) hx).1 ▸ ξδ,νκ,yη⟩
     · obtain_dep ⟨_,i⟩ := ZF.exists_inclusionInjection Z I vsub
       obtain_dep ⟨_,j⟩ := pc.2.2
-      exact ZF.exists_compositionInjection Z I i j
+      balance [ZF.exists_compositionInjection Z]
   refine ⟨v,vB,cut,fun u uv => ?_⟩
   have uc := (early.1 u).mp uv.1
   have uP := (lcoll_on_sub_l K sub early whole).1 u uv.1
@@ -142,7 +142,7 @@ theorem co_lcoll_prefix_mem_l {ω κ δ Λ B R P Q p s t : M.Domain}
       have data := (co_lcoll_mem_conflict_sat_l (kp_pair_l (ZF.modelsKP ZN)) ZN.1 η
         (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
         (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12)).mp h
-      exact (Formula.satisfies_falsum_iff η).mpr (co_lcoll_mem_conflict_l CN data g rg))
+      balance [Iff.mpr, Formula.satisfies_falsum_iff, co_lcoll_mem_conflict_l])
     Z CM ρ (lcoll_on_order_l Z whole).1 rp.1 rp.2.1 bad
 
 end YesMetaZFC.SetTheory.Pmax
@@ -259,8 +259,8 @@ theorem co_lcoll_bad_proj_over_l {ω κ γ ζ Λ C S L Q P R b c μ s ν σ τ r
   have beq : b₀ = b := Z.1.eq_of_same_members _ _ fun x => ⟨fun h => (eb x h).elim,fun h => (empty x h).elim⟩
   have bu : U b := beq ▸ gu.upward d b₀ du b₀L (top d (gu.proper d du).1)
   have kEq : a₀ κ = a κ := by balance [qval_unique_l, check_map_change_l]
-  have eEq : e₀ κ = e κ := (gval_check_map_l O Z g pg e₀ ev₀ κ (e κ)).mp
-    ((gval_check_map_l O Z g bg e ev κ (e κ)).mpr rfl)
+  have eEq : e₀ κ = e κ := by
+    balance [Iff.mp, gval_check_map_l, ((gval_check_map_l O Z g bg e ev κ (e κ)).mpr rfl)]
   have jk : j (a κ) = e κ := (jc κ).trans eEq
   have eval t A (v : Qval_d M L Q L U t A) : Qval_d M P R P G t (j A) := by
     obtain_dep ⟨A',v'⟩ := name_value_l (R := R) (z := P) (U := G) (incl.2.2.2.2 t (qval_name_l v))
@@ -359,10 +359,10 @@ theorem co_lcoll_bad_master_l {ω κ δ γ ζ Λ B R C S L Q P J b c μ s ν σ 
         (Fin.cases (qval_name_l va) (fun _ => qval_name_l vY))) i
   have fv := (forces_regular_l O Z φ ρ names).1 p p₂ (g.proper p pg).1 p₂p force
   obtain_dep ⟨m,n⟩ := (forces_conj_l (.mem (.bound 0) (.bound 1)) (.mem (.bound 2) (.bound 3)) ρ p₂).mp fv
-  have m₂ : Mem_force_d M P J P p₂ μ₀ s := (forces_mem_l Z.1 (.bound 0) (.bound 1) ρ p₂).mp m
+  have m₂ : Mem_force_d M P J P p₂ μ₀ s := by balance [Iff.mp, forces_mem_l, Z.1]
   obtain_dep ⟨p₀,p₀B,cut,force₀⟩ := co_lcoll_prefix_mem_l CM hw hκ δΛ early whole p₂q.1 nμ₀.1 ns m₂
   exact_pack ⟨α,X,X₀,A,p₂,p₀,μ₀,a,ακ,xK,xsmall,xC,qX,tr,read₀,small₀,readA,smallA,p₂q,pm,lower,nμ₀,ha,m₂,
-    (forces_mem_l Z.1 (.bound 2) (.bound 3) ρ p₂).mp n,p₀B,cut,force₀⟩
+    by balance [Iff.mp, forces_mem_l, Z.1] ,p₀B,cut,force₀⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_2_PreparationBadHullMaster

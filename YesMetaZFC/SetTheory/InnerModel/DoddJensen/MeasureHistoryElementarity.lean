@@ -147,7 +147,7 @@ theorem Dj_history_d.formula_l (Z : M.Models ZF) {D X U α L Q G K V : M.Domain}
   have forms a (ha : a ∈ B) : a.2.FreeClosed ∧ Pr_sigma1_d a.2 := by
     rcases List.mem_cons.mp ha with rfl | ha
     · exact ⟨cp, dp⟩
-    · exact hA.form a ha
+    · balance [hA.form]
   have read a (ha : a ∈ B) : Dj_lim_support_read_d M a.2 B := by
     rcases List.mem_cons.mp ha with rfl | ha
     · exact fun k h dst tr => hA.read k h dst fun r hr => tr r (List.mem_cons_of_mem _ hr)

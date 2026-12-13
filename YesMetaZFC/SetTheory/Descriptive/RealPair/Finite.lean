@@ -257,7 +257,7 @@ theorem rp_graph_l (hZF : M.Models ZF) {ω B J} (hB : Baire_d I ω B) (hJ : Npai
       obtain_dep ⟨x, y, hc, ht⟩ := (hp p t).mp ht
       obtain_dep ⟨x', y', hc', hu⟩ := (hp p u).mp hu
       obtain ⟨rfl, rfl⟩ := I.injective hc hc'
-      exact rp_unique_l I hZF.1 ht hu)
+      balance [rp_unique_l, hZF.1])
     (by
       intro p t hpP ht
       obtain_dep ⟨x, hx, y, hy, hc⟩ := (hP p).mp hpP
@@ -279,7 +279,7 @@ theorem rp_graph_l (hZF : M.Models ZF) {ω B J} (hB : Baire_d I ω B) (hJ : Npai
     obtain_dep ⟨u, v, hu, hv, hd, hk⟩ := (eqn q t).mp hu
     obtain ⟨rfl, rfl⟩ := rp_injective_l I hZF.1 hJ ((hB.2 x).mp hx) ((hB.2 y).mp hy)
       ((hB.2 u).mp hu) ((hB.2 v).mp hv) ht hk
-    exact I.unique hc hd
+    balance [I.unique]
   · intro t ht
     obtain_dep ⟨x, y, hx, hy, hr⟩ := rp_decode_l I hZF hJ ((hB.2 t).mp ht)
     obtain_dep ⟨p, hp⟩ := I.total x y
@@ -311,7 +311,7 @@ theorem rp_open_l (hZF : M.Models ZF) {ω B A J U} (hB : Baire_d I ω B)
     refine ⟨r, (hA r).mpr ⟨n, hn, hrf⟩, (rp_subset_l I hJ hs ht hst hr).mpr ⟨hsx, hty⟩, fun w hw hrw => ?_⟩
     obtain_dep ⟨u, v, huf, hvf, hp⟩ := rp_decode_l I hZF hJ ((hB.2 w).mp hw)
     obtain_dep ⟨hsu, htv⟩ := (rp_subset_l I hJ hs ht hst hp).mp hrw
-    exact hu u v w ((hB.2 u).mpr huf) ((hB.2 v).mpr hvf) hp hsu htv
+    balance [hu, Iff.mpr, hB.2]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -340,7 +340,7 @@ theorem fp_unique_l (hE : Extensional M) {ω J r s t u v} (hJ : Npair_d I ω J)
 theorem fp_type_l (hZF : M.Models ZF) {ω A J r s t} (hA : Fseq_space_d I ω ω A)
     (hJ : Npair_d I ω J) (h : Fp_d I ω J r s t) : M.mem r A ∧ M.mem s A ∧ M.mem t A := by
   obtain_dep ⟨n, hn, hs, ht, hp⟩ := h
-  exact ⟨(hA r).mpr ⟨n, hn, rp_type_l I hZF hJ hs ht hp⟩, (hA s).mpr ⟨n, hn, hs⟩, (hA t).mpr ⟨n, hn, ht⟩⟩
+  exact ⟨(hA r).mpr ⟨n, hn, by balance [rp_type_l]⟩, (hA s).mpr ⟨n, hn, hs⟩, (hA t).mpr ⟨n, hn, ht⟩⟩
 
 theorem fp_decode_l (hZF : M.Models ZF) {ω A J r} (hA : Fseq_space_d I ω ω A)
     (hJ : Npair_d I ω J) (hr : M.mem r A) : ∃ s t, Fp_d I ω J r s t := by

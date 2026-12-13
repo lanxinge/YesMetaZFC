@@ -25,7 +25,7 @@ theorem dfc_weaken_closed_l (k : Nat) {d : Nat} {t : Definitional.Term d} (h : t
     (dfc_weaken k t).freeSupport = [] := by
   induction k with
   | zero => exact h
-  | succ k ih => exact (Definitional.Term.freeSupport_weaken (dfc_weaken k t)).trans ih
+  | succ k ih => balance [Eq.trans, Definitional.Term.freeSupport_weaken, dfc_weaken]
 
 def dfc_tv_weaken : (k : Nat) → {c d : Nat} → Definitional.TermVector c d → Definitional.TermVector c (d + k)
   | 0, _, _, tv => tv
@@ -35,7 +35,7 @@ theorem dfc_tv_weaken_closed_l (k : Nat) {c d : Nat} {tv : Definitional.TermVect
     (dfc_tv_weaken k tv).FreeClosed := by
   induction k with
   | zero => exact h
-  | succ k ih => exact (Definitional.TermVector.freeClosed_weaken (dfc_tv_weaken k tv)).mpr ih
+  | succ k ih => balance [Iff.mpr, Definitional.TermVector.freeClosed_weaken, dfc_tv_weaken]
 
 theorem dfc_ofFn_closed_l {c d : Nat} {terms : Fin c → Definitional.Term d}
     (h : ∀ i, (terms i).freeSupport = []) : (Definitional.TermVector.ofFn terms).FreeClosed :=

@@ -60,6 +60,6 @@ theorem omega_first_crossing_l {ω E i : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨m, _, hm, first⟩ := ordinal_min_l hZF φ ρ (hw.members_areOrdinals (ZF.modelsKP hZF) n hn) ((sat n).mpr ⟨hn, v, nv, hv⟩)
   obtain_dep ⟨hm, w, mw, hw'⟩ := (sat m).mp hm
   exact_pack ⟨m, w, hm, mw, hw', fun j x hj jx => Classical.byContradiction fun hx =>
-    first j hj ((sat j).mpr ⟨hw.transitive (ZF.modelsKP hZF) m hm j hj, x, jx, hx⟩)⟩
+    first j hj ((sat j).mpr ⟨by balance [hw.transitive, ZF.modelsKP] , x, jx, hx⟩)⟩
 
 end YesMetaZFC.SetTheory.ZF

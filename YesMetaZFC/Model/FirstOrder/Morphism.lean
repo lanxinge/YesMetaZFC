@@ -117,7 +117,7 @@ theorem formula_iff_on_m (e : Str_emb ℳ 𝒩) {allow : σ.SortSymbol → Bool}
       change t.eval ρ = t'.eval ρ ↔ t.eval (ρ.map e.map) = t'.eval (ρ.map e.map)
       rw [← e.toFn_map.term_eval_eq, ← e.toFn_map.term_eval_eq]
       exact ⟨congrArg (e.map _), fun h => e.map_injective _ h⟩
-  | neg φ ih => exact not_congr (ih ok _)
+  | neg φ ih => balance [not_congr, ih]
   | conj φ ψ ih jh => exact and_congr (ih (Bool.and_eq_true_iff.mp ok).1 _) (jh (Bool.and_eq_true_iff.mp ok).2 _)
   | disj φ ψ ih jh => exact or_congr (ih (Bool.and_eq_true_iff.mp ok).1 _) (jh (Bool.and_eq_true_iff.mp ok).2 _)
   | imp φ ψ ih jh => exact imp_congr (ih (Bool.and_eq_true_iff.mp ok).1 _) (jh (Bool.and_eq_true_iff.mp ok).2 _)

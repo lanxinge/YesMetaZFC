@@ -211,7 +211,7 @@ theorem cl_ns_em_cut_l {ω B κ j θ ℓ γ : M.Domain} {s f : Nu_rep_m I Ω}
     have qr : Rd_entry_d q r R' ↔ (N).mem q r := (src'.2 q r).trans ((and_iff_right qY).trans (and_iff_right rY))
     have uv : Rd_entry_d u v R' ↔ M.mem x y := (src'.2 u v).trans ((and_iff_right uY).trans
       ((and_iff_right vY).trans (nu_pred_image_member_l I hU xu yv)))
-    exact qr.symm.trans (right.symm.trans (same.trans uv))
+    balance [qr.symm.trans, right.symm.trans, same.trans]
   have paired {m : Nat} (t : Fin m → G) {a i n l L r : M.Domain}
       (ha : Sformula_d I ω a l L r) (hi : M.mem i ω) (hn : M.mem n ω) (nn : Num_d m n) :
       ∃ x y, E x y ∧ Et_seed_eval_d I ω c X B V x ∧ Et_seed_eval_d J w d Y A V' y ∧

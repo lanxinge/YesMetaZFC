@@ -43,8 +43,7 @@ private theorem insert_forall {Δ : SortContext signature_m}
     (φ : Formula signature_m [] (.num :: Δ)) :
     (insert_m φ).forallFreeTop sort_m.num =
       Formula.weakenFree (σ := signature_m) sort_m.set (φ.forallFreeTop sort_m.num) := by
-  exact (Formula.renameMapped_forallFreeTop (σ := signature_m)
-    (VariableRenaming.weaken sort_m.set) φ).symm
+  balance [Eq.symm, Formula.renameMapped_forallFreeTop, sort_m.set]
 
 private theorem insert_induction {Δ : SortContext signature_m}
     (φ : Formula signature_m [] (.num :: Δ)) :
@@ -102,7 +101,7 @@ theorem induction_congr_m {Δ : SortContext signature_m} {T : Theory signature_m
     have h₆ := Derives.iff_elim_left h₅ (Derives.assumption List.mem_cons_self)
     have h₇ := Derives.imp_elim
       (Derives.context_weaken_cons (Derives.forall_elim_newest h₂)) h₆
-    exact Derives.iff_elim_right (Derives.context_weaken_cons (inst_next h₀)) h₇
+    balance [Derives.iff_elim_right, Derives.context_weaken_cons, inst_next]
   have h₅ := Derives.imp_elim (Derives.context_weaken_cons hᵢ) (Derives.conj_intro h₃ h₄)
   balance [Derives.forall_intro, Derives.iff_elim_left, Derives.forall_elim_newest]
 
@@ -134,7 +133,7 @@ theorem induction_rule_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theo
     {φ : Formula signature_m [] (.num :: Δ)}
     (h₀ : Derives T Γ (φ.instantiateFreeTop zero_m))
     (h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ)
-      (.imp φ (φ.substituteFree next_m))) : Derives T Γ (φ.forallFreeTop sort_m.num) :=
-  Derives.imp_elim (induction_derives_m hZ₂ φ) (Derives.conj_intro h₀ (Derives.forall_intro h₁))
+      (.imp φ (φ.substituteFree next_m))) : Derives T Γ (φ.forallFreeTop sort_m.num) := by
+  balance [Derives.imp_elim, induction_derives_m, Derives.conj_intro, Derives.forall_intro]
 
 end YesMetaZFC.Logic.Arithmetic.Z2

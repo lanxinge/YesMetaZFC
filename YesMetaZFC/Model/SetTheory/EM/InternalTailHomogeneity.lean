@@ -102,7 +102,7 @@ private theorem ep_task_pool_l (z : M.Models ZF) {ω T W μ : M.Domain}
   obtain ⟨J,p₃⟩ := ZF.exists_cartesianProduct z I ω D₂
   have small {Y D : M.Domain} (prod : M.IsCartesianProduct I D ω Y) (h : M.CardinalLessOrEqual I Y μ) :=
     ZF.infinite_product_l I z hw hm hm.2 h prod
-  refine ⟨J,small p₃ (small p₂ (small p₁ (small p₀ (ZF.infinite_product_l I z hw hm smallT smallW hV)))),?_,?_⟩
+  refine ⟨J,by balance [small, ZF.infinite_product_l] ,?_,?_⟩
   · intro j hj
     obtain_dep ⟨d,hd,a,ha,ja⟩ := (p₃ j).mp hj
     obtain_dep ⟨h,hh,b,hb,ab⟩ := (p₂ a).mp ha

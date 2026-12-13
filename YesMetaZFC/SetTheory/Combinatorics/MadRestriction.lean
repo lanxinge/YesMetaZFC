@@ -37,7 +37,7 @@ theorem fe_mad_restrict_l (h : M.Models ZF) {ω A W H} (hw : M.IsOmega ω) (mad 
     have bu : Fe_pull_d I f B U := fun i => (row i).trans ⟨fun ⟨x, hx, ix⟩ =>
       ⟨x, (hb x).mpr ⟨hx, hf.1.1.output_mem_of_pairMember ix⟩, ix⟩,
       fun ⟨x, hx, ix⟩ => ⟨x, ((hb x).mp hx).1, ix⟩⟩
-    exact ⟨B, sub, fe_pull_inverse_l I hf inv sub bu, hb⟩
+    exact ⟨B, sub, by balance [fe_pull_inverse_l] , hb⟩
   have nonfin {a U} (ha : M.mem a H) (row : Fe_pull_d I f a U) : ¬ Finite_d I ω U := by
     intro uf
     obtain ⟨B, _, gb, hb⟩ := cut row

@@ -74,12 +74,12 @@ theorem dj_history_append_l (Z : M.Models ZF)
     ?_, p.critical, ?_, ?_, ?_⟩
   · intro i x A B c R s
     rcases bound s with hi | rfl
-    · exact h.stages i x A B c R (read hi s)
+    · balance [h.stages, read]
     · obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := tip s
       exact ⟨stage, B, model⟩
   · intro i x A B c R zero s
     rcases bound s with hi | rfl
-    · exact h.root i x A B c R zero (read hi s)
+    · balance [h.root, read]
     · rcases step with ⟨j, _, _, _, _, _, _, hs, _⟩ | ⟨lim, _⟩
       · exact (zero j hs.predecessor_mem).elim
       · obtain_dep ⟨j, hj⟩ := lim.2.1

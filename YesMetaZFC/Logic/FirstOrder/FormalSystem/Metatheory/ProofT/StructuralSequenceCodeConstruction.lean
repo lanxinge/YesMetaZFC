@@ -178,9 +178,8 @@ theorem natural_mem_successor_trans
     have hSuccessorEquality : Δ ⊢ₘ[T]
         Sₘ(middle) ≐ₘ Sₘ(upper) :=
       successor_term_congr_of_equality middle upper hEquality
-    have hPointLe' : Δ ⊢ₘ[T] point ∈ₘ Sₘ(middle) :=
-      FirstOrder.Derives.context_weaken_cons hPointLe
-    balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality]
+    balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality,
+      FirstOrder.Derives.context_weaken_cons]
   · let Δ : Context signature free :=
       (middle ∈ₘ upper) :: Γ
     have hStrict : Δ ⊢ₘ[T] middle ∈ₘ upper :=
@@ -204,7 +203,7 @@ theorem omega_nonempty_of_numeral_member
         (Γ := Γ)
         (numₘ(number) : SetOpenTerm free)
         (ωₘ : SetOpenTerm free))
-  exact FirstOrder.Derives.imp_elim hImp hNumber
+  balance [FirstOrder.Derives.imp_elim]
 
 private theorem structural_sequence_code_row_condition_instantiateTop
     {free : SetContext}
@@ -441,9 +440,9 @@ theorem object_sequence_code_seed_mem_successor
       intro value hValue element hElement
       have hMember := hElements element hElement
       have hNext := S.successor_mem_omega _ (S.pairing_mem_omega _ _ hValue.1 hMember)
-      exact ⟨hNext, S.member_successor_of_member _ _
-        (S.natural_mem_trans _ _ _ hValue.1 hNext hValue.2
-          (FirstOrder.Derives.conj_elim_left (S.pairing_coordinates_lt _ _ hValue.1 hMember)))⟩)
+      exact ⟨hNext, by
+        balance [S.member_successor_of_member, S.natural_mem_trans, hValue.1, hValue.2,
+          FirstOrder.Derives.conj_elim_left, S.pairing_coordinates_lt]⟩)
   simpa only [object_sequence_code_from_eq_foldl] using hInvariant.2
 
 theorem object_sequence_code_point_mem_successor_from
@@ -794,9 +793,8 @@ theorem object_sequence_code_condition_intro_standard
               sequence trace (numₘ(index))
               (sequence ·ₘ numₘ(index)) := by
           apply FirstOrder.Derives.conj_intro
-          · balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality, sequence]
-          · exact Metatheory.Derives.equality_trans hTraceStep
-              (Metatheory.Derives.equality_symm hSuccessor)
+          · balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
+          · balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm]
         have hRow := FirstOrder.Derives.conj_intro hRowMember hStep
         change Γ ⊢ₘ[T] Formula.instantiateTop (numₘ(index)) rowBody
         rw [structural_sequence_code_row_condition_instantiateTop]

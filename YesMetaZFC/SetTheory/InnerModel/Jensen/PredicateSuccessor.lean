@@ -63,7 +63,7 @@ private theorem pr_micro_sat_l (h : M.Models KP) {c C A R : M.Domain}
     (hs : Spred_d I c C A R) (hc : M.TransitiveSet C) (closed : Ra_closed_d A C)
     {n} (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n) (x y : Term n)
     (tx : M.TransitiveSet (x.eval ρ).val) : Formula.satisfies ρ (pr_micro_m x y) ↔ Ra_micro_d A (x.eval ρ).val (y.eval ρ).val := by
-  refine ⟨pr_micro_sound_l I h hs hc ρ x y tx, ?_⟩
+  refine ⟨by balance [pr_micro_sound_l] , ?_⟩
   rintro ⟨S,V,hs',hv,hy⟩
   have hS := rd_succ_closed_l h closed.1 (x.eval ρ).property hs'
   have ts := ra_succ_trans_l h.1 tx hs'
@@ -146,8 +146,7 @@ private theorem pr_route_steps_sat_l (h : M.Models KP) {c C A R : M.Domain}
     let i' : {x // M.mem x C} := ⟨i, hc (k.eval ρ).val (k.eval ρ).property i hi⟩
     let j' : {x // M.mem x C} := ⟨j, hc (k.eval ρ).val (k.eval ρ).property j hj⟩
     let η := (((ρ.push i').push j').push ⟨U, uC⟩).push ⟨V, vC⟩
-    exact (pr_micro_sat_l I h hs hc closed η (.bound 1) .newest (tr U hu)).mp
-      (e i' hi j' hj ⟨U, uC⟩ hu ⟨V, vC⟩ hv ⟨hs', ei, ej⟩)
+    balance [Iff.mp, pr_micro_sat_l, tr, (e i' hi j' hj ⟨U, uC⟩ hu ⟨V, vC⟩ hv ⟨hs', ei, ej⟩)]
   · intro e i hi j hj U hu V hv edge
     have hs' := (e i.val hi j.val hj edge.1 U.val hu V.val hv edge.2.1 edge.2.2)
     exact (pr_micro_sat_l I h hs hc closed ((((ρ.push i).push j).push U).push V) (.bound 1) .newest (tr U.val hu)).mpr hs'
@@ -176,7 +175,7 @@ private theorem pr_generated_sat_l (h : M.Models KP) {c C A R : M.Domain}
   constructor
   · rintro ⟨k, F, P, hr, hsteps⟩
     exact ⟨k.val, F.val, P.val, k.property, F.property, P.property, hr,
-      (pr_route_steps_sat_l I h hs hc closed (((ρ.push k).push F).push P) (.bound 2) .newest (.bound 1) hr.2.2.1).mp hsteps⟩
+      by balance [Iff.mp, pr_route_steps_sat_l, hr.2.2.1]⟩
   · rintro ⟨k, F, P, hk, hF, hP, hr, hsteps⟩
     exact ⟨⟨k, hk⟩, ⟨F, hF⟩, ⟨P, hP⟩, hr,
       (pr_route_steps_sat_l I h hs hc closed (((ρ.push ⟨k, hk⟩).push ⟨F, hF⟩).push ⟨P, hP⟩)

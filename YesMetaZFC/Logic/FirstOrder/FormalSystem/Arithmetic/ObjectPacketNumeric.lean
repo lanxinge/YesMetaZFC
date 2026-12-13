@@ -17,7 +17,7 @@ mutual
 theorem malformed_tree_reject (code tail output : Nat)
     (hBad : ¬ ∃ input : Tree, treeValue input = code) :
     Rejection rules (nodeValue 3 [code, tail, output]) := by
-  apply Rejection.of_tagged heads_tagged 3 [code, tail, output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_three] at hRule
   have hRule := List.mem_singleton.mp hRule
@@ -44,7 +44,7 @@ decreasing_by
 theorem malformed_forest_reject (code count tail output : Nat)
     (hBad : ¬ ∃ input : List Tree, forestCode input = code) :
     Rejection rules (nodeValue 4 [code, count, tail, output]) := by
-  apply Rejection.of_tagged heads_tagged 4 [code, count, tail, output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_four] at hRule
   rcases List.mem_cons.mp hRule with rfl | hRule
@@ -96,13 +96,13 @@ theorem packet_number_reject (packet code : Nat)
   | some input =>
     have hCode := treeValue_of_decode hTree
     subst code
-    apply packet_reject packet input
+    refine_balance [packet_reject]
     intro hEncode
     apply hBad
     rw [(NatPacket.decode_eq_some_iff packet input).mpr hEncode]
     rfl
   | none =>
-    apply Rejection.of_tagged heads_tagged 5 [packet, code]
+    refine_balance [Rejection.of_tagged heads_tagged]
     intro rule hRule values _ hHead _
     rw [rulesFor_five] at hRule
     have hRule := List.mem_singleton.mp hRule

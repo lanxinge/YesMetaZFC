@@ -45,7 +45,7 @@ theorem kh_rename_truth_l {m n} {A : M.Domain} {P : M.Domain → Prop}
     Kh_truth_d A P (kh_rename_m φ f) v ↔ Kh_truth_d A P φ (v ∘ f) := by
   induction φ generalizing m with
   | falsum | equal | member | holds => rfl
-  | neg _ ih => exact not_congr (ih f v)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih jh => exact and_congr (ih f v) (jh f v)
   | existsE φ ih =>
     have eq (x : M.Domain) :

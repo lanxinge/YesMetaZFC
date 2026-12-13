@@ -39,7 +39,7 @@ theorem il_bad_trace_l (ext : Extensional M) (sep : Sep0_schema_d M)
   have root : nr_eval_d ω D R il_bad_query_m e ↔ Il_bad_number_d I D R o v := by
     unfold nr_eval_d
     rw [eval]
-    exact il_bad_query_l I sub
+    balance [il_bad_query_l]
   constructor
   · intro h
     obtain_dep ⟨p,_,ep⟩ := grid.row_exists_l I.total e
@@ -145,7 +145,7 @@ theorem il_bad_rules_exact_l (ext : Extensional M) (sep : Sep0_schema_d M)
       (by simpa only [List.map_nil,List.append_nil] using distinct) hc
     have pX := (grid.rows_l 23 p).mpr ⟨e,ep,trivial⟩
     exact_pack ⟨f,ff,(pass f ff).mpr ok,dom,edge,
-      (nr_stores_root_l il_bad_query_m store p pX).mpr ((truth.read_l e ep).mpr h)⟩
+      by balance [Iff.mpr, nr_stores_root_l, truth.read_l]⟩
   · rintro ⟨f,ff,ok,dom,edge,root⟩
     obtain_dep ⟨D',R',_,hD,hR,readRoot⟩ := read f ff ok
     have dEq : D' = D := ext.eq_of_same_members _ _ fun x =>
@@ -153,7 +153,7 @@ theorem il_bad_rules_exact_l (ext : Extensional M) (sep : Sep0_schema_d M)
     have rEq : R' = R := ext.eq_of_same_members _ _ fun p =>
       (hR p).trans ⟨fun ⟨pX,h⟩ => (edge p pX).mp h,fun h => ⟨rw p h,(edge p (rw p h)).mpr h⟩⟩
     subst D' R'
-    exact (readRoot e p ep).mp root
+    balance [Iff.mp, readRoot]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryRules

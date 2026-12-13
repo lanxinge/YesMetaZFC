@@ -79,7 +79,7 @@ theorem co_ad_norm_agree_l (Z : M.Models ZF) (wf : WellFounded M.mem) (k : L.Mod
   have up {p q : L.Domain} (s : L.MemberSubset p q) : M.MemberSubset (e p) (e q) := by
     intro z zp
     obtain ⟨r,rp,rfl⟩ := (ef p z).mp zp
-    exact (image_member_l e ei ef).mpr (s r rp)
+    balance [Iff.mpr, image_member_l, s]
   exact co_ad_norm_unique_l Z wf (image_ordinal_l e ei ef k.1 (fun _ => KP.mem_minimal_exists_d kp) ord)
     (up aκ) (up xκ) (co_ad_norm_image_l k kp e ei ef g) h
 

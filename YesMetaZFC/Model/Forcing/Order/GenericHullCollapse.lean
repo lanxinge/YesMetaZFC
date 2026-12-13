@@ -52,7 +52,7 @@ theorem gh_step_exists_l (hM : M.Models KP) {c X R H : M.Domain}
     refine_pack ⟨q.val,q.property,hq,(edge q p T).mp
       (O.trans q r p (generic.proper q hq).1 (generic.proper r hr).1 (generic.proper p hp).1 qr rp),?_,?_⟩
     · intro ha
-      exact (edge q a T).mp (O.trans q r a (generic.proper q hq).1 (generic.proper r hr).1 (generic.proper a ha).1 qr (ra ha))
+      balance [Iff.mp, edge, O.trans, And.left, generic.proper, ra]
     · exact fun _ => (image_member_l Subtype.val inj full).mpr qa
   · exact_pack ⟨r.val,r.property,hr,(edge r p T).mp rp,fun ha => (edge r a T).mp (ra ha),fun h => (no h).elim⟩
 
@@ -177,7 +177,7 @@ theorem gh_model_l {ω c X R N d S H : M.Domain} (hw : M.IsOmega ω)
   · obtain_dep ⟨p,hp,hH⟩ := inhabited
     exact ⟨⟨p,hp⟩,hH⟩
   · intro p q hp hq pq
-    exact upward p.val q.val p.property q.property hp ((member q P).mp hq) ((edge p q V).mp pq)
+    balance [upward p.val q.val, Iff.mp, member, edge, p.property, q.property]
   · intro p q hp hq
     obtain_dep ⟨r,hr,hH,rp,rq⟩ := directed p.val q.val p.property q.property hp hq
     exact ⟨⟨r,hr⟩,hH,(edge ⟨r,hr⟩ p V).mpr rp,(edge ⟨r,hr⟩ q V).mpr rq⟩
@@ -268,8 +268,7 @@ theorem Gh_model_d.collapse_l {ω c X R N d S Q T H : M.Domain} (hw : M.IsOmega 
   rw [← same] at generic
   have sub : M.MemberSubset G (f p).val := by
     intro x hx
-    exact (smem_member_l I model.1 model.2 ⟨x,((members x).mp hx).1⟩ (f p)).mp
-      (generic.proper ⟨x,((members x).mp hx).1⟩ hx).1
+    balance [Iff.mp, smem_member_l, model.1, model.2, f, (generic.proper ⟨x,((members x).mp hx).1⟩ hx).1]
   obtain ⟨ι,fi⟩ := count
   exact_pack ⟨B,F,j,e,V,(f p).val,(f t).val,G,bt,collapse,inverse,entries,model,forward,embedding,theory,
     ZF.exists_compositionInjection hZF I inverse.1 fi,values p,values t,

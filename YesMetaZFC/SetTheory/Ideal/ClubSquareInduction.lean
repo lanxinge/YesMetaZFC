@@ -41,7 +41,7 @@ theorem oc_shelah_ready_l (Z : M.Models ZFC) {ω κ ν T G R z}
     apply wrong
     intro at' lim
     rcases oc_omega_tail_cases_l I h hw lim with ⟨b,bα,empty | bl,sum⟩ | dense
-    · balance [oc_shelah_omega_small_ready_l, (Or.inl empty)]
+    · balance [oc_shelah_omega_small_ready_l, Or.inl]
     · by_cases bt : M.mem b T
       · exact oc_shelah_omega_small_ready_l I Z hw wk reg no αν bα sum Tt gf gd
           (Or.inr ⟨bl,prior b bα bt bl⟩)
@@ -62,6 +62,6 @@ theorem oc_shelah_ready_l (Z : M.Models ZFC) {ω κ ν T G R z}
   intro α at' lim
   have good : Oc_shelah_ind_d I ω κ ν T G α :=
     Classical.byContradiction fun h => none ⟨α,(bad α).mpr ⟨((Tt α).mp at').1,h⟩⟩
-  exact good at' lim
+  balance [good]
 
 end YesMetaZFC.SetTheory.Ideal

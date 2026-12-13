@@ -45,7 +45,7 @@ theorem Smap_d.pe_trace_l {ω c d X R Y S q D D' E K F n r b a a' : M.Domain}
   have next := hq.separation_l I hZF hω hm.2.1 hn.2.1 hE hK build.1 hk htω
     ((hE aD).mpr haD) ((hK aD').mpr haD') (assign.update_l I hq.1.1.1 hD update update') hD hAA sep
   exact_pack ⟨A, A', hAX, hAA,
-    (pe_separation_l hZF hω hm hb ht build hrk ha repr update).mp sep,
-    (pe_separation_l hZF hω hn hb ht build hrk ha' repr' update').mp next⟩
+    by balance [Iff.mp, pe_separation_l] ,
+    by balance [Iff.mp, pe_separation_l]⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -71,7 +71,7 @@ theorem ce_coord_exists_l (hZF : M.Models ZF) (i : Bool) {D : M.Domain}
       rcases (read p y).mp hy with ⟨a,ha,b,hb,_,rfl⟩ | ⟨_,rfl⟩
       · cases i <;> assumption
       · exact ho)
-  exact ⟨f,fn0_of_function_l (ZF.modelsKP hZF) fn, fun a ha b hb p hp pair =>
+  exact ⟨f,by balance [fn0_of_function_l] , fun a ha b hb p hp pair =>
     (graph p _).mpr ⟨hp,(read p _).mpr (Or.inl ⟨a,ha,b,hb,pair,rfl⟩)⟩⟩
 
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)

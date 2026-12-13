@@ -69,7 +69,7 @@ theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
   obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z oκ
   obtain_dep ⟨X,lev⟩ := ja_value_exists_l S kpi κ
   have realB x (hx : M.mem x B) : Fn0_d ω ω x :=
-    (real x ⟨κ,X,⟨oκ,lev⟩,ja_seed_l S kpi lev x (tc.1 B tc.2.1 x hx)⟩).mpr hx
+    (real x ⟨κ,X,⟨oκ,lev⟩,by balance [ja_seed_l, tc.1, tc.2.1]⟩).mpr hx
   have wV := ZF.v_ordinal_mem_l I Z rank wκ
   have trV := v_transitive_l I rank
   obtain_dep ⟨A,space⟩ := ZF.exists_functionSpace Z I ω ω
@@ -127,7 +127,7 @@ theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
   have long : Cr_long_d zC ω B (fun a => M.mem a D) :=
     ⟨_,T',weak.codes,weak.labels,fun α oa =>
       ⟨bl_types_l Z hw oκ oa src tr weak reals lowH cap family bp ind wκ en.1.1 inc,
-        bl_blueprint_rank_l zC hw regular.isCardinal wκ oa en.1.1 inc src tr weak reals lowH cap family bp ind⟩⟩
+        by balance [bl_blueprint_rank_l, regular.isCardinal, en.1.1]⟩⟩
   refine ⟨D,long,fun δ hδ above reg hμδ => ?_⟩
   obtain_dep ⟨K,height⟩ := ep_height_l Z hw oκ above reg (oκ.transitive δ hδ) (νmem (oκ.mem hδ) (low δ hμδ above)) bound
     src tr ord (fun hx => top hx) reals bx measure large ready en inc
@@ -140,8 +140,7 @@ theorem cr_measured_sharp_family_l {ω B S κ μ : M.Domain}
   have tasks : Cr_task_domain_d I ω B J := ⟨C,Q,T,family.codes,family.params,family.labels,family.domain⟩
   refine ⟨⟨K,g',S,C',c',R',J,hw,above,tc,realB,ne,lev',src',tasks,club,bj.1.1,normal.1,bp',ind'⟩,?_⟩
   refine ⟨T',J,tasks,fun A sub con => ?_⟩
-  have ab : M.mem A C' := la_real_set_capture_l zC hw inf reg.isCardinal
-    (νmem reg.isCardinal.1 (low δ hμδ above)) realB bound tc sub con lev'
+  have ab : M.mem A C' := by balance [la_real_set_capture_l, νmem, reg.isCardinal.1, low, reg.isCardinal]
   obtain_dep ⟨x,t,ax,tx⟩ := (onto A).mp ab
   have eq := jf.1.1.2 A x A ax (fix A ab sub)
   subst x
@@ -262,7 +261,7 @@ private theorem cr_standard_image_l {N : Structure.{u}} (ZM : Extensional M) (ZN
   intro x hx
   obtain ⟨a,ha,rfl⟩ := (ef ω x).mp hx
   obtain_dep ⟨n,hn⟩ := std a ha
-  exact ⟨n,image_num_l e ei ef ZM ZN hn⟩
+  exact ⟨n,by balance [image_num_l]⟩
 
 /-- 小扩张中直接生产包含全部新增实数参数的测度 sharp，不先选择对称实数并。 -/
 theorem cr_small_baire_sharp_l {ω P R μ κ : M.Domain} (hw : M.IsOmega ω)

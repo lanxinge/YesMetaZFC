@@ -43,20 +43,20 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
       balance [PureNaturalOrderType.functional]
     · cases args with | cons subset tail =>
       cases tail
-      exact PureNaturalSubsetType.functional hℳ subset
+      balance [PureNaturalSubsetType.functional]
     · cases args with | cons left tail =>
       cases tail with | cons right tail =>
       cases tail
       balance [PureSequenceConcatenation.functional]
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
+theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 theorem function_preserved (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
     (hGraph : interpretation.function symbol = PureNaturalDifferenceStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureNaturalDifferenceStage.expansion hℳ).function symbol args := by
-  exact function_regraph _ _ _ _ (PureNaturalDifferenceStage.realizes hℳ) _ (realizes hℳ) symbol hGraph args
+  balance [function_regraph, PureNaturalDifferenceStage.realizes, realizes]
 theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureNaturalDifferenceStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :
@@ -67,7 +67,7 @@ theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} 
 theorem relation_preserved (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.RelationSymbol)
     (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
     (expansion hℳ).relation symbol args ↔ (PureNaturalDifferenceStage.expansion hℳ).relation symbol args := by
-  exact relation_regraph _ _ _ _ (PureNaturalDifferenceStage.realizes hℳ) _ (realizes hℳ) symbol rfl args
+  balance [relation_regraph, PureNaturalDifferenceStage.realizes, realizes, Eq.refl]
 
 theorem value_eq (hℳ : Theory.Models ℳ theory) (function input : Carrier ℳ) :
     (expansion hℳ).function .application (.cons function (.cons input .nil)) = value hℳ function input :=

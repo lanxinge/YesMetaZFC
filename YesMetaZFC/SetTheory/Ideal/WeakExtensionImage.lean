@@ -25,7 +25,7 @@ theorem il_weak_extension_image_l (kp : M.Models KP) (kn : N.Models KP)
   have lift (a : E.Domain) : Ext_l (il_weak_names_l kn wn (j B)) G a.val := by
     obtain ⟨t,tx⟩ := (ext_iff_l M wf (ground_setlike_l M) B (empty kp B) (G ∘ j) a.val).mp a.property
     exact (ext_iff_l N wn (ground_setlike_l N) (j B) (empty kn (j B)) G a.val).mpr
-      ⟨j t,weak_val_image_l kp kn.1 wf wn j ji jf tx⟩
+      ⟨j t,by balance [weak_val_image_l, kn.1]⟩
   let k (a : E.Domain) : F.Domain := ⟨a.val,lift a⟩
   refine ⟨k,fun _ _ h => Subtype.ext (congrArg (fun x : F.Domain => x.val) h),?_,fun _ => rfl⟩
   intro a x

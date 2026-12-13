@@ -29,7 +29,7 @@ theorem ClosedRows.flatten {rules : List Rule} (rows : List (List Nat))
   obtain_dep ⟨part, hPart, hRoot⟩ := List.mem_flatten.mp hRoot
   obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows part hPart root hRoot
   exact_pack ⟨rule, hRule, values, hBound, hHead, hGuards,
-    fun premise hPremise => List.mem_flatten.mpr ⟨part, hPart, hPremises premise hPremise⟩⟩
+    fun premise hPremise => List.mem_flatten.mpr ⟨part, hPart, by balance [hPremises]⟩⟩
 
 theorem Acceptance.of_rule {rules : List Rule} (rule : Rule) (hRule : rule ∈ rules)
     (values : Fin rule.arity → Nat)
@@ -75,7 +75,7 @@ theorem Acceptance.of_rule {rules : List Rule} (rule : Rule) (hRule : rule ∈ r
           exact_pack ⟨r, hr, env, hb, he, hg, fun p h => List.mem_append_right _ (hp p h)⟩
       · intro p hp
         cases hp with
-        | head => exact List.mem_append_left _ hHead
+        | head => balance [List.mem_append_left]
         | tail _ hp => exact List.mem_append_right _ (hTail p hp)
   obtain_dep ⟨rows, hClosed, hMember⟩ := gather rule.premises hPremises
   refine ⟨rule.head.eval values :: rows, List.mem_cons_self, ?_⟩
@@ -116,7 +116,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
     (rows.map (fun n => numₘ(n))) (List.mem_map.mpr ⟨root, hRoot, rfl⟩)
   · intro row hRow
     obtain ⟨number, _, rfl⟩ := List.mem_map.mp hRow
-    exact FirstOrder.Derives.theory_weaken hInfinity (infinity_finite_numeral_mem_omega number)
+    balance [FirstOrder.Derives.theory_weaken hInfinity, infinity_finite_numeral_mem_omega]
   · intro row hRow
     obtain ⟨number, hNumber, rfl⟩ := List.mem_map.mp hRow
     obtain_dep ⟨rule, hRule, values, hBound, hHead, hGuards, hPremises⟩ := hRows number hNumber

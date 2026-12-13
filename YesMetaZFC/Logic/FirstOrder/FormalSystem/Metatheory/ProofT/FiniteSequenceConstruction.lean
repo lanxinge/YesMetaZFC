@@ -65,9 +65,8 @@ theorem standard_sequence_forall_intro
     (hRows : ∀ index, index < elements.length →
       Γ ⊢ₘ[T] body.instantiateTop (numₘ(index))) :
     Γ ⊢ₘ[T] Formula.LevyBound.boundedForall set_levy_bound
-      (domₘ(standard_sequence elements)) body :=
-  bounded_forall_of_bound_eq (standard_sequence_domain_eq S)
-    (bounded_forall_numeral_intro C elements.length body hRows)
+      (domₘ(standard_sequence elements)) body := by
+  balance [bounded_forall_of_bound_eq, standard_sequence_domain_eq, bounded_forall_numeral_intro]
 
 /-- 值域成员证明随列表求值传输，无须各编码构造重复处理 binder。 -/
 theorem standard_sequence_values_mem

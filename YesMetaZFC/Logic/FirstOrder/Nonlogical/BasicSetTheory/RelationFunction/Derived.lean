@@ -426,8 +426,7 @@ theorem is_ordered_pair_eq_ordered_pair_projections
       (Metatheory.Derives.equality_refl
         (T := right_projection_operator_theory) (Γ := Ξ)
         rightProjection)
-  exact Metatheory.Derives.equality_trans
-    hRepresentation hReconstructed
+  balance [Metatheory.Derives.equality_trans]
 
 /-! ## 有序对反转 -/
 
@@ -437,9 +436,8 @@ theorem ordered_pair_reverse_term_spec_derives
     (pair : SetOpenTerm free) :
     Γ ⊢ₘ[ordered_pair_reverse_operator_theory]
       ordered_pair_reverse_spec pair pair⁻¹ₘ := by
-  have hDefinition := ordered_pair_reverse_definition_instance_derives
-    (Γ := Γ) pair pair⁻¹ₘ
-  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
+    ordered_pair_reverse_definition_instance_derives]
 
 /-- 同一个有序对的两个规范反转候选必相等。 -/
 theorem ordered_pair_reverse_unique

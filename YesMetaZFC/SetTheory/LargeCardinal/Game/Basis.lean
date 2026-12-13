@@ -66,11 +66,11 @@ theorem Tg_anchor_d.of_mem_l {γ B c X R π : M.Domain} (model : Smem_d I c X R)
     (fixed : ∀ x, M.mem x B → Rd_entry_d x x π) : Tg_anchor_d I γ B X R π := by
   obtain_dep ⟨s, height, _⟩ := rr_layer_mem_l I hZF model trans hγ (rank.ordinal_l hB).transitive
   obtain_dep ⟨t, layer, graph⟩ := rr_layer_mem_l I hZF model trans hB (rank.transitive_l trans hB)
-  refine_pack ⟨γ, B, s, t, height, layer, (rr_rank_mem_l I (ZF.modelsKP hZF) model trans hγ hB).mpr rank, ?_⟩
+  refine_pack ⟨γ, B, s, t, height, layer, by balance [Iff.mpr, rr_rank_mem_l, ZF.modelsKP] , ?_⟩
   intro x y hxy
   obtain_dep ⟨hx, eq⟩ := (graph x y).mp hxy
   rw [← eq]
-  exact fixed x hx
+  balance [fixed]
 
 /-- 实际树的恒等根图同时解释原序数层及原字母表所在秩层。 -/
 theorem It_diagram_d.anchor_root_l {ω α T J G i c X R β B : M.Domain}
@@ -269,10 +269,10 @@ theorem Tg_basis_d.of_mem_l {γ B C₀ w c X R C p : M.Domain}
       ((Formula.satisfies_isLimitOrdinal_iff ..).mpr
         ((rt_limit_l trans nx (ZF.modelsKP hZF) ⟨γ,hγ⟩).mpr limit))⟩
   refine_pack ⟨image,γ,B,s,t,height,layer,
-    (rr_rank_mem_l J (ZF.modelsKP hZF) model trans hγ hB).mpr rank,truth,
+    by balance [Iff.mpr, rr_rank_mem_l, ZF.modelsKP] ,truth,
     (model.2 w B).mpr ⟨trans B hB w omega,hB,omega⟩,?_⟩
   intro x y hxy
   obtain ⟨hx,rfl⟩ := (graph x y).mp hxy
-  exact fixed x hx
+  balance [fixed]
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -30,7 +30,7 @@ theorem step_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation 
     step 𝒩 operation left left current =
       PureArithmeticStage.step (PureZFCModels.reduct_models h𝒩) operation left left current := by
   cases operation
-  · exact successor_value h𝒩 _
+  · balance [successor_value]
   · exact arithmetic_value h𝒩 .addition hc hl
   · exact arithmetic_value h𝒩 .multiplication hc hl
 
@@ -40,8 +40,8 @@ theorem at_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : O
   let hℳ := PureZFCModels.reduct_models h𝒩
   have hl' := (omega_value h𝒩) ▸ hl
   rw [arithmetic_value h𝒩 operation hl (omega_closed h𝒩).1, zero_value h𝒩, seed_value h𝒩]
-  exact PureArithmeticSpecifications.ordinal_zero_value hℳ operation hl'
-    (PureArithmeticStage.arithmetic_correct hℳ operation hl' (PureArithmeticSpecifications.zero_mem hℳ))
+  balance [PureArithmeticSpecifications.ordinal_zero_value, PureArithmeticStage.arithmetic_correct,
+    PureArithmeticSpecifications.zero_mem]
 
 theorem at_successor (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : Operation)
     {left right : 𝒩.Carrier .set} (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩)) :

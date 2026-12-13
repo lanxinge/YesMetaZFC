@@ -205,10 +205,10 @@ theorem Ic_history_d.fixed_read_l
   rcases before with eq | lt
   · subst i
     obtain_dep ⟨_,eqA,eqπ,_,_,_⟩ := old.unique_l (ZF.modelsKP hZF) hist.function top
-    exact same eqA eqπ
+    balance [same]
   rcases (hist.past i n X A π z Z α Y B σ u U β old top lt).prior_l with
       ⟨_,_,_,_,eqA,eqπ⟩ | ⟨μ,l,φ,V,W,D,t,d',c',R',S',qd',qc',mx',my',common⟩
-  · exact same eqA eqπ
+  · balance [same]
   have eq := nice.tree.diagram.model_function.2 i d' d qd' qd
   subst d'
   have eq := nice.tree.diagram.model_function.2 n c' c qc' qc
@@ -272,9 +272,9 @@ theorem Ic_row_d.source_closure_l {ω c X A π z Z α R : M.Domain}
     (outer.source.algebra_l (ZF.modelsKP hZF)).pair hA rank limit
   exact_pack ⟨K₀,source,
     ba.pull_l hZF source.omega xt small.transitive source.omega_mem mx ma map,
-    (sc_hierarchy_iff_l hZF source.omega xt small.transitive mx ma map).mpr ha,
-    (sc_power_iff_l hZF source.omega xt small.transitive mx ma map).mpr pa,
-    (sc_cover_iff_l hZF source.omega xt small.transitive mx ma map).mpr ca,
+    by balance [Iff.mpr, sc_hierarchy_iff_l, source.omega, small.transitive] ,
+    by balance [Iff.mpr, sc_power_iff_l, source.omega, small.transitive] ,
+    by balance [Iff.mpr, sc_cover_iff_l, source.omega, small.transitive] ,
     (sc_inaccessible_closure_iff_l hZF source.omega xt small.transitive
       (source.algebra_l (ZF.modelsKP hZF)).pair (small.algebra_l (ZF.modelsKP hZF)).pair
       mx ma map source.omega_mem).mpr ia⟩
@@ -813,7 +813,7 @@ theorem ic_sequence_union_l {ω T Q G E L D f : M.Domain} (hω : M.IsOmega ω)
       obtain_dep ⟨m, A, B, C, D, _, _, vp, vh⟩ := valid k v hv
       obtain_dep ⟨p, pair, hp⟩ := hy
       obtain_dep ⟨q, qp, hq⟩ := hz
-      exact (part vh a).2 x y z ⟨p, pair, keep sv pack vp a p hp⟩ ⟨q, qp, keep tv pack' vp a q hq⟩
+      exact (part vh a).2 x y z ⟨p, pair, by balance [keep]⟩ ⟨q, qp, by balance [keep]⟩
   obtain_dep ⟨H, hs⟩ := collect 0
   obtain_dep ⟨Q', qs⟩ := collect 1
   obtain_dep ⟨G', gs⟩ := collect 2
@@ -899,20 +899,18 @@ theorem ic_sequence_union_l {ω T Q G E L D f : M.Domain} (hω : M.IsOmega ω)
     refine_pack ⟨original.order, qf, qdom, ?_, gf, gdom, ?_, ?_, ?_⟩
     · intro i c hc
       obtain_dep ⟨m, A, B, C, D, hm, hist, _, q, _⟩ := stage i ((qdom i).mpr ⟨c, hc⟩)
-      exact hist.diagram.models i c ((q i hm c).mp hc)
+      balance [hist.diagram.models, Iff.mp, q]
     · intro i j g c X R d Y S hg hc hd mx my
       have hij := map_bound hg
       obtain_dep ⟨m, A, B, C, D, hm, hist, _, q, maps⟩ := stage j (original.order.bound i j hij).2
-      exact hist.diagram.elementary i j g c X R d Y S ((maps i j hm g).mp hg)
-        ((q i (small hist.diagram.order.ordinal hm hij) c).mp hc) ((q j hm d).mp hd) mx my
+      balance [hist.diagram.elementary, Iff.mp, maps, q, small, hist.diagram.order.ordinal]
     · intro i g hg x y hxy
       obtain_dep ⟨m, A, B, C, D, hm, hist, _, _, maps⟩ := stage i (original.order.bound i i (map_bound hg)).1
       balance [hist.diagram.identity, ((maps i i hm g).mp hg)]
     · intro i j k f g h hf hg hh x y z hxy hyz
       have hjk := map_bound hg
       obtain_dep ⟨m, A, B, C, D, hm, hist, _, _, maps⟩ := stage k (original.order.bound j k hjk).2
-      exact hist.diagram.comp i j k f g h ((maps i j (small hist.diagram.order.ordinal hm hjk) f).mp hf)
-        ((maps j k hm g).mp hg) ((maps i k hm h).mp hh) x y z hxy hyz
+      balance [hist.diagram.comp, Iff.mp, maps, small, hist.diagram.order.ordinal]
   have at_stage {i m A X P π z Z α} (h : ∀ j, M.mem j m → ∀ r, Rd_entry_d j r H ↔ Rd_entry_d j r A) (hi : M.mem i m) :
       Ic_at_d H i X P π z Z α ↔ Ic_at_d A i X P π z Z α :=
     exists_congr fun r => and_congr (h i hi r) Iff.rfl
@@ -930,8 +928,7 @@ theorem ic_sequence_union_l {ω T Q G E L D f : M.Domain} (hω : M.IsOmega ω)
   · intro i j X A π z Z α Y B σ u U β g ai aj hg
     have hij := map_bound hg
     obtain_dep ⟨m, C, S, Q₀, G₀, hm, hist, h, _, maps⟩ := stage j (original.order.bound i j hij).2
-    exact hist.cuts i j X A π z Z α Y B σ u U β g ((at_stage h (small hist.diagram.order.ordinal hm hij)).mp ai)
-      ((at_stage h hm).mp aj) ((maps i j hm g).mp hg)
+    balance [hist.cuts, Iff.mp, at_stage, small, hist.diagram.order.ordinal, maps]
   · intro i j X A π z Z α Y B σ u U β g k ai aj hg hk
     have hij := map_bound hk
     obtain_dep ⟨m, C, S, Q₀, G₀, hm, hist, h, _, maps⟩ := stage j (original.order.bound i j hij).2
@@ -1068,7 +1065,7 @@ theorem Ic_row_d.sequence_l {ω c X A π z Z α o T Q G E L : M.Domain}
       obtain_dep ⟨t, pack'⟩ := rd_quad_exists_l (ZF.modelsKP hZF) J S' Q'' G''
       exact ⟨t, (valid j t).mpr ⟨l, J, S', Q'', G'', hl, pack', hist'⟩,
         (step i s t).mpr ⟨H, S, Q', G', J, S', Q'', G'', pack, pack', rows, codes, maps⟩⟩)
-  exact_pack ⟨D, f, s₀, H, S, Q', G', fn0_of_function_l (ZF.modelsKP hZF) hf, hs, pack, first,
+  exact_pack ⟨D, f, s₀, H, S, Q', G', by balance [fn0_of_function_l] , hs, pack, first,
     fun i s hs => (valid i s).mp (all i s hs), fun i j s t hij hs ht => (step i s t).mp (next i j s t hij hs ht)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

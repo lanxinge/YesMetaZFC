@@ -29,7 +29,7 @@ private noncomputable def cr_pred_congr_m : Formula 1 4 :=
 
 private theorem cr_pred_congr_closed_l : cr_pred_congr_m.FreeClosed := by
   exact ⟨⟨wd_budget_m_freeClosed _ _ _ rfl rfl rfl,spred_core_closed_l _ (source_core_closed_l _
-    ⟨below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,eq_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl,
+    ⟨by balance [below_m_freeClosed, Eq.refl] ,by balance [eq_force_m_freeClosed, Eq.refl] ,
       name_m_freeClosed _ _ rfl rfl,name_m_freeClosed _ _ rfl rfl⟩)⟩,wd_budget_m_freeClosed _ _ _ rfl rfl rfl⟩
 
 private theorem cr_pred_congr_sat_l (ZF₀ : M.Models ZF) {X A c R : M.Domain} (xt : M.TransitiveSet X)
@@ -145,12 +145,12 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
     have hXa := ZF.v_ordinal_mem_l I Z rank aδ
     have aN := map.ordinal_mem_l Z hw (v_transitive_l I rank) strong.transitive mX mN hXa ao
     let a' : N₀.Domain := ⟨a,aN⟩
-    let b' : N₀.Domain := ⟨b,strong.cover b (v_transitive_l I rV Q (low Q q₀) b (g.proper b gb).1)⟩
+    let b' : N₀.Domain := ⟨b,by balance [strong.cover, v_transitive_l, low, (g.proper b gb).1]⟩
     have bQ : N₀.mem b' Q' := (image_member_l Subtype.val ni nf).mp (g.proper b gb).1
     obtain_dep ⟨t,ct,nt,_⟩ := zf_check_l N₀ ZN bQ a'
     obtain_dep ⟨y,ty⟩ := name_value_l (R := T') (z := z') (U := G ∘ Subtype.val) nt
     have ct' := image_check_l Subtype.val ni nf (ZF.modelsKP ZN) Z.1 ct
-    exact (jY _).mpr ⟨y,qval_unique_l (vals t y ty) (ec a t.val ct')⟩
+    exact (jY _).mpr ⟨y,by balance [qval_unique_l, vals, ec, t.val]⟩
   let ρ : Env E 4 := ⟨fun a => [e ω,H,e B,F].get a,fun _ => F⟩
   let φ : UnarySchema 4 := { code := closedₛ cr_target_hit_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) }
   obtain_dep ⟨U,us⟩ := ZF.separation_exists_d ZE φ ρ Y
@@ -208,7 +208,7 @@ theorem cr_woodin_target_l {ω δ X θ V₀ Q T z b : M.Domain}
       exact ⟨⟨y,Xtr a.val a.property y h⟩,h,rfl⟩
     · rintro ⟨v,h,rfl⟩
       exact h
-  have K : M₂.Models KP := ZF.modelsKP (ZFC.models_zf_l (zX.membership_l I Z hw mX ⟨w⟩))
+  have K : M₂.Models KP := by balance [ZF.modelsKP, ZFC.models_zf_l, zX.membership_l]
   have sameN {a b : N₂.Domain} : N₂.mem a b ↔ N₀.mem a b :=
     (smem_member_l I mN.1 mN.2 a b).symm
   have ontoN : Function.Surjective (id : N₀.Domain → N₂.Domain) := fun a => ⟨a,rfl⟩

@@ -48,7 +48,7 @@ theorem mem_irrefl_d {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (set 
     ⟨set, (hSingleton set).mpr rfl⟩
   rcases mem_minimal_exists_d hKP hNonempty with
     ⟨minimal, hMinimal, hDisjoint⟩
-  have hMinimalEq : minimal = set := (hSingleton minimal).mp hMinimal
+  have hMinimalEq : minimal = set := by balance [Iff.mp, hSingleton]
   subst minimal
   balance [hDisjoint, ((hSingleton set).mpr rfl)]
 /-- Foundation 排除包含所有对象的全集。 -/

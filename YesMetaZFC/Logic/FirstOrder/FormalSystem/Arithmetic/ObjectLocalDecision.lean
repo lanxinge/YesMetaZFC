@@ -173,6 +173,6 @@ noncomputable def localTest {T : SetTheory} (C : CertificateCore T)
     apply anyOf_negative
     intro φ hφ
     obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hφ
-    exact rule.negative C root (Bool.eq_false_iff.mpr (List.any_eq_false.mp h rule hRule))
+    balance [rule.negative, (Bool.eq_false_iff.mpr (List.any_eq_false.mp h rule hRule))]
 
 end YesMetaZFC.Automation.ObjectLocalDecision

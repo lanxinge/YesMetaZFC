@@ -122,7 +122,7 @@ derive_theory_subset extensionality_theory ⊆ successor_operator_theory
       successor_spec (source.weakenFree introduced)
         (candidate.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [successor_spec_renameMapped, VariableRenaming.weaken]
+  balance [successor_spec_renameMapped]
 
 /-- 文献后继成员条件与现代析取条件在对象经典逻辑中等价。 -/
 theorem successor_paper_condition_iff_member_condition
@@ -291,7 +291,7 @@ theorem successor_exists_derives
   apply FirstOrder.Derives.exists_intro (successor_witness_term source)
   rw [Formula.instantiateTop_abstractFreeTop,
     successor_spec_instantiateFreeTop_context]
-  exact successor_witness_spec_derives (Γ := Γ) source
+  balance [successor_witness_spec_derives]
 
 /-- 同一源集合的两个现代后继候选必相等。 -/
 theorem successor_unique
@@ -408,7 +408,7 @@ theorem successor_term_spec_derives
   dsimp [body] at hTransport
   rw [successor_spec_instantiateTop_context,
     successor_spec_instantiateTop_context] at hTransport
-  exact FirstOrder.Derives.iff_elim_right hTransport hWitness
+  balance [FirstOrder.Derives.iff_elim_right]
 
 /-- 后继规格在任意元素处的点态实例。 -/
 theorem successor_spec_membership_iff
@@ -501,9 +501,7 @@ theorem successor_eq_iff_paper_spec
       (candidate ≐ₘ Sₘ(source)) ↔ₘ
         successor_paper_spec source candidate := by
   have hModern := successor_eq_iff_spec (Γ := Γ) source candidate
-  have hPaperModern := successor_paper_spec_iff_spec
-    (T := successor_operator_theory) (Γ := Γ) source candidate
-  balance [Metatheory.Derives.iff_trans, Metatheory.Derives.iff_symm]
+  balance [Metatheory.Derives.iff_trans, Metatheory.Derives.iff_symm, successor_paper_spec_iff_spec]
 
 /-- 已证明的集合等式可直接提升为后继函数项等式。 -/
 theorem successor_term_congr_of_equality

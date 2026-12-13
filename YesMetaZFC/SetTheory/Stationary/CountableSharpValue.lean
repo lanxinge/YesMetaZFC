@@ -57,7 +57,7 @@ private theorem cs_atom_table_l (z : M.Models ZF) (k : Bool) (B R b S : M.Domain
         intro a d _ h
         obtain_dep ⟨_,_,_,read⟩ := (sat a d).mp h
         exact (pow d).mpr fun p hp => ((read p).mp hp).1)
-  refine_pack ⟨J,D,T,prod,fn0_of_function_l (ZF.modelsKP z) fn,?_⟩
+  refine_pack ⟨J,D,T,prod,by balance [fn0_of_function_l] ,?_⟩
   intro a d ad s t st
   obtain_dep ⟨s',t',st',read⟩ := (sat a d).mp ((law a d).mp ad).2
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M st' st
@@ -184,8 +184,8 @@ private theorem cs_present_l (z : M.Models ZF) (zE : E.Models ZF)
       obtain_dep ⟨u,p,up,_,uw⟩ := (qval_mem_l O z g sx).mp wx
       have hu := (supp_entry_l M supp hs up).1
       obtain_dep ⟨c,cC,uc⟩ := qt.function.2.1 (e u) (em.mpr hu)
-      exact (rel uw ty uc td).mp ((same c cC).mp ((rel uw sx uc sa).mpr wx))
-    exact fun w => ⟨sub hs sx ty sa td same w,sub ht ty sx td sa (fun c hc => (same c hc).symm) w⟩
+      balance [Iff.mp, rel, ((same c cC).mp ((rel uw sx uc sa).mpr wx))]
+    exact fun w => ⟨by balance [sub] ,sub ht ty sx td sa (fun c hc => (same c hc).symm) w⟩
   obtain_dep ⟨Y,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP zE) (ZF.separates_l zE) wf ext
   obtain_dep ⟨F,comp⟩ := cp0_exists_l (ZF.modelsKP zE) qt.function iso.function
   have on {s y} (sy : Rd_entry_d (e s) y F) : ∃ c, Rd_entry_d (e s) c q ∧ Rd_entry_d c y f := by
@@ -235,7 +235,7 @@ private theorem cs_graph_restrict_l (z : M.Models ZF) (zE : E.Models ZF)
   have ent := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) zE.1
   have subs : E.MemberSubset (e S) (e T) := fun x hx => by
     obtain ⟨a,ha,rfl⟩ := (ef S x).mp hx
-    exact em.mpr (sub a ha)
+    balance [em.mpr, sub]
   have edge {a b} (bS : E.mem b (e S)) : Rd_entry_d a b R ↔ Rd_entry_d a b U := by
     constructor
     · intro ab
@@ -296,7 +296,7 @@ theorem cs_generic_image_l (z : M.Models ZF) (zE : E.Models ZF)
       obtain_dep ⟨t,ht,min⟩ := entry_min_l zE hA
       exact ⟨t,ht,fun u hu ut => by
         obtain_dep ⟨_,_,p,_,up⟩ := (rs.read u t).mp ut
-        exact min u p up hu⟩
+        balance [min]⟩
     exact wc_value_unique_l zE.1 (ZF.separates_l zE) wf ⟨f,sf,tx⟩ ⟨q,qg,(law _ _).mpr ⟨(sf.2 _ _ tx).1,ty⟩⟩
   have merge {S T : M.Domain} (hs : Supp_d M B S) (ht : Supp_d M B T) :
       ∃ U, Supp_d M B U ∧ M.MemberSubset S U ∧ M.MemberSubset T U := by
@@ -336,7 +336,7 @@ theorem cs_generic_image_l (z : M.Models ZF) (zE : E.Models ZF)
       obtain ⟨q,gq,rfl⟩ := (hits p).mp hp
       obtain_dep ⟨v,uv⟩ := name_value_l (R := R) (z := b) (U := G) ⟨S,hu,supp⟩
       have ux : value v x := ⟨S,u,R₀,F,supp,hu,uv,edges,graph,sx⟩
-      exact ⟨v,(qval_mem_l O z g ta).mpr ⟨u,q,(image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) zE.1 _ _ _).mpr up,gq,uv⟩,
+      exact ⟨v,(qval_mem_l O z g ta).mpr ⟨u,q,by balance [Iff.mpr, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, zE.1] ,gq,uv⟩,
         (compare (hj v) ux).1.mpr rfl⟩
     · rintro ⟨v,va,rfl⟩
       exact (compare (hj v) (hj a)).2.mpr va

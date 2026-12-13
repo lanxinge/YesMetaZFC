@@ -18,7 +18,7 @@ theorem co_code_real_image_l (k : L.Models KP) (l : M.Models KP)
   refine ⟨?_,?_⟩
   · intro m my
     obtain ⟨a,ay,rfl⟩ := (ef y m).mp my
-    exact (image_member_l e ei ef).mpr (h.1 a ay)
+    balance [Iff.mpr, image_member_l, h.1]
   · intro i z iz
     obtain_dep ⟨i₀,z₀,edge,rfl,rfl⟩ := image_entry_pull_l k l.1 e ei ef iz
     let ρ : Env L 3 := ⟨fun j => [ω,y,z₀].get j,fun _ => y⟩
@@ -47,7 +47,7 @@ theorem co_code_real_end_l {ω c d X Y R S j B G b g : M.Domain} (hw : M.IsOmega
   have yω : M.MemberSubset y.val ω := by
     intro a ay
     obtain ⟨a₀,aY,rfl⟩ := (smem_full_l I src trX y a).mp ay
-    exact (smem_member_l I src.1 src.2 a₀ ⟨ω,wX⟩).mp (read.1 a₀ aY)
+    balance [Iff.mp, smem_member_l, src.1, src.2, read.1]
   have ww := map.omega_l I Z hw trX trY src dst wX
   have rr := ec_subset_omega_fixed_l Z hw trX trY src dst map wX y.property yω
   let ρ : Env L 4 :=
@@ -66,7 +66,7 @@ theorem co_code_real_end_l {ω c d X Y R S j B G b g : M.Domain} (hw : M.IsOmega
     (move.mp ((co_code_real_sat_l (hE := k.1) ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr read))
   let e : N.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
-  exact co_code_real_image_l l (ZF.modelsKP Z) e ei (smem_full_l I dst trY) endRead
+  balance [co_code_real_image_l l, ZF.modelsKP, smem_full_l]
 
 /-- U3 的末端读值。对同一实数和同一末端规范族，两个实际集合像在任一有效指标上的取值相同。 -/
 theorem co_code_real_compare_l {ω B C G y i z : M.Domain}
@@ -126,7 +126,7 @@ theorem co_history_filter_agree_l
       apply (src.power B.val).mpr
       refine ⟨B.property,fun r rB => ?_⟩
       obtain ⟨t,tB,rfl⟩ := (full B r).mp rB
-      exact (mem t d).mp (sub t tB)
+      balance [Iff.mp, mem, sub]
   have m₀ := (suc₀.arrow_l Z).2
   have m₁ := (suc₁.arrow_l Z).2
   obtain_dep ⟨e₀,map₀,c₀'⟩ := it_comp_elementary_l Z m₀ tail₀
@@ -163,10 +163,10 @@ theorem co_history_filter_agree_l
         (read₁ B B₁ bX sub bb₁).symm)))
   exact Z.1.eq_of_same_members H₀ H₁ fun B => ⟨fun bH => by
     obtain_dep ⟨x,s⟩ := domain₀ B bH
-    exact (agree B x s).mp bH,
+    balance [Iff.mp, agree] ,
     fun bH => by
       obtain_dep ⟨x,s⟩ := domain₁ B bH
-      exact (agree B x s).mpr bH⟩
+      balance [Iff.mpr, agree]⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_HistoryFilterCompare

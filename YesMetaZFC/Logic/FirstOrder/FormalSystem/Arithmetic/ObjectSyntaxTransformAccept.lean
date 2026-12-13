@@ -213,9 +213,9 @@ theorem arguments_accept (mode depth parameter : Nat) : (input : List Tree) → 
     · intro guard h; cases h
     · intro premise h
       rcases List.mem_cons.mp h with rfl | h
-      · exact term_accept _ _ _ first firstOut hFirst
+      · balance [term_accept]
       · obtain rfl := List.mem_singleton.mp h
-        exact arguments_accept _ _ _ rest restOut hRest
+        balance [arguments_accept]
 termination_by structural input => input
 end
 

@@ -46,13 +46,13 @@ private theorem dj_copy_record_append_l (k : M.Models KP)
   refine ⟨h,?_,?_,?_⟩
   · intro i g ig empty
     rcases bound ig with hi | rfl
-    · exact r.2.1 i g (old hi ig) empty
+    · balance [r.2.1, old]
     · rcases next with ⟨j,_,pre,_,_⟩ | ⟨lim,_⟩
       · exact (empty j pre.predecessor_mem).elim
       · exact (lim.2.1.elim fun x hx => empty x hx).elim
   · intro i j e g ie jg pre
     rcases bound jg with hj | eq
-    · exact r.2.2.1 i j e g (old (oa.transitive j hj i pre.predecessor_mem) ie) (old hj jg) pre
+    · balance [r.2.2.1, old, oa.transitive, pre.predecessor_mem]
     · subst j
       rcases next with ⟨ξ,e₀,pre₀,ie₀,hs⟩ | ⟨lim,_⟩
       · have eq := pre.predecessor_eq k.1 (oa.mem pre.predecessor_mem) pre₀
@@ -117,7 +117,7 @@ private theorem dj_copy_record_successor_l (Z : M.Models ZF)
       dj_history_copy_root_l Z zero sx sy mx my f ab
     have eq := hβ'.eq Z.1 hβ
     subst β'
-    exact lift s' t' (dj_copy_record_root_l k zero hβ ((dj_copy_check_iff_l Z s' t').mpr copy) entry)
+    balance [lift, (dj_copy_record_root_l k zero hβ ((dj_copy_check_iff_l Z s' t').mpr copy) entry)]
   · obtain_dep ⟨b,Y,V,d,S,at'⟩ := tγ.at_l pre.predecessor_mem
     obtain_dep ⟨_,_,next⟩ := t.successor i γ b Y V d S δ T N e S' pre ((p.at_iff_l pre.predecessor_mem).mp at') tip
     obtain_dep ⟨β',l',q₀',g₀',k₀',u₀',q',g',a',u',J',h,hβ',s',t',copy,pJ,eh,v,iv,code⟩ :=

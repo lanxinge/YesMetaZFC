@@ -102,7 +102,7 @@ theorem realize_m (hf : Finite_d M P) :
       rcases cover θ hθ with ⟨φ, truth, rfl⟩ | ⟨p, hp, rfl⟩
       · rw [base_l.true_m, base_expand_red_m]
         exact truth
-      · exact (named_expand_m M a p).mpr (hit p hp)
+      · balance [Iff.mpr, named_expand_m, hit]
     exact s.derivation.sound model Env.empty (by intro χ hχ; cases hχ)
   obtain_dep ⟨B, hb, E, enum⟩ := enumerated_model_m (Logic.Arithmetic.Effective.const_m 1) con
   have transfer (φ : Sentence σ) (h : φ.TrueIn M) : φ.TrueIn (base_l.red B) :=

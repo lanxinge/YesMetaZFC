@@ -278,10 +278,10 @@ theorem Sr_state_d.correct_l (hZF : M.Models ZF) {ω b F n m G T X R Y S H E D r
     · rintro ⟨x, f', hx, uf, truth⟩
       obtain_dep ⟨g', ug, _⟩ := senv_update_exists_l I hZF gg refs.1 (context.subset x hx)
       exact ⟨x, g', context.subset x hx, ug, (body x g' (context.subset x hx) ug).mpr
-        ⟨hx, (transport x f' g' hx uf ug).mp truth⟩⟩
+        ⟨hx, by balance [Iff.mp, transport]⟩⟩
     · rintro ⟨x, g', hx, ug, truth⟩
       obtain_dep ⟨hxX, truth'⟩ := (body x g' hx ug).mp truth
       obtain_dep ⟨f', uf, _⟩ := senv_update_exists_l I hZF ff refs.1 hxX
-      exact ⟨x, f', hxX, uf, (transport x f' g' hxX uf ug).mpr truth'⟩
+      exact ⟨x, f', hxX, uf, by balance [Iff.mpr, transport]⟩
 
 end YesMetaZFC.SetTheory.Internal

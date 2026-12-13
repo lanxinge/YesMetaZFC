@@ -68,7 +68,7 @@ theorem Td_run_d.root_fixed_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d
   obtain_dep ⟨v,cv,state⟩ := (run.rows e s hs).1
   have rootNode := u.entry_l hZF hs cv 1 state.root_node
   have hRoot := ZF.modelsKP (ZFC.models_zf_l (root.native_l I hZF u.tree.omega))
-  apply cone.fixed_l hZF u.tree.omega u.tree.diagram wf.1 rootNode root.model target nt
+  refine_balance [cone.fixed_l hZF u.tree.omega, u.tree.diagram, wf.1, root.model]
   intro i hi
   obtain_dep ⟨m,p,row,entry,code,member,later⟩ := run.wf_rows_l hZF u wf i (wf.1.subset i hi)
   have saved := run.archive_source_l hZF u row entry code
@@ -77,7 +77,7 @@ theorem Td_run_d.root_fixed_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d
   obtain_dep ⟨w,n,t,ht,cw,hq⟩ := (u.columns 5 q).mp hq
   have current := run.read_l hZF ht cw
   have dt := (current.slice.mem_carrier_l hZF cut source trans hRoot).transitive
-  exact_pack ⟨row.i,row.p,row.c,row.X,row.R,member,wf.1.forward_l u.tree.diagram.order hi member later,
+  exact_pack ⟨row.i,row.p,row.c,row.X,row.R,member,by balance [wf.1.forward_l u.tree.diagram.order] ,
     edge,node,saved.model,
     dt,(fun x hx => (saved.origin.1.1.2.2 x ((cut.carrier x).mp hx).1).imp fun _ h => h.2),
     current.archive_predecessors_l hZF root cut source trans row ⟨q,pair,hq⟩ code⟩
@@ -104,8 +104,8 @@ theorem Td_run_d.critical_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domain} {
   obtain_dep ⟨c,Y,R,C,j,γ,V,t,node,model,edge,slice,lower⟩ :=
     (run.read_l hZF hs cv).critical i p κ L F ⟨q,pair,hq⟩ payload
   obtain_dep ⟨q,pair,eq⟩ := edge
-  exact_pack ⟨c,Y,R,C,j,γ,V,t,u.entry_l hZF hs cv 1 node,model,
-    ⟨q,pair,u.entry_l hZF hs cv 2 eq⟩,slice,lower⟩
+  exact_pack ⟨c,Y,R,C,j,γ,V,t,by balance [u.entry_l] ,model,
+    ⟨q,pair,by balance [u.entry_l]⟩,slice,lower⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

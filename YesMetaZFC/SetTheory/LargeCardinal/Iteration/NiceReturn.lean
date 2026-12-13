@@ -265,8 +265,7 @@ theorem it_ultra_pull_l {ω B R b U S u C V π X P K : M.Domain}
   have tr := hj.reflected_l hZF source.omega bt ut mb mu ambient.transitive nc hCV
     (it_ultra_m (d := 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0))
     (by simp -implicitDefEqProofs) reflect ρ η images
-  exact it_ultra_read_l hZFC ambient nc ρ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.bound 0)
-    hw source mx family coherent (tr.mpr ((it_ultra_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1 η ..).mpr big))
+  balance [it_ultra_read_l, (tr.mpr ((it_ultra_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1 η ..).mpr big))]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -384,7 +383,7 @@ theorem it_pnice_pull_l {ω B R b K U S u J C V π c c' T Q Q' G G' E E' L L' : 
     obtain_dep ⟨a', ha', haa⟩ := image qf hQQ ha
     obtain_dep ⟨Y, W, _, my, _⟩ := actual i a' ha'
     obtain_dep ⟨X, P, H, _, mx, sx, _⟩ := model ha' haa my
-    exact it_source_mem_l hZF mx sx
+    balance [it_source_mem_l]
   refine ⟨{
       omega := hw
       diagram := diagram
@@ -709,7 +708,7 @@ theorem Ic_history_d.embedding_l {ω T Q G E L H Q' G' i X A π z Z α k Y B σ 
   obtain_dep ⟨_, _, R, _, _, K, _, _, mz, _, source, _⟩ := row
   obtain_dep ⟨_, _, S, _, _, K', _, _, mv, _, target, _⟩ := row'
   exact_pack ⟨R, S, K, K', mz, mv, source.source, target.source,
-    hist.diagram.elementary i k g z Z R v V S edge hz hv mz.1 mv.1⟩
+    by balance [hist.diagram.elementary, mz.1, mv.1]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -762,7 +761,7 @@ theorem Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ 
     have eq := j.1.1.1.2 B B₁ B' bb₁ bb
     subst B₁
     obtain ⟨δ, value⟩ := (dom s).mp hs
-    exact_pack ⟨δ, X, A, π, z, Z, α, g, F', P, s, here, hg, ff, node.lift_l hZF di ei values, pair, value⟩
+    exact_pack ⟨δ, X, A, π, z, Z, α, g, F', P, s, here, hg, ff, by balance [node.lift_l] , pair, value⟩
   have unique i δ ε (h : Jr_value_d I H G' T G U o F i δ) (k : Jr_value_d I H G' T G U o F i ε) : δ = ε := by
     obtain_dep ⟨X, A, π, z, Z, α, g, F', P, s, here, hg, ff, lift, pair, value⟩ := h
     obtain_dep ⟨X₁, A₁, π₁, z₁, Z₁, α₁, g₁, F₁, P₁, s₁, here₁, hg₁, ff₁, lift₁, pair₁, value₁⟩ := k
@@ -838,7 +837,7 @@ theorem Ic_history_d.rank_l {ω T Q G E L H Q' G' U o X₀ A₀ π₀ z₀ Z₀ 
     obtain_dep ⟨_, R₁, _, _, rr, _, _, _, _, decrease⟩ := image right hh fh
     have eq := jh.1.1.1.2 R R₁ Rl rr rl
     subst R₁
-    exact ⟨γ, dg, decrease t u ε γ tu value' ug⟩
+    exact ⟨γ, dg, by balance [decrease]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -1114,7 +1113,7 @@ theorem it_copyable_return_l {ω c X R T Q G E o θ A a S π : M.Domain}
   have ωβ := vr.ordinal_height_l hZF sz.transitive hV₀ (hw.isOrdinal (ZF.modelsKP hZF)) hωV
   obtain_dep ⟨X₁, P₁, p, ι, _, _, _, initial⟩ := pn_initial_pull_l hZFC sb su mb mu hs countB haa mv₀ ωβ βreg actual
   -- 原下降值沿同一张图回拉，直接与已完成的模型／原高度双重基础反证矛盾。
-  apply it_pnice_no_drop_l hZFC small smallcuts ho ha₀ initial
+  refine_balance [it_pnice_no_drop_l]
   intro i j k f α β _ pred edge hα hβ
   exact it_drop_pull_l hZF hw sb.transitive su.transitive mb mu hs sb.omega_mem hGG hAA drop
     k j f α β edge pred.1 ((smallcuts.height_domain k).mpr ⟨α, hα⟩) ((smallcuts.height_domain j).mpr ⟨β, hβ⟩) hα hβ

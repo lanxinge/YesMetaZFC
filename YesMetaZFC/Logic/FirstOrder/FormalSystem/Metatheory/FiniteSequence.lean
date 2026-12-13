@@ -81,7 +81,7 @@ noncomputable abbrev standard_sequence {bound free : SetContext}
       replacement =
         standard_sequence_from start elements := by
   rw [← standard_sequence_from_weakenFree]
-  exact Term.instantiateFreeTop_weakenFree replacement _
+  balance [Term.instantiateFreeTop_weakenFree]
 
 end FormalSystem
 end FirstOrder

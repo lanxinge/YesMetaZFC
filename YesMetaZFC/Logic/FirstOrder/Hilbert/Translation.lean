@@ -179,9 +179,9 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
   induction formula with
   | falsum => exact negation _ truth
   | truth => exact truth
-  | rel r args => exact relation r args
-  | equal left right => exact equality left right
-  | neg body ih => exact negation _ ih
+  | rel r args => balance [relation]
+  | equal left right => balance [equality]
+  | neg body ih => balance [negation]
   | conj left right ihLeft ihRight =>
       balance [negation, implication]
   | disj left right ihLeft ihRight =>
@@ -189,7 +189,7 @@ noncomputable def hilbertize {σ : Signature.{u, v, w}}
   | imp left right ihLeft ihRight => balance [implication]
   | iff left right ihLeft ihRight =>
       balance [negation, implication]
-  | forallE sort body ih => exact universal sort _ ih
+  | forallE sort body ih => balance [universal]
   | existsE sort body ih => balance [negation, universal]
 
 end Formula
@@ -222,7 +222,7 @@ theorem hilbertize_idempotent_subset {σ : Signature.{u, v, w}}
   intro formula hFormula
   rcases hFormula with ⟨middle, ⟨source, hSource, rfl⟩, rfl⟩
   exact ⟨source, hSource,
-    Formula.hilbertize_idempotent anchorSort source⟩
+    by balance [Formula.hilbertize_idempotent]⟩
 
 /-- 一次 Hilbert 编译像包含于二次编译理论。 -/
 theorem hilbertize_subset_idempotent {σ : Signature.{u, v, w}}

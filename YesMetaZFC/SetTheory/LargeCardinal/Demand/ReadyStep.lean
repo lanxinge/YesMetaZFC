@@ -60,7 +60,7 @@ theorem Td_setup_d.reset_move_l {p : Tg_params_d M.Domain} {X χ : M.Domain}
   have eq := drop₀.unique_l I hZF.1 drop
   subst v₀
   have elastic' : Tg_elastic_d I p.a p.b D q' u :=
-    ⟨v,drop,language.elastic_transfer_l hZFC target setup.omega hκ hY model prefixType elastic⟩
+    ⟨v,drop,by balance [language.elastic_transfer_l, setup.omega]⟩
   have heU := (tt_constants_finite_l hZF setup.omega heω language.limit language.rank language.constants).2
   have request : Tg_query_request_d hZF p.ω κ p.e p.e p.A :=
     ⟨language.limit,heω,C,U,language.rank,language.constants,heU,hAU⟩
@@ -277,10 +277,10 @@ theorem Td_ready_d.advance_l {p : Tg_params_d M.Domain} {X F L G J σ R n m h h�
   obtain_dep ⟨ℓ, k, κ, u, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, data, _, hκ, _⟩ := saved
   obtain_dep ⟨m', sm', hm'⟩ := setup.omega.1.2 n hn
   have eq := sm'.eq hZ.1 succ
-  exact_pack ⟨tR, ⟨eq ▸ hm', j₃, z', hj₃, fn0_of_function_l (ZF.modelsKP hZ) ft,
+  exact_pack ⟨tR, ⟨eq ▸ hm', j₃, z', hj₃, by balance [fn0_of_function_l] ,
     tg_division_cycle_l hZ oc div₂ setup.three succ s₃ setup.empty, digits',
     Or.inr ⟨n, a, ℓ, k, κ, u, succ, (Tg_event_d.end_l (Tg_event_d.end_l ⟨i, div, v₁⟩ e₂) e₃), data, hκ⟩⟩,
     aux, (Tg_event_d.end_l (Tg_event_d.end_l ⟨i, div, v₁⟩ e₂) e₃), hy, j₂,
-    fn0_of_function_l (ZF.modelsKP hZ) fh₂, div₂, answer, ⟨i, div, v₁⟩, Tg_event_d.end_l ⟨j₁, div₁, v₂⟩ e₃⟩
+    by balance [fn0_of_function_l] , div₂, answer, ⟨i, div, v₁⟩, Tg_event_d.end_l ⟨j₁, div₁, v₂⟩ e₃⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

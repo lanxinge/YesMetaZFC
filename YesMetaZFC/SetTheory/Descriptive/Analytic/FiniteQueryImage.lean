@@ -58,7 +58,7 @@ theorem af_forbidden_spec_image_l (ext : Extensional M) (ent : Extensional N)
   · intro hs
     obtain ⟨w,hw,rfl⟩ := (full B s).mp hs
     obtain_dep ⟨h,r,hr,bad⟩ := (spec w).mp hw
-    exact ⟨mem.mpr h,r.image_m j,List.mem_map.mpr ⟨r,hr,rfl⟩,(r.reject_image_l ext ent j inj full w).mp bad⟩
+    exact ⟨mem.mpr h,r.image_m j,List.mem_map.mpr ⟨r,hr,rfl⟩,by balance [Iff.mp, r.reject_image_l]⟩
   · rintro ⟨hs,r,hr,bad⟩
     obtain ⟨w,hw,rfl⟩ := (full L s).mp hs
     obtain ⟨t,ht,rfl⟩ := List.mem_map.mp hr

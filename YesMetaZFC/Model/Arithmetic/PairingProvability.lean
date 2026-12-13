@@ -15,7 +15,7 @@ theorem total_m (m n : Term signature_m [] Δ .num) :
     Derives T Γ (Logic.Arithmetic.Pairing.domain_m m n) := by
   apply Completeness.derives_m
   intro ℳ _ η
-  exact (domain_sat_m η m n).mpr (Pairing.total_m _ _)
+  balance [Iff.mpr, domain_sat_m, Pairing.total_m]
 
 theorem functional_m (m n p q : Term signature_m [] Δ .num) :
     Derives T Γ (.imp (Logic.Arithmetic.Pairing.graph_m m n p)

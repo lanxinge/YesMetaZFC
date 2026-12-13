@@ -129,12 +129,10 @@ theorem descending : Descending rules rank := by
   -- 查表、代入与应用使用原始配对码的界，其余语法规则按节点字段下降。
   · exact tail_lt_cons _ _
   · exact Nat.zero_lt_succ _
-  · exact Nat.lt_trans (tail_lt_cons _ _)
-      (Nat.lt_succ_of_le (ProofCode.right_le_godel_pair_value _ _))
+  · balance [Nat.lt_trans, tail_lt_cons, Nat.lt_succ_of_le, ProofCode.right_le_godel_pair_value]
   · exact head_lt_cons _ _
   · exact tail_lt_cons _ _
-  · exact Nat.lt_trans (tail_lt_cons _ _)
-      (Nat.lt_succ_of_le (ProofCode.right_le_godel_pair_value _ _))
+  · balance [Nat.lt_trans, tail_lt_cons, Nat.lt_succ_of_le, ProofCode.right_le_godel_pair_value]
   all_goals exact node_field_lt _ _ _ (by simp)
 
 noncomputable def checked (mode depth parameter input output : Nat) : Bool :=

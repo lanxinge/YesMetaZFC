@@ -31,7 +31,7 @@ private theorem co_witness_check_closed_l {d} (ψ : Co_matrix_m 2) (κ j J A x :
     (co_witness_check_m ψ κ j J A x).FreeClosed := by
   have lift (t : Term d) (h : t.freeSupport = []) : (rt_lift_m 4 t).freeSupport = [] := by
     simpa [rt_lift_m] using h
-  exact ⟨rd_entry0_m_freeClosed _ _ _ (lift x hx) rfl (lift j hj),
+  exact ⟨by balance [rd_entry0_m_freeClosed, lift, Eq.refl] ,
     Formula.isTransitive_freeClosed _ rfl,⟨rfl,rfl⟩,co_inj0_m_freeClosed _ _ _ rfl (lift κ hk) rfl,
     co_matrix_closed_l ψ _ _ _ (lift J hJ) (lift A hA) (Fin.cases rfl fun _ => rfl)⟩
 
@@ -64,8 +64,7 @@ theorem co_witness_m_freeClosed {d} (ψ : Co_matrix_m 2) (Y κ j J A x : Term d)
   balance [rt_bexists_closed_l, co_witness_check_closed_l]
 
 theorem co_witness_delta_l {d} (ψ : Co_matrix_m 2) (Y κ j J A x : Term d) :
-    (co_witness_m ψ Y κ j J A x).IsDelta0 :=
-  rt_bexists_delta_l _ (co_witness_check_delta_l ψ κ j J A x)
+    (co_witness_m ψ Y κ j J A x).IsDelta0 := by balance [rt_bexists_delta_l, co_witness_check_delta_l]
 
 theorem co_witness_sat_l (K : M.Models KP) {d} (ψ : Co_matrix_m 2) (ρ : Env M d) (Y κ j J A x : Term d) :
     Formula.satisfies ρ (co_witness_m ψ Y κ j J A x) ↔

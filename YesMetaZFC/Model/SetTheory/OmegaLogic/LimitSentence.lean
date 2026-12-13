@@ -54,8 +54,8 @@ theorem ol_limit_code_l (hZF : M.Models ZF) {ω : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨a, ha⟩ := I.total F n₄
   exact_pack ⟨a, m, F, i, n₁, n₂, n₃, n₄, i, j, ⟨ha, h₅.program, h₅.root⟩, hi, hj, ne,
     ol_line_keep_l I (((h₂.comp I h₃).comp I h₄).comp I h₅) ⟨c, p₀, hc⟩,
-    ol_line_keep_l I ((h₃.comp I h₄).comp I h₅) p₁,
-    ol_line_keep_l I (h₄.comp I h₅) p₂, ol_line_keep_l I h₅ p₃, p₄⟩
+    by balance [ol_line_keep_l] ,
+    by balance [ol_line_keep_l] , ol_line_keep_l I h₅ p₃, p₄⟩
 
 theorem ol_limit_code_image_l {N : Structure.{v}} (hZF : M.Models ZF) (hN : N.Models ZF)
     (e : M.Domain → N.Domain) (inj : Function.Injective e)
@@ -144,6 +144,6 @@ theorem ol_limit_sentence_l (hZF : M.Models ZF) {ω α : M.Domain} (hω : M.IsOm
     apply (at_rank ⟨model, read⟩ hV hE).mpr
     intro x hx
     obtain_dep ⟨β, Y, hb, hY, hy⟩ := (ZF.v_limit_mem_l I hZF hV lim.2.2 x).mp hx
-    exact ⟨Y, ZF.v_mem_l I hZF hY hV hb, hy⟩
+    exact ⟨Y, by balance [ZF.v_mem_l] , hy⟩
 
 end YesMetaZFC.SetTheory.OmegaLogic

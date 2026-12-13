@@ -45,7 +45,7 @@ theorem exists_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     rfl
   apply induct_m hPA φ (Env.empty.pushFree d) (fun n => ∃ q r, graph_l n d q r) hφ ?_ ?_ n
   · refine ⟨zero_l ℳ, zero_l ℳ, ?_, hd₁⟩
-    exact (Q.add_zero_m hQ _).trans (zero_mul_m (PA.qf_models_m hPA) d)
+    balance [Eq.trans, Q.add_zero_m, zero_mul_m, PA.qf_models_m]
   · intro n hn
     obtain_dep ⟨q, r, h, hr⟩ := hn
     rcases le_cases_m (PA.qf_models_m hPA) hr with hr | hr

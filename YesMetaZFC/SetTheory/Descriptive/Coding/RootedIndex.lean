@@ -63,7 +63,7 @@ theorem rc_delayed_number_l (z : M.Models ZF) {ω V o s : M.Domain} (hw : M.IsOm
     balance [oc_pair_unique_l]
   have typed a y (_ : M.mem a V) (h : φ.denote ρ a y) : M.mem y ω := by
     obtain_dep ⟨k,v,p,ck,av,hp,hy⟩ := (sat a y).mp h
-    exact oc_pair_natural_l I z hw sw (oc_pair_natural_l I z hw (ckω ck) (inj.1.output_mem_of_pairMember av) hp) hy
+    balance [oc_pair_natural_l, ckω, inj.1.output_mem_of_pairMember]
   have inject a b y (_ : M.mem a V) (_ : M.mem b V) (h : φ.denote ρ a y) (g : φ.denote ρ b y) : a = b := by
     obtain_dep ⟨k,v,p,_,av,hp,hy⟩ := (sat a y).mp h
     obtain_dep ⟨l,w,q,_,bw,hq,hy'⟩ := (sat b y).mp g
@@ -78,7 +78,7 @@ theorem rc_delayed_number_l (z : M.Models ZF) {ω V o s : M.Domain} (hw : M.IsOm
   refine ⟨e,⟨ef,ei⟩,?_,?_⟩
   · intro a y ay
     obtain_dep ⟨k,v,p,ck,av,hp,hy⟩ := (sat a y).mp ((graph a y).mp ay).2
-    exact oc_pair_left_bound_l I z hw sw (oc_pair_natural_l I z hw (ckω ck) (inj.1.output_mem_of_pairMember av) hp) hy
+    balance [oc_pair_left_bound_l, oc_pair_natural_l, ckω, inj.1.output_mem_of_pairMember]
   · intro a y k v ay kw vw pair
     obtain_dep ⟨l,w,p,cl,aw,hp,hy⟩ := (sat a y).mp ((graph a y).mp ay).2
     have eq := ck_eq (.inl ⟨kw,v,vw,pair⟩) cl
@@ -146,7 +146,7 @@ theorem Rc_index_d.graph_l {ω V n E D T : M.Domain} (h : Rc_index_d I ω V n E 
       exact ⟨(h.domain i).mpr (.inl (num_lt_l z.1 kn h.slots k.isLt)),(cover x).mpr (.inr ⟨k,eq⟩)⟩
   have disj {i x y} (hx : Rd_entry_d x i E) (hy : Rd_entry_d i y S) : False := by
     obtain_dep ⟨k,kn,_⟩ := (ss.entries i y).mp hy
-    exact KP.mem_irrefl_d kp i (h.reserve x i hx i (num_lt_l z.1 kn h.slots k.isLt))
+    balance [KP.mem_irrefl_d, h.reserve, num_lt_l, z.1, h.slots, k.isLt]
   obtain_dep ⟨F,fn,edges⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ ρ (source := D) (target := T)
     (fun i hi => by
       rcases (h.domain i).mp hi with hi | ⟨a,ha⟩
@@ -155,7 +155,7 @@ theorem Rc_index_d.graph_l {ω V n E D T : M.Domain} (h : Rc_index_d I ω V n E 
       · exact ⟨a,(sat i a).mpr (.inl ha)⟩)
     (fun i _ x y hx hy => by
       rcases (sat i x).mp hx with xE | xS <;> rcases (sat i y).mp hy with yE | yS
-      · exact h.fixed.2 x y i xE yE
+      · balance [h.fixed.2]
       · exact (disj xE yS).elim
       · exact (disj yE xS).elim
       · obtain ⟨k,kn,rfl⟩ := (ss.entries i x).mp xS
@@ -167,7 +167,7 @@ theorem Rc_index_d.graph_l {ω V n E D T : M.Domain} (h : Rc_index_d I ω V n E 
   refine_pack ⟨S,F,ss,read,⟨fn,?_⟩,?_⟩
   · intro i j x ix jx
     rcases (read i x).mp ix with xE | xS <;> rcases (read j x).mp jx with yE | yS
-    · exact h.fixed.1.1.2 x i j xE yE
+    · balance [h.fixed.1.1.2 x]
     · obtain ⟨k,_,rfl⟩ := (ss.entries j x).mp yS
       exact (out k (h.fixed.1.input_mem_of_pairMember xE)).elim
     · obtain ⟨k,_,rfl⟩ := (ss.entries i x).mp xS

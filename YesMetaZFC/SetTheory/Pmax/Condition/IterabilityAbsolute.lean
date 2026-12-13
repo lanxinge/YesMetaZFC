@@ -204,17 +204,17 @@ theorem co_iterable_absolute_l {ω Ω z c X R κ U : N.Domain}
     (kx : (smdl_structure_l J (R := R) src.2.1).Models KP)
     (th : Sc_theory_d I (e ω) (e X) (e R)) (un : Sc_uniform_d I (e ω) (e X) (e R) (e κ)) :
     Co_iterable_d W ω Ω z c κ U ↔ Co_iterable_d Z (e ω) (e Ω) (e z) (e c) (e κ) (e U) := by
-  refine ⟨?_,co_iterable_reflect_l W CM e ei ef hw hw' src kx⟩
+  refine ⟨?_,by balance [co_iterable_reflect_l]⟩
   intro it
   apply Classical.byContradiction
   intro no
   have noelem a (az : M.mem a (e z)) : False := by
     obtain_dep ⟨b,bz,_⟩ := (ef z a).mp az
-    exact zero b bz
+    balance [zero]
   have mem {a b : N.Domain} : M.mem (e a) (e b) ↔ N.mem a b := image_member_l e ei ef
   have bad := (co_short_bad_iff_l CM wf hw' noelem hΩ).mpr no
   let src' := image_smdl_l e ei ef kq kp src
-  have kx' : (smdl_structure_l I (R := e R) src'.2.1).Models KP := image_smdl_models_l e ei ef kq kp src kx
+  have kx' : (smdl_structure_l I (R := e R) src'.2.1).Models KP := by balance [image_smdl_models_l]
   obtain_dep ⟨n,num⟩ := count
   have cnt : M.CardinalLessOrEqual I (e X) (e ω) :=
     ⟨e n,image_injection_l (hEN := Z.1) (hPN := KP.exists_pair kp) e ei ef num⟩

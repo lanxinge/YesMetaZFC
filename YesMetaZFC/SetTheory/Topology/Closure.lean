@@ -36,7 +36,7 @@ theorem tp_closure_l (Z : M.Models ZF) {X τ E} (hτ : Top_d X τ) (hE : M.Membe
     obtain ⟨hu, hd⟩ := (g U).mp hU
     exact ⟨hτ.1 U hu x hxU, fun h => by
       obtain ⟨y, hy, hyU⟩ := ((l x).mp h).2 U hu hxU
-      exact hd y hy hyU⟩
+      balance [hd y]⟩
   · rintro ⟨hx, h⟩
     exact Classical.byContradiction (fun hn => h ((l x).mpr ⟨hx, fun U hu hxU =>
       Classical.byContradiction (fun h' => hn ((hO x).mpr

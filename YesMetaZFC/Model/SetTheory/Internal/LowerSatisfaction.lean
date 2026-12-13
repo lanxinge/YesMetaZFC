@@ -57,11 +57,11 @@ theorem lp_rel_model_l {P : M.Domain} (hp : M.TransitiveSet P) (np : Nonempty {x
   case falsum | truth => simp only [lp_rel_m, Formula.satisfies_falsum_iff, Formula.satisfies_truth_iff]
   case mem s t => exact atom (.mem s t) hc (.mem ..) η ρ e he
   case atom r hr ts => exact atom (.atom r hr ts) hc (.atom ..) η ρ e he
-  case neg φ ih => exact not_congr (ih hc η ρ X e power he)
+  case neg φ ih => balance [not_congr, ih]
   case conj φ ψ ih jh => exact and_congr (ih hc.1 η ρ X e power he) (jh hc.2 η ρ X e power he)
-  case disj φ ψ ih jh => exact or_congr (ih hc.1 η ρ X e power he) (jh hc.2 η ρ X e power he)
-  case imp φ ψ ih jh => exact imp_congr (ih hc.1 η ρ X e power he) (jh hc.2 η ρ X e power he)
-  case iff φ ψ ih jh => exact iff_congr (ih hc.1 η ρ X e power he) (jh hc.2 η ρ X e power he)
+  case disj φ ψ ih jh => balance [or_congr, ih, hc.1, jh, hc.2]
+  case imp φ ψ ih jh => balance [imp_congr, ih, hc.1, jh, hc.2]
+  case iff φ ψ ih jh => balance [iff_congr, ih, hc.1, jh, hc.2]
   case existsE φ ih | forallE φ ih =>
     have step (x : (rt_model_l P np).Domain) := ih hc (η.push x) (ρ.push x.val) X.weaken
       (Fin.cases .newest (fun i => (e i).weaken)) (by simpa only [Definitional.Term.eval_weaken] using power)
@@ -85,11 +85,11 @@ theorem lp_rel_absolute_l {Y : M.Domain} (hY : M.TransitiveSet Y) (ny : Nonempty
   | truth => exact rt_model_delta_l hY ny .truth ρ
   | mem _ _ => exact rt_model_delta_l hY ny (.mem ..) ρ
   | atom _ _ _ => exact rt_model_delta_l hY ny (.atom ..) ρ
-  | neg φ ih => exact not_congr (ih ρ X e closed)
+  | neg φ ih => balance [not_congr, ih]
   | conj φ ψ ih jh => exact and_congr (ih ρ X e closed) (jh ρ X e closed)
-  | disj φ ψ ih jh => exact or_congr (ih ρ X e closed) (jh ρ X e closed)
-  | imp φ ψ ih jh => exact imp_congr (ih ρ X e closed) (jh ρ X e closed)
-  | iff φ ψ ih jh => exact iff_congr (ih ρ X e closed) (jh ρ X e closed)
+  | disj φ ψ ih jh => balance [or_congr, ih, jh]
+  | imp φ ψ ih jh => balance [imp_congr, ih, jh]
+  | iff φ ψ ih jh => balance [iff_congr, ih, jh]
   | existsE φ ih | forallE φ ih =>
     have sub (x : (rt_model_l Y ny).Domain) : (rt_model_l Y ny).MemberSubset x (X.eval ρ) ↔
         M.MemberSubset x.val (X.eval ρ).val :=

@@ -59,12 +59,12 @@ theorem mh_projection_transfer_l {ω θ K c R N d S j Q T F Q' T' x : M.Domain}
     (Fin.cases wj (Fin.cases qj (Fin.cases tj (Fin.cases xy (fun i => Fin.elim0 i)))))
   have ambient : Formula.satisfies η φ ↔ Tp_projection_d I ω ω Q F T y := by
     refine (mh_projection_model_l Z dst trK η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).trans ?_
-    exact mh_projection_hmem_l Z hw lim hK b'.property space
+    balance [mh_projection_hmem_l, b'.property]
   have same (fx : Fn0_d ω ω x) : x = y := by
     have wN := map.1.1.input_mem_of_pairMember wj
     have nat := map.natural_l Z hw trN trK src dst wN
     have e := map.fixed_function_l Z hw trN trK src dst wj nat wN xN fx (fun _ _ h => nat _ (fx.bound_l h).2)
-    exact map.1.1.1.2 x x y e xy
+    balance [map.1.1.1.2]
   change Mh_internal_projection_d Z src w a b u ↔ _
   have eval := trans.trans ambient
   constructor

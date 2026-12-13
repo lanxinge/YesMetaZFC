@@ -263,7 +263,7 @@ theorem tg_join_bound_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (n A B C P Y 
     obtain_dep ⟨x,_,y,_,z,_,t,_,p,_,ix,iy,iz,tp,pp,ip⟩ := join i hi
     exact_pack ⟨x,y,z,t,p,ix,iy,iz,tp,pp,ip⟩
   · rintro ⟨fs,fa,fb,join⟩
-    refine ⟨fs,fa,fb,join.typed_l hZF fs fa fb pair triple,?_⟩
+    refine ⟨fs,fa,fb,by balance [join.typed_l] ,?_⟩
     intro i hi
     obtain_dep ⟨x,y,z,t,p,ix,iy,iz,tp,pp,ip⟩ := join.2 i hi
     have ht := (pair t).mpr ⟨y,(fa.bound_l iy).2,z,(fb.bound_l iz).2,tp⟩
@@ -412,10 +412,10 @@ theorem tg_node_build_l {ω e l b : M.Domain} (hω : M.IsOmega ω)
     exact (both X R E f₁ hf₁).trans (and_congr setRead nodeRead)
   refine (satisfies_decode_l I hZF.1 model.1 form hE).trans ((ex X R E f hf).trans ⟨?_, ?_⟩)
   · rintro ⟨g, f₁, hg, update, truth⟩
-    exact ⟨g, hg, (body g hg f₁ update).mp truth⟩
+    exact ⟨g, hg, by balance [Iff.mp, body]⟩
   · rintro ⟨g, hg, truth⟩
     obtain_dep ⟨f₁, update, _⟩ := senv_update_exists_l I hZF ff hb hg
-    exact ⟨g, f₁, hg, update, (body g hg f₁ update).mpr truth⟩
+    exact ⟨g, f₁, hg, update, by balance [Iff.mpr, body]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -553,10 +553,10 @@ theorem tg_bound_rank_l {δ S α : M.Domain} : Tg_bound_d I δ S α ↔
   refine and_congr_right fun hα => and_congr_right fun _ => ⟨?_, ?_⟩
   · rintro ⟨B, hB, hS⟩
     obtain ⟨ρ, rank⟩ := ZF.rk_exists_l I hZF S
-    exact ⟨ρ, rank, (ZF.rk_mem_l I hZF rank hB).mp hS⟩
+    exact ⟨ρ, rank, by balance [Iff.mp, ZF.rk_mem_l]⟩
   · rintro ⟨ρ, rank, lt⟩
     obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hα
-    exact ⟨B, hB, (ZF.rk_mem_l I hZF rank hB).mpr lt⟩
+    exact ⟨B, hB, by balance [Iff.mpr, ZF.rk_mem_l]⟩
 
 theorem tg_bound_source_l {ω η X : M.Domain} (hω : M.IsOmega ω) (hX : V_d I η X) (hw : M.mem ω X)
     {d} (ρ : Env (rt_model_l X ⟨⟨ω, hw⟩⟩) d) (δ S α : Term d) :
@@ -569,7 +569,7 @@ theorem tg_bound_source_l {ω η X : M.Domain} (hω : M.IsOmega ω) (hX : V_d I 
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   refine and_congr Iff.rfl (and_congr Iff.rfl ⟨?_, ?_⟩)
   · rintro ⟨B, hv, hS⟩
-    exact ⟨B.val, (rt_fp_v_l I hZF hω hX hw (α.eval ρ) B).mp hv, hS⟩
+    exact ⟨B.val, by balance [Iff.mp, rt_fp_v_l, α.eval] , hS⟩
   · rintro ⟨B, hv, hS⟩
     have hb := ZF.v_mem_l I hZF hv hX (ZF.v_ordinal_height_l hZF hX (v_ordinal_l I hv) (α.eval ρ).property)
     exact ⟨⟨B, hb⟩, (rt_fp_v_l I hZF hω hX hw (α.eval ρ) ⟨B, hb⟩).mpr hv, hS⟩
@@ -660,7 +660,7 @@ theorem Tg_height_d.gap_l (hE : Extensional M) (hirr : ∀ x, ¬ M.mem x x) {α 
   have oν := oη.mem (oη.transitive ρ gap ν succ.predecessor_mem)
   have hnγ : M.mem ν γ := by
     rcases (last ρ).mp gap with lt | eq
-    · exact oγ.transitive ρ lt ν succ.predecessor_mem
+    · balance [oγ.transitive, succ.predecessor_mem]
     · exact (eq ν).mp succ.predecessor_mem
   rcases (hg ν).mp hnγ with lt | eq
   · rcases (hb ν).mp lt with lt | eq
@@ -689,7 +689,7 @@ theorem tg_height_source_l {η X : M.Domain} (hX : V_d I η X) (nx : Nonempty {x
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   constructor
   · rintro ⟨_, β, γ, hb, hg, last⟩
-    exact ⟨β.val, γ.val, hb, hg, sv_max_successor_l hZF hX nx γ last⟩
+    exact ⟨β.val, γ.val, hb, hg, by balance [sv_max_successor_l]⟩
   · rintro ⟨β, γ, hb, hg, last⟩
     have og := (v_ordinal_l I hX).mem last.predecessor_mem
     have ob := og.mem hg.predecessor_mem
@@ -754,7 +754,7 @@ theorem tg_max_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω l n U D q 
     Formula.satisfies ρ (tg_max_query_m ω l n U D q) ↔
       Tg_max_query_d I (ω.eval ρ) (l.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) (q.eval ρ) := by
   rw [tg_max_query_m, Formula.satisfies_bind]
-  exact tg_max_query0_formula_l I hKP _
+  balance [tg_max_query0_formula_l]
 
 
 
@@ -783,7 +783,7 @@ theorem tg_bound_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e l n U 
     Formula.satisfies ρ (tg_bound_query_m ω e l n U D q) ↔ Tg_bound_query_d I
       (ω.eval ρ) (e.eval ρ) (l.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) (q.eval ρ) := by
   rw [tg_bound_query_m, Formula.satisfies_bind]
-  exact tg_bound_query0_formula_l I hKP _
+  balance [tg_bound_query0_formula_l]
 
 
 
@@ -811,7 +811,7 @@ theorem tg_height_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω l n U D
     Formula.satisfies ρ (tg_height_query_m ω l n U D q) ↔ Tg_height_query_d I
       (ω.eval ρ) (l.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) (q.eval ρ) := by
   rw [tg_height_query_m, Formula.satisfies_bind]
-  exact tg_height_query0_formula_l I hKP _
+  balance [tg_height_query0_formula_l]
 
 
 

@@ -65,7 +65,7 @@ theorem smdl_function_family_l {c X R D t : M.Domain} (model : Smdl_d I c X R) (
   obtain_dep ⟨A, space⟩ := ZF.exists_functionSpace hZF I D X
   obtain_dep ⟨G, gs⟩ := ZF.separation_exists_d hZF ψ ρ A
   have spec g := (gs g).trans (and_congr ((space g).trans
-    ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩) (sat g))
+    ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩) (sat g))
   refine ⟨G, spec, fun B f hfn => ?_⟩
   obtain_dep ⟨g, fg, eval⟩ := smdl_function_l hZF model.2.1 en d B f hfn ft domain
   exact ⟨g, (spec g).mpr ⟨fg, B, f, hfn, eval⟩, eval⟩

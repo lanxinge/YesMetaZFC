@@ -36,7 +36,7 @@ theorem ex_operator_exists_l (hZF : M.Models ZF) (K S F : M.Domain) : ∃ E, Ex_
         Formula.satisfies_mem_iff, Formula.satisfies_subset_iff] using! hb a)
     (fun A _ B C hb hc => hZF.1.eq_of_same_members B C fun a => ((sat A B).mp hb a).trans ((sat A C).mp hc a).symm)
     (fun A B _ hb => (hQ B).mpr fun a ha => (((sat A B).mp hb a).mp ha).1)
-  exact_pack ⟨E, P, Q, hP, hQ, fn0_of_function_l (ZF.modelsKP hZF) he,
+  exact_pack ⟨E, P, Q, hP, hQ, by balance [fn0_of_function_l] ,
     fun A B => (spec A B).trans (and_congr_right fun _ => sat A B)⟩
 
 theorem Ex_operator_d.at_l {K S F E A B : M.Domain} (h : Ex_operator_d K S F E)
@@ -184,7 +184,7 @@ theorem ex_product_exists_l (hZF : M.Models ZF) (κ m n l q r A B : M.Domain) :
     code := closedₛ ex_product_at_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   obtain_dep ⟨C, hc⟩ := ZF.separation_exists_d hZF φ ρ D
   exact ⟨C, fun s => (hc s).trans (and_congr ((hD s).trans
-    ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩)
+    ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩)
     (readₛ ex_product_at_sat_l hZF.1 _ _ _ _ _ _ _ _ _ _))⟩
 
 theorem ex_product_l (hZF : M.Models ZF) {ω κ L F S m n l q r A B C A' B' C' : M.Domain}
@@ -218,7 +218,7 @@ theorem ex_product_l (hZF : M.Models ZF) {ω κ L F S m n l q r A B C A' B' C' :
       refine ⟨fun hC => ⟨?_, ?_⟩, fun h => FilterZF.inter_mem_d hW.1 h.1 h.2 inter⟩
       · exact hW.1.2.2.1 C P hC (fun s hs => ((inter s).mp hs).1) (fun s hs => (hD s).mpr (((hp s).mp hs).1))
       · exact hW.1.2.2.1 C Q hC (fun s hs => ((inter s).mp hs).2) (fun s hs => (hD s).mpr (((hq' s).mp hs).1))
-    have seed t v (ht : M.mem t ω) (hv : Fn0_d t L v) := (hS v).mpr ⟨t, ht, fn0_function_l (ZF.modelsKP hZF) hv⟩
+    have seed t v (ht : M.mem t ω) (hv : Fn0_d t L v) := (hS v).mpr ⟨t, ht, by balance [fn0_function_l]⟩
     exact (ex_value_at_l hZF.1 hF (seed l c hl hf) hf hcW typeC heC).trans (meet.trans
       (and_congr (hPU.trans (ex_value_at_l hZF.1 hF (seed m a hm hqa.1) hqa.1 haU hA heA).symm)
         (hQV.trans (ex_value_at_l hZF.1 hF (seed n b hn hrb.1) hrb.1 hbV hB heB).symm)))

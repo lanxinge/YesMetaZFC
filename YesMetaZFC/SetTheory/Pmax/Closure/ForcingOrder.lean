@@ -76,7 +76,7 @@ theorem Co_pmax_poset_d.no_new_reals_lr_l {ω Ω Λ m B₀ K₀ z B R : M.Domain
     {U : M.Domain → Prop} (generic : Generic_d M B R B U)
     {b w t : M.Domain} {W x : Name_quot_l M B R B U} (hb : U b)
     (hw₀ : Check_d M b ω w) (hv : Qval_d M B R B U w W) (ht : Qval_d M B R B U t x)
-    (hx : ∀ y, y ∈ x → y ∈ W) : ∃ a s, M.MemberSubset a ω ∧ Check_d M b a s ∧ Qval_d M B R B U s x :=
-  no_new_reals_l P.order Z generic (P.distributive_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc) hb hw₀ hv ht hx
+    (hx : ∀ y, y ∈ x → y ∈ W) : ∃ a s, M.MemberSubset a ω ∧ Check_d M b a s ∧ Qval_d M B R B U s x := by
+  balance [no_new_reals_l P.order Z, P.distributive_lr_l]
 
 end YesMetaZFC.SetTheory.Pmax

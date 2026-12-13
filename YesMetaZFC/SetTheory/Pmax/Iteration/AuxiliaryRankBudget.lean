@@ -60,14 +60,14 @@ theorem il_archive_budget_image_l (kp : M.Models KP) (Z : N.Models ZF) (wf : Wel
       obtain_dep ⟨ζ,ζβ,aζ⟩ := fn.2.1 a aT
       have ζξ := lower a aT x xT ζ ζβ ξ (fn.bound_l xξ).2 ax aζ xξ
       obtain ⟨C,rankC⟩ := ZF.v_exists_l I Z (ord (oβ.mem ζβ))
-      exact (ZF.v_unfold_l I Z rank (e a)).mpr ⟨e ζ,C,mem.mpr ζξ,rankC,ih a ax ζ aT aζ C rankC⟩
+      exact (ZF.v_unfold_l I Z rank (e a)).mpr ⟨e ζ,C,mem.mpr ζξ,rankC,by balance [ih]⟩
   obtain ⟨V,rV⟩ := ZF.v_exists_l I Z (ord oν.1)
   obtain ⟨U,rU⟩ := ZF.v_exists_l I Z (ord oμ.1)
   obtain ⟨W,rW⟩ := ZF.v_exists_l I Z (ord oθ.1)
   obtain_dep ⟨ξ,ξβ,aξ⟩ := fn.2.1 A aT
   obtain ⟨B,rB⟩ := ZF.v_exists_l I Z (ord (oβ.mem ξβ))
   have aV := (ZF.v_unfold_l I Z rV (e A)).mpr
-    ⟨e ξ,B,mem.mpr (oν.1.transitive β βν ξ ξβ),rB,place A ξ aT aξ B rB⟩
+    ⟨e ξ,B,mem.mpr (oν.1.transitive β βν ξ ξβ),rB,by balance [place]⟩
   have νθ := oθ.1.transitive μ μθ ν νμ
   have sub := ZF.v_mono_l I Z rV rW ((ord oθ.1).transitive.memberSubset (mem.mpr νθ))
   exact_pack ⟨V,U,W,lim oν,rV,aV,mem.mpr νμ,lim oμ,rU,mem.mpr μθ,lim oθ,rW,

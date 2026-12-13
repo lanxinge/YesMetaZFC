@@ -263,6 +263,6 @@ theorem rq_lift_comp_l
     obtain_dep ⟨z',_,hz⟩ := c.function.2.2 h ((c.space h).mpr (fn0_function_l kp gh.1))
     have yh := (m y z').mpr ⟨g,h,gy,hz,gh⟩
     have same := jk.1.2 y z' z yh yz
-    exact ⟨f,h,fx,same ▸ hz,Cp0_d.assoc_l ft fs fu (middle fx) fg gh⟩
+    exact ⟨f,h,fx,same ▸ hz,by balance [Cp0_d.assoc_l, middle]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

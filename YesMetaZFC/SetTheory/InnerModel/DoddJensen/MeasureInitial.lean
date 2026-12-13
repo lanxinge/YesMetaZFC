@@ -37,7 +37,7 @@ theorem Dj_stage_d.restrict_l (Z : M.Models ZF) {D X U Y W a : M.Domain}
   have spec := ra_cut_iff_l.mp cut
   have positive {A B : M.Domain} (hA : M.mem A U) (bX : M.mem B X)
       (bD : M.MemberSubset B D) (ab : M.MemberSubset A B) : M.mem B W :=
-    (spec B).mpr ⟨bX, s.ultra.upward A B hA (sub B bX) bD ab⟩
+    (spec B).mpr ⟨bX, by balance [s.ultra.upward, sub]⟩
   have meet A B (aW : M.mem A W) (bW : M.mem B W) :
       ∃ C, M.mem C W ∧ M.MemberSubset C A ∧ M.MemberSubset C B := by
     obtain ⟨aX, aU⟩ := (spec A).mp aW

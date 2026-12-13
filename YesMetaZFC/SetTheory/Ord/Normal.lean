@@ -96,8 +96,7 @@ theorem limit_value {ℳ : Structure.{u}}
     {function : ℳ.Domain → ℳ.Domain → Prop} (hNormal : ℳ.IsNormalOrdinalFunction function)
     {α value : ℳ.Domain} (hLimit : ℳ.IsLimitOrdinal α) (hValue : function α value) :
     ℳ.IsLimitOrdinal value := by
-  have hValueOrdinal : ℳ.IsOrdinal value :=
-    hNormal.1.2 α value hLimit.1 hValue
+  have hValueOrdinal : ℳ.IsOrdinal value := by balance [hNormal.1.2, hLimit.1]
   rcases hNormal.2.2 α value ⟨hLimit, hValue⟩ with
     ⟨range, hRange, hUnion⟩
   refine ⟨hValueOrdinal, ?_, ?_⟩
@@ -108,10 +107,7 @@ theorem limit_value {ℳ : Structure.{u}}
       ⟨inputValue, hInputValue, _⟩
     rcases hNormal.1.1 larger (hLimit.1.mem hLarger) with
       ⟨largerValue, hLargerValue, _⟩
-    have hInputValueLarger : ℳ.mem inputValue largerValue :=
-      hNormal.2.1 input larger (hLimit.1.mem hInput) (hLimit.1.mem hLarger)
-        hInputLarger inputValue largerValue
-        hInputValue hLargerValue
+    have hInputValueLarger : ℳ.mem inputValue largerValue := by balance [hNormal.2.1, hLimit.1.mem]
     exact ⟨inputValue, (hUnion inputValue).mpr
       ⟨largerValue, (hRange largerValue).mpr
           ⟨larger, hLarger, hLargerValue⟩,
@@ -125,10 +121,7 @@ theorem limit_value {ℳ : Structure.{u}}
       ⟨larger, hLarger, hInputLarger⟩
     rcases hNormal.1.1 larger (hLimit.1.mem hLarger) with
       ⟨largerValue, hLargerValue, _⟩
-    have hContainerLarger : ℳ.mem container largerValue :=
-      hNormal.2.1 input larger (hLimit.1.mem hInput) (hLimit.1.mem hLarger)
-        hInputLarger container largerValue
-        hContainerValue hLargerValue
+    have hContainerLarger : ℳ.mem container largerValue := by balance [hNormal.2.1, hLimit.1.mem]
     exact ⟨container, (hUnion container).mpr
         ⟨largerValue, (hRange largerValue).mpr
             ⟨larger, hLarger, hLargerValue⟩,
@@ -147,8 +140,7 @@ theorem compose_limit_union_eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
           inner index innerValue ∧
             outer innerValue member) (hUnion : ℳ.IsUnionOf composed range) :
     composed = outerLimit := by
-  have hInnerLimitOrdinal : ℳ.IsLimitOrdinal innerLimit :=
-    hInner.limit_value hLimit hInnerLimit
+  have hInnerLimitOrdinal : ℳ.IsLimitOrdinal innerLimit := by balance [hInner.limit_value]
   rcases hInner.2.2 limit innerLimit
       ⟨hLimit, hInnerLimit⟩ with
     ⟨innerRange, hInnerRange, hInnerUnion⟩
@@ -168,10 +160,7 @@ theorem compose_limit_union_eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
       ⟨larger, hLarger, hIndexLarger⟩
     rcases hInner.1.1 larger (hLimit.1.mem hLarger) with
       ⟨largerValue, hLargerValue, _⟩
-    have hInnerValueLarger : ℳ.mem innerValue largerValue :=
-      hInner.2.1 index larger (hLimit.1.mem hIndex) (hLimit.1.mem hLarger)
-        hIndexLarger innerValue largerValue
-        hInnerValue hLargerValue
+    have hInnerValueLarger : ℳ.mem innerValue largerValue := by balance [hInner.2.1, hLimit.1.mem]
     have hInnerValueLimit : ℳ.mem innerValue innerLimit := (hInnerUnion innerValue).mpr
         ⟨largerValue, (hInnerRange largerValue).mpr
             ⟨larger, hLarger, hLargerValue⟩,
@@ -191,19 +180,15 @@ theorem compose_limit_union_eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
       ⟨index, hIndex, hInnerValue⟩
     rcases hOuter.1.1 innerValue (hInner.1.2 index innerValue (hLimit.1.mem hIndex) hInnerValue) with
       ⟨composedValue, hComposedValue, _⟩
-    have hOuterValueComposed : ℳ.mem outerValue composedValue :=
-      hOuter.2.1 innerInput innerValue (hInnerLimitOrdinal.1.mem hInnerInputLimit) (hInner.1.2 index innerValue (hLimit.1.mem hIndex) hInnerValue)
-        hInnerInputValue outerValue composedValue
-        hOuterValue hComposedValue
-    have hComposedOrdinal : ℳ.IsOrdinal composedValue :=
-      hOuter.1.2 innerValue composedValue (hInner.1.2 index innerValue (hLimit.1.mem hIndex) hInnerValue)
-        hComposedValue
+    have hOuterValueComposed : ℳ.mem outerValue composedValue := by
+      balance [hOuter.2.1, hInnerLimitOrdinal.1.mem, hInner.1.2, hLimit.1.mem]
+    have hComposedOrdinal : ℳ.IsOrdinal composedValue := by
+      balance [hOuter.1.2, hInner.1.2, hLimit.1.mem]
     exact (hUnion value).mpr
       ⟨composedValue, (hRange composedValue).mpr
           ⟨index, hIndex, innerValue,
             hInnerValue, hComposedValue⟩,
-        hComposedOrdinal.transitive outerValue
-          hOuterValueComposed value hValueOuter⟩
+        by balance [hComposedOrdinal.transitive]⟩
 /--
 两对正规函数在极限以下逐点复合值相同，则第一对复合极限值的每个成员
 也属于第二对复合极限值。
@@ -226,10 +211,10 @@ theorem compose_limit_member_of_pointwise_eq
           firstValue = secondValue)
     {value : ℳ.Domain} (hValue : ℳ.mem value firstLimit) :
     ℳ.mem value secondLimit := by
-  have hFirstInnerLimitOrdinal : ℳ.IsLimitOrdinal firstInnerLimit :=
-    hFirstInner.limit_value hLimit hFirstInnerLimit
-  have hSecondInnerLimitOrdinal : ℳ.IsLimitOrdinal secondInnerLimit :=
-    hSecondInner.limit_value hLimit hSecondInnerLimit
+  have hFirstInnerLimitOrdinal : ℳ.IsLimitOrdinal firstInnerLimit := by
+    balance [hFirstInner.limit_value]
+  have hSecondInnerLimitOrdinal : ℳ.IsLimitOrdinal secondInnerLimit := by
+    balance [hSecondInner.limit_value]
   rcases hFirstInner.2.2 limit firstInnerLimit
       ⟨hLimit, hFirstInnerLimit⟩ with
     ⟨firstInnerRange, hFirstInnerRange, hFirstInnerUnion⟩
@@ -250,19 +235,17 @@ theorem compose_limit_member_of_pointwise_eq
   rcases (hFirstInnerRange firstInnerValue).mp
       hFirstInnerValueRange with
     ⟨index, hIndex, hFirstInnerValue⟩
-  have hFirstInnerValueOrdinal : ℳ.IsOrdinal firstInnerValue :=
-    hFirstInner.1.2 index firstInnerValue (hLimit.1.mem hIndex) hFirstInnerValue
+  have hFirstInnerValueOrdinal : ℳ.IsOrdinal firstInnerValue := by
+    balance [hFirstInner.1.2, hLimit.1.mem]
   rcases hFirstOuter.1.1 firstInnerValue
       hFirstInnerValueOrdinal with
     ⟨firstValue, hFirstValue, _⟩
-  have hFirstOuterValueFirst : ℳ.mem firstOuterValue firstValue :=
-    hFirstOuter.2.1 firstInnerInput firstInnerValue (hFirstInnerLimitOrdinal.1.mem hFirstInnerInputLimit)
-      hFirstInnerValueOrdinal hFirstInnerInputValue
-      firstOuterValue firstValue hFirstOuterValue hFirstValue
+  have hFirstOuterValueFirst : ℳ.mem firstOuterValue firstValue := by
+    balance [hFirstOuter.2.1, hFirstInnerLimitOrdinal.1.mem]
   rcases hSecondInner.1.1 index (hLimit.1.mem hIndex) with
     ⟨secondInnerValue, hSecondInnerValue, _⟩
-  have hSecondInnerValueOrdinal : ℳ.IsOrdinal secondInnerValue :=
-    hSecondInner.1.2 index secondInnerValue (hLimit.1.mem hIndex) hSecondInnerValue
+  have hSecondInnerValueOrdinal : ℳ.IsOrdinal secondInnerValue := by
+    balance [hSecondInner.1.2, hLimit.1.mem]
   rcases hSecondOuter.1.1 secondInnerValue
       hSecondInnerValueOrdinal with
     ⟨secondValue, hSecondValue, _⟩
@@ -272,18 +255,12 @@ theorem compose_limit_member_of_pointwise_eq
     hSecondInner.2.1 index limit (hLimit.1.mem hIndex) hLimit.1 hIndex
       secondInnerValue secondInnerLimit
       hSecondInnerValue hSecondInnerLimit
-  have hSecondValueLimit : ℳ.mem secondValue secondLimit :=
-    hSecondOuter.2.1 secondInnerValue secondInnerLimit
-      hSecondInnerValueOrdinal hSecondInnerLimitOrdinal.1
-      hSecondInnerValueLimit secondValue secondLimit
-      hSecondValue hSecondLimit
-  have hFirstValueOrdinal : ℳ.IsOrdinal firstValue :=
-    hFirstOuter.1.2 firstInnerValue firstValue
-      hFirstInnerValueOrdinal hFirstValue
+  have hSecondValueLimit : ℳ.mem secondValue secondLimit := by
+    balance [hSecondOuter.2.1, hSecondInnerLimitOrdinal.1]
+  have hFirstValueOrdinal : ℳ.IsOrdinal firstValue := by balance [hFirstOuter.1.2]
   have hValueFirst : ℳ.mem value firstValue := by balance [hFirstValueOrdinal.transitive]
-  have hSecondLimitOrdinal : ℳ.IsOrdinal secondLimit :=
-    hSecondOuter.1.2 secondInnerLimit secondLimit
-      hSecondInnerLimitOrdinal.1 hSecondLimit
+  have hSecondLimitOrdinal : ℳ.IsOrdinal secondLimit := by
+    balance [hSecondOuter.1.2, hSecondInnerLimitOrdinal.1]
   exact hSecondLimitOrdinal.transitive secondValue
     hSecondValueLimit value (hValueEq ▸ hValueFirst)
 /-- 两对正规函数在极限以下逐点复合值相同，则它们的复合极限值相等。 -/
@@ -308,19 +285,12 @@ theorem compose_limit_eq_of_pointwise_eq
   intro value
   constructor
   · balance [hFirstOuter.compose_limit_member_of_pointwise_eq]
-  · apply hSecondOuter.compose_limit_member_of_pointwise_eq
-      hSecondInner hFirstOuter hFirstInner
-      hLimit hSecondInnerLimit hSecondLimit
-      hFirstInnerLimit hFirstLimit
+  · refine_balance [hSecondOuter.compose_limit_member_of_pointwise_eq hSecondInner]
     intro index hIndex secondInnerValue secondValue
       firstInnerValue firstValue
       hSecondInnerValue hSecondValue
       hFirstInnerValue hFirstValue
-    exact (hPointwise index hIndex
-      firstInnerValue firstValue
-      secondInnerValue secondValue
-      hFirstInnerValue hFirstValue
-      hSecondInnerValue hSecondValue).symm
+    balance [Eq.symm, hPointwise]
 end IsNormalOrdinalFunction
 end Structure
 namespace Definitional

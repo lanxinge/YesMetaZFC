@@ -27,7 +27,7 @@ theorem nm_rank_source_fibers_l (hZFC : M.Models ZFC) {ω κ U ρ V X μ j : M.D
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   have measurable : Measurable_d I κ :=
-    ⟨ed_cardinal_l I hZF hκ hU nonprincipal complete, ω, U, hω, hωκ, hU, nonprincipal, complete⟩
+    ⟨by balance [ed_cardinal_l] , ω, U, hω, hωκ, hU, nonprincipal, complete⟩
   obtain_dep ⟨ν, hν, a, smallV⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωκ
     (measurable.regular_l I hZF) (measurable.strong_limit_l I hZFC) hρ rank
   balance [nm_source_fibers_l]

@@ -48,14 +48,13 @@ theorem It_order_d.root_l (hZF : M.Models ZF) {α T z : M.Domain} (h : It_order_
     exact (pred z).mpr (Or.inr (prev k hk))
   · obtain_dep ⟨j, hj⟩ := limit.2.1
     obtain_dep ⟨k, hk, edge, _⟩ := h.cofinal i hi limit j hj
-    exact h.trans z k i (prev k hk) edge
+    balance [h.trans, prev]
 
 theorem it_successor_not_limit_l (hE : Extensional M) {α ξ : M.Domain} (ho : M.IsOrdinal ξ) (hs : M.SuccessorOf α ξ) : ¬ M.IsLimitOrdinal α := by
   intro hl
   obtain_dep ⟨j, hj, hξj⟩ := hl.2.2 ξ hs.predecessor_mem
   rcases (hs j).mp hj with hjξ | eq
-  · have self := ho.transitive j hjξ ξ hξj
-    balance [ho.wellOrder.linear.irrefl]
+  · balance [ho.wellOrder.linear.irrefl, ho.transitive]
   · have eq := hE.eq_of_same_members j ξ eq
     exact ho.wellOrder.linear.irrefl ξ (eq ▸ hξj) (eq ▸ hξj)
 
@@ -115,7 +114,7 @@ theorem it_order_extend_l {α ξ T k : M.Domain} (h : It_order_d α T)
       · exact (tip i).mpr (Or.inr (h.trans i j k ((old i j (h.bound j k hjk).1).mp hij) hjk))
   · intro i j hij
     rcases (read i j).mp hij with hij | ⟨rfl, rfl | hik⟩
-    · exact h.forward i j hij
+    · balance [h.forward]
     · exact Or.inl rfl
     · exact Or.inr (h.bound i k hik).1
   · intro i j l hil hjl
@@ -175,7 +174,7 @@ theorem it_linear_order_l (hKP : M.Models KP) {α : M.Domain} (ho : M.IsOrdinal 
         · exact Or.inr ((read k i).mpr ⟨hkα, hi, Or.inr hki⟩)
         · exact Or.inr ((read k i).mpr ⟨hkα, hi, Or.inl (hKP.1.eq_of_same_members k i eq)⟩)
     · rintro (rfl | hk)
-      · exact refl _ hj
+      · balance [refl]
       · obtain ⟨hkα, _, rfl | hki⟩ := (read k i).mp hk
         · exact (read _ j).mpr ⟨hkα, hj, Or.inr hs.predecessor_mem⟩
         · exact (read k j).mpr ⟨hkα, hj, Or.inr ((hs k).mpr (Or.inl hki))⟩

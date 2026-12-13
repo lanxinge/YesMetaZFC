@@ -28,7 +28,7 @@ theorem Ra_order_value_d.mem_l (K : M.Models KPi) {a L : M.Domain}
   obtain_dep ⟨p, rec', pair⟩ := order
   obtain_dep ⟨T, tb, tt, pt, _⟩ := ra_order_history_in_l K
     (cl.with_pred_l (KPi.models_iff_l.mp K).1 vb) tr xb oa rec' pair
-  exact tr T tb L (po_pair_bound_l tt pt pair).2
+  balance [tr, (po_pair_bound_l tt pt pair).2]
 
 variable (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
@@ -60,9 +60,9 @@ theorem mostowski_l (ok : M.IsOrdinal κ) (hb : M.mem H B) (size : M.CardinalLes
     · intro yx
       obtain_dep ⟨c, cy⟩ := g.onto y (ty x xy y yx)
       have ch := (g.function.bound_l cy).1
-      exact ⟨c, ch, (edge c a).mpr ⟨ch, ah, (g.member c a y x cy ax).mpr yx⟩, cy⟩
+      exact ⟨c, ch, (edge c a).mpr ⟨ch, ah, by balance [Iff.mpr, g.member]⟩, cy⟩
     · rintro ⟨c, _, ca, cy⟩
-      exact (g.member c a y x cy ax).mp ((edge c a).mp ca).2.2
+      balance [Iff.mp, g.member, ((edge c a).mp ca).2.2]
   balance [h.collapse_l, (wf_of_collapse_l Z g.function graph), g.function, g.onto]
 
 theorem hull_l {α a L T : M.Domain} (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω κ)

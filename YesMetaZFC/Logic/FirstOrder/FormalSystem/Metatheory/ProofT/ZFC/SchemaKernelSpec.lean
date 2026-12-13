@@ -45,7 +45,7 @@ theorem separation_decode (n : Nat) (input : Tree) :
     have hInput : input = ProjectEncode.formula schema.code.erase := by
       simpa only [schema, ClosedFormula.erase_of_open] using hSpec.2.symm
     rw [hInput, ProjectEncode.unary_roundtrip, Option.map_some]
-    exact run_separation schema
+    balance [run_separation]
 
 theorem collection_decode (n : Nat) (input : Tree) :
     run .collection n input = (ProjectDecode.binarySchema n input).map
@@ -64,7 +64,7 @@ theorem collection_decode (n : Nat) (input : Tree) :
     have hInput : input = ProjectEncode.formula schema.code.erase := by
       simpa only [schema, ClosedFormula.erase_of_open] using hSpec.2.symm
     rw [hInput, ProjectEncode.binary_roundtrip, Option.map_some]
-    exact run_collection schema
+    balance [run_collection]
 
 theorem replacement_decode (n : Nat) (input : Tree) :
     run .replacement n input = (ProjectDecode.binarySchema n input).map
@@ -83,6 +83,6 @@ theorem replacement_decode (n : Nat) (input : Tree) :
     have hInput : input = ProjectEncode.formula schema.code.erase := by
       simpa only [schema, ClosedFormula.erase_of_open] using hSpec.2.symm
     rw [hInput, ProjectEncode.binary_roundtrip, Option.map_some]
-    exact run_replacement schema
+    balance [run_replacement]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.SchemaKernelJoin

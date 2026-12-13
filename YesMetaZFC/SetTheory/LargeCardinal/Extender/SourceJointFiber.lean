@@ -46,11 +46,11 @@ theorem ec_all0_iff_l (hKP : M.Models KP) {ω κ L K S P A B n c s : M.Domain}
   constructor
   · intro h i a E hi hia hiE
     obtain_dep ⟨m, hm, ha⟩ := (supports a).mp (fa.bound_l hia).2
-    exact (ec_ok0_iff_l hKP hω below seq hm hn (fn0_of_function_l hKP ha) hc).mp
-      (h i hi a (fa.bound_l hia).2 E (fb.bound_l hiE).2 hia hiE)
+    balance [Iff.mp, ec_ok0_iff_l, fn0_of_function_l,
+      (h i hi a (fa.bound_l hia).2 E (fb.bound_l hiE).2 hia hiE)]
   · intro h i hi a _ E _ hia hiE
     obtain_dep ⟨m, hm, ha⟩ := (supports a).mp (fa.bound_l hia).2
-    exact (ec_ok0_iff_l hKP hω below seq hm hn (fn0_of_function_l hKP ha) hc).mpr (h i a E hi hia hiE)
+    balance [Iff.mpr, ec_ok0_iff_l, fn0_of_function_l, (h i a E hi hia hiE)]
 
 set_predicate Ec_level_at_d / ec_level_at_m (ω κ L K S P A B f n s) in M :=
   ⟪esp_fn(n, κ, s) ∧ ∀ c ∈ S, esp_fn(n, L, c) → c ⊆ f → Ec_all0_d(ω, κ, L, K, S, P, A, B, n, c, s)⟫
@@ -115,7 +115,7 @@ theorem ec_source_meet_l {ω κ K X R L F S P A B n c U D : M.Domain}
   obtain_dep ⟨code, model⟩ := source.code
   obtain_dep ⟨S', hS', seq'⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L hL
   have hS : M.mem S X := hZF.1.eq_of_same_members S' S (fun a => (seq' a).trans (seq a).symm) ▸ hS'
-  have hC := source.transitive S hS c ((seq c).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) hc⟩)
+  have hC := source.transitive S hS c ((seq c).mpr ⟨n, hn, by balance [fn0_function_l]⟩)
   have hN := source.transitive ω source.omega_mem n hn
   have hDX := source.space_mem_l hZF hn hD
   have ultra := family.at_l hZF.1 hU hc hD
@@ -208,9 +208,9 @@ theorem ec_source_levels_l {ω κ K X R L F S P A B f : M.Domain}
     intro s
     refine (spec n C hnC s).trans ((and_congr_right fun _ => (sat n s).trans
       (ec_level_at_iff_l (ZF.modelsKP hZF) (source.omega.transitive (ZF.modelsKP hZF)) source.below (source.finite_l (ZF.modelsKP hZF)) seq fa fb hn)).trans ?_)
-    exact ⟨And.right, fun hs => ⟨((source.finite_l (ZF.modelsKP hZF)) s).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) hs.1⟩, hs⟩⟩
+    exact ⟨And.right, fun hs => ⟨((source.finite_l (ZF.modelsKP hZF)) s).mpr ⟨n, hn, by balance [fn0_function_l, hs.1]⟩, hs⟩⟩
   refine ⟨H, hH, ⟨⟨T, hh⟩, fun n C hnC s hs => ((read n C hnC s).mp hs).1⟩,
-    ⟨fn0_of_function_l (ZF.modelsKP hZF) hf.1, fun n hn => ?_⟩, read⟩
+    ⟨by balance [fn0_of_function_l, hf.1] , fun n hn => ?_⟩, read⟩
   obtain_dep ⟨c, hc, hcf, _⟩ := Descriptive.ds_prefix_l I hZF source.omega hf.1 hn
   have sub := (Descriptive.ds_restrict_iff_l I hc hf.1.1).mp hcf
   obtain_dep ⟨U, hcU⟩ := family.total n c hn (fn0_of_function_l (ZF.modelsKP hZF) hc)
@@ -265,6 +265,6 @@ theorem es_source_joint_fiber_l {ω κ K X R K' Y R' L F V S P A B : M.Domain}
   obtain_dep ⟨f, hfX, hf, covered⟩ := ec_source_cover_l hZF source (inside L hL) below hAX seq fa
   obtain_dep ⟨H, hH, levels, fiber, read⟩ := ec_source_levels_l hZF source family coherent (inside L hL) hP hAX hBX hfX seq fa fb large hf
   obtain_dep ⟨g, hgY, hg⟩ := It_local_d.source_fiber_l hZF source owner inside agree branches loc hH levels fiber
-  exact_pack ⟨f, g, hfX, hgY, hf, hg.1, covered, ec_levels_realize_l hZF source.omega seq fa hf covered hg read⟩
+  exact_pack ⟨f, g, hfX, hgY, hf, hg.1, covered, by balance [ec_levels_realize_l, source.omega]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

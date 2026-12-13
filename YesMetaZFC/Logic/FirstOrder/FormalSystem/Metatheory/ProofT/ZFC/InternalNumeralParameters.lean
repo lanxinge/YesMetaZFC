@@ -38,8 +38,8 @@ theorem numeral_wellFormed (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   formula_wellFormed h𝒩 (numeralValues_natural hValues) (omega_closed h𝒩).1 (by
     intro depth i _
     obtain_dep ⟨input, hi, hg⟩ := (hValues i).2
-    exact PureSourceNumeralSyntax.graph_term h𝒩 (numeral_natural h𝒩 depth) (omega_closed h𝒩).1
-      hi (hValues i).1 hg) body
+    balance [PureSourceNumeralSyntax.graph_term, numeral_natural, (omega_closed h𝒩).1,
+      (hValues i).1]) body
 
 /-- 抽象顶部变量后再以数码点实例化；尾部数码已代入且保持不变。 -/
 theorem numeral_point (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

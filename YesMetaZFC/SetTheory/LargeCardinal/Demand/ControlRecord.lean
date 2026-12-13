@@ -87,7 +87,7 @@ theorem Td_setup_d.tables_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X 
     td_reply_base_sat_l I (ZF.modelsKP hZF),
     Formula.satisfies_isFunction_iff I hZF.1,Definitional.Term.eval_weaken,
     hw,he,hd,hA,hE,hP,hQ]
-  refine_pack ⟨⟨?_,?_,?_,?_⟩,setup.query_total_l hZFC ρ ω e δ A Q hw he hd hA hQ,?_,
+  refine_pack ⟨⟨?_,?_,?_,?_⟩,by balance [setup.query_total_l] ,?_,
     setup.elastic.elim (fun _ h => (fn0_function_l (ZF.modelsKP hZF) h.2.1).1),
     setup.programs.elim (fun _ h => (fn0_function_l (ZF.modelsKP hZF) h.2.1.1).1),
     (fn0_function_l (ZF.modelsKP hZF) setup.queries.1).1⟩
@@ -176,7 +176,7 @@ theorem Td_rules_d.digit_strategy_l {p : Tg_params_d M.Domain} {X F L G J σ R i
   have ei := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   have succ : M.SuccessorOf j i := ej ▸ ei ▸ d.length_successor
   obtain_dep ⟨m, next, hm⟩ := rules.omega.1.2 n hn
-  exact_pack ⟨v, hv, value, t, j, m, ⟨a, b, d⟩, hj, hm, succ, next, fn0_of_function_l (ZF.modelsKP hZF) ft, position,
+  exact_pack ⟨v, hv, value, t, j, m, ⟨a, b, d⟩, hj, hm, succ, next, by balance [fn0_of_function_l] , position,
     tg_division_cycle_l hZF oc div rules.three next succ rules.empty, i, div, ei ▸ d.last_value⟩
 
 theorem td_digit_control_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (X F L G J σ R : Term d)
@@ -278,7 +278,7 @@ theorem Td_game_d.control_record_l (hZFC : M.Models ZFC)
   have valid : Formula.satisfies ρ td_control0_m := by
     simp only [td_control0_m, td_control_fields_m, tg_control_prefix_l,Formula.satisfies_conj_iff]
     refine_pack ⟨game.setup.tables_l hZFC ρ (.bound 0) (.bound 1) (.bound 5) (.bound 6) (.bound 9) (.bound 10) (.bound 11)
-      rfl rfl rfl rfl rfl rfl rfl,(cg_control_sat_l I hZF.1 false ..).mpr control,
+      rfl rfl rfl rfl rfl rfl rfl,by balance [Iff.mpr, cg_control_sat_l, hZF.1] ,
       (td_rules_sat_l hZF ρ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mpr rules,
       td_aux_control_l hZF ρ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) _ _ rules control,
       td_start_control_l hZF ρ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) _ _ rules control,

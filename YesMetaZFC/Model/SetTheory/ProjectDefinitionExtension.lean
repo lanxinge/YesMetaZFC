@@ -134,8 +134,8 @@ private theorem definition_true_l (D : Definitions arity)
   exact (lift_open_correct_l (expand_l D M) (template_l (D r)) v).symm
 
 theorem lift_true_l (D : Definitions arity) (M : FirstOrder.Structure.{0, 0, 0, u} ℒ)
-    (s : Project.Sentence) : (lift_l arity s).TrueIn (expand_l D M) ↔ (fo_sentence s).TrueIn M :=
-  sentence_correct (reduct_l (expand_l D M)) (reduct_realizes_l (expand_l D M)) (fo_sentence s)
+    (s : Project.Sentence) : (lift_l arity s).TrueIn (expand_l D M) ↔ (fo_sentence s).TrueIn M := by
+  balance [sentence_correct, reduct_l, expand_l, reduct_realizes_l]
 
 /-- 每个原模型都在原对象域上扩张成定义理论的模型。 -/
 theorem expands_l (D : Definitions arity) {T : Project.Theory}
@@ -143,7 +143,7 @@ theorem expands_l (D : Definitions arity) {T : Project.Theory}
     FirstOrder.Theory.Models (expand_l D M) (theory_l D T) := by
   rintro φ (⟨s, hs, rfl⟩ | ⟨r, rfl⟩)
   · exact (lift_true_l D M s).mpr (hM _ ⟨s, hs, rfl⟩)
-  · exact definition_true_l D M r
+  · balance [definition_true_l]
 
 /-- 扩张中可证的原闭句在原理论中可证。 -/
 theorem conservative_l (D : Definitions arity) {T : Project.Theory} {s : Project.Sentence}

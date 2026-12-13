@@ -59,7 +59,7 @@ theorem Oc_tail_d.value_l (Z : M.Models ZF) {ω U c n l F a : M.Domain} (hw : M.
   have sat i : φ.denote η i ↔ Oc_tail_at_d I U l F c i := readₛ oc_tail_at_sat_l I Z.1 ..
   have all : Oc_tail_at_d I U l F c n := by
     apply (sat n).mp
-    apply hw.induction (fun i => φ.denote η i) (ZF.separation_exists_d Z φ η ω) ?_ ?_ n nw
+    refine_balance [hw.induction, ZF.separation_exists_d]
     · intro e ee
       have eq := Z.1.eq_of_same_members e z fun x => iff_of_false (ee x) (zz x)
       subst e
@@ -98,7 +98,7 @@ theorem oc_tail_coordinates_l (Z : M.Models ZF) {𝒞 : OrderedPairConvention} (
       (fun da => KP.mem_irrefl_d k a ((dl.1.mem ad).transitive d da a ad))
   rcases KP.ordinal_trichotomy_l k oc od with e | cd | dc
   · subst d
-    exact ⟨rfl,ZF.ordinalAddition_right_injective Z I oc (ow.mem nw) (ow.mem mw) h g⟩
+    exact ⟨rfl,by balance [ZF.ordinalAddition_right_injective, ow.mem]⟩
   · exact (impossible cd hd nw mw h g).elim
   · exact (impossible dc hc mw nw g h).elim
 

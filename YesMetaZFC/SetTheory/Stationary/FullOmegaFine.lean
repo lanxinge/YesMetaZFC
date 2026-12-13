@@ -87,7 +87,7 @@ theorem fs_omega_fine_l (z : M.Models ZF) {ω X S A : M.Domain} (hw : M.IsOmega 
       fun k hk => (fs.2.2 k hk).imp fun v hv => ⟨sub v hv.1,hv.2⟩⟩
     have os : Rd_entry_d o n s := (edge o n).mpr ⟨(oi o).mpr (Or.inr fun _ => Iff.rfl),rfl⟩
     have ps := (step s p).mpr ⟨(stat.1 s).mpr ⟨i,iw,fx⟩,(read s p).mpr (Or.inl ⟨n,nw,os,np⟩)⟩
-    exact ⟨p,np,(cut p).mpr ⟨pw,closed i s p iw fs ps⟩⟩
+    exact ⟨p,np,(cut p).mpr ⟨pw,by balance [closed]⟩⟩
   exact fs_fine_of_closed_l z hw stat fn (fun a ha => all (stat.2.1 a ha))
 
 private set_predicate Fs_enum_step_d / fs_enum_step_m (o f s y) in M :=

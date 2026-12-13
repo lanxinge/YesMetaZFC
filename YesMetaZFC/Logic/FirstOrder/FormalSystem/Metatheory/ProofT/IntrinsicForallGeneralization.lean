@@ -146,7 +146,6 @@ theorem line_instance_intro
       verifier.line_condition
         sequence certificates (numₘ(index)) := by
     apply FirstOrder.Derives.disj_intro_right
-    apply FirstOrder.Derives.disj_intro_right
     balance [FirstOrder.Derives.disj_intro_right]
   simpa [IntrinsicCheckedLine.line_instance] using hLine
 

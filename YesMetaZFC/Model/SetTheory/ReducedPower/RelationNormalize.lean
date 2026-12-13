@@ -224,7 +224,7 @@ theorem rc_holds_member_l {b d X R E F n r t U a D P A}
   apply hU.upward B A hB hA
   intro s hs
   obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (hU.base.bounds B hB s hs)
-  exact (truth s x hsx).mpr (holds s x hs hsx)
+  balance [Iff.mpr, truth, holds]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -275,7 +275,7 @@ theorem rc_los_l {ω c' Y S D t P U o G p C T E K F n b r}
       M.mem A P ∧ ∀ w x, Rd_entry_d w x t → (M.mem w A ↔ Pe_sat_d I b d.val Y S E F n s a x) := by
     obtain_dep ⟨B, hBY, truth⟩ := sc_pe_trace_raw_l hZF hω context theory hF hs hb hB ha repr
     obtain_dep ⟨A, tr⟩ := rt_trace_exists_l I hZF D t S B
-    exact ⟨B, A, hBY, truth, hP.pointwise_l I (fn0_function_l (ZF.modelsKP hZF) ft) domain hBY tr truth⟩
+    exact ⟨B, A, hBY, truth, by balance [hP.pointwise_l, fn0_function_l, ZF.modelsKP]⟩
   obtain_dep ⟨z, hz⟩ := (hF.2.1.2.2 r).mp hr
   rcases hF.2.2 r z hz with ⟨i, j, hs, _, _⟩ | ⟨i, j, hs, _, _⟩ |
     ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
@@ -296,7 +296,7 @@ theorem rc_los_l {ω c' Y S D t P U o G p C T E K F n b r}
         obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (hU.base.bounds W hW s hsW)
         obtain_dep ⟨y, hy, hsy⟩ := fgi'.2.1 s (hU.base.bounds W hW s hsW)
         obtain_dep ⟨z, hz', hsz⟩ := fgj'.2.1 s (hU.base.bounds W hW s hsW)
-        exact_pack ⟨y, hy, z, hz', hsy, hsz, (read s x y z hsx hsy hsz).mp (holds s x hsW hsx)⟩
+        exact_pack ⟨y, hy, z, hz', hsy, hsz, by balance [Iff.mp, read, holds]⟩
       · intro holds s x hsW hsx
         obtain_dep ⟨y, _, z, _, hsy, hsz, hyz⟩ := holds s hsW
         balance [Iff.mpr _ hyz, read]
@@ -584,7 +584,7 @@ theorem rs_los_assignment_l {a} (ha : M.IsSetFunctionFromTo I a ω G) : ∃ E e 
     (ha.2.2 i hi).imp fun g hg => ⟨((hG g).mp hg.1).1, hg.2⟩⟩
   have hr : Pe_repr_d I ω D X R a := fun i g _ hg => by
     obtain_dep ⟨hgX, hgD⟩ := (hG g).mp (ha.output_mem_of_pairMember hg)
-    exact (rf_fun_mem_l I hZF.1 hX hm hD).mpr (sc_function_domain_l (theory.algebra_l _ (ZF.modelsKP hZF) hX hm) hgX hgD)
+    balance [Iff.mpr, rf_fun_mem_l, hZF.1, sc_function_domain_l, theory.algebra_l, ZF.modelsKP]
   obtain_dep ⟨e, he, hv⟩ := rs_eval_exists_l I hZF (fun g hg => (hG g).mpr
     ⟨hg.mem_l I, ((rf_fun_mem_l I hZF.1 hX hm hD).mp hg).function_l hX⟩) hM.map.projection hE ((hE a).mpr hax) hr
   obtain_dep ⟨A, hA⟩ := scode_exists_l I hZF hω
@@ -674,7 +674,7 @@ theorem rs_constant_embedding_l {ω c X R D P U o G p C T}
       intro i hi
       obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
       obtain_dep ⟨g, hg, hxg⟩ := hK.2.2 x hx
-      exact_pack ⟨g, x, (hfa i g).mpr ⟨hi, x, hix, hxg⟩, sfun g hg, (rf_val_mem_l I hZF.1 hX hm ((hG g).mp hg).1).mpr (value x g hxg v hv), hix⟩
+      exact_pack ⟨g, x, (hfa i g).mpr ⟨hi, x, hix, hxg⟩, sfun g hg, by balance [Iff.mpr, rf_val_mem_l, hZF.1, ((hG g).mp hg).1, value] , hix⟩
     have los := rs_satisfies_l hZF hω hX hm theory uniform hD hP hU hG hM hE hA ((hE a).mpr haX) he eval hz
     refine ⟨fun hs => los.mpr ⟨D, hU.base.top, fun v hv => ⟨f, (hE f).mpr hf, point v hv, hs⟩⟩, fun hs => ?_⟩
     obtain_dep ⟨B, hB, hb⟩ := los.mp hs
@@ -757,7 +757,7 @@ theorem rr_bounded_functions_l {Y S H Γ k D A t G : M.Domain}
       exact bounded s y.val ((decode s x y ((ht.2 s x.val).mpr ⟨hs, hsx⟩)).mpr hxy))
     obtain_dep ⟨P, hP, product⟩ := algebra.product D A hDG hAG
     obtain_dep ⟨F, hF, hFf, fn⟩ := rr_capture_function_l hZF ny ext closed hΓ fk image pred d a f hD hA hP product ff'
-    exact ⟨F, hF, fn, (code fn hFf g fg).mp decode⟩
+    exact ⟨F, hF, fn, by balance [Iff.mp, code]⟩
   · rintro ⟨F, hF, fn, comp⟩
     obtain_dep ⟨f, hf, hFf⟩ := fk.1.2.2 F hF
     obtain_dep ⟨ff, _⟩ := rr_realize_function_l I hZF.1 hΓ ny ext fk pred a d ⟨f, hf⟩ hA hD hFf fn
@@ -833,7 +833,7 @@ theorem sc_bound_raw_l {ω c' Y S : M.Domain}
   · intro x hx y hy v hv hxy hxv
     rcases ((graph x y).mp hxy).2.2 with hf | ⟨no, eq⟩
     · rcases ((graph x v).mp hxv).2.2 with hf' | ⟨no, _⟩
-      · exact ff.2.2 x hx y (ff.bound_l hf).2 v (ff.bound_l hf').2 hf hf'
+      · balance [ff.2.2, (ff.bound_l hf).2, (ff.bound_l hf').2]
       · exact (no ⟨y, hy, hf⟩).elim
     · rcases ((graph x v).mp hxv).2.2 with hf | ⟨_, eq'⟩
       · exact (no ⟨v, hv, hf⟩).elim
@@ -880,7 +880,7 @@ theorem rc_bounded_representative_l {ω c' Y S D t U G o p C T a A E : M.Domain}
   · intro s y hsy
     obtain_dep ⟨x, hx, hsx⟩ := ft.2.1 s (gg.bound_l hsy).1
     exact (ff'.bound_l ((decode' s ⟨x, hx⟩ ⟨y, (gg.bound_l hsy).2⟩ hsx).mp hsy)).2
-  · exact (rc_graph_native_l I source.2.1 (ext.native_l I source.2.1) ft gg F').mpr decode'
+  · balance [Iff.mpr, rc_graph_native_l, ext.native_l]
 
 /-- 下一商的低层恰由共同层中的有界图覆盖，包括全部新商成员。 -/
 theorem Rp_model_d.low_cover_raw_l {ω c X R c' Y S q H Γ k D A t U G o p C T j A' : M.Domain}

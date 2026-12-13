@@ -52,7 +52,7 @@ theorem js_covered_iff_l (hM : M.Models KPi) (x : M.Domain) :
     (∃ a U R, M.IsOrdinal a ∧ Js_value_d a U R ∧ M.mem x U) ↔ L_d x := by
   constructor
   · rintro ⟨a, U, R, ha, hu, hx⟩
-    exact l_transitive_l hM (js_value_constructible_l hM ha hu).1 hx
+    balance [l_transitive_l, (js_value_constructible_l hM ha hu).1]
   · rintro ⟨a, U, ha, hx⟩
     obtain_dep ⟨b, R, hb, hr⟩ := jh_order_rep_l hM ha.1 ha.2
     exact_pack ⟨b, U, R, hb, hr, hx⟩

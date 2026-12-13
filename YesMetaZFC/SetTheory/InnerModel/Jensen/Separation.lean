@@ -58,7 +58,7 @@ theorem l_ordinal_l (hM : M.Models KPi) {a : M.Domain} (ha : M.IsOrdinal a) : L_
   have hsub : M.MemberSubset b D := fun x hx => (hD x).mpr ⟨hU x hx, hb.mem hx⟩
   rcases KP.ordinal_trichotomy_l hKP hb ho with he | he | he
   · exact he.symm ▸ hd
-  · exact l_transitive_l hM hd he
+  · balance [l_transitive_l]
   · exact (KP.mem_irrefl_d hKP D (hsub D he)).elim
 
 end YesMetaZFC.SetTheory.InnerModel

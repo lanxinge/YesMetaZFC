@@ -353,7 +353,7 @@ theorem Td_archive_d.mono_l {Ω c₀ X₀ D cN N R χ c e a z h h' D₀ q : M.Do
   intro m r hr
   obtain_dep ⟨s,code,source,l,V,Δ,g,common,bound,roots,n,k,τ,w,index,ik,iτ,iw,trace,t,point,play⟩ := old m r hr
   exact_pack ⟨s,code,source,l,V,Δ,g,common,bound,roots,n,k,τ,w,index,ik,iτ,iw,
-    trace.mono_l I mn hN member sub,t,point,play.mono_l I mn hN member sub⟩
+    by balance [trace.mono_l] ,t,point,by balance [play.mono_l]⟩
 
 variable (hZF : M.Models ZF)
 local_alias "J" => kp_pair_l (ZF.modelsKP hZF)
@@ -464,7 +464,7 @@ theorem Td_clear_d.step_l (hZF : M.Models ZF)
   · have member := (tree.diagram.model_domain s.i).mpr ⟨s.c,(links i t s entry pack).1⟩
     rcases edge with eq | edge
     · exact ir θ (eq ▸ (first.1 s.i).mpr (Or.inl member))
-    · exact old i t s entry pack ((keep s.i n succ.predecessor_mem).mp edge)
+    · balance [old i, Iff.mp, keep, s.i, succ.predecessor_mem]
   · have eq := Td_archive_row_d.eq_l (rt_tuple_inj_l pack code)
     have index' : s.i = m := congrArg Td_archive_row_d.i eq |>.trans index
     rcases edge with eq | edge
@@ -513,8 +513,8 @@ theorem Td_archive_d.step_l
   obtain_dep ⟨l',W',g',next,cap,graph⟩ := step.native_archive_step_l hZF mn mp hN
     (ep.native_l I mp.2.1) κ K rank below square s.X s.R s.L l s.U W Δ g common low
   exact_pack ⟨s,code,source,l',W',Δ,g',next,Or.inl cap,
-    root.comp_l (common.graph_comp_l hZF next graph) roots,
-    view.image_l hZF hΩ mn mp map en ep numbers numbers' points graph⟩
+    by balance [root.comp_l, common.graph_comp_l] ,
+    by balance [view.image_l]⟩
 
 /-- 非重置的两次真实施加合成一次档案更新，当前事件沿原偶数父边搬运。 -/
 theorem Td_archive_d.advance_l
@@ -555,7 +555,7 @@ theorem Td_archive_d.advance_l
     (ey.native_l I my.2.1) κ₀ K rank point below above inverse square
       row.X row.R row.L l₀ row.U B Dg g common low
   exact_pack ⟨row,code,source,l',B',Dg,g',next,Or.inl cap,
-    root.comp_l (common.graph_comp_l hZF next graph) roots,
-    view.image_l hZF hΩ mn my map en ey numbers numbers' points graph⟩
+    by balance [root.comp_l, common.graph_comp_l] ,
+    by balance [view.image_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

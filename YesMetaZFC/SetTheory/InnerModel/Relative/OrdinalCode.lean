@@ -43,8 +43,8 @@ private theorem wc_image_l (Z : Extensional M) (W : Extensional N) (e : M.Domain
   let η : Env M 4 := ⟨Fin.cases a (Fin.cases R (Fin.cases T (fun _ => f))), fun _ => f⟩
   let φ := wc_map_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
   have out := delta0_image_l e ei full (φ := φ) (wc_map_delta_l ..) η
-  exact (wc_map_sat_l W (image_env_l e η) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
-    (out.mp ((wc_map_sat_l Z η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr h))
+  balance [Iff.mp, wc_map_sat_l,
+    (out.mp ((wc_map_sat_l Z η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr h))]
 
 namespace Relative
 variable (Z : M.Models ZF) {S : M.Domain} (tr : M.TransitiveSet S)
@@ -80,7 +80,7 @@ private theorem l_square_enum_l {a : M.Domain} (oa : M.IsOrdinal a) :
   obtain_dep ⟨P, prod⟩ := ZF.exists_cartesianProduct W (kp_pair_l l) u u
   obtain_dep ⟨b, cb, g, bij⟩ := ZFC.cardinal_rep_l (kp_pair_l l) (l_model_zfc_l Z) P
   exact ⟨e b, e P, e g, (KP.kp_ord_image_l l k e ei full).mp cb.1,
-    image_product_l e ei full prod, P.property, g.property, KP.kp_bijection_image_l l k e ei full bij⟩
+    image_product_l e ei full prod, P.property, g.property, by balance [KP.kp_bijection_image_l]⟩
 
 include Z tr in
 private theorem la_relation_code_l {a R : M.Domain} (oa : M.IsOrdinal a) (hr : La_d S R)

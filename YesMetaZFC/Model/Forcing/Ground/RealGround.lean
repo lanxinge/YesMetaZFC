@@ -51,7 +51,7 @@ theorem function_read_ground_l (hN : N.Models KP) (hM : Extensional M) (hE : Ext
     obtain_dep ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l k kf rel a b).mp edge
     exact ⟨a₀,b₀,rfl,rfl,(right a₀ b₀ f).mp old⟩
   · rintro ⟨a₀,b₀,rfl,rfl,edge⟩
-    exact (left a₀ b₀ f).mp ((right a₀ b₀ f).mpr edge)
+    balance [Iff.mp, left, Iff.mpr, right]
 
 end YesMetaZFC.Model.Forcing.Internal
 

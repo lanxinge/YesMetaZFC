@@ -33,7 +33,7 @@ theorem js_initial_at_l (hM : M.Models KPi) {a U R x I : M.Domain} (ha : M.IsOrd
     (h : Js_value_d a U R) (hx : M.mem x U) : Js_initial_d x I ↔ Js_pred_d U R x I := by
   have slice y : Js_lt_d y x ↔ M.mem y U ∧ Rd_entry_d y x R :=
     ⟨fun hy => let hyU := js_less_initial_l hM ha h hx hy
-      ⟨hyU, (js_less_at_l hM ha h hyU hx).mp hy⟩,
+      ⟨hyU, by balance [Iff.mp, js_less_at_l]⟩,
      fun ⟨hy, hyx⟩ => (js_less_at_l hM ha h hy hx).mpr hyx⟩
   exact ⟨fun hi y => (hi.2 y).trans (slice y), fun hi =>
     ⟨l_transitive_l hM (js_value_constructible_l hM ha h).1 hx, fun y => (hi y).trans (slice y).symm⟩⟩

@@ -39,7 +39,7 @@ theorem It_cone_d.countable_l {ω α T Q G B d N W P : M.Domain}
   have sat i y : φ.denote ρ i y ↔ ∃ f x, Rd_entry_d i f P ∧ Rd_entry_d x y f := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, Definitional.Term.eval_weaken]; rfl
-  apply ZFC.countable_cover_l I hZFC hω φ ρ countB
+  refine_balance [ZFC.countable_cover_l]
   · intro i hi D spec
     obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF (inside i hi)
     obtain_dep ⟨f, hf⟩ := (cone.domain i).mp hi

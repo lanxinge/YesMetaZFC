@@ -104,7 +104,7 @@ theorem il_relation_successor_l {ω c N R d D S m κ P J : M.Domain}
     exact (coords i).mp hi
   have bs i x (ix : Rd_entry_d i x t) : Rd_entry_d x κ S := by
     obtain ⟨hi,rfl⟩ := (read i x).mp ix
-    exact scope i hi
+    balance [scope]
   obtain_dep ⟨F,G,fs,gs,incl,recover⟩ := il_cut_representatives_l Z sub mN κD cut kpD kpN budget.1 coords read fn
   have sf g := (fs g).trans (and_congr_right fun hf => exists_congr fun B => exists_congr fun f =>
     and_congr_right fun _ => rc_graph_native_l I sub.target.2.1 kpD.1 df hf f)
@@ -209,8 +209,8 @@ theorem il_relation_successor_l {ω c N R d D S m κ P J : M.Domain}
   have exN := le.extensional_l Z hw sub.source rq.code extN
   exact_pack ⟨F,G,a,b,p,q,B,C,T,V,j,k,l,m',ud,un,line,mm,commute,D',d',S',point,small,bij,iso,
     k',κ',P',J',h,graph,kk',kk,pp,jj,thD.map_l I Z hw sub.target small.target h,thN.map_l I Z hw sub.source rq.code le,
-    il_uniform_image_l Z hw sub.target small.target extD exD h kk' uD,
-    il_uniform_image_l Z hw sub.source rq.code extN exN le kk uN,
+    by balance [il_uniform_image_l, sub.target, small.target] ,
+    by balance [il_uniform_image_l, sub.source, rq.code] ,
     h.native_models_l Z hw sub.target small.target kpD,le.native_models_l Z hw sub.source rq.code kpN,
     h.1.1.output_mem_of_pairMember kk',pD',jD',le.1.1.output_mem_of_pairMember mm,clo,J'ideal⟩
 

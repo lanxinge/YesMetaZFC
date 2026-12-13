@@ -144,7 +144,7 @@ theorem holds_of_satisfies
       (Term.eval env (set.weakenBound ℬ.sort)) := by
   induction hGuard generalizing env with
   | membership =>
-      exact (LevyBound.satisfies_membership ℬ env _ _).mp hBody
+      balance [Iff.mp, LevyBound.satisfies_membership]
   | conj_left hLeft ih =>
       exact ih env hBody.1
   | conj_right hRight ih =>
@@ -170,7 +170,7 @@ theorem delta0_absolute
       intro env
       simp only [Formula.satisfies]
       rw [← embedding.toFn_map.arguments_eval_eq env arguments]
-      balance [embedding.relation_iff, arguments.eval]
+      balance [embedding.relation_iff]
   | equal left right =>
       intro env
       simp only [Formula.satisfies]
@@ -185,19 +185,19 @@ theorem delta0_absolute
           embedding.toFn_map.term_eval_eq env right] using hEqual
   | neg hBody ih =>
       intro env
-      exact not_congr (ih env)
+      balance [not_congr, ih]
   | conj hLeft hRight ihLeft ihRight =>
       intro env
       exact and_congr (ihLeft env) (ihRight env)
   | disj hLeft hRight ihLeft ihRight =>
       intro env
-      exact or_congr (ihLeft env) (ihRight env)
+      balance [or_congr, ihLeft, ihRight]
   | imp hLeft hRight ihLeft ihRight =>
       intro env
-      exact imp_congr (ihLeft env) (ihRight env)
+      balance [imp_congr, ihLeft, ihRight]
   | iff hLeft hRight ihLeft ihRight =>
       intro env
-      exact iff_congr (ihLeft env) (ihRight env)
+      balance [iff_congr, ihLeft, ihRight]
   | bounded_forall set hBody ih =>
       intro env
       rw [LevyBound.satisfies_boundedForall,
@@ -225,7 +225,7 @@ theorem delta0_absolute
         have hTargetBody := hTarget (embedding.map ℬ.sort sourceValue) (by
           simpa only [embedding.toFn_map.term_eval_eq env set] using hMappedBound)
         rw [← Env.map_pushBound] at hTargetBody
-        exact (ih (env.pushBound sourceValue)).mpr hTargetBody
+        balance [Iff.mpr, ih, env.pushBound]
   | bounded_exists set hBody ih =>
       intro env
       rw [LevyBound.satisfies_boundedExists,
@@ -238,7 +238,7 @@ theorem delta0_absolute
         refine ⟨embedding.map ℬ.sort sourceValue, ?_, ?_⟩
         · simpa only [embedding.toFn_map.term_eval_eq env set] using hMappedBound
         rw [← Env.map_pushBound]
-        exact (ih (env.pushBound sourceValue)).mp hSourceBody
+        balance [Iff.mp, ih, env.pushBound]
       · rintro ⟨targetValue, hTargetBound, hTargetBody⟩
         have hSet :
             Term.eval (env.map embedding.map) set =
@@ -250,10 +250,9 @@ theorem delta0_absolute
           ⟨sourceValue, hValue⟩
         subst targetValue
         refine ⟨sourceValue,
-          (embedding.holds_iff sourceValue (Term.eval env set)).mpr
-            hTargetBound, ?_⟩
+          by balance [Iff.mpr, embedding.holds_iff, Term.eval] , ?_⟩
         rw [← Env.map_pushBound] at hTargetBody
-        exact (ih (env.pushBound sourceValue)).mpr hTargetBody
+        balance [Iff.mpr, ih, env.pushBound]
   | guarded_exists set hBody hGuard ih =>
       intro env
       simp only [Formula.satisfies]
@@ -261,7 +260,7 @@ theorem delta0_absolute
       · rintro ⟨sourceValue, hSourceBody⟩
         refine ⟨embedding.map ℬ.sort sourceValue, ?_⟩
         rw [← Env.map_pushBound]
-        exact (ih (env.pushBound sourceValue)).mp hSourceBody
+        balance [Iff.mp, ih, env.pushBound]
       · rintro ⟨targetValue, hTargetBody⟩
         have hTargetBound := hGuard.holds_of_satisfies
           ((env.map embedding.map).pushBound targetValue) hTargetBody
@@ -277,7 +276,7 @@ theorem delta0_absolute
         subst targetValue
         refine ⟨sourceValue, ?_⟩
         rw [← Env.map_pushBound] at hTargetBody
-        exact (ih (env.pushBound sourceValue)).mpr hTargetBody
+        balance [Iff.mpr, ih, env.pushBound]
 
 /-- 一级 Lévy 公式的绝对性方向由极性统一决定。 -/
 theorem level1_absolute
@@ -299,9 +298,9 @@ theorem level1_absolute
   | @delta0 polarity bound free formula hDelta =>
       cases polarity
       · intro env
-        exact (delta0_absolute embedding hDelta env).mp
+        balance [Iff.mp, delta0_absolute]
       · intro env
-        exact (delta0_absolute embedding hDelta env).mpr
+        balance [Iff.mpr, delta0_absolute]
   | @neg polarity bound free body hBody ih =>
       cases polarity
       · intro env hTarget hSource
@@ -397,8 +396,7 @@ theorem level1_absolute
           ⟨sourceValue, hValue⟩
         subst targetValue
         refine ⟨sourceValue,
-          (embedding.holds_iff sourceValue (Term.eval env set)).mpr
-            hTargetBound, ?_⟩
+          by balance [Iff.mpr, embedding.holds_iff, Term.eval] , ?_⟩
         rw [← Env.map_pushBound] at hTargetBody
         exact ih (env.pushBound sourceValue) hTargetBody
 

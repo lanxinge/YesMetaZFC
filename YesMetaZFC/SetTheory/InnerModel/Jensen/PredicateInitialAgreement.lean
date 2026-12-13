@@ -40,7 +40,7 @@ private theorem ja_agree_micro_l (k : M.Models KP)
   have td := ra_succ_trans_l k.1 tr succ
   have agree {a} (ad : M.mem a D) : Ja_agree_at_d f g a := by
     rcases (succ a).mp ad with au | eq
-    · exact inside a au
+    · balance [inside]
     · exact (k.1.eq_of_same_members a U eq).symm ▸ atU
   have source {a} (ad : M.mem a D) : ∃ b, Rd_entry_d a b f ∧ Rd_entry_d a b g := by
     obtain_dep ⟨b,_,ab⟩ := hf.inject.1.2.2 a (tx D dX a ad)
@@ -61,7 +61,7 @@ private theorem ja_agree_micro_l (k : M.Models KP)
     exact ra_micro_unique_l k rw rv ▸ vw
   · intro x xv y xy
     rcases ((ra_step_iff_l k hE).mp ext x).mp xv with old | rud | cut
-    · exact agree old y xy
+    · balance [agree]
     · obtain_dep ⟨r,a,b,z,ad,bd,zd,hr⟩ := rud
       obtain_dep ⟨a',aa,ag⟩ := source ad
       obtain_dep ⟨b',bb,bg⟩ := source bd

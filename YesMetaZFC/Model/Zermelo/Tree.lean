@@ -1,5 +1,4 @@
-import Init
-
+import YesMetaZFC.Tactic.Balance
 /-! # 无附加公理的稳定集合树
 
 载体保留小分支良基树；对象等号是逐层稳定双模拟，不取商。

@@ -59,7 +59,7 @@ theorem bounded_step_derives (body : SetOpenFormula (.set :: free)) :
   simp only [Formula.satisfies, boundedBody_satisfies, boundedNext_satisfies]
   intro hAll hBody input hi
   rcases (successor_spec h𝒩 _ input).mp hi with hi | rfl
-  · exact hAll input hi
+  · balance [hAll]
   · exact hBody
 
 theorem boundedBody_code (body : SetOpenFormula (.set :: free)) (values : Nat → 𝒩.Carrier .set) (named : 𝒩.Carrier .set) :
@@ -227,7 +227,7 @@ theorem bounded_bundle_parameters (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
       (fun i => (names i).weakenFree SetSort.set) (.fvar .here)
   have hAll : ∀ input, mem 𝒩 input (w 𝒩) →
       property.satisfies (templateEnv (.cons input args) : Env 𝒩 [] _) := by
-    apply PureSourceInduction.induction h𝒩 property args
+    refine_balance [PureSourceInduction.induction]
     · intro input hi
       balance [bundleAt_agrees, numeralValues_natural]
     · apply (bundleAt_satisfies (templateEnv (.cons (z 𝒩) args) : Env 𝒩 [] _) body

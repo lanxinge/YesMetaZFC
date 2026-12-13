@@ -66,10 +66,8 @@ private theorem dj_key_agrees_l {o κ F d x u : N.Domain} {P a ρ p : M.Domain}
         (smdl0_iff_l k).mpr (image_smdl_l e ei full l k ((smdl0_iff_l l).mp at'.2.2.2))⟩
     have cut : Ra_cut_d P (e Y) (e U) := H.club_trace_l Z hw stage.1 stage.2.1 stage.2.1.isLimitOrdinal at₁ stage.2.2
     have ob₁ : M.IsOrdinal (e b) := (KP.kp_ord_image_l l k e ei full (a := b)).mp ob
-    have level₁ : InnerModel.Ja_value_d P (e b) (e Y) :=
-      dj_shared_level_l (M := N) (N := M) K₀ e ei full (F := F) (β := b) (Y := Y) (U := U) (P := P)
-        ob₁ uc cut level
-    refine ⟨ob₁, (image_finite_set_iff_l W Z e ei full ho hw).mp fin, ?_, e t, e β, e L', e Q', e G', e K', e V',
+    have level₁ : InnerModel.Ja_value_d P (e b) (e Y) := by balance [dj_shared_level_l, K₀]
+    refine ⟨ob₁, by balance [Iff.mp, image_finite_set_iff_l] , ?_, e t, e β, e L', e Q', e G', e K', e V',
       e z, e f, e Y, e U, e c, e R, inner.dj_std_l W Z ho hw std, (image_successor_iff_l l k.1 e ei full).mp s,
       (dj_history0_iff_l k).mpr H, ?_, (it_map_image_l l k e ei full).mp iz, at₁, entry.mp qt, cut, level₁⟩
     · intro y hy
@@ -77,7 +75,7 @@ private theorem dj_key_agrees_l {o κ F d x u : N.Domain} {P a ρ p : M.Domain}
       exact (KP.kp_ord_image_l l k e ei full).mp (ord v hv)
     · intro y hy
       obtain_dep ⟨v, hv, _⟩ := (full z y).mp hy
-      exact zero v hv
+      balance [zero]
   obtain ⟨eb, eσ, eq⟩ := lift.unique_l Z h
   exact ⟨b, σ, q, h₀, eb, eσ, eq⟩
 
@@ -127,7 +125,7 @@ theorem dj_lt_l (C : M.Models ZFC) {o s t : N.Domain}
     obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l cv image
     obtain_dep ⟨a₀, r₀, p₀, k₀, ea, er, ep⟩ := dj_key_agrees_l inner W Z ho hw stage stage₀ mv kv
     obtain_dep ⟨j₀, jv₀⟩ := pc_triple_exists_l l a₀ r₀ p₀
-    have small : N.mem ζ κ := mem.mp (stage.2.1.isCardinal.1.transitive δ hδ _ bound)
+    have small : N.mem ζ κ := by balance [mem.mp, stage.2.1.isCardinal.1.transitive]
     exact ⟨j, j₀, a, r, p, a₀, r₀, p₀, saved, ⟨D, X, U, vD, mv, ⟨ζ, small, sv⟩, a₀, r₀, p₀, jv₀, k₀⟩,
       jv, jv₀, ea, er, ep⟩
   obtain_dep ⟨i, i₀, a, r, p, a₀, r₀, p₀, sk, sk₀, si, si₀, rfl, rfl, rfl⟩ :=

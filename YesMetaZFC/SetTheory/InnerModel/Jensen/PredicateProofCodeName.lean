@@ -69,7 +69,7 @@ private theorem Ra_si_list_d.desc_l {m B L i j a b : M.Domain} (h : Ra_si_list_d
     (p : Rd_entry_d i a L) (q : Rd_entry_d j b L) : M.mem i j ↔ M.mem b a := by
   have ia := h.1.bound_l p
   have jb := h.1.bound_l q
-  exact h.2.2 i ia.1 j jb.1 a ia.2 b jb.2 p q
+  balance [h.2.2, ia.1, jb.1, ia.2, jb.2]
 
 private theorem Ra_si_list_d.bij_l (k : M.Models KP) {m B L : M.Domain} (o : M.IsOrdinal m)
     (h : Ra_si_list_d m B L) : M.IsSetBijectionFromTo (kp_pair_l k) L m B := by
@@ -142,7 +142,7 @@ private theorem Ra_si_head_d.unique_l (Z : M.Models ZF) {p e B f D : M.Domain}
 private theorem Ra_si_number_d.decode_l (Z : M.Models ZF) {W e z i : M.Domain} (h : Ra_si_number_d W e z i) :
     ∃ a b, Oc_quad_d (kp_pair_l (ZF.modelsKP Z)) z i a b e := by
   obtain_dep ⟨t, _, X, _, η, _, P, _, _, sq, _, zt, it, a, ha, b, hb, _, h⟩ := h
-  exact ⟨a, b, sq.quad_l Z zt it ha hb h⟩
+  exact ⟨a, b, by balance [sq.quad_l]⟩
 
 private theorem Ra_si_seq_d.decode_l (Z : M.Models ZF) {ω W S z : M.Domain}
     (hw : M.IsOmega ω) (h : Ra_si_seq_d W S z) : Oc_seq_d (kp_pair_l (ZF.modelsKP Z)) ω S z := by

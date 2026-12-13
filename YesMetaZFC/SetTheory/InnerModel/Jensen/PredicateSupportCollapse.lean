@@ -322,7 +322,7 @@ theorem Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
       (ha : Ss1_formula_d I ω a n F r) (iw : M.mem i ω) :
       Ssk_wit_d I ω e Y u a i s y ↔ Ssk_wit_d I ω c C p a i s' x := by
     have aa := hf a (rd_sformula_mem_l Z hw (rd_v_limit_closed_l Z (hw.isLimitOrdinal k) rank) natV ha.1)
-    balance [sound.native_truth_l, (nat i iw)]
+    balance [sound.native_truth_l, nat]
   have readback : Ra_r1_read_d k ω ρ₀ Q₀ e Y p j j' := by
     intro u x s m a n H' r i z l t q up xr mw fn iw idx num ha key tag
     obtain_dep ⟨s',ss,gs,ff⟩ := sequence mw fn
@@ -343,7 +343,7 @@ theorem Ra_r1_d.pullback_collapse_l (Z : M.Models ZF)
   have upper σ (hσ : Ra_pr1_d k ω e Y σ) := param.elim fun u up =>
     (master u up).projectum_le_l Z hw ob hY hs' lim₀ (ji.1.input_mem_of_pairMember up) missing hσ
   exact ⟨v,N,E,q,X,c',S',g,N₀,E₀,q₀,X₀,S₀,j₀,g₀,Y,F,quot,pull,pIn,trY,bij,membership,A',e,R',j',b,hs',sound,param,ob,hY,
-    spred_sigma1_height_l I Z ob oa hY hC emb,support,extend,
+    by balance [spred_sigma1_height_l] ,support,extend,
     (fun u up => collapse.ordinal_parameter_l Z hw trY ((inv u p).mpr up)),readback,incY,missing,
     (fun u up => ⟨master u up,generated u up⟩),bounded,upper⟩
 

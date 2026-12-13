@@ -38,7 +38,7 @@ theorem forced_top_l {t p} (hA : Name_d M B A) (hT : Name_d M B T) (ht : Name_d 
   have h := (forces_all_l hZF.1 _ _ p).mp hf s hs
   have h := forces_mp_l hZF.1 (forces_regular_l O hZF _ _ hn).1
     (forces_regular_l O hZF _ _ hn) hp hz h ((forces_mem_l hZF.1 _ _ _ p).mpr hsm)
-  exact (force_rel_at_l M hZF.1 ((top_env_l A T t).push s) p .newest (.bound 1) (.bound 3)).mp h
+  balance [Iff.mp _ h, force_rel_at_l, hZF.1]
 
 /-- 先在整个首阶段锥下传递顶名称性质，再取得二步最大条件。 -/
 theorem two_step_top_l (h : Two_step_d M B R z b A T W C S) (hT : Name_d M B T)
@@ -69,6 +69,6 @@ theorem two_step_pointed_l {t} (hA : Name_d M B A) (hT : Name_d M B T) (ht : Nam
       ∃ x, KPair_d M x b t ∧ M.mem x C ∧ ∀ y, M.mem y C → Entry_d M y x S := by
   obtain ⟨W, hW⟩ := name_pool_exists_l M hZF hA ht
   obtain_dep ⟨C, S, h, L⟩ := two_step_on_l O hZF hW.closed hW.left hT hb hP
-  exact_pack ⟨W, C, S, h, L, hW, two_step_top_l O hZF h hT hW.right hz hf⟩
+  exact_pack ⟨W, C, S, h, L, hW, by balance [two_step_top_l, hW.right]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

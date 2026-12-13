@@ -32,7 +32,7 @@ theorem cr_top_sat_l {n} (z : M.Models ZF) (ρ : Env M n) (ω δ P R σ r : Term
   refine exists_congr fun o => exists_congr fun s => exists_congr fun t => exists_congr fun u => ?_
   refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
     and_congr_right fun _ => ?_
-  apply forces_env_l z.1 _ (cr_sharp_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
+  refine_balance [forces_env_l, z.1, cr_sharp_m_freeClosed, Eq.refl]
   exact Fin.cases rfl (Fin.cases (by
     change σ.weaken.weaken.weaken.weaken.eval ((((ρ.push o).push s).push t).push u) = σ.eval ρ
     simp only [Definitional.Term.eval_weaken])

@@ -143,7 +143,7 @@ theorem cl_real_collapse_l {ω x B S κ δ : M.Domain} (hw : M.IsOmega ω) (acc 
       obtain_dep ⟨m,im⟩ := flat'.range_bound_l Z hw inf sv wr
       have fk : M.IsSetInjectionFromTo I k' Y W := ⟨⟨kf'.1.1,kf'.1.2.1,fun u hu =>
         (kf'.1.2.2 u hu).imp fun y hy => ⟨(wr y).mpr ((range' y).mp ⟨u,hy.2⟩),hy.2⟩⟩,kf'.2⟩
-      exact ZF.exists_compositionInjection Z I fk im
+      balance [ZF.exists_compositionInjection Z]
     have βδ := jb.1.1.input_mem_of_pairMember βa
     obtain_dep ⟨t,ts⟩ := ZF.exists_restriction Z I j β
     have tf := ts.isSetFunctionFromTo jb.1.1 (reg.isCardinal.1.transitive β βδ)

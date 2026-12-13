@@ -17,7 +17,7 @@ theorem cl_initial_wf_l (K : M.Models KP) {D T : M.Domain}
   obtain ⟨B,cap⟩ := KP.intersection_exists_d K U A
   obtain_dep ⟨y,yB,min⟩ := wf B (fun z zB => ((cap z).mp zB).2) ⟨x,(cap x).mpr ⟨xU,xA⟩⟩
   obtain ⟨yU,yA⟩ := (cap y).mp yB
-  exact ⟨y,yU,fun z zU zy => min z ((cap z).mpr ⟨zU,initial.2 y yA z (sub z zU) zy⟩) zy⟩
+  exact ⟨y,yU,fun z zU zy => min z ((cap z).mpr ⟨zU,by balance [initial.2, sub]⟩) zy⟩
 
 /-- 给定实际共尾初段及其序型集合，整个关系坍塌到这些序型的并。
     每个小塌缩都由较大塌缩的实际图限制得到。 -/
@@ -34,7 +34,7 @@ theorem cl_initial_union_l (K : M.Models KP) (sep : Sep_schema_d M) {D T W Θ : 
   have irr x (xD : M.mem x D) (xx : Rd_entry_d x x T) : False := by
     obtain_dep ⟨A,θ,F,xA,_,_,iso⟩ := cover x xD
     obtain_dep ⟨a,aθ,xa⟩ := iso.function.2.1 x xA
-    exact KP.mem_irrefl_d K a ((iso.member x xA x xA a aθ a aθ xa xa).mp xx)
+    balance [KP.mem_irrefl_d, Iff.mp, iso.member]
   have ext : Wc_ext_d D T := by
     intro x xD y yD same
     rcases linear x xD y yD with eq | xy | yx

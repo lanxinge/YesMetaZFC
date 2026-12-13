@@ -97,8 +97,8 @@ theorem ordinal_existsUnique (hℳ : Theory.Models ℳ theory) (operation : Oper
       ∀ other, OrdinalValue hℳ operation other left right → other = output := by
   have hOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) right hRight
   cases operation
-  · balance [_root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_existsUnique, project_modelsZF, PureKuratowskiProject.interpretation]
-  · balance [_root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_existsUnique, project_modelsZF, PureKuratowskiProject.interpretation]
+  · balance [_root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_existsUnique, project_modelsZF]
+  · balance [_root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_existsUnique, project_modelsZF]
   · exact _root_.YesMetaZFC.SetTheory.ZF.ordinalExponentiation_existsUnique (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ)
       ((omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) left hLeft) hOrdinal
 
@@ -106,7 +106,7 @@ theorem ordinal_unique (hℳ : Theory.Models ℳ theory) (operation : Operation)
     {left right first second : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
     (hFirst : OrdinalValue hℳ operation first left right) (hSecond : OrdinalValue hℳ operation second left right) : first = second := by
   obtain_dep ⟨_, _, hUnique⟩ := ordinal_existsUnique hℳ operation left hLeft hRight
-  exact (hUnique first hFirst).trans (hUnique second hSecond).symm
+  balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
 
 theorem closed (hℳ : Theory.Models ℳ theory) (operation : Operation)
     {left right output : Carrier ℳ} (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
@@ -149,7 +149,7 @@ theorem sequence_exists (hℳ : Theory.Models ℳ theory) (operation : Operation
     (source := succ hℳ length) (target := omega hℳ)
     (fun input hInput => by
       obtain_dep ⟨output,hOutput,_⟩ := ordinal_existsUnique hℳ operation left hLeft (hInputOmega hInput)
-      exact ⟨output,(denote_correct hℳ operation left input output left).mpr hOutput⟩)
+      exact ⟨output,by balance [Iff.mpr, denote_correct]⟩)
     (fun input hInput first second hFirst hSecond => ordinal_unique hℳ operation hLeft (hInputOmega hInput)
       ((denote_correct hℳ operation left input first left).mp hFirst) ((denote_correct hℳ operation left input second left).mp hSecond))
     (fun input output hInput hOutput => closed hℳ operation hLeft (hInputOmega hInput)

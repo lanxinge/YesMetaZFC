@@ -34,7 +34,7 @@ theorem Eb_pool_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' J J' P P' G G' 
     simp only [φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_forallMem_iff,
       Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
     have read := tr.mp (fun f hf => (pool.graphs f).trans ⟨And.right, fun hs => ⟨hf, hs⟩⟩)
-    exact fun f => ⟨fun hf => ⟨hY G' (out hG) f hf, (read f (hY G' (out hG) f hf)).mp hf⟩,
+    exact fun f => ⟨fun hf => ⟨hY G' (out hG) f hf, by balance [Iff.mp, read, hY, out]⟩,
       fun ⟨hf, hs⟩ => (read f hf).mpr hs⟩
   · -- 有界的生成条款把目标中每个合法支撑与函数配成节点。
     let φ : Formula 1 9 := .conj
@@ -90,7 +90,7 @@ theorem Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A' Q
       (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..))))
       ⟨Fin.cases Q (fun _ => A), fun _ => A⟩ ⟨Fin.cases Q' (fun _ => A'), fun _ => A'⟩ (Fin.cases hQ (fun _ => hA))
     simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_existsMem_iff, kpair0_sat_l hZF.1] at tr
-    exact tr.mp shape
+    balance [tr.mp]
   have wc' : Wc_map_d A' Q' Z' e' := by
     have tr := smap_delta_l I hZF hω hX hY hm hn hσ (n := 4)
       (wc_map_m (.bound 3) (.bound 2) (.bound 1) .newest)
@@ -113,7 +113,7 @@ theorem Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A' Q
       (by simp -implicitDefEqProofs) (rd_graph_delta_l ..)
       ⟨Fin.cases V (fun _ => B), fun _ => B⟩ ⟨Fin.cases V' (fun _ => B'), fun _ => B'⟩ (Fin.cases hVV (fun _ => hB))
     simp only [rd_graph_sat_l (ZF.modelsKP hZF)] at tr
-    exact tr.mp membership
+    balance [tr.mp]
   · let φ : Formula 1 12 := Formula.forallMem (.bound 1) (Formula.forallMem (.bound 2)
       (.iff (rd_entry0_m (.bound 1) .newest (.bound 2))
         (eb_link_m (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8)

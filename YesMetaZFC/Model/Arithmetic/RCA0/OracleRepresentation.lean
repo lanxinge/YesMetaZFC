@@ -234,9 +234,9 @@ private theorem pure_m (hf : primitive_l f) : Rep_d X f := by
     change (∃ a : Nat, pair_l a y = x) ↔ snd_l x = y
     exact ⟨fun ⟨a, h⟩ => by simpa only [snd_pair_l] using congrArg snd_l h.symm,
       fun h => ⟨fst_l x, h ▸ pair_unpair_l x⟩⟩
-  | pair _ _ ih jh => exact pair_m ih jh
-  | comp _ _ ih jh => exact comp_m ih jh
-  | prec _ _ ih jh => exact prec_m ih jh
+  | pair _ _ ih jh => balance [pair_m]
+  | comp _ _ ih jh => balance [comp_m]
+  | prec _ _ ih jh => balance [prec_m]
 
 end Rep_d
 
@@ -249,9 +249,9 @@ theorem represent_m {X : Nat → Bool} (hf : Logic.Arithmetic.Recursive.Oracle.P
     intro C hC A hA x y
     change ((A.val x ∧ 1 = y) ∨ (¬A.val x ∧ 0 = y)) ↔ Logic.Arithmetic.Recursive.Oracle.bit_l X x = y
     cases e : X x <;> simp [Logic.Arithmetic.Recursive.Oracle.bit_l, hA, e]
-  | pair _ _ ih jh => exact Rep_d.pair_m ih jh
-  | comp _ _ ih jh => exact Rep_d.comp_m ih jh
-  | prec _ _ ih jh => exact Rep_d.prec_m ih jh
+  | pair _ _ ih jh => balance [Rep_d.pair_m]
+  | comp _ _ ih jh => balance [Rep_d.comp_m]
+  | prec _ _ ih jh => balance [Rep_d.prec_m]
 
 end YesMetaZFC.Model.Arithmetic.RCA0.OracleFormula
 end _merged_1_OracleRepresentation

@@ -29,7 +29,7 @@ theorem dj_parameter_hull_l (Φ : List Lr_formula) (sub : M.MemberSubset x μ) (
     refine (t b).mpr (.inl ?_)
     rcases (t a).mp ha with am | rfl
     · balance [inf.1.1.transitive]
-    · exact sub b hb
+    · balance [sub]
   have self : M.CardinalLessOrEqual I μ μ := ZF.exists_inclusionInjection Z I (fun _ h => h)
   have size := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf
     (ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf self t) p) q) r

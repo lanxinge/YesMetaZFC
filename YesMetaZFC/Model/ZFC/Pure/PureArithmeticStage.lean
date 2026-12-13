@@ -46,14 +46,14 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
+theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 theorem function_preserved (hℳ : Theory.Models ℳ theory)
     (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
     (hGraph : interpretation.function symbol = PureDifferenceStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureDifferenceStage.expansion hℳ).function symbol args := by
-  exact function_regraph _ _ _ _ (PureDifferenceStage.realizes hℳ) _ (realizes hℳ) symbol hGraph args
+  balance [function_regraph, PureDifferenceStage.realizes, realizes]
 
 theorem omega_eq (hℳ : Theory.Models ℳ theory) : (expansion hℳ).function .omega .nil = omega hℳ := function_preserved hℳ _ rfl _
 theorem zero_eq (hℳ : Theory.Models ℳ theory) : (expansion hℳ).function .emptySet .nil = zero hℳ := function_preserved hℳ _ rfl _

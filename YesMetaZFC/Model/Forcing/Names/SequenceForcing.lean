@@ -42,7 +42,7 @@ theorem nseq_exists_l (hZF : M.Models ZF) {B b f n X} (hb : M.mem b B)
     have hvs := hf.1.2 i s v his hiv
     have hcd := check_unique_l M hZF.1 (check_ind_l M hZF) b i c d hc hd
     subst v d
-    exact nkpair_unique_l M hZF.1 hq hr)
+    balance [nkpair_unique_l, hZF.1])
   have ht q : M.mem q T ↔ ∃ i, Nseq_pair_d M B b f i q := by
     rw [hT q]
     constructor
@@ -82,7 +82,7 @@ theorem nseq_value_l {b f t} {v : (E).Domain} (hb : M.mem b B) (ht : Nseq_d M B 
       obtain_dep ⟨_, i, s, c, his, hc, hq⟩ := (ht.2 q r).mp hqr
       obtain_dep ⟨ys, hy⟩ := name_value_l (R := R) (z := z) (U := U)
         (nkpair_components_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hb (name_entry_l M ht.1 hqr).1 hq).2
-      exact_pack ⟨i, s, ys, his, hy, nkpair_val_l O hZF hU hq (he i c hc) hy hqp⟩
+      exact_pack ⟨i, s, ys, his, hy, by balance [nkpair_val_l, he]⟩
     · rintro ⟨i, s, y, his, hy, hp⟩
       obtain_dep ⟨r, hr⟩ := hU.inhabited
       obtain_dep ⟨c, hc, _, _⟩ := zf_check_l M hZF hb i

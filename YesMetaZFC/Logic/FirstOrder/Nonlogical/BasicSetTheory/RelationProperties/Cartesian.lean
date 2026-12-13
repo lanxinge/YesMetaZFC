@@ -174,7 +174,7 @@ theorem ordered_pair_mem_cartesian_product_bound
       cartesian_product_base_theory_subset_cartesian_product_operator_theory
       (mem_cartesian_product_bound_term_iff_subset
         (Γ := Δ) left right ⟨first, second⟩ₘ))
-  exact FirstOrder.Derives.iff_elim_right hMembership hSubset
+  balance [FirstOrder.Derives.iff_elim_right]
 
 /-! ## 规范有序对的坐标条件 -/
 
@@ -327,11 +327,8 @@ theorem ordered_pair_member_condition_implies_coordinates
     (membership_left_iff_of_equality first₂ leftCoordinate₂ left₂
       (FirstOrder.Derives.conj_elim_left hCoordinates))
     hLeftCoordinate
-  have hSecond := FirstOrder.Derives.iff_elim_right
-    (membership_left_iff_of_equality second₂ rightCoordinate right₂
-      (FirstOrder.Derives.conj_elim_right hCoordinates))
-    hRightCoordinate
-  exact FirstOrder.Derives.conj_intro hFirst hSecond
+  balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.iff_elim_right,
+    membership_left_iff_of_equality, FirstOrder.Derives.conj_elim_right]
 
 /-- 规范有序对属于笛卡尔积，当且仅当坐标分别属于左右集合。 -/
 theorem ordered_pair_mem_cartesian_product_iff_coordinates
@@ -527,11 +524,7 @@ theorem ordered_pair_mem_square_iff_swap
         (Γ := secondCoordinates :: Γ) List.mem_cons_self
       balance [FirstOrder.Derives.conj_intro, FirstOrder.Derives.conj_elim_right,
         FirstOrder.Derives.conj_elim_left]
-  exact Metatheory.Derives.iff_trans
-    (Metatheory.Derives.iff_trans
-      (by simpa [firstCoordinates] using hForward) hSwap)
-    (Metatheory.Derives.iff_symm
-      (by simpa [secondCoordinates] using hBackward))
+  balance [Metatheory.Derives.iff_trans, Metatheory.Derives.iff_symm]
 
 /-! ## 关系成员的双重并集坐标界 -/
 
@@ -624,7 +617,7 @@ theorem ordered_pair_coordinates_mem_double_union
           (Γ := Δ) (⋃ₘ relation) pair second)
         hPairUnion)
       hSecondPair
-  exact FirstOrder.Derives.conj_intro hFirstDouble hSecondDouble
+  balance [FirstOrder.Derives.conj_intro]
 
 end BasicSetTheory
 end Nonlogical

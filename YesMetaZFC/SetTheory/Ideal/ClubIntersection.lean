@@ -47,7 +47,7 @@ private theorem ordinal_succ_mem_limit_l {κ γ : M.Domain} (hKP : M.Models KP)
   obtain_dep ⟨γ', hγ', hγγ'⟩ := hκ.2.2 γ hγ
   have hsub : M.MemberSubset s γ' := fun x hx =>
     ((hs x).mp hx).elim (fun hxγ => (hκ.1.mem hγ').transitive γ hγγ' x hxγ) (fun he => he ▸ hγγ')
-  exact ⟨s, ordinal_down_l hKP hsOrd hκ.1 hsub hγ', hs⟩
+  exact ⟨s, by balance [ordinal_down_l, hκ.1] , hs⟩
 
 /-- 把 Kuratowski 编码函数图转写为当前有序对解释下的集合函数。 -/
 theorem fn0_to_interp_l (hZF : M.Models ZF) {A B F : M.Domain} (hF : Fn0_d A B F) :
@@ -213,8 +213,8 @@ theorem oc_fn_club_l (hZF : M.Models ZF) {ω κ F : M.Domain}
       obtain_dep ⟨n, hng⟩ := (hran γ).mp hγran
       have hγκ := hg.output_mem_of_pairMember hng
       exact (hα y).mpr ⟨γ, hγran, (hκ.isCardinal.1.mem hγκ).transitive x hxγ y hy⟩
-    have hαOrd : M.IsOrdinal α :=
-      Structure.IsOrdinal.of_transitive_subset (hκ.isCardinal.1.mem hbκ) hαb hαTrans
+    have hαOrd : M.IsOrdinal α := by
+      balance [Structure.IsOrdinal.of_transitive_subset, hκ.isCardinal.1.mem]
     have hακ : M.mem α κ := by balance [ordinal_down_l, hκ.isCardinal.1]
     obtain_dep ⟨z, hz, _⟩ := hω.1.1
     have hβ₀ran : M.mem β₀ ran := (hran β₀).mpr ⟨z, hg₀ z hz⟩
@@ -436,7 +436,7 @@ theorem oc_small_inter_club_l (hZF : M.Models ZF) {ω κ δ P H : M.Domain}
     have hH'Fn := fn0_of_function_l hKP hH'
     obtain_dep ⟨D, hD, specD⟩ := oc_diagonal_club_l I hZF hω hωκ hκ hH'Fn (fun ξ A hξA => by
       rcases (hφH' ξ A).mp ((readH' ξ A).mp hξA).2 with ⟨_, hξ⟩ | ⟨_, rfl⟩
-      · exact hC ξ A hξ
+      · balance [hC]
       · exact oc_self_club_l hκ.isLimitOrdinal)
     obtain_dep ⟨T, hT, specT⟩ := oc_tail_club_l hKP hκ.isLimitOrdinal hδ
     obtain_dep ⟨E, hE, specE⟩ := oc_inter_club_l I hZF hω hωκ hκ hD hT

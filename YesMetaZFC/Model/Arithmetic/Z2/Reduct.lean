@@ -81,7 +81,7 @@ theorem formula_sat_m {Γ Δ : SortContext σ₀} (η : Env ℳ (context_m Γ) (
   | .falsum | .truth => exact Iff.rfl
   | .rel r _ => exact nomatch r
   | .equal s t => simp only [formula_m, Formula.satisfies, term_eval_m]
-  | .neg φ => exact not_congr (formula_sat_m η φ)
+  | .neg φ => balance [not_congr, formula_sat_m]
   | .conj φ ψ => exact and_congr (formula_sat_m η φ) (formula_sat_m η ψ)
   | .disj φ ψ => balance [or_congr, formula_sat_m]
   | .imp φ ψ => balance [imp_congr, formula_sat_m]

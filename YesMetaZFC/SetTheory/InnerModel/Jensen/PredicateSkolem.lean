@@ -36,7 +36,7 @@ private theorem ra_sw_pack_delta_l {d} (A V u a i s w : Term d) : (ra_sw_pack_m 
   refine ⟨rt_tuple0_closed_l _ _ (fun _ => rfl) ?_, ra_cut_m_freeClosed _ _ _ ?_ rfl rfl, ?_⟩
   · simpa only [rt_lift_m, Definitional.Term.freeSupport_rename] using hw
   · simpa only [rt_lift_m, Definitional.Term.freeSupport_rename] using hA
-  · apply ra_swc_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl
+  · refine_balance [ra_swc_m_freeClosed, Eq.refl]
     all_goals simpa only [rt_lift_m, Definitional.Term.freeSupport_rename] using ‹_›
 
 private theorem ra_sw_pack_sat_l (k : M.Models KP) {d} (ρ : Env M d) (A V u a i s w : Term d) :

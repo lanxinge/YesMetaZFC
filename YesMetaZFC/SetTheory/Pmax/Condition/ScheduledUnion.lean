@@ -94,8 +94,8 @@ theorem co_sequence_union_l {ω Ω z c₀ κ₀ J₀ S F δ : M.Domain}
       have eq := rt_tuple_inj_l cv cw
       subst w
       exact_pack ⟨i,r,v,ir,cv,co_keeps_refl_l,co_keeps_refl_l⟩
-    · exact_pack ⟨j,s,w,js,cw,seq.keep i j r s v w ij ir js cv cw,co_keeps_refl_l⟩
-    · exact_pack ⟨i,r,v,ir,cv,co_keeps_refl_l,seq.keep j i s r w v ji js ir cw cv⟩
+    · exact_pack ⟨j,s,w,js,cw,by balance [seq.keep] ,co_keeps_refl_l⟩
+    · exact_pack ⟨i,r,v,ir,cv,co_keeps_refl_l,by balance [seq.keep]⟩
   have table {i r} {v : Fin 6 → M.Domain} (ir : Rd_entry_d i r F) (cv : Rt_tuple_d v r) :
       ∀ a, M.IsSetFunction I (v (ι a)) := by
     obtain_dep ⟨diag,_,_,_,ef,_,_,steps,_,_⟩ := (seq.read_l Z ir cv).2
@@ -139,7 +139,7 @@ theorem co_sequence_union_l {ω Ω z c₀ κ₀ J₀ S F δ : M.Domain}
       obtain_dep ⟨j,s,w,js,cw,hs⟩ := (map k l f).mp h
       obtain_dep ⟨_,_,_,_,_,kv,kw⟩ := compare ir js cv cw
       have diag := (seq.read_l Z js cw).2.1
-      exact (kv.2.1 k l f hl).mp ((kw.2.1 k l f (diag.order.bound k l (diag.map_bound_l Z hs)).2).mpr hs)
+      balance [Iff.mp, kv.2.1, Iff.mpr, kw.2.1, (diag.order.bound k l (diag.map_bound_l Z hs)).2]
     · intro k hk x
       refine ⟨fun h => ?_,fun h => (entry 2 k x).mpr ⟨i,r,v,ir,cv,h⟩⟩
       obtain_dep ⟨j,s,w,js,cw,hs⟩ := (entry 2 k x).mp h
@@ -158,7 +158,7 @@ theorem co_sequence_union_l {ω Ω z c₀ κ₀ J₀ S F δ : M.Domain}
       obtain_dep ⟨x,ix⟩ := ((seq.read_l Z ir cv).2.1.model_domain i).mp hi
       exact ⟨x,(old ir cv).1 i hi x |>.mpr ix⟩
     · obtain_dep ⟨j,r,v,jr,cv,ix⟩ := (entry 0 i x).mp ix
-      exact inside jr cv i (((seq.read_l Z jr cv).2.1.model_domain i).mpr ⟨x,ix⟩)
+      balance [inside, (((seq.read_l Z jr cv).2.1.model_domain i).mpr ⟨x,ix⟩)]
   have gd p : M.mem p T ↔ ∃ f, Rd_entry_d p f (U 1) := by
     refine ⟨fun hp => ?_,fun ⟨f,pf⟩ => ?_⟩
     · obtain_dep ⟨i,j,pair⟩ := ord.relation p hp

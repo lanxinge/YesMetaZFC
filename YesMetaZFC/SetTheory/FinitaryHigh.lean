@@ -133,7 +133,7 @@ private theorem fc_raise_l (tr : M.TransitiveSet X) (ax : M.MemberSubset A X)
   obtain_dep ⟨_, _, Y, _, _, _, _, _, h⟩ := ZF.fc_hull_chain_l I Z hw (T := T) fn ex
   have by' : M.MemberSubset B Y := fun x hx => h.1 x ((he x).mpr (.inl hx))
   refine ⟨Y, h.2.1, fun x hx => by' x ((hb x).mpr (.inl hx)),
-    ZFC.fc_hull_bound_l I C hw inf fn tm em h, h.2.2.1,
+    by balance [ZFC.fc_hull_bound_l] , h.2.2.1,
     fun x hx => by' x ((hb x).mpr (.inr ((seen x).mpr hx))), ?_⟩
   intro a ha high
   exact (upper a ha high).imp fun b hb => ⟨h.1 b ((he b).mpr (.inr hb.1)), hb.2⟩

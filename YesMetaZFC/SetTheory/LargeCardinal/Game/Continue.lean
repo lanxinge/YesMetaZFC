@@ -373,7 +373,7 @@ theorem Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S K K
   let fp : Fin 12 → Term 29 := fun i => [.bound 0, .bound 3, .bound 14, .bound 15, .bound 16,
     .bound 21, .bound 22, .bound 23, .bound 24, .bound 25, .bound 26, .bound 27].get i
   let ρp := Definitional.Env.substitute ρ fp
-  have program : Formula.satisfies ρp ts_program0_m := (Formula.satisfies_bind ρ fp ts_program0_m).mp facts.2.1
+  have program : Formula.satisfies ρp ts_program0_m := by balance [Iff.mp, Formula.satisfies_bind, facts.2.1]
   have prog := program
   simp only [ts_program0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at prog
   have hb : M.mem (p 14) ω := hw ▸ prog.2.1

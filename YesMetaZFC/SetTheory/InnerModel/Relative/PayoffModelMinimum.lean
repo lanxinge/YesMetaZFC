@@ -63,7 +63,7 @@ theorem dr_parameters_l {ω B S x : M.Domain} (hw : M.IsOmega ω)
   have defined := ha_oa_l (la_hereditary_l hZF (ha_tc_closed_l hZF base tc) hx)
   obtain_dep ⟨n,s,p,hn,seq,pair,code⟩ := (op_statement_l hZF hw).mp defined
   obtain_dep ⟨q,value⟩ := (ob_code_l I hZF).mp code
-  exact_pack ⟨n,s,p,q,hn,fn0_of_function_l (ZF.modelsKP hZF) seq,pair,
+  exact_pack ⟨n,s,p,q,hn,by balance [fn0_of_function_l] ,pair,
     value.elim (fun _ h => od_eval_ordinal_l I hZF h.1),value⟩
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
@@ -154,7 +154,7 @@ theorem fr_encode_l {ω B n s : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
     · exact hz
   obtain_dep ⟨r,fr,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := ω) (target := ω)
     (fun k _ => total k) (fun k _ => unique k) (fun k v _ => bounded k v)
-  refine ⟨r,fn0_of_function_l (ZF.modelsKP hZF) fr,seq,fun i x ix j v => ?_⟩
+  refine ⟨r,by balance [fn0_of_function_l] ,seq,fun i x ix j v => ?_⟩
   have hi := (seq.bound_l ix).1
   have fx := functions x (seq.bound_l ix).2
   constructor
@@ -163,7 +163,7 @@ theorem fr_encode_l {ω B n s : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n ω)
     have hiω := hw.transitive (ZF.modelsKP hZF) n hn i hi
     obtain_dep ⟨k,code⟩ := oc_pair_exists_l I hZF (hw.members_areOrdinals (ZF.modelsKP hZF) i hiω)
       (hw.members_areOrdinals (ZF.modelsKP hZF) j hj)
-    exact ⟨hj,k,code,(edges k v).mpr ⟨oc_pair_natural_l I hZF hw hiω hj code,
+    exact ⟨hj,k,code,(edges k v).mpr ⟨by balance [oc_pair_natural_l] ,
       (sat k v).mpr (Or.inl ⟨i,hi,j,hj,x,ix,code,jv⟩)⟩⟩
   · rintro ⟨hj,k,code,kv⟩
     rcases (sat k v).mp ((edges k v).mp kv).2 with ⟨a,ha,b,_,y,ay,code',bv⟩ | ⟨no,_⟩
@@ -586,7 +586,7 @@ theorem jp_min_payoff_l {ω B S T : M.Domain} (seed : Lr_seed_d hZF ω B S)
   refine_pack ⟨a,d,D,real,binary,least,define,no,fun e E other code => ?_⟩
   have eq := other.unique_l hZF least
   subst e
-  exact code.unique_l hZF define
+  balance [code.unique_l]
 
 end YesMetaZFC.SetTheory.InnerModel.Relative
 
@@ -630,7 +630,7 @@ theorem jp_family_l (φ : Formula 1 4) (hc : φ.FreeClosed) (S B a c : M.Domain)
     · exact ⟨e,(sat d e).mpr (Or.inr ⟨h,rfl⟩)⟩
   have unique d A D (hA : ψ.denote ρ d A) (hD : ψ.denote ρ d D) : A = D := by
     rcases (sat d A).mp hA with codeA | ⟨none,rfl⟩ <;> rcases (sat d D).mp hD with codeD | ⟨none',rfl⟩
-    · exact codeA.unique_l hZF codeD
+    · balance [codeA.unique_l]
     · exact (none' ⟨A,codeA⟩).elim
     · exact (none ⟨D,codeD⟩).elim
     · rfl
@@ -641,7 +641,7 @@ theorem jp_family_l (φ : Formula 1 4) (hc : φ.FreeClosed) (S B a c : M.Domain)
     · exact fun y hy => (empty y hy).elim
   obtain_dep ⟨F,fn,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ ρ (source := c) (target := P)
     (fun d _ => total d) (fun d _ => unique d) (fun d A _ => bounded d A)
-  refine_pack ⟨P,F,power,fn0_of_function_l (ZF.modelsKP hZF) fn,
+  refine_pack ⟨P,F,power,by balance [fn0_of_function_l] ,
     fun d hd A hA => (edges d A).mpr ⟨hd,(sat d A).mpr (Or.inl hA)⟩,?_⟩
   intro d A edge
   rcases (sat d A).mp ((edges d A).mp edge).2 with code | ⟨_,eq⟩
@@ -674,8 +674,8 @@ theorem jm_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) : (jm_m φ).FreeClos
   jm_m_freeClosed φ hc
 
 theorem jm_sat_l (φ : Formula 1 4) (hc : φ.FreeClosed) (ρ : Env M 3) :
-    Formula.satisfies ρ (jm_m φ) ↔ Jm_d I φ (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) :=
-  jm_read_l I (ZF.modelsKP hZF) φ hc ρ
+    Formula.satisfies ρ (jm_m φ) ↔ Jm_d I φ (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) := by
+  balance [jm_read_l, ZF.modelsKP]
 
 theorem Jm_d.ordinal_l {φ B a c} (h : Jm_d I φ B a c) : M.IsOrdinal c := by
   obtain_dep ⟨_,_,_,_,_,_,_,⟨A,present,_⟩,_⟩ := h
@@ -689,7 +689,7 @@ theorem Jm_d.unique_l {φ B a c d} (left : Jm_d I φ B a c) (right : Jm_d I φ B
   subst v U
   have eT : V = T := hZF.1.eq_of_same_members V T (fun s => (finite' s).trans (finite s).symm)
   subst V
-  exact least.unique_l hZF least'
+  balance [least.unique_l]
 
 noncomputable def Dm_min_d (φ : Formula 1 4) (B a c : M.Domain) : Prop :=
   ∃ S, ∃ tc : Tc_d B S,
@@ -767,6 +767,6 @@ theorem Dm_min_d.unique_l {φ B a c d} (left : Dm_min_d hZF φ B a c) (right : D
   have eB : b' = b := Subtype.ext (eb'.trans eb.symm)
   have eX : x' = x := Subtype.ext (ex'.trans ex.symm)
   subst b' x'
-  exact eq.symm.trans ((congrArg Subtype.val (least.unique_l (la_model_zf_l S hZF tc.1) least')).trans eq')
+  balance [eq.symm.trans, Eq.trans, congrArg, least.unique_l, la_model_zf_l, tc.1]
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

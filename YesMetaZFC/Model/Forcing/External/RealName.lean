@@ -23,10 +23,10 @@ theorem nat_set_injective_l {m n : Nat} (h : nat_set_l.{u} m = nat_set_l n) : m 
   apply Nat.le_antisymm <;> apply Nat.le_of_not_gt <;> intro k
   · have hk := hm k
     rw [h] at hk
-    exact hn _ hk
+    balance [hn]
   · have hk := hm k
     rw [h] at hk
-    exact hn _ hk
+    balance [hn]
 
 noncomputable def real_name_l (t : B) (w : Nat → B) : BV_graph.{u, v} B where
   toWF_graph := omega_graph

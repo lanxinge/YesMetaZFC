@@ -54,7 +54,7 @@ private theorem co_iteration_local_valid_l : Co_large_sentence_d.{u} il_local_s 
   let σ : Env (smdl_structure_l I (R := S) model.2.1) 0 := ⟨ρ.bound,ρ.free⟩
   exact (smem_formula_l I src nH il_local_s.formula ρ).mpr
     ((Formula.satisfies_conj_iff σ ..).mpr ⟨(il_local_rank_sat_l kp σ).mpr rank,(Formula.satisfies_conj_iff σ ..).mpr
-      ⟨(il_window_covers_sat_l kp σ).mpr covers,mh_h_enum_l CF hw lim wθ layer src σ⟩⟩)
+      ⟨(il_window_covers_sat_l kp σ).mpr covers,by balance [mh_h_enum_l]⟩⟩)
 
 variable (CM : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l CM

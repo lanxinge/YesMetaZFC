@@ -90,8 +90,7 @@ theorem numeral_successor_step
         (Sₘ(point)) (Sₘ(numₘ(i))) (numₘ(n))
         hSuccessorEquality
     apply FirstOrder.Derives.disj_intro_right
-    exact FirstOrder.Derives.iff_elim_right hTransport
-      (by simpa [finite_numeral_term] using hStandardMember)
+    balance [FirstOrder.Derives.iff_elim_right]
 
 /-! ## 标准 numeral 的码域实例 -/
 

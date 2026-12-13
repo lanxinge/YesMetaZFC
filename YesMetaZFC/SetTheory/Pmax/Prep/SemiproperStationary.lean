@@ -162,8 +162,8 @@ theorem sp_hchi_lift_from_semiproper_l (hZFC : M.Models ZFC)
   obtain_dep ⟨dX, SX, hSubX', heX, hωX, _, _, _, _, _, _, _, _, _⟩ :=
     hPack.closed_props_l hZFC hSubX hClosedX
   obtain ⟨X₀, hX₀⟩ := KP.intersection_exists_d hKP X W
-  have hX₀_CW : M.mem X₀ C_W := sp_club_trace_mem_l hZFC hPack.omega hPack.reg hPack.omega_lt_chi
-    hPack.hset hPack.hmem hSubX' heX hωX hCW_X hX_cnt hCW hX₀
+  have hX₀_CW : M.mem X₀ C_W := by
+    balance [sp_club_trace_mem_l, hPack.omega, hPack.reg, hPack.omega_lt_chi, hPack.hset, hPack.hmem]
   have hAW : M.mem A W := sp_pow_sub_core_mem_l hZF hPack.omega (hPack.hartogs.isCardinal hZF I).1
     hPack.add hPack.core hSubκ
   obtain ⟨Y₀, hExtY₀⟩ := hExtCW X₀ hX₀_CW ((hX₀ A).mpr ⟨hAX, hAW⟩)
@@ -330,12 +330,10 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
         ((hS₁₁_mem C_seq).mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))))))))
       obtain_dep ⟨A, hAW, hnA⟩ := hA_fn.2.2 n hn
       obtain_dep ⟨C, hCPPW, hnC⟩ := hCseqFn.2.2 n hn
-      have hAX : M.mem A x := selem_entry_value_l I hMH.2 hHtr hZF hω hSubX heX hAseq_X
-        (hωSubX n hn) hA_fn.1.2 hnA
-      have hCX : M.mem C x := selem_entry_value_l I hMH.2 hHtr hZF hω hSubX heX hCseq_X
-        (hωSubX n hn) hCseqFn.1.2 hnC
+      have hAX : M.mem A x := by balance [selem_entry_value_l, hωSubX, hMH.2, hA_fn.1.2]
+      have hCX : M.mem C x := by balance [selem_entry_value_l, hωSubX, hMH.2, hCseqFn.1.2]
       obtain_dep ⟨A', hnA', hCW, hExtCW⟩ := (hφC n C).mp (hCseqSpec n C hnC)
-      have hAEq : A' = A := hA_fn.1.2 n A' A hnA' hnA
+      have hAEq : A' = A := by balance [hA_fn.1.2]
       subst A'
       obtain ⟨hSubκ, _⟩ := hA_sp n A hnA
       obtain_dep ⟨Y, dY, SY, hSubY, _, hxY, hYcnt, hYclosed, hYκ, hCap⟩ :=
@@ -373,7 +371,7 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
           exact fun z hz => hDC z (hBD z hz)
         · have hiEq' : i = k := hZF.1.eq_of_same_members i k hiEq
           subst i
-          have hBEq : B = D := hFchainFn.1.2 k B D hiB hkD
+          have hBEq : B = D := by balance [hFchainFn.1.2]
           subst B
           exact hDC) j hj)
   have hDir : ∀ B₁ B₂, M.mem B₁ RangeF → M.mem B₂ RangeF →
@@ -390,8 +388,8 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
       have hBEq := hFchainFn.1.2 i₁ B₁ B₂ hi₁B₁ hi₂B₂
       subst B₂
       exact ⟨B₁, hB₁, fun _ h => h, fun _ h => h⟩
-    · exact ⟨B₂, hB₂, hMono i₂ hi₂ i₁ B₁ B₂ h12 hi₁B₁ hi₂B₂, fun _ h => h⟩
-    · exact ⟨B₁, hB₁, fun _ h => h, hMono i₁ hi₁ i₂ B₂ B₁ h21 hi₂B₂ hi₁B₁⟩
+    · exact ⟨B₂, hB₂, by balance [hMono] , fun _ h => h⟩
+    · exact ⟨B₁, hB₁, fun _ h => h, by balance [hMono]⟩
   have hY_sub_H : M.MemberSubset Y H := fun z hz => by
     obtain_dep ⟨B, hBR, hzB⟩ := (hYUnion z).mp hz
     obtain_dep ⟨i, hiB⟩ := (hRangeF B).mp hBR
@@ -426,7 +424,7 @@ theorem sp_countable_families_l (hZFC : M.Models ZFC)
   obtain_dep ⟨Xn, _, hnXn⟩ := hFchainFn.2.2 n hn
   obtain_dep ⟨Xn', _, hnXn'⟩ := hFchainFn.2.2 n' hn'
   obtain_dep ⟨_, A', hnA', hCap'⟩ := (hφStep n Xn Xn').mp (hFchainSucc n n' Xn Xn' hSucc hnXn hnXn')
-  have hAEq : A' = A := hA_fn.1.2 n A' A hnA' hnA
+  have hAEq : A' = A := by balance [hA_fn.1.2]
   subst A'
   obtain_dep ⟨B, b', hBA, hBXn', hb'Spec, hb'B⟩ := hCap'
   have hXn'Range : M.mem Xn' RangeF := (hRangeF Xn').mpr ⟨n', hnXn'⟩

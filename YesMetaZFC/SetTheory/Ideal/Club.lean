@@ -52,7 +52,7 @@ theorem Oc_acc_d.not_successor_l (hKP : M.Models KP) {C α γ : M.Domain}
   intro h
   obtain_dep ⟨ξ, hξα, hγξ, _⟩ := h.2 γ hs.predecessor_mem
   rcases (hs ξ).mp hξα with hξγ | hsame
-  · exact KP.mem_irrefl_d hKP γ ((hα.mem hs.predecessor_mem).transitive ξ hξγ γ hγξ)
+  · balance [KP.mem_irrefl_d, ((hα.mem hs.predecessor_mem).transitive ξ hξγ γ hγξ)]
   · exact KP.mem_irrefl_d hKP γ (hKP.1.eq_of_same_members ξ γ hsame ▸ hγξ)
 
 theorem Oc_club_d.mem_of_limit_subset_l {κ C α : M.Domain} (hC : Oc_club_d κ C)
@@ -102,7 +102,7 @@ theorem oc_closed_transfer_l (κ C : M.Domain) :
     · obtain ⟨x, hx, rfl⟩ := (he C y).mp hy
       exact (he κ (e x)).mpr ⟨x, hsub x hx, rfl⟩
     · obtain ⟨α, hα, rfl⟩ := (he κ y).mp hy
-      exact (he C (e α)).mpr ⟨α, hcl α hα ((oc_acc_transfer_l e hi he C α).mp hacc), rfl⟩
+      exact (he C (e α)).mpr ⟨α, by balance [hcl, Iff.mp, oc_acc_transfer_l] , rfl⟩
 
 theorem oc_unbounded_transfer_l (κ C : M.Domain) :
     Oc_unbounded_d (M := E) (e κ) (e C) ↔ Oc_unbounded_d (M := M) κ C := by

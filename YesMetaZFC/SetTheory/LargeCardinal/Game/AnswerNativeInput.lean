@@ -428,7 +428,7 @@ theorem tg_query_request_rank_l {ω η C : M.Domain} (hω : M.IsOmega ω)
       (.bound 3) (.bound 1)).mpr relative
   · apply (rt_model_delta_l fs.transitive nc (tt_constants0_delta_l (.bound 3) (.bound 1) (.bound 0))
       ((ρ.push ⟨B,hBC⟩).push ⟨U,hUC⟩)).mpr
-    exact (tt_constants0_sat_l hZF.1 ..).mpr constants
+    balance [Iff.mpr, tt_constants0_sat_l, hZF.1]
 
 /-- 表中三个原查询已经核验为真时，完整规则 (7) 使用这些代码仍在同一反射层成立。 -/
 theorem tg_reply_table_l {ω η C : M.Domain} (hω : M.IsOmega ω)

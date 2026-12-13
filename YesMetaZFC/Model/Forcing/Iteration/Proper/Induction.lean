@@ -34,7 +34,7 @@ theorem row_pr_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
     have heB := h.1.conditions.2.1.2 β B D hB hD
     have heR := h.1.relations.2.1.2 β R V hR hV
     subst B; subst R
-    balance [row_pil_id_l, ZF.modelsKP, h.1.stages]
+    balance [row_pil_id_l, h.1.stages]
   · intro τ p K hK hτ hτK hp
     obtain_dep ⟨γ, A, E, X, Q, x, p₀, α₀, B₀, R₀, hγβ, hNγ, hA, hc, ha, hE, _, he, hQ, hx,
       hα₀, _, hR₀, hxp₀, hpp₀, hLow, hv, hs, _, _, _, hbound⟩ :=
@@ -89,7 +89,7 @@ theorem row_pr_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
     have heB := h.1.conditions.2.1.2 α B D hB hD
     have heR := h.1.relations.2.1.2 α R V hR hV
     subst D; subst V
-    balance [row_pil_id_l, ZF.modelsKP, h.1.stages]
+    balance [row_pil_id_l, h.1.stages]
   let η : Env M 4 := (((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b).push N
   let ψ : UnarySchema 4 := {
     code := closedₛ .imp (.mem .newest (.bound 1)) (row_pil_stage_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
@@ -140,7 +140,7 @@ theorem row_iteration_pr_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
       ∀ β, M.mem β N → Row_pil_stage_d I F G b N β := by
   obtain_dep ⟨U, χ, H, N, w, v, J, hU, hN, hAN, hωN, hFN, hGN, hδN, _, hUN, _, hLift, _⟩ :=
     row_iteration_pr_prepare_l hZFC hω hRule hPr h ha
-  exact_pack ⟨χ, H, N, hN, hAN, hδN, row_pr_induction_l hZFC hRule h hU hN hLift hFN hGN hUN hωN⟩
+  exact_pack ⟨χ, H, N, hN, hAN, hδN, by balance [row_pr_induction_l]⟩
 
 /-- 同时构造指定内部长度的迭代，并对任意内部可数种子提供完整区间装配。 -/
 theorem row_iteration_pr_exists_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ}

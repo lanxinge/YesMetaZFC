@@ -26,13 +26,12 @@ theorem atNewest_correct {𝒩 : Structure.{0,0,0,x} S} {free : SortContext S}
     predicate.atNewest.satisfies (env.pushFree element) ↔
       predicate.body.satisfies (env.pushBound element) := by
   rw [SetPredicate.atNewest, Formula.satisfies_instantiateTop]
-  balance [Formula.satisfies_weakenFree, env.pushBound]
+  balance [Formula.satisfies_weakenFree]
 
 theorem weakened_body {𝒩 : Structure.{0,0,0,x} S} {free : SortContext S}
     (predicate : SetPredicate free) (env : Env 𝒩 [] free) (value element : 𝒩.Carrier s) :
     predicate.weakenFree.body.satisfies ((env.pushFree value).pushBound element) ↔
-      predicate.body.satisfies (env.pushBound element) := by
-  balance [Formula.satisfies_weakenFree, env.pushBound]
+      predicate.body.satisfies (env.pushBound element) := by balance [Formula.satisfies_weakenFree]
 
 /-- 只在抽象源模型展开分离外壳，保持实际解释图不透明。 -/
 theorem open_correct {𝒩 : Structure.{0,0,0,x} S} {free : SortContext S}
@@ -71,8 +70,7 @@ theorem separation_axiom (hℳ : Theory.Models ℳ theory) {free : SortContext S
   balance [close_of_values, open_axiom]
 
 theorem parameter_template (hℳ : Theory.Models ℳ theory) (kind : SupportParameters.Kind) :
-    (SupportAssembly.closedTemplate kind).satisfies (Env.empty : Env (E hℳ).model [] []) :=
-  separation_axiom hℳ (SupportAssembly.predicate kind
-    (SyntaxEncode.substitutionArguments _ VariableSubstitution.freeId))
+    (SupportAssembly.closedTemplate kind).satisfies (Env.empty : Env (E hℳ).model [] []) := by
+  balance [separation_axiom]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSupportSeparation

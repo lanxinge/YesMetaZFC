@@ -62,7 +62,7 @@ theorem pc_table_exists_l (hM : M.Models KPi) (C : M.Domain) (hc : ∀ c, M.mem 
     obtain_dep ⟨x, hx, hp⟩ := (pc_named_sat_l hKP ρ c p).mp hp
     obtain_dep ⟨y, hy, hq⟩ := (pc_named_sat_l hKP ρ c q).mp hq
     have he := pc_eval_unique_l hM hx hy; subst y
-    exact kpair_unique_l M hKP.1 hp hq)
+    balance [kpair_unique_l, hKP.1])
   exact ⟨F, fun p => (hf p).trans (exists_congr fun c => and_congr_right fun _ => pc_named_sat_l hKP ρ c p)⟩
 
 theorem Pc_table_d.entry_l {C F c x : M.Domain} (hf : Pc_table_d C F) :

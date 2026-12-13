@@ -121,7 +121,7 @@ theorem il_cut_representatives_l (big : Fn0_d E N t) :
   obtain_dep ⟨small,cd⟩ := il_cut_coordinates_l Z sub mN κD cut tr coords rows big
   have smallDom s x (sx : Rd_entry_d s x t) : Rd_entry_d x κ S := by
     obtain ⟨se,rfl⟩ := (rows s x).mp sx
-    exact cd _ se
+    balance [cd]
   have bigDom s x (sx : Rd_entry_d s x t) : Rd_entry_d x κ R := by
     obtain ⟨se,rfl⟩ := (rows s x).mp sx
     exact (coords s).mp se

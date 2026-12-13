@@ -50,7 +50,7 @@ theorem undefinable_syntax_m (parameters : SetContext)
     (hT : Derives.Consistent PureModel.theory ([] : Context ℒ [])) :
     ¬ ∃ P : Candidate_m parameters, TruthSchema_m P := by
   rintro ⟨P, h⟩
-  exact biconditional_unprovable_m P hT (h (liarFormula_m P))
+  balance [biconditional_unprovable_m, h, liarFormula_m]
 
 /-- 对象编码值独立于参数赋值；它命名该纯公式自身的完整 AST。 -/
 noncomputable def quotation_m {ℳ : Structure.{0,0,0,x} ℒ}

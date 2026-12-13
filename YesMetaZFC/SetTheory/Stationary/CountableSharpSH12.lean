@@ -111,7 +111,7 @@ theorem sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S : M.Domain}
           regαH,(image_member_l k' ki kf).mpr μa⟩)
   subst Cρ
   let U := extension_l M Z P R P (fun p => (extension_l E ZE Q R₀ Q G').mem (jH (e p)) H)
-  have wU : U.IsOmega (k' ω) := image_omega_kp_l k' ki kf Z (ZF.modelsKP ZU) hw
+  have wU : U.IsOmega (k' ω) := by balance [image_omega_kp_l, ZF.modelsKP, Z]
   -- 对称并中的旧对象恰为地面实数。短层证书给出正向的函数性，
   -- 长度零的前缀保留每个地面实数。
   have symm : ∀ y, U.mem (k' y) A_H ↔ M.mem y A := by

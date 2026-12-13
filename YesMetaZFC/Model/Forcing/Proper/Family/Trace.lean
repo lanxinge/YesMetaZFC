@@ -100,9 +100,7 @@ theorem ng_closed_forcing_l {ω χ H δ F G b N w v} (hω : M.IsOmega ω)
   apply FirstOrderSemantics.countable_consequence_l (Γ := ZFC) φ ψ hφ hψ
     (fun K hK e he η hp => ?_) hZFC ρ ((raw M hZFC ρ).mpr ⟨hω, hχ, hωχ, hH, hNH, hn, hF, hG, hB, hw, hv, hc⟩)
   obtain_dep ⟨hω', hχ', hωχ', hH', hNH', hn', hF', hG', hB', hw', hv', hc'⟩ := (raw K hK η).mp hp
-  exact (hlift_sat_l hK.1 η (.bound 9) (.bound 6) (.bound 5) (.bound 4) (.bound 3)
-    (.bound 8) (.bound 7) (.bound 2) (.bound 1) .newest).mpr
-    (countable_closed_l hK e he hω' hχ' hωχ' hH' hNH' hn' hF' hG' hB' hw' hv' hc')
+  balance [Iff.mpr, hlift_sat_l, hK.1, countable_closed_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_ClosedForcing
@@ -185,7 +183,7 @@ theorem ng_trace_forcing_l {ω χ H δ F G b A X} (hω : M.IsOmega ω)
   obtain_dep ⟨N, hN, hAN, he, hc⟩ := h Y hY
   have hN' := hN
   obtain_dep ⟨_, _, _, _, hn, c, J, d, S, _, hSub, _⟩ := hN'
-  exact ⟨N, hN, hAN, he, ng_closed_forcing_l hZFC hω hχ hωχ hH hSub.subset hn hF hG hB hw hv hc⟩
+  exact ⟨N, hN, hAN, he, by balance [ng_closed_forcing_l, hSub.subset]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Trace

@@ -130,7 +130,7 @@ theorem lcoll_small_sub_v_eta_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hαb' : M.mem α b' := (hRb α hαR).elim (fun e => e ▸ hbb')
       (fun h => (hRegη.isCardinal.1.mem hb'η).transitive b hbb' α h)
     exact ZF.v_mono_l I hZF hWα hVb' ((hRegη.isCardinal.1.mem hb'η).transitive.memberSubset hαb') x hxW⟩
-  exact ZF.v_mono_l I hZF hVb'' hVη' (hRegη.isCardinal.1.transitive.memberSubset hb''η) X hSub_Vb''
+  balance [ZF.v_mono_l, hRegη.isCardinal.1.transitive.memberSubset]
 
 /-- 对任意 `μ ∈ η`，`Coll(ω₁, < η)` 扩张中的函数 `F : e(μ) → e(η)` 在 `e(η)` 中严格有界。 -/
 theorem lcoll_eta_bounded_map_l {M : Structure.{u}} (hZFC : M.Models ZFC)
@@ -228,7 +228,7 @@ theorem lcoll_eta_bounded_map_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       have hrp₀ := below_trans_l O (hG.proper p₀ hp₀G).1 hrq₁ hqp₁.1
       exact hp₀Neg r hrp₀ ⟨x, α₁, α₂, hx, ((hDx α₁).mp (hgx_fn.input_mem_of_pairMember h1)).1,
         ((hDx α₂).mp (hgx_fn.input_mem_of_pairMember h2)).1, hne,
-        value_lower_l O b f x α₁ q₁ r hqp₁.1.1 hrq₁ hqp₁.2,
+        by balance [value_lower_l, hqp₁.1.1, hqp₁.2] ,
         value_lower_l O b f x α₂ q₂ r hqp₂.1.1 ⟨hrq₁.1, hrq₁.2.1, hrq₂⟩ hqp₂.2⟩
     obtain_dep ⟨Ax, hAx⟩ := ZF.exists_range_of_setFunction hZF I hgx_fn.1 hgx_fn.2.1
     have hAxAnti : Antichain_d M B_η R_η B_η Ax := ⟨fun q hq => by
@@ -244,7 +244,7 @@ theorem lcoll_eta_bounded_map_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         hAnti_u α₁ α₂ q q h1 h2 ⟨q, below_refl_l O hqp.1 hqp.2.1, O.refl q hqp.1⟩⟩
     obtain_dep ⟨k_x, hk_x⟩ := (lcoll_eta_cc_l hZFC hω hωη hκ hκη hRegη hStrη hVη hColη hAxAnti).1
     have hDxLt : M.CardinalLess I Dx η :=
-      ⟨ZF.exists_compositionInjection hZF I hDxAx hk_x, fun hEq =>
+      ⟨by balance [ZF.exists_compositionInjection] , fun hEq =>
         let ⟨g_eq, hg_eq⟩ := hEq.symm hZF I
         (lcoll_eta_cc_l hZFC hω hωη hκ hκη hRegη hStrη hVη hColη hAxAnti).2
           (ZF.equinumerous_of_cardinalLessOrEqual hZF I ⟨k_x, hk_x⟩
@@ -316,8 +316,8 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let hEZF := ZFC.models_zf_l hE
   let hEKP := ZF.modelsKP hEZF
   let J := kpair_interpretation_l E hE.1 (KP.exists_pair hEKP)
-  have hOrdηE : E.IsOrdinal (e η) :=
-    image_ordinal_l e hi he hZF.1 (internal_foundation_l O hZF hG) hRegη.isCardinal.1
+  have hOrdηE : E.IsOrdinal (e η) := by
+    balance [image_ordinal_l, internal_foundation_l, hZF.1, hRegη.isCardinal.1]
   have hLimηE : E.IsLimitOrdinal (e η) := ⟨hOrdηE,
     let ⟨x₀, hx₀⟩ := hRegη.isLimitOrdinal.2.1; ⟨e x₀, (he η (e x₀)).mpr ⟨x₀, hx₀, rfl⟩⟩,
     fun β' hβ' => let ⟨β, hβη, hβeq⟩ := (he η β').mp hβ'
@@ -333,7 +333,7 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain_dep ⟨γ', hγ'β, hEqγ⟩ := (he β (e γ)).mp (hBnd x (e γ) hxγ)
     have hγeq := hi hEqγ
     subst γ'
-    exact KP.mem_irrefl_d hKP β ((hRegη.isCardinal.1.mem hβη).transitive γ hγ'β β hβγ)
+    balance [KP.mem_irrefl_d, ((hRegη.isCardinal.1.mem hβη).transitive γ hγ'β β hβγ)]
   have hRegηE : E.IsRegularCardinal J (e η) := by
     refine ⟨hCardηE, Structure.IsLimitOrdinal.hasCofinalOrdinalSequence_self hEZF J hLimηE, fun γ ⟨seq, hSeq⟩ => ?_⟩
     rcases hOrdηE.trichotomy hE.1 hSeq.isIncreasing.1.1.1 (KP.difference_exists_d hEKP)
@@ -391,8 +391,7 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF (hG.proper b_η' hbη').1 x
         obtain_dep ⟨r, hrG, hrb, hrb'⟩ := hG.directed b b_η' hb hbη'
         exact (qval_eq_l O hZF hG (hv x s hs) (hv_η' x t ht)).mp
-          ⟨r, hrG, check_force_bases_l O hZF (hG.proper b hb).1 (hG.proper b_η' hbη').1 hs ht
-            (hG.proper r hrG).1 hrb hrb'⟩
+          ⟨r, hrG, by balance [check_force_bases_l, And.left, hG.proper]⟩
       have hψ_grd (x : M.Domain) : ψ (e_T (e_δ x)) = e x :=
         (φ_inj ((hψ_spec _).trans (φ_grd x).symm)).trans (h_eed x).symm
       have hf_E : E.IsSetInjectionFromTo J (ψ (e_T f_col)) (e ξ) (e κ) :=
@@ -426,7 +425,7 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         (fun hην => ZF.exists_inclusionInjection hEZF J (hνCard.1.transitive (e η) hην))
       obtain ⟨f₁, hf₁⟩ := hη_le_ν
       obtain ⟨f₂, hf₂⟩ := hνPow
-      exact ZF.exists_compositionInjection hEZF J hf₁ hf₂.1
+      balance [ZF.exists_compositionInjection, hf₂.1]
     have hPow_le_η : E.CardinalLessOrEqual J Pow_κ (e η) := by
       obtain_dep ⟨P_B, hPB⟩ := ZF.exists_powerSet hZF B_η
       let ρU : Env M 2 := (⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push P_B
@@ -529,8 +528,7 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
               (hfX_fn.input_mem_of_pairMember ⟨w, hγA, hw⟩)))
           obtain_dep ⟨α₂, V₂, hα₂, hV₂, hAV₂⟩ := (ZF.v_limit_mem_l I hZF hVη hRegη.isLimitOrdinal.2.2 A).mp
             (hfX_fn.output_mem_of_pairMember ⟨w, hγA, hw⟩)
-          exact lc_v_kpair_mem_l hZF hRegη.isLimitOrdinal hVη hα₁ hV₁ hγV₁ hα₂ hV₂ hAV₂
-            ((lc_kpair_iff_l hZF.1 I w γ A).mp hγA)
+          balance [lc_v_kpair_mem_l, hRegη.isLimitOrdinal]
         have hfX_le_κ : M.CardinalLessOrEqual I f_X κ := by
           let φK : BinarySchema 1 := {
             code := closedₛ .existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 2) .newest (.bound 3))
@@ -549,7 +547,7 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
               obtain_dep ⟨A₂, hγA₂, hKw2⟩ := (hφK γ w₂).mp h2
               have hAeq := hfX_fn.1.2 γ A₁ A₂ hγA₁ hγA₂
               subst A₂
-              exact kpair_unique_l M hZF.1 hKw1 hKw2)
+              balance [kpair_unique_l, hZF.1])
             (fun γ w _ h => let ⟨A, ⟨w', hCw', hw'⟩, hKw⟩ := (hφK γ w).mp h
               have : w = w' := kpair_unique_l M hZF.1 hKw ((lc_kpair_iff_l hZF.1 I w' γ A).mp hCw')
               this ▸ hw')
@@ -560,12 +558,12 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         obtain_dep ⟨fk, hfk⟩ := hfX_le_κ
         obtain ⟨fkη, hfkη⟩ := ZF.exists_inclusionInjection hZF I (hRegη.isCardinal.1.transitive.memberSubset hκη)
         have hfX_lt_η : M.CardinalLess I f_X η :=
-          ⟨ZF.exists_compositionInjection hZF I hfk hfkη, fun hEq =>
+          ⟨by balance [ZF.exists_compositionInjection] , fun hEq =>
             let ⟨g_eq, hg_eq⟩ := hEq.symm hZF I
             hRegη.isCardinal.2 κ hκη (ZF.equinumerous_of_cardinalLessOrEqual hZF I
               (ZF.exists_inclusionInjection hZF I (hRegη.isCardinal.1.transitive.memberSubset hκη))
               (ZF.exists_compositionInjection hZF I hg_eq.1 hfk))⟩
-        have hfX_U : M.mem f_X U_nice := (hU f_X).mpr ⟨lcoll_small_sub_v_eta_l hZFC hω hωη hRegη hVη hfX_V hfX_lt_η,
+        have hfX_U : M.mem f_X U_nice := (hU f_X).mpr ⟨by balance [lcoll_small_sub_v_eta_l] ,
           hfX_fn.1, hfX_fn.2.1, fun γ hγκ => let ⟨A, _, hγA⟩ := hfX_fn.2.2 γ hγκ;
             ⟨A, (hPB A).mpr fun a ha => (((hφA γ A).mp (hfX_spec γ A hγA)).2.1 a ha).1, hγA⟩⟩
         obtain_dep ⟨X', _, hFX'⟩ := hEvalFn.2.2 (e f_X) ((he U_nice (e f_X)).mpr ⟨f_X, hfX_U, rfl⟩)
@@ -616,8 +614,8 @@ theorem lcoll_cardinals_l {M : Structure.{u}} (hZFC : M.Models ZFC)
               (he A (e a)).mpr ⟨a, haA, rfl⟩, (hGset (e a)).mpr ⟨a, haG, rfl⟩⟩
         exact ⟨e f_X, (he U_nice (e f_X)).mpr ⟨f_X, hfX_U, rfl⟩, hEqXX' ▸ hFX'⟩
       obtain_dep ⟨k_Eval, hk_Eval⟩ := ZFC.surjection_bound_l J hE hEvalFn hEvalSurj
-      exact ZF.exists_compositionInjection hEZF J hk_Eval hg_U_E
-    exact ZF.equinumerous_of_cardinalLessOrEqual hEZF J hPow_le_η hη_le_Pow
+      balance [ZF.exists_compositionInjection]
+    balance [ZF.equinumerous_of_cardinalLessOrEqual]
   exact_pack ⟨hE, hωE, hκE, hRegηE, hSuccE, hPow_eq, hStat⟩
 
 end CollapseCardinals
@@ -740,12 +738,12 @@ theorem lcoll_tail_stationary_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF (hGη.proper b_η' hbη').1 κ
     obtain_dep ⟨r, hrG, hrb, hrb'⟩ := hGη.directed b_η b_η' hbη hbη'
     exact (qval_eq_l O_η hZF hGη (hv_η κ s hs) (hv_η' κ t ht)).mp
-      ⟨r, hrG, check_force_bases_l O_η hZF (hGη.proper b_η hbη).1 (hGη.proper b_η' hbη').1 hs ht
-        (hGη.proper r hrG).1 hrb hrb'⟩
+      ⟨r, hrG, by
+        balance [check_force_bases_l, (hGη.proper b_η hbη).1, (hGη.proper b_η' hbη').1, (hGη.proper r hrG).1]⟩
   have hκ₂ : φ (e_η κ) = e_T (e_α κ) := (congrArg φ hκEq).trans (φ_grd κ)
   have hIso := iso_stationary_l φ φ_mem φ_surj (κ := e_η κ) (S := S_η)
   rw [hκ₂, hMatch] at hIso
-  exact hIso.symm.trans (hTailStat S_α)
+  balance [hIso.symm.trans, hTailStat]
 
 end TailPreservation
 

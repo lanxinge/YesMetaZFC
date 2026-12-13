@@ -87,6 +87,6 @@ theorem it_prefix_codes_iff_l (CM : M.Models ZFC) {ω T o Q G B A₀ S₀ x E V 
       exact tests.link n m u v nm (it_prefix_decode_unique_l Z inj pa pu ▸ na)
         (it_prefix_decode_unique_l Z inj qb qv ▸ mb)
   · rintro ⟨D,H,test⟩
-    exact test.tests_l Z CM inj
+    balance [test.tests_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

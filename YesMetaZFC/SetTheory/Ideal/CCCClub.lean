@@ -275,7 +275,7 @@ theorem ccc_club_ground_l {M : Structure.{u}} {B R z : M.Domain}
     obtain ⟨β, hβC, rfl⟩ := (he C βE).mp ((hKcov α C hακ hαC).2 βE hαβE)
     obtain_dep ⟨γ, _, hαγ⟩ := hg.2.1 α hακ
     have ⟨_, C', hαC', hC'γ⟩ := (hφg α γ).mp (readg α γ hαγ).2.2
-    have hCC' : C = C' := hK.2.2 α hακ C (hK.bound_l hαC).2 C' (hK.bound_l hαC').2 hαC hαC'
+    have hCC' : C = C' := by balance [hK.2.2, (hK.bound_l hαC).2, (hK.bound_l hαC').2]
     have hγδ : M.mem γ δ := hδClosed α γ hαδ hαγ
     have hβδ : M.mem β δ := by
       rcases hC'γ β (hCC' ▸ hβC) with rfl | hβγ
@@ -297,7 +297,7 @@ private theorem oc_club_image_l {M : Structure.{u}} {B R z : M.Domain}
     Oc_club_d (e κ) (e C) := by
   refine ⟨⟨fun y hy => ?_, fun y hy hacc => ?_⟩, fun y hy => ?_⟩
   · obtain ⟨δ, hδC, rfl⟩ := (he C y).mp hy
-    exact (image_member_l e hi he).mpr (hC.1.1 δ hδC)
+    balance [Iff.mpr, image_member_l, hC.1.1]
   · obtain ⟨δ, hδκ, rfl⟩ := (he κ y).mp hy
     have haccM : Oc_acc_d C δ := ⟨by
         obtain_dep ⟨ξ, hξδ, hξC⟩ := hacc.1
@@ -307,7 +307,7 @@ private theorem oc_club_image_l {M : Structure.{u}} {B R z : M.Domain}
         obtain_dep ⟨w, hwδ, hαw, hwC⟩ := hacc.2 (e α) ((image_member_l e hi he).mpr hαδ)
         obtain ⟨γ, hγδ, rfl⟩ := (he δ w).mp hwδ
         exact ⟨γ, hγδ, (image_member_l e hi he).mp hαw, (image_member_l e hi he).mp hwC⟩⟩
-    exact (image_member_l e hi he).mpr (hC.1.2 δ hδκ haccM)
+    balance [Iff.mpr, image_member_l, hC.1.2]
   · obtain ⟨α, hακ, rfl⟩ := (he κ y).mp hy
     obtain_dep ⟨δ, hδC, hαδ⟩ := hC.2 α hακ
     exact ⟨e δ, (image_member_l e hi he).mpr hδC, (image_member_l e hi he).mpr hαδ⟩
@@ -351,7 +351,7 @@ theorem ccc_ns_generated_l {M : Structure.{u}} {B R z : M.Domain}
       refine (hNSE A).mpr ⟨hAκ, e C₀, oc_club_image_l e hi he hC₀,
         fun y hy hyC₀ => ?_⟩
       obtain ⟨x, hxB, rfl⟩ := (he B y).mp (hAB y hy)
-      exact hav x hxB ((image_member_l e hi he).mp hyC₀)
+      balance [hav, Iff.mp, image_member_l]
   refine ⟨hGen, fun A => ⟨fun hA => (hGen (e A)).mpr ⟨fun y hy => ?_, A, hA, fun _ h => h⟩, ?_⟩⟩
   · obtain ⟨x, hxA, rfl⟩ := (he A y).mp hy
     exact (image_member_l e hi he).mpr (((hNSM A).mp hA).1 x hxA)

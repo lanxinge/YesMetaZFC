@@ -67,7 +67,7 @@ theorem dg_prefix_graph_l (hZF : M.Models ZF) {ω A J}
     (by
       intro s t hs ht
       obtain_dep ⟨n, hn, hs⟩ := (hA s).mp hs
-      exact (hA t).mpr ⟨n, hn, rp_type_l I hZF hJ hs hs ((hp s t).mp ht)⟩)
+      exact (hA t).mpr ⟨n, hn, by balance [rp_type_l, Iff.mp, hp]⟩)
   exact ⟨H, hH, fun s t => (he s t).trans (and_congr_right fun _ => hp s t)⟩
 
 theorem dg_borel_l (hZF : M.Models ZF) {ω B A J K} (hB : Baire_d I ω B)
@@ -228,7 +228,7 @@ theorem an_prefix_iff_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
   constructor
   · intro h
     obtain_dep ⟨T, ht⟩ := (an_tree_iff_l I hZF hB hA ha hJ).mp h
-    exact ⟨T, ht.1, atree_mem_l I hZF hB hA hJ ht⟩
+    exact ⟨T, ht.1, by balance [atree_mem_l]⟩
   · rintro ⟨T, ht, hk⟩
     obtain_dep ⟨C, hc⟩ := tree_body_exists_l (ZF.modelsKP hZF) A B T
     obtain_dep ⟨L, hl⟩ := pr_exists_l I hZF B J C
@@ -324,9 +324,9 @@ theorem stn_no_branch_l (hZF : M.Models ZF) {ω A B J T U K L Q} (hB : Baire_d I
     obtain_dep ⟨_, d, _, _, hd, _, _, hdU, _, hdb, _⟩ := pref n hn
     exact ⟨d, hdU, (ds_restrict_iff_l I hd hbf.1).mpr hdb⟩)
   have left := (atree_mem_l I hZF hB hA hJ hT x).mpr ⟨(hB.2 x).mpr hxf, y, (hB.2 y).mpr hyf,
-    (tpath_branch_l I hZF hB.1 hA hJ hxf hyf hx).mp haT⟩
+    by balance [Iff.mp, tpath_branch_l, hB.1]⟩
   have right := (atree_mem_l I hZF hB hA hJ hU z).mpr ⟨(hB.2 z).mpr hzf, w, (hB.2 w).mpr hwf,
-    (tpath_branch_l I hZF hB.1 hA hJ hzf hwf hz).mp hbU⟩
+    by balance [Iff.mp, tpath_branch_l, hB.1]⟩
   exact hKL x ⟨left, eqn.symm ▸ right⟩
 
 theorem separation_relation_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : Baire_d I ω B)
@@ -349,7 +349,7 @@ theorem separation_relation_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : Baire
     (hQ' r).trans (and_congr (hX r) (readₛ cp_sat_l I hZF.1 _ _ _ _))
   have qt : Tree_d A Q := ⟨fun r hr => xt.1 r ((hX r).mpr ((hQ r).mp hr).1), fun r hr q hq hqr =>
     (hQ q).mpr ⟨(hX q).mp (xt.2 r ((hX r).mpr ((hQ r).mp hr).1) q hq hqr),
-      cp_prefix_l I hZF hA hJ hq ((hQ r).mp hr).2 hqr⟩⟩
+      by balance [cp_prefix_l, ((hQ r).mp hr).2]⟩⟩
   obtain_dep ⟨S, hs⟩ := tree_edges_l I hZF ω Q
   have wf := tree_wf_of_no_branch_l I hZF hB hA ha qt hs (stn_no_branch_l I hZF hB hA hJ hT hU hKL hQ)
   let θ : BinarySchema 2 := {
@@ -427,7 +427,7 @@ theorem sr_exists_l (hZF : M.Models ZF) {ω A J U E G b a} (hω : M.IsOmega ω)
     exact hG.2 q c d hc (rp_unique_l I hZF.1 hr hq ▸ hd)) (by
     intro i d hd
     obtain_dep ⟨v, q, hv, hs, hq, hi, hd⟩ := (hp i d).mp hd
-    exact ⟨he.1.output_mem_of_pairMember hi, bound v q d hv hs hq hd⟩)
+    exact ⟨he.1.output_mem_of_pairMember hi, by balance [bound]⟩)
   have ep i d := (pair i d).trans (hp i d)
   obtain_dep ⟨c, hc, hf', cv⟩ := binf_exists_l I hZF hω hA hf
   refine ⟨c, ⟨H, hf.1.1, ep, hc⟩, hf', fun x => (cv x).trans ⟨?_, ?_⟩⟩
@@ -436,7 +436,7 @@ theorem sr_exists_l (hZF : M.Models ZF) {ω A J U E G b a} (hω : M.IsOmega ω)
     exact hall i d ((ep i d).mpr ⟨v, q, hv, hs, hq, hi, hd⟩)
   · intro hall i d hd
     obtain_dep ⟨v, q, hv, hs, hq, _, hd⟩ := (ep i d).mp hd
-    balance [hall v]
+    balance [hall]
 
 theorem sm_exists_l (hZF : M.Models ZF) {ω A J T U E G a b} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (he : M.IsSetInjectionFromTo I E A ω) (hG : M.IsSetFunction I G)
@@ -544,7 +544,7 @@ theorem separation_recursion_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : Bair
     subst u v
     rcases hc with ⟨cp, hc⟩ | ⟨cp, s, t, ps, hc⟩ <;> rcases hd with ⟨cq, hd⟩ | ⟨cq, x, y, px, hd⟩
     · apply sm_unique_l I hZF.1 hc
-      apply (sm_congr_l I (G := G) (H := H) ?_).mpr hd
+      refine_balance [Iff.mpr, sm_congr_l]
       intro u v q e hu su hv sv pq
       have edge := child hr cp pr hu su hv sv pq
       exact eqn q e edge.1 edge.2
@@ -657,7 +657,7 @@ theorem separation_code_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : Baire_d I
   have absent {T K} (ht : Atree_d I A B J T K) (hn : ¬ M.mem z T) : ∀ x, ¬ M.mem x K := by
     intro x hx
     obtain_dep ⟨_, _, p, _, _, _, path, _⟩ := (as_root_l I ht hz x).mp hx
-    exact hn (path z hzA (empty_sub p))
+    balance [hn, path, empty_sub]
   by_cases ht : M.mem z T
   · by_cases hu : M.mem z U
     · have pz : Fp_d I ω J z z z := ⟨z, hzω, ds_empty_fun_l I hz, ds_empty_fun_l I hz,
@@ -701,8 +701,8 @@ theorem suslin_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
   · intro hk
     obtain_dep ⟨L, hl, hb⟩ := borel_compl_l I hZF hB.1 hA hk
     have sub : M.MemberSubset K B := hk.elim fun _ h => fun x hx => ((h.2 x).mp hx).1
-    exact ⟨borel_an_l I hZF hB hA ha hJ hk,
-      L, borel_an_l I hZF hB hA ha hJ hb, cm_symm_l sub hl⟩
+    exact ⟨by balance [borel_an_l] ,
+      L, by balance [borel_an_l] , cm_symm_l sub hl⟩
   · rintro ⟨hk, L, hl, hc⟩
     obtain_dep ⟨C, hb, sub, disj⟩ := an_separation_l I hZF hB hA ha hJ hk hl
       (fun x ⟨hx, hy⟩ => ((hc x).mp hx).2 hy)

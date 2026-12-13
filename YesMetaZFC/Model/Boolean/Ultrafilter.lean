@@ -74,7 +74,7 @@ theorem tarski_extension_l {B : Type u} {𝔹 : BA_alg B}
     sup_le := by
       intro C hC G hG s hs
       rcases hs with hsF | ⟨K, hK, hsK⟩
-      · exact G.property.2 s hsF
+      · balance [G.property.2]
       · exact hG K hK s hsK
   }
   let f : E → E := fun G =>

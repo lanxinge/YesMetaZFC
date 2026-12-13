@@ -66,7 +66,7 @@ private theorem mp_roundtrip {T : SetTheory} {axioms : AxiomPresentation T} {fre
       rw [ihPremise]
       change (NatDecode.tree decoder _ (tree codec implication)).bind (fun q => NatDecode.modusPonens ⟨_, premise⟩ q) = _
       rw [ihImplication]
-      exact mp_roundtrip premise implication
+      balance [mp_roundtrip]
   | forall_generalization premise ih =>
       cases ‹SetSort›
       rw [tree, NatDecode.tree.eq_def]

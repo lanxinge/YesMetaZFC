@@ -25,7 +25,7 @@ theorem gh_rep_bound_l {M : Structure.{u}} (Z : M.Models ZF) (D F : M.Domain) :
   have fC : M.IsSetFunctionFromTo I F D C := ⟨f,df,fun x hx => by
     obtain_dep ⟨y,xy⟩ := (df x).mp hx
     exact ⟨y,(hC y).mpr ⟨x,xy⟩,xy⟩⟩
-  exact ⟨C,fn0_of_function_l (ZF.modelsKP Z) fC⟩
+  exact ⟨C,by balance [fn0_of_function_l]⟩
 
 theorem gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
     (tr : V.model.TransitiveSet K.carrier) (sm : Smem_d V.pair_l K.code K.carrier K.rel)
@@ -49,7 +49,7 @@ theorem gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF
     · intro a ha x hx
       obtain ⟨A,hA,rfl⟩ := (full U a).mp ha
       obtain ⟨y,hy,rfl⟩ := (full A x).mp hx
-      exact mem.mpr (hU.1 A hA y hy)
+      balance [mem.mpr, hU.1]
     · intro a b ha hb
       obtain ⟨A,hA,rfl⟩ := (full U a).mp ha
       obtain ⟨B,hB,rfl⟩ := (full U b).mp hb

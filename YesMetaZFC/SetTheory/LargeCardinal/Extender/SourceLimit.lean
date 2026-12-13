@@ -145,8 +145,8 @@ theorem Eb_witness_d.realize_l (hKP : M.Models KP) {ω κ L B J K V R F G u v c 
     ∃ x y, M.mem x B ∧ M.mem y B ∧ Eb_eval_d ω κ L e h u x ∧ Eb_eval_d ω κ L e h v y ∧ Rd_entry_d x y R := by
   obtain_dep ⟨a, _, f, _, b, _, g, _, up, vp, _, _, _, _, m, _, n, _, l, _, r, _, t, _, fr, ft, fc, ca, cb, point⟩ := witness
   obtain_dep ⟨p, _, q, _, x, hx, y, hy, cp, cq, px, qy, xy⟩ := point s hs
-  exact_pack ⟨x, y, hx, hy, ⟨a, f, p, up, ec_eval_comp_l hKP fe fh fc fr ca cp eval, px⟩,
-    ⟨b, g, q, vp, ec_eval_comp_l hKP fe fh fc ft cb cq eval, qy⟩, xy⟩
+  exact_pack ⟨x, y, hx, hy, ⟨a, f, p, up, by balance [ec_eval_comp_l] , px⟩,
+    ⟨b, g, q, vp, by balance [ec_eval_comp_l] , qy⟩, xy⟩
 
 theorem Eb_pool_d.eval_unique_l (hKP : M.Models KP) {ω κ L X B J K P G D e h u x y : M.Domain}
     (pool : Eb_pool_d ω κ L X B J K P G D) (hu : M.mem u D)
@@ -200,7 +200,7 @@ theorem eb_desc_realize_l (hZF : M.Models ZF) {ω κ L X B J K P G D V R F s A C
       subst v
       exact pool.eval_unique_l (ZF.modelsKP hZF) hu fe.2 fh ex ey)
     (fun i x _ hx => ((sat i x).mp hx).elim fun _ h => h.2.2.1)
-  refine ⟨v, fn0_of_function_l (ZF.modelsKP hZF) vf, fun i j x y hji hix hjy => ?_⟩
+  refine ⟨v, by balance [fn0_of_function_l] , fun i j x y hji hix hjy => ?_⟩
   obtain_dep ⟨u, hu, hiu, _, ex⟩ := (sat i x).mp ((values i x).mp hix).2
   obtain_dep ⟨w, hw, hjw, _, ey⟩ := (sat j y).mp ((values j y).mp hjy).2
   obtain_dep ⟨y', x', _, _, ey', ex', rel⟩ := edge i j u w hji hiu hjw
@@ -249,7 +249,7 @@ theorem ep_bounded_desc_l {ω κ K L X R₀ R F J O Z A p T S q C W g B R' : M.D
     intro i j u v hij hiu hjv
     obtain_dep ⟨E, _, hiE, hue⟩ := (sat i u).mp (select i u hiu)
     obtain_dep ⟨H, _, hjH, hvh⟩ := (sat j v).mp (select j v hjv)
-    exact (quotient v u H E hvh hue).mpr (desc i j E H hij hiE hjH)
+    balance [Iff.mpr, quotient, desc]
   obtain_dep ⟨s, hs, sf, sd⟩ := branches D Q pool.carrier hQ ⟨f, hf, decreasing⟩
   exact_pack ⟨P, G, D, V, Q, s, pool, hV, hQ, range, edges, hs, sf, sd⟩
 
@@ -309,10 +309,10 @@ theorem It_local_d.realize_desc_l {ω κ K X R K' Y R' L F V B R₀ J P₀ G D V
   obtain_dep ⟨J', _, seq⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 L (inside L hL)
   have supports : Fn0_d ω J' N := fn.retarget_l (fun i a hia => by
     obtain_dep ⟨n, hn, ha, _⟩ := (indices a).mp (fn.bound_l hia).2
-    exact (seq a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ha⟩)
+    exact (seq a).mpr ⟨n, hn, by balance [fn0_function_l]⟩)
   obtain_dep ⟨e, h, _, _, fe, fh', _, realize⟩ := es_source_joint_fiber_l hZF source owner inside agree owner_branches loc
     hV owner_power hP hN hH seq supports fh large
-  exact eb_desc_realize_l hZF source.omega pool fs fn fh fe fh' realize constraints
+  balance [eb_desc_realize_l, source.omega]
 
 theorem It_local_d.source_wf_l {ω κ K X R K' Y R' L F V J O Z A p T S q c C W : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y R')

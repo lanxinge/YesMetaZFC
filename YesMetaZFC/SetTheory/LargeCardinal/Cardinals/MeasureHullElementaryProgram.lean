@@ -77,7 +77,7 @@ theorem mh_eval_coordinate_l (hZF : M.Models ZF) {ω n F r v x : M.Domain}
   · rintro ⟨a', f', ha', uf, truth⟩
     obtain_dep ⟨body, eq⟩ := (outer a' f' ha' uf).mp truth
     subst a'
-    exact (inner f' uf).mp body
+    balance [Iff.mp, inner]
   · intro truth
     obtain_dep ⟨f', uf, _⟩ := senv_update_exists_l I hZF ((space f).mp hf) ht haH
     exact ⟨a, f', haH, uf, (outer a f' haH uf).mpr ⟨(inner f' uf).mpr truth, rfl⟩⟩
@@ -185,7 +185,7 @@ theorem mh_eval_program_l (hZF : M.Models ZF) {ω n F r b i x : M.Domain}
           by_cases eq : v = a
           · subst v
             have hp : p = y := ((update.2 a p).mp hvp).elim And.right (fun h => (h.1 rfl).elim)
-            have hz : z = y := gf.1.2 a z y hvz hay
+            have hz : z = y := by balance [gf.1.2]
             exact .inr ⟨.inl (KP.mem_irrefl_d (ZF.modelsKP hZF) a), hz.trans hp.symm⟩
           · have hvf := ((update.2 v p).mp hvp).elim (fun h => (eq h.1).elim) And.right
             rcases pre v p z hv hvf hvz with h | h

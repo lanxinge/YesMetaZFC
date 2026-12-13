@@ -82,7 +82,7 @@ theorem oc_fold_image_l {ω F n c : M.Domain} (hw : M.IsOmega ω) (hn : M.mem n 
     rw [env] at tr
     exact (oc_read0_sat_l (ZF.modelsKP hM) seq).symm.trans (tr.trans (oc_read0_sat_l (ZF.modelsKP hN) seq'))
   rcases step with ⟨b,a,valid,code⟩ | ⟨no,empty⟩
-  · exact Or.inl ⟨e b,e a,(read b a).mp valid,oc_pair_image_l hM hN e ei ef code⟩
+  · exact Or.inl ⟨e b,e a,(read b a).mp valid,by balance [oc_pair_image_l]⟩
   · refine Or.inr ⟨?_,fun x hx => ((ef c x).mp hx).elim fun t ht => empty t ht.1⟩
     rintro ⟨b,a,valid⟩
     have old := valid
@@ -104,11 +104,10 @@ theorem oc_seq_image_l {ω F c : M.Domain} (hw : M.IsOmega ω) (code : Oc_seq_d 
   obtain_dep ⟨n,b,hn,seq,fold,pair⟩ := code
   refine_pack ⟨e n,e b,(image_member_l e ei ef).mpr hn,
     ⟨image_sequence_l hM hN e ei ef seq.1,?_⟩,
-    oc_fold_image_l hM hN e ei ef hw hn seq.1.2.1 fold,oc_pair_image_l hM hN e ei ef pair⟩
+    by balance [oc_fold_image_l, seq.1.2.1] ,by balance [oc_pair_image_l]⟩
   intro i hi a ia
   obtain_dep ⟨k,v,kv,ek,ev⟩ := (image_entries_l e ef seq.1.2.1.1 i a).mp ia
   subst i a
-  exact (image_ordinal_kp_iff_l e ei ef (ZF.modelsKP hM) (ZF.modelsKP hN)).mp
-    (seq.2 k ((image_member_l e ei ef).mp hi) v kv)
+  balance [Iff.mp, image_ordinal_kp_iff_l, ZF.modelsKP, (seq.2 k ((image_member_l e ei ef).mp hi) v kv)]
 
 end YesMetaZFC.SetTheory

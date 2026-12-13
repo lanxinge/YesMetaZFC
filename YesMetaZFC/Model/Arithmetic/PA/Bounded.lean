@@ -99,7 +99,7 @@ theorem Expr.unique (p : Expr) (ρ : Nat → num_l A) {u v : num_l A} (hu : p.va
     obtain_dep ⟨n,hn,hm⟩ := hu
     obtain_dep ⟨k,hk,hv⟩ := hv
     obtain rfl := hb ρ hn hk
-    exact bit_unique hm hv
+    balance [bit_unique]
 
 noncomputable def read (xs : List (num_l A)) (i : Nat) : num_l A := (xs[i]?).getD Z
 

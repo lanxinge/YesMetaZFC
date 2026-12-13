@@ -229,9 +229,9 @@ theorem cr_pair_stage_l (q p : C₀) :
   have e₁ : cr_stage_map_l hZFC h s (w 1) = p := ew 1
   refine_pack ⟨s,w 0,w 1,e₀,e₁,?_,?_⟩
   · rw [← e₀,← e₁]
-    balance [cr_stage_eq_l, w]
+    balance [cr_stage_eq_l]
   · rw [← e₀,← e₁]
-    balance [cr_stage_mem_l, w]
+    balance [cr_stage_mem_l]
 
 /-- 相容锥在每个极限点有唯一值；无需选择宿主代表或阶段。 -/
 theorem cr_cocone_l {T : Type v}
@@ -300,20 +300,20 @@ theorem cr_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClosed)
         rw [map i,map j]
         balance [cr_to_high_member_l]
   case atom s hs ts => exact (Nat.not_lt_zero _ hs).elim
-  case neg φ ih => exact not_congr (ih closed ξ ν map)
+  case neg φ ih => balance [not_congr, ih]
   case conj φ ψ ih jh => exact and_congr (ih closed.1 ξ ν map) (jh closed.2 ξ ν map)
-  case disj φ ψ ih jh => exact or_congr (ih closed.1 ξ ν map) (jh closed.2 ξ ν map)
-  case imp φ ψ ih jh => exact imp_congr (ih closed.1 ξ ν map) (jh closed.2 ξ ν map)
-  case iff φ ψ ih jh => exact iff_congr (ih closed.1 ξ ν map) (jh closed.2 ξ ν map)
+  case disj φ ψ ih jh => balance [or_congr, ih, closed.1, jh, closed.2]
+  case imp φ ψ ih jh => balance [imp_congr, ih, closed.1, jh, closed.2]
+  case iff φ ψ ih jh => balance [iff_congr, ih, closed.1, jh, closed.2]
   case existsE φ ih =>
     change (∃ x, Definitional.Semantics.satisfies Semantics.interpretation (ν.push x) φ) ↔
       (∃ y, Definitional.Semantics.satisfies Semantics.interpretation (ξ.push y) φ)
     constructor
     · intro truth
       obtain_dep ⟨y,hy⟩ := cr_witness_l hZFC h φ closed ξ ν map truth
-      exact ⟨y,(ih closed (ξ.push y) (ν.push ((k) y)) (Fin.cases rfl map)).mp hy⟩
+      exact ⟨y,by balance [Iff.mp, ih, ξ.push, ν.push, Fin.cases, Eq.refl]⟩
     · rintro ⟨y,hy⟩
-      exact ⟨(k) y,(ih closed (ξ.push y) (ν.push ((k) y)) (Fin.cases rfl map)).mpr hy⟩
+      exact ⟨(k) y,by balance [Iff.mpr, ih, ξ.push, ν.push, Fin.cases, Eq.refl]⟩
   case forallE φ ih =>
     change (∀ x, Definitional.Semantics.satisfies Semantics.interpretation (ν.push x) φ) ↔
       (∀ y, Definitional.Semantics.satisfies Semantics.interpretation (ξ.push y) φ)
@@ -346,8 +346,7 @@ theorem cr_extensional_l : Extensional (N₀) := by
   have lowTruth : Formula.satisfies ξ φ := (Formula.satisfies_extensionalEq_iff ξ ..).mpr same
   have highTruth := (cr_project_elementary_l hZFC h φ closed ξ ν (fun _ => rfl)).mpr lowTruth
   have ext := ft_extensional_l hZFC h.omega h.rank (Ft_carrier_d.refines_l _ h.carrier) h.order h.generic
-  exact cr_to_high_injective_l Z h.order h.generic ω η
-    ((Formula.satisfies_extensionalEq_iff_eq ext ν ..).mp highTruth)
+  balance [cr_to_high_injective_l, Iff.mp, Formula.satisfies_extensionalEq_iff_eq]
 
 /-- 未截断原始极限实际满足 ZFC，逐条公理经同一初等因子读回。 -/
 theorem cr_models_zfc_l : (N₀).Models ZFC := by

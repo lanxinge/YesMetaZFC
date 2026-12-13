@@ -148,7 +148,7 @@ theorem Dj_succ_d.copy_l (Z : M.Models ZF)
     exact (dj_realized_los_l Z oa hY h₀.index h₀.ultra raw₀.2.2.1 m₀ raw₀.2.1 iso₀ dp cp f ρ (fun j => (data j).2)).trans
       ((dj_holds_copy_l Z oa hY tx h₀.ultra h.ultra sy sx g dd ff φ dp cp).trans
         (dj_realized_los_l Z ob hX h.index h.ultra raw.2.2.1 m raw.2.1 iso dp cp f' η (fun j => copies (data j).2 (ff j) (rep j))).symm)
-  refine ⟨q,⟨inj,?_⟩,square d D δ Δ dd crit₀ crit,square,code⟩
+  refine ⟨q,⟨inj,?_⟩,by balance [square] ,square,code⟩
   intro n φ cφ dφ ρ η rep
   -- 两边的常值界及其谓词迹也是同一复制图上的参数。
   obtain_dep ⟨L,l,lY,tl,_,_,tl',ll,inside⟩ := dj_real_cofinal_l Z oa hY h₀.index h₀.ultra raw₀.2.2.1

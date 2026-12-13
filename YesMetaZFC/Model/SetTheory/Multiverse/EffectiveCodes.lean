@@ -27,9 +27,8 @@ theorem pr_if_l {f g a b : Nat → Nat} (hf : primitive_l f) (hg : primitive_l g
   exact eq ▸ h
 
 theorem pr_pair_l {f g : Nat → Nat} (hf : primitive_l f) (hg : primitive_l g) :
-    primitive_l (fun x => bp (f x) (g x)) :=
-  primitive_l.mul_m (primitive_l.pow_two_m hf)
-    (primitive_l.next_m (primitive_l.mul_m (primitive_l.const_m 2) hg))
+    primitive_l (fun x => bp (f x) (g x)) := by
+  balance [primitive_l.mul_m, primitive_l.pow_two_m, primitive_l.next_m, primitive_l.const_m]
 
 theorem pair_grows_l (a b : Nat) : b < bp a b :=
   Nat.lt_of_lt_of_le (by omega : b < 2*b+1) (Nat.le_mul_of_pos_left _ (Nat.two_pow_pos a))

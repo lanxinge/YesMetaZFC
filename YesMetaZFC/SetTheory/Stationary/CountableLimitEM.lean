@@ -50,7 +50,7 @@ theorem Cr_rank_iso_d.omega_standard_l {e : M.Domain → E.Domain} {q j f D v : 
   apply (std_omega_acc_iff_l K hw).mp
   refine .intro w (fun p pw => ?_)
   obtain_dep ⟨x,px⟩ := (rel.left p).mp (tb w wb p pw)
-  exact step x (acc.inv ((rel.compare p w x v px wv).2.mp pw)) p px pw
+  balance [step, (acc.inv ((rel.compare p w x v px wv).2.mp pw))]
 
 /-- 用同一 B_N 的字面蓝图等号和成员构造外部项商；取值在实际相对层中保持全部原公式。 -/
 theorem cr_limit_em_image_l {e : M.Domain → E.Domain} {q j f D Y BN : E.Domain}

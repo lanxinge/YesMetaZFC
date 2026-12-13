@@ -61,7 +61,7 @@ theorem contains_of_derives (result : Result background)
         intro target hTarget
         rcases List.mem_cons.mp hTarget with rfl | hTarget
         · exact hNegated
-        · exact hΓ target hTarget)
+        · balance [hΓ])
     exact False.elim <| hConsistent <| Derives.neg_elim
       (hDerives.context_weaken (fun target hTarget =>
         List.mem_cons_of_mem (.neg sentence) hTarget))
@@ -111,7 +111,7 @@ theorem neg_mem_iff (result : Result background)
       ¬ result.candidate sentence := by
   constructor
   · intro hNegated hSentence
-    exact result.not_both hSentence hNegated
+    balance [result.not_both]
   · intro hNotSentence
     rcases result.decides sentence with hSentence | hNegated
     · exact False.elim (hNotSentence hSentence)
@@ -465,7 +465,7 @@ theorem neg_forall_mem_imp_exists_neg_mem
           (formula := Formula.weakenFree (σ := HSignature σ) sort
             (Formula.neg counterexample)) (by
             simp [FreshVariable.extendContext])
-      exact Derives.neg_elim hCounterexample hNegCounterexample
+      balance [Derives.neg_elim hCounterexample]
     have hUniversal : Derives T
         [.neg counterexample, .neg universal] universal := by
       simpa [opened, universal] using Derives.forall_intro hOpened

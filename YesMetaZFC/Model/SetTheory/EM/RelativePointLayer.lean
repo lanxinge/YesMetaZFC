@@ -72,7 +72,7 @@ theorem er_point_layer_l (z : M.Models ZF) {S C X k a b Y : M.Domain}
       ⟨fun hx => ⟨⟨x,tr q.val q.property x hx⟩,hx,rfl⟩,fun ⟨b,hb,h⟩ => h ▸ hb⟩
     balance [ja_value_image_l]
   have wlev : Ja_value_d (M := M) S a w.val := by balance [up]
-  have vlev : Ja_value_d (M := M) S b v := up trX nx (s := t) (a := β) (p := y) vy
+  have vlev : Ja_value_d (M := M) S b v := by balance [up]
   have eY : v = Y := ja_value_unique_l S K vlev lev
   have YX : M.mem Y X := eY ▸ hv
   have WY : Rd_entry_d w.val Y k := eY ▸ wv

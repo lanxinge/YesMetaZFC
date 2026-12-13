@@ -192,7 +192,7 @@ theorem td_thread_rank_false_l
     ((smap_delta_l I Z hw tr nt src dst map ψ (by simp -implicitDefEqProofs [ψ]) (cg_rank0_delta_l ..) ζ θ
       (Fin.cases rr (Fin.cases bb (Fin.cases tT (Fin.cases yy (Fin.cases ww (fun i => Fin.elim0 i))))))).mp
       ((cg_rank0_sat_l kp ζ ..).mpr rank))
-  apply rk.no_chain_l Z hw table'
+  refine_balance [rk.no_chain_l]
   intro n m b a nm nb ma
   exact_pack ⟨n,(table.bound_l nb).1,m,(table.bound_l ma).1,(rows n b nb).1,(rows m a ma).1,nm,
     coherent n m b a nm.predecessor_mem nb ma⟩

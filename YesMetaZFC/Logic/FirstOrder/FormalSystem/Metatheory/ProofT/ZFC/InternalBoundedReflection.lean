@@ -61,7 +61,7 @@ theorem parameterValues_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   induction free generalizing values i with
   | nil =>
     simp only [ObjectCodeParameters.terms, numeral_eval]
-    exact numeral_agrees h𝒩 _
+    balance [numeral_agrees]
   | cons sort free ih =>
     cases sort
     cases i with

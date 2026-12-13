@@ -274,7 +274,7 @@ theorem source_compile_core_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
       | bound j =>
         obtain_dep ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 0 (v i) (v j)
         obtain_dep ⟨m, G, h, he⟩ := sfm_node_build_l I hZF hω hF
-          (Or.inl ⟨v i, v j, hc, hω.transitive (ZF.modelsKP hZF) σ hσ _ (hv i), hω.transitive (ZF.modelsKP hZF) σ hσ _ (hv j)⟩)
+          (Or.inl ⟨v i, v j, hc, by balance [hω.transitive, ZF.modelsKP, hv] , by balance [hω.transitive, ZF.modelsKP, hv]⟩)
         refine ⟨m, G, n, h, fun X R hX E hE f hf ρ hρ => ?_⟩
         obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E G h.program.2.1.1
         simp only [Definitional.Semantics.satisfies, Definitional.Term.eval]
@@ -328,7 +328,7 @@ theorem source_compile_core_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
       (fun i hi => by
         have hh := hv i
         rw [hi] at hh
-        exact KP.mem_irrefl_d (ZF.modelsKP hZF) σ hh) hc
+        balance [KP.mem_irrefl_d, ZF.modelsKP]) hc
     exact ⟨l, H, r, h.comp I g, hg⟩
   case forallE φ ih =>
     obtain_dep ⟨τ, ht, htω⟩ := hω.1.2 σ hσ
@@ -340,7 +340,7 @@ theorem source_compile_core_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω)
       (fun i hi => by
         have hh := hv i
         rw [hi] at hh
-        exact KP.mem_irrefl_d (ZF.modelsKP hZF) σ hh) hg
+        balance [KP.mem_irrefl_d, ZF.modelsKP]) hg
     obtain_dep ⟨z, K, w, e, he⟩ := scompile_neg_l I hZF hω b.program b.root hb
     refine ⟨z, K, w, ((h.comp I g).comp I b).comp I e, fun X R hX E hE f hf ρ hρ => ?_⟩
     have hh := he X R hX E hE f hf ρ hρ
@@ -526,7 +526,7 @@ theorem sg_all_build_l (hZF : M.Models ZF) {ω b n : M.Domain}
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       sfm_sat_l I hZF.1, Formula.satisfies_mem_iff, sg_all_sat_l I hZF.1]; rfl
   apply (sat n).mp
-  apply hω.induction (fun k => φ.denote ρ k) (ZF.separation_exists_d hZF φ ρ ω) ?_ ?_ n hn
+  refine_balance [hω.induction, ZF.separation_exists_d]
   · intro e he
     have empty : Sfm_d I ω e e := ⟨num_mem_l hZF.1 hω (show Num_d 0 e from he),
       Structure.IsSequenceOfLength.empty I he, fun _ _ h => h.elim fun p hp => (he p hp.2).elim⟩

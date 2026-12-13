@@ -55,7 +55,7 @@ theorem ec_coordinates_l (hZF : M.Models ZF) {ω L S A : M.Domain} (hω : M.IsOm
       have e := af.1.2 n b a hmb hna
       subst b
       obtain_dep ⟨_, _, ha⟩ := (hS a).mp (hA.bound_l hna).2
-      exact ha.1.2 i x y hix hky)
+      balance [ha.1.2])
     (fun p x _ hx => by
       obtain_dep ⟨n, _, a, _, hna, hix⟩ := (sat p x).mp hx
       obtain_dep ⟨_, _, ha⟩ := (hS a).mp (hA.bound_l hna).2
@@ -79,7 +79,7 @@ theorem ec_coordinates_l (hZF : M.Models ZF) {ω L S A : M.Domain} (hω : M.IsOm
     obtain_dep ⟨p, hp⟩ := I.total n i
     have hv : Ec_value_d A p x := ⟨n, i, a, hp, hna, hix⟩
     have hpD := (hD p).mpr ⟨(hW p).mpr ⟨n, (hA.bound_l hna).1, i,
-      hω.transitive (ZF.modelsKP hZF) m hm i (ha.input_mem_of_pairMember hix), hp⟩, x, hv⟩
+      by balance [hω.transitive, ZF.modelsKP, ha.input_mem_of_pairMember] , hp⟩, x, hv⟩
     exact (hC x).mpr ⟨p, (spec p x).mpr ⟨hpD, (sat p x).mpr hv⟩⟩
 
 /-- 把任意可数坐标集嵌入一条不重复的内部 ω 列，且保留全部原坐标。 -/
@@ -154,7 +154,7 @@ theorem ec_factor_l (hZF : M.Models ZF) {m n L a b : M.Domain} (ha : Fn0_d m L a
       have e := (fn0_function_l (ZF.modelsKP hZF) ha).1.2 i y x hiy hix
       exact hb.2 j k x hjx (e ▸ hky))
     (fun i j _ hj => ((sat i j).mp hj).elim fun _ hh => hb.1.input_mem_of_pairMember hh.2)
-  refine ⟨q, fn0_of_function_l (ZF.modelsKP hZF) hq, ha, fun i hi => ?_⟩
+  refine ⟨q, by balance [fn0_of_function_l] , ha, fun i hi => ?_⟩
   obtain_dep ⟨j, hj, hij⟩ := hq.2.2 i hi
   obtain_dep ⟨x, hix, hjx⟩ := (sat i j).mp ((spec i j).mp hij).2
   exact_pack ⟨j, hj, x, (ha.bound_l hix).2, hij, hjx, hix⟩
@@ -255,7 +255,7 @@ theorem ei_order_l (hZF : M.Models ZF) {ω L : M.Domain} (hω : M.IsOmega ω) :
   obtain_dep ⟨J, hj⟩ := ZF.separation_exists_d hZF φ ρ S
   have hJ a : M.mem a J ↔ Ei_d ω L a := (hj a).trans
     ((and_congr_right fun _ => readₛ ei_sat_l hZF.1 _ _ _ _).trans
-      ⟨And.right, fun h => ⟨(hS a).mpr (h.elim fun n hn => ⟨n, hn.1, fn0_function_l (ZF.modelsKP hZF) hn.2.1⟩), h⟩⟩)
+      ⟨And.right, fun h => ⟨(hS a).mpr (h.elim fun n hn => ⟨n, hn.1, by balance [fn0_function_l, hn.2.1]⟩), h⟩⟩)
   let ψ : BinarySchema 2 := { code := closedₛ .existsE (ei_map_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   obtain_dep ⟨O, _, ho⟩ := ZF.exists_setRelationOn_of_denote hZF I ψ ρ J
   have spec a b : Rd_entry_d a b O ↔ M.mem a J ∧ M.mem b J ∧ ∃ q, Ei_map_d ω L a b q := by
@@ -263,7 +263,7 @@ theorem ei_order_l (hZF : M.Models ZF) {ω L : M.Domain} (hω : M.IsOmega ω) :
   refine ⟨J, O, hJ, ⟨?_, ?_, fun a b h => ⟨((spec a b).mp h).1, ((spec a b).mp h).2.1⟩, ?_⟩, spec⟩
   · intro a ha
     obtain_dep ⟨m, hm, hma, inj⟩ := (hJ a).mp ha
-    obtain_dep ⟨q, hq, hc⟩ := ec_factor_l hZF hma ⟨fn0_function_l (ZF.modelsKP hZF) hma, inj⟩
+    obtain_dep ⟨q, hq, hc⟩ := ec_factor_l hZF hma ⟨by balance [fn0_function_l] , inj⟩
       (fun i _ hi => ⟨i, hi⟩)
     exact (spec a a).mpr ⟨ha, ha, q, m, m, hm, hm, hq, hma, hc⟩
   · intro a b c hab hbc
@@ -273,15 +273,15 @@ theorem ei_order_l (hZF : M.Models ZF) {ω L : M.Domain} (hω : M.IsOmega ω) :
     subst n'
     obtain_dep ⟨s, hs⟩ := cp0_exists_l (ZF.modelsKP hZF) hq hr
     exact (spec a c).mpr ⟨ha, hc, s, m, l, hm, hl, hs.1, hlc,
-      Cp0_d.assoc_l hr hq hs hlc hrb hqa⟩
+      by balance [Cp0_d.assoc_l]⟩
   · intro a b ha hb
     obtain_dep ⟨m, hm, hma, _⟩ := (hJ a).mp ha
     obtain_dep ⟨n, hn, hnb, _⟩ := (hJ b).mp hb
     obtain_dep ⟨k, c, q, r, hk, hkc, hq, hqa, hr, hrb⟩ := ec_join_l hZF hω hm hn hma hnb
-    have hc := (hJ c).mpr ⟨k, hk, fn0_of_function_l (ZF.modelsKP hZF) hkc.1, hkc.2⟩
+    have hc := (hJ c).mpr ⟨k, hk, by balance [fn0_of_function_l, hkc.1] , hkc.2⟩
     exact ⟨c, hc, (spec a c).mpr ⟨ha, hc, q, m, k, hm, hk, hq,
-      fn0_of_function_l (ZF.modelsKP hZF) hkc.1, hqa⟩,
-      (spec b c).mpr ⟨hb, hc, r, n, k, hn, hk, hr, fn0_of_function_l (ZF.modelsKP hZF) hkc.1, hrb⟩⟩
+      by balance [fn0_of_function_l, hkc.1] , hqa⟩,
+      (spec b c).mpr ⟨hb, hc, r, n, k, hn, hk, hr, by balance [fn0_of_function_l, hkc.1] , hrb⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -317,7 +317,7 @@ theorem es_measures_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F : M.Domain
     (hS : Fseq_space_d (kp_pair_l (ZF.modelsKP hZF)) ω L S) (hSY : M.MemberSubset S Y)
     (hF : Es_family_d (kp_pair_l (ZF.modelsKP hZF)) j κ L S F) : Em_family_d ω κ L F := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  refine ⟨fun n a hn ha => (hF.2.1 a).mp ((hS a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ha⟩),
+  refine ⟨fun n a hn ha => (hF.2.1 a).mp ((hS a).mpr ⟨n, hn, by balance [fn0_function_l]⟩),
     hF.1.2, fun a U ha => ?_⟩
   obtain_dep ⟨n, D, hn, hD, _, hu, _⟩ := es_family_ultra_l I hZF hω hX hδ h hY hc hL hS hSY hF ha
   obtain_dep ⟨m, hm, hma⟩ := (hS a).mp ((hF.2.2 a U).mp ha).1
@@ -471,13 +471,13 @@ theorem ec_levels_l (hZF : M.Models ZF) {ω κ L F S P A B f : M.Domain}
       have hs : ψ.denote (ρ.push n) s ↔ ∀ c, Fn0_d n L c → M.MemberSubset c f → Ec_all_d κ L A B n c s := by
         simp only [ψ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
           fn0_sat_l hZF.1, Formula.satisfies_subset_iff, ec_all_sat_l hZF.1]; rfl
-      exact and_congr ((hD s).trans ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩) hs)
+      exact and_congr ((hD s).trans ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩) hs)
     (fun n _ C D hc hd => hZF.1.eq_of_same_members C D fun s => ((sat n C).mp hc s).trans ((sat n D).mp hd s).symm)
     (fun n C hn hc => (hQ C).mpr fun s hs => (hK s).mpr ⟨n, hn,
       fn0_function_l (ZF.modelsKP hZF) (((sat n C).mp hc s).mp hs).1⟩)
   have levels n C (hnC : Rd_entry_d n C H) := (sat n C).mp ((spec n C).mp hnC).2
-  refine ⟨H, ⟨⟨Q, fn0_of_function_l (ZF.modelsKP hZF) hh⟩, fun n C hnC s hs => ((levels n C hnC s).mp hs).1⟩,
-    ⟨fn0_of_function_l (ZF.modelsKP hZF) hf.1, fun n hn => ?_⟩, levels⟩
+  refine ⟨H, ⟨⟨Q, by balance [fn0_of_function_l]⟩, fun n C hnC s hs => ((levels n C hnC s).mp hs).1⟩,
+    ⟨by balance [fn0_of_function_l, hf.1] , fun n hn => ?_⟩, levels⟩
   obtain_dep ⟨c, hc, hcf, _⟩ := Descriptive.ds_prefix_l I hZF hω hf.1 hn
   have sub := (Descriptive.ds_restrict_iff_l I hc hf.1.1).mp hcf
   obtain_dep ⟨U, hcU⟩ := hF.total n c hn (fn0_of_function_l (ZF.modelsKP hZF) hc)
@@ -542,7 +542,7 @@ theorem ec_eval_comp_l (hKP : M.Models KP) {ω κ L f g a c r s m n q : M.Domain
   have e := htc.1.domain_eq_l hKP.1 hc
   subst n'
   obtain_dep ⟨u, hu⟩ := cp0_exists_l hKP hq ht
-  exact ⟨m, u, hu.1, Cp0_d.assoc_l ht hq hu hf htc hqa, Cp0_d.assoc_l ht hq hu hg hts hrs⟩
+  exact ⟨m, u, hu.1, by balance [Cp0_d.assoc_l] , by balance [Cp0_d.assoc_l]⟩
 
 theorem ec_late_bound_l (hZF : M.Models ZF) {ω i k : M.Domain} (hω : M.IsOmega ω)
     (hi : M.mem i ω) (hk : M.mem k ω) : ∃ n, M.mem n ω ∧ M.mem i n ∧ M.MemberSubset k n := by
@@ -576,7 +576,7 @@ theorem ec_levels_realize_l (hZF : M.Models ZF) {ω κ L S A B f g H : M.Domain}
   obtain_dep ⟨r, hrE, hsr⟩ := ok m n q hqn (fn0_of_function_l (ZF.modelsKP hZF) hc) hqc
   refine_pack ⟨r, hrE, m, q, hq, hqa, hsr.1, fun j hj => ?_⟩
   obtain_dep ⟨k, hkn, x, hx, hjk, hkx, hjx⟩ := hsr.2 j hj
-  exact_pack ⟨k, hω.transitive (ZF.modelsKP hZF) n hn k hkn, x, hx, hjk,
+  exact_pack ⟨k, by balance [hω.transitive, ZF.modelsKP] , x, hx, hjk,
     hkx.elim (fun p hp => ⟨p, hp.1, hsg p hp.2⟩), hjx⟩
 
 /-- 任意实际可数约束族有统一求值；每个约束可以来自不同且任意大的有限支撑。 -/
@@ -600,6 +600,6 @@ theorem es_joint_fiber_l (hZF : M.Models ZF) {ω κ L F S P A B : M.Domain}
     cover x ((spec x).mpr ⟨i, a, j, hia, hjx⟩)
   obtain_dep ⟨H, levels, fiber, read⟩ := ec_levels_l hZF hω hF hco hS hA hB large hf
   obtain_dep ⟨g, hg⟩ := complete H f levels fiber
-  exact_pack ⟨f, g, hf, hg.1, covered, ec_levels_realize_l hZF hω hS hA hf covered hg read⟩
+  exact_pack ⟨f, g, hf, hg.1, covered, by balance [ec_levels_realize_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

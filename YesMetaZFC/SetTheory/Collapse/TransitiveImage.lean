@@ -26,11 +26,11 @@ theorem Mc_map_d.image_l (k : M.Models KP) (l : N.Models KP) (e : M.Domain → N
   have f := fn0_function_l k h.function
   have read {a b : N.Domain} (ab : Rd_entry_d a b (e F)) := (image_entries_l e full f.1.1 a b).mp ab
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
-  refine ⟨fn0_of_function_l l (KP.kp_function_from_to_image_l k l e ei full f), ?_, ?_⟩
+  refine ⟨by balance [fn0_of_function_l, KP.kp_function_from_to_image_l] , ?_, ?_⟩
   · intro y hy
     obtain_dep ⟨x, hx, rfl⟩ := (full X y).mp hy
     obtain_dep ⟨a, ax⟩ := h.onto x hx
-    exact ⟨e a, KP.kp_edge_image_l k l e ei full ax⟩
+    exact ⟨e a, by balance [KP.kp_edge_image_l]⟩
   · intro a b x y ax by'
     obtain_dep ⟨a₀, x₀, ax₀, rfl, rfl⟩ := read ax
     obtain_dep ⟨b₀, y₀, by₀, rfl, rfl⟩ := read by'

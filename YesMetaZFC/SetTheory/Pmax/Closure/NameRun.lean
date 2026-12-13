@@ -143,7 +143,7 @@ theorem Co_prepared_q_d.name_run_l
       p ≠ q ∧ Rd_entry_d q p R := by
     obtain_dep ⟨i,p,ip₀,rfl,rfl⟩ := pull ip
     obtain_dep ⟨j,q,jq₀,rfl,rfl⟩ := pull jq
-    exact old (mem.mp ij) ip₀ jq₀
+    balance [old, mem.mp]
   have enums {i p a : M.Domain} (ip : Rd_entry_d i p C.val) (ia : Rd_entry_d i a E.val) :
       M.IsSetFunction I a ∧ ∀ (P : Co_pmax_condition_d Z ω Ω z p) n b, M.mem n ω → Rd_entry_d n b a →
         M.mem b P.D ∧ Id_pos_d P.k.val P.J.val b := by
@@ -284,7 +284,7 @@ theorem Co_prepared_q_d.name_run_l
           have d : Q'.D = R₀.D := congrFun (rt_tuple_inj_l tag R₀.code) 0
           have bad := aq.member_l Z
           rw [d] at bad
-          exact KP.mem_irrefl_d K R₀.D bad
+          balance [KP.mem_irrefl_d K]
         exact ⟨distinct,(ord.edges a q R₀ Q').mpr (.inr aq)⟩
       · have e' := Z.1.eq_of_same_members j i.val eq
         have ap := cf.2 i.val a p.val (e' ▸ ja) ((rd i p C).mp ip)
@@ -315,7 +315,7 @@ theorem Co_prepared_q_d.name_run_l
       have d : Q'.D = P.D := congrFun (rt_tuple_inj_l tag P.code) 0
       have bad := lt.member_l Z
       rw [d] at bad
-      exact KP.mem_irrefl_d K P.D bad
+      balance [KP.mem_irrefl_d K]
     · intro i _ succ
       exact (it_successor_not_limit_l Z.1 (lb.1.mem succ.predecessor_mem) succ lb).elim
 

@@ -139,7 +139,7 @@ theorem sp_v_step_mem_l (hZF : M.Models ZF) {ω κ ℓ W n s y : M.Domain}
       subst hσκ
       obtain ⟨Vκ, hVκ⟩ := ZF.v_exists_l I hZF hκ
       have hσℓ : M.mem σ ℓ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal hKP) hAdd).mpr (Or.inr ⟨e, heω, hσ⟩)
-      exact_pack ⟨e, σ, Vκ, heω, hσ, hσℓ, hVκ, ZF.v_mono_l I hZF hVα hVκ (hκ.transitive.memberSubset hακ) z hzα⟩
+      exact_pack ⟨e, σ, Vκ, heω, hσ, hσℓ, hVκ, by balance [ZF.v_mono_l, hκ.transitive.memberSubset]⟩
     · exact_pack ⟨m, α, Vα, hmω, hαm, hα, hVα, hzα⟩
   have step_max (m₁ m₂ σ₁ σ₂ V₁ V₂ : M.Domain) (hm₁ : M.mem m₁ ω) (hm₂ : M.mem m₂ ω)
       (hσ₁ : M.IsOrdinalAddition I σ₁ κ m₁) (hσ₂ : M.IsOrdinalAddition I σ₂ κ m₂)
@@ -195,7 +195,7 @@ theorem sp_v_step_mem_l (hZF : M.Models ZF) {ω κ ℓ W n s y : M.Domain}
           exact ⟨x, hkx, h2V x hx₂⟩
       · refine_pack ⟨m₁, σ₁, V₁, hm₁, hAdd₁, hσ₁ℓ, hV₁, hy₁, fun i hij hin => ?_⟩
         rcases (hjk i).mp hij with hik | hiEq
-        · exact hAll₁ i hik hin
+        · balance [hAll₁]
         · exact False.elim (hkn ((hZF.1.eq_of_same_members i k hiEq) ▸ hin)))) n hn)
   -- 为 s 与 V_σ 寻找更高一步 V_{σ + 4} ⊆ W
   obtain_dep ⟨m₁, hm₁, hm₁ω⟩ := hω.1.2 m hmω
@@ -247,7 +247,7 @@ theorem sp_v_step_mem_l (hZF : M.Models ZF) {ω κ ℓ W n s y : M.Domain}
       ((hpt z).mp hz).elim (fun e => e ▸ ht₁V₁) (fun e => e ▸ ht₂V₁)⟩
     exact ZF.v_mono_l I hZF hV₂ hV₃ ((hLim.1.mem h3ℓ).transitive.memberSubset h23) p hpV₂⟩
   exact_pack ⟨m, σ, Vσ, hmω, hσAdd, hσℓ, hVσ, hyσ, hsFnV,
-    ZF.v_mono_l I hZF hV₄ hW (hLim.1.transitive.memberSubset h4ℓ) s hsV₄, hVσW⟩
+    by balance [ZF.v_mono_l, hLim.1.transitive.memberSubset] , hVσW⟩
 
 /-- 对 `κ` 内部关系（域与值域皆在 `κ` 中）成员自动落入核心 `W = V_{κ+ω}`。 -/
 theorem sp_core_rel_mem_l (hZF : M.Models ZF) {ω κ ℓ W F : M.Domain}
@@ -445,7 +445,7 @@ theorem selem_fseq_mem_l (hZF : M.Models ZF) {ω c d H R X S n s} (hω : M.IsOme
         have hzSpec := (hψ ⟨z.val, hS.subset z.val z.property⟩).mp hz
         refine ⟨z.val, z.property, ⟨fun q hq => ?_, fun i x => ?_⟩⟩
         · rcases (hzSpec q (hH z.val (hS.subset z.val z.property) q hq)).mp hq with hqr | hqKP
-          · exact hrRestr.1 q hqr
+          · balance [hrRestr.1]
           · exact ⟨k, y, hqKP⟩
         · constructor
           · rintro ⟨q, hqKP, hqz⟩
@@ -457,10 +457,10 @@ theorem selem_fseq_mem_l (hZF : M.Models ZF) {ω c d H R X S n s} (hω : M.IsOme
           · rintro ⟨him, hix⟩
             rcases (hmk i).mp him with hik | hiEq
             · obtain_dep ⟨q, hqKP, hqr⟩ := (hrRestr.2 i x).mpr ⟨hik, hix⟩
-              exact ⟨q, hqKP, (hzSpec q (hH r (hS.subset r hrX) q hqr)).mpr (Or.inl hqr)⟩
+              exact ⟨q, hqKP, by balance [Iff.mpr, hzSpec, hH, hS.subset, (Or.inl hqr)]⟩
             · have hiEq' : i = k := hZF.1.eq_of_same_members i k hiEq
               subst i
-              have hxEq : x = y := hs.1.2 k x y hix hky
+              have hxEq : x = y := by balance [hs.1.2]
               subst x
               exact ⟨p, hpKP, (hzSpec p hpH).mpr (Or.inr hpKP)⟩
       · refine ⟨r, hrX, ⟨hrRestr.1, fun i x => ?_⟩⟩
@@ -751,7 +751,7 @@ private theorem sp_curry_val_total_l (hZFC : M.Models ZFC) {ω W H u S_H T₀ D�
         have hg₁g' := hFFn.1.2 j g₁ g' hqg₁ hqg'
         rw [← haEq, ← hgEq] at hax₂
         rw [hg₁g'] at hax₁ hax₂
-        exact hg'Fn.1.2 a₁ x₁ x₂ hax₁ hax₂)
+        balance [hg'Fn.1.2])
       (fun j x _ h => by
         obtain_dep ⟨a, g, hja, hqg, hax⟩ := (hφs j x).mp h
         obtain_dep ⟨g', hqg', hg'Fn⟩ := hG.2 j (hG.1.input_mem_of_pairMember hja)
@@ -792,13 +792,13 @@ private theorem sp_curry_val_unique_l (hE : Extensional M) {𝒞 : OrderedPairCo
       rw [← haEq, hg₂'] at hax₂
       rw [hg₁'] at hax₁
       have hxEq := hg'Fn.1.2 a₁ x₁ x₂ hax₁ hax₂
-      have hx₁ : x₁ = x := hs₁.1.2 j x₁ x hjx₁ hxs₁
+      have hx₁ : x₁ = x := by balance [hs₁.1.2]
       rw [← hx₁, hxEq]
       exact hjx₂
     subst s₂
     have hqEq := I.unique hq₁ hq₂
     subst q₂
-    exact hK.1.2 q₁ v₁ v₂ hk₁ hk₂
+    balance [hK.1.2]
   · exact (hnG₂ hG₁).elim
   · exact (hnG₁ hG₂).elim
   · exact hv₁.trans hv₂.symm
@@ -879,7 +879,7 @@ private theorem sp_curry_step_exists_l (hZFC : M.Models ZFC) {ω χ H u S_H T₀
         (hS₂ w v).mpr ((hS₁ w v).mp hwv))
     (fun p G hpD h => by
       obtain_dep ⟨hGFn, _⟩ := (hφK p G).mp h
-      exact ZFC.h_function_l hZFC hω hχ hωχ hH hWH hGFn)
+      balance [ZFC.h_function_l])
   exact ⟨K_next, hKFn, fun p G hpG => (hφK p G).mp ((hKSpec p G).mp hpG).2⟩
 
 section
@@ -1092,11 +1092,11 @@ theorem sp_skolem_pack_exists_l (hZFC : M.Models ZFC) {ω χ H cH RH κ ℓ W : 
       obtain_dep ⟨_, _, hUniq⟩ := ZF.ordinalAddition_existsUnique hZF I κ (hω.members_areOrdinals hKP m hm)
       have hσEq := (hUniq σ₁ hσ₁).trans (hUniq σ₂ hσ₂).symm
       subst σ₂
-      exact ZF.v_unique_l I hZF hV₁ hV₂)
+      balance [ZF.v_unique_l])
     (fun m Vm hm h => by
       obtain_dep ⟨σ, hσAdd, hVm⟩ := (hφV m Vm).mp h
       have hσℓ : M.mem σ ℓ := (ZF.ordinalAddition_mem_iff hZF I (hω.isOrdinal hKP) hAdd).mpr (Or.inr ⟨m, hm, hσAdd⟩)
-      exact hHtr W hWH Vm (ZF.v_mem_l I hZF hVm hW hσℓ))
+      balance [hHtr, ZF.v_mem_l])
   have hVseqH : M.mem Vseq H := by balance [ZFC.h_function_l]
   -- 构造基底司寇伦图并用 `indexed_choice_l` 沿内部 `ω` 递归 currying
   obtain_dep ⟨u, C, S_H, T₀, D₀, K₀, hSsk₀⟩ := ssk_exists_l I hZFC hω cH ⟨W, hWH⟩

@@ -30,11 +30,11 @@ private noncomputable def bp_pack_m {n m : Nat} (φ : Formula 1 (n+m+1)) : Formu
 
 private theorem bp_pack_closed_l {n m : Nat} (φ : Formula 1 (n+m+1)) (cl : φ.FreeClosed) :
     (bp_pack_m φ).FreeClosed := by
-  apply st_bind_closed_l (bp_pack_body_m φ)
+  refine_balance [st_bind_closed_l]
   intro d e w he hw
   refine_pack ⟨Formula.isOmega_freeClosed _ (hw _),num_closed_l _ _ (hw _),
-    Formula.isFunctionFromTo_freeClosed _ _ _ _ (hw _) (hw _) (he _),
-    rs_code_m_freeClosed _ _ _ (hw _) (hw _) (he _),st_conj_closed_l _ (fun i =>
+    by balance [Formula.isFunctionFromTo_freeClosed, hw, he] ,
+    by balance [rs_code_m_freeClosed, hw, he] ,st_conj_closed_l _ (fun i =>
       ⟨num_closed_l _ _ rfl,rd_entry0_m_freeClosed _ _ _ rfl
         ((Definitional.Term.freeSupport_weaken _).trans (hw _))
         ((Definitional.Term.freeSupport_weaken _).trans (hw _))⟩),?_⟩
@@ -208,7 +208,7 @@ theorem bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A
     .gen (Fin.natAdd o.length (0 : Fin (r.length + 1)))
   let ψ := bp_template_m I true s₁ t₁
   let φ := pure_raise_m ψ
-  have cl : φ.FreeClosed := pure_raise_closed_l ψ (bp_template_closed_l I true s₁ t₁)
+  have cl : φ.FreeClosed := by balance [pure_raise_closed_l, bp_template_closed_l]
   obtain_dep ⟨a,l,F,k,ha,compile⟩ := pr_source_compile_l I z (B := B) hw src.1 (bp_pack_m φ)
     (bp_pack_closed_l φ cl) reals bX
   obtain_dep ⟨n,g,hn,hg,_,incr⟩ := wt_support_sequence_l I kp hw oκ o inc
@@ -269,7 +269,7 @@ theorem bp_packed_member_query_l {ω κ c X R B H J D Cw Sw T Dw K Cf Q S P Tf A
   let ext := smem_ext_l I src.1 src.2 tr z.1
   have value := bp_template_value_l z hw src.1 ord reals bX weak ext true s t o xq s₁ t₁ es
     ((lift ⟨x,hx⟩).trans et) rfl ty
-  refine_pack ⟨q.val,b.val,p,j,bp_seq_image_l zX z e ei ef hq,pack.image_l zX z e ei ef space fq,hb,hp,task,hj,?_⟩
+  refine_pack ⟨q.val,b.val,p,j,by balance [bp_seq_image_l] ,by balance [pack.image_l] ,hb,hp,task,hj,?_⟩
   exact read.trans (native.trans ((smem_formula_l I src nx _ τ).symm.trans (decoded.trans
     ((Formula.closed_env_l φ cl env).trans ((smem_formula_l I src nx _ τ₀).trans
       ((pure_raise_sat_l ψ ρ₀).trans value))))))

@@ -141,8 +141,8 @@ theorem mem_force_left_l {p s t v} (hs : Name_d M B s) (ht : Name_d M B t)
   refine ⟨k.1, fun q hq => ?_⟩
   obtain_dep ⟨r, a, b, hr, ha, hrb, he⟩ := k.2 q hq
   have h' := eq_force_lower_l O hZF hs ht p r h.1 (below_trans_l O h.1 hr hq) h
-  exact_pack ⟨r, a, b, hr, ha, hrb, eq_force_trans_l O hZF ht hs (name_entry_l M hv ha).1
-    (eq_force_symm_l hZF hs ht h') he⟩
+  exact_pack ⟨r, a, b, hr, ha, hrb, by
+    balance [eq_force_trans_l, (name_entry_l M hv ha).1, eq_force_symm_l]⟩
 
 /-- 等同名称可替换隶属式的右项。 -/
 theorem mem_force_right_l {p s t v} (hs : Name_d M B s) (ht : Name_d M B t)

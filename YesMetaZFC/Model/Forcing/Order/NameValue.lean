@@ -61,8 +61,8 @@ theorem nr_value_l {c X R N d H B π j cB RB P' V' G e f x u v w : M.Domain}
   have gb := point b₁ b bb
   have gτ := point τ₁ τ ττ
   have gp := point p₁ p₀ pp
-  have fixed (z : C.Domain) (hz : M.mem z.val ω.val) : (g z).val = z.val :=
-    h.embedding.1.1.1.2 _ _ _ (values z) (h.embedding.natural_l hZF hw h.transitive trans h.model source hwB z.val hz)
+  have fixed (z : C.Domain) (hz : M.mem z.val ω.val) : (g z).val = z.val := by
+    balance [h.embedding.1.1.1.2, values, h.embedding.natural_l, h.transitive, h.model]
   have order : Cond_order_d C P₁ V₁ P₁ := by
     let ρ : Env C 3 := ⟨fun i => [P₁,V₁,P₁].get i,fun _ => P₁⟩
     apply (cond_order_sat_l small.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp
@@ -98,7 +98,7 @@ theorem nr_value_l {c X R N d H B π j cB RB P' V' G e f x u v w : M.Domain}
       Entry_d (extension_l C small P₁ V₁ P₁ (fun p => M.mem p.val G)) (k i) (k z) y := by
     have hiω := (smem_member_l I h.model.1 h.model.2 i Ω).mp hi
     obtain_dep ⟨z,hz,iz⟩ := fx.2.1 i.val hiω
-    let z₁ : C.Domain := ⟨z,h.transitive ω.val hwB z hz⟩
+    let z₁ : C.Domain := ⟨z,by balance [h.transitive]⟩
     obtain_dep ⟨n,hn,in'⟩ := fu.2.1 i.val hiω
     obtain_dep ⟨q,hq,nq⟩ := ff.2.1 n hn
     have digit := run.digits i.val n a c z q b τ hiω hn ha hc iz in' nq (vi i.val hiω) (wi i.val hiω) ab cτ

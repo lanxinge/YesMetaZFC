@@ -72,9 +72,9 @@ private theorem quote_hilbert_open_bound_last_of_shape
     (Formula.instantiateLastBound prefixContext replacement formula)
   apply syntax_transform_intro .formula .openBound prefixContext.length 0
     (quote_term replacement : SetOpenTerm [])
-  · exact quote_hilbert_code_mem_expression formula
-  · balance [quote_hilbert_code_mem_expression, Formula.instantiateLastBound]
-  · exact quote_term_code_mem_expression replacement
+  · balance [quote_hilbert_code_mem_expression]
+  · balance [quote_hilbert_code_mem_expression]
+  · balance [quote_term_code_mem_expression]
   · balance [formula_open_bound_scope]
   · exact hShape
 
@@ -103,7 +103,7 @@ private theorem quote_hilbert_neg_open_bound_last
         (quote_hilbert
           (Formula.instantiateLastBound prefixContext replacement (.neg body)) :
           SetOpenTerm [])) := by
-  apply quote_hilbert_open_bound_last_of_shape replacement
+  refine_balance [quote_hilbert_open_bound_last_of_shape]
   simpa [quote_hilbert, Formula.instantiateLastBound,
     Formula.substitute, Formula.substituteMapped] using!
     formula_transform_negation_shape
@@ -149,7 +149,7 @@ private theorem quote_hilbert_imp_open_bound_last
         (quote_hilbert
           (Formula.instantiateLastBound prefixContext replacement (.imp left right)) :
           SetOpenTerm [])) := by
-  apply quote_hilbert_open_bound_last_of_shape replacement
+  refine_balance [quote_hilbert_open_bound_last_of_shape]
   simpa [quote_hilbert, Formula.instantiateLastBound,
     Formula.substitute, Formula.substituteMapped] using!
     formula_transform_implication_shape
@@ -192,7 +192,7 @@ private theorem quote_hilbert_all_open_bound_last
         (quote_hilbert
           (Formula.instantiateLastBound prefixContext replacement
             (.forallE quantified body)) : SetOpenTerm [])) := by
-  apply quote_hilbert_open_bound_last_of_shape replacement
+  refine_balance [quote_hilbert_open_bound_last_of_shape]
   simpa [quote_hilbert, Formula.instantiateLastBound_forallE,
     List.length_cons, finite_numeral_term] using
     formula_transform_universal_preserve_shape
@@ -281,7 +281,7 @@ private theorem quote_hilbert_relation_open_bound_last
                       (Arguments.instantiateLastBound
                         prefixContext replacement arguments) hKind]
                     balance [quote_membership_arguments_cons_eq]
-                  apply quote_hilbert_open_bound_last_of_shape replacement
+                  refine_balance [quote_hilbert_open_bound_last_of_shape]
                   change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
                     syntax_transform_shape_condition
                       (syntax_code_kind_term .formula)
@@ -314,7 +314,7 @@ private theorem quote_hilbert_relation_open_bound_last
       have hTargetQuote := quote_relation_predicate_eq relation
         (Arguments.instantiateLastBound prefixContext replacement arguments)
         hKind
-      apply quote_hilbert_open_bound_last_of_shape replacement
+      refine_balance [quote_hilbert_open_bound_last_of_shape]
       change ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
         syntax_transform_shape_condition
           (syntax_code_kind_term .formula)
@@ -357,7 +357,7 @@ private theorem quote_hilbert_equality_open_bound_last
         (quote_hilbert
           (Formula.instantiateLastBound prefixContext replacement
             (.equal left right)) : SetOpenTerm [])) := by
-  apply quote_hilbert_open_bound_last_of_shape replacement
+  refine_balance [quote_hilbert_open_bound_last_of_shape]
   simpa [quote_hilbert, Formula.instantiateLastBound,
     Substitution.instantiateLastBound, Formula.substitute,
     Formula.substituteMapped, Term.instantiateLastBound,
@@ -412,28 +412,23 @@ theorem quote_hilbert_open_bound_last
     (fun {currentBound currentFree} relation arguments => by
       intro tailBound introduced replacement hBound
       cases hBound
-      exact quote_hilbert_relation_open_bound_last
-        replacement relation arguments)
+      balance [quote_hilbert_relation_open_bound_last])
     (fun {currentBound currentFree} {sort} left right => by
       intro tailBound introduced replacement hBound
       cases hBound
-      exact quote_hilbert_equality_open_bound_last replacement left right)
+      balance [quote_hilbert_equality_open_bound_last])
     (fun {currentBound currentFree} body ih => by
       intro tailBound introduced replacement hBound
       cases hBound
-      exact quote_hilbert_neg_open_bound_last replacement body
-        (ih tailBound introduced replacement rfl))
+      balance [quote_hilbert_neg_open_bound_last, ih, Eq.refl])
     (fun {currentBound currentFree} left right ihLeft ihRight => by
       intro tailBound introduced replacement hBound
       cases hBound
-      exact quote_hilbert_imp_open_bound_last replacement left right
-        (ihLeft tailBound introduced replacement rfl)
-        (ihRight tailBound introduced replacement rfl))
+      balance [quote_hilbert_imp_open_bound_last, ihLeft, Eq.refl, ihRight])
     (fun {currentBound currentFree} quantified body ih => by
       intro tailBound introduced replacement hBound
       cases hBound
-      exact quote_hilbert_all_open_bound_last replacement body
-        (ih (quantified :: tailBound) introduced replacement rfl))
+      balance [quote_hilbert_all_open_bound_last, ih, Eq.refl])
     formula prefixContext introduced replacement rfl
   simpa only [Formula.instantiateLastBound, ← Formula.hilbertize_substitute, quote_hilbert_hilbertize] using h
 

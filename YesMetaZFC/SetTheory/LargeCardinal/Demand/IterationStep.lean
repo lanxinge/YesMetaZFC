@@ -144,7 +144,7 @@ theorem Td_state_d.advance_l {g : Fin 10 → M.Domain} {v : Fin 19 → M.Domain}
         (rr_truth_native_l I mp.2.1 td_issued0_m td_issued0_closed_l ψ.bound).mpr
           ((Formula.closed_env_l td_issued0_m td_issued0_closed_l
             (ρ := ψ) (η := ⟨ψ.bound,fun _ => ψ.bound 0⟩) rfl).mp valid),
-        transport mp embed ι' ψ points head,(congrArg Subtype.val (head 0)).symm ▸ nums,
+        by balance [transport mp] ,(congrArg Subtype.val (head 0)).symm ▸ nums,
         slice,(fun x hx => bounds.2 ⟨x,(mp.2.2.2 _ _ hx).1⟩ hx),
         (congrArg Subtype.val (head 0)).symm ▸ wLow,(congrArg Subtype.val (head 6)).symm ▸ aLow,
         lettersRoot,treeRoot,hm',seq,index,bound,bounds.1,archive,links,count,code,lf,levels,
@@ -183,7 +183,7 @@ theorem Td_state_d.advance_l {g : Fin 10 → M.Domain} {v : Fin 19 → M.Domain}
         (rr_truth_native_l I mh.2.1 td_issued0_m td_issued0_closed_l ψ.bound).mpr
           ((Formula.closed_env_l td_issued0_m td_issued0_closed_l
             (ρ := ψ) (η := ⟨ψ.bound,fun _ => ψ.bound 0⟩) rfl).mp valid),
-        transport mh embed ι' ψ points head,(congrArg Subtype.val (head 0)).symm ▸ nums,
+        by balance [transport mh] ,(congrArg Subtype.val (head 0)).symm ▸ nums,
         slice,(fun x hx => bounds.2 ⟨x,(mh.2.2.2 _ _ hx).1⟩ hx),
         (congrArg Subtype.val (head 0)).symm ▸ wLow,(congrArg Subtype.val (head 6)).symm ▸ aLow,
         lettersRoot,treeRoot,hm',seq,index,bound,bounds.1,archive,links,count,code,lf,levels,

@@ -54,8 +54,7 @@ theorem object_sequence_code_condition_parts
   domain_code_bound := by
     exact FirstOrder.Derives.conj_elim_right <|
       FirstOrder.Derives.conj_elim_left hCondition
-  trace_condition := by
-    exact FirstOrder.Derives.conj_elim_right hCondition
+  trace_condition := by balance [FirstOrder.Derives.conj_elim_right]
 
 /-- 结构化公式码条件的直接分解。 -/
 theorem structural_proof_sequence_code_condition_parts

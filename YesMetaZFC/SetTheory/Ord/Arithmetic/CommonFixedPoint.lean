@@ -44,12 +44,11 @@ theorem normal_comp_l (Z : M.Models ZF) {n} (ρ : Env M n) (f g : BinarySchema n
   refine ⟨⟨total, ?_⟩, ?_, ?_⟩
   · intro x z ox xz
     obtain_dep ⟨y, gy, fz⟩ := (read x z).mp xz
-    exact hf.1.2 y z (hg.1.2 x y ox gy) fz
+    balance [hf.1.2, hg.1.2]
   · intro i j oi oj ij x z ix jz
     obtain_dep ⟨a, ga, fx⟩ := (read i x).mp ix
     obtain_dep ⟨b, gb, fz⟩ := (read j z).mp jz
-    exact hf.2.1 a b (hg.1.2 i a oi ga) (hg.1.2 j b oj gb)
-      (hg.2.1 i j oi oj ij a b ga gb) x z fx fz
+    balance [hf.2.1, hg.1.2, hg.2.1]
   · intro δ z h
     have ⟨lim, dz⟩ := h
     obtain_dep ⟨y, gy, fz⟩ := (read δ z).mp dz
@@ -92,7 +91,7 @@ theorem normal_common_fixed_above_l (Z : M.Models ZF)
     have e : s.denote η = fun x y => M.IsOrdinalAddition I y b x :=
       funext fun x => funext fun y => propext (read_s x y)
     rw [e]
-    exact ordinalAddition_isNormalOrdinalFunction Z I ob
+    balance [ordinalAddition_isNormalOrdinalFunction]
   have nf : M.IsNormalOrdinalFunction (f'.denote η) := same f ▸ hf
   have ng : M.IsNormalOrdinalFunction (g'.denote η) := same g ▸ hg
   let H := f'.ordinalCompose (g'.ordinalCompose s)
@@ -221,8 +220,7 @@ theorem normal_common_fixed_limit_l (Z : M.Models ZF)
       obtain_dep ⟨r, rc, xr⟩ := (ub x).mp xb
       obtain_dep ⟨i, id, ir⟩ := (hc r).mp rc
       obtain_dep ⟨z, zd, iz, hz⟩ := fixed i id
-      have rz := nh.2.1 i z (od.mem id) (od.mem zd) iz r z ir hz
-      exact od.transitive z zd x ((od.mem zd).transitive r rz x xr)
+      balance [od.transitive, nh.2.1, od.mem]
     rcases normalValuesDominateInputs Z ρ h nh δ od b hb with eq | lt
     · exact eq.symm ▸ hb
     · exact (KP.mem_irrefl_d k δ (sub δ lt)).elim

@@ -54,7 +54,7 @@ theorem quotient_basis_l (hM : M.Models ZF) (hN : N.Models ZF)
     constructor
     · intro x hx
       obtain_dep ⟨p,hp,rfl,_⟩ := (carrier x).mp hx
-      exact (entry p p R).mp (O.1 p hp)
+      balance [Iff.mp, entry, O.1]
     · intro x y z hx hy hz xy yz
       obtain_dep ⟨p,hp,rfl,_⟩ := (carrier x).mp hx
       obtain_dep ⟨q,hq,rfl,_⟩ := (carrier y).mp hy
@@ -80,7 +80,7 @@ theorem Qb_d.size_l (hM : M.Models ZF) (hN : N.Models ZF) {j : M.Domain → N.Do
   have bound : N.MemberSubset B (j X) := by
     intro x hx
     obtain_dep ⟨p,hp,rfl,_⟩ := (k.carrier x).mp hx
-    exact (image_member_l j inj full).mpr (sub p hp)
+    balance [Iff.mpr, image_member_l, sub]
   obtain_dep ⟨g,cut⟩ := ZF.exists_restriction hN I (j f) B
   exact ⟨g,cut.isSetFunctionFromTo image.1 bound,fun x y z xz yz =>
     image.2 x y z ((cut.2 x z).mp xz).2 ((cut.2 y z).mp yz).2⟩

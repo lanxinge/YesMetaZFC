@@ -41,7 +41,7 @@ theorem mh_elementary_union_l (hZF : M.Models ZF) {ω c H R D N : M.Domain}
     intro x hx
     obtain_dep ⟨A, ha, hxA⟩ := (union x).mp hx
     obtain_dep ⟨d, S, sub, _⟩ := stages A ha
-    exact sub.subset x hxA
+    balance [sub.subset]
   refine_balance [selem_of_skolem_l]
   intro a i n s ha hi hn hs witness
   obtain_dep ⟨A, hAD, hsA⟩ := ZF.fc_directed_fseq_l I hZF hω ⟨A₀, ha₀⟩ union directed n hn s hs

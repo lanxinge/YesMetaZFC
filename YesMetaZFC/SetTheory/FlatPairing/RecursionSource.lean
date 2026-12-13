@@ -39,7 +39,7 @@ theorem rt_fp_restriction_l (P F A : (N).Domain) :
   have entry := rt_fp_entry_l I hZF hω hW hωY
   constructor
   · rintro ⟨rel, cut⟩
-    refine ⟨(rt_fp_relation_l I hZF hω hW hωY P).mp rel, fun x y => ⟨?_, ?_⟩⟩
+    refine ⟨by balance [Iff.mp, rt_fp_relation_l] , fun x y => ⟨?_, ?_⟩⟩
     · intro hxy
       have xy := rt_fp_coordinates_l I hZF hω hW P.property hxy
       obtain_dep ⟨hx, he⟩ := (cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mp ((entry _ _ P).mpr hxy)
@@ -48,7 +48,7 @@ theorem rt_fp_restriction_l (P F A : (N).Domain) :
       have xy := rt_fp_coordinates_l I hZF hω hW F.property hxy
       exact (entry _ _ P).mp ((cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mpr ⟨hx, (entry _ _ F).mpr hxy⟩)
   · rintro ⟨rel, cut⟩
-    exact ⟨(rt_fp_relation_l I hZF hω hW hωY P).mpr rel, fun x y =>
+    exact ⟨by balance [Iff.mpr, rt_fp_relation_l] , fun x y =>
       (entry x y P).trans ((cut x.val y.val).trans (and_congr_right fun _ => (entry x y F).symm))⟩
 
 end YesMetaZFC.SetTheory.Internal

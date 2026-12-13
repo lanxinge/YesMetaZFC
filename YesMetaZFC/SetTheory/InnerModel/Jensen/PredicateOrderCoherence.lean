@@ -97,7 +97,7 @@ theorem ra_order_successor_l (K : M.Models KPi) {A a b U R V S : M.Domain}
   have top B Q (h' : Rd_entry_d B Q Y) : Rw_end_d B Q W T := by
     obtain_dep ⟨c, hc, X, H, hX, hB⟩ := (read B Q).mp h'
     rcases (hs c).mp hc with hc | e
-    · exact rw_end_trans_l (p.2.2 c hc X H B Q hX hB) next.2.2.2
+    · balance [rw_end_trans_l, p.2.2, next.2.2.2]
     · have e := k.1.eq_of_same_members c a e
       subst c
       obtain ⟨rfl, rfl⟩ := ra_order_value_unique_l K hX h

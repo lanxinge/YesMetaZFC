@@ -50,7 +50,7 @@ theorem sg_set_build_l (hZF : M.Models ZF) {ω e n b p : M.Domain}
   · intro all x
     by_cases hx : M.mem x X
     · obtain_dep ⟨g, update, _⟩ := senv_update_exists_l I hZF fn hp hx
-      exact (body x g hx update).mp (all x g hx update)
+      balance [Iff.mp, body, all]
     · exact iff_of_false (fun h => hx (trans A hA x h))
         (fun ⟨_, _, _, h⟩ => hx (fn.output_mem_of_pairMember h))
   · exact fun all x g hx update => (body x g hx update).mpr (all x)

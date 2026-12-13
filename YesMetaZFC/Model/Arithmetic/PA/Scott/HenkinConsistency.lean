@@ -226,7 +226,7 @@ private theorem eventually_m (hc : ∀ i, Logic.Arithmetic.PrimitiveRecursive.ev
   rcases cases_m h with ⟨q, hq, rfl⟩ | ⟨i, rfl⟩ | ⟨p, rfl⟩
   · refine ⟨0, fun _ _ v _ _ => ?_⟩
     rw [base_l.true_m, base_expand_red_m]
-    exact pa_models_m q hq
+    balance [pa_models_m]
   · refine ⟨i+1, fun k hk v digits _ => ?_⟩
     have hb : Theory.Models (base_l.red (std_l v)) Logic.Arithmetic.PA.theory_m := by
       rw [base_expand_red_m]; exact pa_models_m

@@ -252,7 +252,7 @@ theorem il_history_lift_l
   obtain_dep ⟨H,h⟩ := ZFC.transfinite_dependent_choice_l I CM hw fixed.order.ordinal φ ρ
     (fun i s hi hs => by
       rw [syntax_eq] at hs ⊢
-      exact step i s hi hs)
+      balance [step])
   rw [syntax_eq] at h
   obtain_dep ⟨Q',G',A,F,cert⟩ := il_lift_assemble_l Z fixed zγ h
   exact_pack ⟨H,Q',G',A,F,h,cert⟩

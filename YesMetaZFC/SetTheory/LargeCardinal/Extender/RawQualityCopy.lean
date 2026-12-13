@@ -84,19 +84,16 @@ private theorem er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F : M.Domain}
     (.conj (ex_inaccessible_m (.bound 6) (.bound 3) (.bound 4))
       (ex_strength0_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))
   have valid : Formula.satisfies ρ φ := ⟨
-    (ex_local_sat_l (kp_pair_l hN) ρ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
-      source.transitive source.code).mpr loc,
-    (ex_inaccessible_sat_l ρ (.bound 6) (.bound 3) (.bound 4) source.transitive).mpr card,
-    (ex_strength0_sat_l hN ρ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
-      (source.finite_l hN) sh).mpr strong⟩
+    by balance [Iff.mpr, ex_local_sat_l, source.transitive, source.code] ,
+    by balance [Iff.mpr, ex_inaccessible_sat_l, source.transitive] ,
+    by balance [Iff.mpr, ex_strength0_sat_l, source.finite_l]⟩
   have moved := lift φ (by exact ⟨by simp -implicitDefEqProofs,
     by simp -implicitDefEqProofs, by simp -implicitDefEqProofs⟩)
     (.conj (ex_local_delta_l ..) (.conj (ex_inaccessible_delta_l ..) (ex_strength0_delta_l ..))) ρ η
     (Fin.cases hH (Fin.cases hK (Fin.cases he (Fin.cases hV (Fin.cases hℓ (Fin.cases hξ
       (Fin.cases hw (fun i => Fin.elim0 i)))))))) valid
-  have strength : Ex_strength_d I Ω κ L v F :=
-    (ex_strength0_sat_l (ZF.modelsKP hZF) θ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
-      (.bound 1) .newest sk sl).mp moved.2.2
+  have strength : Ex_strength_d I Ω κ L v F := by
+    balance [Iff.mp _ moved.2.2, ex_strength0_sat_l, ZF.modelsKP]
   -- 原 Vδ 的像只需是工作源中的相对秩段；极限高度由有界公式读回。
   have relative := (rr_rank_mem_l I (ZF.modelsKP hZF) my work.transitive ha hv).mp
     ((rr_rank_truth_l I).mpr (((rr_rank_truth_l I).mp ((rr_rank_native_l I mx.2.1 hN δ V).mpr rank)).map_l
@@ -118,13 +115,13 @@ private theorem er_quality_copy_l {Ω c N T d Y S σ z μ H κ L F : M.Domain}
       (by decide)
       (.atom ..) p q (Fin.cases hξ (fun _ => hw))
       ((Formula.satisfies_subset_iff p (.bound 1) .newest).mpr source.below)
-    exact (Formula.satisfies_subset_iff (image_env_l (M := B) (N := M) Subtype.val q) (.bound 1) .newest).mp mapped
+    balance [Iff.mp _ mapped, Formula.satisfies_subset_iff]
   -- 临界点的小性由工作源中的序数恒等图给出，再沿同一秩段提升三项性质。
   obtain ⟨K₀, owner⟩ := work.rebase_l ξ'.property below
     (sc_ordinal_small_l hZF work.omega work.transitive my work.theory ξ'.property
       (small.ordinals_l (ZF.modelsKP hZF) vt ⟨cv, mv⟩).1)
   exact ⟨K₀, owner, small.of_rank_l hZF owner hv relative limit ⟨cv, mv⟩,
-    strength.of_rank_l hZF work.transitive hv relative limit,
+    by balance [strength.of_rank_l, work.transitive] ,
     inaccessible.of_rank_l hZF work.transitive algebra.pair hv relative limit⟩
 
 /-- 原树实际保存的所属证书沿指定复制图给出规范工作呈示。

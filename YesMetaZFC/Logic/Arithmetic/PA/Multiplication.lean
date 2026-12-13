@@ -39,12 +39,10 @@ theorem one_mul_m (t : Term signature_m [] Δ .num) :
     .equal (mul_m (succ_m zero_m) (.fvar .here)) (.fvar .here)
   change Derives T Γ (φ.instantiateFreeTop t)
   apply Fragment.term_m hO (φ := φ) rfl
-  · exact Q.mul_zero_m hQ _
+  · balance [Q.mul_zero_m]
   · apply Derives.imp_intro
-    exact Derives.eq_trans (Q.mul_succ_m hQ _ (.fvar .here))
-      (Derives.eq_trans (Q.add_succ_m hQ _ zero_m)
-        (succ_congr_m (Derives.eq_trans (Q.add_zero_m hQ _)
-          (Derives.assumption List.mem_cons_self))))
+    balance [Derives.eq_trans, Q.mul_succ_m, Q.add_succ_m, succ_congr_m, Q.add_zero_m,
+      Derives.assumption, List.mem_cons_self]
 
 theorem succ_mul_m (s t : Term signature_m [] Δ .num) :
     Derives T Γ (.equal (mul_m (succ_m s) t) (add_m (mul_m s t) t)) := by
@@ -72,8 +70,8 @@ theorem succ_mul_m (s t : Term signature_m [] Δ .num) :
     apply Derives.eq_trans (Q.add_succ_m hQ _ u)
     apply Derives.eq_trans (succ_congr_m
       (add_right_comm_m hO (mul_m u (.fvar .here)) (.fvar .here) u))
-    exact Derives.eq_symm (Derives.eq_trans (Q.add_succ_m hQ _ (.fvar .here))
-      (succ_congr_m (add_left_congr_m (.fvar .here) (Q.mul_succ_m hQ u (.fvar .here)))))
+    balance [Derives.eq_symm, Derives.eq_trans, Q.add_succ_m, succ_congr_m, add_left_congr_m,
+      Q.mul_succ_m]
   have h := Fragment.term_m hO (φ := φ) rfl h₀ h₁ t
   simp only [φ, u, Formula.instantiateFreeTop_equal, mul_m, add_m, succ_m,
     Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,

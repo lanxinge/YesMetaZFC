@@ -95,7 +95,7 @@ theorem af_tree_image_l {N : Structure.{v}} (ext : Extensional M) (ext' : Extens
       obtain ⟨v,hv,rfl⟩ := (full T s).mp hs
       obtain_dep ⟨q,hq⟩ := pair u v
       exact (full R p).mpr ⟨q,(edge q).mpr ⟨u,hu,v,hv,hq,(step v u).mpr a⟩,
-        kpair_unique_l N ext' (Model.Forcing.Internal.image_kpair_l k full hq) c⟩
+        by balance [kpair_unique_l, Model.Forcing.Internal.image_kpair_l]⟩
 
 private set_predicate Af_read_pair_d / af_read_pair_m (ω X L f p) in M :=
   ⟪∃ n ∈ ω, ∃ s ∈ L, kpair0_sat_l(p,n,s) ∧ Fn0_d(n,X,s) ∧ s ⊆ f⟫

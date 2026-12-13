@@ -57,7 +57,7 @@ theorem Td_alphabet_d.pending_pair_two_l
     (first : M.SuccessorOf β α) (second : M.SuccessorOf γ β)
     (target : V_d I γ W) : ∃ p, M.mem p W ∧ KPair_d M p k z := by
   obtain_dep ⟨p,pair⟩ := (I).total k z
-  exact ⟨p,alphabet.pending_rank_two_l hZF rank hS above hk hz first second target pair,pair⟩
+  exact ⟨p,by balance [alphabet.pending_rank_two_l] ,pair⟩
 
 /-- 原指定字母实际生成 pending 对及其所属证明，供完整旧类型工厂直接使用。 -/
 theorem Td_alphabet_d.pending_pair_l
@@ -67,7 +67,7 @@ theorem Td_alphabet_d.pending_pair_l
     (first : M.SuccessorOf β α) (second : M.SuccessorOf γ β) (third : M.SuccessorOf η γ)
     (target : V_d I η W) : ∃ p, M.mem p W ∧ KPair_d M p k z := by
   obtain_dep ⟨p,pair⟩ := (I).total k z
-  exact ⟨p,alphabet.pending_rank_l hZF rank hS above hk hz first second third target pair,pair⟩
+  exact ⟨p,by balance [alphabet.pending_rank_l] ,pair⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -122,7 +122,7 @@ theorem td_tuple_prefix_l {ω e k X S a b A B : M.Domain}
             rintro ⟨i,hi,ne,_⟩ <;>
             exact ((sq i).mp hi).elim (empty i) (fun eq => ne (hZF.1.eq_of_same_members i e eq))
         exact_pack ⟨e,q,r,e,e,(ZF.ordinalAddition_zero_iff hZF I empty).mpr rfl,sq,hq,
-          fn0_of_function_l (ZF.modelsKP hZF) fr,(points e S).mpr ⟨sq.predecessor_mem,rfl⟩,
+          by balance [fn0_of_function_l] ,(points e S).mpr ⟨sq.predecessor_mem,rfl⟩,
           cut a,cut b,groups⟩
       · intro i hi ih j succ
         apply (sat j).mpr
@@ -262,7 +262,7 @@ theorem td_reply_realize_l
     record.height_end.predecessor_mem hwU actual.pool
   obtain_dep ⟨qh,hq⟩ := tt_height_query_l hZF hw record.height_end.predecessor_mem actual.pool
   exact_pack ⟨p,d,q,h,m,r,D,w,qp,qn,qb,qh,cp,record,actual,pending,hqp,nodeQuery,hqn,bq,
-    (bq.2 η Y c R r δ w S β rank model actual record.root record.height).mpr bound,hq,
+    by balance [Iff.mpr, bq.2, record.root, record.height] ,hq,
     (hq.2 η Y c R r δ w β rank model actual record.height).mpr ⟨β₁,β₂,s₁,s₂,s₃⟩⟩
 
 end YesMetaZFC.SetTheory.Internal

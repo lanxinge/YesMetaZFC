@@ -37,8 +37,8 @@ theorem kc_natural_square_l {ω : M.Domain} (hw : M.IsOmega ω) :
     obtain_dep ⟨p,pair⟩ := (I).total i i
     have pP := (prod p).mpr ⟨i,iw,i,iw,pair⟩
     obtain_dep ⟨d,dη,pd⟩ := sq.2.2.2.1.2.1 p pP
-    exact sq.2.2.1.transitive d dη k (oc_pair_left_bound_l I Z hw iw iw
-      ((sq.codes_l Z i i d).mpr ⟨p,pP,pair,pd⟩).1 k step.predecessor_mem)⟩
+    balance [sq.2.2.1.transitive, oc_pair_left_bound_l, ((sq.codes_l Z i i d).mpr ⟨p,pP,pair,pd⟩).1,
+      step.predecessor_mem]⟩
   exact ⟨P,h,prod,ηeq ▸ sq⟩
 
 theorem kc_index_exists_l {ω : M.Domain} (hw : M.IsOmega ω) : ∃ f g, Kc_index_d I ω f g := by
@@ -69,7 +69,7 @@ theorem kc_index_exists_l {ω : M.Domain} (hw : M.IsOmega ω) : ∃ f g, Kc_inde
     exact ⟨ff.output_mem_of_pairMember ki,gg.output_mem_of_pairMember kj,
       ((sq.codes_l Z i j k).mpr ⟨p,pP,pair,(read k p).mp kp₀⟩).1⟩
   · rintro ⟨iw,jw,code⟩
-    obtain_dep ⟨p,pP,pair,pk⟩ := (sq.codes_l Z i j k).mp ⟨code,oc_pair_natural_l I Z hw iw jw code⟩
+    obtain_dep ⟨p,pP,pair,pk⟩ := (sq.codes_l Z i j k).mp ⟨code,by balance [oc_pair_natural_l]⟩
     have ke := (read k p).mpr pk
     exact ⟨(fc.2 k i).mpr ⟨p,ke,(left.2 p i).mpr ⟨pP,j,pair⟩⟩,(gc k j).mpr ⟨p,i,ke,pair⟩⟩
 

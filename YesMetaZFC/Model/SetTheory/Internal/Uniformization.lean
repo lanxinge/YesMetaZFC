@@ -82,7 +82,7 @@ theorem h_collect_function_l (hZFC : M.Models ZFC) {ω χ H R E F n r i j f D} (
   have hCμ := ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hμ) hDμ range
     (fun y hy => ((hC y).mp hy).imp fun x hx => ⟨hq.input_mem_of_pairMember hx, hx⟩)
   have hCH : M.MemberSubset C H := fun y hy => ((hC y).mp hy).elim fun _ hx => hq.output_mem_of_pairMember hx
-  exact ⟨C, q, ZFC.h_small_closed_l I hZFC hω hχ hωχ hH hCH hμ hCμ, range,
+  exact ⟨C, q, by balance [ZFC.h_small_closed_l] , range,
     fun x y hxy => (sat x y).mp (select x y hxy)⟩
 
 /-- 收集所得集合属于传递源，背景见证函数没有被当成源中的函数。 -/

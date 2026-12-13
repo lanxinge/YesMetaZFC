@@ -261,8 +261,8 @@ private theorem quote_term_weaken_bound_at_of_shape
       (Term.weakenBoundAt (introduced := introduced) prefixContext term) :
       SetOpenTerm [])
   · exact quote_term_code_mem_expression term
-  · balance [quote_term_code_mem_expression, Term.weakenBoundAt]
-  · exact finite_numeral_mem_expression (Γ := []) 0
+  · balance [quote_term_code_mem_expression]
+  · balance [finite_numeral_mem_expression]
   · balance [term_weaken_bound_scope]
   · exact hShape
 
@@ -294,8 +294,7 @@ private theorem quote_arguments_weaken_bound_at_of_shape
   have hSourceAt : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       term_list_code_atₘ(
         numₘ((prefixContext ++ rest).length), numₘ(sorts.length),
-        (quote_arguments arguments : SetOpenTerm [])) := by
-    exact quote_arguments_code_at_expression arguments
+        (quote_arguments arguments : SetOpenTerm [])) := by balance [quote_arguments_code_at_expression]
   have hTargetAt : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       term_list_code_atₘ(
         Sₘ(numₘ((prefixContext ++ rest).length)), numₘ(sorts.length),
@@ -317,10 +316,10 @@ private theorem quote_arguments_weaken_bound_at_of_shape
     (quote_arguments
       (Arguments.weakenBoundAt (introduced := introduced)
         prefixContext arguments) : SetOpenTerm [])
-  · exact quote_arguments_code_mem_expression arguments
-  · balance [quote_arguments_code_mem_expression, Arguments.weakenBoundAt]
-  · exact finite_numeral_mem_expression (Γ := []) 0
-  · balance [term_list_weaken_bound_scope, quote_arguments, finite_numeral_mem_expression, sorts.length]
+  · balance [quote_arguments_code_mem_expression]
+  · balance [quote_arguments_code_mem_expression]
+  · balance [finite_numeral_mem_expression]
+  · balance [term_list_weaken_bound_scope, finite_numeral_mem_expression, sorts.length]
   · exact hShape
 
 private theorem quote_bound_variable_weaken_bound_at
@@ -389,9 +388,9 @@ theorem quote_term_weaken_bound_at
           SetOpenTerm [])) := by
   match term with
   | .bvar entry =>
-      exact quote_bound_variable_weaken_bound_at entry
+      balance [quote_bound_variable_weaken_bound_at]
   | .fvar entry =>
-      exact quote_free_variable_weaken_bound_at entry
+      balance [quote_free_variable_weaken_bound_at]
   | .app function arguments =>
       have ih := quote_arguments_weaken_bound_at (introduced := introduced) arguments
       cases hDomain : σ.funcDomain function with
@@ -497,8 +496,7 @@ private theorem quote_hilbert_weaken_bound_at_of_shape
   have hSourceAt : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       formula_code_atₘ(
         numₘ((prefixContext ++ rest).length),
-        (quote_hilbert formula : SetOpenTerm [])) := by
-    exact quote_hilbert_code_at_expression formula
+        (quote_hilbert formula : SetOpenTerm [])) := by balance [quote_hilbert_code_at_expression]
   have hTargetAt : ([] : Context signature []) ⊢ₘ[expression_encoding_theory]
       formula_code_atₘ(
         Sₘ(numₘ((prefixContext ++ rest).length)),
@@ -520,9 +518,9 @@ private theorem quote_hilbert_weaken_bound_at_of_shape
     (quote_hilbert
       (Formula.weakenBoundAt (introduced := introduced)
         prefixContext formula) : SetOpenTerm [])
-  · exact quote_hilbert_code_mem_expression formula
-  · balance [quote_hilbert_code_mem_expression, Formula.weakenBoundAt]
-  · exact finite_numeral_mem_expression (Γ := []) 0
+  · balance [quote_hilbert_code_mem_expression]
+  · balance [quote_hilbert_code_mem_expression]
+  · balance [finite_numeral_mem_expression]
   · balance [formula_weaken_bound_scope]
   · exact hShape
 
@@ -855,29 +853,23 @@ theorem quote_hilbert_formula_weaken_bound_at
     (fun {currentBound currentFree} relation arguments => by
       intro tailBound tailRest introduced hBound
       cases hBound
-      exact quote_hilbert_relation_weaken_bound_at relation arguments)
+      balance [quote_hilbert_relation_weaken_bound_at])
     (fun {currentBound currentFree} {sort} left right => by
       intro tailBound tailRest introduced hBound
       cases hBound
-      exact quote_hilbert_equality_weaken_bound_at left right)
+      balance [quote_hilbert_equality_weaken_bound_at])
     (fun {currentBound currentFree} body ih => by
       intro tailBound tailRest introduced hBound
       cases hBound
-      exact quote_hilbert_neg_weaken_bound_at body
-        (ih tailBound tailRest introduced rfl))
+      balance [quote_hilbert_neg_weaken_bound_at, ih, Eq.refl])
     (fun {currentBound currentFree} left right ihLeft ihRight => by
       intro tailBound tailRest introduced hBound
       cases hBound
-      exact quote_hilbert_imp_weaken_bound_at left right
-        (ihLeft tailBound tailRest introduced rfl)
-        (ihRight tailBound tailRest introduced rfl))
+      balance [quote_hilbert_imp_weaken_bound_at, ihLeft, Eq.refl, ihRight])
     (fun {currentBound currentFree} quantified body ih => by
       intro tailBound tailRest introduced hBound
       cases hBound
-      exact quote_hilbert_all_weaken_bound_at
-        (prefixContext := tailBound) (rest := tailRest)
-        (quantified := quantified) body
-        (ih (quantified :: tailBound) tailRest introduced rfl))
+      balance [quote_hilbert_all_weaken_bound_at, ih, Eq.refl])
     formula prefixContext rest introduced rfl
   simpa only [Formula.weakenBoundAt, ← Formula.hilbertize_renameMapped, quote_hilbert_hilbertize] using h
 

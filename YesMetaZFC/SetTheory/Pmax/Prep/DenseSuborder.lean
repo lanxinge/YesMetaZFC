@@ -53,7 +53,7 @@ theorem dense_push_generic_l (_O : Cond_order_d M P R z) (L : Cond_order_d M Q S
       have hy := h.embed.domain p y hpy
       exact_pack ⟨y, hy.2.2.1, p, y, hpG, hpy, L.refl y hy.2.2.1⟩
     · rintro q r ⟨hqQ, p, y, hpG, hpy, hyq⟩ hrQ hqr
-      exact_pack ⟨hrQ, p, y, hpG, hpy, L.trans y q r (h.embed.domain p y hpy).2.2.1 hqQ hrQ hyq hqr⟩
+      exact_pack ⟨hrQ, p, y, hpG, hpy, by balance [L.trans, (h.embed.domain p y hpy).2.2.1]⟩
     · rintro q₁ q₂ ⟨hq₁, p₁, y₁, hp₁, hpy₁, hyq₁⟩ ⟨hq₂, p₂, y₂, hp₂, hpy₂, hyq₂⟩
       obtain_dep ⟨r, hrG, hrp₁, hrp₂⟩ := hG.directed p₁ p₂ hp₁ hp₂
       obtain_dep ⟨hrP, hrz⟩ := hG.proper r hrG
@@ -322,8 +322,7 @@ theorem dense_extension_iso_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S
   · intro bG bV hbG hbV hbb eG eV hvG hvV a
     obtain_dep ⟨s, hs, _, _⟩ := zf_check_l M hZF (hG.proper bG hbG).1 a
     obtain_dep ⟨t, ht, _, _⟩ := zf_check_l M hZF (hV.proper bV hbV).1 a
-    exact qval_unique_l (heval (eG a) s t (hvG a s hs)
-      (nmap_check_l hZF h.embed.functional hbb hs ht)) (hvV a t ht)
+    balance [qval_unique_l, heval, eG, hvG, nmap_check_l, h.embed.functional, hvV]
 
 end GenericTransfer
 
@@ -410,7 +409,7 @@ private theorem dense_suborder_proper_aux_l
     have h7 := ZF.countable_insert_l I hZF hω h6 hA₇
     have h8 := ZF.countable_insert_l I hZF hω h7 hA₈
     have h9 := ZF.countable_insert_l I hZF hω h8 hA₉
-    exact ZF.countable_insert_l I hZF hω h9 hA
+    balance [ZF.countable_insert_l]
   have hA_mem (x : M.Domain) : M.mem x A ↔
       x = ω ∨ x = P ∨ x = R₀ ∨ x = B ∨ x = R ∨ x = z ∨ x = F ∨ x = Φ ∨ x = C_B ∨ x = X := by
     simp only [hA, hA₉, hA₈, hA₇, hA₆, hA₅, hA₄, hA₃, hA₂, hA₁, iff_false_intro (he₀ x), false_or, or_assoc]
@@ -463,7 +462,7 @@ private theorem dense_suborder_proper_aux_l
     have hdB := hSub d hd.1
     have hdz : d ≠ z := (hDense.embed.domain d d ((hF d d).mpr ⟨hd.1, rfl⟩)).2.2.2
     have hdR : Entry_d M d a₀ R := ((hR₀ d a₀).mp hd.2.2).2.2
-    refine ⟨d, ⟨hdB, hdz, O.trans d a₀ a hdB hva.1 haB hdR hva.2.2⟩,
+    refine ⟨d, ⟨hdB, hdz, by balance [O.trans, hva.1, hva.2.2]⟩,
       (hD'spec d).mpr ⟨hdB, hdz, d, d, hdD, (hF d d).mpr ⟨hd.1, rfl⟩, O.refl d hdB⟩⟩
   have huB : Below_d M B R z u q := by
     have huP := hu.1
@@ -491,7 +490,7 @@ private theorem dense_suborder_proper_aux_l
       (and_congr (smem_entry_l I hSubN.source hMem hHtr d' y' ⟨F, hSubN.subset F hFN⟩)
         (smem_entry_l I hSubN.source hMem hHtr ⟨s, hSubN.subset s hsN⟩ y' ⟨R, hSubN.subset R hRN⟩))
   obtain_dep ⟨_, _, d₀, y₀, hd₀D, hd₀y, hsy⟩ := (hD'spec s).mp hsD'
-  have hd₀H : M.mem d₀ H := hHtr D (hSubN.subset D hDN) d₀ hd₀D
+  have hd₀H : M.mem d₀ H := by balance [hHtr D, hSubN.subset]
   have hy₀H : M.mem y₀ H := hHtr B (hSubN.subset B hBN) y₀ (hDense.embed.domain d₀ y₀ hd₀y).2.2.1
   obtain_dep ⟨d', y', hd'y'⟩ := selem_binary_witness_l I hZF hω hSubN hElem φW ρW ηW
     (fun i => match i with | ⟨0, _⟩ => rfl | ⟨1, _⟩ => rfl | ⟨2, _⟩ => rfl | ⟨3, _⟩ => rfl)
@@ -533,8 +532,8 @@ theorem dense_suborder_l (hZF : M.Models ZF) (O : Cond_order_d M B R z) {P : M.D
     simp only [schema_eval, φR, entry_sat_l M hZF.1]
     rfl
   let O₀ : Cond_order_d M P R₀ P := ⟨fun p hp => (hR₀ p p).mpr ⟨hp, hp, O.refl (hSub p hp |> fun _ => p) (hSub p hp)⟩,
-    fun p q r hp hq hr hpq hqr => (hR₀ p r).mpr ⟨hp, hr, O.trans p q r (hSub p hp) (hSub q hq) (hSub r hr)
-      ((hR₀ p q).mp hpq).2.2 ((hR₀ q r).mp hqr).2.2⟩,
+    fun p q r hp hq hr hpq hqr => (hR₀ p r).mpr ⟨hp, hr, by
+      balance [O.trans, hSub, ((hR₀ p q).mp hpq).2.2, ((hR₀ q r).mp hqr).2.2]⟩,
     fun p hp hpp => False.elim (KP.mem_irrefl_d hKP P ((hR₀ p P).mp hpp).2.1)⟩
   let ρF : Env M 0 := ⟨Fin.elim0, fun _ => P⟩
   let φF : BinarySchema 0 := { code := closedₛ Formula.extensionalEq .newest (.bound 1) }
@@ -629,7 +628,7 @@ theorem dense_ccc_pull_l (hZF : M.Models ZF) {P R z Q S w F μ}
       obtain_dep ⟨p₂, hp₂, hpy₂⟩ := (hD y₂).mp hy₂
       have hp := hA.2 p₁ p₂ hp₁ hp₂ ((h.compat p₁ p₂ y₁ y₂ ((hφ p₁ y₁).mp hpy₁) ((hφ p₂ y₂).mp hpy₂)).mp hcmp)
       subst p₂
-      exact h.functional p₁ y₁ y₂ ((hφ p₁ y₁).mp hpy₁) ((hφ p₁ y₂).mp hpy₂)
+      balance [h.functional, Iff.mp, hφ]
   obtain_dep ⟨H, hH⟩ := hc D hDA
   balance [ZF.exists_compositionInjection]
 

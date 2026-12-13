@@ -102,7 +102,7 @@ theorem Ic_history_d.fixed_budget_l
     · exact refl aj ξV (eq ▸ hf) x hx
     · have lk := ((pred.2 l).mp (diag.map_bound_l Z hf)).resolve_left eq
       obtain_dep ⟨a,ha⟩ := diag.map_l Z lk
-      exact diag.comp l k j a g f ha hg hf x x x (kfix.2 l a ha x hx) (edge x hx)
+      balance [diag.comp, kfix.2, edge]
   · have jo := Z.1.eq_of_same_members j o (fun x =>
       ⟨fun h => (nonempty ⟨x,h⟩).elim,fun h => (empty x h).elim⟩)
     subst j

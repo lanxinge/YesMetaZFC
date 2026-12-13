@@ -29,7 +29,7 @@ theorem stage_value_eq_l {x y s t} {a b : (E).Domain} {c d : (N).Domain}
   · intro hab
     obtain_dep ⟨p, ⟨q, hpq, hq⟩, he⟩ := (qval_eq_l O hZF hG hx hy).mpr hab
     exact (qval_eq_l L hZF hV hc hd).mp
-      ⟨q, hq, nmap_eq_push_l O L hZF h (qval_name_l hx) (qval_name_l hy) hs ht hpq he⟩
+      ⟨q, hq, by balance [nmap_eq_push_l, qval_name_l]⟩
   · intro hcd
     apply Classical.byContradiction
     intro hab
@@ -72,7 +72,7 @@ theorem stage_extension_l :
         (nmap_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) hst u b).mp hub
       obtain_dep ⟨x, hx⟩ := name_value_l (R := R) (z := z) (U := G) (name_entry_l M (qval_name_l hs) hcp).1
       exact ⟨x, (qval_mem_l O hZF hG hs).mpr ⟨c, p, hcp, ⟨b, hpb, hb⟩, hx⟩,
-        qval_unique_l (hv x c u hx hcu) huy⟩
+        by balance [qval_unique_l, hv]⟩
     · rintro ⟨c, hca, rfl⟩
       obtain_dep ⟨u, p, hup, ⟨b, hpb, hb⟩, huc⟩ := (qval_mem_l O hZF hG hs).mp hca
       obtain_dep ⟨v, huv⟩ := nmap_exists_l M hZF F u

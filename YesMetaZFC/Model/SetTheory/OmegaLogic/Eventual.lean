@@ -407,7 +407,7 @@ theorem ol_event_tail_l {N : Structure.{v}} (hZF : M.Models ZF) (hN : N.Models Z
       obtain ⟨x, hx, rfl⟩ := (full X b).mp hb
       have lim₀ := (image_limit_kp_iff_l e inj full K L).mpr lim
       obtain ⟨z, hz', rfl⟩ := (full x y).mp hy
-      exact mem.mpr (last.2 x hx lim₀ z hz')⟩
+      balance [mem.mpr, last.2]⟩
     refine (ol_sentence_codes_l Q hZF hω hV sm hE).mpr ⟨⟨m, F, r, code⟩, fun f hf => ?_⟩
     have ff := image_function_l (hEN := L.1) (hPN := KP.exists_pair L) e inj full ((hE f).mp hf)
     have truth := (read (e X) (e c) (e R) D (e f) sm' tr' hD ((hD (e f)).mpr ff)).mpr

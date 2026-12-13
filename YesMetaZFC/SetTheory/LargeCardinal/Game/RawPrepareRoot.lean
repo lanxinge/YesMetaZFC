@@ -80,8 +80,7 @@ theorem Tg_root_slice_d.back_l
   let ρ : Env (rt_model_l Cn nc) n := ⟨v,fun _ => e⟩
   have targetPoints i := target.root _ _ (preimages i).2
   exact ⟨ρ,fun i => (square (a i) (preimages i).1 _ (points i) _).mpr (targetPoints i),
-    (smap_slice_peer_l hZF hΩ mb mx my left right Cn _ ct dt nc nd source.context target.context
-      φ closed ρ θ a points targetPoints).mpr valid⟩
+    by balance [Iff.mpr _ valid, smap_slice_peer_l, source.context, target.context]⟩
 
 /-- 实际表中的三个查询经根方块回到原回答核验，再沿同一完整池图返回。 -/
 theorem Tg_root_slice_d.reply_members_l
@@ -236,6 +235,6 @@ theorem Tg_root_slice_d.inverse_square_l
     have zx := (square a ha z (source.root a z az) x).mpr ax
     exact inj.2 z y x zx ((inverse x y).mp xy) ▸ source.root a z az
   · intro ay
-    exact (inverse x y).mpr ((square a ha y ay x).mpr ax)
+    balance [Iff.mpr, inverse, square]
 
 end YesMetaZFC.SetTheory.LargeCardinal

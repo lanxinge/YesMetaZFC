@@ -98,7 +98,7 @@ theorem il_real_rank_exists_l {D R ν V f : M.Domain} (rank : V_d I ν V)
       exact rk_unique_l I Z.1 ra (fn.1.2 x w v xw xv ▸ rb))
     (fun x a _ xa => by
       obtain_dep ⟨v,xv,ra⟩ := (spec x a).mp xa
-      exact (ZF.rk_mem_l I Z ra rank).mp (fn.output_mem_of_pairMember xv))
+      balance [Iff.mp, ZF.rk_mem_l, fn.output_mem_of_pairMember])
   refine ⟨F,fn0_of_function_l kp ff,fun x _ y _ a _ b _ xy xa yb => ?_⟩
   obtain_dep ⟨v,xv,ra⟩ := (spec x a).mp ((read x a).mp xa).2
   obtain_dep ⟨w,yw,rb⟩ := (spec y b).mp ((read y b).mp yb).2

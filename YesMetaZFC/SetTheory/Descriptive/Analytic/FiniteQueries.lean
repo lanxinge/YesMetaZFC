@@ -101,8 +101,8 @@ theorem af_rule_forbidden_l (ext : Extensional M) (sep : Sep0_schema_d M)
     apply (UnarySchema.read_open _ _ ρ s).trans
     refine (rt_bexists_sat_l (ρ.push s) (.bound 1) _).trans (exists_congr fun w => and_congr_right fun _ => ?_)
     let η := rt_push_d (ρ.push s) n w
-    have fresh (i : Fin n) : (v i).eval η = w i := rt_push_new_l (ρ.push s) w i
-    have older (i : Fin m) : (params i).eval η = a i := by balance [rt_lift_eval_l, ρ.push]
+    have fresh (i : Fin n) : (v i).eval η = w i := by balance [rt_push_new_l]
+    have older (i : Fin m) : (params i).eval η = a i := by balance [rt_lift_eval_l]
     have idx : (fun i => (t i).eval η) = Fin.addCases w a := by
       funext i
       refine Fin.addCases (motive := fun i => (t i).eval η = Fin.addCases w a i) ?_ ?_ i
@@ -110,7 +110,7 @@ theorem af_rule_forbidden_l (ext : Extensional M) (sep : Sep0_schema_d M)
         simpa only [t,Fin.addCases_left] using fresh j
       · intro j
         simpa only [t,Fin.addCases_right] using older j
-    have sf : f.eval η = s := rt_lift_eval_l (ρ.push s) w .newest
+    have sf : f.eval η = s := by balance [rt_lift_eval_l]
     refine (Formula.satisfies_conj_iff ..).trans (and_congr ?_ ?_)
     · exact (Formula.satisfies_bind_closed_l ⟨φ,hc⟩ η (rt_lift_m n (.bound 1)) t).trans
         (Formula.closed_env_l φ hc idx)

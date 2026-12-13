@@ -26,16 +26,16 @@ theorem logical : UnaryAgreement h𝒩 (ObjectLogicalAxiom.localTest C S hSucces
   intro query hq
   obtain ⟨q, _, rfl⟩ := List.mem_map.mp hq
   cases q.1 with
-  | false => balance [horn_localTest, ObjectFormulaSyntax.rank, ObjectFormulaSyntax.descending]
-  | true => balance [horn_localTest, ObjectSyntaxTransform.rank, ObjectSyntaxTransform.descending]
+  | false => balance [horn_localTest, ObjectFormulaSyntax.descending]
+  | true => balance [horn_localTest, ObjectSyntaxTransform.descending]
 
 theorem query (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h𝒩 test.condition)
     (kind : ObjectProofNode.Kind) :
     UnaryAgreement h𝒩 (ObjectProofNode.queryTest C S hSuccessor hPower hInfinity test kind).condition := by
   cases kind with
-  | projection => balance [horn_localTest, ObjectProjection.rank, ObjectProjection.descending]
-  | «syntax» => balance [horn_localTest, ObjectFormulaSyntax.rank, ObjectFormulaSyntax.descending]
-  | transform => balance [horn_localTest, ObjectSyntaxTransform.rank, ObjectSyntaxTransform.descending]
+  | projection => balance [horn_localTest, ObjectProjection.descending]
+  | «syntax» => balance [horn_localTest, ObjectFormulaSyntax.descending]
+  | transform => balance [horn_localTest, ObjectSyntaxTransform.descending]
   | logical => balance [logical]
   | «axiom» => exact hTest
 
@@ -61,7 +61,7 @@ theorem row (test : ObjectCheckedTrace.LocalTest T) (hTest : UnaryAgreement h�
   · intro query hq
     simp only [ObjectProofRow.zeroTagRule, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl
-    · balance [horn_localTest, ObjectProjection.rank, ObjectProjection.descending]
+    · balance [horn_localTest, ObjectProjection.descending]
     · exact hTest
   · intro query hq
     cases hq

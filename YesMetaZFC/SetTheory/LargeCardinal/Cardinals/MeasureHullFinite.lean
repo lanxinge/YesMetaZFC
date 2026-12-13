@@ -29,13 +29,13 @@ theorem mh_finite_closure_l {ω χ c d H R X S : M.Domain}
     exact kpair_unique_l M hZF.1 hq hp ▸ hqF
   intro n hn
   apply (read n).mp
-  apply hω.induction (fun n => φ.denote ρ n) (ZF.separation_exists_d hZF φ ρ ω) ?_ ?_ n hn
+  refine_balance [hω.induction, (ZF.separation_exists_d hZF φ ρ ω)]
   · intro e he
     have heX := mh_empty_mem_l hZFC hω hχ.isLimitOrdinal hH model sub elem he
     refine (read e).mpr ⟨heX, fun f hf => ?_⟩
     have empty x (hx : M.mem x f) : False := by
       obtain_dep ⟨i, hi, _⟩ := hf.1 x hx
-      exact he i hi
+      balance [he]
     exact (hZF.1.eq_of_same_members e f (fun x => iff_of_false (he x) (empty x))) ▸ heX
   · intro n _ ih m hs
     obtain_dep ⟨hnX, finite⟩ := (read n).mp ih
@@ -56,7 +56,7 @@ theorem mh_finite_closure_l {ω χ c d H R X S : M.Domain}
       · rintro (hz | rfl)
         · obtain_dep ⟨i, _, x, _, pair⟩ := ht.1 z hz
           exact mem_pair pair ((cut.2 i x).mp ⟨z, pair, hz⟩).2
-        · exact mem_pair hp hna
+        · balance [mem_pair]
       · intro hz
         obtain_dep ⟨i, hi, x, _, pair⟩ := hf.1 z hz
         rcases (succ i).mp hi with hi | eqi

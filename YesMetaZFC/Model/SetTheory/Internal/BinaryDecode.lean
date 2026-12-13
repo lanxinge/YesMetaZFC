@@ -31,6 +31,6 @@ theorem rt_bc_closed_l (hKP : M.Models KP) (ω X E : (rt_model_l Q hn).Domain)
   intro b _ valid
   obtain ⟨r,graph⟩ := bc_decode_l hKP ((rt_bc_valid_l ht hn hKP.1 ω X E b).mp valid)
   let t : (rt_model_l Q hn).Domain := ⟨r,cover r graph.1⟩
-  exact ⟨t,(rt_bc_graph_l ht hn hKP.1 ω X E b t).mpr graph⟩
+  exact ⟨t,by balance [Iff.mpr, rt_bc_graph_l, hKP.1]⟩
 
 end YesMetaZFC.SetTheory.Internal

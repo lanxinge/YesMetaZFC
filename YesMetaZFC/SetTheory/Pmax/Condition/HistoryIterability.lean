@@ -30,7 +30,7 @@ theorem co_table_append_l {α H U : M.Domain} (hf : M.IsSetFunction I H) :
       · exact ⟨p,pair,(add p).mpr (.inr rfl)⟩
   refine ⟨V,⟨fun q qV => ?_,fun i u v iu iv => ?_⟩,read⟩
   · rcases (add q).mp qV with qa | rfl
-    · exact cut.1 q qa
+    · balance [cut.1]
     · exact ⟨α,U,pair⟩
   · rcases (read i u).mp iu with ⟨iα,iu⟩ | ⟨eq,hU⟩
     · rcases (read i v).mp iv with ⟨_,iv⟩ | ⟨eq,_⟩

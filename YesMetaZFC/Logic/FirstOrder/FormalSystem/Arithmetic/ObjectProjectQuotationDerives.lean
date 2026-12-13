@@ -99,7 +99,7 @@ private theorem atom_matched (tag : Nat) (input : Tree) (output : Nat) (values :
 
 theorem run_reject (input : Tree) (output : Nat) (hBad : (run input).map treeValue ≠ some output) :
     Rejection rules (row input output) := by
-  apply Rejection.of_tagged heads_tagged 0 [treeValue input, output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   have ih : ∀ child out, sizeOf child < sizeOf input → (run child).map treeValue ≠ some out →
       Rejection rules (row child out) := by

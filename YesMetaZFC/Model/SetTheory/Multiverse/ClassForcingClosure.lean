@@ -87,7 +87,7 @@ theorem gh_sg_class_forcing_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
     refine ⟨?_,?_⟩
     · rintro ⟨S,ht,hs⟩
       obtain ⟨T,rfl⟩ := eo S
-      exact ⟨T,(image_member_l incl incli vk).mpr ((em _ _).mpr ht),(supp T).mp hs⟩
+      exact ⟨T,by balance [Iff.mpr, image_member_l, em] ,(supp T).mp hs⟩
     · rintro ⟨S,ht,hs⟩
       exact ⟨e S,(em _ _).mp ((image_member_l incl incli vk).mp ht),(supp S).mpr hs⟩
   have check (p a t : K.native_l.Domain) :

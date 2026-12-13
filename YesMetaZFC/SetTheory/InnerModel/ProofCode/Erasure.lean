@@ -112,7 +112,7 @@ theorem ps_eval_total_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) :
     obtain_dep ⟨v, hv⟩ := child hb
     obtain_dep ⟨w, hw⟩ := child hd
     obtain_dep ⟨x, hx⟩ := rd_fun_exists_l hKP k u v w
-    exact ⟨x, pc_node_value_l hM hc hu hv hw hx⟩
+    exact ⟨x, by balance [pc_node_value_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_0_WellFormed
@@ -165,7 +165,7 @@ theorem pc_eval_valid_l (hKP : M.Models KP) {c x : M.Domain} (hx : Pc_eval_d c x
     obtain_dep ⟨n, _, d, _, y, _, hr, hp⟩ := (hφ r p).mp hp
     obtain_dep ⟨m, _, e, _, z, _, hs, hq⟩ := (hφ r q).mp hq
     obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hr hs
-    exact kpair_unique_l M hKP.1 hp hq)
+    balance [kpair_unique_l, hKP.1])
   have entry n d : Rd_entry_d n d D ↔ ∃ y, Pc_at_d F n d y := by
     constructor
     · rintro ⟨p, hp, hpd⟩

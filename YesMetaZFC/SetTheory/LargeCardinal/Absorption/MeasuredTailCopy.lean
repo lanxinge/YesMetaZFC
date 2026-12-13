@@ -172,6 +172,6 @@ theorem nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a : M.Domain}
       obtain_dep ⟨x,hx,Bx⟩ := bj.1.1.2.2 B hB
       have Ay := (graph A y).mpr ⟨hA,g,gA,gy⟩
       exact ⟨x,(rs x y).mpr ⟨hx,B,(inv B x).mpr Bx,
-        (vs B y).mpr ⟨hB,A,lift f g B A kg fB gA,Ay⟩⟩⟩
+        (vs B y).mpr ⟨hB,A,by balance [lift] ,Ay⟩⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

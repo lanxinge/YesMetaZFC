@@ -78,8 +78,8 @@ theorem is_relation_iff_condition
     {free : SetContext} {Γ : Context signature free}
     (relation : SetOpenTerm free) :
     Γ ⊢ₘ[relation_predicate_theory]
-      is_relation_formula relation ↔ₘ is_relation_condition relation :=
-  is_relation_definition_instance_derives (Γ := Γ) relation
+      is_relation_formula relation ↔ₘ is_relation_condition relation := by
+  balance [is_relation_definition_instance_derives]
 
 /-- 若规范 fresh 成员都是有序对，则该集合满足关系谓词。 -/
 theorem is_relation_intro
@@ -97,7 +97,7 @@ theorem is_relation_intro
     Γ ⊢ₘ[T] is_relation_formula relation := by
   have hCondition : Γ ⊢ₘ[T] is_relation_condition relation := by
     unfold is_relation_condition
-    exact FirstOrder.Derives.forall_intro hPoint
+    balance [FirstOrder.Derives.forall_intro]
   balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.theory_weaken hRelationTheory,
     is_relation_definition_instance_derives]
 
@@ -252,9 +252,7 @@ theorem relation_coordinate_unique
       (relation.weakenFree SetSort.set) element
   have hUnique := membership_specification_unique
     (Γ := Γ) first second condition
-  exact FirstOrder.Derives.theory_weaken
-    extensionality_theory_subset_relation_base_theory
-    (by simpa [relation_coordinate_spec, condition, element] using hUnique)
+  balance [FirstOrder.Derives.theory_weaken extensionality_theory_subset_relation_base_theory]
 
 /-! ## 定义域 -/
 
@@ -285,8 +283,7 @@ theorem is_relation_implies_domain_exists
     (relation : SetOpenTerm free) :
     Γ ⊢ₘ[relation_domain_theory]
       is_relation_formula relation ⟶ₘ relation_domain_exists relation := by
-  apply FirstOrder.Derives.imp_intro
-  balance [FirstOrder.Derives.context_weaken_cons, relation_domain_exists_derives]
+  balance [FirstOrder.Derives.imp_intro, relation_domain_exists_derives]
 
 /-- 同一关系的两个定义域候选必相等。 -/
 theorem relation_domain_unique
@@ -337,8 +334,8 @@ theorem is_relation_domain_term_spec
   have hRelation : Δ ⊢ₘ[relation_domain_operator_theory]
       is_relation_formula relation :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  have hGraph := FirstOrder.Derives.imp_elim hDefinition hRelation
-  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
+    FirstOrder.Derives.imp_elim]
 
 /-- 关系谓词背景下，`dom` 的成员关系满足定义域规格。 -/
 theorem is_relation_domain_member_iff
@@ -388,8 +385,7 @@ theorem is_relation_implies_range_exists
     (relation : SetOpenTerm free) :
     Γ ⊢ₘ[relation_range_theory]
       is_relation_formula relation ⟶ₘ relation_range_exists relation := by
-  apply FirstOrder.Derives.imp_intro
-  balance [FirstOrder.Derives.context_weaken_cons, relation_range_exists_derives]
+  balance [FirstOrder.Derives.imp_intro, relation_range_exists_derives]
 
 /-- 同一关系的两个值域候选必相等。 -/
 theorem relation_range_unique
@@ -440,8 +436,8 @@ theorem is_relation_range_term_spec
   have hRelation : Δ ⊢ₘ[relation_range_operator_theory]
       is_relation_formula relation :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  have hGraph := FirstOrder.Derives.imp_elim hDefinition hRelation
-  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
+    FirstOrder.Derives.imp_elim]
 
 /-- 关系谓词背景下，`range` 的成员关系满足值域规格。 -/
 theorem is_relation_range_member_iff

@@ -15,7 +15,7 @@ theorem pn_irrefl_l (hM : M.Models KPi) {v : M.Domain} (hv : Pn_valid_d v) : ¬ 
   rcases (pn_lt_iff_l hv.1 hv.1).mp he with he | ⟨_, he | ⟨_, he⟩⟩
   · exact KP.mem_irrefl_d (KPi.models_iff_l.mp hM).1 a he
   · exact KP.mem_irrefl_d (KPi.models_iff_l.mp hM).1 h he
-  · exact po_irrefl_l hM hv.2.2.2.1.valid_l he
+  · balance [po_irrefl_l, hv.2.2.2.1.valid_l]
 
 theorem pn_compare_l (hM : M.Models KPi) {v w : M.Domain} (hv : Pn_valid_d v) (hw : Pn_valid_d w) :
     v = w ∨ Pn_lt_d v w ∨ Pn_lt_d w v := by
@@ -217,7 +217,7 @@ theorem pn_delta1_l (hM : M.Models KPi) {v w : M.Domain} (hv : Pn_valid_d v) (hw
   constructor
   · intro h g
     rcases g with rfl | g
-    · exact pn_irrefl_l hM hv h
+    · balance [pn_irrefl_l]
     · balance [pn_irrefl_l, pn_trans_l]
   · intro hn
     exact (pn_compare_l hM hv hw).elim (fun h => (hn (Or.inl h)).elim) (fun h => h.elim id (fun h => (hn (Or.inr h)).elim))

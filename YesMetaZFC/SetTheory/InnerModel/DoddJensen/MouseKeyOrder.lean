@@ -45,7 +45,7 @@ theorem Dj_tuple_lt_d.irrefl_l (k : M.Models KP) {s : M.Domain} : ¬ Dj_tuple_lt
   rintro ⟨a,ρ,p,b,σ,q,x,y,h⟩
   obtain ⟨rfl,rfl,rfl⟩ := rd_triple_injective_l x y
   rcases h with h | ⟨_,h⟩
-  · exact KP.mem_irrefl_d k a h
+  · balance [KP.mem_irrefl_d]
   · exact h.elim (KP.mem_irrefl_d k ρ) (fun h => Op_lt_d.irrefl_l h.2)
 
 theorem Dj_tuple_lt_d.trans_l (Z : M.Models ZF) {ω s t u : M.Domain}

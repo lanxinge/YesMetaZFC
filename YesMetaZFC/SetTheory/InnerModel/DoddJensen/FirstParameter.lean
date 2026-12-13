@@ -89,7 +89,7 @@ theorem Dj_p1_d.master_l (Z : M.Models ZF) {ω A α c C ρ p : M.Domain}
   obtain_dep ⟨Q, hQ⟩ := ra_mc_exists_l Z (c := c) (C := C) (ρ := ρ) (p := p) hw
   refine ⟨Q, hQ, fun qC => ?_⟩
   obtain_dep ⟨pC, _, _, D, no, a, n, F, r, i, iw, b, bw, s, ha, hs, spec⟩ := h.2.1
-  exact no (hQ.subset_mem_l Z hw oa hC pC sub qC bw hs iw ha spec)
+  balance [no, hQ.subset_mem_l]
 
 /-- 实际单测度阶段的第一主码及其缺失性。 -/
 theorem Dj_stage_d.master_l (Z : M.Models ZF) {ω D X U : M.Domain} (hw : M.IsOmega ω) (h : Dj_stage_d D X U) :
@@ -174,7 +174,7 @@ theorem Dj_p1_d.empty_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : 
     rcases hp.2.2 u q with eq | gt
     · exact eq.symm ▸ up
     · exact (lt.asymm_l k ord gt).elim
-  exact ⟨be, rfl, rfl, h.self_sound_l Z hw oa hC hs hp.1 pp⟩
+  exact ⟨be, rfl, rfl, by balance [h.self_sound_l, hp.1]⟩
 
 /-- 纯层直接由 Mitchell 的第一标准参数生成，无需另给投影或壳。 -/
 theorem ja_dj_empty_sound_l (Z : M.Models ZF) {ω A α c C R : M.Domain}

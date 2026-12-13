@@ -214,7 +214,7 @@ theorem image_zc_model_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOm
     (h : Zc_model_d I ω c X R) : Zc_model_d J (e ω) (e c) (e X) (e R) := by
   have model := image_smdl_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) h.model
   have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
-  refine ⟨model,?_,?_,image_zc_schemas_l e inj full hM hN hw hw' h.model.2.1 h.schemas⟩
+  refine ⟨model,?_,?_,by balance [image_zc_schemas_l, h.model.2.1, h.schemas]⟩
   · intro x hx y hy same
     obtain ⟨a,ha,rfl⟩ := (full X x).mp hx
     obtain ⟨b,hb,rfl⟩ := (full X y).mp hy
@@ -325,11 +325,11 @@ theorem Zc_model_d.native_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R) :
     | separation φ =>
       apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
       intro b
-      exact (Axioms.Schema.separation_sat_iff_d ⟨b, f⟩ φ).mpr (h.separate_l I hZF hω φ ⟨b, f⟩)
+      balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, h.separate_l]
     | collection φ =>
       apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ)).mpr
       intro b
-      exact (Axioms.Schema.collection_sat_iff_d ⟨b, f⟩ φ).mpr (h.collect_l I hZF hω φ ⟨b, f⟩)
+      balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, (h.collect_l I hZF hω φ ⟨b, f⟩)]
 
 theorem Zc_model_d.membership_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
     (hm : Smem_d I c X R) (nx : Nonempty {x // M.mem x X}) : (rt_model_l X nx).Models ZFC := by
@@ -340,8 +340,7 @@ theorem Zc_model_d.membership_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R)
       ((same z).trans ((hm.2 z.val y.val).trans ⟨fun e => e.2.2, fun e => ⟨z.property, y.property, e⟩⟩).symm)
   · rw [Structure.satisfiesSentence_iff]
     intro f
-    exact (smem_formula_l I hm nx s.formula ⟨Fin.elim0, f⟩).mpr
-      ((Structure.satisfiesSentence_iff ..).mp (native.2 s hs) f)
+    balance [Iff.mpr, smem_formula_l, ((Structure.satisfiesSentence_iff ..).mp (native.2 s hs) f)]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -446,7 +445,7 @@ theorem zc_inaccessible_l {ω δ X : M.Domain} (hω : M.IsOmega ω) (above : M.m
       (fun x hx => total x (tr D hD x hx) ((mem x D (tr D hD x hx) hD).mpr hx))
     refine ⟨C, hC, fun x hx hd => ?_⟩
     obtain_dep ⟨y, hy, hxy⟩ := fn.2.2 x ((mem x D hx hD).mp hd)
-    exact ⟨y, tr C hC y hy, (mem y C (tr C hC y hy) hC).mpr hy, select x y hxy⟩
+    exact ⟨y, tr C hC y hy, by balance [Iff.mpr, mem, tr] , select x y hxy⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -601,11 +600,11 @@ theorem Sc_bound_d.models_l (hKP : M.Models KP) {X : M.Domain} (bound : Sc_bound
     | separation φ =>
       apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
       intro b
-      exact (Axioms.Schema.separation_sat_iff_d ⟨b, f⟩ φ).mpr (separate φ ⟨b, f⟩)
+      balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, separate]
     | collection φ =>
       apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ)).mpr
       intro b
-      exact (Axioms.Schema.collection_sat_iff_d ⟨b, f⟩ φ).mpr (collect φ ⟨b, f⟩)
+      balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, collect]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -698,7 +697,7 @@ theorem Smap_d.schemas_iff_l {ω c d X R Y S q : M.Domain} (hω : M.IsOmega ω)
       obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
       have valid f (hf : M.mem f E) : Ssat_d I X R E G m k f := by
         obtain_dep ⟨A, hA, ha⟩ := ((hE f).mp hf).2.2 s hs
-        exact (code X R E f A hE hf ha).mpr (h.separation E F n r i f A hE hF hr hi hf hA)
+        balance [Iff.mpr, code, h.separation]
       obtain_dep ⟨g', ug, fg⟩ := senv_update_exists_l I hZF ((hK g).mp hg) hs hD
       obtain_dep ⟨A, hA, sep⟩ := (code Y S K g' D hK ((hK g').mpr fg)
         ((ug.2 s D).mpr (Or.inl ⟨rfl, rfl⟩))).mp

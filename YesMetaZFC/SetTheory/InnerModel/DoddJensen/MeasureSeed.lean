@@ -39,6 +39,6 @@ theorem Dj_succ_d.seed_l (Z : M.Models ZF) {D X U b Y V j A B : M.Domain}
   have kB := iso.function.bound_l KB
   have large : M.mem A U ↔ ∃ H, M.mem H U ∧ M.MemberSubset H A :=
     ⟨fun hA => ⟨A, hA, fun _ hx => hx⟩, fun ⟨H, hu, inc⟩ => stage.ultra.upward H A hu hA sub inc⟩
-  exact large.trans (edge.symm.trans (iso.member J jD.1 K kB.1 D jD.2 B kB.2 JD KB))
+  balance [large.trans, edge.symm.trans, iso.member, jD.1, kB.1, jD.2, kB.2]
 
 end YesMetaZFC.SetTheory.InnerModel

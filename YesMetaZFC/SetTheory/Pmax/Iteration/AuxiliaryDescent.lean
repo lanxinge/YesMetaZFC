@@ -66,7 +66,7 @@ theorem il_aux_descent_l (kp : M.Models KP) (sep : Sep_schema_d M)
           exact ih b (down b a y.val x.val yb xa yx) y yb
       exact bad ⟨fun x => by
         obtain_dep ⟨a,_,xa⟩ := rank.2.1 x.val x.property
-        exact acc a x xa⟩
+        balance [acc]⟩
     have badSet : ∃ Y, E.MemberSubset Y (e C) ∧ (∃ a, E.mem a Y) ∧
         ∀ x, E.mem x Y → ∃ y, E.mem y Y ∧ Rd_entry_d y x S := by
       classical

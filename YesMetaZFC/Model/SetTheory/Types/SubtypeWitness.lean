@@ -191,19 +191,19 @@ private theorem ts_below_values_l (κ τ n m δ w p : (N).Domain) {B U D : M.Dom
       ZF.v_ordinal_height_l hZF hY (v_ordinal_l Q va) ν.property, va, model,
       ⟨model.1, hm, fn0_of_function_l (ZF.modelsKP hZF) fs, hd, ua, pool,
         (types ν A C g h π va vc hτA hd model (fn0_of_function_l (ZF.modelsKP hZF) fs) same).mp truth⟩,
-      fg, fh, same, (rt_fs_code_l Q hZF hω hY hωY A g n p va (bound va hτA)).mp prefixCode, bij, (perm ν A C g h π).mp permuted⟩
+      fg, fh, same, (rt_fs_code_l Q hZF hω hY hωY A g n p va (bound va hτA)).mp prefixCode, bij, by balance [Iff.mp, perm]⟩
   · rintro ⟨ν, A, c, R, s, g, h, π, hν, ha, model, type, fg, fh, agree, prefixCode, bij, permuted⟩
     have hτA := type.constants τ.val ((constants τ.val).mpr (Or.inr rfl))
     have hων := bound ha hτA
     have nat : M.MemberSubset ω A := fun i hi => ZF.v_ordinal_mem_l Q hZF ha (hων i hi)
     obtain_dep ⟨C, hc⟩ := ZF.v_exists_l Q hZF hκ.1
     let ν' : (N).Domain := ⟨ν, ZF.v_ordinal_mem_l Q hZF hY hν⟩
-    let A' : (N).Domain := ⟨A, ZF.v_mem_l Q hZF ha hY hν⟩
-    let C' : (N).Domain := ⟨C, ZF.v_mem_l Q hZF hc hY (ZF.v_ordinal_height_l hZF hY hκ.1 κ.property)⟩
+    let A' : (N).Domain := ⟨A, by balance [ZF.v_mem_l]⟩
+    let C' : (N).Domain := ⟨C, by balance [ZF.v_mem_l, ZF.v_ordinal_height_l, hκ.1, κ.property]⟩
     let g' : (N).Domain := ⟨g, v_subset_mem_l Q hY A'.property (fp_function_rank_l Q hZF hω ha hων nat fg)⟩
     let h' : (N).Domain := ⟨h, v_subset_mem_l Q hY A'.property
       (fp_function_rank_l Q hZF hω ha hων (fun i hi => nat i (hω.transitive (ZF.modelsKP hZF) m.val hm i hi)) fh)⟩
-    let π' : (N).Domain := ⟨π, tp_permutation_rank_l hZF hω hY hωY hm bij⟩
+    let π' : (N).Domain := ⟨π, by balance [tp_permutation_rank_l]⟩
     exact_pack ⟨ν', A', C', g', h', π', (rt_fp_v_l Q hZF hω hY hωY ν' A').mpr ha,
       (rt_fp_v_l Q hZF hω hY hωY κ C').mpr hc, hτA, type.point,
       (rt_fp_function_from_l Q hZF hω hY hωY g' ⟨ω, hωY⟩ A').mpr fg,
@@ -322,10 +322,10 @@ theorem ts_at_self_l {ω ν A c R n s δ U D w : M.Domain} (hω : M.IsOmega ω)
       fun x hx => ⟨x, hx, (id x x).mpr ⟨hx, rfl⟩⟩⟩
   refine_pack ⟨A, c, R, s, g, h, π, hA, model, type, fg, fh, graph, orig, bij, ?_⟩
   intro i hi x _
-  refine ⟨fun hx => ⟨i, hi, (id i i).mpr ⟨hi, rfl⟩, (orig i x hi).mp ((graph i x).mp hx)⟩, ?_⟩
+  refine ⟨fun hx => ⟨i, hi, (id i i).mpr ⟨hi, rfl⟩, by balance [Iff.mp, orig, graph]⟩, ?_⟩
   rintro ⟨j, _, ij, jx⟩
   have eq := ((id i j).mp ij).2
   subst j
-  exact (graph i x).mpr ((orig i x hi).mpr jx)
+  balance [Iff.mpr, graph, orig]
 
 end YesMetaZFC.SetTheory.Internal

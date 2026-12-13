@@ -409,9 +409,7 @@ theorem code_condition_four_outer_elim
       Formula.LevyBound.boundedExists set_levy_bound boundThree bodyThreeOpened := by
     simpa only [bodyTwoOpened, bodyThreeOpened, bodyThreeSequenceOpened, bodyTwo, bodyThree, boundThree, proofCodeTwoSequenceOpened,
       Formula.openBoundTop_eq_openBoundLast, bounded_exists_openBoundLast] using hRestTwo
-  apply bounded_exists_elim
-    boundThree bodyThreeOpened
-      ((result.weakenFree SetSort.set).weakenFree SetSort.set) hNextThree
+  refine_balance [bounded_exists_elim boundThree bodyThreeOpened]
   have hOpenedThree : contextThree ⊢ₘ[T] openedThree :=
     FirstOrder.Derives.assumption (by simp [contextThree])
   have hRestThree : contextThree ⊢ₘ[T]
@@ -479,7 +477,7 @@ theorem witness_row_formula_mem_of_code_body
   have hCanonicalPositive : Γ ⊢ₘ[T]
       proof_sequence_graph_term rows ∈ₘ
         seq₊_spaceₘ(syntax_formula_code_set_term) := by
-    balance [FirstOrder.Derives.iff_elim_left, membership_left_iff_of_equality, proof_sequence_graph_term]
+    balance [FirstOrder.Derives.iff_elim_left, membership_left_iff_of_equality]
   simpa [rows] using
     (row_syntax_formula_mem_of_graph
       P.row_support rows index hIndex hCanonicalPositive)
@@ -521,14 +519,8 @@ theorem witness_terminal_of_code_body
     FirstOrder.Derives.conj_elim_right
       (FirstOrder.Derives.conj_elim_right hBody)
   have hTerminal := FirstOrder.Derives.conj_elim_right hPairAndTerminal
-  have hCanonicalTerminal :=
-    terminal_condition_of_sequence_eq
-      sequence
-      (proof_sequence_graph_term
-        (proof_sequence_decode (godel_unpair_value number).1))
-      (numₘ(number))
-      hSequence hTerminal
-  balance [terminal_condition_of_conclusion_eq]
+  balance [terminal_condition_of_conclusion_eq, terminal_condition_of_sequence_eq,
+    proof_sequence_graph_term, proof_sequence_decode]
 
 /-- 总证明码的终端不匹配直接推出对象层矛盾。 -/
 theorem code_body_falsum_of_terminal_mismatch

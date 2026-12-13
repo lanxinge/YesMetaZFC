@@ -63,8 +63,7 @@ theorem nat_sequence_code_condition_parts
   value_code_bound := by
     exact FirstOrder.Derives.conj_elim_right <|
       FirstOrder.Derives.conj_elim_left hCondition
-  trace_exists := by
-    exact FirstOrder.Derives.conj_elim_right hCondition
+  trace_exists := by balance [FirstOrder.Derives.conj_elim_right]
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 证明序列编码条件的四个直接组成部分。 -/
@@ -101,8 +100,7 @@ theorem proof_sequence_code_condition_parts
   domain_code_bound := by
     exact FirstOrder.Derives.conj_elim_right <|
       FirstOrder.Derives.conj_elim_left hCondition
-  trace_condition := by
-    exact FirstOrder.Derives.conj_elim_right hCondition
+  trace_condition := by balance [FirstOrder.Derives.conj_elim_right]
 
 noncomputable def nat_sequence_trace_context
     {free : SetContext}
@@ -130,8 +128,7 @@ theorem term_weakenBound_substitute_newest
             SetSort.set))
         (VariableSubstitution.of_renaming
           (VariableRenaming.weaken SetSort.set)) =
-      term.weakenFree SetSort.set := by
-  exact Term.openBoundTop_weakenBound SetSort.set term
+      term.weakenFree SetSort.set := by balance [Term.openBoundTop_weakenBound]
 
 /-- 有界量词体中的第二层 bound weakening 也可直接打开为 free weakening。 -/
 theorem term_two_weakenBound_substitute_newest
@@ -393,7 +390,7 @@ theorem nat_sequence_code_trace_elim
     Formula.openBoundTop (σ := signature) SetSort.set body
   have hExistential : Γ ⊢ₘ[T] opened.existsFreeTop SetSort.set := by
     simpa [opened, body, Formula.existsFreeTop] using hTrace
-  apply FirstOrder.Derives.exists_elim hExistential
+  refine_balance [FirstOrder.Derives.exists_elim]
   have hBody :
       nat_sequence_trace_context Γ sequence code ⊢ₘ[T] opened :=
     FirstOrder.Derives.assumption List.mem_cons_self
@@ -712,9 +709,8 @@ theorem sequence_trace_numeral_data
       (row_index_mem_of_domain A trace (length + 1) index hTrace (by omega))
     balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality,
       successor_term_congr_of_equality]
-  · exact FirstOrder.Derives.eq_trans (FirstOrder.Derives.eq_symm hCode)
-      (FirstOrder.Derives.eq_trans hFinal
-        (function_application_term_congr_argument_of_equality trace _ _ hDomain))
+  · balance [FirstOrder.Derives.eq_trans, FirstOrder.Derives.eq_symm,
+    function_application_term_congr_argument_of_equality]
 
 end ProofT
 end FormalSystem

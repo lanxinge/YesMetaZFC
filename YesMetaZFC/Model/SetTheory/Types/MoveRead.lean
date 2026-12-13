@@ -184,10 +184,10 @@ theorem tm_type_source_l (C κ k n Z E δ e ν t : (N).Domain) {ξ β A B U D c 
     have eq := (layer b V ((add b).mp hb)).mp hv
     have flat := eq ▸ (fn h n V).mp hh
     have agree := (tm_assign_iff_l hZF names assign tuple flat).mp (eq ▸ (mat b V h).mp matrix)
-    exact (query b V h eq agree).mp truth
+    balance [Iff.mp, query]
   · intro truth
     let b : (N).Domain := ⟨β, ZF.v_ordinal_mem_l Q hZF hY hβ⟩
-    let V : (N).Domain := ⟨A, ZF.v_mem_l Q hZF hA hY hβ⟩
+    let V : (N).Domain := ⟨A, by balance [ZF.v_mem_l]⟩
     obtain_dep ⟨h, flat, agree⟩ := fn_recode_l Q K hZF (fn0_function_l (ZF.modelsKP hZF) tuple)
     have hhY := v_subset_mem_l Q hY V.property
       (fp_function_rank_l Q hZF hω hA hων (fun i hi => ZF.v_ordinal_mem_l Q hZF hA (hων i (hω.transitive (ZF.modelsKP hZF) _ hn i hi))) flat)

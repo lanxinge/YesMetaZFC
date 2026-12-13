@@ -214,7 +214,7 @@ theorem Ts_program_d.query_exists_l {ω n κ τ m U w D b a z : M.Domain}
   obtain_dep ⟨C, col, orig, params⟩ := prog.columns U N names v valid
   obtain_dep ⟨q, pair⟩ := (I).total z C
   exact_pack ⟨q, (prod q).mpr ⟨z, prog.natural, C, (seq C).mpr ⟨b, prog.length, col⟩, pair⟩,
-    hc, N, C, v, names, fn0_of_function_l (ZF.modelsKP hZF) col, orig, params, ⟨h₀, rfl, h₂, h₃, h₄, h₅, h₆⟩, pair⟩
+    hc, N, C, v, names, by balance [fn0_of_function_l] , orig, params, ⟨h₀, rfl, h₂, h₃, h₄, h₅, h₆⟩, pair⟩
 
 theorem Ts_query_d.unique_l {ω n κ τ m U w b a z q q' : M.Domain} {σ : Fin 7 → M.Domain}
     (prog : Ts_program_d hZF ω n b σ a z) (h : Ts_query_d ω n κ τ m U w b σ z q)
@@ -238,7 +238,7 @@ theorem Ts_query_d.unique_l {ω n κ τ m U w b a z q q' : M.Domain} {σ : Fin 7
     · exact (f.1.2 (σ j) x (v j) hx (pa j)).symm ▸ pb j
   have eqC := (fn0_function_l (ZF.modelsKP hZF) fc).1.1.eq_of_pairMember_iff hZF.1
     (fn0_function_l (ZF.modelsKP hZF) fc').1.1 (fun i x =>
-      ⟨carry fc orig orig' params params' i x, carry fc' orig' orig params' params i x⟩)
+      ⟨by balance [carry] , by balance [carry]⟩)
   exact kpair_unique_l M hZF.1 pair (eqC.symm ▸ pair')
 
 end YesMetaZFC.SetTheory.Internal
@@ -306,7 +306,7 @@ theorem ts_subtype_realized_l {ω n κ τ m U w b a z : M.Domain} (hω : M.IsOme
   · intro real
     obtain_dep ⟨q, _, code⟩ := prog.query_exists_l hZF type.pool
       (ts_parameters_rank_l hZF hω prog.finite hm hκ hτ hτκ hB constants hA small pool sub)
-    exact ⟨hτκ, real.1, q, code, (code.read_l hZF hω prog hY model type hκ hτ hτκ hm hA small pool).mpr real⟩
+    exact ⟨hτκ, real.1, q, code, by balance [Iff.mpr, code.read_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -516,7 +516,7 @@ theorem ts_program_sat_l {d} (ρ : Env M d) (ω n b a z : Term d) (σ : Fin 7 �
       (Fin.cases h₅ (Fin.cases h₆ (fun j => Fin.elim0 j))))))), ?_, columns, code, compile⟩
     intro j hj
     simp only [Fin.exists_fin_succ, Fin.exists_fin_zero, or_false]
-    exact cover j hj
+    balance [cover]
   · intro p
     refine_pack ⟨p.finite, p.length, p.natural, p.prefix_bound, p.slots 0, p.slots 1, p.slots 2, p.slots 3,
       p.slots 4, p.slots 5, p.slots 6, ?_, p.columns, p.code, p.compile⟩
@@ -804,7 +804,7 @@ theorem ts_template_up_l {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω)
         (⟨x.val, ZF.v_mono_l Q hZF hX hY sub x.val x.property⟩ : {x // M.mem x Y})) ρ) ts_template_m := by
   let e : {x // M.mem x X} → {x // M.mem x Y} :=
     fun x => ⟨x.val, ZF.v_mono_l Q hZF hX hY sub x.val x.property⟩
-  let ε := image_env_l (N := rt_model_l Y ⟨⟨ω, ZF.v_mono_l Q hZF hX hY sub ω hwX⟩⟩) e ρ
+  let ε := image_env_l (N := rt_model_l Y ⟨⟨ω, by balance [ZF.v_mono_l]⟩⟩) e ρ
   have hwY := ZF.v_mono_l Q hZF hX hY sub ω hwX
   intro truth
   obtain_dep ⟨hκ, hτ, hτκ, hm⟩ := ts_below_guard_l (v_transitive_l Q hX) _ (ZF.modelsKP hZF)

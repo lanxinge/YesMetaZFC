@@ -52,7 +52,7 @@ theorem native_value {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :
   | neg φ ih => exact not_congr (ih ρ)
   | conj φ ψ ih ik => exact and_congr (ih ρ) (ik ρ)
   | disj φ ψ ih ik => exact (prop_join_iff _ _).trans (or_congr (ih ρ) (ik ρ))
-  | imp φ ψ ih ik => exact imp_congr (ih ρ) (ik ρ)
+  | imp φ ψ ih ik => balance [imp_congr, ih, ik]
   | iff φ ψ ih ik =>
     exact (show ((_ → _) ∧ (_ → _)) ↔ (_ ↔ _) from
       ⟨fun ⟨h, k⟩ => ⟨h, k⟩, fun h => ⟨h.mp, h.mpr⟩⟩).trans (iff_congr (ih ρ) (ik ρ))

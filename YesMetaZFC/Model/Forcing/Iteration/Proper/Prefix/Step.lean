@@ -41,7 +41,7 @@ theorem row_cut_step_l {α B R b D V N τ p β E S q γ F T q' σ K ν}
   obtain_dep ⟨_, hxq, hxc⟩ := k.splice q p c x hq hpq hcp.1 hcp.2.2 hxsp
   refine_balance [l.tail]
   intro d hdx
-  have hdq : Below_d M E S E d q := ⟨hdx.1, hdx.2.1, h'.order.trans d x q hdx.1 hx hq hdx.2.2 hxq⟩
+  have hdq : Below_d M E S E d q := ⟨hdx.1, hdx.2.1, by balance [h'.order.trans, hdx.1, hdx.2.2]⟩
   obtain_dep ⟨e, hed, s, a', u, he⟩ := row_quot_decide_l hK hσK d hdq
   have heq := below_trans_l h'.order hq hed hdq
   have hex := below_trans_l h'.order hx hed hdx

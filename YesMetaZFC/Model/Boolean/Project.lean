@@ -82,11 +82,11 @@ theorem value_congr {s n c} (φ : Project.Formula s n) (ρ τ : Env 𝔹 n) (h :
     | subset => exact 𝔹.agree_iInf (fun G => 𝔹.agree_imp
         (𝔹.agree_mono (h (ts 0)) (stable_agree 𝔹 (stable_set 𝔹 G) _ _))
         (𝔹.agree_mono (h (ts 1)) (stable_agree 𝔹 (stable_set 𝔹 G) _ _)))
-  | neg φ ih => exact 𝔹.agree_neg (ih _ _ h)
-  | conj φ ψ ih ik => exact 𝔹.agree_meet (ih _ _ h) (ik _ _ h)
-  | disj φ ψ ih ik => exact 𝔹.agree_join (ih _ _ h) (ik _ _ h)
-  | imp φ ψ ih ik => exact 𝔹.agree_imp (ih _ _ h) (ik _ _ h)
-  | iff φ ψ ih ik => exact 𝔹.agree_iff (ih _ _ h) (ik _ _ h)
+  | neg φ ih => balance [𝔹.agree_neg, ih]
+  | conj φ ψ ih ik => balance [𝔹.agree_meet, ih, ik]
+  | disj φ ψ ih ik => balance [𝔹.agree_join, ih, ik]
+  | imp φ ψ ih ik => balance [𝔹.agree_imp, ih, ik]
+  | iff φ ψ ih ik => balance [𝔹.agree_iff, ih, ik]
   | forallE φ ih => exact 𝔹.agree_iInf (fun G => ih _ _ (env_push 𝔹 h G G (by
       rw [eq_refl]; exact 𝔹.le_top _)))
   | existsE φ ih => exact 𝔹.agree_iSup (fun G => ih _ _ (env_push 𝔹 h G G (by
@@ -109,9 +109,9 @@ theorem closure_valid {s n} (φ : Project.Formula s n) (ρ : Env 𝔹 0)
     (h : ∀ b, 𝔹.le 𝔹.top (value 𝔹 φ ⟨b, ρ.free⟩)) :
     𝔹.le 𝔹.top (value 𝔹 (Formula.forallClosure n φ) ρ) := by
   induction n with
-  | zero => exact h ρ.bound
+  | zero => balance [h]
   | succ n ih =>
-    apply ih (.forallE φ)
+    refine_balance [ih]
     intro b
     change 𝔹.le 𝔹.top (𝔹.iInf (fun G : BV_graph.{u, u} B => value 𝔹 φ ((⟨b, ρ.free⟩ : Env 𝔹 n).push G)))
     apply (𝔹.le_iInf_iff _ _).mpr

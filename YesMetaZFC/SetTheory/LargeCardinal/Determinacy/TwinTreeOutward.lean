@@ -208,8 +208,8 @@ theorem qs_input_sat_l (hZF : M.Models ZF) {φ : Formula 1 4} (hc : φ.FreeClose
   · rintro ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,h16,h17,h18,h19,h20,h21⟩
     let link : Nr_link_d hZF h15 (ρ.bound 7) (ρ.bound 54) (ρ.bound 55) (ρ.bound 56) (ρ.bound 57) (ρ.bound 58) (ρ.bound 59) (ρ.bound 60) (ρ.bound 61) (ρ.bound 62) (ρ.bound 63) (ρ.bound 64) (ρ.bound 65) (ρ.bound 66) (ρ.bound 67) (ρ.bound 68) (ρ.bound 69) := ⟨h16,h17⟩
     refine_pack ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15,link,?_,?_,h20,h21⟩
-    · exact (qs_tree_sat_l hZF (dq_signed_closed_l hc true) ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 70) link.tree).mp h18
-    · exact (qs_tree_sat_l hZF (dq_signed_closed_l hc false) ρ (a 2) (a 6) (a 7) (a 9) (a 0) (a 10) (a 65) (a 54) (a 55) (a 59) (a 60) (a 61) (a 62) (a 63) (a 64) (a 66) (a 67) (a 68) (a 69) (a 71) link.tree).mp h19
+    · balance [Iff.mp _ h18, qs_tree_sat_l, dq_signed_closed_l, a]
+    · balance [Iff.mp _ h19, qs_tree_sat_l, dq_signed_closed_l, a]
   · intro h
     refine_pack ⟨h.omega,h.model,h.transitive,h.rank,h.theory,h.inside,h.source_truth,h.large,h.collapse,h.bound,
       h.order,h.positive,h.nonzero,h.sh,h.gn,h.joint,h.link.tree,h.link.projections,?_,?_,h.params,h.checks⟩
@@ -507,7 +507,7 @@ private theorem td_reflected_l (N : Structure.{u}) (hZFC : N.Models ZFC) (ρ : E
   have values : Env_val_d hN η ξ := by
     intro t
     cases t with
-    | bound i => exact hv _ _ (checks i)
+    | bound i => balance [hv, checks]
     | free _ => exact hv _ _ (checks 0)
   have forced : Forces_d N (ρ.bound 13) (ρ.bound 14) (ρ.bound 13) td_cover0_m η (ρ.bound 15) :=
     (forces_env_l hN.1 td_cover0_m td_cover0_closed_l
@@ -515,9 +515,7 @@ private theorem td_reflected_l (N : Structure.{u}) (hZFC : N.Models ZFC) (ρ : E
   have covered := (forcing_truth_l O hN generic td_cover0_m td_cover0_closed_l η ξ values).mp ⟨_, hp, forced⟩
   have cover := (td_cover_sat_l (kp_pair_l (ZF.modelsKP hE)) hE.1 ξ
     (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)).mp covered
-  have result := td_generic_dichotomy_l hZFC hw hd rank hA ha pair space tree pair' space' tree'
-    collapse order O generic hp e hi he hv cover
-  exact (td_output_sat_l hN ρ).mpr result
+  balance [Iff.mpr, td_output_sat_l, td_generic_dichotomy_l]
 
 variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hM" => ZFC.models_zf_l hZFC
@@ -558,7 +556,7 @@ theorem td_ground_l {ω δ A X a Γ Y F T Λ Z G S C Q p : M.Domain}
     (.bound 13) (.bound 14) (.bound 13) (.bound 15) rfl rfl rfl rfl
     (fun N _ hN ρ O input U generic hp => td_reflected_l N hN ρ O input U generic hp)
     hM hZFC ρ O hp hn ((td_input_sat_l hM ρ).mpr input)
-  exact (td_output_sat_l hM ρ).mp result
+  balance [Iff.mp, td_output_sat_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -743,7 +741,7 @@ theorem td_determinacy_l {ω δ A X a Γ Y F T Λ Z G S C Q p : M.Domain}
   obtain_dep ⟨cover, winning⟩ := td_ground_l hZFC hw hd rank hA ha pair space tree pair' space' tree'
     collapse order hp hn η checks force
   exact ⟨fun x fx => ⟨disjoint x, fun no => (cover x fx).elim id (fun yes => (no yes).elim)⟩,
-    td_winner_l hM hw (ZFC.dc_l K hZFC hw) pair space tree pair' space' tree' disjoint winning⟩
+    by balance [td_winner_l, ZFC.dc_l]⟩
 
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -849,7 +847,7 @@ theorem Qs_cover_data_d.no_minimum_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have payoff x (fx : M.IsSetFunctionFromTo I x (ρ.bound 0) (ρ.bound 0)) :
       Tp_projection_d I (ρ.bound 0) (ρ.bound 0) (ρ.bound 65) (ρ.bound 68) (ρ.bound 70) x ↔ M.mem x A.val := by
     have fx' : M.IsSetFunctionFromTo I x w.val w.val := by simpa only [ew] using fx
-    let y : L.Domain := ⟨x,Relative.lr_real_l hZF space ((space.2 x).mpr fx')⟩
+    let y : L.Domain := ⟨x,by balance [Relative.lr_real_l, Iff.mpr, space.2]⟩
     have reads p (q : Lq_signed_d hZF φ p (ρ.bound 0) (ρ.bound 10) x) : Jp_sign_d p y A := by
       have q' : Lq_signed_d hZF φ p w.val a.val y.val := by simpa only [ew,ea] using q
       balance [q'.sign_l]
@@ -1049,7 +1047,7 @@ theorem qs_derived_det_l {φ : Formula 1 4} (hc : φ.FreeClosed) {c X R d Y S₀
   obtain_dep ⟨e,elem,values⟩ := returned.project_l I hZF hw source.1 target.1
   have eqω : (e ω).val = ω.val := returned.1.1.1.2 _ _ _ (values ω)
     (returned.omega_l I hZF hw trans (v_transitive_l I rank) source target ω.property)
-  have eqκ : (e κ).val = K := returned.1.1.1.2 _ _ _ (values κ) image
+  have eqκ : (e κ).val = K := by balance [returned.1.1.1.2, values]
   have hw' : M.IsOmega (e ω).val := eqω.symm ▸ hw
   have cert' : Zc_model_d I (e ω).val d Y S₀ := eqω.symm ▸ certificate.map_l hZF hw target.1 returned
   have card : M.IsUncountableCardinal I (e ω).val (e κ).val := by simpa only [eqω,eqκ] using hK
@@ -1117,7 +1115,7 @@ theorem Td_winner_d.outward_l {b : Bool} {ω A Y F T Z G S H J B W σ : M.Domain
     · intro hn
       obtain ⟨k, hk, rfl⟩ := (he J n).mp hn
       obtain_dep ⟨hkw, even⟩ := (winner.turns k).mp hk
-      exact ⟨(image_member_l e hi he).mpr hkw, (image_even_l hM hN e hi he hw).mp even⟩
+      exact ⟨(image_member_l e hi he).mpr hkw, by balance [Iff.mp, image_even_l]⟩
     · rintro ⟨hn, even⟩
       obtain ⟨k, hk, rfl⟩ := (he ω n).mp hn
       exact (image_member_l e hi he).mpr ((winner.turns k).mpr

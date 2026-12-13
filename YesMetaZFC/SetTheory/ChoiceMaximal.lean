@@ -105,7 +105,7 @@ theorem ch_max_subset_l (Z : M.Models ZFC) {X Q}
       (hR s).trans (exists_congr fun j => hr.2 j s)
     refine chain R A ⟨fun s hs => by
       obtain ⟨j, hj, hjs⟩ := (rows s).mp hs
-      exact good j hj s hjs, ?_⟩ (fun x => (readA x).trans ⟨
+      balance [good] , ?_⟩ (fun x => (readA x).trans ⟨
       fun ⟨j, s, hj, hs, hx⟩ => ⟨s, (rows s).mpr ⟨j, hj, hs⟩, hx⟩,
       fun ⟨s, hs, hx⟩ => by
         obtain ⟨j, hj, hs⟩ := (rows s).mp hs

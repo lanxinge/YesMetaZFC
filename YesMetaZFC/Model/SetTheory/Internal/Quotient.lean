@@ -136,7 +136,7 @@ theorem Qt_map_d.kernel_l (hE : Extensional M) {A E q C x y B D : M.Domain}
   apply hE.eq_of_same_members B D
   intro z
   exact (hB z).trans ((and_congr_right fun _ =>
-    ⟨he.trans y x z (he.symm x y hxy), he.trans x y z hxy⟩).trans (hD z).symm)
+    ⟨by balance [he.trans, he.symm] , he.trans x y z hxy⟩).trans (hD z).symm)
 
 /-- 任何在等价类上为常值的实际函数，都唯一地通过商映射分解。 -/
 theorem qt_descend_l (hZF : M.Models ZF) {A q C Y f : M.Domain} (hq : Fn0_d A C q)
@@ -160,7 +160,7 @@ theorem qt_descend_l (hZF : M.Models ZF) {A q C Y f : M.Domain} (hq : Fn0_d A C 
     (fun B _ u v hu hv => by
       obtain_dep ⟨x, hx, hxu⟩ := (sat B u).mp hu
       obtain_dep ⟨y, hy, hyv⟩ := (sat B v).mp hv
-      exact hc x y B u v hx hy hxu hyv)
+      balance [hc])
     (fun B y _ hy => ((sat B y).mp hy).elim fun _ hx => (hf.bound_l hx.2).2)
   have fn := fn0_of_function_l (ZF.modelsKP hZF) hg
   have law x B y (hx : Rd_entry_d x B q) (hy : Rd_entry_d x y f) : Rd_entry_d B y g :=

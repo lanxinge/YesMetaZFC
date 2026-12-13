@@ -66,8 +66,8 @@ theorem ep_bad_desc_bound_l {ω κ K L X R F J O Z A p T S q c C W d Y V j W' g 
     obtain_dep ⟨y', hy', hyy⟩ := hj.1.1.2.2 y hy
     have hyH' := ((target.2 y' H').mp ((hj.relation_l I hZF source.omega model target.1 hyy hHH).mp hyH)).2.2
     obtain_dep ⟨A₀, R₀, _, _, edge, _⟩ := (relation x y x' y' hxx hyy).mp hxy
-    exact (hj.relation_l I hZF source.omega model target.1 hxx hHH).mpr
-      ((target.2 x' H').mpr ⟨hx', hH', hull'.closed_l hZF.1 hyH' edge⟩)
+    balance [Iff.mpr, hj.relation_l, source.omega, target.1,
+      ((target.2 x' H').mpr ⟨hx', hH', hull'.closed_l hZF.1 hyH' edge⟩)]
   have all := wf_desc_invariant_l hZF source.omega fn desc hz hzE initial closed
   exact ⟨B, hB, fun i E hiE => ep_repr_bounded_l hZF source family system limit hn ha hD ht tc tv hB (all i E hiE)⟩
 

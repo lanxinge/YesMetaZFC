@@ -73,7 +73,7 @@ theorem exists_membershipWellOrderType_of_subsetOrdinal
       rcases hLeast value hValue with hSame | hLeastValue
       · exact Or.inl hSame
       · exact Or.inr <| (hRelation least value).mpr
-          ⟨hSubset least hLeastSubset,
+          ⟨by balance [hSubset] ,
             hSubset value hValue, hLeastValue⟩
   rcases wellOrderType_existsUnique hZF 𝕀 hOrder with
     ⟨orderType, hOrderType, _⟩
@@ -164,8 +164,7 @@ theorem orderType_hasCofinalSequence
         ⟨index, _, hIndexValue⟩
       exact ⟨index, hIndexValue⟩
     · rintro ⟨index, hIndexValue⟩
-      exact hSequenceFunction.output_mem_of_pairMember
-        hIndexValue
+      balance [hSequenceFunction.output_mem_of_pairMember]
   have hSequenceLimit :
       ℳ.IsOrdinalSequenceLimit 𝕀
         α sequence orderType :=

@@ -122,7 +122,7 @@ theorem function_equality_of_extensional_agreement
         unfold Context.substituteFree Δ FreshVariable.extendContext
         congr 1
         funext formula
-        exact Formula.substituteFree_of_renaming _ formula
+        balance [Formula.substituteFree_of_renaming]
       rw [hContext] at hAt'
       exact hAt'
     simpa [τ, ρ, body, Context.substituteFree,
@@ -165,13 +165,12 @@ theorem function_equality_of_extensional_agreement
         (FirstOrder.Derives.eq_refl _) (FirstOrder.Derives.imp_elim
           (FirstOrder.Derives.context_weaken_cons (hPointwiseAt (member)₀ₘ))
           (FirstOrder.Derives.assumption List.mem_cons_self))
-    exact Metatheory.Derives.guarded_conj_congr_m hDomains hValues
+    balance [Metatheory.Derives.guarded_conj_congr_m]
   have hMembershipAgreement : Γ ⊢ₘ[T] membership_agreement left right := by
     unfold membership_agreement
     apply FirstOrder.Derives.forall_intro
-    exact Metatheory.Derives.iff_trans hLeftCoordinateIff
-      (Metatheory.Derives.iff_trans hCoordinateAgreement
-        (Metatheory.Derives.iff_symm hRightCoordinateIff))
+    balance [Metatheory.Derives.iff_trans hLeftCoordinateIff, Metatheory.Derives.iff_trans,
+      Metatheory.Derives.iff_symm]
   have hExtensionality : Γ ⊢ₘ[T]
       extensionality_instance left right := by
     exact FirstOrder.Derives.theory_weaken
@@ -197,7 +196,7 @@ theorem function_equality_of_finite_values
       ((sequence.weakenBound SetSort.set ·ₘ (.bvar .here)) ≐ₘ
         (standard.weakenBound SetSort.set ·ₘ (.bvar .here))) := by
     apply bounded_forall_of_bound_eq hDomain
-    apply bounded_forall_numeral_intro C elements.length
+    refine_balance [bounded_forall_numeral_intro]
     intro index hIndex
     have hAt := standard_sequence_getElem?_value (Γ := Γ) S
       (List.getElem?_eq_getElem hIndex)

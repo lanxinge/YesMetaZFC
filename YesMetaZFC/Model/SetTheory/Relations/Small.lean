@@ -233,10 +233,10 @@ theorem Smap_d.small_raw_l {ω c X R c' Y S q B H : M.Domain}
     apply (smem_formula_l I hm ⟨⟨B, hB⟩⟩ φ ⟨ρ.bound, ρ.free⟩).mp
     rw [Formula.satisfies_forallMem_iff]
     intro a ha
-    exact (sc_small_sat_l (ZF.modelsKP hZF) hX _ _ .newest).mpr (small.mono_l (trans a.val ha))
+    balance [Iff.mpr, sc_small_sat_l, ZF.modelsKP, (small.mono_l (trans a.val ha))]
   have moved := (smap_source_l I hZF hω hm.1 model hq φ
     (by simp -implicitDefEqProofs [φ, Formula.forallMem, Definitional.Formula.FreeClosed])
     ρ η (fun _ => hBH)).mp valid
-  exact (rr_small_native_l I model.2.1 ⟨H, hH⟩).mp moved
+  balance [Iff.mp, rr_small_native_l, model.2.1]
 
 end YesMetaZFC.SetTheory.Internal

@@ -209,7 +209,7 @@ theorem co_condition_history_seed_l {ω Ω z c X R κ J P a NS χ K Pow S γ T Q
     have kγ := diag.order.ordinal.transitive i iγ k sk.predecessor_mem
     have kΩ : M.mem k Ω := by
       rcases ((hγ i).mp iγ).imp (fun h => h) (Z.1.eq_of_same_members i Ω) with iΩ | eq
-      · exact hΩ.1.transitive i iΩ k sk.predecessor_mem
+      · balance [hΩ.1.transitive, sk.predecessor_mem]
       · subst i
         exact (it_successor_not_limit_l Z.1 (hΩ.1.mem sk.predecessor_mem) sk regΩ.isLimitOrdinal).elim
     obtain_dep ⟨b,V,W,kb,_,model,en⟩ := stages k kγ
@@ -252,7 +252,7 @@ theorem co_condition_history_seed_l {ω Ω z c X R κ J P a NS χ K Pow S γ T Q
   obtain_dep ⟨q,code⟩ := rt_tuple_exists_l kp v
   have last : Co_c1_last0_d v := ⟨hγ,zc,Ωd,(co_member0_iff_l kp).mpr ⟨trY,dst⟩,it_map0_iff_l.mpr ⟨p,pair,pj⟩,
     kΩ,JJ,ab,co_ns_trace0_iff_l.mpr trace⟩
-  exact ⟨⟨q,v,co_hchi_tuple_l CM hw reg wχ layer code slots,code,⟨cert,last⟩,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,
+  exact ⟨⟨q,v,by balance [co_hchi_tuple_l] ,code,⟨cert,last⟩,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,
     prod,ops,codes,tr,inside,original,⟨u,iK,inj⟩⟩,rfl,rfl,rfl⟩
 
 /-- 原 Ulam 调度的实际历史选作无附加任务的默认扩壳种子。 -/

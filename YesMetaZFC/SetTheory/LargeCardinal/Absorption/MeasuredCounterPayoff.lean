@@ -66,7 +66,7 @@ theorem nm_counterexample_close_l {Ω A κ : M.Domain} (hw : M.IsOmega Ω)
   let ν : Env S 3 := ⟨fun i => [w,μ,A₁].get i,fun _ => w⟩
   let φ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have fc : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
-  have fν : Formula.satisfies ν φ := (fn0_sat_l srcZF.1 ν _ _ _).mpr (fn0_of_function_l (ZF.modelsKP srcZF) fn)
+  have fν : Formula.satisfies ν φ := by balance [Iff.mpr, fn0_sat_l, srcZF.1, fn0_of_function_l]
   have f₀ := fn0_function_l (ZF.modelsKP old)
     ((fn0_sat_l old.1 (image_env_l e₀ ν) _ _ _).mp ((pe₀ φ fc ν).mp fν))
   obtain ⟨σ₀,name₀⟩ := rp_name_exists_l old clock₀ f₀ prod₀

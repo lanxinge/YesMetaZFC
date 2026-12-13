@@ -149,7 +149,7 @@ end
     Term.renameMapped (σ := HSignature σ)
       (VariableRenaming.weaken introduced) VariableRenaming.id
       (liftTerm term)
-  balance [liftTerm_renameMapped, VariableRenaming.weaken]
+  balance [liftTerm_renameMapped]
 
 @[simp] theorem liftFormula_weakenBound
     {bound free : SortContext σ} (introduced : σ.SortSymbol)
@@ -163,7 +163,7 @@ end
     Formula.renameMapped (σ := HSignature σ)
       (VariableRenaming.weaken introduced) VariableRenaming.id
       (liftFormula formula)
-  balance [liftFormula_renameMapped, VariableRenaming.weaken]
+  balance [liftFormula_renameMapped]
 
 @[simp] theorem liftVariableSubstitution_liftBound
     {source targetBound targetFree : SortContext σ}
@@ -210,7 +210,7 @@ end
         (bound := bound) (free := free) :
       VariableSubstitution (HSignature σ) bound bound free) := by
   funext resultSort entry
-  exact liftTerm_bvar entry
+  balance [liftTerm_bvar]
 
 @[simp] theorem liftVariableSubstitution_freeId
     {bound free : SortContext σ} :
@@ -222,7 +222,7 @@ end
         (bound := bound) (free := free) :
       VariableSubstitution (HSignature σ) free bound free) := by
   funext resultSort entry
-  exact liftTerm_fvar entry
+  balance [liftTerm_fvar]
 
 @[simp] theorem liftVariableSubstitution_instantiateTop
     {bound free : SortContext σ} {sort : σ.SortSymbol}
@@ -237,7 +237,7 @@ end
   cases entry with
   | here => rfl
   | there previous =>
-      exact liftTerm_bvar previous
+      balance [liftTerm_bvar]
 
 @[simp] theorem liftVariableSubstitution_abstractBound
     {bound free : SortContext σ} (introduced : σ.SortSymbol) :
@@ -251,7 +251,7 @@ end
       VariableSubstitution (HSignature σ) bound
         (introduced :: bound) free) := by
   funext resultSort entry
-  exact liftTerm_bvar (.there entry)
+  balance [liftTerm_bvar]
 
 @[simp] theorem liftVariableSubstitution_abstractFreeTop
     {bound free : SortContext σ} {sort : σ.SortSymbol} :
@@ -268,7 +268,7 @@ end
   cases entry with
   | here => rfl
   | there previous =>
-      exact liftTerm_fvar previous
+      balance [liftTerm_fvar]
 
 @[simp] theorem liftSubstitution_instantiateTop
     {bound free : SortContext σ} {sort : σ.SortSymbol}
@@ -438,7 +438,7 @@ end
       (VariableRenaming.weaken introduced)) =
     Term.renameMapped (σ := HSignature σ) VariableRenaming.id
       (VariableRenaming.weaken introduced) (liftTerm term)
-  balance [liftTerm_renameMapped, VariableRenaming.weaken]
+  balance [liftTerm_renameMapped]
 
 @[simp] theorem liftFormula_weakenFree
     {bound free : SortContext σ} (introduced : σ.SortSymbol)
@@ -451,7 +451,7 @@ end
       (VariableRenaming.weaken introduced)) =
     Formula.renameMapped (σ := HSignature σ) VariableRenaming.id
       (VariableRenaming.weaken introduced) (liftFormula formula)
-  balance [liftFormula_renameMapped, VariableRenaming.weaken]
+  balance [liftFormula_renameMapped]
 
 @[simp] theorem liftTerm_instantiateTop
     {bound free : SortContext σ} {sort resultSort : σ.SortSymbol}
@@ -559,8 +559,8 @@ theorem liftArguments_not_usesWitness
   | .nil => simp [liftArguments, Arguments.usesWitness]
   | .cons head tail =>
       simp only [liftArguments_cons, Arguments.usesWitness, not_or]
-      exact ⟨liftTerm_not_usesWitness witnessSort witnessIndex head,
-        liftArguments_not_usesWitness witnessSort witnessIndex tail⟩
+      exact ⟨by balance [liftTerm_not_usesWitness] ,
+        by balance [liftArguments_not_usesWitness]⟩
 
 end
 
@@ -863,7 +863,7 @@ theorem liftHenkin {T : Theory σ}
   change Provable (liftTheory T)
     (Context.discharge (Γ.map liftFormula) (liftFormula formula))
   rw [← liftFormula_discharge]
-  exact Provable.liftHenkin hFormula
+  balance [Provable.liftHenkin]
 
 end Derives
 
@@ -968,8 +968,7 @@ theorem models_henkinReduct
     (hModels : Theory.Models M (liftTheory T)) :
     Theory.Models (henkinReduct M) T := by
   intro sentence hSentence
-  exact (trueIn_liftFormula sentence).mp
-    (hModels (liftFormula sentence) (liftTheory_mem hSentence))
+  balance [Iff.mp, trueIn_liftFormula, hModels, liftTheory_mem]
 
 /-- 原签名语义后承提升为 Henkin 签名语义后承。 -/
 theorem semanticallyEntails_lift
@@ -978,8 +977,7 @@ theorem semanticallyEntails_lift
     Theory.SemanticallyEntails.{u, max u v, w, x}
       (liftTheory T) (liftFormula sentence) := by
   intro M hModels
-  exact (trueIn_liftFormula sentence).mpr
-    (hEntails (henkinReduct M) (models_henkinReduct hModels))
+  balance [Iff.mpr, trueIn_liftFormula, (hEntails (henkinReduct M) (models_henkinReduct hModels))]
 end HenkinSignature
 end FirstOrder
 end Logic

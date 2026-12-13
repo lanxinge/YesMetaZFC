@@ -81,7 +81,7 @@ theorem two_step_image_pick_l {ω χ H c J d N K D F q} (O : Cond_order_d M B R 
   obtain_dep ⟨s, p, hsN, hpN, hsp, hp, hs⟩ := ng_member_pick_l hZFC hω hχ hωχ hH hJ O hU
     hS he hB hR hz htN hFN hm hq hty hY hyY
   obtain_dep ⟨x, hx, hxD⟩ := (hF.2 s p).mp hsp
-  exact_pack ⟨x, p, s, selem_kpair_closed_l hZFC hω hχ hωχ hH hJ hS he hpN hsN hx, hxD, hp, hx, hs⟩
+  exact_pack ⟨x, p, s, by balance [selem_kpair_closed_l] , hxD, hp, hx, hs⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Image

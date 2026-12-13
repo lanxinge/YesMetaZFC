@@ -50,7 +50,6 @@ def Ra_column_amen_d (B Q ρ : M.Domain) : Prop :=
 theorem Ra_closed_d.column_amen_l {B Q ρ : M.Domain}
     (h : Ra_closed_d Q B) (low : M.MemberSubset ρ B) : Ra_column_amen_d B Q ρ := by
   intro ξ hξ t ht U W pair prod V cut
-  have uB := h.1 .pair t t t ht ht ht U pair
   balance [h.2, h.1, low]
 
 private theorem ra_r1_query_mem_l (Z : M.Models ZF) {ω A β B ρ x t j s b q : M.Domain}
@@ -67,8 +66,7 @@ private theorem ra_r1_query_mem_l (Z : M.Models ZF) {ω A β B ρ x t j s b q : 
   obtain_dep ⟨w, hw', nat⟩ := KPi.exists_omega_l K
   have jb := ja_natural_mem_l Z hB xb ((nat j).mp ((hw'.eq_l Z.1 hw).symm ▸ jw))
   have sb := rd_finite_seq_mem_l Z hw cl xb bw (hs.mono_target_l I sub)
-  have tb := cl .opair j s j jb sb jb t (rd_opair_value_l Z.1 key)
-  balance [cl .opair, rd_opair_value_l, Z.1]
+  balance [cl .opair, rd_opair_value_l, Z.1, cl]
 
 theorem ra_r1_exists_l (Z : M.Models ZF) {ω A α c C ρ p Q : M.Domain} (hw : M.IsOmega ω)
     (oa : M.IsOrdinal α) (hC : Ja_value_d A α C) (sub : M.MemberSubset ρ C)
@@ -80,8 +78,7 @@ theorem ra_r1_exists_l (Z : M.Models ZF) {ω A α c C ρ p Q : M.Domain} (hw : M
   have inc : M.MemberSubset Q B := by
     intro q hq
     obtain_dep ⟨x, t, j, s, tag, key, xr, ⟨b, bw, hs⟩, z, i, a, n, F, r, iw, idx, num, ha, ht⟩ := (hQ q).mp hq
-    have jw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
-    balance [ra_r1_query_mem_l]
+    balance [ra_r1_query_mem_l, oc_pair_natural_l, sc_num_natural_l]
   obtain_dep ⟨e, _, ew⟩ := hw.1.1
   have eb := ((height e).mp (ja_pr1_omega_l Z hw oa hC hρ e ew)).1
   obtain_dep ⟨d, R, hs⟩ := spred_exists_l I Z ⟨e, eb⟩ inc
@@ -99,7 +96,7 @@ theorem Ra_r1_d.query_l (Z : M.Models ZF) {ω A α c C ρ p β B Q d R q t j s b
   let k := ZF.modelsKP Z
   let I := kp_pair_l k
   have jw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
-  refine ⟨ra_r1_query_mem_l Z hw h.index.1 h.level h.height xr jw bw hs key tag, ?_⟩
+  refine ⟨by balance [ra_r1_query_mem_l, h.index.1, h.level, h.height] , ?_⟩
   have row : M.mem q Q ↔ Rd_entry_d x t Q :=
     ⟨fun h => ⟨q, tag, h⟩, fun ⟨q', tag', h⟩ => kpair_unique_l M Z.1 tag' tag ▸ h⟩
   exact ((spred_read_l I k h.model q q).1.trans row).trans

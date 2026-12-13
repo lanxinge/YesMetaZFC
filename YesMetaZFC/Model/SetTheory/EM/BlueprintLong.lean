@@ -84,7 +84,7 @@ theorem bl_place_exists_l {ω κ α H e S : M.Domain}
   obtain_dep ⟨_,j,bj,jy⟩ := (comp b y).mp by'
   have ij := (cl.relation_iff_mem Z I order ai bj).mp
     ((read a b).mpr ⟨gf.input_mem_of_pairMember ai,gf.input_mem_of_pairMember bj,ab⟩)
-  exact inc.2 i (eH.input_mem_of_pairMember ix) j (eH.input_mem_of_pairMember jy) ij x y ix jy
+  balance [inc.2, eH.input_mem_of_pairMember]
 
 /-- 每个实际有限词的序数支撑都是可数的，允许实常元和重复的序数槽。 -/
 private theorem bl_uses_countable_l {ω A p w n S : M.Domain} (hw : M.IsOmega ω)
@@ -172,7 +172,7 @@ theorem bl_rank_l {ω κ α H e B B₀ c X C S T D K o p : M.Domain}
         KPair_d M t l w ∧ Bl_uses_d p w a := readₛ bl_seen_sat_l Z.1 ((ρ.push i).push a) ..
     let β : Env M 3 := ⟨fun i => [h,p,ω].get i,fun _ => p⟩
     let θ : UnarySchema 3 := {
-      code := closedₛ[(Formula.existsMem_freeClosed _ _).mpr ⟨rfl,bl_seen_m_freeClosed _ _ _ _ rfl rfl rfl rfl⟩] Formula.existsMem (.bound 3) (bl_seen_m (.bound 2) (.bound 3) .newest (.bound 1)) }
+      code := closedₛ[(Formula.existsMem_freeClosed _ _).mpr ⟨rfl,by balance [bl_seen_m_freeClosed, Eq.refl]⟩] Formula.existsMem (.bound 3) (bl_seen_m (.bound 2) (.bound 3) .newest (.bound 1)) }
     obtain_dep ⟨U,hU⟩ := ZF.separation_exists_d Z θ β α
     have support a : M.mem a U ↔ M.mem a α ∧ ∃ i, M.mem i ω ∧ ψ.denote ρ i a := by
       refine (hU a).trans (and_congr_right fun _ => ?_)
@@ -248,7 +248,7 @@ theorem bl_rank_l {ω κ α H e B B₀ c X C S T D K o p : M.Domain}
         (hh.2.1 i hi).imp fun t ht => ⟨(rF₀ t).mpr ⟨i,ht.2⟩,ht.2⟩⟩
     obtain_dep ⟨q,qf,qread⟩ := ZF.exists_compositionFunction Z I hf₀ gg
     obtain_dep ⟨P,wp,readP⟩ := wf_membership_l Z X
-    apply wf_no_desc_l Z hw wp (fn0_of_function_l kp qf)
+    refine_balance [wf_no_desc_l Z, fn0_of_function_l]
     intro i j x y ij ix jy
     obtain_dep ⟨_,a,ia,ax⟩ := (qread i x).mp ix
     obtain_dep ⟨_,b,jb,by'⟩ := (qread j y).mp jy

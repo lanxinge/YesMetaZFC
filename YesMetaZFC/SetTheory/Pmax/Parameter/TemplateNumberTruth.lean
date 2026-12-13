@@ -28,7 +28,7 @@ private theorem kq_relation_cover_l {D R U : M.Domain}
     obtain ⟨i,rfl⟩ := rt_term_l s closed.1
     obtain ⟨j,rfl⟩ := rt_term_l t closed.2
     rw [Formula.satisfies_mem_iff]
-    exact edge (w i) (w j)
+    balance [edge]
   | atom s _ t =>
     obtain_dep ⟨i,hi⟩ := rt_term_l (t 0) (closed 0)
     obtain_dep ⟨j,hj⟩ := rt_term_l (t 1) (closed 1)
@@ -135,7 +135,7 @@ theorem Kq_num_domain_d.truth_l {E : Structure.{v}} (ZE : E.Models ZF)
   let dec (a x : E.Domain) : Prop := Rd_entry_d a x (e c.H) ∨ ∃ i, a = e (c.tag i) ∧ x = r i
   have unique {a x y} (h : dec a x) (h' : dec a y) : x = y := by
     rcases h with h | ⟨i,ai,xi⟩ <;> rcases h' with h' | ⟨j,aj,yj⟩
-    · exact fH.1.2 a x y h h'
+    · balance [fH.1.2]
     · exact (sep j (aj ▸ fH.input_mem_of_pairMember h)).elim
     · exact (sep i (ai ▸ fH.input_mem_of_pairMember h')).elim
     · exact xi.trans ((congrArg r (c.distinct (ei (ai.symm.trans aj)))).trans yj.symm)

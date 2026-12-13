@@ -95,7 +95,7 @@ theorem generic_function_l {X Y b} (hb : U b)
       obtain_dep ⟨v, hv, hvs⟩ := hij
       exact ⟨v, hv, hR r s hrs v hvs⟩
     have hcf := (hp hr).1.2 a c f (sub hrp hac) (sub hrq hdf)
-    exact hcy.symm.trans ((congrArg e hcf).trans hfz)
+    balance [hcy.symm.trans, Eq.trans, congrArg]
   · intro x
     constructor
     · intro hx

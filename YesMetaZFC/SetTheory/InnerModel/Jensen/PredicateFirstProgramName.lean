@@ -157,7 +157,7 @@ theorem Ra_r1_d.hull_native_l (Z : M.Models ZF) {ω A B' α c C S ρ p β B Q d 
     obtain_dep ⟨w, wC, _, _, _, _, _, _, pair⟩ := cert
     have xc := (pair.mem_l M tr wC).1
     have sub : M.MemberSubset ρ H := fun y hy => hull.1 y ((seed y).mpr (.inl hy))
-    exact hull.2.1.2 p ph a n F r ha i iw e ew s (fn.mono_target_l I sub) x xc val
+    balance [hull.2.1.2, fn.mono_target_l]
   intro xH
   have pc := hull.2.1.1 p ph
   have xc := hull.2.1.1 x xH

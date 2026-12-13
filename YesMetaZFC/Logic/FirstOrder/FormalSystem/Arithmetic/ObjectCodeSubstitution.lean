@@ -92,7 +92,7 @@ theorem formula_substituteFree (node : Nat → List α → α) (source target : 
         ((f entry).embedBoundClosed (ProofT.SyntaxTransform.extend [] depth)).weakenBound SetSort.set
       rw [ih]
   rw [he, term_embedBoundClosed]
-  exact hf entry
+  balance [hf]
 
 theorem binary_template (node : Nat → List α → α) (values : Nat → α)
     (template : ProofT.FormulaTemplate.Binary) {free : SetContext} (left right : SetOpenTerm free) :
@@ -149,7 +149,7 @@ theorem formula_renamed (node : Nat → List α → α) (source target : Nat →
           rw [ih]
           rfl
       rw [he]
-      exact hf entry) 0 input
+      balance [hf]) 0 input
   simpa only [ProofT.SyntaxTransform.boundLift, ProofT.SyntaxTransform.freeLift, Formula.substituteMapped_of_renaming] using! h
 
 theorem formula_weakenFree (node : Nat → List α → α) (values : Nat → α) (first : α)

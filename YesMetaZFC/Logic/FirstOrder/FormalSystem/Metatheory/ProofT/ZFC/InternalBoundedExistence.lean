@@ -21,7 +21,7 @@ theorem bounded_exists_duality (body : SetOpenFormula (.set :: free)) :
     exact Classical.byContradiction (fun hn => h (fun input hm hb => hn ⟨input, hm, hb⟩))
   · intro h hn
     obtain_dep ⟨input, hm, hb⟩ := h
-    exact hn input hm hb
+    balance [hn]
 
 /-- 有界存在也覆盖任意内部自然数界；否定方向消费有界全称组合。 -/
 theorem bounded_exists_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -33,9 +33,9 @@ theorem bounded_exists_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
     (hg : PureSourceNumeralSyntax.Graph 𝒩 limit named) :
     FormulaReflects (env.pushFree limit) (ObjectCodeInstantiation.prepend named values) (ObjectBoundedReflection.existsBody body) := by
   have he := numeralValues_prepend hv hl hn hg
-  apply reflection_of_iff h𝒩 _ _ he (bounded_exists_duality body)
+  refine_balance [reflection_of_iff, bounded_exists_duality]
   apply negation_reflection h𝒩 _ _ he
-  apply bounded_forall_reflection h𝒩 env values hv (.neg body) ?_ hl hn hg
+  refine_balance [bounded_forall_reflection]
   intro input hi code hc hg
   balance [negation_reflection, numeralValues_prepend, hBody]
 

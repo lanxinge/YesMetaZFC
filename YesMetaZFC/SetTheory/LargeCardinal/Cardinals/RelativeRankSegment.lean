@@ -37,7 +37,7 @@ theorem smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f : M.Domain}
   have small := sc_small_pull_l hZF source.omega target.transitive hn target.theory κY hμ hp
     ((rf_small_mem_l I (ZF.modelsKP hZF) target.transitive hn hμ).mp
       ((hj.small_l I hZF source.omega hm.1 hn.1 hκμ).mp source.cardinal_small))
-    ⟨fn0_function_l (ZF.modelsKP hZF) pm, fun a b u ha hb => hj.1.2 a b u (pj a u ha) (pj b u hb)⟩
+    ⟨by balance [fn0_function_l] , fun a b u ha hb => hj.1.2 a b u (pj a u ha) (pj b u hb)⟩
   obtain ⟨K₀, ready⟩ := target.rebase_l κY source.below ((rf_small_mem_l I (ZF.modelsKP hZF) target.transitive hn κY).mpr small)
   obtain_dep ⟨P, hPY, product⟩ := ready.square_l hZF ready.cardinal_mem
   obtain_dep ⟨T, hTX, bound, iso⟩ := ep_transitive_code_l hZF source hB hf bij
@@ -147,7 +147,7 @@ theorem ep_rank_restriction_l (hZF : M.Models ZF)
   obtain_dep ⟨p, res, elem⟩ := ep_set_restriction_l hZF source target hm hn hj ha.1 code.1 hAB
     (ep_set_membership_l hZF source target hm hn hj ha code hAB)
   exact_pack ⟨B, b, T, p, hB, (hj.hierarchy_l hZF source.omega source.transitive target.transitive hm hn hαβ hAB).mp rank,
-    (hj.regular_l hZF source.omega source.transitive target.transitive hm hn hαβ).mp regular, hAB, code, res, elem⟩
+    by balance [Iff.mp, hj.regular_l, source.omega, source.transitive, target.transitive] , hAB, code, res, elem⟩
 
 theorem ep_h_rank_enumeration_l (hZFC : M.Models ZFC) {ω χ X κ B : M.Domain}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
@@ -238,7 +238,7 @@ theorem Er_level_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ ℓ B C : M.Do
     ⟨Fin.cases f (Fin.cases B (Fin.cases T (fun _ => κ))), fun _ => κ⟩
     ⟨Fin.cases f' (Fin.cases C (Fin.cases T' (fun _ => ℓ))), fun _ => ℓ⟩
     (Fin.cases hff (Fin.cases hB (Fin.cases hTT (fun _ => hκ))))
-  exact_pack ⟨hj.1.1.output_mem_of_pairMember hB, (hj.hierarchy_l hZF hω hX hY hm hn hκ hB).mp h.hierarchy,
+  exact_pack ⟨hj.1.1.output_mem_of_pairMember hB, by balance [Iff.mp, hj.hierarchy_l, h.hierarchy] ,
     T', f', hT', hf', (wc_iso_sat_l hZF.1 ..).mp (tr.mp ((wc_iso_sat_l hZF.1 ..).mpr iso))⟩
 
 /-- 同一秩层和枚举图进入严格截断；关系码在截断源中由原枚举重新分离。 -/

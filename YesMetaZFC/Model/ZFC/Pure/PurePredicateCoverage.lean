@@ -43,7 +43,7 @@ theorem rel_iff_m {δ : RelationSymbol → Type u} (s : RelationSymbol → Bool)
   intro a
   cases ha : s a with
   | false => rw [outside_m relation_roundtrip same a ha]; exact fun _ => Iff.rfl
-  | true => exact selected_m new a ha
+  | true => balance [selected_m new]
 
 /-- 未选关系相同，选中关系单调，故正公式对整组关系单调。 -/
 theorem positive_m {M : Structure.{0,0,0,u} signature} (s : RelationSymbol → Bool)
@@ -56,7 +56,7 @@ theorem positive_m {M : Structure.{0,0,0,u} signature} (s : RelationSymbol → B
   · intro a
     cases ha : s a with
     | false => rw [outside_m relation_roundtrip same a ha]; exact fun _ => id
-    | true => exact selected_m new a ha
+    | true => balance [selected_m new]
   · intro a ha
     rw [outside_m relation_roundtrip same a ha]
     exact fun _ => Iff.rfl

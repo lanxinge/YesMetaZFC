@@ -88,10 +88,8 @@ theorem ordinalCardinal_existsUnique
       hSame | hκβ
     · have hEq := hSame
       subst β
-      exact hκOrdinal.wellOrder.linear.irrefl κ hβκ hβκ
-    · have hSelf : ℳ.mem κ κ :=
-        hκOrdinal.transitive β hβκ κ hκβ
       balance [hκOrdinal.wellOrder.linear.irrefl]
+    · balance [hκOrdinal.wellOrder.linear.irrefl, hκOrdinal.transitive]
   have hκCardinalOf : ℳ.IsCardinalOf 𝕀 κ α :=
     ⟨hκCardinal, hκEquinumerous⟩
   exact ⟨κ, hκCardinalOf, fun μ hμ =>

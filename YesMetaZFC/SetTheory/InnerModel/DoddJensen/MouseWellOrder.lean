@@ -35,14 +35,14 @@ theorem dj_mouse_wellorder_l (Z : M.Models ZFC) {ω C : M.Domain} (hw : M.IsOmeg
   refine ⟨R,⟨⟨rR.1,⟨?_,?_⟩,?_⟩,?_⟩,rel⟩
   · intro s hs ss
     obtain_dep ⟨x,sx⟩ := keys s hs
-    exact Dj_tuple_lt_d.irrefl_l k ((read hs hs sx sx).mp ss)
+    balance [Dj_tuple_lt_d.irrefl_l, Iff.mp, read]
   · intro s hs t ht u hu st tu
     obtain_dep ⟨x,sx⟩ := keys s hs
     obtain_dep ⟨y,ty⟩ := keys t ht
     obtain_dep ⟨v,uv⟩ := keys u hu
     have xy := (read hs ht sx ty).mp st
     have yv := (read ht hu ty uv).mp tu
-    exact (read hs hu sx uv).mpr (xy.trans_l z ty.tuple_l uv.tuple_l yv)
+    balance [Iff.mpr, read, xy.trans_l, ty.tuple_l, uv.tuple_l]
   · intro s hs t ht
     obtain_dep ⟨x,sx⟩ := keys s hs
     obtain_dep ⟨y,ty⟩ := keys t ht

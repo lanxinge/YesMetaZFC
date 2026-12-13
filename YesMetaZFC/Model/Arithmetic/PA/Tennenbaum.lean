@@ -136,7 +136,7 @@ theorem std_compare_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     rcases le_total_m (PA.delta_models_m h) t (N s) with e | e
     · obtain_dep ⟨j,e⟩ := (Numeral.le_value_m h s).mp e
       exact np ((hc i).mpr ⟨j.val,e ▸ ht⟩)
-    · exact stop (N s) e hs
+    · balance [stop]
 
 end YesMetaZFC.Model.Arithmetic.PA.StdRecursive
 end _merged_0_StdRecursive

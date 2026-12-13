@@ -353,8 +353,8 @@ private theorem quote_term_swap_bound_at_of_shape
     (quote_term term : SetOpenTerm [])
     (quote_term (Term.swapBoundAt prefixContext term) : SetOpenTerm [])
   · exact quote_term_code_mem_expression term
-  · balance [quote_term_code_mem_expression, Term.swapBoundAt]
-  · exact finite_numeral_mem_expression (Γ := []) 0
+  · balance [quote_term_code_mem_expression]
+  · balance [finite_numeral_mem_expression]
   · balance [term_swap_bound_scope]
   · exact hShape
 
@@ -406,10 +406,10 @@ private theorem quote_arguments_swap_bound_at_of_shape
     (quote_arguments arguments : SetOpenTerm [])
     (quote_arguments (Arguments.swapBoundAt prefixContext arguments) :
       SetOpenTerm [])
-  · exact quote_arguments_code_mem_expression arguments
-  · balance [quote_arguments_code_mem_expression, Arguments.swapBoundAt]
-  · exact finite_numeral_mem_expression (Γ := []) 0
-  · balance [term_list_swap_bound_scope, quote_arguments, finite_numeral_mem_expression, sorts.length]
+  · balance [quote_arguments_code_mem_expression]
+  · balance [quote_arguments_code_mem_expression]
+  · balance [finite_numeral_mem_expression]
+  · balance [term_list_swap_bound_scope, finite_numeral_mem_expression, sorts.length]
   · exact hShape
 
 private theorem quote_bound_variable_swap_bound_at
@@ -476,9 +476,9 @@ theorem quote_term_swap_bound_at
         (quote_term (Term.swapBoundAt prefixContext term) : SetOpenTerm [])) := by
   match term with
   | .bvar entry =>
-      exact quote_bound_variable_swap_bound_at entry
+      balance [quote_bound_variable_swap_bound_at]
   | .fvar entry =>
-      exact quote_free_variable_swap_bound_at entry
+      balance [quote_free_variable_swap_bound_at]
   | .app function arguments =>
       have ih := quote_arguments_swap_bound_at arguments
       cases hDomain : σ.funcDomain function with
@@ -600,9 +600,9 @@ private theorem quote_hilbert_swap_bound_at_of_shape
     (quote_hilbert formula : SetOpenTerm [])
     (quote_hilbert
       (Formula.swapBoundAt prefixContext formula) : SetOpenTerm [])
-  · exact quote_hilbert_code_mem_expression formula
-  · balance [quote_hilbert_code_mem_expression, Formula.swapBoundAt]
-  · exact finite_numeral_mem_expression (Γ := []) 0
+  · balance [quote_hilbert_code_mem_expression]
+  · balance [quote_hilbert_code_mem_expression]
+  · balance [finite_numeral_mem_expression]
   · balance [formula_swap_bound_scope]
   · exact hShape
 
@@ -911,22 +911,19 @@ theorem quote_hilbert_formula_swap_bound_at
     (fun {currentBound currentFree} relation arguments => by
       intro tailBound first second hBound
       cases hBound
-      exact quote_hilbert_relation_swap_bound relation arguments)
+      balance [quote_hilbert_relation_swap_bound])
     (fun {currentBound currentFree} {sort} left right => by
       intro tailBound first second hBound
       cases hBound
-      exact quote_hilbert_equality_swap_bound left right)
+      balance [quote_hilbert_equality_swap_bound])
     (fun {currentBound currentFree} body ih => by
       intro tailBound first second hBound
       cases hBound
-      exact quote_hilbert_neg_swap_bound body
-        (ih tailBound first second rfl))
+      balance [quote_hilbert_neg_swap_bound, ih, Eq.refl])
     (fun {currentBound currentFree} left right ihLeft ihRight => by
       intro tailBound first second hBound
       cases hBound
-      exact quote_hilbert_imp_swap_bound left right
-        (ihLeft tailBound first second rfl)
-        (ihRight tailBound first second rfl))
+      balance [quote_hilbert_imp_swap_bound, ihLeft, Eq.refl, ihRight])
     (fun {currentBound currentFree} quantified body ih => by
       intro tailBound first second hBound
       cases hBound

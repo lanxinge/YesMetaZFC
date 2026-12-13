@@ -53,7 +53,7 @@ theorem fseq_end_rebuild_l (hE : Extensional M) {ω F G f p}
   subst m'
   have hn := hE.eq_of_same_members n n' (fun x => (h.length_successor x).trans (k.length_successor x).symm)
   subst n'
-  exact h.sequence_unique_of_components hE k
+  balance [h.sequence_unique_of_components]
 
 /-- 追加一项保留前缀中的每个有序对；不需要自然数归纳或集合论公理。 -/
 theorem Fseq_end_d.subset_l {ω F f a : M.Domain} (h : Fseq_end_d I ω F f a) :

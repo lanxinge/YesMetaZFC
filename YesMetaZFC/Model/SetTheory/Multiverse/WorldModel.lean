@@ -21,7 +21,7 @@ private theorem gh_row_values_l (M : B.world_m) {n : Nat} (v : Fin n → B.model
   have value i : ∃ x : M.native_l.Domain, B.model.PairMember B.pair_l (v i) x.val f := by
     obtain_dep ⟨x,hx,h⟩ := hf.2.2 _ (hv i)
     exact ⟨⟨x,hx⟩,h⟩
-  exact Classical.axiomOfChoice value
+  balance [Classical.axiomOfChoice]
 
 theorem gh_rf_ext_l (M : B.world_m) (h : Extensional M.native_l) : Rf_ext_d B.pair_l M.carrier M.rel := by
   intro x hx y hy same

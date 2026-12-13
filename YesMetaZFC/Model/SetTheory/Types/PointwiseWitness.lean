@@ -190,8 +190,7 @@ theorem pe_sat_value_l (hZF : M.Models ZF) {ω b D X R E F n r a p f}
     (ha : M.mem a E) (hf : M.mem f E) (he : Pe_assign_d I b D X R a f p) :
     Pe_sat_d I b D X R E F n r a p ↔ Ssat_d I X R E F n r f := by
   refine ⟨fun ⟨g, hg, hk, hs⟩ => ?_, fun hs => ⟨f, hf, he, hs⟩⟩
-  exact (ssat_agree_l I hZF hF hB hE hr hg hf
-    (hk.agree_right_l I he ext ((hE a).mp ha).1 ((hE g).mp hg).1 ((hE f).mp hf).1)).mp hs
+  balance [Iff.mp, ssat_agree_l, hk.agree_right_l, ((hE a).mp ha).1, ((hE g).mp hg).1, ((hE f).mp hf).1]
 
 theorem pe_sat_full_l (hZF : M.Models ZF) {ω b D X R E F n r a p}
     (ext : Rf_ext_d I X R) (hE : M.IsFunctionSpace I E ω X) (hF : Sfm_d I ω n F)
@@ -511,7 +510,7 @@ theorem pe_ex_step_l {ω F n b t m G r z i j v u σ}
     obtain_dep ⟨x, hpx⟩ := hB.value_l I ext hpX hp
     have hx := hpx.bounds_l I |>.2.1
     obtain_dep ⟨f', hf', _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hiω hx
-    exact ⟨x, f', hx, hf', (row B x a' f' hB hpx ha' hf').mpr hs⟩
+    exact ⟨x, f', hx, hf', by balance [Iff.mpr, row]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -648,10 +647,10 @@ theorem pe_separation_l {ω c X R D E F n r b t m G T k a aD A}
   constructor
   · rintro ⟨a', hu, hs⟩
     obtain_dep ⟨f, hf, he⟩ := pe_value_exists_l I hZF ext hE ha (hω.transitive (ZF.modelsKP hZF) b hb) hpX hp hh
-    exact ⟨f, hf, he, (read p a' f hp hu hf he).mpr hs⟩
+    exact ⟨f, hf, he, by balance [Iff.mpr, read]⟩
   · rintro ⟨f, hf, he, hs⟩
     obtain_dep ⟨a', hu, _⟩ := senv_update_exists_l I hZF haD htω (model.2.2.2 p D hp).1
-    exact ⟨a', hu, (read p a' f hp hu hf he).mp hs⟩
+    exact ⟨a', hu, by balance [Iff.mp, read]⟩
 
 /-- 传递隶属源的同一分离方程只在此处读作背景集合。 -/
 theorem pe_separation_mem_l {ω c X R D E F n r b t m G T k a aD A}
@@ -702,8 +701,7 @@ theorem sc_pe_trace_raw_l {ω c Y S D E F n r b a}
   obtain_dep ⟨k, hk, hrk⟩ := h.2.1.2.2 r hr
   obtain_dep ⟨aD, hDa, haD⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hb hD
   obtain_dep ⟨A, hAY, sep⟩ := theory.separation E G m k t aD D hE h.1 hk htω ((hE aD).mpr haD) hD
-  exact ⟨A, hAY, (pe_separation_l hZF hω context
-    hb ht h hrk ha hh hDa).mp sep⟩
+  exact ⟨A, hAY, by balance [Iff.mp, pe_separation_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 

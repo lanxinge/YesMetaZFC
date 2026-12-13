@@ -157,7 +157,7 @@ end
   rw [readBytes_pack _ (by
     intro byte h
     obtain_dep ⟨token, _, hToken⟩ := List.mem_flatMap.mp h
-    exact varint_bytes token byte hToken)]
+    balance [varint_bytes])]
   dsimp
   rw [readTokens_flatMap]
   dsimp

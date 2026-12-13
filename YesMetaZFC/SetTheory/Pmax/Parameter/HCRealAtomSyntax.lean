@@ -129,7 +129,7 @@ private theorem kc_match_row_closed_l {n} (f g b c s i j : Term n) (hf : f.freeS
     (hg : g.freeSupport = []) (hb : b.freeSupport = []) (hc : c.freeSupport = [])
     (hs : s.freeSupport = []) (hi : i.freeSupport = []) (hj : j.freeSupport = []) :
     (kc_match_row_m f g b c s i j).FreeClosed := by
-  refine ⟨kc_bit_closed_l _ _ _ _ _ hf hg hs hi hj,kc_all_closed_l _ _ hf ⟨?_,?_⟩,
+  refine ⟨by balance [kc_bit_closed_l] ,kc_all_closed_l _ _ hf ⟨?_,?_⟩,
     kc_all_closed_l _ _ hf ⟨?_,?_⟩⟩
   · exact kc_edge_closed_l _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb) rfl (by simpa using hi)
   · exact kc_some_closed_l _ _ (by simpa using hf) ⟨kc_edge_closed_l _ _ _ _ _ (by simpa using hf)
@@ -260,8 +260,7 @@ theorem kc_eq_truth_l {ω z A B f g b c D T F x E Y G y : M.Domain}
   refine (kc_atom_sat_l Z.1 index.fst _ _ _).trans ?_
   constructor
   · rintro ⟨s,_,hm,test⟩
-    exact kc_match_sound_l Z left right hm left.root_l right.root_l
-      ((kc_eq_point_sat_l Z.1 index.fst hz zw).mp test)
+    balance [kc_match_sound_l, Iff.mp, kc_eq_point_sat_l, Z.1, index.fst, left.root_l, right.root_l]
   · intro eq
     obtain_dep ⟨s,bin,hm,bits⟩ := kc_match_complete_l Z hw index left right
     exact ⟨s,Breal s bin.1,hm,(kc_eq_point_sat_l Z.1 index.fst hz zw).mpr

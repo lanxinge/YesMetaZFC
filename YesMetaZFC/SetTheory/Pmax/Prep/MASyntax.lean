@@ -105,18 +105,17 @@ theorem iso_entry_l {E N : Structure.{u}} (e : E.Domain → N.Domain)
     Entry_d E a b R ↔ Entry_d N (e a) (e b) (e R) := by
   constructor
   · rintro ⟨p, hp, hpR⟩
-    exact ⟨e p, (iso_kpair_l e hi hs hm p a b).mp hp, (hm p R).mp hpR⟩
+    exact ⟨e p, by balance [Iff.mp, iso_kpair_l] , (hm p R).mp hpR⟩
   · rintro ⟨p', hp', hpR'⟩
     obtain ⟨p, rfl⟩ := hs p'
-    exact ⟨p, (iso_kpair_l e hi hs hm p a b).mpr hp', (hm p R).mpr hpR'⟩
+    exact ⟨p, by balance [Iff.mpr, iso_kpair_l] , (hm p R).mpr hpR'⟩
 
 private theorem iso_kpair_code_l {E : Structure.{u}} (hExt : Extensional E)
     (I : kpair_convention_l.Interpretation E) (p a b : E.Domain) :
     I.Codes p a b ↔ KPair_d E p a b := by
   let ρ : Env E 3 := ((⟨fun _ => p, fun _ => p⟩ : Env E 1).push a).push b
   have h1 := I.satisfies_code_iff ρ (.bound 2) (.bound 1) .newest
-  have h2 := kpair_sat_l E hExt ρ (.bound 2) (.bound 1) .newest
-  exact h1.symm.trans h2
+  balance [h1.symm.trans, kpair_sat_l]
 
 private theorem iso_card_le_l {E N : Structure.{u}} (hEE : Extensional E) (hEN : Extensional N)
     (I_E : kpair_convention_l.Interpretation E) (I_N : kpair_convention_l.Interpretation N)
@@ -126,8 +125,7 @@ private theorem iso_card_le_l {E N : Structure.{u}} (hEE : Extensional E) (hEN :
   have pm (F x y : E.Domain) : E.PairMember I_E x y F ↔ N.PairMember I_N (e x) (e y) (e F) := by
     constructor
     · rintro ⟨p, hC, hp⟩
-      exact ⟨e p, (iso_kpair_code_l hEN I_N (e p) (e x) (e y)).mpr
-        ((iso_kpair_l e hi hs hm p x y).mp ((iso_kpair_code_l hEE I_E p x y).mp hC)), (hm p F).mp hp⟩
+      exact ⟨e p, by balance [Iff.mpr, iso_kpair_code_l, Iff.mp, iso_kpair_l] , (hm p F).mp hp⟩
     · rintro ⟨p', hC, hp⟩
       obtain ⟨p, rfl⟩ := hs p'
       exact ⟨p, (iso_kpair_code_l hEE I_E p x y).mpr
@@ -140,8 +138,7 @@ private theorem iso_card_le_l {E N : Structure.{u}} (hEE : Extensional E) (hEN :
         fun a' b' c' hac hbc => ?_⟩
       · obtain ⟨p, rfl⟩ := hs p'
         obtain_dep ⟨a, b, hC⟩ := hRel p ((hm p F).mpr hp')
-        exact ⟨e a, e b, (iso_kpair_code_l hEN I_N (e p) (e a) (e b)).mpr
-          ((iso_kpair_l e hi hs hm p a b).mp ((iso_kpair_code_l hEE I_E p a b).mp hC))⟩
+        exact ⟨e a, e b, by balance [Iff.mpr, iso_kpair_code_l, Iff.mp, iso_kpair_l]⟩
       · obtain ⟨a, rfl⟩ := hs a'; obtain ⟨b, rfl⟩ := hs b'; obtain ⟨c, rfl⟩ := hs c'
         exact congrArg e (hFun a b c ((pm F a b).mpr hab) ((pm F a c).mpr hac))
       · obtain ⟨a, rfl⟩ := hs a'
@@ -190,7 +187,7 @@ theorem ma_iso_l {E N : Structure.{u}} (hEE : Extensional E) (hEN : Extensional 
     · intro hO
       refine ⟨fun x hx => ?_, fun x y z hx hy hz hxy hyz => ?_, fun x hx hxz => ?_⟩
       · obtain ⟨a, rfl⟩ := hs x
-        exact (iso_entry_l e hi hs hm a a R).mp (hO.refl a ((hm a P).mpr hx))
+        balance [Iff.mp, iso_entry_l, (hO.refl a ((hm a P).mpr hx))]
       · obtain ⟨a, rfl⟩ := hs x; obtain ⟨b, rfl⟩ := hs y; obtain ⟨c, rfl⟩ := hs z
         exact (iso_entry_l e hi hs hm a c R).mp (hO.trans a b c ((hm a P).mpr hx) ((hm b P).mpr hy)
           ((hm c P).mpr hz) ((iso_entry_l e hi hs hm a b R).mpr hxy) ((iso_entry_l e hi hs hm b c R).mpr hyz))
@@ -198,7 +195,7 @@ theorem ma_iso_l {E N : Structure.{u}} (hEE : Extensional E) (hEN : Extensional 
         exact congrArg e (hO.zero a ((hm a P).mpr hx) ((iso_entry_l e hi hs hm a P R).mpr hxz))
     · intro hO
       refine ⟨fun a ha => ?_, fun a b c ha hb hc hab hbc => ?_, fun a ha hap => ?_⟩
-      · exact (iso_entry_l e hi hs hm a a R).mpr (hO.refl (e a) ((hm a P).mp ha))
+      · balance [Iff.mpr, iso_entry_l, (hO.refl (e a) ((hm a P).mp ha))]
       · exact (iso_entry_l e hi hs hm a c R).mpr (hO.trans (e a) (e b) (e c) ((hm a P).mp ha)
           ((hm b P).mp hb) ((hm c P).mp hc) ((iso_entry_l e hi hs hm a b R).mp hab)
           ((iso_entry_l e hi hs hm b c R).mp hbc))
@@ -208,10 +205,10 @@ theorem ma_iso_l {E N : Structure.{u}} (hEE : Extensional E) (hEN : Extensional 
   have cmpIff (P R a b : E.Domain) : Cmp_d E P R P a b ↔ Cmp_d N (e P) (e R) (e P) (e a) (e b) := by
     constructor
     · rintro ⟨r, hr, hrb⟩
-      exact ⟨e r, (belowIff P R r a).mp hr, (iso_entry_l e hi hs hm r b R).mp hrb⟩
+      exact ⟨e r, (belowIff P R r a).mp hr, by balance [Iff.mp, iso_entry_l]⟩
     · rintro ⟨r', hr', hrb'⟩
       obtain ⟨r, rfl⟩ := hs r'
-      exact ⟨r, (belowIff P R r a).mpr hr', (iso_entry_l e hi hs hm r b R).mpr hrb'⟩
+      exact ⟨r, (belowIff P R r a).mpr hr', by balance [Iff.mpr, iso_entry_l]⟩
   have antiIff (P R A : E.Domain) : Antichain_d E P R P A ↔ Antichain_d N (e P) (e R) (e P) (e A) := by
     constructor
     · rintro ⟨h1, h2⟩
@@ -228,9 +225,9 @@ theorem ma_iso_l {E N : Structure.{u}} (hEE : Extensional E) (hEN : Extensional 
     constructor
     · intro hc A' hA'
       obtain ⟨A, rfl⟩ := hs A'
-      exact (iso_card_le_l hEE hEN I_E I_N e hi hs hm A ω).mp (hc A ((antiIff P R A).mpr hA'))
+      balance [Iff.mp, iso_card_le_l, (hc A ((antiIff P R A).mpr hA'))]
     · intro hc A hA
-      exact (iso_card_le_l hEE hEN I_E I_N e hi hs hm A ω).mpr (hc (e A) ((antiIff P R A).mp hA))
+      balance [Iff.mpr, iso_card_le_l, (hc (e A) ((antiIff P R A).mp hA))]
   have denseIff (P R D : E.Domain) : Dense_set_d E P R P D ↔ Dense_set_d N (e P) (e R) (e P) (e D) := by
     constructor
     · rintro ⟨h1, h2⟩
@@ -256,7 +253,7 @@ theorem ma_iso_l {E N : Structure.{u}} (hEE : Extensional E) (hEN : Extensional 
         exact (hm b F).mp (h3 a b ((hm a F).mpr hx) ((hm b P).mpr hy) ((iso_entry_l e hi hs hm a b R).mpr hxy))
       · obtain ⟨a, rfl⟩ := hs x; obtain ⟨b, rfl⟩ := hs y
         obtain_dep ⟨c, hcF, hca, hcb⟩ := h4 a b ((hm a F).mpr hx) ((hm b F).mpr hy)
-        exact ⟨e c, (hm c F).mp hcF, (iso_entry_l e hi hs hm c a R).mp hca, (iso_entry_l e hi hs hm c b R).mp hcb⟩
+        exact ⟨e c, (hm c F).mp hcF, by balance [Iff.mp, iso_entry_l] , by balance [Iff.mp, iso_entry_l]⟩
     · rintro ⟨h1, ⟨q', hq'⟩, h3, h4⟩
       obtain ⟨q, rfl⟩ := hs q'
       refine ⟨fun a ha => ?_, ⟨q, (hm q F).mpr hq'⟩, fun a b ha hb hab => ?_, fun a b ha hb => ?_⟩
@@ -264,7 +261,7 @@ theorem ma_iso_l {E N : Structure.{u}} (hEE : Extensional E) (hEN : Extensional 
       · exact (hm b F).mpr (h3 (e a) (e b) ((hm a F).mp ha) ((hm b P).mp hb) ((iso_entry_l e hi hs hm a b R).mp hab))
       · obtain_dep ⟨c', hcF', hca', hcb'⟩ := h4 (e a) (e b) ((hm a F).mp ha) ((hm b F).mp hb)
         obtain ⟨c, rfl⟩ := hs c'
-        exact ⟨c, (hm c F).mpr hcF', (iso_entry_l e hi hs hm c a R).mpr hca', (iso_entry_l e hi hs hm c b R).mpr hcb'⟩
+        exact ⟨c, (hm c F).mpr hcF', by balance [Iff.mpr, iso_entry_l] , by balance [Iff.mpr, iso_entry_l]⟩
   intro hMA P' R' 𝒟' ⟨p', hp'⟩ hO' hC' hSm' hD'
   obtain ⟨P, rfl⟩ := hs P'; obtain ⟨R, rfl⟩ := hs R'; obtain ⟨𝒟, rfl⟩ := hs 𝒟'
   obtain ⟨p, rfl⟩ := hs p'
@@ -404,7 +401,7 @@ private theorem not_le_surj_extra_l (hZFC : M.Models ZFC) {ω κ X Y Ψ E₀ : M
         (fun α β hα h => by
           rcases (hφS α β).mp h with ⟨_, rfl⟩ | ⟨_, hs⟩
           · exact hα
-          · exact succ_mem_limit_l hZF hκLim hα hs)
+          · balance [succ_mem_limit_l])
       have hSInj : M.IsSetInjectionFromTo I S κ κ := by
         refine ⟨hSFn, fun α₁ α₂ β h1 h2 => ?_⟩
         obtain ⟨hα₁, h1'⟩ := (hS α₁ β).mp h1
@@ -479,7 +476,7 @@ private theorem not_le_surj_extra_l (hZFC : M.Models ZFC) {ω κ X Y Ψ E₀ : M
       obtain ⟨x₀, hx₀⟩ := (hCov y₁ (hJ'.1.output_mem_of_pairMember hy1)).resolve_left
         (fun he => hAvoidE α (he ▸ hy1))
       obtain_dep ⟨x, _, _, hUniq⟩ := hCX S₁ (fun u hu => ((hS1 u).mp hu).1) ⟨x₀, (hS1 x₀).mpr hx₀⟩
-      exact (hUniq x₁ hx1S hx1).trans (hUniq x₂ hx2S hx2).symm)
+      balance [Eq.trans, hUniq, (hUniq x₂ hx2S hx2).symm])
     (fun α x _ h => by
       obtain_dep ⟨_, _, _, hS, hxS, _⟩ := (hφF α x).mp h
       exact ((hS x).mp hxS).1)
@@ -488,7 +485,7 @@ private theorem not_le_surj_extra_l (hZFC : M.Models ZFC) {ω κ X Y Ψ E₀ : M
       obtain_dep ⟨y₂, _, hy2, hS2, hx2S, _⟩ := (hφF α₂ x).mp h2
       have heq_y := hΨ.1.2 x y₁ y₂ ((hS1 x).mp hx1S).2 ((hS2 x).mp hx2S).2
       subst y₂
-      exact hJ'.2 α₁ α₂ y₁ hy1 hy2)
+      balance [hJ'.2])
 
 /-- 将大小 `≤ κ` 的非空 CCC 偏序缩回载体 `κ`（顶元为 `∅`），将 `Ma_carrier_d` 的滤子回传给原偏序。 -/
 theorem ma_carrier_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟 : M.Domain}
@@ -539,7 +536,7 @@ theorem ma_carrier_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟 : M.Domain}
       exact h1s.eq hZF.1 h2s)
     (fun p s _ h => by
       obtain_dep ⟨α, hα, hs⟩ := (hφF' p s).mp h
-      exact succ_mem_limit_l hZF hκLim (hF₀.1.output_mem_of_pairMember hα) hs)
+      balance [succ_mem_limit_l, hF₀.1.output_mem_of_pairMember])
   have hF'Inj : M.IsSetInjectionFromTo I F' P κ := by
     refine ⟨hF'Fn, fun p q s h1 h2 => ?_⟩
     obtain_dep ⟨α, hpα, hps⟩ := (hφF' p s).mp ((hF' p s).mp h1).2
@@ -556,7 +553,7 @@ theorem ma_carrier_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟 : M.Domain}
         · exact hZF.1.eq_of_same_members α β (fun z => (hsame' z).symm)
       · exact hZF.1.eq_of_same_members α β hsame
     subst β
-    exact hF₀.2 p q α hpα hqβ
+    balance [hF₀.2]
   have hF'ne {p s} (hps : M.PairMember I p s F') : s ≠ e₀ := by
     intro heq
     subst s
@@ -599,8 +596,7 @@ theorem ma_carrier_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟 : M.Domain}
         · exact False.elim (hβe rfl)
         · have heq := hG.1.2 β q q' hβq hβq'
           subst q'
-          exact Or.inr ⟨hαe, hγe, p, r, hαp, hγr, O.trans p q r
-            (hG.output_mem_of_pairMember hαp) (hG.output_mem_of_pairMember hβq) (hG.output_mem_of_pairMember hγr) hpq hqr⟩
+          exact Or.inr ⟨hαe, hγe, p, r, hαp, hγr, by balance [O.trans, hG.output_mem_of_pairMember]⟩
   have hCcc' : Ccc_d M I ω κ R' κ := by
     intro A hA
     by_cases he₀A : M.mem e₀ A
@@ -641,7 +637,7 @@ theorem ma_carrier_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟 : M.Domain}
             (specR γ α₂).mpr ⟨hγκ, (hA.1 α₂ hα2A).1, Or.inr ⟨hγne, hα2ne, r, p₂, hγr, h2G, hr2⟩⟩⟩
         have heq := hA.2 α₁ α₂ hα1A hα2A hcmp
         subst α₂
-        exact hG.1.2 α₁ p₁ p₂ h1G h2G
+        balance [hG.1.2]
       obtain_dep ⟨J_A', hJ_A'⟩ := hCcc A' hAntA'
       let φJ : BinarySchema 1 := { code := closedₛ Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 2) }
       have hφJ α p : φJ.denote (⟨fun _ => G, fun _ => G⟩ : Env M 1) α p ↔ M.PairMember I α p G :=
@@ -777,7 +773,7 @@ theorem ma_carrier_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟 : M.Domain}
     exact ⟨p, (specFil p).mpr ⟨hpP, α₀, hα₀F, hα₀ne, p, hα₀p, O.refl p hpP⟩⟩
   · intro q r hq hr hqr
     obtain_dep ⟨hqP, α, hαF, hαne, p, hαp, hpq⟩ := (specFil q).mp hq
-    exact (specFil r).mpr ⟨hr, α, hαF, hαne, p, hαp, O.trans p q r (hG.output_mem_of_pairMember hαp) hqP hr hpq hqr⟩
+    exact (specFil r).mpr ⟨hr, α, hαF, hαne, p, hαp, by balance [O.trans, hG.output_mem_of_pairMember]⟩
   · intro q₁ q₂ hq₁ hq₂
     obtain_dep ⟨hq₁P, α₁, hα₁F, hα₁ne, p₁, hα₁p₁, hp₁q₁⟩ := (specFil q₁).mp hq₁
     obtain_dep ⟨hq₂P, α₂, hα₂F, hα₂ne, p₂, hα₂p₂, hp₂q₂⟩ := (specFil q₂).mp hq₂
@@ -792,8 +788,8 @@ theorem ma_carrier_retract_l (hZFC : M.Models ZFC) {ω κ P R 𝒟 : M.Domain}
         have hp₂' := hG.1.2 α₂ p₂ p₂' hα₂p₂ hα₂p₂'; subst p₂'
         have hsP := hG.output_mem_of_pairMember hγs
         exact ⟨s, (specFil s).mpr ⟨hsP, γ, hγF, hγne, s, hγs, O.refl s hsP⟩,
-          O.trans s p₁ q₁ hsP (hG.output_mem_of_pairMember hα₁p₁) hq₁P hsp₁ hp₁q₁,
-          O.trans s p₂ q₂ hsP (hG.output_mem_of_pairMember hα₂p₂) hq₂P hsp₂ hp₂q₂⟩
+          by balance [O.trans, hG.output_mem_of_pairMember] ,
+          by balance [O.trans, hG.output_mem_of_pairMember]⟩
   · intro D hDm
     obtain_dep ⟨D', _, hPD'⟩ := hΨFn.2.2 D hDm
     have hD'mem : M.mem D' 𝒟' := (h𝒟' D').mpr (Or.inl ((h𝒟₀ D').mpr ⟨D, hPD'⟩))
@@ -981,15 +977,15 @@ theorem ma_iff_carrier_l (hZFC : M.Models ZFC) {ω κ : M.Domain}
       exact ⟨p, (specF p).mpr ⟨hpP, p, hp, O.refl p hpP⟩⟩
     · intro q r hq hr hqr
       obtain_dep ⟨hqP, p, hp, hpq⟩ := (specF q).mp hq
-      exact (specF r).mpr ⟨hr, p, hp, O.trans p q r ((specPN p).mp (hF_N.1 p hp).1).1 hqP hr hpq hqr⟩
+      exact (specF r).mpr ⟨hr, p, hp, by balance [O.trans, ((specPN p).mp (hF_N.1 p hp).1).1]⟩
     · intro q₁ q₂ hq₁ hq₂
       obtain_dep ⟨hq₁P, p₁, hp₁, hp₁q₁⟩ := (specF q₁).mp hq₁
       obtain_dep ⟨hq₂P, p₂, hp₂, hp₂q₂⟩ := (specF q₂).mp hq₂
       obtain_dep ⟨r, hrF, hrp₁, hrp₂⟩ := hF_N.2.2.2 p₁ p₂ hp₁ hp₂
       have hrP := ((specPN r).mp (hF_N.1 r hrF).1).1
       exact ⟨r, (specF r).mpr ⟨hrP, r, hrF, O.refl r hrP⟩,
-        O.trans r p₁ q₁ hrP ((specPN p₁).mp (hF_N.1 p₁ hp₁).1).1 hq₁P ((specRN r p₁).mp hrp₁).2.2 hp₁q₁,
-        O.trans r p₂ q₂ hrP ((specPN p₂).mp (hF_N.1 p₂ hp₂).1).1 hq₂P ((specRN r p₂).mp hrp₂).2.2 hp₂q₂⟩
+        by balance [O.trans, ((specPN p₁).mp (hF_N.1 p₁ hp₁).1).1, ((specRN r p₁).mp hrp₁).2.2] ,
+        by balance [O.trans, ((specPN p₂).mp (hF_N.1 p₂ hp₂).1).1, ((specRN r p₂).mp hrp₂).2.2]⟩
     · obtain_dep ⟨E, hEN, hDE⟩ := hΨinto.2.2 D hDm
       obtain_dep ⟨q, hqF, hqE⟩ := hMeet_N E hEN
       obtain_dep ⟨_, hEspec⟩ := (hΨ D E).mp hDE

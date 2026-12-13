@@ -90,7 +90,7 @@ theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortCont
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ relations hℳ (state.eval env) symbol (args.eval env) := by
   revert symbol
-  refine atom_m selected env (replace state) (relations hℳ (state.eval env)) ?_ ?_ ?_
+  refine_balance [atom_m selected]
   · rfl
   · rfl
   · refine ⟨?_, ?_, ?_⟩ <;> intro args
@@ -132,7 +132,7 @@ theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
     (kind : Kind) (depth length code : Carrier ℳ) :
     Condition hℳ first kind depth length code → Condition hℳ second kind depth length code := by
-  apply positive_m selected (relations hℳ first) (relations hℳ second) ?_ ?_ _ _ (condition_positive kind)
+  refine_balance [positive_m, relations, condition_positive]
   · rfl
   · exact ⟨fun _ => hSubset _, fun _ => hSubset _, fun _ => hSubset _⟩
 
@@ -189,7 +189,7 @@ theorem body_mono (hℳ : Theory.Models ℳ theory) (first second : Carrier ℳ)
     PureLeastFixedPoint.Holds body .nil first output → PureLeastFixedPoint.Holds body .nil second output := by
   intro hOutput
   obtain_dep ⟨kind,depth,length,code,hEqual,hCondition⟩ := (body_correct hℳ first output).mp hOutput
-  exact (body_correct hℳ second output).mpr ⟨kind,depth,length,code,hEqual,condition_mono hℳ hSubset kind depth length code hCondition⟩
+  exact (body_correct hℳ second output).mpr ⟨kind,depth,length,code,hEqual,by balance [condition_mono]⟩
 
 theorem pair_code (hℳ : Theory.Models ℳ theory) (left right : Carrier ℳ) : PureKuratowski.Code ℳ (pair hℳ left right) left right :=
   (PureRelationDefinitions.orderedPair_correct _ left right).mp
@@ -206,7 +206,7 @@ theorem tag_natural (hℳ : Theory.Models ℳ theory) (kind : Kind) : membership
     rw [succ_eq hℳ,zero_eq hℳ]; exact succ_mem hℳ (zero_mem hℳ)
   · change membership ℳ ((E hℳ).function .successor (.cons ((E hℳ).function .successor (.cons ((E hℳ).function .emptySet .nil) .nil)) .nil)) _
     simp only [succ_eq hℳ,zero_eq hℳ]
-    exact succ_mem hℳ (succ_mem hℳ (zero_mem hℳ))
+    balance [succ_mem hℳ, succ_mem, zero_mem]
 
 theorem condition_bounded (hℳ : Theory.Models ℳ theory) {state : Carrier ℳ} (kind : Kind) {depth length code : Carrier ℳ}
     (hCondition : Condition hℳ state kind depth length code) :

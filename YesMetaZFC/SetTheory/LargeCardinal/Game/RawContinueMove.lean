@@ -166,7 +166,7 @@ theorem Tg_raw_request_d.continue_checked_l
   have hQW : Pn.mem (ρ₂.bound 12).val W₂ := image.2.2.2.2.2.2.1
   have huW : Pn.mem (ρ₂.bound 11).val W₂ := by
     obtain_dep ⟨_,_,_,_,_,rankW,_,_,_,_,_,_,_,_,_,_,_,_,_,_,reply⟩ := image
-    exact v_subset_mem_l (kp_pair_l hP) rankW hQW reply.1
+    balance [v_subset_mem_l, kp_pair_l, reply.1]
   exact Tg_raw_reply_transport_d.continue_finish_l hZF request root cut tree hm qn mn qr prior
     tree₁ extension₁ node₁ root₁ lf₁ levels₁ (fun i μ hi => (entries₁ i μ).mpr (Or.inl hi)) critical₁
     mp hN ownerZF L₂ W₂ κ' A' D' u' B₃ saved₂ numbersP rootMapP nc nd ι ρ₂ eq issued round₂ hw₂

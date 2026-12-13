@@ -97,7 +97,7 @@ theorem It_ultra_d.active_l {ω c X R d Y S κ K L F b j : M.Domain}
       obtain_dep ⟨x, _, hux⟩ := limit.projection.2.1 u hu
       exact ⟨hu, x, hux, (cr.value_l limit.projection fe hux).mp huv⟩
     · rintro ⟨_, x, hux, hxv⟩
-      exact (cr.value_l limit.projection fe hux).mpr hxv
+      balance [Iff.mpr, cr.value_l, limit.projection]
   have final := di_limit_iso_l (ZF.modelsKP hZF) limit bij cr.1 rs target.1.2.2
     (fun _ _ _ _ hx hy => he.relation_l I hZF source.omega quotient target.1 hx hy)
   obtain_dep ⟨s, hs⟩ := (I).total L F

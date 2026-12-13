@@ -88,7 +88,7 @@ theorem generic_coordinate_l {B R z i X Y b : M.Domain} (O : Cond_order_d M B R 
     have lift {s a c} (sub : M.MemberSubset s w) (edge : Entry_d M a c s) : Entry_d M a c w :=
       edge.elim fun v h => ⟨v,h.1,sub v h.2⟩
     have eq := (pfn r hr w iw).1.2 a c v (lift (mono r p rp w s iw is) ac) (lift (mono r q rq w t iw it) dv)
-    exact cy.symm.trans ((congrArg e eq).trans vz)
+    balance [cy.symm.trans, Eq.trans, congrArg]
   · intro x
     constructor
     · intro hx
@@ -97,7 +97,7 @@ theorem generic_coordinate_l {B R z i X Y b : M.Domain} (O : Cond_order_d M B R 
       exact ⟨e c,(graph (e a) (e c)).mpr ⟨p,hp,s,a,c,is,ac,rfl,rfl⟩⟩
     · rintro ⟨y,xy⟩
       obtain_dep ⟨p,hp,s,a,c,is,ac,rfl,_⟩ := (graph x y).mp xy
-      exact (image_member_l e inj full).mpr ((pfn p hp s is).2 a c ac).1
+      balance [Iff.mpr, image_member_l, ((pfn p hp s is).2 a c ac).1]
   · intro x hx
     obtain ⟨a,ha,rfl⟩ := (full X x).mp hx
     obtain_dep ⟨p,hp,s,c,is,ac⟩ := input a ha

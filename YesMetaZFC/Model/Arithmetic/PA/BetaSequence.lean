@@ -57,12 +57,11 @@ theorem prefix_succ_m {H : num_l ℳ → num_l ℳ → Prop} {n c j : num_l ℳ}
       exact ⟨M, mul_comm_m (PA.qf_models_m hPA) _ _⟩
     · balance [Divisibility.dvd_mul_m, hA]
   · intro l hln hjl
-    exact Modular.mul_m hPA (hB l hln (lt_le_m (PA.qf_models_m hPA) hjl))
-      (inverse_m hPA hc hjl (lt_le_m (PA.qf_models_m hPA) hln))
+    balance [Modular.mul_m, hB, lt_le_m, PA.qf_models_m, inverse_m]
   · intro i hi d hd
     rcases le_cases_m (PA.qf_models_m hPA) ((lt_succ_m (PA.qf_models_m hPA)).mp hi) with hi | hi
     · subst i
-      exact ⟨q, (congrArg (add_l (mul_l q (modulus_l c j))) (ha d hd)).trans hq⟩
+      exact ⟨q, by balance [Eq.trans, congrArg, add_l, mul_l, modulus_l, ha]⟩
     · balance [remainder_add_m, hA, hC]
 
 /-- 数论部分共用；hI 必须由 PA 或 Z₂ 的实际公式归纳填满。 -/
@@ -80,7 +79,7 @@ theorem sequence_rule_m (H : num_l ℳ → num_l ℳ → Prop) (n c : num_l ℳ)
   obtain_dep ⟨b, _, _, _, hC⟩ := hp
   have hforward (i a : num_l ℳ) (hi : lt_l i n) (ha : H i a) : graph_l b c i a := by
     obtain ⟨q, hq⟩ := hC i hi a ha
-    exact ⟨q, hq, lt_trans_m (PA.qf_models_m hPA) (hB i a hi ha) (parameter_lt_m hPA c i)⟩
+    exact ⟨q, hq, by balance [lt_trans_m, PA.qf_models_m, hB, parameter_lt_m]⟩
   refine ⟨b, fun i hi a => ⟨?_, hforward i a hi⟩⟩
   intro ha
   obtain_dep ⟨d, hd, _⟩ := hH i hi

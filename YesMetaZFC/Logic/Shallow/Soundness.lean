@@ -38,7 +38,7 @@ theorem deep_valid_of_shallow_m {σ : Signature.{u, v, w}}
     (hValid : ∀ env, result.prop env) :
     ∀ env : Env M [] free, Formula.satisfies env result.deep := by
   intro env
-  exact (result.sound env).mp (hValid env)
+  balance [Iff.mp, result.sound, hValid]
 
 theorem shallow_valid_of_deep_m {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}
@@ -47,7 +47,7 @@ theorem shallow_valid_of_deep_m {σ : Signature.{u, v, w}}
       Formula.satisfies env result.deep) :
     ∀ env : Env M [] free, result.prop env := by
   intro env
-  exact (result.sound env).mpr (hValid env)
+  balance [Iff.mpr, result.sound, hValid]
 
 end FirstOrder
 end Shallow

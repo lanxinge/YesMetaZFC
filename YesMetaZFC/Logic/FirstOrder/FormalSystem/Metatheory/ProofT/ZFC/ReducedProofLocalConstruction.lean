@@ -25,11 +25,11 @@ noncomputable def Holds (condition : FormulaTemplate.Unary) (value : 𝒩.Carrie
 
 theorem syntax_satisfies (row : 𝒩.Carrier .set) :
     Holds (queryTest .syntax).condition row ↔ Witness (ObjectHorn.step ObjectFormulaSyntax.rules) row := by
-  balance [ObjectTrace.condition_satisfies, templateEnv]
+  balance [ObjectTrace.condition_satisfies]
 
 theorem transform_satisfies (row : 𝒩.Carrier .set) :
     Holds (queryTest .transform).condition row ↔ Witness (ObjectHorn.step ObjectSyntaxTransform.rules) row := by
-  balance [ObjectTrace.condition_satisfies, templateEnv]
+  balance [ObjectTrace.condition_satisfies]
 
 /-- 当前六类节点的局部语义，固定原支撑实例供所有内部构造复用。 -/
 theorem node_local_satisfies (row : 𝒩.Carrier .set) :
@@ -50,12 +50,11 @@ theorem quote_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula
   (IntrinsicQuotation.quote_evaluate intrinsic_zfc_certificate_core formula).semantically_entails 𝒩 h𝒩
 
 theorem quote_imp (φ ψ : SetSentence) :
-    quoteValue 𝒩 (Formula.imp φ ψ) = node 𝒩 7 [quoteValue 𝒩 φ, quoteValue 𝒩 ψ] := by
-  balance [node_eval, Env.empty]
+    quoteValue 𝒩 (Formula.imp φ ψ) = node 𝒩 7 [quoteValue 𝒩 φ, quoteValue 𝒩 ψ] := by balance [node_eval]
 
 theorem node_numerals (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat) (fields : List Nat) :
-    node 𝒩 tag (fields.map (numeral 𝒩)) = numeral 𝒩 (ObjectHorn.nodeValue tag fields) :=
-  PureSourceHornConstruction.node_numerals h𝒩 tag fields
+    node 𝒩 tag (fields.map (numeral 𝒩)) = numeral 𝒩 (ObjectHorn.nodeValue tag fields) := by
+  balance [PureSourceHornConstruction.node_numerals]
 
 theorem test_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (test : ObjectCheckedTrace.LocalTest intrinsic_zfc_theory) (number : Nat)
@@ -73,9 +72,8 @@ theorem syntax_query (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (formula 
 
 theorem projection_of_witness {row : 𝒩.Carrier .set}
     (h : Witness (ObjectHorn.step ObjectProjection.rules) row) :
-    Holds (queryTest .projection).condition row :=
-  (ObjectTrace.condition_satisfies _ (templateEnv (.cons row .nil) : Env 𝒩 [] [.set])
-    ωₘ (.fvar .here)).mpr h
+    Holds (queryTest .projection).condition row := by
+  balance [Iff.mpr _ h, ObjectTrace.condition_satisfies, templateEnv]
 
 theorem header_projection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {code conclusion : 𝒩.Carrier .set} (hConclusion : mem 𝒩 conclusion (w 𝒩))
@@ -89,7 +87,7 @@ theorem header_projection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · exact (omega_closed h𝒩).1
     rcases List.mem_cons.mp hv with rfl | hv
     · exact hConclusion
-    · exact hTail value hv
+    · balance [hTail]
   exact ⟨projection_of_witness (field_node h𝒩 tag _ hFields 0 (by simp)),
     projection_of_witness (field_node h𝒩 tag _ hFields 1 (by simp))⟩
 

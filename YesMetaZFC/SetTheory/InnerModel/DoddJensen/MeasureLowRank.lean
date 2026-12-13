@@ -78,10 +78,10 @@ theorem Dj_history_d.low_rank_l (Z : M.Models ZF)
   have ta := ra.elim (fun lt => st.ordinal.transitive r lt t tr) (fun eq => eq ▸ tr)
   have prev := (sat t).mp (ih t tr) (.inl ta) E rank₀
   have back (xB : M.mem x B) : M.mem x A := by
-    apply h.of_fixed_members_l Z ij si sj xB
+    refine_balance [h.of_fixed_members_l]
     intro z hz
     have info := prev z (sub z hz)
-    exact info.2 (info.1.mpr (trB x xB z hz))
+    balance [info.2, info.1.mpr, trB]
   have fix (xA : M.mem x A) : Rd_entry_d x x f := by
     obtain_dep ⟨s, os, suc⟩ := KP.ordinal_successor_l k (st.ordinal.mem ta)
     have sa := oc_succ_in_lim_l k st.limit_l ta suc
@@ -98,8 +98,7 @@ theorem Dj_history_d.low_rank_l (Z : M.Models ZF)
         exact (h.mem_iff_l ij zz xy).mp hz
       · intro hz
         have info := prev z (ysub z hz)
-        have zz := info.2 (info.1.mpr (trB y (fn.output_mem_of_pairMember xy) z hz))
-        exact (h.mem_iff_l ij zz xy).mpr hz
+        balance [Iff.mpr, h.mem_iff_l, info.2, info.1.mpr, trB, fn.output_mem_of_pairMember]
     exact eq.symm ▸ xy
   exact ⟨⟨fun xA => fn.output_mem_of_pairMember (fix xA), back⟩, fix⟩
 

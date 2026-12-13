@@ -49,7 +49,7 @@ theorem fe_collapse_delta_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (del
     image nV nU φ closed ρ' η' related
   have source := (rt_model_delta_l transV nV delta ρ').trans (Formula.closed_env_l φ closed (η := ρ) rfl)
   have target := (rt_model_delta_l iso.transitive nU delta η').trans (Formula.closed_env_l φ closed (η := η) rfl)
-  exact source.symm.trans (move.trans target)
+  balance [source.symm.trans, move.trans]
 
 /-- 实际函数图的每个有序对条目在两边背景中双向保持。 -/
 theorem Fe_collapse_d.entry_l (hE : Extensional E) {a b F : (N).Domain} {a' b' F' : E.Domain}

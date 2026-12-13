@@ -277,8 +277,8 @@ theorem tg_recover_read_l {U W u ν : M.Domain}
       hwU, Eq.mp (congrArg (fun a => M.mem a U) eqk) scope.1, scope.2.1, scope.2.2, ?_, ?_, ?_, ?_, ?_, root, qn, qm,
       (Formula.satisfies_bind ξ f ts_at0_m).mpr witness⟩
     · exact (Formula.satisfies_isEmpty_iff ..).mpr (fun a => he a.val)
-    · exact (Formula.satisfies_isSuccessor_iff ..).mpr ((rt_successor_l fs.transitive nc hK.1 ..).mpr hk₀)
-    · exact (Formula.satisfies_isSuccessor_iff ..).mpr ((rt_successor_l fs.transitive nc hK.1 ..).mpr hl₀)
+    · balance [Iff.mpr, rt_successor_l, fs.transitive, hK.1]
+    · balance [Iff.mpr, rt_successor_l, fs.transitive, hK.1]
     · have succ := (Formula.satisfies_isSuccessor_iff ..).mp row.2.2
       exact (Formula.satisfies_isSuccessor_iff ..).mpr
         (Eq.mp (congrArg (fun a => (N).SuccessorOf (ψ.bound 3) a) (Subtype.ext lψ)) succ)

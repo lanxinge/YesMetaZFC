@@ -119,20 +119,20 @@ theorem l_model_zf_l (hZF : M.Models ZF) : (l_model_l (ZF.models_kpi_l hZF)).Mod
     intro f
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
     intro b
-    exact (Axioms.Schema.separation_sat_iff_d ⟨b, f⟩ φ).mpr (l_model_full_separation_l hZF φ ⟨b, f⟩)
+    balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, l_model_full_separation_l]
   | collection φ =>
     rw [Structure.satisfiesSentence_iff]
     intro f
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ)).mpr
     intro b
-    exact (Axioms.Schema.collection_sat_iff_d ⟨b, f⟩ φ).mpr (l_model_full_collection_l hZF φ ⟨b, f⟩)
+    balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, l_model_full_collection_l]
 
 /-- 模型允许外部非标准、非良基；序数、量词和构造历史仍由各自模型内部解释。 -/
 theorem l_model_zfl_l (hZF : M.Models ZF) : (l_model_l (ZF.models_kpi_l hZF)).Models ZFL := by
   refine ⟨(l_model_zf_l hZF).1, fun s hs => ?_⟩
   cases hs with
   | zf hs => exact (l_model_zf_l hZF).2 s hs
-  | constructible => exact l_model_vl_l (ZF.models_kpi_l hZF)
+  | constructible => balance [l_model_vl_l]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_2_Model

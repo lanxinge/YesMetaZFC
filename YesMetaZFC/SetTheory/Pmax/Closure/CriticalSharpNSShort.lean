@@ -87,7 +87,7 @@ theorem cl_ns_short_read_l {ω Ω x B S κ J Q R : M.Domain} {U : M.Domain → P
       have h : M.mem x.val a := (em x ⟨a,ha⟩).mp ((congrArg Subtype.val hx).symm ▸ hq)
       exact ⟨x.val,h,(congrArg Subtype.val hx).symm⟩
     · rintro ⟨x,hx,rfl⟩
-      exact (em ⟨x,tr a ha x hx⟩ ⟨a,ha⟩).mpr hx
+      balance [Iff.mpr, em]
   have transImage {a : M.Domain} (ha : M.mem a X) (oa : M.IsOrdinal a) :
       N.TransitiveSet (e ⟨a,ha⟩).val := by
     intro q hq p hp

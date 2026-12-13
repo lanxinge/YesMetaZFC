@@ -99,6 +99,6 @@ theorem ol_force_truth_l {B R z : M.Domain} (O : Cond_order_d M B R z) (hZF : M.
     have v := (forces_regular_l O hZF φ ρ hn).1 p q (hG.proper p hp).1 ⟨hq'.1, hq'.2, hqp⟩ hφ
     have hτφ := (check_forces_bases_l O hZF φ hc _ ρ τ (hG.proper b hb).1 hq'.1 hρ hτ
       ⟨hq'.1, hq'.2, hqb⟩ (O.refl q hq'.1)).mp v
-    exact ⟨q, hq, (ol_force_env_l hZF φ hc τ hτ).mpr hτφ⟩
+    exact ⟨q, hq, by balance [Iff.mpr, ol_force_env_l]⟩
 
 end YesMetaZFC.SetTheory.OmegaLogic

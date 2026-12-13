@@ -57,7 +57,7 @@ theorem bounded_mapping_condition_delta0
     (graph source target : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
       (bounded_mapping_condition graph source target) := by
-  balance [Formula.IsDelta0.conj, bounded_graph_condition_delta0, Formula.IsDelta0.rel]
+  balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel]
 
 /-- 函数在一个坐标上的逐点值界。 -/
 noncomputable def function_value_bound_condition {bound free : SetContext}
@@ -98,20 +98,18 @@ noncomputable def function_value_bound {bound free : SetContext}
       (graph.weakenBound SetSort.set).renameMapped
           VariableRenaming.id (VariableRenaming.weaken introduced) =
         (graph.weakenBound SetSort.set).weakenFree introduced := by
-    exact Term.renameMapped_id_weaken
-      (graph.weakenBound SetSort.set)
+    balance [Term.renameMapped_id_weaken]
   have hTarget :
       (target.weakenBound SetSort.set).renameMapped
           VariableRenaming.id (VariableRenaming.weaken introduced) =
         (target.weakenBound SetSort.set).weakenFree introduced := by
-    exact Term.renameMapped_id_weaken
-      (target.weakenBound SetSort.set)
+    balance [Term.renameMapped_id_weaken]
   have hIndex :
       (Term.bvar (.here) : SetTerm (SetSort.set :: bound) free).renameMapped
           VariableRenaming.id (VariableRenaming.weaken introduced) =
         (Term.bvar (.here) :
           SetTerm (SetSort.set :: bound) (introduced :: free)) := by
-    balance [Term.renameMapped_id_weaken, Term.bvar, SetSort.set]
+    balance [Term.renameMapped_id_weaken]
   rw [Formula.weakenFree_eq_renameMapped]
   simp only [function_value_bound, Formula.LevyBound.boundedForall,
     set_levy_bound, Formula.LevyBound.membership, Formula.renameMapped,
@@ -163,8 +161,7 @@ theorem finite_sequence_condition_delta0
     {bound free : SetContext}
     (sequence : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (finite_sequence_condition sequence) := by
-  balance [Formula.IsDelta0.conj, function_formula_delta0, Formula.IsDelta0.rel]
+      (finite_sequence_condition sequence) := by balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel]
 
 theorem sequence_domain_code_bound_delta0
     {bound free : SetContext}
@@ -230,14 +227,12 @@ theorem nat_sequence_code_condition_delta0
   let stepBody : SetFormula (SetSort.set :: SetSort.set :: bound) free :=
     nat_sequence_code_step_condition sequenceTwo traceTwo index
   have hStepBody :
-      Formula.IsDelta0 set_levy_bound stepBody := by balance [Formula.IsDelta0.equal, traceTwo]
+      Formula.IsDelta0 set_levy_bound stepBody := by balance [Formula.IsDelta0.equal]
   let stepCondition : SetFormula (SetSort.set :: bound) free :=
     Formula.LevyBound.boundedForall set_levy_bound
       (domₘ(sequenceOne)) stepBody
   have hStepCondition :
-      Formula.IsDelta0 set_levy_bound stepCondition := by
-    exact Formula.IsDelta0.bounded_forall
-      (domₘ(sequenceOne)) hStepBody
+      Formula.IsDelta0 set_levy_bound stepCondition := by balance [Formula.IsDelta0.bounded_forall]
   have hTraceBound := sequence_trace_code_bound_delta0 trace codeOne
   let traceDomain : SetFormula (SetSort.set :: bound) free :=
     domₘ(trace) ≐ₘ Sₘ(domₘ(sequenceOne))
@@ -250,13 +245,11 @@ theorem nat_sequence_code_condition_delta0
       ((traceDomain ∧ₘ sequence_trace_code_bound trace codeOne) ∧ₘ
         (traceZero ∧ₘ (stepCondition ∧ₘ traceCode)))
   have hTraceDomain :
-      Formula.IsDelta0 set_levy_bound traceDomain := by
-    exact Formula.IsDelta0.equal
-      (domₘ(trace)) (Sₘ(domₘ(sequenceOne)))
+      Formula.IsDelta0 set_levy_bound traceDomain := by balance [Formula.IsDelta0.equal]
   have hTraceZero :
-      Formula.IsDelta0 set_levy_bound traceZero := by balance [Formula.IsDelta0.equal, trace]
+      Formula.IsDelta0 set_levy_bound traceZero := by balance [Formula.IsDelta0.equal]
   have hTraceCode :
-      Formula.IsDelta0 set_levy_bound traceCode := by balance [Formula.IsDelta0.equal, trace]
+      Formula.IsDelta0 set_levy_bound traceCode := by balance [Formula.IsDelta0.equal]
   have hTraceBody :
       Formula.IsDelta0 set_levy_bound
         traceBody := by
@@ -352,15 +345,12 @@ theorem proof_sequence_code_condition_delta0
     Formula.LevyBound.boundedExists ProofT.set_levy_bound
       codeTwo rowBody
   have hRowWitness :
-      Formula.IsDelta0 set_levy_bound rowWitness := by
-    exact Formula.IsDelta0.bounded_exists codeTwo hRowBody
+      Formula.IsDelta0 set_levy_bound rowWitness := by balance [Formula.IsDelta0.bounded_exists]
   let pointwise : SetFormula (SetSort.set :: bound) free :=
     Formula.LevyBound.boundedForall ProofT.set_levy_bound
       (domₘ(sequenceOne)) rowWitness
   have hPointwise :
-      Formula.IsDelta0 set_levy_bound pointwise := by
-    exact Formula.IsDelta0.bounded_forall
-      (domₘ(sequenceOne)) hRowWitness
+      Formula.IsDelta0 set_levy_bound pointwise := by balance [Formula.IsDelta0.bounded_forall]
   let traceDomain : SetFormula (SetSort.set :: bound) free :=
     domₘ(trace) ≐ₘ Sₘ(domₘ(sequenceOne))
   let traceZero : SetFormula (SetSort.set :: bound) free :=
@@ -374,13 +364,11 @@ theorem proof_sequence_code_condition_delta0
   have hTraceBody :
       Formula.IsDelta0 set_levy_bound traceBody := by
     have hTraceDomain :
-        Formula.IsDelta0 set_levy_bound traceDomain := by
-      exact Formula.IsDelta0.equal
-        (domₘ(trace)) (Sₘ(domₘ(sequenceOne)))
+        Formula.IsDelta0 set_levy_bound traceDomain := by balance [Formula.IsDelta0.equal]
     have hTraceZero :
-        Formula.IsDelta0 set_levy_bound traceZero := by balance [Formula.IsDelta0.equal, trace]
+        Formula.IsDelta0 set_levy_bound traceZero := by balance [Formula.IsDelta0.equal]
     have hTraceCode :
-        Formula.IsDelta0 set_levy_bound traceCode := by balance [Formula.IsDelta0.equal, trace]
+        Formula.IsDelta0 set_levy_bound traceCode := by balance [Formula.IsDelta0.equal]
     simpa [traceBody, traceDomain, traceZero, traceCode] using
       (Formula.IsDelta0.conj
         (Formula.IsDelta0.conj hTraceDomain hTraceBound)
@@ -390,9 +378,7 @@ theorem proof_sequence_code_condition_delta0
     Formula.LevyBound.boundedExists ProofT.set_levy_bound
       (seq_spaceₘ(ωₘ)) traceBody
   have hTraceCondition :
-      Formula.IsDelta0 set_levy_bound traceCondition := by
-    exact Formula.IsDelta0.bounded_exists
-      (seq_spaceₘ(ωₘ)) hTraceBody
+      Formula.IsDelta0 set_levy_bound traceCondition := by balance [Formula.IsDelta0.bounded_exists]
   have hPrefix :
       Formula.IsDelta0 set_levy_bound
         (((sequence ∈ₘ seq_spaceₘ(syntax_formula_code_set_term)) ∧ₘ
@@ -428,7 +414,7 @@ theorem proof_sequence_terminal_condition_delta0
       (conclusionOne ≐ₘ (sequenceOne ·ₘ .bvar .here))
   have hLastBody :
       Formula.IsDelta0 set_levy_bound lastBody := by
-    balance [Formula.IsDelta0.conj, Formula.IsDelta0.equal, sequenceOne]
+    balance [Formula.IsDelta0.conj, Formula.IsDelta0.equal]
   simpa [proof_sequence_terminal_condition, sequenceOne, conclusionOne,
     lastBody, Formula.LevyBound.boundedExists] using
     (Formula.IsDelta0.bounded_exists
@@ -689,16 +675,14 @@ theorem sequence_condition_delta0
         (line_condition_with_logical
           checked.as_object sequenceOne certificatesOne index
             checked.logical_condition) := by
-    balance [line_condition_with_logical_delta0, checked.logical_condition,
-      verifier.logical_condition_delta0]
+    balance [line_condition_with_logical_delta0, verifier.logical_condition_delta0]
   have hLineBody : Formula.IsDelta0 set_levy_bound lineBody := by
     have hFormulaCondition :=
       FormulaTemplate.instantiate_delta0
         checked.formula_condition verifier.formula_condition_delta0
         (VariableSubstitution.cons
           (sequenceOne ·ₘ index) VariableSubstitution.empty)
-    exact Formula.IsDelta0.conj
-      hFormulaCondition hLine
+    balance [Formula.IsDelta0.conj]
   have hLineCondition :
       Formula.IsDelta0 set_levy_bound
         (Formula.LevyBound.boundedForall set_levy_bound
@@ -844,14 +828,7 @@ noncomputable def proof_graph
     verifier.toCheckedVerifier.logical_condition
   delta0 := by
     intro bound free proofCode conclusion
-    exact FormulaTemplate.instantiate_delta0
-      (code_condition
-        verifier.toCheckedVerifier.as_object
-        verifier.toCheckedVerifier.logical_condition)
-      (code_condition_delta0 verifier)
-      (VariableSubstitution.cons proofCode
-        (VariableSubstitution.cons conclusion
-          VariableSubstitution.empty))
+    balance [FormulaTemplate.instantiate_delta0, (code_condition_delta0 verifier)]
 
 end Delta0CheckedVerifier
 

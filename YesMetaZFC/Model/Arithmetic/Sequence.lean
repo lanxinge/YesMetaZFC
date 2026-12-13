@@ -26,7 +26,7 @@ theorem code_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ) (n 
   intro c
   constructor
   · intro h i hi a
-    exact h i a hi
+    balance [h]
   · intro h i a hi
     exact h i hi a
 

@@ -17,8 +17,7 @@ noncomputable def internal_num_l {hKP : M.Models KP} (k : Nat) : M.Domain :=
   Classical.choose (num_exists_l hKP k)
 
 theorem internal_num_spec_l {hKP : M.Models KP} (k : Nat) :
-    Num_d k (internal_num_l (M := M) (hKP := hKP) k) :=
-  Classical.choose_spec (num_exists_l (M := M) hKP k)
+    Num_d k (internal_num_l (M := M) (hKP := hKP) k) := by balance [Classical.choose_spec]
 
 /-! 在外部良基模型中，内部 ω 的任意成员都来自某个标准数码。 -/
 theorem standard_num_eq_internal_l {hZF0 : M.Models ZF}

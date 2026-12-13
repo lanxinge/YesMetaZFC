@@ -112,8 +112,8 @@ theorem rq_bad_tower_reps_l (CM : M.Models ZFC) {ω P H θ U_t N : M.Domain}
   intro noThread
   obtain_dep ⟨T,tree,branches,levels⟩ := rq_thread_tree_l Z CM hw space tower tests large
   obtain_dep ⟨α,R,αθ,rank⟩ := rq_tree_rank_bounded_l Z CM hw space tree oθ size
-    (fun f ff path => noThread ⟨f,fn0_of_function_l (ZF.modelsKP Z) ff,(branches f ff).mp path⟩)
-  exact no (rq_rank_reps_l Z CM space tree tower oθ αθ αθ rank levels)
+    (fun f ff path => noThread ⟨f,by balance [fn0_of_function_l] ,(branches f ff).mp path⟩)
+  balance [no, rq_rank_reps_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasureTowerDescent

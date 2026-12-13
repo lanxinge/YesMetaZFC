@@ -35,7 +35,7 @@ private theorem ev_shift_index_l (h : M.Models ZF) {ω p} (hw : M.IsOmega ω)
         exact h.elim (fun hk => (hO k hk).elim) (fun e => e.symm ▸ hx)
     · exact ZF.finite_empty_l I h hw (fun x hx => ne ⟨x, hx⟩)
   obtain ⟨q, qf, read⟩ := ZF.exists_compositionFunction h I pf sf
-  exact ⟨q, qf, ev_finite_to_one_comp_l I h hw pf sf finite st read, fun x m => (read x m).trans ⟨
+  exact ⟨q, qf, by balance [ev_finite_to_one_comp_l] , fun x m => (read x m).trans ⟨
     fun ⟨_, n, xn, nm⟩ => ⟨n, xn, (sat n m).mp ((sr n m).mp nm).2⟩,
     fun ⟨n, xn, nm⟩ => ⟨pf.input_mem_of_pairMember xn, n, xn, (sr n m).mpr ⟨pf.output_mem_of_pairMember xn, (sat n m).mpr nm⟩⟩⟩⟩
 
@@ -51,7 +51,7 @@ private theorem ev_noncoherent_separate_l (h : M.Models ZF) {ω P U V f g} (hw :
   have ne : Q ≠ R := by
     intro eq
     obtain ⟨t, common⟩ := ev_common_of_two_l I h hw hP hu hv ff gf ft gt fq (eq.symm ▸ gr)
-    exact no t common
+    balance [no]
   balance [ev_push_separate_l]
 
 private set_predicate Ev_window_part_d / ev_window_part_m (p D x) in M using I :=
@@ -100,7 +100,7 @@ private theorem ev_window_split_l (Z : M.Models ZFC) {ω P U V h₀} (hw : M.IsO
     · exact forbidden (eq.trans e.symm)
     · exact left k l n (da₂ k kd) (db₂ l ld) kn ((shift l n).mpr ⟨m, lm, eq.symm ▸ e⟩)
     · exact right k l m (sa₁ k (ds k kd)) (tb₁ l (dt l ld)) ((shift k m).mpr ⟨n, kn, e.symm ▸ eq⟩) lm
-    · exact forbidden (Structure.SuccessorOf.predecessor_eq h.1 (o.mem (pf.output_mem_of_pairMember kn)) eq e)
+    · balance [forbidden, Structure.SuccessorOf.predecessor_eq, h.1, o.mem, pf.output_mem_of_pairMember]
   refine ⟨E, fun x hx => ((hE x).mp hx).1, fun X t xw xi nex le le' => ?_⟩
   have hit {D E p'} (hp : Maximal_d ω p') (free : Ev_free_d I ω p')
       (dp : M.mem D p') (le : Ev_mod_le_d I ω p' t h₀)

@@ -98,7 +98,7 @@ theorem checked_rule_bounded_terms (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_the
     CheckedProv 𝒩 rules localCondition ((rule.head.term inputs).eval env) := by
   have hNatural := allOf_values h𝒩 values hv (List.ofFn (fun i => inputs i ∈ₘ ωₘ)) (by
     intro body hb; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
-    exact natural_term_proof h𝒩 env values hv (hInputs i))
+    balance [natural_term_proof, hInputs])
   have hBound := allOf_values h𝒩 values hv (List.ofFn (fun i => inputs i ∈ₘ Sₘ(rule.head.term inputs))) (by
     intro body hb; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
     exact (atomic_reflection h𝒩 env values hv true (hInputs i)
@@ -113,8 +113,7 @@ theorem checked_rule_bounded_terms (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_the
     (horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head) hLocal
   have hPremise := allOf_values h𝒩 values hv (rule.premises.map (fun p => ObjectCheckedTrace.condition rules localCondition (p.term inputs))) (by
     intro body hb; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hb
-    exact (checked_term_transfer h𝒩 env values hv rules localCondition _
-      (horn_expr_evaluation h𝒩 env values hv inputs hInputs p)).mpr (hPremises p hp))
+    balance [Iff.mpr, checked_term_transfer, horn_expr_evaluation, hPremises])
   have h := specialize_values h𝒩 _ (checked_rule_bounded_derives rules localCondition rule hRule inputs) hv
   have h := values_modus_ponens (values := values) h𝒩 _ _ hv hNatural h
   have h := values_modus_ponens (values := values) h𝒩 _ _ hv hBound h
@@ -155,7 +154,7 @@ theorem checked_rule_bounded_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_th
   have he i : (inputs i).eval env = values i := by
     change actual (QuineEncoding.project_bound_variable i).index = values i
     rw [KernelQuotation.bound_index]
-    exact dite_eq_left i.isLt
+    balance [dite_eq_left]
   have hInputs i : TermEvaluates env names (inputs i) :=
     variable_evaluation h𝒩 env names hNames (QuineEncoding.project_bound_variable i)
       (ha _) (hn _).2
@@ -179,7 +178,6 @@ theorem checkedProv_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   change (mem 𝒩 named (w 𝒩) → _) ↔ (mem 𝒩 named (w (PureSourceNumerals.canonical h𝒩)) → _)
   rw [← omega_agrees h𝒩]
   apply imp_congr_right; intro hn
-  apply imp_congr (PureSourceNumeralSyntax.agrees h𝒩 hr hn)
-  exact instance_provability_agrees h𝒩 (fun _ => hn) rfl _
+  balance [imp_congr, PureSourceNumeralSyntax.agrees, instance_provability_agrees, Eq.refl]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

@@ -56,7 +56,7 @@ theorem image_ssk_wit_l {ω c X R u a i n s x l F r : M.Domain}
   obtain_dep ⟨D,space'⟩ := ZF.exists_functionSpace hN J (j ω) (j X)
   have model' := image_smdl_l j inj full (ZF.modelsKP hM) (ZF.modelsKP hN) model
   have code' : Sformula_d J (j ω) (j a) (j l) (j F) (j r) :=
-    ⟨image_kpair_l j full code.1,(image_sfm_l j inj full hM hN hw hw').mp code.2.1,
+    ⟨image_kpair_l j full code.1,by balance [Iff.mp, image_sfm_l, code.2.1] ,
       (image_member_l j inj full).mpr code.2.2⟩
   have truth := (satisfies_decode_l I hM.1 model code space).trans
     ((image_ssat_l j inj full hM hN hw hw' code.2.1 code.2.2 space space' ((space g).mpr fg)).trans
@@ -69,8 +69,8 @@ theorem image_ssk_wit_l {ω c X R u a i n s x l F r : M.Domain}
 theorem image_ssk_l {ω c X R u C S T D K : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω))
     (model : Smdl_d I c X R) (skolem : Ssk_d I ω c X u C S T D K) :
     Ssk_d J (j ω) (j c) (j X) (j u) (j C) (j S) (j T) (j D) (j K) := by
-  refine_pack ⟨(image_member_l j inj full).mpr skolem.point,image_scode_l j inj full hM hN hw hw' skolem.codes,
-    image_fseq_l hM hN j inj full hw hw' skolem.params,image_product_l j inj full skolem.labels,
+  refine_pack ⟨(image_member_l j inj full).mpr skolem.point,by balance [image_scode_l, skolem.codes] ,
+    by balance [image_fseq_l, skolem.params] ,image_product_l j inj full skolem.labels,
     image_product_l j inj full skolem.domain,image_function_l j inj full skolem.graph,?_⟩
   intro p x px
   obtain_dep ⟨p₀,x₀,px₀,rfl,rfl⟩ := (image_entries_l j full skolem.graph.1.1 p x).mp px

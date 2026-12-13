@@ -66,8 +66,7 @@ theorem nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
       have fR : M.IsSetInjectionFromTo I f P R := ⟨⟨ff.1.1, ff.1.2.1, fun b bp =>
         (ff.1.2.2 b bp).imp fun B hb => ⟨sub b B hb.2, hb.2⟩⟩, ff.2⟩
       obtain ⟨s, si⟩ := ZF.exists_compositionInjection h I fR ri
-      have bad := ZF.exists_compositionInjection h I ub.1 si
-      balance [ZF.cardinal_not_le_member_l I, pc.1, small]
+      balance [ZF.cardinal_not_le_member_l I, pc.1, small, ZF.exists_compositionInjection, ub.1]
     obtain ⟨B, ba, fresh, xb⟩ := fresh
     exact ⟨B, (read H B).mpr ⟨ba, fun k kb => fresh ((rr B).mpr ⟨k, kb⟩), i, X, hist.1.2.2, ix, xb⟩⟩)
   have fn : M.IsSetFunctionFromTo I F a A :=
@@ -84,7 +83,7 @@ theorem nv_match_l (Z : M.Models ZFC) {ω P c A} (hw : M.IsOmega ω)
     obtain ⟨_, j, yj, jb⟩ := (fr Y B).mp yb
     rcases ac.1.compare_eq_l h.1 (fn.input_mem_of_pairMember ib) (fn.input_mem_of_pairMember jb) with eq | ij | ji
     · subst j
-      exact tt.1.2 X Y i xi yj
+      balance [tt.1.2]
     · exact (distinct ij ib jb).elim
     · exact (distinct ji jb ib).elim
   · intro X B xb

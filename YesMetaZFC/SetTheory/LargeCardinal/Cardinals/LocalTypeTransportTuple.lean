@@ -246,7 +246,7 @@ theorem Li_pair_d.finite_types_l {ω e γ W F δ ν μ : M.Domain}
   obtain_dep ⟨G, seq⟩ := ZF.fseq_space_exists_l Q hZF hω Z
   have hGW := ZF.v_fseq_mem_l Q hZF hW hγ hω hωW hZW seq
   refine_pack ⟨C, P, Z, hC, params, names, fun κ k n E hκδ hk hek hn column => ?_⟩
-  have hEW := wt G hGW E ((seq E).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) column⟩)
+  have hEW := wt G hGW E ((seq E).mpr ⟨n, hn, by balance [fn0_function_l]⟩)
   have ho := hω.members_areOrdinals (ZF.modelsKP hZF) k hk
   have build (v : M.Domain) (hv : M.IsOrdinal v) (hδv : M.mem δ v) :
       ∃ β A c R s, M.IsOrdinalAddition Q β v k ∧ V_d Q β A ∧ Smem_d Q c A R ∧
@@ -266,7 +266,7 @@ theorem Li_pair_d.finite_types_l {ω e γ W F δ ν μ : M.Domain}
       (ZF.v_ordinal_mem_l Q hZF hA hvβ) (fun x hx => ((params x).mp hx).elim (sub x) (fun eq => eq.symm ▸ point)) names column
     obtain_dep ⟨c, R, model⟩ := smdl_membership_l Q hZF ⟨δ, point⟩
     exact_pack ⟨β, A, c, R, s, sum, hA, model, assign, tuple, point,
-      ZF.v_ordinal_mem_l Q hZF hA (hβ.transitive δ hδβ κ hκδ), sub,
+      by balance [ZF.v_ordinal_mem_l, hβ.transitive] , sub,
       fun i hi => hβ.transitive δ hδβ i (hδ.1.transitive ω hωδ i hi)⟩
   have hν := h.1
   have hμ := h.2.1

@@ -30,7 +30,7 @@ theorem list_bound (base : Nat) (hBase : 2 ≤ base) (values : List Nat)
     have hTail := ih (fun value h => hValues value (List.mem_cons_of_mem head h))
     let bound := base ^ (16 ^ tail.length)
     have hBaseBound : base ≤ bound := Nat.le_pow (Nat.pow_pos (by decide))
-    have hBound : 2 ≤ bound := Nat.le_trans hBase hBaseBound
+    have hBound : 2 ≤ bound := by balance [Nat.le_trans]
     have hPair := pair_succ_bound bound head (listValue tail) hBound
       (Nat.le_trans (hValues head List.mem_cons_self) hBaseBound) hTail
     have hNext := pair_succ_bound (bound ^ 4) 1 (godel_pair_value head (listValue tail))
@@ -57,7 +57,7 @@ theorem list_field_le (values : List Nat) (value : Nat) (h : value ∈ values) :
         (Nat.le_trans (right_le_godel_pair_value _ _) (Nat.le_succ _)))
 
 theorem node_field_le (tag : Nat) (values : List Nat) (value : Nat) (h : value ∈ values) :
-    value ≤ nodeValue tag values :=
-  Nat.le_trans (list_field_le values value h) (Nat.le_trans (right_le_godel_pair_value _ _) (Nat.le_succ _))
+    value ≤ nodeValue tag values := by
+  balance [Nat.le_trans, (list_field_le values value h), right_le_godel_pair_value, Nat.le_succ]
 
 end YesMetaZFC.Automation.ObjectCodeBounds

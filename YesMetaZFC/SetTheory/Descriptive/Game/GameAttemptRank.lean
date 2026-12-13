@@ -124,7 +124,7 @@ theorem Cg_tail_win_d.legal_step_l {ι : Bool} {ω X F L G J B W σ n s t a : M.
   have em := d.source.2.2.2.eq hZF.1 ft.2.1
   subst n' m'
   have first : Cg_first_d ω X F L n t :=
-    ⟨m, hm, fn0_of_function_l (ZF.modelsKP hZF) ft, d.length_successor, bad,
+    ⟨m, hm, by balance [fn0_of_function_l] , d.length_successor, bad,
       fun q hq qt tq => ((legal s).mp hs).2 q hq (ds_before_end_l hZF hω space hn fs ⟨m, n, d⟩ hq qt tq)⟩
   cases ι with
   | false => exact winf (payoff.ii_first_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) ff.1 ((runs f).mpr ff) ht tf first turn)

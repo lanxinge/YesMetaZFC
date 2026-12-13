@@ -144,11 +144,10 @@ theorem Er_rank_cut_at_d.first_reset_prefix_l
   let pick : Fin 10 → Term 38 := fun i => [.bound 0,.bound 5,.bound 7,.bound 14,.bound 15,
     .bound 16,.bound 27,.bound 28,.bound 29,.bound 30].get i
   let ζ := Definitional.Env.substitute ε pick
-  have language : Formula.satisfies ζ ee_language0_m :=
-    (Formula.satisfies_bind ε pick ee_language0_m).mp language
+  have language : Formula.satisfies ζ ee_language0_m := by balance [Iff.mp, Formula.satisfies_bind]
   simp only [ee_language0_m,Formula.satisfies_conj_iff] at language
-  have inner : Vr_d (⟨C,context.member⟩ : N₀.Domain) (ε.bound 5).val (ε.bound 14).val :=
-    (vr_sat_l hN fs.transitive nc ζ (.bound 1) (.bound 3)).mp language.2.2.1
+  have inner : Vr_d (⟨C,context.member⟩ : N₀.Domain) (ε.bound 5).val (ε.bound 14).val := by
+    balance [Iff.mp, vr_sat_l, fs.transitive, language.2.2.1]
   have rankC := (rr_rank_native_l I mn.2.1 hN ⟨η,context.height⟩ ⟨C,context.member⟩).mp
     ((rr_rank_truth_l I).mpr context.rank)
   have rank₀ : V_d J (ε.bound 5).val (ε.bound 14).val :=
@@ -371,7 +370,7 @@ theorem Tg_context_d.reset_native_l
   have sourceLower : It_lower_d I γ N R (ρ.bound 21).val.val :=
     Eq.mp (congrArg (fun a => It_lower_d I γ N R a) (congrArg Subtype.val eκ).symm) lowerγ
   have critical (old : It_critical_bound_d I γ Q E) : It_critical_bound_d I γ Q₂ E₂ := by
-    apply critical₂ γ sourceLower
+    refine_balance [critical₂]
     apply extension.critical_bound_l I old
     rintro p κ L F hp ⟨s,⟨a,b,_,_,pair⟩,_⟩
     exact (noMove p hp a ((pair a).mpr (Or.inl rfl))).elim
@@ -461,7 +460,7 @@ theorem Tg_context_d.reset_native_l
   have candidateBound : Pn.MemberSubset lp (ι₂.bound 24).val :=
     fun x hx => Eq.mp (congrArg (fun y => Rd_entry_d x.val y R₂) eqκ) (boundκ x.val hx)
   have belowδ : Pn.mem lp (ι₂.bound 5).val := by
-    balance [ordinal_down_l, (v_ordinal_l (kp_pair_l hP) rankVp), regularδ.isCardinal.1]
+    balance [ordinal_down_l, v_ordinal_l, regularδ.isCardinal.1]
   have member : Pn.mem lp Cp := fp.transitive (ι₂.bound 5).val (ι₂.bound 5).property lp belowδ
   have eqω := embed.1.1.1.2 w (ι₂.bound 0).val.val w₂ (hw ▸ issuedPoints 0) iw
   have equal : Tg_reply_link_d Eq (fun i => (ι₂.bound i).val) ε.bound :=
@@ -498,8 +497,8 @@ theorem Tg_context_d.reset_native_l
   let sourceFields : Fin 11 → Term 54 := fun i => [.bound 16,.bound 17,.bound 23,.bound 24,.bound 15,
     .bound 14,.bound 13,.bound 12,.bound 2,.bound 1,.bound 0].get i
   let sourceEnv := Definitional.Env.substitute ρ sourceFields
-  have sourceLanguage : Formula.satisfies sourceEnv tg_reply_language0_m :=
-    (Formula.satisfies_bind ρ sourceFields tg_reply_language0_m).mp body.2.2.2.2.2.2.2.2.2.1
+  have sourceLanguage : Formula.satisfies sourceEnv tg_reply_language0_m := by
+    balance [Iff.mp, Formula.satisfies_bind, body.2.2.2.2.2.2.2.2.2.1]
   obtain_dep ⟨finiteN,_,rankA,constantsA,poolA⟩ :=
     tg_reply_domain_read_l native rankC fs nc sourceEnv (Subtype.ext ew) sourceLanguage
   let targetEnv : Env (rt_model_l Cp nd) 11 :=
@@ -563,7 +562,7 @@ theorem Tg_context_d.reset_native_l
     · intro i hi
       exact (succ i).mpr (Or.inl ((hm i).mpr (Or.inl hi)))
     · intro i c hi
-      exact extension₂.2.2.1 i c (extension.2.2.1 i c hi)
+      balance [extension₂.2.2.1, extension.2.2.1]
     · intro i p hi hp
       have him := (hm i).mpr (Or.inl hi)
       exact (extension₂.2.2.2.1 o i p ((succ i).mpr (Or.inl him))).mpr
@@ -634,9 +633,9 @@ theorem Tg_context_d.reset_native_l
       rq,mq,bq,hq,qq].get i,ι₂.free⟩
   let baseFields : Fin 7 → Term 12 := fun i => [.bound 0,.bound 1,.bound 2,.bound 3,.bound 7,.bound 9,.bound 10].get i
   let baseEnv := Definitional.Env.substitute queriesEnv baseFields
-  have baseTruth : Formula.satisfies baseEnv tg_reply_base0_m :=
-    (Formula.satisfies_bind queriesEnv baseFields tg_reply_base0_m).mp
-      ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queries).1).2
+  have baseTruth : Formula.satisfies baseEnv tg_reply_base0_m := by
+    balance [Iff.mp, Formula.satisfies_bind,
+      ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queries).1).2]
   have langFacts := language₂
   simp only [tg_reply_language0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at langFacts
   have omegaP := newNumbers.omega_l I (ZF.modelsKP hZF) tree.omega hP.1

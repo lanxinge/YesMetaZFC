@@ -125,7 +125,7 @@ private theorem hit_input_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta
   obtain_dep ⟨y, hb, sb⟩ := b
   have e := Internal.minimum_unique_m (L := L) hD sa.1 sb.1 sa.2 sb.2
   subst y
-  exact Pairing.unique_m ha hb
+  balance [Pairing.unique_m]
 
 private theorem distinct_tags_m (hQ : Theory.Models M Logic.Arithmetic.Q.theory_m) : P₀ ≠ P₁ :=
   (Q.nonzero_m hQ P₀).symm
@@ -144,11 +144,11 @@ theorem output_functional_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta
   · rcases b with ⟨j, hj, hb⟩ | ⟨hb, _⟩
     · have e := hit_index_m hD hi hj
       subst j
-      exact Pairing.unique_m ha hb
+      balance [Pairing.unique_m]
     · exact (hb ⟨i, hi⟩).elim
   · rcases b with ⟨j, hj, _⟩ | ⟨_, hz⟩
     · exact (ha ⟨j, hj⟩).elim
-    · exact Pairing.unique_m hy hz
+    · balance [Pairing.unique_m]
 
 theorem output_injective_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m) {t u y : D}
     (a : Output_d (L := L) P t y) (b : Output_d (L := L) P u y) : t = u := by
@@ -156,7 +156,7 @@ theorem output_injective_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_
   rcases a with ⟨i, hi, ha⟩ | ⟨_, ha⟩ <;> rcases b with ⟨j, hj, hb⟩ | ⟨_, hb⟩
   · have e := (PA.Pairing.injective_m hD _ _ _ _ ha hb).2
     subst j
-    exact hit_input_m hD hi hj
+    balance [hit_input_m]
   · exact (distinct (PA.Pairing.injective_m hD _ _ _ _ ha hb).1).elim
   · exact (distinct (PA.Pairing.injective_m hD _ _ _ _ hb ha).1).elim
   · exact (PA.Pairing.injective_m hD _ _ _ _ ha hb).2
@@ -167,7 +167,7 @@ theorem zero_square_m (hO : Theory.Models M Logic.Arithmetic.Fragment.qf_m) (i :
   have hQ := Fragment.robinson_m hO
   by_cases h : i = P₀
   · subst i
-    exact .inr ⟨Internal.no_lt_zero_m hO _, (Q.add_zero_m hQ _).trans (Q.add_zero_m hQ _)⟩
+    exact .inr ⟨Internal.no_lt_zero_m hO _, by balance [Eq.trans, Q.add_zero_m]⟩
   · exact .inl ⟨PA.zero_lt_m hO h, Q.add_zero_m hQ _⟩
 
 /-- 零标记出现在值域中，当且仅当对应索引有命中输入。 -/

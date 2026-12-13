@@ -24,7 +24,7 @@ theorem image_acc_iff_l (e : M.Domain → N.Domain)
     | intro x _ ih =>
       refine .intro _ (fun y hy => ?_)
       obtain ⟨z,hz,rfl⟩ := (ef x y).mp hy
-      exact ih z hz
+      balance [ih]
 
 /-- 序数的完整成员像保留外部可达性。扩张中的新集合用其实际秩归纳。 -/
 theorem image_rank_acc_l (z : N.Models ZF) (e : M.Domain → N.Domain)
@@ -38,7 +38,7 @@ theorem image_rank_acc_l (z : N.Models ZF) (e : M.Domain → N.Domain)
       intro x hx
       refine .intro _ (fun y hy => ?_)
       obtain ⟨γ,rγ⟩ := ZF.rk_exists_l I z y
-      exact ih γ (ZF.rk_member_l I z rγ hx hy) y rγ
+      balance [ih γ, ZF.rk_member_l]
   refine .intro _ (fun x hx => ?_)
   obtain ⟨β,rβ⟩ := ZF.rk_exists_l I z x
   exact rows (((image_acc_iff_l e ef).mpr ord).inv ((ZF.rk_mem_l I z rβ rank).mp hx)) x rβ
@@ -63,7 +63,7 @@ theorem image_rank_member_l (z : M.Models ZF) (Z : N.Models ZF) (e : M.Domain �
       apply (ZF.v_unfold_l J Z rW (e a)).mpr
       refine ⟨e β,W',eβα,w',fun x hx => ?_⟩
       obtain ⟨b,hb,rfl⟩ := (ef a x).mp hx
-      balance [ih β βα V', sub]
+      balance [ih, sub]
   balance [step]
 
 /-- 对旧对象而言小强迫或传递包含也反映秩界。反向归纳只读取实际旧成员，
@@ -86,6 +86,6 @@ theorem image_rank_mem_iff_l (z : M.Models ZF) (Z : N.Models ZF) (e : M.Domain �
       obtain ⟨T,rT⟩ := ZF.v_exists_l I z ((v_ordinal_l I rV).mem βa)
       exact (ZF.v_unfold_l I z rV a).mpr ⟨β,T,βa,rT,fun b hb =>
         ih β βa T U rT ru b (sub (e b) ((ef a _).mpr ⟨b,hb,rfl⟩))⟩
-  exact ⟨step acc V W rV rank a,image_rank_member_l z Z e ei ef acc rV rank a⟩
+  exact ⟨by balance [step] ,by balance [image_rank_member_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

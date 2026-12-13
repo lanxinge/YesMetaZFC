@@ -101,7 +101,7 @@ theorem bc_edges_encode_l (hZF : M.Models ZF) {ω r : M.Domain} (hω : M.IsOmega
   have unique k v w (hv : φ.denote ρ k v) (hw : φ.denote ρ k w) : v = w := by
     rcases (sat k v).mp hv with ⟨yes,sv⟩ | ⟨no,rfl⟩ <;>
       rcases (sat k w).mp hw with ⟨yes',sw⟩ | ⟨no',rfl⟩
-    · exact Structure.SuccessorOf.eq hZF.1 sv sw
+    · balance [Structure.SuccessorOf.eq hZF.1]
     · exact (no' yes).elim
     · exact (no yes').elim
     · rfl
@@ -189,7 +189,7 @@ theorem Bc_graph_d.unique_l (hE : Extensional M) {ω X E b r s : M.Domain}
     (h : Bc_graph_d ω X E b r) (g : Bc_graph_d ω X E b s) : r = s :=
   h.1.ext_l hE g.1 (fun n hn => by
     obtain_dep ⟨y,hy,ny⟩ := h.1.2.1 n hn
-    exact ⟨y,ny,(g.2 n hn y hy).mpr ((h.2 n hn y hy).mp ny)⟩)
+    exact ⟨y,ny,by balance [Iff.mpr, g.2, Iff.mp, h.2]⟩)
 
 /-- 行条件为真时，KP 的有界图构造直接给出实际解码实数。 -/
 theorem bc_decode_l (hKP : M.Models KP) {ω X E b : M.Domain} (valid : Bc_valid_d ω X E b) :
@@ -230,7 +230,7 @@ theorem bc_graph_read_l (hZF : M.Models ZF) {ω X η E b r : M.Domain} (square :
   · intro h
     refine ⟨h.1,fun n y => ⟨fun ny => (bc_entry_pair_l hZF square).mp
       ((h.2 n (h.1.bound_l ny).1 y (h.1.bound_l ny).2).mp ny),fun code => ?_⟩⟩
-    exact (h.2 n code.1 y code.2.1).mpr ((bc_entry_pair_l hZF square).mpr code)
+    balance [Iff.mpr, h.2, code.1, code.2.1, bc_entry_pair_l]
   · intro h
     exact ⟨h.1,fun n _ y _ => (h.2 n y).trans (bc_entry_pair_l hZF square).symm⟩
 

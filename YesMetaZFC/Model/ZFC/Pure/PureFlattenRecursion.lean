@@ -26,7 +26,7 @@ noncomputable abbrev unionValue (hℳ : Theory.Models ℳ theory) (input : Carri
 
 theorem union_value (hℳ : Theory.Models ℳ theory) (input : Carrier ℳ) : PureSetIterations.Union input (unionValue hℳ input) := by
   have hGraph := ((PureConcatenationStage.realizes hℳ).function .union (.cons input .nil) _).mpr rfl
-  exact (PureFunctionDefinitions.union_correct _ input).mp hGraph
+  balance [Iff.mp, PureFunctionDefinitions.union_correct]
 
 theorem union_succ (hℳ : Theory.Models ℳ theory) {input : Carrier ℳ} (hInput : membership ℳ input (omega hℳ)) :
     unionValue hℳ (succ hℳ input) = input :=
@@ -121,7 +121,7 @@ theorem accumulator_exists (hℳ : Theory.Models ℳ theory) {family : Carrier �
       exact zero_spec hℳ index ((hRestrictedDomain.symm.trans hEqual) ▸ (succ_spec hℳ index index).mpr (Or.inr rfl))
     have hPrevious : unionValue hℳ (domain hℳ restricted) = index := by rw [hRestrictedDomain]; exact union_succ hℳ hIndexOmega
     have hIndexAcc := (succ_spec hℳ (domain hℳ family) index).mpr (Or.inl hIndex)
-    have hRestrictedPair := (hRestricted.2 index (value hℳ accumulator index)).mpr ⟨(succ_spec hℳ index index).mpr (Or.inr rfl),hPair index hIndexAcc⟩
+    have hRestrictedPair := (hRestricted.2 index (value hℳ accumulator index)).mpr ⟨(succ_spec hℳ index index).mpr (Or.inr rfl),by balance [hPair]⟩
     have hValue := (pair_correct hℳ hRestrictedSequence.2.1 index _).mp hRestrictedPair
     rcases (operator_correct hℳ family restricted _).mp hOutput with ⟨hZero,_⟩ | ⟨_,hEqual⟩
     · exact False.elim (hNonzero hZero)

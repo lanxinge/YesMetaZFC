@@ -25,7 +25,7 @@ private theorem co_list_least_l {A : Type u} {P : A → Prop} {r : A → A → P
         refine ⟨b,List.mem_cons_of_mem _ bL,bP,fun w hw wP => ?_⟩
         rcases List.mem_cons.mp hw with rfl | hw
         · exact ba wP
-        · exact bl w hw wP
+        · balance [bl]
       by_cases aP : P a
       · rcases cmp a b aP bP with eq | ab | ba
         · exact choose_b (fun _ => .inl eq.symm)
@@ -58,7 +58,7 @@ theorem co_stem_lt_bound_l {ω n s t : M.Domain} (hw : M.IsOmega ω) (nw : M.mem
   rcases ow.wellOrder.linear.compare b bw n nw with eq | bn | nb
   · have e := K.1.eq_of_same_members b n eq
     subst b
-    exact tn n ((agree n nw an).mp bs)
+    balance [tn, Iff.mp, agree]
   · exact bn
   · have bt := (agree b bw ((ow.mem bw).transitive n nb a an)).mp bs
     exact tn b bt
@@ -118,8 +118,8 @@ theorem co_stem_well_l (wf : WellFounded M.mem) {ω S : M.Domain} (hw : M.IsOmeg
       intro h
       have aw : M.mem a ω := by
         rcases List.mem_append.mp (pList a h) with aL | aQ
-        · exact ow.transitive n nw a ((hL a).mpr aL)
-        · exact ow.transitive m mw a ((hQ a).mpr aQ)
+        · balance [ow.transitive, Iff.mpr, hL]
+        · balance [ow.transitive, Iff.mpr, hQ]
       exact no ⟨a,pList a h,aw,h⟩
     obtain_dep ⟨a,aL,ha,largest⟩ := co_list_least_l (P := P) (r := fun u v => M.mem v u)
       (fun u v hu hv => by
@@ -254,7 +254,7 @@ theorem co_code_ccc_l {ω κ B V Y Z P R : M.Domain}
     obtain_dep ⟨s,_,F,_,tag,sn⟩ := (sat p n).mp pn
     obtain_dep ⟨t,_,G,_,tag',tm⟩ := (sat p m).mp pm
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-    exact code.1.1.2 s n m sn tm) (by
+    balance [code.1.1.2]) (by
     intro p _ n h
     obtain_dep ⟨s,_,F,_,tag,sn⟩ := (sat p n).mp h
     exact code.1.output_mem_of_pairMember sn)

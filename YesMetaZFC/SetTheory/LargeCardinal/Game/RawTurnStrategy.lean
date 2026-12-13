@@ -72,7 +72,7 @@ theorem Tg_game_d.win_root_l {p : Tg_params_d M.Domain} {X F L G J B W O Z g σ 
     have emptyk : ∀ i, ¬ M.mem i k := by
       intro i hi
       obtain_dep ⟨a,_,p,_,hp⟩ := ft.2.1 i hi
-      exact game.setup.empty p hp
+      balance [game.setup.empty]
     obtain_dep ⟨l',n',first',last',_,_,node,_⟩ := game.setup.queries.read_l hZFC hk request data
     have eq := first'.eq hZF.1 first
     subst l'
@@ -235,13 +235,12 @@ theorem tg_control_zero_l
   let pick : Fin 10 → Term 38 := fun i => [.bound 0,.bound 5,.bound 7,.bound 14,.bound 15,
     .bound 16,.bound 27,.bound 28,.bound 29,.bound 30].get i
   let ζ := Definitional.Env.substitute ε pick
-  have language : Formula.satisfies ζ ee_language0_m :=
-    (Formula.satisfies_bind ε pick ee_language0_m).mp language
+  have language : Formula.satisfies ζ ee_language0_m := by balance [Iff.mp, Formula.satisfies_bind]
   simp only [ee_language0_m,Formula.satisfies_conj_iff] at language
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hN) (w 5)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp language.2.1)
-  have inner : Vr_d C (w 5).val (w 14).val :=
-    (vr_sat_l (ZF.modelsKP hN) fs.transitive nc ζ (.bound 1) (.bound 3)).mp language.2.2.1
+  have inner : Vr_d C (w 5).val (w 14).val := by
+    balance [Iff.mp, vr_sat_l, ZF.modelsKP, fs.transitive, language.2.2.1]
   have rankC := (rr_rank_native_l I certificate.model.2.1 (ZF.modelsKP hN) η C).mp
     ((rr_rank_truth_l I).mpr context.rank)
   have rank : V_d (kp_pair_l (ZF.modelsKP hN)) (w 5).val (w 14).val :=
@@ -294,7 +293,7 @@ theorem tg_control_zero_l
   have eq : e' = p.e.val := congrArg Subtype.val (hN.1.eq_of_same_members (⟨e',he'⟩ : N.Domain) p.e
     (fun x => iff_of_false (fun hx => by
       obtain_dep ⟨i,hi,_⟩ := (numbers.predecessors o e' point x.val).mp hx
-      exact empty i hi) (rules.empty x)))
+      balance [empty]) (rules.empty x)))
   have point : Rd_entry_d o (ι.bound 19).val.val z := zero.symm ▸ eq ▸ point
   obtain_dep ⟨f,play⟩ := context.prefix_l hZF certificate.model.2.1 hN.1 nc ι issued numbers point
     (fun y => alphabet.symm ▸ carrier y) letters rest
@@ -307,9 +306,7 @@ theorem tg_control_zero_l
   intro i
   simp only [ι,tg_issued_start_env_d,Fin.addCases_left]
   rw [eqρ]
-  exact (List.getElem_map Subtype.val
-    (l := [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,D,σ,H])
-    (i := i.val) (h := i.isLt)).symm
+  balance [Eq.symm, List.getElem_map, Subtype.val]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -439,7 +436,7 @@ theorem tg_control_raw_start_l
   have eq : e = p.e.val := congrArg Subtype.val (native.1.eq_of_same_members (⟨e,he⟩ : N.Domain) p.e
     (fun x => iff_of_false (fun hx => by
       obtain_dep ⟨i,hi,_⟩ := (numbers.predecessors o e point x.val).mp hx
-      exact empty i hi) (rules.empty x)))
+      balance [empty]) (rules.empty x)))
   have index : M.PairMember I o (u 19) z := zero.symm ▸ eq ▸ point
   have heω := num_mem_l native.1 rules.omega (show Num_d 0 p.e from rules.empty)
   have ordinal : Rr_truth_d I X R (KP.ord0_m .newest) (fun _ : Fin 1 => p.e.val) :=
@@ -761,8 +758,8 @@ theorem Tg_raw_iteration_choice_d.strategy_l {ω c o X₀ R₀ γ₀ D₀ C₀ S
     obtain_dep ⟨_,_,fs⟩ := (space s).mp hs
     exact h.response_unique_l hZF zero empty fs.1 ((sat s x).mp hx) ((sat s y).mp hy)) (by
     intro s y _ hy
-    exact h.response_bound_l hZF zero empty ((sat s y).mp hy))
-  exact ⟨σ,fn0_of_function_l (ZF.modelsKP hZF) fn,fun s y => (values s y).trans (and_congr_right fun _ => sat s y)⟩
+    balance [h.response_bound_l, Iff.mp, sat])
+  exact ⟨σ,by balance [fn0_of_function_l] ,fun s y => (values s y).trans (and_congr_right fun _ => sat s y)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -919,7 +916,7 @@ theorem Tg_raw_iteration_choice_d.turn_strategy_l
         Tg_raw_iteration_union_d hZF ω c o X₀ R₀ γ₀ D₀ C₀ H U ∧
         ∀ n s q, Rd_entry_d n s H → Rt_coord_d (19 : Fin 66) s q → M.IsRestrictionOf I q f n := by
   have hw := h.initial.elim fun _ h => h.2.tree.omega
-  apply gm_ii_strategy_l hZF hw space
+  refine_balance [gm_ii_strategy_l]
   intro a ha
   obtain_dep ⟨σ,total,_,runs⟩ := h.strategy_run_l hZF zero empty ha space
   refine ⟨σ,total,fun f input follows => ?_⟩

@@ -131,8 +131,8 @@ theorem td_node_query_program_l {ω e n l U D s k : M.Domain} (hw : M.IsOmega ω
   obtain_dep ⟨p,pair⟩ := (I).total z C
   have hp := (prod p).mpr ⟨z,program.1,C,(seq C).mpr ⟨b,hb,column⟩,pair⟩
   have code : Td_node_code_d n (σ 0) (σ 1) z p s k := ⟨C,a,d,pair,sa,kd,original,params 0,params 1⟩
-  exact_pack ⟨σ 0,σ 1,z,p,hw.transitive (ZF.modelsKP hZF) b hb _ (bound 0),
-    hw.transitive (ZF.modelsKP hZF) b hb _ (bound 1),program,code,
+  exact_pack ⟨σ 0,σ 1,z,p,by balance [hw.transitive, ZF.modelsKP, bound] ,
+    by balance [hw.transitive, ZF.modelsKP, bound] ,program,code,
     program.query_l hZF hw hl he ⟨N,F,names,seq,prod⟩ hp code⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

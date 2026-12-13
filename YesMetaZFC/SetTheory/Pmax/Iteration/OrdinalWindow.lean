@@ -64,7 +64,7 @@ theorem il_h_local_rank_l {ω θ X c R : M.Domain}
     change Il_rank_window_d x.val A β F
     refine ⟨tc.2.1,tc.1,oβ,fn',?_⟩
     intro a _ b _ γ _ δ _ ab ag bd
-    exact ZF.rk_member_l I Z ((read a γ).mp ag).2 ((read b δ).mp bd).2 ab
+    balance [ZF.rk_member_l, ((read a γ).mp ag).2, ((read b δ).mp bd).2]
   have cert := (il_rank_window_sat_l kp ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
     ((smem_delta_image_l I src tr (il_rank_window_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3)) ρ).mpr good)
   exact ⟨a,b,f,cert⟩

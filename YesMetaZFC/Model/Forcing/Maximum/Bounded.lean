@@ -72,8 +72,7 @@ theorem min_mem_dense_l (hZF : M.Models ZF) {F κ p i s t}
   rcases hk j hjJ with he | hkj
   · have he := hZF.1.eq_of_same_members k j he
     exact hκ.wellOrder.linear.irrefl j hjκ (he ▸ hjk)
-  · exact hκ.wellOrder.linear.irrefl j hjκ
-      (hκ.wellOrder.linear.trans j hjκ k hkκ j hjκ hjk hkj)
+  · balance [hκ.wellOrder.linear.irrefl j, hκ.wellOrder.linear.trans]
 
 /-- 对同一目标，共同加强上的最小候选严格相同；仅消费枚举图的单值性。 -/
 theorem min_mem_compat_l (hE : Extensional M) {F κ p q r s t A}
@@ -115,7 +114,7 @@ theorem min_mem_unique_l (hZF : M.Models ZF) {U : M.Domain → Prop}
     subst j
     have he := hf.1.2 i s a his hja
     subst a
-    exact qval_unique_l hs ha
+    balance [qval_unique_l]
   · exact False.elim (impossible his hij hq hs hb hm hnj)
   · exact False.elim (impossible hja hji hp ha ht hn hmi)
 
@@ -235,7 +234,7 @@ private theorem maximum_raw_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {
       refine ⟨r, hqr, predicate_name_l O hZF φ.code.erase η hη ?_ hqr.1 hqr.2.1 ht hmem⟩
       intro a b hab
       exact ⟨(name_entry_l M hA hab).1, (name_entry_l M hA hab).2, hSound a b hab⟩
-    · exact forces_exists_intro_l O hZF.1 ht hr.1 hp
+    · balance [forces_exists_intro_l, hZF.1, hr.1]
   exact (forces_env_l hZF.1 (.existsE φ.code.erase)
     (by simpa only [Definitional.Formula.FreeClosed] using φ.code.closed) ρ η (fun _ => rfl) p).trans
     (hm.trans (forces_env_l hZF.1 φ.code.erase φ.code.closed (ρ.push t) (η.push t) (fun _ => rfl) p).symm)

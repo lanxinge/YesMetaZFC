@@ -80,7 +80,7 @@ private theorem ropen_positive_l {B R z C U : M.Domain}
   · rintro ⟨bound,lower,closed⟩
     refine ⟨fun p hp => (carrier p).mp (bound p hp).1,?_,?_⟩
     · intro p q _ hq hp
-      exact lower p q (bound p hp).1 ((below q p).mpr hq) hp
+      balance [lower, (bound p hp).1, Iff.mpr, below]
     · intro p hp hz dense
       apply closed p ((carrier p).mpr ⟨hp,hz⟩) hz
       intro q hq
@@ -89,7 +89,7 @@ private theorem ropen_positive_l {B R z C U : M.Domain}
   · rintro ⟨bound,lower,closed⟩
     refine ⟨fun p hp => ⟨(carrier p).mpr (bound p hp),(bound p hp).2⟩,?_,?_⟩
     · intro p q hp hq hu
-      exact lower p q ((carrier p).mp hp).1 ((below q p).mp hq) hu
+      balance [lower, ((carrier p).mp hp).1, Iff.mp, below]
     · intro p hp hz dense
       apply closed p ((carrier p).mp hp).1 hz
       intro q hq
@@ -148,7 +148,7 @@ theorem Qb_d.psurj_l (k : Qb_d j C R Γ D B S F) (O : Cond_order_d M P R z)
     obtain_dep ⟨b,_,rfl,_⟩ := (k.carrier q).mp hq
     intro x hx
     obtain ⟨v,hv,rfl⟩ := (full b x).mp hx
-    exact (image_member_l j inj full).mpr (source.order a b ((entry a b R).mpr pq) v hv)
+    balance [Iff.mpr, image_member_l, (source.order a b ((entry a b R).mpr pq) v hv)]
   · intro x hx p hp _
     obtain ⟨a,ha,rfl⟩ := (full X x).mp hx
     let ρ : Env M 1 := ⟨fun _ => a,fun _ => a⟩
@@ -472,7 +472,7 @@ theorem fseq_product_absorption_l {Q T P U C R b₀ b ω α κ : M.Domain}
     · intro ab
       exact entry.mp ((order a b).mpr ⟨ha,hb,
         (image_subset_iff_l j ji jfull).mp ((ord (j a) (j b)).mp ab).2.2⟩)
-  have accepted : H₀ b₀ := small.upward c b₀ hc hb₀ (top c (small.proper c hc).1)
+  have accepted : H₀ b₀ := by balance [small.upward, top, (small.proper c hc).1]
   have canonical := check_map_change_l O hZF small hc accepted j jchecks
   obtain_dep ⟨prodGeneric,prodIso⟩ := product.extension_l hZF O L OP top small accepted j canonical comparison OJ generic'
   have last : Miso_over_d (extension_l E hE (j P) J (j P) G') N

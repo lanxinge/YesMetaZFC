@@ -65,7 +65,7 @@ theorem Td_sync_tables_d.node_iff_l {ω o A S C V ν c X T Q G E B f w x h k n a
     subst w'
     exact ⟨y,v',yl,pair,(test yl pair).mp good⟩
   · rintro ⟨y,v',yl,yv,good⟩
-    exact_pack ⟨p,i,s,σ,x₀,d,up,ps,sσ,(col.real_iff_l Z su mw hw).mpr restrict,xd,bit.mpr ((test yl yv).mpr good)⟩
+    exact_pack ⟨p,i,s,σ,x₀,d,up,ps,sσ,by balance [Iff.mpr, col.real_iff_l] ,xd,bit.mpr ((test yl yv).mpr good)⟩
 
 /-- 过渡位只用较晚历史读取原嵌入。早晚两个代表均使用同一对象单射。 -/
 theorem Td_sync_tables_d.edge_iff_l {ω o A S C V ν c X T Q G E B f h n m u v p q i j k l y z a b : M.Domain}
@@ -139,7 +139,7 @@ private theorem td_sync_numbering_l {ω F H h k : M.Domain} (letters : M.IsCarte
       obtain rfl := fh.1.2 n u u' nu nu'
       obtain rfl := fk.1.2 n l l' nl nl'
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M up up'
-      exact kpair_unique_l M Z.1 vi vi')
+      balance [kpair_unique_l, Z.1])
     (fun n v _ hv => by
       obtain_dep ⟨u,l,p,i,nu,nl,up,vi⟩ := (sat n v).mp hv
       obtain_dep ⟨p',_,i',iw,up'⟩ := (letters u).mp (fh.output_mem_of_pairMember nu)
@@ -193,23 +193,23 @@ private theorem td_sync_branch_iff_l {ω o A S C V ν c X T Q G E B f H Y F U w 
     refine ⟨number.pair,number.function,?_,?_⟩
     · intro n v nv
       obtain_dep ⟨a,u,l,_,_,row,ui,vi⟩ := decode nv
-      exact (node row ui vi).mp (all.1 n a u l row).2
+      balance [Iff.mp, node, (all.1 n a u l row).2]
     · intro n m s t r r' nm ns mt sr tr
       obtain_dep ⟨a,u,k',_,_,row,ui,si⟩ := decode ns
       obtain_dep ⟨b,v,l,_,_,row',vj,tj⟩ := decode mt
-      exact (edge row row' ui vj si tj sr tr).mp (all.2 n m a b u v k' l nm row row').2
+      balance [Iff.mp, edge, (all.2 n m a b u v k' l nm row row').2]
   · intro code
     refine ⟨?_,?_⟩
     · intro n a u l row
       obtain_dep ⟨_,_,v,ui,vi,nv⟩ := read row
-      exact ⟨mark.1 n u ((col.rows n a u l).mp row).2.1,(node row ui vi).mpr (code.row n v nv)⟩
+      exact ⟨mark.1 n u ((col.rows n a u l).mp row).2.1,by balance [Iff.mpr, node, code.row]⟩
     · intro n m a b u v k' l nm row row'
       obtain_dep ⟨_,_,s,ui,si,ns⟩ := read row
       obtain_dep ⟨_,_,t,vj,tj,mt⟩ := read row'
       obtain_dep ⟨r,sr,_⟩ := code.row n s ns
       obtain_dep ⟨r',tr,_⟩ := code.row m t mt
       exact ⟨mark.2 n m u v nm ((col.rows n a u k').mp row).2.1 ((col.rows m b v l).mp row').2.1,
-        (edge row row' ui vj si tj sr tr).mpr (code.link n m s t r r' nm ns mt sr tr)⟩
+        by balance [Iff.mpr, edge, code.link]⟩
 
 /-- 同步枝保留实际图、三列以及原运行上的精确历史。 -/
 noncomputable def Td_sync_path_d (ω Y F U T Q G E B x h f : M.Domain) (μ : Td_mark_context_m M) : Prop :=
@@ -256,7 +256,7 @@ theorem Td_sync_tree_d.path_of_run_l {ω o A S C V ν c X B H Y F U x f R D J : 
       obtain rfl := fe.1.2 s l l' sl (read s j l' (code.function.output_mem_of_pairMember ns) sj).2
       have eq := align n u s q i j l nu ns ui sj
       exact kpair_unique_l M Z.1 (eq ▸ vi) sj ▸ ns
-  exact_pack ⟨h,w,k,fw,(td_sync_branch_iff_l Z t tables hw pool objects trace fw col path number).mpr code,col,trace⟩
+  exact_pack ⟨h,w,k,fw,by balance [Iff.mpr, td_sync_branch_iff_l] ,col,trace⟩
 
 /-- 任一同步枝可独立恢复一棵真实可复制的迭代树及该枝上的原投影检验。 -/
 theorem Td_sync_tree_d.restore_l (CM : M.Models ZFC) {ω o A S C V ν c X H Y F U w : M.Domain}
@@ -278,7 +278,7 @@ theorem Td_sync_tree_d.restore_l (CM : M.Models ZFC) {ω o A S C V ν c X H Y F 
   obtain_dep ⟨f,_,B,U₀,_,_,union,copy,trace⟩ := pool.copyable_run_l CM empty col.mark mh
   obtain_dep ⟨D,J,numbers⟩ := td_sync_numbering_l Z (pool.time ▸ pool.tree.alphabet) col.mark col.number
   exact_pack ⟨x,h,k,f,B,U₀,col,by simpa only [pool.time,pool.root] using union.tree,copy,trace,
-    D,J,(td_sync_branch_iff_l Z t tables hw pool objects trace fw col mh numbers).mp path⟩
+    D,J,by balance [Iff.mp, td_sync_branch_iff_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_SynchronizedProjection

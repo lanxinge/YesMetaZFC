@@ -191,7 +191,7 @@ noncomputable def td_reset_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 
 
 theorem td_reset_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
     (td_reset_control_m p).FreeClosed := by
-  exact td_reset_control_fields_m_freeClosed _ (p.values_closed_l hp)
+  balance [td_reset_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem td_reset_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) {X : M.Domain}
     (setup : Td_setup_d hZFC (p.map_l (fun t => t.eval ρ)) X)

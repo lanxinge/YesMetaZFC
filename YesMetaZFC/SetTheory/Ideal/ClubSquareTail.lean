@@ -104,7 +104,7 @@ theorem oc_shelah_omega_small_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R z}
       (hc : Oc_shelah_candidate_d I ω χ ν T G i H) (ac : M.PairMember I α C H) :
       ∃ D, M.PairMember I i D S ∧ Oc_shelah_direct_d (M := M) α T D C ∧ Oc_club_d α C := by
     obtain ⟨D,id⟩ := (sf.2.1 i).mp ik
-    exact ⟨D,id,oc_shelah_omega_direct_l I Z hw wk ko no αν bα sum Tt wχ gf gd hc ac aS id⟩
+    exact ⟨D,id,by balance [oc_shelah_omega_direct_l]⟩
   have same {i C D} (id : M.PairMember I i D S) (dir : Oc_shelah_direct_d (M := M) α T D C)
       (F U) (aF : M.PairMember I α F G) (iU : M.PairMember I i U F) : Oc_shelah_direct_d (M := M) α T U C := by
     have e := gf.1.2 α S F aS aF

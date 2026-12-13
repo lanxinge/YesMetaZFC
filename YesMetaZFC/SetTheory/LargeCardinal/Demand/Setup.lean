@@ -136,7 +136,7 @@ theorem td_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀
       obtain_dep ⟨c, hc, packet⟩ := td_query_packet_exists_l hZF hω he hδ hwδ hX hk request
       exact ⟨c, hc, (sat x c).mpr (Or.inl ⟨κ, k, s, A, code, hk, request, packet⟩)⟩
     · exact ⟨e, heX, (sat x e).mpr (Or.inr ⟨key, rfl⟩)⟩)
-  refine ⟨Γ, ⟨fn0_of_function_l (ZF.modelsKP hZF) fn, fun κ k s A x c code hk request entry => ?_⟩, ?_⟩
+  refine ⟨Γ, ⟨by balance [fn0_of_function_l] , fun κ k s A x c code hk request entry => ?_⟩, ?_⟩
   · rcases (sat x c).mp (all x c entry) with ⟨κ', k', s', A', code', _, _, packet⟩ | invalid
     · obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := code'.unique_l code
       exact packet

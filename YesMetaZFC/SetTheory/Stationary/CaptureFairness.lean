@@ -44,7 +44,7 @@ theorem Cs_run_d.depth_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
       exact ⟨S,fun j => (sep j).trans (and_congr_right fun _ => sat j)⟩
     · intro o empty s hs
       obtain_dep ⟨w,ws,_⟩ := run.state o s hs
-      exact ⟨w,ws,run.first o s w empty hs ws⟩
+      exact ⟨w,ws,by balance [run.first]⟩
     · intro j hj ih k succ s hs
       obtain_dep ⟨r,_,hr⟩ := run.function.2.2 j hj
       obtain_dep ⟨v,vr,d⟩ := ih r hr
@@ -129,7 +129,7 @@ theorem Cs_run_d.hit_l (hZF : M.Models ZF) {ω V H F g Q : M.Domain}
   have val : M.PairMember I p D (u 3) := by
     rcases (succ i).mp ij with before | same
     · have keep := run.keep_l I hZF hω before hr hs rv su
-      exact (keep.2.2.2.2 p i e D pair dep.predecessor_mem he).mpr value
+      balance [Iff.mpr, keep.2.2.2.2, dep.predecessor_mem]
     · have en := hZF.1.eq_of_same_members i n same
       subst n
       have er := run.function.1.2 i r s hr hs

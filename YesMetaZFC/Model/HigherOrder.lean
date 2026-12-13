@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.HigherOrder.Syntax
-import YesMetaZFC.Tactic.Balance
 /-!
 # 简单类型高阶语义
 语义采用单 carrier 与 sort 谓词，保持与一阶 DAG 和 FOOL 前端一致。函数值由
@@ -199,7 +198,7 @@ theorem canonical_wellSorted {σ : Signature.{u, v, w}} (M : Structure.{u, v, w,
   · intro index sort hLookup
     simp [Context.lookup?] at hLookup
   · intro sort id
-    exact Classical.choose_spec (M.sortNonempty sort)
+    balance [Classical.choose_spec]
 end Env
 namespace Term
 /-- 原生高阶项解释。 -/
@@ -283,7 +282,7 @@ mutual
           | succ previous =>
               balance [hBound]
         · intro target id
-          exact hFree target id
+          balance [hFree]
   /-- 类型正确参数列表的解释逐项满足同一环境外延原则。 -/
   theorem Term.evalList_eq_of_argsWellSorted_env {σ : Signature.{u, v, w}}
       {M : Structure.{u, v, w, x} σ} {context : Context σ}
@@ -325,7 +324,7 @@ theorem Formula.satisfies_iff_of_wellFormed_env
         Term.eval_eq_of_wellSorted_env hRight hBound hFree]
   | neg hBody ih =>
       simp only [Formula.Satisfies]
-      exact not_congr (ih hBound hFree)
+      balance [not_congr, ih]
   | conj hLeft hRight ihLeft ihRight
   | disj hLeft hRight ihLeft ihRight
   | imp hLeft hRight ihLeft ihRight
@@ -336,7 +335,7 @@ theorem Formula.satisfies_iff_of_wellFormed_env
         ih (env₁ := env₁.push value) (env₂ := env₂.push value)
           (by intro index target hLookup; cases index with
               | zero => rfl
-              | succ previous => exact hBound previous target hLookup)
+              | succ previous => balance [hBound])
           hFree
       simp only [Formula.Satisfies, hBodyEq]
 
@@ -396,7 +395,7 @@ theorem push {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
         have hStable :
             Term.eval (sourceEnv.push value) replacement =
               Term.eval sourceEnv replacement := by
-          apply Term.eval_eq_of_wellSorted_env (Term.inferSortWith_sound (by simpa [Term.inferSort?] using hSort))
+          refine_balance [Term.eval_eq_of_wellSorted_env, Term.inferSortWith_sound]
           · intro index target hContext
             simp [Context.lookup?] at hContext
           · intro target freeId
@@ -420,7 +419,7 @@ theorem semanticEnv_wellSorted {σ : Signature.{u, v, w}}
   · intro index sort hLookup
     simp [Context.lookup?] at hLookup
   · intro sort id
-    exact hSource.2 sort (id + offset)
+    balance [hSource.2]
 /-- `semanticEnv` 满足自由变量平移的环境关系。 -/
 theorem semanticEnv_matches {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {offset : Nat} {sourceEnv : Env M} :
@@ -504,7 +503,7 @@ mutual
     | .app symbol arguments => by
         simp only [Term.renameFreeVars, Term.eval]
         congr 1
-        exact Term.evalList_renameFreeVars_eq_of_envMatches hEnv arguments
+        balance [Term.evalList_renameFreeVars_eq_of_envMatches]
     | .apply function argument => by
         simp only [Term.renameFreeVars, Term.eval]
         rw [Term.eval_renameFreeVars_eq_of_envMatches hEnv function,
@@ -592,7 +591,7 @@ mutual
                     Term.eval_shiftAbove env depth 0 replacement
                   _ = Term.eval (env.drop depth) replacement := by
                     apply Term.eval_eq_of_env_eq
-                    · exact Env.skip_zero_bound depth env
+                    · balance [Env.skip_zero_bound]
                     · intro target id
                       rfl
                   _ = Term.eval (env.insertAt depth (Term.eval (env.drop depth) replacement)) (.var (.bvar sort depth)) := by
@@ -680,7 +679,7 @@ mutual
         simp [ArgsSatisfy]
     | cons hTerm hRest =>
         exact ⟨Term.eval_sort_of_wellSorted hEnv hTerm,
-          args_satisfy_of_wellSorted (hEnv := hEnv) hRest⟩
+          by balance [args_satisfy_of_wellSorted]⟩
 end
 namespace Term
 /-- checker 成功的项在任意类型正确环境中都保持其推断 sort。 -/
@@ -746,10 +745,7 @@ theorem eval_distinguishes {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort]
     Term.eval env (.apply left (.app symbol [left, right])) ≠
       Term.eval env (.apply right (.app symbol [left, right])) := by
   simp only [Term.eval]
-  exact contract.distinguishes symbol domain codomain _ _
-    hWitness hDomain hCodomain (Term.eval_sort_of_inferSortWith hEnv (by simpa [Term.inferSort?] using hLeft))
-    (Term.eval_sort_of_inferSortWith hEnv (by simpa [Term.inferSort?] using hRight))
-    hNe
+  balance [contract.distinguishes, Term.eval_sort_of_inferSortWith]
 end ExtensionalWitnessContract
 end HigherOrder
 end Logic

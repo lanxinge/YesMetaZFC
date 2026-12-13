@@ -35,9 +35,9 @@ theorem denote_iff {M : Structure.{v}} {k d} (p : ClosedFormula Project.coreSign
     rfl
   | neg p ih => exact not_congr (ih ρ)
   | conj p q ih jh => exact and_congr (ih ρ) (jh ρ)
-  | disj p q ih jh => exact or_congr (ih ρ) (jh ρ)
-  | imp p q ih jh => exact imp_congr (ih ρ) (jh ρ)
-  | iff p q ih jh => exact iff_congr (ih ρ) (jh ρ)
+  | disj p q ih jh => balance [or_congr, ih, jh]
+  | imp p q ih jh => balance [imp_congr, ih, jh]
+  | iff p q ih jh => balance [iff_congr, ih, jh]
   | forallE p ih => exact forall_congr' fun x => ih (ρ.push x)
   | existsE p ih => exact exists_congr fun x => ih (ρ.push x)
 

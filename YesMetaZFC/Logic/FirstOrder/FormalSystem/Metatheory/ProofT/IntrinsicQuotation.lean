@@ -113,7 +113,7 @@ noncomputable def unquote (bound free : SetContext) (code : Code) : Option (SetF
     unquote bound free (quote formula) = some formula := by
   unfold unquote quote
   rw [tree_roundtrip]
-  exact SyntaxEncode.formula_roundtrip formula
+  balance [SyntaxEncode.formula_roundtrip]
 
 theorem quote_injective {bound free : SetContext} :
     Function.Injective (@quote bound free) := by

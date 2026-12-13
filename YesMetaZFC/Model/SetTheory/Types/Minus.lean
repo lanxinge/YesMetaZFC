@@ -176,9 +176,9 @@ theorem tt_slots_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω D : Term d) :
   constructor
   · intro h p z e w hp hz hw code
     obtain_dep ⟨a, ha, he⟩ := (kpair_union_l M code e).mpr (Or.inr rfl)
-    balance [h p]
+    balance [h]
   · intro h p hp z hz _ _ e _ w hw code
-    balance [h p]
+    balance [h]
 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
@@ -201,8 +201,7 @@ theorem Smap_d.type_slots_l {ω X R c Y S d j D D' : M.Domain}
   let η : Env M 2 := ⟨Fin.cases D' (fun _ => ω), fun _ => ω⟩
   have tr := smap_delta_l I hZF hω hX hY hm hn hj (tt_slots_m (.bound 1) .newest)
     (tt_slots_m_freeClosed _ _ rfl rfl) (tt_slots_delta_l ..) ρ η (Fin.cases hD (fun _ => hωj))
-  exact (tt_slots_sat_l hZF.1 η (.bound 1) .newest).mp
-    (tr.mp ((tt_slots_sat_l hZF.1 ρ (.bound 1) .newest).mpr h))
+  balance [Iff.mp, tt_slots_sat_l, hZF.1, (tr.mp ((tt_slots_sat_l hZF.1 ρ (.bound 1) .newest).mpr h))]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -300,7 +299,7 @@ theorem tm_minus_project_l {ω D E t t₀ u : M.Domain} (hω : M.IsOmega ω)
   refine ⟨u₀, h₀, fun p => (h₀ p).trans ⟨?_, ?_⟩⟩
   · rintro ⟨hp, q, code, hq⟩
     have qt := ((cut q).mp hq).2
-    exact ⟨hp, (h p).mpr ⟨(code.slots_l hZF hω large).mpr (sub q qt), q, code, qt⟩⟩
+    exact ⟨hp, (h p).mpr ⟨by balance [Iff.mpr, code.slots_l, sub] , q, code, qt⟩⟩
   · rintro ⟨hp, hu⟩
     obtain_dep ⟨_, q, code, hq⟩ := (h p).mp hu
     exact ⟨hp, q, code, (cut q).mpr ⟨(code.slots_l hZF hω small).mp hp, hq⟩⟩

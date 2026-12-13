@@ -121,7 +121,7 @@ theorem formula_substitute {sb sf tb tf : SetContext} (mode parameter : Nat) (hM
     formula mode depth parameter (SyntaxEncode.formula input) =
       some (treeValue (SyntaxEncode.formula (input.substituteMapped (boundLift bs depth) (freeLift fs depth)))) := by
   cases hInput : input with
-  | falsum | truth => exact ite_eq_left hMode
+  | falsum | truth => balance [ite_eq_left]
   | rel _ args =>
     refine read_m (arguments_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) args) ?_
     simp [SyntaxEncode.formula, Formula.substituteMapped, leaf, nodeValue, listValue]
@@ -129,13 +129,13 @@ theorem formula_substitute {sb sf tb tf : SetContext} (mode parameter : Nat) (hM
     exact read_m (term_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) l)
       (read_m (term_substitute mode depth parameter hMode _ _ (hb depth) (hf depth) r) rfl)
   | neg p =>
-    exact read_m (formula_substitute mode parameter hMode bs fs hb hf depth p) rfl
+    balance [read_m, formula_substitute, Eq.refl]
   | conj l r | disj l r | imp l r | iff l r =>
     exact read_m (formula_substitute mode parameter hMode bs fs hb hf depth l)
       (read_m (formula_substitute mode parameter hMode bs fs hb hf depth r) rfl)
   | forallE sort p | existsE sort p =>
     cases sort
-    exact read_m (formula_substitute mode parameter hMode bs fs hb hf (depth + 1) p) rfl
+    balance [read_m, formula_substitute, depth, Eq.refl]
 termination_by sizeOf (SyntaxEncode.formula input)
 decreasing_by all_goals simp_all [SyntaxEncode.formula]; all_goals omega
 

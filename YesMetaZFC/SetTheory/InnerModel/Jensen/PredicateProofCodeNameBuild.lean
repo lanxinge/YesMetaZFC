@@ -86,7 +86,7 @@ theorem ra_si_name_cover_l (Z : M.Models ZF) {ω A α C x : M.Domain}
   have numW : Ra_si_number_d W e z i := ⟨t₂, inside t₂ (by simp [Ls]), X₂, inside X₂ (by simp [Ls]),
     η₂, inside η₂ (by simp [Ls]), P₂, inside P₂ (by simp [Ls]), (nat t₂).mp t₂w,
     sq, st.predecessor_mem, zt, it, a, at', b, bt, hb, unpack⟩
-  exact ⟨p, pC, ZF.finite_insert_l I Z hw finB ins, ord_p, T, tC, W, wC,
+  exact ⟨p, pC, by balance [ZF.finite_insert_l] , ord_p, T, tC, W, wC,
     e, ep, B, inside B (by simp [Ls]), z, inside z (by simp [Ls]), i, inside i (by simp [Ls]),
     n, inside n (by simp [Ls]), m, inside m (by simp [Ls]), S, inside S (by simp [Ls]), L, inside L (by simp [Ls]),
     F, fT, R, inside R (by simp [Ls]), t, inside t (by simp [Ls]), X, inside X (by simp [Ls]),

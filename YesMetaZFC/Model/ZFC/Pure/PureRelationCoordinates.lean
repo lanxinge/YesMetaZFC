@@ -97,7 +97,7 @@ theorem exists_coordinate (hℳ : Theory.Models ℳ theory) (coordinate : Relati
   have hCondition := schema_correct hℳ coordinate env element
   change _ ↔ Member ℳ coordinate relation element at hCondition
   exact (hOutput element).trans ⟨fun h => hCondition.mp h.2, fun h =>
-    ⟨member_mem_double_union coordinate relation union doubleUnion element hUnion hDoubleUnion h,
+    ⟨by balance [member_mem_double_union] ,
       hCondition.mpr h⟩⟩
 
 inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
@@ -135,6 +135,6 @@ theorem functional (hℳ : Theory.Models ℳ theory)
       hℳ (body coordinate) (.cons relation .nil) other output hOther hOutput⟩
   cases primitive <;> cases args with | cons relation tail =>
     cases tail
-    exact hCoordinate _ relation
+    balance [hCoordinate]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRelationCoordinates

@@ -100,15 +100,14 @@ theorem row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
   · intro p q a b hp hq ha hb hpq
     obtain_dep ⟨c, hc, hcp⟩ := k.restrict p hp
     obtain_dep ⟨d, hd, hdq⟩ := k.restrict q hq
-    balance [h.mono, (hcp.trans ha hαβ), (hdq.trans hb hαβ), (k.mono p q c d hp hq hcp hdq hpq)]
+    balance [h.mono, (hcp.trans ha hαβ), (hdq.trans hb hαβ), k.mono]
   · intro p a q r hp ha hq hqa hr
     obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
     obtain_dep ⟨d, hd⟩ := row_splice_exists_l M hZF α q b
     obtain_dep ⟨hdD, hdb, hdq⟩ := h.splice b a q d hb (hbp.trans ha hαβ) hq hqa hd
     have hrd := row_splice_nested_l hZF.1 hαβ hbp.2 hd hr
     obtain_dep ⟨hrE, hrp, hrd⟩ := k.splice p b d r hp hbp hdD hdb hrd
-    exact ⟨hrE, hrp, L.trans r d q hrE (k.mem d hdD) (k.mem q (h.mem q hq)) hrd
-      ((k.order d q hdD (h.mem q hq)).mpr hdq)⟩
+    exact ⟨hrE, hrp, by balance [L.trans, k.mem, h.mem, Iff.mpr, k.order]⟩
   · intro p a q r u hp ha hq hqa hr hu hup huq
     obtain_dep ⟨b, hb, hbp⟩ := k.restrict p hp
     obtain_dep ⟨c, hc, hcu⟩ := k.restrict u hu
@@ -156,7 +155,7 @@ theorem row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     intro v hv
     obtain_dep ⟨c, hc, hcv⟩ := h.restrict v hv.1
     have hca : Below_d M B R B c a := ⟨hc, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hc)),
-      h.mono v s c a hv.1 hs hcv has hv.2.2⟩
+      by balance [h.mono, hv.1, hv.2.2]⟩
     obtain_dep ⟨d, hdc, hdd⟩ := hd c hca
     obtain_dep ⟨w, hw⟩ := row_splice_exists_l M hZF α d v
     obtain_dep ⟨hwD, hwv, hwd⟩ := h.splice v c d w hv.1 hcv hdc.1 hdc.2.2 hw
@@ -172,7 +171,7 @@ theorem row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     have hzE := (k.splice p s u z hp hsp huD hus hz').1
     obtain_dep ⟨hrE, hrp, hrw⟩ := k.splice p s w r hp hsp hwD hws hr
     have hru := L.trans r w u hrE (k.mem w hwD) (k.mem u huD) hrw ((k.order w u hwD huD).mpr hwu)
-    exact L.trans r z q hrE hzE hq (k.splice_glb p s u z r hp hsp huD hus hz' hrE hrp hru) (hdd z hz)
+    balance [L.trans, k.splice_glb, hdd]
 
 /-- 规范前缀拼接确为原条件与新前缀的最大下界，适用于任意预序。 -/
 theorem row_splice_glb_l {I : kpair_convention_l.Interpretation M} {α B R D V p a q r u}
@@ -181,8 +180,8 @@ theorem row_splice_glb_l {I : kpair_convention_l.Interpretation M} {α B R D V p
     (hr : Row_splice_d M α q p r) (hu : M.mem u D) :
     Entry_d M u r V ↔ Entry_d M u p V ∧ Entry_d M u q V := by
   obtain_dep ⟨hrD, hrp, hrq⟩ := h.splice p a q r hp ha hq hqa hr
-  exact ⟨fun hur => ⟨L.trans u r p hu hrD hp hur hrp,
-    L.trans u r q hu hrD (h.mem q hq) hur hrq⟩,
+  exact ⟨fun hur => ⟨by balance [L.trans] ,
+    by balance [L.trans, h.mem]⟩,
     fun ⟨hup, huq⟩ => h.splice_glb p a q r u hp ha hq hqa hr hu hup huq⟩
 
 end YesMetaZFC.Model.Forcing.Internal

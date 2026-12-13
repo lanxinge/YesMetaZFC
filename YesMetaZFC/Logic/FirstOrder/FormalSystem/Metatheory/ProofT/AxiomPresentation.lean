@@ -96,13 +96,13 @@ theorem check_sound {T : SetTheory} (presentation : AxiomPresentation T)
     {certificate : presentation.Certificate} {formula : SetSentence}
     (hChecked : presentation.check certificate formula = true) : T formula := by
   rw [← (presentation.check_eq_true_iff certificate formula).mp hChecked]
-  exact presentation.sound certificate
+  balance [presentation.sound]
 
 theorem check_complete {T : SetTheory} (presentation : AxiomPresentation T)
     {formula : SetSentence} (hFormula : T formula) :
     ∃ certificate, presentation.check certificate formula = true := by
   obtain ⟨certificate, hCertificate⟩ := presentation.complete hFormula
-  exact ⟨certificate, (presentation.check_eq_true_iff certificate formula).mpr hCertificate⟩
+  exact ⟨certificate, by balance [Iff.mpr, presentation.check_eq_true_iff]⟩
 
 /-- 通过公理检查的闭句直接进入既有推导核。 -/
 theorem check_derives {T : SetTheory} (presentation : AxiomPresentation T)

@@ -73,7 +73,7 @@ theorem lr_bound_sat_l {n d} (φ : UnarySchema n) (ρ : Env M d) (X Y : Term d) 
     lr_shift_sat_l, lr_pred_sat_l]
   constructor
   · intro h η hη hx
-    exact h η.bound hη hx
+    balance [h]
   · exact fun h p hp => h ⟨p, ρ.free⟩ hp
 
 noncomputable def Lr_fiber_d {n} (φ : UnarySchema n) (v : Fin n → M.Domain) (X f Y : M.Domain) : Prop :=
@@ -94,7 +94,7 @@ noncomputable def lr_fiber_m {n d} (φ : UnarySchema n) (v : Fin n → Term d) (
   simp -implicitDefEqProofs only [Definitional.Formula.FreeClosed, Formula.existsMem]
   refine ⟨lr_and_closed_l _ (fun i => ?_), ?_, ?_⟩
   · exact Formula.orderedPairMem_freeClosed _ _ _ _ (by simpa using hv i) rfl (by simpa using hf)
-  · exact pred_m_freeClosed _ _ _ (fun _ => rfl) rfl
+  · balance [pred_m_freeClosed, Eq.refl]
   · exact ⟨⟨rfl, by simpa using hY⟩, pred_m_freeClosed _ _ _ (fun _ => rfl) rfl⟩
 
 theorem lr_fiber_sat_l {n d} (φ : UnarySchema n) (ρ : Env M d) (v : Fin n → Term d) (X f Y : Term d) :
@@ -118,7 +118,7 @@ theorem lr_fiber_sat_l {n d} (φ : UnarySchema n) (ρ : Env M d) (v : Fin n → 
       (exists_congr fun x => and_congr Iff.rfl (lr_pred_sat_l φ ρ p x))
   refine he.trans ⟨?_, fun h p hp hf => h ⟨p, ρ.free⟩ hp hf⟩
   intro h η hη hf hx
-  balance [h η.bound]
+  balance [h]
 
 end YesMetaZFC.SetTheory
 end _merged_0_WitnessSyntax

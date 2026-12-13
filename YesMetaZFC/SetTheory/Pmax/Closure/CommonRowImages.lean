@@ -148,6 +148,6 @@ theorem Cl_limit_row_table_d.row_images_l
   exact_pack ⟨N',J',n',j',carrier,ideal,union,
     ZFC.cc_union_countable_l I₀ CM hw nQ union' (fun A aq => by
       obtain_dep ⟨i,ia⟩ := (range A).mp aq
-      exact size i A ia),links⟩
+      balance [size]),links⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -161,7 +161,7 @@ theorem Tg_setup_d.generic_continue_l {p : Tg_params_d M.Domain}
   have eqv := drop₀.unique_l I hZF.1 drop
   subst v₀
   have elastic' : Tg_elastic_d I N m E q' u :=
-    ⟨v, drop, language.elastic_transfer_l hZFC target setup.omega hκ hA lower prefixType elastic⟩
+    ⟨v, drop, by balance [language.elastic_transfer_l, setup.omega]⟩
   have sub := ZF.v_mono_l I hZF hZ language.rank (language.limit.1.transitive χ above)
   have hsV := (language.constants s).mpr (Or.inl (sub s hs))
   have htV := (language.constants t).mpr (Or.inl (sub t ht))

@@ -290,9 +290,9 @@ theorem nm_stage_seed_filter_l (hZFC : M.Models ZFC)
   let φ : Formula 1 2 := nm_measure_m (.bound 1) .newest
   have read₀ : Formula.satisfies ρ φ := (nm_measure_sat_l (rt_model_ext_l Z.1 xt N) ρ _ _).mpr
     (nm_measure_transitive_l Z.1 xt κX uX (fun _ => v_subset_mem_l I rank κX) measure)
-  have inside : Nm_measure_d κX' uX' :=
-    (nm_measure_sat_l (smem_ext_l I src.1 src.2 xt Z.1) ⟨ρ.bound,ρ.free⟩ _ _).mp
-      ((smem_formula_l I src N φ ρ).mp read₀)
+  have inside : Nm_measure_d κX' uX' := by
+    balance [Iff.mp, nm_measure_sat_l, smem_ext_l, src.1, src.2, Z.1,
+      ((smem_formula_l I src N φ ρ).mp read₀)]
   have native : Nm_measure_d κY uY :=
     (nm_measure_map_l Z hw xt ty src my Jm (k := κX') (u := uX') (k' := κY) (u' := uY) kk uu).mp inside
   have base := nm_base_trans_l Z ty my native

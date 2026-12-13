@@ -91,7 +91,7 @@ theorem ZF.transfinite_choice_layers_l {n} {ω α a : M.Domain} (hw : M.IsOmega 
   obtain_dep ⟨R,B,C,E,hr,hb,hc,he,hx⟩ := hX
   obtain_dep ⟨⟨β,rank⟩,xY,closed⟩ := hY.cover_l I Z
   have aX : M.mem a X := (hx a).mpr (.inr aP)
-  refine ⟨v_transitive_l I rank X xY a aX,fun f fi owned total => ?_⟩
+  refine ⟨by balance [v_transitive_l] ,fun f fi owned total => ?_⟩
   have fC : M.MemberSubset f C := by
     intro r rf
     obtain_dep ⟨j,x,jx⟩ := fi.2.1.1 r rf
@@ -211,7 +211,7 @@ theorem ZFC.transfinite_dependent_choice_l (CM : M.Models ZFC) {n} {ω α : M.Do
       apply Classical.byContradiction
       intro b
       rcases least j ((bad j).mpr ⟨ha.transitive i hi j ji,b⟩) with e | ij
-      · exact KP.mem_irrefl_d (ZF.modelsKP Z) j ((e j).mp ji)
+      · balance [KP.mem_irrefl_d, ZF.modelsKP, Iff.mp, e]
       · exact KP.mem_irrefl_d (ZF.modelsKP Z) i ((ha.mem hi).transitive j ji i ij)
     apply bi
     intro y iy

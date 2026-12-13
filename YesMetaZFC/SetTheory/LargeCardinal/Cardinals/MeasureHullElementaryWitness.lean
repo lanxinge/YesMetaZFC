@@ -109,7 +109,7 @@ theorem mh_uniform_mem_l {ω χ c d H R X S E F n r i j f D : M.Domain}
     sbin_agree_l I hZF (R := R) program bound root hi hj space hf hf₁ agree₁ hx hy
   have total₁ : Scollect_d I H R E F n r i j f₁ D H := fun x hx => by
     obtain_dep ⟨y, hy, truth⟩ := total x hx
-    exact ⟨y, hy, (transfer₁ x y (trans D (sub.subset D hD) x hx) hy).mp truth⟩
+    exact ⟨y, hy, by balance [Iff.mp, transfer₁, trans, sub.subset]⟩
   obtain_dep ⟨B, C, hBH, hCH, fn, select⟩ := h_uniform_l hZFC hω hχ hωχ hH (sub.subset D hD) total₁
   obtain_dep ⟨f₂, update₂, base₂⟩ := senv_update_exists_l I hZF base₁ ht hBH
   have hf₂ := (space f₂).mpr base₂
@@ -123,7 +123,7 @@ theorem mh_uniform_mem_l {ω χ c d H R X S E F n r i j f D : M.Domain}
   obtain_dep ⟨Codes, codes⟩ := scode_exists_l I hZF hω
   obtain_dep ⟨B', f₃, hB'X, update₃, truth₃⟩ := stv_of_selem_l I hZF hω sub codes elem a t f₁
     ((codes a).mpr ⟨m, G, k, code⟩) ht params₁
-    ⟨B, f₂, hBH, update₂, (satisfies_decode_l I hZF.1 model.1 code space).mpr truth₂⟩
+    ⟨B, f₂, hBH, update₂, by balance [Iff.mpr, satisfies_decode_l, hZF.1, model.1]⟩
   have base₃ := update₃.function_l I base₁ ht (sub.subset B' hB'X)
   have hf₃ := (space f₃).mpr base₃
   obtain_dep ⟨C', hC'H, fn', select'⟩ := (read H R E c f₃ D B' trans model space hf₃
@@ -213,9 +213,9 @@ theorem mh_partial_uniform_mem_l {ω χ c d H R X S E F n r i j f D : M.Domain}
     have hxH := trans D (sub.subset D hD) x hx
     by_cases exists' : ∃ z, M.mem z H ∧ Sbin_d I H R E F n r i j f x z
     · obtain_dep ⟨z, hz, truth⟩ := exists'
-      exact ⟨z, hz, (read H R E f i x z space hf hi hxH hz).mpr (Or.inl truth)⟩
+      exact ⟨z, hz, by balance [Iff.mpr, read, (Or.inl truth)]⟩
     · obtain_dep ⟨z, hz⟩ := model.1.2.1
-      exact ⟨z, hz, (read H R E f i x z space hf hi hxH hz).mpr (Or.inr exists')⟩
+      exact ⟨z, hz, by balance [Iff.mpr, read, (Or.inr exists')]⟩
   obtain_dep ⟨B, hBX, fn, select⟩ := mh_uniform_mem_l hZFC hω hχ hωχ hH model sub elem space build.program build.root
     hi hj hij params hD total
   refine ⟨B, hBX, fn, fun x y edge exists' => ?_⟩

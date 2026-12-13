@@ -195,7 +195,7 @@ theorem satisfies_isCantorNormalFormStep_iff
         output, hOutput, hPowerOutput, hPair⟩
     intro hEmpty
     rcases hCoefficientNonempty with ⟨member, hMember⟩
-    exact hEmpty member hMember
+    balance [hEmpty]
 /-- 带环境上界的有限 Cantor 正规形公式与纸面结构一致。 -/
 
 theorem satisfies_isCantorNormalFormBelow_iff

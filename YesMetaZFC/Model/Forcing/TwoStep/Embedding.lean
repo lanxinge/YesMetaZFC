@@ -90,7 +90,7 @@ theorem two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     exact ⟨⟨hp.1, hp.2.1, hpq⟩, (top hp).2 t htN (top hp).1⟩
   · intro p q x y hpx hqy
     have hp := (hF p x).mp hpx
-    exact cmp (mem hp.1 hp.2) hp.2 hqy
+    balance [cmp, mem, hp.1, hp.2]
   · intro x hx _
     obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp hx
     refine ⟨p, (hP p).mpr hp, hp.2.1, fun q y hqy hqp => ?_⟩

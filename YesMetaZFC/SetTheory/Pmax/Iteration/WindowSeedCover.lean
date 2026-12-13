@@ -35,7 +35,7 @@ theorem il_window_cover_seed_l {ω N c R : M.Domain}
   have wEq : (s 0).val = ω := congrArg Subtype.val
     (w.eq_l kp.1 wω)
   have kEq : s 5 = κ := kp.1.eq_of_same_members _ _ (fun x => (un x).trans ((il_ideal_union_l base points) x).symm)
-  have eq : D = s 7 := h_unique_l (kp_pair_l kp) kp.1 hD hS
+  have eq : D = s 7 := by balance [h_unique_l, kp.1]
   obtain_dep ⟨root,kH,th,uH⟩ := il_window_candidate_root_l CM wf hw src trN kp theory seed r
   exact_pack ⟨χ,P,s,seed,wEq,kEq,eq ▸ bd,root,kH,th,uH⟩
 

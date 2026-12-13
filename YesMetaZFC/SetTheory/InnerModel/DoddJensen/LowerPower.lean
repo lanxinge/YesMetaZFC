@@ -33,7 +33,7 @@ theorem Dj_history_d.fixed_power_l (Z : M.Models ZF)
   have image := (spred_s1_power_l (kp_pair_l k) k src.2 dst.2 move tx ty pp rr).mp
     (fun x hx => (pow x).trans (and_iff_right hx))
   have eq' x : M.mem x P' ↔ M.mem x B ∧ M.MemberSubset x r :=
-    ⟨fun hx => ⟨ty P' hP' x hx, (image x (ty P' hP' x hx)).mp hx⟩,
+    ⟨fun hx => ⟨ty P' hP' x hx, by balance [Iff.mp, image, ty]⟩,
       fun ⟨hx, sub⟩ => (image x hx).mpr sub⟩
   have le := h.diagram.order.forward i j (h.diagram.map_bound_l ij)
   have same x (sub : M.MemberSubset x r) := h.subsets_l Z le si sj

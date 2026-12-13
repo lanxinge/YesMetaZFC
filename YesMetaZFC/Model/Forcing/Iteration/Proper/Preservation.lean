@@ -43,7 +43,7 @@ theorem row_pil_ground_l {b B R D V N} (hb : ∀ x, ¬ M.mem x b) (hbN : M.mem b
   have hdec : Row_dec_d I b B R b D N τ b p b τ :=
     ⟨hp, hpN, h.base, cut p, hτ, hbb, eq_force_refl_l h.order hZF h.base hτn⟩
   have hsplice := row_splice_restore_l hZF.1 (hD q hq) (row_empty_l M (α := b) hb).graph hpre.2
-  exact ⟨q, ⟨hq, hqm.2.1, hl p b τ b hdec hbb q hsplice⟩, hqm⟩
+  exact ⟨q, ⟨hq, hqm.2.1, by balance [hl]⟩, hqm⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Ground
@@ -98,7 +98,7 @@ theorem row_iteration_proper_exists_l {n} {φ : BinarySchema (n+4)} {ρ : Env M 
       ∀ β D V, Entry_d M β D F → Entry_d M β V G → Proper_d I ω D V D := by
   obtain_dep ⟨b, hb⟩ := KP.exists_empty (ZF.modelsKP hZF)
   obtain_dep ⟨F, G, h⟩ := row_iteration_l hZF hω hb hRule hδ
-  exact ⟨b, F, G, h, row_iteration_proper_l hZFC hω hRule hPr h⟩
+  exact ⟨b, F, G, h, by balance [row_iteration_proper_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Preservation

@@ -42,7 +42,7 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
     balance [PureNaturalDifference.functional]
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
+theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 theorem function_from_arithmetic (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
     (hGraph : interpretation.function symbol = PureArithmeticStage.interpretation.function symbol)
@@ -71,7 +71,7 @@ theorem round_one_definition_correct (hℳ : Theory.Models ℳ theory)
     {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureRoundOneRelations.Primitive symbol)
     (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
     (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) := by
-  balance [realizes_definition, expansion, realizes, inherited_round_one]
+  balance [realizes_definition, realizes, inherited_round_one]
 
 /-- 已完成的旧函数通过同一纯图保持所选值。 -/
 theorem function_from_difference (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)

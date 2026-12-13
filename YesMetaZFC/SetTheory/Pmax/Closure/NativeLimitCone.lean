@@ -73,7 +73,7 @@ theorem cl_native_limit_count_l (K : M.Models KP) {ω κ ν α Q A p R P J V : M
     obtain_dep ⟨i,x,hi,tag,hx⟩ := (tags.nodes t).mp ht
     have xV : M.mem x V := by
       obtain_dep ⟨v,vt,xv⟩ := (kpair_union_l M tag x).mpr (.inr rfl)
-      exact tr v (tr t (tr A aV t ht) v vt) x xv
+      balance [tr, (tr t (tr A aV t ht) v vt)]
     obtain_dep ⟨f,hf,if'⟩ := ff.2.1 i hi
     obtain_dep ⟨c,X,S,ic,code,inj⟩ := row if'
     obtain_dep ⟨n,hn,in'⟩ := afn.1.2.2 i hi

@@ -54,10 +54,10 @@ theorem Qcp_d.step_map_l (k : Qcp_d hZF Q T w c L V d J P N C R F)
       subst q' x'
       have eq := check_unique_l M hZF.1 (check_ind_l M hZF) b x s s' check check'
       subst s'
-      exact kpair_unique_l M hZF.1 out out') (by
+      balance [kpair_unique_l, hZF.1]) (by
       intro v t hv ht
       obtain_dep ⟨q,x,s,pair,check,out⟩ := (sat v t).mp ht
-      exact mapped hv pair check out)
+      balance [mapped])
   have graph v t := (values v t).trans (and_congr_right fun _ => sat v t)
   have domain v t (vt : Entry_d M v t K) : (M.mem v C ∧ v ≠ C) ∧ M.mem t D ∧ t ≠ D :=
     ⟨⟨fn.input_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ fn.input_mem_of_pairMember vt)⟩,
@@ -177,7 +177,7 @@ theorem Qc_d.identification_l (h : Qc_d hZF Q T w u A S e L V d J P N)
       (Gval_d M D E D (Compose_generic_d M Q T w D H (Qgeneric_d j G))) := by
     rw [same]
     balance [map.ground_l]
-  exact left.symm_l.trans_l right
+  balance [left.symm_l.trans_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_QuotientIdentification

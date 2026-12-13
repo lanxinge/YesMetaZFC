@@ -256,7 +256,7 @@ theorem cl_frame_view_union_l
     refine (entries read t a).trans ⟨?_,fun x => ⟨i,x⟩⟩
     rintro ⟨l,x⟩
     rcases compare i l with il | li
-    · exact (pres i l il t a ht).mp x
+    · balance [Iff.mp, pres]
     · exact (pres l i (.inr li) t a (bound l t a x)).mpr x
   have hmem := norm 4 H Hmem
   have amem := norm 5 As Amem

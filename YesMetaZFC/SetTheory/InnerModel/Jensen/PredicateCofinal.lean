@@ -47,7 +47,7 @@ theorem sigma1_l {c R d S : M.Domain} (f : Ra_fin_map_d k X A Y B j)
   have g := f.s0_l Z ⟨a, oa, hx⟩ ty sx sy
   refine ⟨f.inject, ?_⟩
   intro n p cp dp ρ η par
-  refine ⟨g.sigma1_forward_l I dp cp ρ η par, ?_⟩
+  refine ⟨by balance [g.sigma1_forward_l] , ?_⟩
   intro h
   let r (i : Fin n) : Fin (n+2) := i.succ.succ
   let u : Term (n+2) := .bound 0

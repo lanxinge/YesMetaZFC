@@ -219,7 +219,7 @@ theorem cd_eval_iff_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_a
     (hc : d.pos.schema.denote ρ x y ↔ ¬ d.neg.schema.denote ρ x y) (v : M.Domain) :
     Cs_eval_d (cd_compile_l d) ((ρ.push x).push y) v ↔ Cp_bit_d (d.pos.schema.denote ρ x y) v := by
   let hKP := (KPi.models_iff_l.mp hM).1
-  refine ⟨cd_eval_sound_l hKP d ρ x y hc, fun hv => ?_⟩
+  refine ⟨by balance [cd_eval_sound_l] , fun hv => ?_⟩
   obtain_dep ⟨z, hz⟩ := cd_eval_total_l hM hVL d ρ x y hc
   exact hKP.1.eq_of_same_members z v (fun t => (cd_eval_sound_l hKP d ρ x y hc hz t).trans (hv t).symm) ▸ hz
 

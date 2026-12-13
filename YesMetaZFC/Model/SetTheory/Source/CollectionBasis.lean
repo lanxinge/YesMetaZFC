@@ -124,7 +124,7 @@ theorem sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q : M.Domain} (h
       obtain_dep ⟨a, ha, hab⟩ := onto b hb
       obtain_dep ⟨y, hy, hay⟩ := idx.total a ha
       exact ⟨y, hy, (sat b y).mpr ⟨a, ha, hab, hay⟩⟩)
-  refine ⟨f, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal ⟨fn0_function_l (ZF.modelsKP hZF) hfn, ?_⟩⟩
+  refine ⟨f, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal ⟨by balance [fn0_function_l] , ?_⟩⟩
   intro b c y hb hc
   obtain_dep ⟨a, ha, hab, hay⟩ := (sat b y).mp (select b y hb)
   obtain_dep ⟨d, hd, hdc, hdy⟩ := (sat c y).mp (select c y hc)
@@ -162,7 +162,7 @@ theorem sc_small_pull_l (hZF : M.Models ZF) {ω c X R A B p : M.Domain} (hω : M
       obtain_dep ⟨b, hb, hab⟩ := inj.1.2.2 a ha
       obtain_dep ⟨y, hy, hby⟩ := idx.total b hb
       exact ⟨y, hy, (sat a y).mpr ⟨b, hb, hab, hby⟩⟩)
-  refine ⟨μ, f, hμ, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal ⟨fn0_function_l (ZF.modelsKP hZF) hfn, ?_⟩⟩
+  refine ⟨μ, f, hμ, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal ⟨by balance [fn0_function_l] , ?_⟩⟩
   intro a c y ha hc
   obtain_dep ⟨b, hb, hab, hby⟩ := (sat a y).mp (select a y ha)
   obtain_dep ⟨d, hd, hcd, hdy⟩ := (sat c y).mp (select c y hc)
@@ -183,7 +183,7 @@ theorem Sc_index_d.restrict_l (hZF : M.Models ZF) {ω c X R μ A e : M.Domain} (
     simp only [schema_read, φ]
     exact rd_entry0_delta_l ..) ρ
     (fun _ => he) hA hμ (fun x hx => (idx.total x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
-  exact ⟨f, hf, fn0_function_l (ZF.modelsKP hZF) fn, fun a b y ha hb =>
+  exact ⟨f, hf, by balance [fn0_function_l] , fun a b y ha hb =>
     idx.injective a (fn.bound_l ha).1 b (fn.bound_l hb).1 y (fn.bound_l ha).2
       ((sat a y).mp (select a y ha)) ((sat b y).mp (select b y hb))⟩
 
@@ -234,7 +234,7 @@ theorem sc_graph_numbering_l {ω c Z R μ A B ι j : M.Domain}
       obtain_dep ⟨x, hx, y, hy, hpair⟩ := hj.1 p hp
       obtain_dep ⟨i, hi, hxi⟩ := hι.1.2.2 x hx
       exact ⟨i, hi, (sat p i).mpr ⟨x, hx, y, hy, hpair, hxi⟩⟩)
-  refine ⟨η, hηZ, fn0_function_l (ZF.modelsKP hZF) hf, fun p q i hpi hqi => ?_⟩
+  refine ⟨η, hηZ, by balance [fn0_function_l] , fun p q i hpi hqi => ?_⟩
   obtain_dep ⟨x, _, y, _, hp, hxi⟩ := (sat p i).mp (select p i hpi)
   obtain_dep ⟨z, _, v, _, hq, hzi⟩ := (sat q i).mp (select q i hqi)
   have eq := hι.2 x z i hxi hzi
@@ -267,7 +267,7 @@ theorem sc_domain_numbering_l {ω c Z R μ A B η j : M.Domain}
       obtain_dep ⟨y, hy, p, hp, hpj⟩ := fn.2.1 x hx
       obtain_dep ⟨i, hi, hpi⟩ := hη.1.2.2 p hpj
       exact ⟨i, hi, (sat x i).mpr ⟨p, hpj, y, hy, hp, hpi⟩⟩)
-  refine ⟨hA, ι, hιZ, fn0_function_l (ZF.modelsKP hZF) hf, fun x z i hxi hzi => ?_⟩
+  refine ⟨hA, ι, hιZ, by balance [fn0_function_l] , fun x z i hxi hzi => ?_⟩
   obtain_dep ⟨p, _, y, _, hp, hpi⟩ := (sat x i).mp (select x i hxi)
   obtain_dep ⟨q, _, v, _, hq, hqi⟩ := (sat z i).mp (select z i hzi)
   exact (kpair_injective_l M (hη.2 p q i hpi hqi ▸ hp) hq).1
@@ -336,7 +336,7 @@ theorem sc_ordinal_small_l (hZF : M.Models ZF) {ω c X R A : M.Domain} (hω : M.
   apply (rf_small_mem_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.modelsKP hZF) hX hm hA).mpr
   obtain_dep ⟨f, hf, fn, graph⟩ := sc_identity_l hZF hω hX hm theory hA
   exact ⟨A, f, hA, hf, Sc_index_d.of_injection_l (ZF.modelsKP hZF) ho
-    ⟨fn0_function_l (ZF.modelsKP hZF) fn,
+    ⟨by balance [fn0_function_l] ,
       fun a b y ha hb => ((graph a y).mp ha).2.trans ((graph b y).mp hb).2.symm⟩⟩
 
 theorem Rf_small_d.index_l {Y S} (ny : ∃ y, M.mem y Y)

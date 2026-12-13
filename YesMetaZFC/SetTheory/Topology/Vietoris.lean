@@ -78,7 +78,7 @@ theorem vt_topology_l (Z : M.Models ZF) {ω X τ H} (hω : M.IsOmega ω)
     obtain ⟨O', ho', G', g', hg', hF', h'⟩ := hv F ((hW F).mp hf).2
     obtain ⟨O₀, hO₀, ho₀⟩ := hτ.2.2.2.1 O O' ho ho'
     obtain ⟨G₀, hG₀⟩ := KP.exists_unionOfTwo K G G'
-    refine ⟨O₀, ho₀, G₀, ZF.finite_union_l I Z hω g g' hG₀,
+    refine ⟨O₀, ho₀, G₀, by balance [ZF.finite_union_l] ,
       fun U h => ((hG₀ U).mp h).elim (hg U) (hg' U),
       ⟨fun x hx => (hO₀ x).mpr ⟨hF.1 x hx, hF'.1 x hx⟩,
         fun U h => ((hG₀ U).mp h).elim (hF.2 U) (hF'.2 U)⟩, fun M hM hM' => (hW M).mpr ?_⟩

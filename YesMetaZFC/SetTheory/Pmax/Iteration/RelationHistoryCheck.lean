@@ -119,7 +119,7 @@ theorem Il_history0_d.read_l {S ω L C P α T Q G z κ J H D W A U B c X R : M.D
       have r := rd_entry_transitive_l tr hS xv
       balance [unique x l.1, l.2, r.2]
   obtain_dep ⟨diag,lin,_⟩ := (il_history_diagram0_iff_l Z hw tr qS gS prod ops codes).mp diagram
-  exact ⟨diag,lin,succ.read_l Z hw diag root src kX fn prod ops codes,(il_input_limits0_iff_l Z).mp lim⟩
+  exact ⟨diag,lin,by balance [succ.read_l] ,(il_input_limits0_iff_l Z).mp lim⟩
 
 variable (ZC : M.Models ZFC)
 local_alias "Z'" => ZFC.models_zf_l ZC

@@ -113,7 +113,7 @@ theorem It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b
       refine ⟨ft.1.output_mem_of_pairMember hxE, fun P _ hPE => ?_⟩
       obtain_dep ⟨y, hyx, hyP⟩ := (pred x.val E hxE P).mp hPE
       let y' : N₀.Domain := ⟨y, ((carrier y).mp (ft.1.input_mem_of_pairMember hyP)).1⟩
-      exact (atoms y' α P A hyP hαA).mp (sub y' hyx)
+      balance [Iff.mp, atoms, (sub y' hyx)]
   · intro α x hα sub
     have hxX := v_subset_mem_l KpN rank (source.transitive ℓ hℓ α hα) sub
     obtain_dep ⟨E, _, hxE⟩ := ft.1.2.2 x.val ((carrier x.val).mpr ⟨x.property, es.1 α hα x hxX sub⟩)

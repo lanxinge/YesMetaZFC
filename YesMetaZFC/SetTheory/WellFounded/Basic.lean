@@ -81,7 +81,7 @@ theorem no_desc_of_wf_l
   let property : P → Prop := fun current =>
     ∀ index, sequence index = current → False
   have hProperty : property (sequence 0) := by
-    apply hE.induction (sequence 0)
+    refine_balance [hE.induction]
     intro current hPrevious
     change ∀ index, sequence index = current → False
     intro index hCurrent
@@ -96,9 +96,7 @@ theorem no_inf_desc_of_wf_l
     {P : Type u} {E : P → P → Prop} (hE : _root_.WellFounded E) :
     ¬ ∃ sequence, IsDescendingSequence E sequence := by
   rintro ⟨sequence, hDescending⟩
-  exact
-    no_desc_of_wf_l
-      hE sequence hDescending
+  balance [no_desc_of_wf_l]
 /-- 纸面极小元定义下的良基关系不存在无限下降序列。 -/
 theorem no_inf_desc_l
     {P : Type u} {E : P → P → Prop} (hE : HasMinimalElements E) :

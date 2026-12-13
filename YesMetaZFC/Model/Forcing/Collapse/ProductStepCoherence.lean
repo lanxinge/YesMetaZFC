@@ -121,7 +121,7 @@ theorem Prod_d.step_prefix_l (hZF : M.Models ZF) {ω η W Q T b P R J U : M.Doma
       v (e x) = f y := by
     constructor
     · rintro ⟨σ,hσ,hy⟩
-      balance [qval_unique_l, vv, e]
+      balance [qval_unique_l, vv]
     · intro eq
       obtain_dep ⟨σ,_,hσ⟩ := value_name_l (e x)
       exact ⟨σ,hσ,eq ▸ vv (e x) σ hσ⟩

@@ -85,7 +85,7 @@ theorem bounded_term_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
     (polarity positive (boundedBody universal body)) _ he hp
       (reflection_rule h𝒩 _ he (bounded_transport_derives universal positive body limit) (hEq.symm ▸ hl.2 named hn hg))
   rw [boundedResult_code] at hProof
-  apply reflects_of_signed positive ?_ hProof
+  refine_balance [reflects_of_signed]
   have hs : (boundedBody universal body).satisfies (env.pushFree (limit.eval env)) ↔
       (boundedAt universal body.abstractFreeTop limit).satisfies env := by
     cases universal <;> simp only [boundedBody, boundedAt, Bool.false_eq_true, ite_false, ite_true,
@@ -95,7 +95,7 @@ theorem bounded_term_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
       intro input
       first | apply imp_congr_right; intro _ | apply and_congr_right; intro _
       change (body.abstractFreeTop.weakenFree SetSort.set).satisfies ((env.pushBound input).pushFree (limit.eval env)) ↔ _
-      exact Formula.satisfies_weakenFree _ _ _
+      balance [Formula.satisfies_weakenFree]
   cases positive with
   | true => exact hs.mp ht
   | false => exact fun h => ht (hs.mpr h)

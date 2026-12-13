@@ -33,7 +33,7 @@ theorem application_accept (symbol : FunctionSymbol) (bound free : Nat) (input :
     (by
       have hMem : applicationRule symbol ∈ termRules :=
         List.mem_append_right _ (List.mem_map.mpr ⟨symbol, symbol_mem symbol, rfl⟩)
-      exact List.mem_append_left _ (List.mem_append_left _ hMem))
+      balance [List.mem_append_left])
     (fun i : Fin 3 => [bound, free, listValue (input.map treeValue)][i])
     (by intro guard h; cases h)
     (by

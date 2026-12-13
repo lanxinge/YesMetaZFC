@@ -66,8 +66,8 @@ theorem gh_sg_observer_certificate_l {w : SG_set.{u}} (hw : sg_structure.IsOmega
   obtain_dep ⟨f,hf,_⟩ := gh_sg_inj_l hw (X := M.carrier) (Y := w) j
     (fun x y eq => hi (Subtype.ext (show (j x).val = (j y).val from congrArg Subtype.val eq)))
   refine_pack ⟨M.carrier,M.rel,Z,⟨f,hf⟩,gh_sg_ill_l hw M hM,?_,?_,?_,?_,?_,
-    (mv_obs_read_l B M M Z false).mpr (gh_sg_countability_l hw M Z s n),
-    (mv_obs_read_l B M M Z true).mpr (gh_sg_mirage_l hw M Z hM)⟩
+    by balance [Iff.mpr, mv_obs_read_l, gh_sg_countability_l] ,
+    by balance [Iff.mpr, mv_obs_read_l, gh_sg_mirage_l]⟩
   · intro c Y T z a b
     let N : B.world_m := ⟨c,Y,T,z.model⟩
     obtain_dep ⟨k,_⟩ := gh_sg_realizes_closed_l hw (N := N) Z hM
@@ -147,7 +147,7 @@ theorem gh_sg_pointed_observer_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   obtain_dep ⟨N,g,gi,go,gm,_⟩ := gh_sg_encode_l hw (reduct A₀) cnt
   have NZ := gh_mem_models_l g go gm AZ
   have h : Gh_family_d (gh_sg_m hw) N.code := ⟨N,rfl,gh_zfc_wf_l SG_set.mem_wf N NZ,
-    gh_mem_sat_l g gi go gm (gh_reduct_sat_l A₀ sat),by
+    by balance [gh_mem_sat_l, gh_reduct_sat_l] ,by
       obtain_dep ⟨c,hc⟩ := cnt
       exact ⟨g ∘ c,go.comp hc⟩⟩
   let b (i : Fin n) : (reduct A₀).Domain := ⟨j.map .set (a i),by
@@ -163,9 +163,7 @@ theorem gh_sg_pointed_observer_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have E₄ := Formula.closed_env_l φ cl
     (ρ := image_env_l (N := reduct P) (j.map .set) ρ)
     (η := image_env_l (N := reduct P) (A.incl_m.map .set) τ) rfl
-  have E₅ := Formula.closed_env_l φ cl (ρ := image_env_l (N := N.native_l) g τ)
-    (η := ⟨g ∘ b,y⟩) rfl
-  exact E₁.trans (E₄.trans (E₂.symm.trans (E₃.trans E₅)))
+  balance [E₁.trans, E₄.trans, E₂.symm.trans, E₃.trans, Formula.closed_env_l, Eq.refl]
 
 end YesMetaZFC.SetTheory.Multiverse
 end _merged_1_IteratedObserver

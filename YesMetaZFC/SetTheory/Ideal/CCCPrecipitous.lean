@@ -192,7 +192,7 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
       | ⟨2, _⟩ => exact hcD_name
       | ⟨3, _⟩ => exact hcω_name
   let ηBad : Env E 4 := qenv_l hZF ρBad hρBad
-  have hηBad : Env_val_d (R := R) (z := z) (U := U_B) hZF ρBad ηBad := qenv_val_l hZF ρBad hρBad
+  have hηBad : Env_val_d (R := R) (z := z) (U := U_B) hZF ρBad ηBad := by balance [qenv_val_l]
   have hωeq : ηBad.bound 3 = e ω := qval_unique_l ⟨hcω_name, rfl⟩ (hv ω c_ω hcω)
   have hDeq : ηBad.bound 2 = e D := qval_unique_l ⟨hcD_name, rfl⟩ (hv D c_D hcD)
   have hJeq : ηBad.bound 1 = e J := qval_unique_l ⟨hcJ_name, rfl⟩ (hv J c_J hcJ)
@@ -491,14 +491,14 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
         simpa only [schema_eval, φRθ₀, ρRθ₀, Formula.satisfies_conj_iff,
           Formula.satisfies_mem_iff, Definitional.Term.eval_newest, Term.eval_bound_zero_push,
           Term.eval_bound_one_push, Term.eval_bound_two_push] using
-          ⟨hy₂θ, hy₁θ, hlt x hxB y₁ y₂ hxy₁ hxy₂⟩⟩
+          ⟨hy₂θ, hy₁θ, by balance [hlt]⟩⟩
       exact_pack ⟨e_K y₂, hmemK.mp hy₂θ, e_K y₁, hmemK.mp hy₁θ,
-        (image_entry_iff_l e_K hi_K he_K (KP.exists_pair hM₀KP) hK₀ZF.1 x y₂ g₂).mp hxy₂,
-        (image_entry_iff_l e_K hi_K he_K (KP.exists_pair hM₀KP) hK₀ZF.1 x y₁ g₁).mp hxy₁,
+        by balance [Iff.mp _ hxy₂, image_entry_iff_l, KP.exists_pair, hK₀ZF.1] ,
+        by balance [Iff.mp _ hxy₁, image_entry_iff_l, KP.exists_pair, hK₀ZF.1] ,
         (image_entry_iff_l e_K hi_K he_K (KP.exists_pair hM₀KP) hK₀ZF.1 y₂ y₁ R_θ0).mp hry⟩
     have hmemE := (hrk_wr.2.2 (e_K g₁) (e_K β₁) hrk₁).2 (e_K β₂) |>.mpr
       ⟨e_K g₂, e_K β₂, hmemK.mp hg₂, hPRel₂₁, hrk₂, Or.inl rfl⟩
-    exact hmemK.mpr hmemE
+    balance [hmemK.mpr]
   let L := extension_l E₀ hE₀ZF Q_E R_QE Q_E U_QE
   have hLZFC := preserves_zfc_l O_QE hE₀ZFC hUQE
   have hLZF := ZFC.models_zf_l hLZFC
@@ -577,8 +577,8 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
           j Y_E, (hHQE (j Y_E)).mpr ⟨Y_E, hUYE, rfl⟩,
           fun y hy v hv => ?_,
           k q₀, (specH₀ (k q₀)).mpr ⟨q₀, hq₀U, rfl⟩, k u₀, k w₀,
-          image_kpair_l j he_j (image_kpair_l e₀ he₀ hku₀),
-          image_kpair_l j he_j (image_kpair_l e₀ he₀ hkw₀),
+          by balance [image_kpair_l j, image_kpair_l] ,
+          by balance [image_kpair_l j, image_kpair_l] ,
           hmemLk.mp hw₀Trk⟩⟩
       obtain ⟨y₀, hy₀, rfl⟩ := (he_j Y_E y).mp hy
       obtain_dep ⟨pr, hprK, hprf⟩ := hv
@@ -709,7 +709,7 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
   have hB₀Q : M₀.mem B₀ Q₀ := (hQ₀ B₀).mpr ⟨hB₀D₀, hB₀nJ⟩
   have hB₀QE : E₀.mem (e₀ B₀) Q_E := (hQE (e₀ B₀)).mpr ⟨fun z hz => by
       obtain ⟨x, hx, rfl⟩ := (he₀ B₀ z).mp hz
-      exact hmemE₀.mp (hB₀D₀ x hx),
+      balance [hmemE₀.mp, hB₀D₀],
     fun heJ => hB₀nJ (((id_gen_ideal_l hE₀ZF e₀ hi₀ he₀ hId₀ hGen₀).1 B₀ hB₀D₀).mp heJ)⟩
   have hUB₀ : U_Q0 B₀ := ⟨hB₀Q, hUQE.upward Z_E (e₀ B₀) hUZE hB₀QE
     ((hRQE Z_E (e₀ B₀)).mpr ⟨hZEQ, hB₀QE, hZEB₀⟩)⟩
@@ -719,10 +719,10 @@ theorem ccc_preserves_precipitous_l {M : SetTheory.Structure.{u}} {B R z : M.Dom
       have hxD := ((specB₀ x).mp hx).1
       have hg₁fn := (hFD0θ0 g₀₁).mp hg₀₁
       have hg₂fn := (hFD0θ0 g₀₂).mp hg₀₂
-      have hy₁ : y₁ = y₁' := hg₁fn.2.2 x hxD y₁ (hg₁fn.bound_l h₁).2 y₁' (hg₁fn.bound_l h₁').2 h₁ h₁'
-      have hy₂ : y₂ = y₂' := hg₂fn.2.2 x hxD y₂ (hg₂fn.bound_l h₂).2 y₂' (hg₂fn.bound_l h₂').2 h₂ h₂'
+      have hy₁ : y₁ = y₁' := by balance [hg₁fn.2.2, (hg₁fn.bound_l h₁).2, (hg₁fn.bound_l h₁').2]
+      have hy₂ : y₂ = y₂' := by balance [hg₂fn.2.2, (hg₂fn.bound_l h₂).2, (hg₂fn.bound_l h₂').2]
       exact hy₁ ▸ hy₂ ▸ hy'
-  exact hmin (k β₂) hu₂Img (hmemLk.mp hβ₂₁)
+  balance [hmin, k, hmemLk.mp]
 
 /-- ω-c.c. 强迫保持非平稳理想 `NS_κ` 的 precipitous 性。 -/
 theorem ccc_ns_precipitous_l {M : Structure.{u}} {B R z : M.Domain}

@@ -74,11 +74,11 @@ theorem fe_countable_trace_l {η W : M.Domain} (hη : M.mem η m) (limit : M.IsL
   have entries := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP Z)) hE.1
   have fj := measurable_fully_jonsson_l hZFC hω measurable
   refine_pack ⟨Q,S,small,read,valid,
-    fe_ground_cover_l hZFC hω rank carrier order generic fj.2.1 fj.2.2.1 fj.2.2.2.1 hE e inj full quot iso hQ,
+    by balance [fe_ground_cover_l, fj.2.1, fj.2.2.1, fj.2.2.2.1] ,
     H,hH,trace,?_,?_,?_⟩
   · intro y hy
     obtain_dep ⟨a,ha,_,rfl⟩ := (trace y).mp hy
-    exact (image_member_l e inj full).mpr ha
+    balance [Iff.mpr, image_member_l]
   · intro x y hx hy xy
     obtain_dep ⟨a,ha,ga,rfl⟩ := (trace x).mp hx
     obtain ⟨b,hb,rfl⟩ := (full Q y).mp hy

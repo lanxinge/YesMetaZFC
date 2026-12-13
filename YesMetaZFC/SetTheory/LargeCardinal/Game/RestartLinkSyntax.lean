@@ -114,7 +114,7 @@ private theorem tg_restart_source_l (hE : Extensional M) {Y : M.Domain} (yt : M.
     let η : Env (rt_model_l Y ny) 3 := ⟨fun i => [p,ρ.bound 1,ρ.bound 8].get i,fun _ => p⟩
     exact (kpair0_sat_l ext η (.bound 0) (.bound 1) (.bound 2)).symm.trans
       ((rt_model_delta_l yt ny (kpair0_delta_l ..) η).trans (kpair0_sat_l hE ..))
-  refine ⟨(rt_successor_l yt ny hE (ρ.bound 0) (ρ.bound 1)).mp succ,sub real,sub labels,entry,?_⟩
+  refine ⟨by balance [Iff.mp, rt_successor_l, ρ.bound] ,sub real,sub labels,entry,?_⟩
   intro p
   constructor
   · intro hp

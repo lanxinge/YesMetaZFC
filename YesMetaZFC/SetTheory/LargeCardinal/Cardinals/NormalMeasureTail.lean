@@ -70,7 +70,7 @@ theorem nm_equal_separated_l (z : M.Models ZF) {ω κ U H S R o : M.Domain}
   obtain_dep ⟨f,hf,read⟩ := ZF.exists_setFunctionFromTo_of_denote z I φ σ (source := κ) (target := κ) total unique (by
     intro x y hx hy
     rcases (sat x y).mp hy with hy | hy
-    · exact hκ.transitive x hx y hy.2.1.1
+    · balance [hκ.transitive, hy.2.1.1]
     · exact hy.2.symm ▸ bκ)
   have reg x y (hx : M.mem x H) (xy : Rd_entry_d x y f) : P x y := by
     rcases (sat x y).mp ((read x y).mp xy).2 with h | h

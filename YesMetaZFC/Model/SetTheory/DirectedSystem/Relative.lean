@@ -114,11 +114,11 @@ theorem di_canonical_unique_l (k : M.Models KP) {A p T R q C S p' T' R' q' C' S'
     · intro bd
       obtain_dep ⟨x, xb⟩ := (h.range B).mp (h.bounded B D bd).1
       obtain_dep ⟨y, yd⟩ := (h.range D).mp (h.bounded B D bd).2
-      exact (h'.relation x y B D xb yd).mpr ((rel x y).mp ((h.relation x y B D xb yd).mp bd))
+      balance [Iff.mpr, h'.relation, ((rel x y).mp ((h.relation x y B D xb yd).mp bd))]
     · intro bd
       obtain_dep ⟨x, xb⟩ := (h'.range B).mp (h'.bounded B D bd).1
       obtain_dep ⟨y, yd⟩ := (h'.range D).mp (h'.bounded B D bd).2
-      exact (h.relation x y B D xb yd).mpr ((rel x y).mpr ((h'.relation x y B D xb yd).mp bd))
+      balance [Iff.mpr, h.relation, ((rel x y).mpr ((h'.relation x y B D xb yd).mp bd))]
   refine ⟨rfl, ceq, k.1.eq_of_same_members _ _ fun t => ?_⟩
   constructor
   · intro ht
@@ -149,10 +149,10 @@ theorem di_stage_l (hZF : M.Models ZF) {J L A p T R q C S : M.Domain}
   have fn := hj.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hq.projection)
     (fun x hx => ((spec x).mp hx).1)
   have idx x u (hx : Rd_entry_d x u j) := ((spec x).mp ((hj.2 x u).mp hx).1).2
-  refine_pack ⟨B, j, spec, fn0_of_function_l (ZF.modelsKP hZF) fn, hj.2, ?_, ?_⟩
+  refine_pack ⟨B, j, spec, by balance [fn0_of_function_l] , hj.2, ?_, ?_⟩
   · intro x y z hx hy
-    exact (h.eq_at_l (idx x z hx) (idx y z hy)).mp
-      ((hq.kernel x y z z ((hj.2 x z).mp hx).2 ((hj.2 y z).mp hy).2).mp rfl)
+    balance [Iff.mp, h.eq_at_l, idx,
+      ((hq.kernel x y z z ((hj.2 x z).mp hx).2 ((hj.2 y z).mp hy).2).mp rfl)]
   · intro x y u v hx hy
     exact (hq.relation x y u v ((hj.2 x u).mp hx).2 ((hj.2 y v).mp hy).2).trans
       (h.rel_at_l (idx x u hx) (idx y v hy) (h.identity x (h.index.bound_l (idx x u hx)).1)
@@ -173,7 +173,7 @@ theorem di_factor_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.Domain}
   intro x y B u v hx hy hxu hyv
   obtain_dep ⟨z, hxz, hyz⟩ := (hq.kernel x y B B hx hy).mp rfl
   obtain_dep ⟨w, _, hzw⟩ := hf.2.1 z (h.bound x z hxz).2
-  exact (hc x z u w hxz hxu hzw).trans (hc y z v w hyz hyv hzw).symm
+  balance [Eq.trans, hc, (hc y z v w hyz hyv hzw).symm]
 
 /-- 相容的关系保持映射族在极限上唯一分解为关系保持映射。 -/
 theorem di_factor_rel_l (hZF : M.Models ZF) {J L A p T R q C S Y V f : M.Domain}
@@ -211,8 +211,8 @@ theorem di_model_exists_kp_l (K : M.Models KP) {J L A p T R : M.Domain}
 
 theorem di_model_exists_l (Z : M.Models ZF) {J L A p T R : M.Domain}
     (h : Di_system_d J L A p T R) (ne : ∃ x, M.mem x A) :
-    ∃ c q C S, Di_limit_d A p T R q C S ∧ Smdl_d (kp_pair_l (ZF.modelsKP Z)) c C S :=
-  di_model_exists_kp_l (ZF.modelsKP Z) h ne
+    ∃ c q C S, Di_limit_d A p T R q C S ∧ Smdl_d (kp_pair_l (ZF.modelsKP Z)) c C S := by
+  balance [di_model_exists_kp_l]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -327,7 +327,7 @@ theorem di_sigma_wf_l (hZF : M.Models ZF) {ω J L A p T R q C S : M.Domain}
   obtain_dep ⟨k, _, hk⟩ := hs v hv.1
   have bound n x (hnx : Rd_entry_d n x f) : ∃ y, Rd_entry_d y k p ∧ Rd_entry_d x y T := by
     obtain_dep ⟨i, _, hxi⟩ := h.index.2.1 x (hf.bound_l hnx).2
-    exact h.total x i k hxi (hk n i ((hv.value_l hf h.index hnx).mpr hxi))
+    balance [h.total, (hk n i ((hv.value_l hf h.index hnx).mpr hxi))]
   let ψ : UnarySchema 2 := { code := closedₛ rd_entry_m .newest (.bound 1) (.bound 2) }
   obtain_dep ⟨B, hb⟩ := ZF.separation_exists_d hZF ψ ⟨Fin.cases k (fun _ => p), fun _ => A⟩ A
   have hB x : M.mem x B ↔ M.mem x A ∧ Rd_entry_d x k p :=
@@ -351,7 +351,7 @@ theorem di_sigma_wf_l (hZF : M.Models ZF) {ω J L A p T R q C S : M.Domain}
       have e := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 n x' x hnx' hnx
       exact h.unique x y z k ((hB y).mp hyB).2 ((hB z).mp hzB).2 hxy (e ▸ hxz))
     (fun n y _ hy => ((sat n y).mp hy).1)
-  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m y z hnm hny hmz
   obtain_dep ⟨hyB, x, hnx, hxy⟩ := (sat n y).mp ((spec n y).mp hny).2
   obtain_dep ⟨hzB, v, hmv, hvz⟩ := (sat m z).mp ((spec m z).mp hmz).2
@@ -368,7 +368,7 @@ theorem di_cone_wf_l (hZF : M.Models ZF) {J L A p T R q C S Y V f : M.Domain}
     ∃ g, Fn0_d C Y g ∧ (∀ x B y, Rd_entry_d x B q → Rd_entry_d x y f → Rd_entry_d B y g) ∧
       Wf_rel_d C S := by
   obtain_dep ⟨g, hg, law, rel, _⟩ := di_factor_rel_l hZF h hq hf hc hr
-  exact ⟨g, hg, law, wf_of_map_l hZF hw hg rel⟩
+  exact ⟨g, hg, law, by balance [wf_of_map_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -615,7 +615,7 @@ theorem di_cone_limit_l {J L A p T R e Y V : M.Domain}
       exact ⟨u, hau, uv.symm ▸ hbv⟩
     · rintro ⟨u, hau, hbu⟩
       obtain_dep ⟨z, _, huz⟩ := he.2.1 u (h.bound a u hau).2
-      exact (val a u x z hau hax huz).trans (val b u y z hbu hby huz).symm
+      balance [Eq.trans, val, (val b u y z hbu hby huz).symm]
   · constructor
     · intro hxy
       obtain_dep ⟨i, u, v, hui, hvi, hau, hbv⟩ := h.common_l (he.bound_l hax).1 (he.bound_l hby).1
@@ -736,7 +736,7 @@ theorem di_union_l (hZF : M.Models ZF) {J X V : M.Domain}
     exact ((rs a b i i x y hai hbi hax hby).mp hab).2)
   refine_pack ⟨L, A, p, T, R, q, C, S, g, h, fun _ B hB _ hn => wa B hB hn,
     hq, wf, hg, ls, aspec, (fun x => ⟨?_, ?_⟩),
-    e,fn0_of_function_l (ZF.modelsKP hZF) he,read,ts,rs,law⟩
+    e,by balance [fn0_of_function_l] ,read,ts,rs,law⟩
   · rintro ⟨B, hBx⟩
     obtain_dep ⟨a, haB⟩ := (hq.range B).mp (hg.bound_l hBx).1
     obtain_dep ⟨i, hi, hai⟩ := hp.2.2 a (hq.projection.bound_l haB).1
@@ -806,7 +806,7 @@ theorem di_projection_l (hZF : M.Models ZF) {J L A p T R q C V i c X S : M.Domai
   obtain_dep ⟨Y, e, hy, he, spec, inj, rel⟩ := di_stage_l hZF h limit i
   have eq := hZF.1.eq_of_same_members Y X (fun x => (hy x).trans (stage.2.1 x).symm)
   subst Y
-  refine ⟨e, ⟨fn0_function_l (ZF.modelsKP hZF) he, inj⟩, spec, fun x y u v hx hy => ?_⟩
+  refine ⟨e, ⟨by balance [fn0_function_l] , inj⟩, spec, fun x y u v hx hy => ?_⟩
   have read : (M.mem x X ∧ M.mem y X ∧ Rd_entry_d x y R) ↔ Rd_entry_d x y R :=
     ⟨And.right ∘ And.right, fun hr => ⟨(he.bound_l hx).1, (he.bound_l hy).1, hr⟩⟩
   exact (stage.2.2 x y).trans (read.trans (rel x y u v hx hy).symm)
@@ -857,7 +857,7 @@ theorem di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r : M.Domain}
     code := closedₛ di_row_m (.bound 10) (.bound 9) (.bound 8) (.bound 7)
       (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat t : φ.denote ρ t ↔ Di_row_d I ω A p R C V K F n q t := readₛ di_row_sat_l I hZF.1 ..
-  apply (sat r).mp (sfm_induction_l I hZF hF φ ρ ?_ hr)
+  refine_balance [Iff.mp, sat, sfm_induction_l]
   intro r hr ih
   apply (sat r).mpr
   intro i c X S E stage hE f g hf hg hfg
@@ -866,7 +866,7 @@ theorem di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r : M.Domain}
   have point k (hk : M.mem k ω) : ∃ x y, M.PairMember I k x f ∧ M.PairMember I x y q ∧ M.PairMember I k y g := by
     obtain_dep ⟨x, hx, hkx⟩ := ff.2.2 k hk
     obtain_dep ⟨y, _, hxy⟩ := hq.2.2 x (((stage.2.1 x).mp hx).1)
-    exact ⟨x, y, hkx, hxy, hfg k hk x y hkx hxy⟩
+    exact ⟨x, y, hkx, hxy, by balance [hfg]⟩
   have label x k (hkx : M.PairMember I k x f) := ((stage.2.1 x).mp (ff.output_mem_of_pairMember hkx)).2
   obtain_dep ⟨o, ho⟩ := (hF.2.1.2.2 r).mp hr
   rcases hF.2.2 r o ho with ⟨a, b, hs, ha, hb⟩ | ⟨a, b, hs, ha, hb⟩ |
@@ -997,7 +997,7 @@ theorem di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f : M.Doma
       obtain_dep ⟨x, hxB⟩ := (limit.range B).mp hB
       obtain_dep ⟨j, hj, hxj⟩ := h.index.2.1 x (limit.projection.bound_l hxB).1
       obtain_dep ⟨k, hk, hik, hjk⟩ := h.order.directed i j hi hj
-      refine (sat m).mpr ⟨k, hk, h.order.trans i₀ i k h₀i hik, fun a ha E haE => ?_⟩
+      refine (sat m).mpr ⟨k, hk, by balance [h.order.trans] , fun a ha E haE => ?_⟩
       rcases (hs a).mp ha with ha | ha
       · obtain_dep ⟨y, hyi, hyE⟩ := bound a ha E haE
         balance [push]
@@ -1037,7 +1037,7 @@ theorem di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f : M.Doma
     · rfl
   obtain_dep ⟨a, ha, select⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I ψ η total unique
     (fun j y _ hy => ((read j y).mp hy).1)
-  refine_pack ⟨i, c, X, S, a, stage, fn0_of_function_l (ZF.modelsKP hZF) ha, fun j y B hj hy hjB => ?_⟩
+  refine_pack ⟨i, c, X, S, a, stage, by balance [fn0_of_function_l] , fun j y B hj hy hjB => ?_⟩
   rcases ((read j y).mp ((select j y).mp hy).2).2 with ⟨_, E, hjE, hyE⟩ | ⟨hn, _⟩
   · exact hf.2.2 j (hω.transitive (ZF.modelsKP hZF) b hb j hj) E (hf.bound_l hjE).2 B (hf.bound_l hjB).2 hjE hjB ▸ hyE
   · exact (hn hj).elim
@@ -1117,7 +1117,7 @@ theorem di_relation_change_l {J L A p T R q C V c W : M.Domain}
     have eqH := limit.commute_l h hyv hh hh'
     exact eqE ▸ eqH ▸ (read u v i E' H' hu hv he' hh').symm.trans (system.rel_at_l hu hv hxu hyv).symm
   · intro E H hEH
-    exact hm.2.2.2 E H hEH
+    balance [hm.2.2.2]
 
 end YesMetaZFC.SetTheory.Internal
 

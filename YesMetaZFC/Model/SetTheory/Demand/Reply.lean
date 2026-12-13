@@ -183,7 +183,7 @@ theorem Td_alphabet_d.carrier_mem_l
     (alphabet : Td_alphabet_d S A B) :
     M.mem A V ∧ M.mem B V := by
   obtain_dep ⟨P, hP⟩ := v_power_exists_l I (ZF.modelsKP hZF) hV hT
-  have hPm : M.mem P V := v_power_mem_l I hV hδ hT hP
+  have hPm : M.mem P V := by balance [v_power_mem_l]
   have subA : M.MemberSubset A T := by
     intro z hz
     balance [Td_letter_d.mem_l, ((alphabet.1 z).mp hz)]
@@ -204,12 +204,10 @@ theorem Td_alphabet_d.carrier_mem_rank_l
     (alphabet : Td_alphabet_d S A B) :
     M.mem A V ∧ M.mem B V := by
   obtain_dep ⟨P, hP⟩ := v_power_exists_l I (ZF.modelsKP hZF) hV hS
-  have hPV : M.mem P V := v_power_mem_l I hV hδ hS hP
+  have hPV : M.mem P V := by balance [v_power_mem_l]
   have hSP : M.mem S P := (hP S).mpr (fun _ hx => hx)
   obtain_dep ⟨β, W, hβ, hW, hPW⟩ := (ZF.v_unfold_l I hZF hV P).mp hPV
-  have hSW : M.mem S W := hPW S hSP
-  have hWV : M.mem W V := ZF.v_mem_l I hZF hW hV hβ
-  balance [Td_alphabet_d.carrier_mem_l, v_transitive_l]
+  balance [Td_alphabet_d.carrier_mem_l, v_transitive_l, ZF.v_mem_l, hPW]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -470,8 +468,8 @@ theorem tt_demand_pending_realize_l
   have actual : Tt_realized_d I ω c X R n r δ U D T := ⟨model.1,hn,tuple,point,constants,pool,truth⟩
   obtain_dep ⟨q,query⟩ := tt_demand_pending_query_l hZF hω hn he hj pool hωU hAU hk
   have full : Td_pending_d I ω A k S p :=
-    ⟨td_tree_of_l I space tree pair triple,z,pending,(alphabet.1 z).mp chosen⟩
-  exact_pack ⟨D,T,q,actual,query,(query.2 ν X c R r δ T S p rank model actual rS rp).mpr full⟩
+    ⟨by balance [td_tree_of_l] ,z,pending,(alphabet.1 z).mp chosen⟩
+  exact_pack ⟨D,T,q,actual,query,by balance [Iff.mpr, query.2]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -506,7 +504,7 @@ theorem td_pending_query_sat_l (hKP : M.Models KP) {d} (ρ : Env M d)
       Td_pending_query_d I (ω.eval ρ) (A.eval ρ) (e.eval ρ) (n.eval ρ)
         (j.eval ρ) (U.eval ρ) (D.eval ρ) (k.eval ρ) (q.eval ρ) := by
   rw [td_pending_query_m, Formula.satisfies_bind]
-  exact td_pending_query0_formula_l I hKP _
+  balance [td_pending_query0_formula_l]
 
 end YesMetaZFC.SetTheory.Internal
 

@@ -43,12 +43,12 @@ private theorem ep_finite_enum_l (z : M.Models ZF) {ω κ H e A : M.Domain}
   refine_pack ⟨d,a,dω,⟨fn0_of_function_l kp fa,⟨⟨⟨do₀,fa.1,fa.2.1⟩,?_⟩,?_⟩⟩,?_,?_⟩
   · intro i _ x ix
     obtain_dep ⟨_,δ,iδ,δx⟩ := (raw i x).mp ix
-    exact inc.1.2 δ (sub δ (fb.1.1.output_mem_of_pairMember iδ)) x δx
+    balance [inc.1.2, sub, fb.1.1.output_mem_of_pairMember]
   · intro i _ j _ ij x y ix jy
     obtain_dep ⟨_,α,iα,αx⟩ := (raw i x).mp ix
     obtain_dep ⟨_,δ,jδ,δy⟩ := (raw j y).mp jy
     have αδ := ((rel α δ).mp ((cl.relation_iff_mem z I order ((inv i α).mp iα) ((inv j δ).mp jδ)).mpr ij)).2.2
-    exact inc.2 α (en.input_mem_of_pairMember αx) δ (en.input_mem_of_pairMember δy) αδ x y αx δy
+    balance [inc.2, en.input_mem_of_pairMember]
   · intro i x ix
     obtain_dep ⟨_,δ,iδ,δx⟩ := (raw i x).mp ix
     exact ⟨δ,fb.1.1.output_mem_of_pairMember iδ,δx⟩
@@ -116,8 +116,8 @@ theorem Et_flat_d.ordinal_bound_l (z : M.Models ZF)
     obtain_dep ⟨v,r,jv,rv⟩ := (support j).mp (subF j hj)
     obtain_dep ⟨x,jx,nx⟩ := ((read j).mp hj).2
     have nv := en.1.1.1.2 j x v jx jv ▸ nx
-    exact inc.2 j (en.1.1.input_mem_of_pairMember jy) β (en.1.1.input_mem_of_pairMember cut)
-      (early l s r v j code rv jv nv) y b jy cut
+    balance [inc.2, (en.1.1.input_mem_of_pairMember jy), (en.1.1.input_mem_of_pairMember cut),
+      (early l s r v j code rv jv nv)]
   obtain_dep ⟨zero,nz⟩ := num_exists_l kp 0
   obtain_dep ⟨n,nn⟩ := num_exists_l kp 1
   have hn := num_mem_l z.1 hw nn
@@ -135,7 +135,7 @@ theorem Et_flat_d.ordinal_bound_l (z : M.Models ZF)
     obtain_dep ⟨k',q,_,sum,fq,head,tail⟩ := ep_join_l z hw hd hn ha ⟨fn0_of_function_l kp vH,si⟩ (by
       intro i j v x iv jx
       obtain ⟨_,_,rfl⟩ := (seq.entries j x).mp jx
-      exact ay i v iv)
+      balance [ay])
     have eq := (uniq k' sum).trans (uniq k add).symm
     subst k'
     have zy := (seq.entries zero y).mpr ⟨0,nz,rfl⟩
@@ -216,7 +216,7 @@ theorem Et_flat_d.sh30_internal_l (z : M.Models ZF)
     have av i j y w (iy : Rd_entry_d i y a) (jw : Rd_entry_d j w v) : M.mem y w := by
       obtain_dep ⟨δ,hδ,δy⟩ := aread i y iy
       obtain_dep ⟨ε,hε,εw⟩ := vread j w jw
-      exact readLt δy εw (cross ((h₀ δ).mp hδ).2 (all ε (M₁ ε hε)) ((h₁ ε).mp hε).2)
+      balance [readLt, cross, ((h₀ δ).mp hδ).2, all, M₁, ((h₁ ε).mp hε).2]
     obtain_dep ⟨k,q,hk,add,hq,aq,vq⟩ := ep_join_l z hw hh hn ha hv av
     have Hseed : M.MemberSubset H V := fun y hy => (seeds y).mpr (Or.inr hy)
     have Bseed : M.MemberSubset B V := fun y hy => (seeds y).mpr (Or.inl hy)
@@ -260,11 +260,11 @@ theorem Et_flat_d.sh30_internal_l (z : M.Models ZF)
       obtain_dep ⟨hj,γ,hγ,sum,γw⟩ := (run j w).mp jw
       have εγ := (ZF.ordinalAddition_left_eq_or_mem z I ((hw.members_areOrdinals kp n hn).mem hj) sum).elim
         (fun eq => eq ▸ δbound ε hε) (fun lt => (blim.1.mem hγ).transitive δ lt ε (δbound ε hε))
-      exact readLt εy γw εγ
+      balance [readLt]
     have v'v i j y w (iy : Rd_entry_d i y v') (jw : Rd_entry_d j w v) : M.mem y w := by
       obtain_dep ⟨_,γ,hγ,_,γy⟩ := (run i y).mp iy
       obtain_dep ⟨ε,hε,εw⟩ := vread j w jw
-      exact readLt γy εw (cross hγ (all ε (M₁ ε hε)) ((h₁ ε).mp hε).2)
+      balance [readLt, cross, all, M₁, ((h₁ ε).mp hε).2]
     have ab i y (iy : Rd_entry_d i y a) : M.mem y b := by
       obtain_dep ⟨δ,hδ,δy⟩ := aread i y iy
       balance [readLt, f₀β]

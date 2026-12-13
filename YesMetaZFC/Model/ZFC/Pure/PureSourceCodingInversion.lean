@@ -45,7 +45,7 @@ theorem successor_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (PureArithmeticBounds.ordinal _ (natural_pure h𝒩 ha))
     (PureNaturalInduction.succ_project (PureZFCModels.reduct_models h𝒩) a)
   rw [h]
-  exact PureNaturalInduction.succ_project (PureZFCModels.reduct_models h𝒩) b
+  balance [PureNaturalInduction.succ_project]
 
 theorem numeral_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {a b : Nat} (h : numeral 𝒩 a = numeral 𝒩 b) : a = b := by
@@ -98,6 +98,6 @@ theorem node_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (pairing_spec h𝒩 (numeral_natural h𝒩 tag) (fields_natural h𝒩 hLeft)).1 h
   have hParts := pair_injective h𝒩 (numeral_natural h𝒩 tag) (fields_natural h𝒩 hLeft)
     (numeral_natural h𝒩 other) (fields_natural h𝒩 hRight) hPair
-  exact ⟨numeral_injective h𝒩 hParts.1, fields_injective h𝒩 hLeft hRight hParts.2⟩
+  exact ⟨numeral_injective h𝒩 hParts.1, by balance [fields_injective, hParts.2]⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceCodingInversion

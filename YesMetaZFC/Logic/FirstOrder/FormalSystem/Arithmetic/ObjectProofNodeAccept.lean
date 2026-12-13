@@ -164,7 +164,7 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
       (all_bound logicalShape (by decide) _) (by
         intro query hQuery
         obtain rfl := List.mem_singleton.mp hQuery
-        exact ObjectLogicalAxiom.checked_encode certificate)
+        balance [ObjectLogicalAxiom.checked_encode])
     simpa [logicalShape, ProofTreeCode.encode] using h
   | theory_axiom certificate =>
     have h := accept axiomChecked theoryShape (by table_mem)
@@ -175,7 +175,7 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
         rcases hQuery with rfl | rfl
         · simpa [SyntaxCodeRenaming.fromSentence] using formula_accept (Formula.fromSentence (free := free) (axioms.sentence certificate))
-        · exact hAxiom certificate)
+        · balance [hAxiom])
     simpa [theoryShape, ProofTreeCode.encode] using h
   | @modus_ponens _ premiseFormula _ premise implication =>
     have h := accept axiomChecked mpShape (by table_mem)
@@ -186,8 +186,8 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
         dsimp only [mpShape] at query hQuery ⊢
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
         rcases hQuery with rfl | rfl | rfl | rfl | rfl | rfl
-        · exact formula_accept formula
-        · exact formula_accept premiseFormula
+        · balance [formula_accept]
+        · balance [formula_accept]
         · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 0 free.length).mpr (ProofTreeCode.encode_free codec premise)
         · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 1 _).mpr (ProofTreeCode.encode_formula codec premise)
         · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec implication) 0 free.length).mpr (ProofTreeCode.encode_free codec implication)
@@ -218,7 +218,7 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
         dsimp only [strengtheningShape] at query hQuery ⊢
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
         rcases hQuery with rfl | rfl | rfl | rfl
-        · exact formula_accept formula
+        · balance [formula_accept]
         · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 0 _).mpr (ProofTreeCode.encode_free codec premise)
         · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 1 _).mpr (ProofTreeCode.encode_formula codec premise)
         · exact (ObjectSyntaxTransform.checked_weakenFree formula _).mpr rfl)
@@ -233,7 +233,7 @@ theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder :
         dsimp only [substitutionShape] at query hQuery ⊢
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
         rcases hQuery with rfl | rfl | rfl | rfl | rfl
-        · exact formula_accept premiseFormula
+        · balance [formula_accept]
         · exact arguments_accept _
         · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 0 _).mpr (ProofTreeCode.encode_free codec premise)
         · exact (ObjectProjection.checked_field_iff (ProofTreeCode.encode codec premise) 1 _).mpr (ProofTreeCode.encode_formula codec premise)

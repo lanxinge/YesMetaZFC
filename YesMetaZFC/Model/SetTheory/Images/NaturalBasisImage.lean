@@ -41,7 +41,7 @@ theorem mc_basis_iff_l (hE : Extensional M) {ω z c s : M.Domain} (hw : M.IsOmeg
       have iz := zero i hi
       exact ⟨hi,fc.2.2 i hi y (fc.bound_l iy).2 z (fc.bound_l iz).2 iy iz⟩
     · rintro ⟨hi,rfl⟩
-      exact zero i hi
+      balance [zero]
     · intro iy
       have hi := (fs.bound_l iy).1
       obtain_dep ⟨y',sy,hy⟩ := hw.1.2 i hi

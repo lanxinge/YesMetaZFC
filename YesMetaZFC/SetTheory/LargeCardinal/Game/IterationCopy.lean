@@ -139,7 +139,7 @@ theorem Tg_archive_views_d.continue_l
   have prepared := saved.prepare_l hZFC root numbers hist tree hn hm levels ai an qi qn mx mn
     left right oldRoot origin image current nx index.numbers hi active lf bound member basis (names l r s entry code) anchor
     nc ι issued hw treeName alphabet ne prior view point belowδ
-  exact_pack ⟨l,r,s,hl,point,entry,code,links l r s entry code,prepared⟩
+  exact_pack ⟨l,r,s,hl,point,entry,code,by balance [links] ,prepared⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -201,8 +201,7 @@ private theorem tg_request_prepare_l
   rcases Classical.em (v 23 = v 1) with empty | ne
   · have same : ι.bound 23 = ι.bound 1 := Subtype.ext (Subtype.ext
       ((eq 23).trans (empty.trans (eq 1).symm)))
-    exact Or.inl ⟨empty,state.context.reset_native_l hZFC root tree hist hn hm lf levels an qn mn qr
-      origin basis state.numbers bound nc ι issued hw treeName lower same below⟩
+    exact Or.inl ⟨empty,by balance [state.context.reset_native_l, state.numbers]⟩
   · have distinct : ι.bound 23 ≠ ι.bound 1 := fun h => ne
       ((eq 23).symm.trans ((congrArg (fun x => x.val.val) h).trans (eq 1)))
     have letters : ∃ a, M.mem a Bγ ∧ Rd_entry_d a (ι.bound 6).val.val q :=
@@ -321,7 +320,7 @@ theorem Tg_iteration_code_d.choice_l {ω c X₀ R₀ w₀ z₀ o C₀ S₀ γ B�
     intro s x hs hx
     obtain_dep ⟨t,next,edge⟩ := ((valid s).mp hs).advance_l hZFC root numbers letters hx
     exact ⟨t,(valid t).mpr next,(action s x t).mpr edge⟩)
-  refine ⟨X,D,K,⟨initial,member,product,fn0_of_function_l (ZF.modelsKP hZF) function,?_⟩⟩
+  refine ⟨X,D,K,⟨initial,member,product,by balance [fn0_of_function_l] ,?_⟩⟩
   intro s x t p state pair entry
   obtain_dep ⟨next,edge⟩ := steps s x t p pair entry ((valid s).mpr state)
   exact ⟨(valid t).mp next,(action s x t).mp edge⟩
@@ -412,7 +411,7 @@ theorem Tg_iteration_choice_d.run_l {ω c o C₀ S₀ γ Bγ A r X D K a f : M.D
     ∃ H, Tg_iteration_run_d hZF ω c o C₀ S₀ γ Bγ A X K r a f H := by
   have hw : M.IsOmega ω := h.initial.elim fun _ h => h.2.tree.omega
   obtain_dep ⟨H,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha ff range
-  exact ⟨H,h.validate_l hZF zero empty run⟩
+  exact ⟨H,by balance [h.validate_l]⟩
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
@@ -553,8 +552,8 @@ theorem Tg_iteration_choice_d.strategy_l {ω c o C₀ S₀ γ Bγ A r X D K a F 
     obtain_dep ⟨_,_,fs⟩ := (space s).mp hs
     exact h.response_unique_l hZF zero empty fs.1 ((sat s x).mp hx) ((sat s y).mp hy)) (by
     intro s y _ hy
-    exact h.response_bound_l hZF zero empty ((sat s y).mp hy))
-  exact ⟨σ,fn0_of_function_l (ZF.modelsKP hZF) fn,fun s y => (values s y).trans (and_congr_right fun _ => sat s y)⟩
+    balance [h.response_bound_l, Iff.mp, sat])
+  exact ⟨σ,by balance [fn0_of_function_l] ,fun s y => (values s y).trans (and_congr_right fun _ => sat s y)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -683,7 +682,7 @@ theorem Tg_iteration_run_d.frames_l (h : Tg_iteration_run_d hZF ω c o C₀ S₀
   · have next (i j s t) (succ : M.SuccessorOf j i) (hs : Rd_entry_d i s H) (ht : Rd_entry_d j t H) :
         Tg_run_keep_d (fun i : Fin 14 => i.castAdd 61) s t := by
       obtain_dep ⟨x,_,v,w,ps,pt,step⟩ := h.steps i j s t succ hs ht
-      exact ⟨v,w,ps,pt,step.keep_l (v := v) (w := w) hZF (read hs ps) (read ht pt)⟩
+      exact ⟨v,w,ps,pt,by balance [step.keep_l, read]⟩
     exact fun _ _ _ _ _ _ hs ht ps pt => Tg_run_keep_d.merge_l hZF hw h.recursion.1 next hs ht ps pt
 
 /-- 并树中的每个扩展器由实际有限阶段提供，保留原来的临界点下界。 -/
@@ -706,7 +705,7 @@ theorem Tg_iteration_run_d.union_l
   obtain_dep ⟨v,code,state⟩ := (h.rows z r (h.recursion.2.1 z hz)).1
   have hw := state.tree.omega
   obtain_dep ⟨U,tree,lf,levels,archive,columns⟩ := frames.union_l hZF hw
-  refine ⟨U,⟨tree,h.critical_bound_l hZF (columns 1) (columns 3),lf,levels,
+  refine ⟨U,⟨tree,by balance [h.critical_bound_l, columns] ,lf,levels,
     ⟨hw.isOrdinal (ZF.modelsKP hZF),archive,?_⟩,columns,?_⟩⟩
   · intro i
     constructor
@@ -910,7 +909,7 @@ theorem Tg_iteration_run_d.copy_history_l
     have state := h.read_l hZF v hs code
     obtain_dep ⟨m,succ,hm⟩ := u.tree.omega.1.2 (v 7) state.finite
     exact_pack ⟨v 6,v 20,v 21,v 22,v 23,succ.eq hZF.1 state.successor ▸ hm,
-      h.span_l hZF hs ⟨v,code,rfl⟩,quad,h.original_history_l hZF u v hs code⟩
+      h.span_l hZF hs ⟨v,code,rfl⟩,quad,by balance [h.original_history_l]⟩
   have chain i j s t (succ : M.SuccessorOf j i) (hs : Rd_entry_d i s F) (ht : Rd_entry_d j t F) : Ic_extend_d s t := by
     obtain_dep ⟨_,v,p,hp,ps,sq⟩ := (entries i s).mp hs
     obtain_dep ⟨_,w,q,hq,pt,tq⟩ := (entries j t).mp ht

@@ -98,7 +98,7 @@ theorem il_rel_ult_iso_l
       obtain_dep ⟨B,hb,read⟩ := measure.1 A ha
       refine ⟨B,hb,fun s' hs' => ?_⟩
       obtain_dep ⟨s,_,ss⟩ := cbOn s' (base'.bounds B hb s' hs')
-      exact (pairAtom a b₀ ss ε).mp (h s ((read s s' ss).mpr hs'))
+      balance [Iff.mp, pairAtom, (h s ((read s s' ss).mpr hs'))]
     · rintro ⟨B,hb,h⟩
       obtain_dep ⟨A,ha,read⟩ := measure.2 B hb
       refine ⟨A,ha,fun s hs => ?_⟩
@@ -110,7 +110,7 @@ theorem il_rel_ult_iso_l
     obtain_dep ⟨g,gy⟩ := (large.model.map.range y).mp hy
     obtain_dep ⟨f,hf,fg⟩ := bK.2 g (large.model.map.projection.input_mem_of_pairMember gy)
     obtain_dep ⟨x,hx,fx⟩ := small.model.map.projection.2.2 f hf
-    exact ⟨x,hx,lift f g x y fg fx gy⟩⟩
+    exact ⟨x,hx,by balance [lift]⟩⟩
   have repr x y (xy : Rd_entry_d x y q) : ∃ f g, Rd_entry_d f g K ∧ Rd_entry_d f x p ∧ Rd_entry_d g y p' := by
     obtain_dep ⟨f,fx⟩ := (small.model.map.range x).mp (eq.1.input_mem_of_pairMember xy)
     obtain_dep ⟨g,hg,fg⟩ := bK.1.1.2.2 f (small.model.map.projection.input_mem_of_pairMember fx)

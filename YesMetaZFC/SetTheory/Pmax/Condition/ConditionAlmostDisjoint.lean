@@ -155,7 +155,7 @@ theorem Co_pmax_condition_d.ad_norm_end_l {ω Ω z p d Y S j κ b g : M.Domain}
   let k := map.native_models_l Z hw P.src.1 last.1 P.kpD
   let e : N.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
-  exact co_ad_norm_image_l k (ZF.modelsKP Z) e ei (smem_full_l I last tr) native
+  balance [co_ad_norm_image_l k, ZF.modelsKP, smem_full_l]
 
 /-- 同高度同参数的两条真实末箭头，对同一原规范族给出同一个实际末端图。 -/
 theorem Co_pmax_condition_d.ad_end_agree_l {ω Ω z p d e Y V S T j l κ b g h : M.Domain}
@@ -176,7 +176,7 @@ theorem Co_pmax_condition_d.ad_end_agree_l {ω Ω z p d e Y V S T j l κ b g h :
   have up {u v : L.Domain} (sub : L.MemberSubset u v) : M.MemberSubset u.val v.val := by
     intro a au
     obtain ⟨r,ru,rfl⟩ := (full u a).mp au
-    exact (mem r v).mp (sub r ru)
+    balance [Iff.mp, mem, sub]
   have ow : M.IsOrdinal P.k.val := image_ordinal_l f fi full P.kpD.1 (fun _ => KP.mem_minimal_exists_d k) P.height.1
   have ord := Smap_d.ordinal_l Z hw P.transitive trY P.src left jl k₀ ow
   have bκ := (Smap_d.subset_l Z hw P.transitive trY P.src left jl a₀ k₀).mp (up witness.1)

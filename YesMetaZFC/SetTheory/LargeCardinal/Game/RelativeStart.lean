@@ -144,7 +144,7 @@ theorem Tg_context_d.iteration_start_l
   have ee : e' = e.val := congrArg Subtype.val (hN.1.eq_of_same_members (⟨e',he'⟩ : N.Domain) e
     (fun x => iff_of_false (fun hx => by
       obtain_dep ⟨y,hy,_⟩ := (numbers.predecessors o e' point x.val).mp hx
-      exact empty y hy) (he x)))
+      balance [empty]) (he x)))
   have index : M.PairMember I o (ι.bound 19).val.val z :=
     Eq.mpr (congrArg (fun x => M.PairMember I o x z) (congrArg (fun x => x.val.val) zero)) (ee ▸ point)
   obtain_dep ⟨m',H,ST,QT,GT,succ',history,first⟩ := row.start_l hZF tree.diagram empty node
@@ -299,7 +299,7 @@ theorem Tg_game_d.zero_relative_l {p : Tg_params_d (N).Domain} {c R : M.Domain}
   let pick : Fin 10 → Term 38 := fun i => [.bound 0, .bound 5, .bound 7, .bound 14, .bound 15,
     .bound 16, .bound 27, .bound 28, .bound 29, .bound 30].get i
   let ζ := Definitional.Env.substitute ε pick
-  have language : Formula.satisfies ζ ee_language0_m := (Formula.satisfies_bind ε pick ee_language0_m).mp language
+  have language : Formula.satisfies ζ ee_language0_m := by balance [Iff.mp, Formula.satisfies_bind]
   simp only [ee_language0_m, Formula.satisfies_conj_iff] at language
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (w 5)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp language.2.1)
@@ -340,9 +340,7 @@ theorem Tg_game_d.zero_relative_l {p : Tg_params_d (N).Domain} {c R : M.Domain}
     simp only [ι, tg_issued_start_env_d, Fin.addCases_left]
     rw [eqρ]
     change Subtype.val (([p.ω, p.e, p.a, p.b, p.c, p.δ, p.A, p.S, p.ν, p.E, p.P, p.Q, A, F, L, G, D, σ, H]).get i) = _
-    exact (List.getElem_map Subtype.val
-      (l := [p.ω, p.e, p.a, p.b, p.c, p.δ, p.A, p.S, p.ν, p.E, p.P, p.Q, A, F, L, G, D, σ, H])
-      (i := i.val) (h := i.isLt)).symm
+    balance [Eq.symm, List.getElem_map, Subtype.val]
   · intro B σ z Z α row
     have hN := ZF.modelsKP (ZFC.models_zf_l (certificate.native_l I hZF hω))
     have name : Rd_entry_d p.S.val (ι₀.bound 7).val.val π :=

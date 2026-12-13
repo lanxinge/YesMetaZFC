@@ -86,7 +86,7 @@ theorem infinity :
   · refine ⟨omega_piece [], ?_, (mem_mk omega_graph _).mpr ⟨some [], trivial, rfl⟩⟩
     intro z hz
     obtain_dep ⟨b, hb, _⟩ := (omega_piece_mem [] z).mp hz
-    exact Nat.not_lt_zero _ hb
+    balance [Nat.not_lt_zero]
   · intro x hx
     obtain_dep ⟨a, ha, hx⟩ := (mem_mk omega_graph x).mp hx
     cases a with

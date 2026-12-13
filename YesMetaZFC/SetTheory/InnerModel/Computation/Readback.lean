@@ -83,7 +83,7 @@ theorem cd_equiv_l (hM : M.Models KPi) (hVL : M.SatisfiesSentence Axioms.vl_axio
   let hKP := (KPi.models_iff_l.mp hM).1
   constructor
   · rintro ⟨d, hc, hr⟩
-    exact ⟨cd_compile_l d, fun ρ x y => ⟨cd_eval_total_l hM hVL d ρ x y (hc ρ x y),
+    exact ⟨cd_compile_l d, fun ρ x y => ⟨by balance [cd_eval_total_l, hc] ,
       fun v hv t => (cd_eval_sound_l hKP d ρ x y (hc ρ x y) hv t).trans (and_congr_right fun _ => hr ρ x y)⟩⟩
   · rintro ⟨p, ht⟩
     refine ⟨cs_pair_l p, cs_pair_compl_l hM p (fun ρ x y => (ht ρ x y).1), fun ρ x y => ?_⟩

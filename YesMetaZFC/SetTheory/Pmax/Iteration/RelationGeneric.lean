@@ -62,7 +62,7 @@ theorem il_relation_generic_l {c N R d D S m κ P J E t A : M.Domain}
   have compare (a b : L.Domain) : L.MemberSubset a b ↔ K.MemberSubset (e a) (e b) := by
     refine ⟨fun h x xa => ?_,fun h x xa => (mem x b).mpr (h _ ((mem x a).mp xa))⟩
     obtain ⟨y,hy,rfl⟩ := (ef a x).mp xa
-    exact (mem y b).mp (h y hy)
+    balance [Iff.mp, mem, h]
   have pos₀ : Id_pos_carrier_d (M := L) ⟨κ,κD⟩ ⟨J,jD⟩ q₀ := fun x =>
     (mem x q₀).trans ((positive (e x)).trans
       (and_congr (compare x ⟨κ,κD⟩).symm (not_congr (mem x ⟨J,jD⟩).symm)))
@@ -154,7 +154,7 @@ theorem il_relation_generic_l {c N R d D S m κ P J E t A : M.Domain}
       · intro x y hx hy xy
         let a : L.Domain := ⟨x,hD x hx⟩
         let b : L.Domain := ⟨y,qSmall hy⟩
-        exact g.upward a b hx ((read₀ b).mpr hy) ((edge₀ a b).mpr xy)
+        balance [g.upward a b, Iff.mpr, read₀, edge₀]
       · intro x y hx hy
         let a : L.Domain := ⟨x,hD x hx⟩
         let b : L.Domain := ⟨y,hD y hy⟩

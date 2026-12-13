@@ -13,7 +13,7 @@ noncomputable def rt_lift_m {d} (n : Nat) (t : Term d) : Term (d+n) :=
 @[simp] theorem rt_lift_eval_l {d n} (ρ : Env M d) (v : Fin n → M.Domain) (t : Term d) :
     (rt_lift_m n t).eval (rt_push_d ρ n v) = t.eval ρ := by
   cases t with
-  | bound i => exact rt_push_old_l ρ v i
+  | bound i => balance [rt_push_old_l]
   | free i => exact congrFun (rt_push_free_l ρ v) i
 
 /-- 和原有限元组量词采用同一个坐标次序，各坐标都限制在外围给定的集合。 -/
@@ -74,7 +74,7 @@ theorem rt_tuple0_delta_l {d n} (v : Fin (n+1) → Term d) (p : Term d) :
 theorem rt_tuple0_sat_l (hE : Extensional M) {d n} (ρ : Env M d) (v : Fin (n+1) → Term d) (p : Term d) :
     Formula.satisfies ρ (rt_tuple0_m v p) ↔ Rt_tuple_d (fun i => (v i).eval ρ) (p.eval ρ) := by
   induction n generalizing d with
-  | zero => exact Formula.satisfies_extensionalEq_iff_eq hE ..
+  | zero => balance [Formula.satisfies_extensionalEq_iff_eq]
   | succ n ih =>
     simp only [rt_tuple0_m,Rt_tuple_d,Formula.satisfies_existsMem_iff,Formula.satisfies_conj_iff,
       kpair0_sat_l hE,ih,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]

@@ -61,7 +61,7 @@ theorem fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     subst s
     have he := I.unique hp hq
     subst q
-    exact hJ.1.1.2 p z w hz hw
+    balance [hJ.1.1.2]
   · intro F z _ hz
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, hz⟩ := (hφ F z).mp hz
     exact hJ.1.output_mem_of_pairMember hz
@@ -88,7 +88,7 @@ theorem countable_fseq_l (hZF : M.Models ZF) {ω X S} (hω : M.IsOmega ω)
 theorem fseq_countable_space_l (hZF : M.Models ZF) {ω X} (hω : M.IsOmega ω)
     (hX : M.CardinalLessOrEqual I X ω) : ∃ S, Fseq_space_d I ω X S ∧ M.CardinalLessOrEqual I S ω := by
   obtain ⟨S, hS⟩ := fseq_space_exists_l I hZF hω X
-  exact ⟨S, hS, countable_fseq_l I hZF hω hX hS⟩
+  exact ⟨S, hS, by balance [countable_fseq_l]⟩
 
 /-- 有限列保持给定的无限序数大小界，不必先把该序数假定为基数。 -/
 theorem fseq_ordinal_bound_l (hZF : M.Models ZF) {ω μ A K : M.Domain} (hω : M.IsOmega ω)

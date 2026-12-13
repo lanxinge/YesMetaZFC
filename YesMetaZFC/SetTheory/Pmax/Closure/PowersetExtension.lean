@@ -36,7 +36,7 @@ private theorem cl_recovery_sat_l (Z : M.Models ZF) {d} (ρ : Env M d)
           (cl_record0_m (rt_lift_m 18 ω.weaken) (rt_lift_m 18 z.weaken) (rt_lift_m 18 Ω.weaken)
             (rt_lift_m 18 A.weaken) (rt_lift_m 18 p.weaken) (Fin.lastCases (rt_lift_m 18 NS.weaken) cl_recovery_slot_m))) ↔
         Rt_tuple_d v r ∧ Cl_record0_d (ω.eval ρ) (z.eval ρ) (Ω.eval ρ) (A.eval ρ) (p.eval ρ) (Fin.lastCases (NS.eval ρ) v) := by
-    have val (i : Fin 18) : (cl_recovery_slot_m i).eval (rt_push_d (ρ.push r) 18 v) = v i := rt_push_new_l (ρ.push r) v i
+    have val (i : Fin 18) : (cl_recovery_slot_m i).eval (rt_push_d (ρ.push r) 18 v) = v i := by balance [rt_push_new_l]
     let t : Fin 19 → Term (d+1+18) := Fin.lastCases (rt_lift_m 18 NS.weaken) cl_recovery_slot_m
     have eq : (fun i : Fin 19 => (t i).eval (rt_push_d (ρ.push r) 18 v)) =
         Fin.lastCases (NS.eval ρ) v := by
@@ -99,7 +99,7 @@ theorem cl_lpowerset_filter_l {ω Ω z μ P S H NS B A : M.Domain}
   have cut r : φ.toUnarySchema.denote ρ r ↔ Cl_end_certificate_d Z ω Ω z (e r) μ A NS := by
     apply (UnarySchema.read_open p closed ρ r).trans
     apply (delta0_image_l e ei full h₀ (ρ.push r)).trans
-    balance [cl_recovery_sat_l, ρ.push, ZF.h_transitive_l]
+    balance [cl_recovery_sat_l, ZF.h_transitive_l]
   refine ⟨e G,G.property,fun x => ?_⟩
   constructor
   · intro hx
@@ -141,7 +141,7 @@ private theorem cl_lpowerset_ground_seed_l {ω B₀ U : M.Domain} {w Ω : (LR).D
   have hseed : Lr_seed_d Z ω B₀ U := ⟨baire,tc⟩
   have seedU := la_seed_l U K₀
   let t : (LR).Domain := ⟨U,(lr_iff_l Z hseed U).mpr seedU⟩
-  let b : (LR).Domain := ⟨B₀,(lr_iff_l Z hseed B₀).mpr (la_transitive_l U K₀ tc.1 seedU tc.2.1)⟩
+  let b : (LR).Domain := ⟨B₀,by balance [Iff.mpr, lr_iff_l, la_transitive_l, tc.1, tc.2.1]⟩
   have real (a : (LR).Domain) : Fn0_d w w a ↔ Fn0_d ω ω (e a) := by
     let ρ : Env LR 2 := ⟨Fin.cases w (fun _ => a),fun _ => a⟩
     have transport : Fn0_d w w a ↔ Fn0_d (e w) (e w) (e a) :=
@@ -182,7 +182,7 @@ private theorem cl_lpowerset_ground_seed_l {ω B₀ U : M.Domain} {w Ω : (LR).D
     ((delta0_image_l j ji jf (rf_seed0_delta_l ..) ρ).mp inside)
   have tcE := (rf_seed0_iff_l K (hw.transitive K) (fun x hx => fn0_of_function_l K ((eB.2 x).mp hx))
     ⟨i,(eB.2 i).mpr idw.1.1⟩).mp shapeE
-  exact_pack ⟨b,t,rfl,eB,rfl,cl_lpowerset_real_seed_l ZE hw hΩ hμ seed layer hL eB tcE⟩
+  exact_pack ⟨b,t,rfl,eB,rfl,by balance [cl_lpowerset_real_seed_l]⟩
 
 /-- 逐层运输以地面实数种子生成的相对构造。 -/
 theorem cl_lpowerset_ground_l {ω B₀ U : M.Domain} {w Ω : (LR).Domain} {j : (LR).Domain → E.Domain}

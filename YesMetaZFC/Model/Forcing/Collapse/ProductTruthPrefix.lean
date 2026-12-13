@@ -54,7 +54,7 @@ theorem Rp_name_d.prefix_transfer_l {ω A P R r n C S W : M.Domain}
   subst D
   obtain_dep ⟨a,ha,ga,forced⟩ := (name.prefix_truth_l hM hw fa product canonical hn g φ hc ρ params η values).mp truth
   exact (forcing_closed_truth_l hN (em_order_l hM.1 hN.1 e elem (product.order_l hM)) h
-    φ hc (image_env_l e ρ) η' images).mp ⟨e a,accepted a ha ga,(em_forces_l e elem φ hc ρ P R P a).mp forced⟩
+    φ hc (image_env_l e ρ) η' images).mp ⟨e a,accepted a ha ga,by balance [Iff.mp, em_forces_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 

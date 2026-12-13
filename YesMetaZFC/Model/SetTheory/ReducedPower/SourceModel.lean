@@ -272,7 +272,7 @@ theorem Rp_model_d.unique_l (hE : Extensional M) {D Q U R G c p C T d q N S : M.
         (edge : M.PairMember I B E V) : M.PairMember I B E W := by
       obtain_dep ⟨f, hf⟩ := (m.map.range B).mp (m.code.2.2.2 B E edge).1
       obtain_dep ⟨g, hg⟩ := (m.map.range E).mp (m.code.2.2.2 B E edge).2
-      exact (n.relation f g B E hf hg).mpr ((m.relation f g B E hf hg).mp edge)
+      balance [Iff.mpr, n.relation, Iff.mp, m.relation]
     exact ⟨read g h, read h g⟩
   subst S
   exact I.unique h.code.1 g.code.1
@@ -335,7 +335,7 @@ theorem rp_lift_unique_l (hE : Extensional M) {D E X Y U V F G p q C N K j k}
     obtain_dep ⟨f, hfp⟩ := (hp.range B).mp hB
     obtain_dep ⟨g, hg, hfg⟩ := hK.2.2 f (hp.projection.input_mem_of_pairMember hfp)
     obtain_dep ⟨A, _, hgq⟩ := hq.projection.2.2 g hg
-    exact ⟨A, lj f g B A hfg hfp hgq, lk f g B A hfg hfp hgq⟩
+    exact ⟨A, by balance [lj] , by balance [lk]⟩
   apply hj.1.1.eq_of_pairMember_iff hE hk.1.1
   intro B A
   constructor
@@ -443,7 +443,7 @@ theorem rp_pull_atom_l (hZF : M.Models ZF) (b : Bool) {D E X R P Q U V t f g f' 
   have new : M.mem B V ↔ ∃ C, M.mem C V ∧ ∀ v, M.mem v C → Rp_atom_d I b X R f' g' v :=
     ⟨fun h => ⟨B, h, fun v hv => ((hB v).mp hv).2⟩, fun ⟨C, hC, hh⟩ => hV.upward C B hC hBQ
       (fun v hv => (hB v).mpr ⟨hV.base.bounds C hC v hv, hh v hv⟩)⟩
-  exact old.symm.trans (he.symm.trans new)
+  balance [old.symm.trans, he.symm.trans]
 
 theorem rp_full_projection_l (hZF : M.Models ZF) {D E X R P Q U V t F G c d p q C N S T K : M.Domain}
     (hP : M.IsPowerSetOf P D) (hU : Rel_ultra_d D P U) (hV : Rel_ultra_d E Q V)
@@ -514,7 +514,7 @@ theorem rr_cross_pull_l {N T D E Γ Y k t F g h : M.Domain}
   have hFv := (gF u' v).mpr huv
   have hsF := (graph s' v).mpr ((comp.value_l fp ff ((gt s' u').mp hsu)).mpr huv)
   exact_pack ⟨v.val, (fF.bound_l hFv).2, y, hy, hsF,
-    (value.value_l fF (fn0_of_function_l (ZF.modelsKP hZF) fk) hFv).mp huy, hsy⟩
+    by balance [Iff.mp, value.value_l, fn0_of_function_l] , hsy⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -752,7 +752,7 @@ theorem rs_cap_l {ω c X R D B U f : M.Domain}
   have eq : y = x := hZF.1.eq_of_same_members y x fun z => by
     rw [row s y hsy z, sat s z]
     refine ⟨fun ⟨_, t, _, hst, hzt⟩ => (fn0_function_l (ZF.modelsKP hZF) hf).1.2 s t x hst hsx ▸ hzt,
-      fun hz => ⟨bound s x hs hsx z hz, x, hx, hsx, hz⟩⟩
+      fun hz => ⟨by balance [bound] , x, hx, hsx, hz⟩⟩
   exact ⟨x, hX C hCX x hx, hsx, eq ▸ hsy⟩
 
 end YesMetaZFC.SetTheory.Internal

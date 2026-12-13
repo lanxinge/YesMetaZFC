@@ -31,7 +31,7 @@ private theorem cl_otp_s1_sat_l (K : M.Models KP) (β p i θ : M.Domain) :
   rw [S1_binary.sat_l]
   have read W : cl_otp_s.matrix.toUnarySchema.denote (((⟨Fin.cases β (fun _ => p),fun _ => p⟩ : Env M 2).push i).push θ) W ↔ Cl_otp_box0_d i β p θ W := by
     simp only [schema_read, cl_otp_s]
-    exact cl_otp_box0_sat_l K ..
+    balance [cl_otp_box0_sat_l]
   constructor
   · rintro ⟨W,h⟩
     obtain_dep ⟨A,_,R,_,F,_,slice⟩ := (read W).mp h
@@ -50,7 +50,7 @@ theorem cl_canonical_exists_l (K : M.Models KP) (sep : Sep_schema_d M) {κ β p 
     exact ⟨θ,(cl_otp_s1_sat_l K β p i θ).mpr ⟨A,R,F,h⟩⟩) (fun i _ x y hx hy => by
     obtain_dep ⟨A,R,F,h⟩ := (cl_otp_s1_sat_l K β p i x).mp hx
     obtain_dep ⟨B,S,G,g⟩ := (cl_otp_s1_sat_l K β p i y).mp hy
-    exact cl_slice_unique_l K sep h g)
+    balance [cl_slice_unique_l])
   have read i θ : Rd_entry_d i θ f ↔ M.mem i κ ∧ Cl_otp_d i β p θ := by
     constructor
     · rintro ⟨t,tag,tf⟩
@@ -92,7 +92,7 @@ private theorem cl_first_sat_l (K : M.Models KP) (β p h i n : M.Domain) :
   rw [S1_binary.sat_l]
   have read W : cl_first_s.matrix.toUnarySchema.denote (((⟨fun j => [β,p,h].get j,fun _ => h⟩ : Env M 3).push i).push n) W ↔ Cl_first_box0_d i β p h n W := by
     simp only [schema_read, cl_first_s]
-    exact cl_first_box0_sat_l K ..
+    balance [cl_first_box0_sat_l]
   constructor
   · rintro ⟨W,g⟩
     obtain_dep ⟨t,_,θ,_,A,_,R,_,F,_,a,_,s⟩ := (read W).mp g
@@ -133,7 +133,7 @@ theorem cl_regressive_exists_l (K : M.Models KP) (sep : Sep_schema_d M) {κ β p
     have vi := oi.transitive n ni v vn
     rcases min v ((pick v).mpr ⟨vi,va⟩) with e | nv
     · exact KP.mem_irrefl_d K n ((K.1.eq_of_same_members n v e).symm ▸ vn)
-    · exact KP.mem_irrefl_d K n (oi.wellOrder.linear.trans n ni v vi n ni nv vn)) (by
+    · balance [KP.mem_irrefl_d, oi.wellOrder.linear.trans]) (by
     intro i iC n m hn hm
     obtain_dep ⟨t,θ,A,R,F,a,it,s,a_t,ni,na,nmin⟩ := (read i n).mp hn
     obtain_dep ⟨u,τ,B,S,G,b,iu,s',bu,mi,mb,mmin⟩ := (read i m).mp hm

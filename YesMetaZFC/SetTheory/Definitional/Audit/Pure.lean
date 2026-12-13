@@ -47,7 +47,7 @@ theorem freeSupport_bind_of_closed {sourceDepth targetDepth : Nat} (substitution
     (hClosed : ∀ entry, (substitution entry).freeSupport = []) (term : Term sourceDepth) : (term.bind substitution).freeSupport = term.freeSupport := by
   cases term with
   | bound entry =>
-      exact hClosed entry
+      balance [hClosed]
   | free =>
       rfl
 /-- lifting 保持“不引入自由变量”合同。 -/
@@ -155,7 +155,7 @@ private theorem substitute_liftSubstitution {ℳ : SetTheory.Structure.{u}}
     · change
         Term.eval (env.push value) (substitution previous).weaken =
           Term.eval env (substitution previous)
-      balance [Term.eval_weaken, substitution]
+      balance [Term.eval_weaken]
   · rfl
 /-- 纯集合论公式的 Tarski 满足关系。 -/
 noncomputable def satisfies {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env : SetTheory.Env ℳ depth) : Formula depth → Prop
@@ -201,7 +201,7 @@ noncomputable def satisfies {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env :
         have hBody := (satisfies_bind (env.push value) (Term.liftSubstitution substitution) body).mp (h value)
         simpa only [substitute_liftSubstitution] using hBody
       · intro h value
-        apply (satisfies_bind (env.push value) (Term.liftSubstitution substitution) body).mpr
+        refine_balance [Iff.mpr, satisfies_bind, env.push]
         simpa only [substitute_liftSubstitution] using h value
   | .existsE body => by
       simp only [bind, satisfies]
@@ -212,7 +212,7 @@ noncomputable def satisfies {ℳ : SetTheory.Structure.{u}} {depth : Nat} (env :
         simpa only [substitute_liftSubstitution] using hBody'
       · rintro ⟨value, hBody⟩
         refine ⟨value, ?_⟩
-        apply (satisfies_bind (env.push value) (Term.liftSubstitution substitution) body).mpr
+        refine_balance [Iff.mpr, satisfies_bind, env.push]
         simpa only [substitute_liftSubstitution] using hBody
 end Formula
 /-- Jech 意义下的纯集合论句子。 -/

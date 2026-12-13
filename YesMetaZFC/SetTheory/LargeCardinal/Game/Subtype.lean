@@ -278,7 +278,7 @@ theorem limit_l (hKP : M.Models KP) (trans : M.TransitiveSet X) (code : ∃ c, S
   have truth := (smem_formula_l I model nx _ (⟨fun _ => a, fun _ => a⟩ : Env (rt_model_l X nx) 1)).mpr
     ((Formula.closed_env_l _ (by simp -implicitDefEqProofs)
       (funext fun i => Subtype.ext rfl)).mp valid)
-  exact (rt_limit_l trans nx hKP a).mp ((Formula.satisfies_isLimitOrdinal_iff ..).mp truth)
+  balance [Iff.mp, rt_limit_l, ((Formula.satisfies_isLimitOrdinal_iff ..).mp truth)]
 
 theorem kernel_mem_l (trans : M.TransitiveSet X) (code : ∃ c, Smem_d I c X R)
     (ct : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C}) : Tg_kernel_d (rt_model_l C nc) := by
@@ -451,7 +451,7 @@ private theorem tg_language_scope_l (hKP : M.Models KP) {ω η C L U : M.Domain}
   have hU : M.mem (ρ.bound 4).val U := v_subset_mem_l J rank hP (fun x hx => by
     rcases (constants x).mp hx with hx | rfl
     · exact (power x).mpr (v_transitive_l J full x hx)
-    · exact (power _).mpr (KP.v_ordinal_subset_l hKP full))
+    · balance [Iff.mpr, power, KP.v_ordinal_subset_l])
   have hn : M.mem (ρ.bound 2).val ω := by
     simp only [ee_numeric_m,Formula.satisfies_bind,ee_numeric0_m,Formula.satisfies_exists_iff,
       Formula.satisfies_conj_iff] at numeric
@@ -461,7 +461,7 @@ private theorem tg_language_scope_l (hKP : M.Models KP) {ω η C L U : M.Domain}
     exact hw ▸ program.1
   obtain_dep ⟨A,E,_,_,names,seq,product⟩ :=
     (fs.pool_sat_l hKP nc ρ (.bound 0) (.bound 2) (.bound 4) (.bound 5) hw).mp pool
-  have hA : M.mem A U := names.rank_mem_l hKP hω rank limit hwU hn hU
+  have hA : M.mem A U := by balance [names.rank_mem_l]
   obtain_dep ⟨D,hD,wd,ad⟩ := v_joint_bound_l J rank hwU hA
   have hE : M.mem E U := v_relations_mem_l J rank limit hD (fun f hf p hp => by
     obtain_dep ⟨n,hn,fn⟩ := (seq f).mp hf
@@ -532,7 +532,7 @@ theorem Ic_common_d.language_native_l
       (fun _ : Fin 1 => (⟨η',cy.height⟩ : Yn.Domain))).mp cy.limit)
   have omega : Xn.IsOmega wn := source.omega_l I (ZF.modelsKP hZF) hΩ hX.1
   have omega' : Yn.IsOmega wn' := target.omega_l I (ZF.modelsKP hZF) hΩ hY.1
-  have ut : Xn.TransitiveSet Un := v_transitive_l (kp_pair_l hX) ru
+  have ut : Xn.TransitiveSet Un := by balance [v_transitive_l]
   obtain_dep ⟨limκ,hn,low,rank,A,E,hA,hE,names,seq,product⟩ :=
     tg_language_scope_l hX omega rc fs nc ρ ru limit hwN hk valid
   have hwU : Xn.mem wn Un := Eq.mp (congrArg (fun a : Xn.Domain => Xn.mem a Un) hwN) (low 0)
@@ -636,7 +636,7 @@ theorem Ic_common_d.language_native_l
   refine_pack ⟨hn,low,nd,θ,points,hw',(cy.kernel_l my.2.1 nd).language_l θ ?_⟩
   simp only [ee_rebuild_seed_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff]
   exact_pack ⟨(Formula.satisfies_isOmega_iff ..).mpr (rt_omega_l ft.transitive nd hY.1 _ (hwY.symm ▸ omega')),
-    (Formula.satisfies_isLimitOrdinal_iff ..).mpr ((rt_limit_l ft.transitive nd hY _).mpr limκ'),
+    by balance [Iff.mpr, Formula.satisfies_isLimitOrdinal_iff, rt_limit_l, ft.transitive] ,
     (vr_sat_l hY ft.transitive nd θ (.bound 1) (.bound 3)).mpr rankD,constants',
     (ft.pool_sat_l hY nd θ (.bound 0) (.bound 2) (.bound 4) (.bound 5) hwY).mpr
       ⟨A'.val,E'.val,A'.property,E'.property,names',seq',product'⟩,
@@ -731,7 +731,7 @@ theorem Tg_context_d.language_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' L
     (Fin.cases (.bound 6) (Fin.cases (.bound 7) (Fin.cases (.bound 8) (fun _ => .bound 9)))))))
   let ρ₀ := Definitional.Env.substitute ρ pick
   let θ₀ := Definitional.Env.substitute θ pick
-  have code : Formula.satisfies ρ₀ ee_numeric0_m := (Formula.satisfies_bind ρ pick ee_numeric0_m).mp numeric
+  have code : Formula.satisfies ρ₀ ee_numeric0_m := by balance [Iff.mp, Formula.satisfies_bind]
   have same : ∀ i, (ρ₀.bound i).val = (θ₀.bound i).val := by
     intro i
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
@@ -745,7 +745,7 @@ theorem Tg_context_d.language_peer_l {r B R w z x S y T π σ C₀ κ K κ' K' L
   simp only [ee_rebuild_seed_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
   refine_pack ⟨(Formula.satisfies_isOmega_iff ..).mpr (rt_omega_l ft.transitive nd hZF.1 _
       (show M.IsOmega (p 0) from hw.symm ▸ source.omega)),
-    (Formula.satisfies_isLimitOrdinal_iff ..).mpr ((rt_limit_l ft.transitive nd (ZF.modelsKP hZF) _).mpr hκ),
+    by balance [Iff.mpr, Formula.satisfies_isLimitOrdinal_iff, rt_limit_l, ft.transitive, ZF.modelsKP] ,
     (vr_sat_l (ZF.modelsKP hZF) ft.transitive nd θ (.bound 1) (.bound 3)).mpr vrD, ?_, ?_, he,
     (Formula.satisfies_bind θ pick ee_numeric0_m).mpr moved⟩
   · apply (rt_model_delta_l ft.transitive nd (tt_constants0_delta_l ..) θ).mpr

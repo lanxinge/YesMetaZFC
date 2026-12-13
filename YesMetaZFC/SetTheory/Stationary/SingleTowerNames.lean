@@ -328,7 +328,7 @@ theorem ct_named_function_l {ω δ V P R X : M.Domain} (hw : M.IsOmega ω)
     let w : Fin 3 → M.Domain := Fin.cases ω (Fin.cases X (fun _ => h))
     refine ⟨w,Fin.cases (sz.eval_l Z (cover 0) hq) (Fin.cases (sx.eval_l Z (cover 1) hq)
       (fun _ => (r.eval_at_l I Z.1 hq).mpr qh)),?_⟩
-    exact (fn0_sat_l Z.1 _ (.bound 0) (.bound 1) (.bound 2)).mpr (fn0_of_function_l (ZF.modelsKP Z) ((space h).mp hB))
+    balance [Iff.mpr, fn0_sat_l, Z.1, (fn0_of_function_l (ZF.modelsKP Z) ((space h).mp hB))]
   have one (n x : M.Domain) (p q : N.Domain) (ip : Ft_image_d Z order generic n p) (iq : Ft_image_d Z order generic x q)
       (edge : Rd_entry_d (e n) (e x) y) : Rd_entry_d (M := N) p q f := by
     obtain_dep ⟨a,ga,ar,hit⟩ := reads n x edge

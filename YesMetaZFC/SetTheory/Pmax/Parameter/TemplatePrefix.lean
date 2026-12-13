@@ -49,7 +49,7 @@ theorem kq_separate_delta_l {X c R : M.Domain} (src : Smem_d I c X R) (tr : M.Tr
   have read (q : N.Domain) : φ.denote ρ q ↔ φ.denote (image_env_l e ρ) q.val := by
     rw [UnarySchema.denote_iff, UnarySchema.denote_iff]
     rw [← image_env_push_l e ρ q]
-    exact smem_delta_image_l I src tr δ (ρ.push q)
+    balance [smem_delta_image_l, ρ.push]
   refine ⟨D.val,D.property,fun p => ⟨?_,?_⟩⟩
   · intro h
     let x : N.Domain := ⟨p,tr D.val D.property p h⟩

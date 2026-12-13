@@ -83,6 +83,6 @@ theorem Dj_copy_record_d.range_bounded_l (Z : M.Models ZF)
     have ⟨ij,ip'⟩ := (res.2 i p).mp ip
     have ijg := ((legs.2 i g).mp ig).2
     obtain_dep ⟨f',C,zf',TC,_,CA⟩ := route ijg zf TA
-    exact (h.mem_iff_l ijg vy CA).mp ((sat i).mp (ih i ij) f' C p zf' TC ip' u v uv)
+    balance [Iff.mp, h.mem_iff_l, ((sat i).mp (ih i ij) f' C p zf' TC ip' u v uv)]
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -40,7 +40,7 @@ theorem rt_fp_v_up_l
     · rintro ⟨x, U, hx, sub⟩
       obtain_dep ⟨ha, hF⟩ := (cut x U).mp hx
       have hF' := (entry x U F).mp hF
-      exact_pack ⟨x.val, ha, U.val, values x.val U.val hF', (recode x.val U.val).mpr hF',
+      exact_pack ⟨x.val, ha, U.val, by balance [values] , (recode x.val U.val).mpr hF',
         fun z hz => sub ⟨z, trans t ht z hz⟩ hz⟩
     · rintro ⟨x, hx, U, hU, he, sub⟩
       let x' : (N).Domain := ⟨x, trans a.val a.property x hx⟩
@@ -55,7 +55,7 @@ theorem rt_fp_v_up_l
       let β' : (N).Domain := ⟨β, trans α.val α.property β hβ⟩
       let U' : (N).Domain := ⟨U, graph.output_mem_of_pairMember he⟩
       obtain_dep ⟨P, cut, step⟩ := history.2 β' hβ U' ((entry β' U' F).mpr ((recode β U).mp he))
-      exact read β' P U' cut.2 step)
+      balance [read, cut.2])
     (read α F A (fun x y => ⟨fun h => ⟨(history.1.2.2 x).mpr ⟨y, h⟩, h⟩, And.right⟩) root)
   exact eq ▸ hv
 
@@ -92,7 +92,7 @@ theorem rt_fp_v_down_l
       exact ⟨⟨β, own.1⟩, ⟨U, own.2⟩, (entry _ _ P).mpr he, fun z hz => sub z.val hz⟩
     · rintro ⟨β, U, he, sub⟩
       exact ⟨β.val, U.val, (entry β U P).mp he, fun z hz => sub ⟨z, trans t.val t.property z hz⟩ hz⟩
-  refine ⟨F', ⟨⟨rt_ordinal_l trans (Nonempty.intro (Subtype.mk ω hωY)) α ho, fn'.1, fn'.2.1⟩, ?_⟩,
+  refine ⟨F', ⟨⟨by balance [rt_ordinal_l] , fn'.1, fn'.2.1⟩, ?_⟩,
     step F' A root⟩
   intro β hβ U he
   obtain_dep ⟨P, cut, hP⟩ := history.2 β.val hβ U.val ((entry β U F').mp he)
@@ -101,7 +101,7 @@ theorem rt_fp_v_down_l
     obtain_dep ⟨x, y, cp⟩ := cut.1 p hp
     exact hFX p (history.1.2.1.1.mem_iff_pairMember.mpr ⟨x, y, cp, ((cut.2 x y).mp ⟨p, cp, hp⟩).2⟩)
   let P' : (N).Domain := ⟨P, v_subset_mem_l I hW hXY hPX⟩
-  exact ⟨P', (rt_fp_restriction_l I hZF hω hW hωY P' F' β).mpr cut, step P' U hP⟩
+  exact ⟨P', by balance [Iff.mpr, rt_fp_restriction_l] , step P' U hP⟩
 
 theorem rt_fp_v_l
     (α A : (N).Domain) : V_d J α A ↔ V_d Q α.val A.val :=

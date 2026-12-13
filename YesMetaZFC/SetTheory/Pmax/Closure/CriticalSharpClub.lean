@@ -50,7 +50,7 @@ theorem cl_root_point_l {ω Ω z c X R κ J P x S γ Y : M.Domain}
   have height a (oa : M.IsOrdinal a) : M.mem a Y ↔ M.mem a γ :=
     ⟨fun h => (cut a).mpr ⟨h,oa⟩,fun h => ((cut a).mp h).1⟩
   have sub := hΩ.1.transitive γ γΩ
-  refine ⟨lim,⟨Y,lev,ja_countable_l CM hw trS oγ smallS smallγ lev,cut,ny,native⟩,?_,?_⟩
+  refine ⟨lim,⟨Y,lev,by balance [ja_countable_l] ,cut,ny,native⟩,?_,?_⟩
   · intro α T Q G H hist h
     balance [cl_relative_critical_l]
   · intro α T Q G H i a D R₁ hist hi ig edge dst trD

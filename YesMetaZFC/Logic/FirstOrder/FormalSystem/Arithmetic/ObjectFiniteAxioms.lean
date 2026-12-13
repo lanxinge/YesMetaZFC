@@ -81,7 +81,7 @@ noncomputable def presentation {T : SetTheory} (C : CertificateCore T) (sentence
   condition := ObjectFiniteTable.template (entries sentences key)
   delta0 packet output := by
     rw [ObjectFiniteTable.template_apply]
-    exact ObjectFiniteTable.condition_delta0 _ _ _
+    balance [ObjectFiniteTable.condition_delta0]
   checked := checked sentences key
   checked_sound := checked_sound
   checked_complete := checked_complete sentences key

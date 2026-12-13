@@ -33,7 +33,7 @@ theorem ja_separation_l (Z : M.Models ZF) {A a X D : M.Domain} (oa : M.IsOrdinal
     (List.ofFn ρ.bound) (by
       intro p hp
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hp
-      exact ja_transitive_enclosure_l Z h (hρ i))
+      balance [ja_transitive_enclosure_l, hρ])
   exact rd_separation_l (ZF.modelsKP Z) c (ja_value_trans_l K h) hB tB φ ρ
     (fun i => hL _ (List.mem_ofFn.mpr ⟨i, rfl⟩)) (hTB D hDT)
 

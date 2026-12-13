@@ -27,7 +27,7 @@ theorem sr_sep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
     exact ⟨w, hw, (ssat_agree_l I hZF hF hb hE hr
       ((hE v).mpr (hv.function_l I ((hE f).mp hf) hi hx)) ((hE w).mpr hwE) (ha.update_l I hv hw)).mp ht⟩
   exact forall_congr' fun x => imp_congr_right fun hx => iff_congr Iff.rfl (and_congr Iff.rfl
-    ⟨transfer hf hg ha x hx, transfer hg hf (ha.symm_l I) x hx⟩)
+    ⟨transfer hf hg ha x hx, by balance [transfer, ha.symm_l]⟩)
 
 theorem sfm_sep_test_raw_l (hZF : M.Models ZF) {ω n F r i s t} (hω : M.IsOmega ω)
     (hF : Sfm_d I ω n F) (hr : M.mem r n) (hi : M.mem i ω) (hs : M.mem s ω) (ht : M.mem t ω)
@@ -55,7 +55,7 @@ theorem sfm_sep_test_raw_l (hZF : M.Models ZF) {ω n F r i s t} (hω : M.IsOmega
   constructor
   · intro h x hx
     obtain_dep ⟨v, hv, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hx
-    exact (read x v hx hv).mp (h x v hx hv)
+    balance [Iff.mp, read, h]
   · exact fun h x v hx hv => (read x v hx hv).mpr (h x hx)
 
 theorem sfm_sep_raw_l (hZF : M.Models ZF) {ω n F r i s t b} (hω : M.IsOmega ω)

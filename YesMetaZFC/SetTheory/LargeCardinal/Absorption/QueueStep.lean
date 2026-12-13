@@ -403,7 +403,7 @@ theorem Ab_frame_d.next_scheduled_l {Ω cY Y S θ t E e B k D m d x : M.Domain} 
     (hΩ.members_areOrdinals (ZF.modelsKP hZF) (v 7) h.index) bound succ.predecessor_mem
   exact_pack ⟨r,v',j,K,D',d',E',e',B',tuple,next,map,square,succ',keep,last,alphabet,product,order,
     fixed,points,denseImage,conditionImage,task',done,real,depthEq ▸ birth',family,table,
-    pick.step_l I succ table denseImage,available,round⟩
+    by balance [pick.step_l] ,available,round⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

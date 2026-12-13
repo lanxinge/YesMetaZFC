@@ -100,14 +100,14 @@ theorem cr_sharp33_l {V F : Structure}
       exact (read r).mpr ⟨hr,u,cu,(trace r (sub r hr) empty cs ct cu).mp h⟩
     · intro h
       obtain_dep ⟨_,u,cu,out⟩ := (read r).mp h
-      exact (trace r (sub r hr) empty cs ct cu).mpr out
+      balance [Iff.mpr, trace, sub]
   have eq : C = dg := Z.1.eq_of_same_members C dg fun r =>
     ⟨fun h => (origin r ((read r).mp h).1).mpr ((base r ((read r).mp h).1).mpr h),
       fun h => (base r (old r h)).mp ((origin r (old r h)).mp h)⟩
   refine ⟨C,⟨o,s,t,empty,cs,ct,read⟩,eq,fun r hr => ⟨origin r hr,?_,?_⟩⟩
   · have out := (image_member_l j ji jf (a := e r) (b := BN)).symm
     rw [← same,← fix r (sub r hr)] at out
-    exact out.trans (image_member_l l li lf)
+    balance [out.trans, image_member_l]
   · have out := (image_member_l l li lf (a := k r) (b := D)).symm
     rw [same,fix r (sub r hr)] at out
     exact out.trans ((image_member_l j ji jf).trans (base r hr))

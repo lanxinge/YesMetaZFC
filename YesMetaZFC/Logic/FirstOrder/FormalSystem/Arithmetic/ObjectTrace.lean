@@ -43,13 +43,13 @@ noncomputable def term {bound free : SetContext} : List (SetTerm bound free) →
 
 @[simp] theorem term_weakenFree {bound free : SetContext} (elements : List (SetTerm bound free)) :
     (term elements).weakenFree SetSort.set =
-      term (elements.map (fun element => element.weakenFree SetSort.set)) :=
-  term_renameMapped elements VariableRenaming.id (VariableRenaming.weaken SetSort.set)
+      term (elements.map (fun element => element.weakenFree SetSort.set)) := by
+  balance [term_renameMapped]
 
 @[simp] theorem term_weakenBound {bound free : SetContext} (elements : List (SetTerm bound free)) :
     (term elements).weakenBound SetSort.set =
-      term (elements.map (fun element => element.weakenBound SetSort.set)) :=
-  term_renameMapped elements (VariableRenaming.weaken SetSort.set) VariableRenaming.id
+      term (elements.map (fun element => element.weakenBound SetSort.set)) := by
+  balance [term_renameMapped]
 
 theorem cons_member_iff {T : SetTheory} (S : FiniteSequenceGraphSupport T)
     {free : SetContext} {Γ : Context signature free}
@@ -85,7 +85,7 @@ theorem member_intro {T : SetTheory} (S : FiniteSequenceGraphSupport T)
   induction elements with
   | nil => cases h
   | cons head tail ih =>
-      apply FirstOrder.Derives.iff_elim_right (cons_member_iff S head element tail)
+      refine_balance [FirstOrder.Derives.iff_elim_right, cons_member_iff]
       rcases List.mem_cons.mp h with rfl | h
       · exact FirstOrder.Derives.disj_intro_left (Metatheory.Derives.equality_refl _)
       · exact FirstOrder.Derives.disj_intro_right (ih h)
@@ -104,7 +104,7 @@ theorem member_elim {T : SetTheory} (S : FiniteSequenceGraphSupport T)
   | cons head tail ih =>
       apply FirstOrder.Derives.disj_elim
         (FirstOrder.Derives.iff_elim_left (cons_member_iff S head point tail) hMember)
-      · exact hCases head (List.mem_cons_self)
+      · balance [hCases, List.mem_cons_self]
       · apply ih (FirstOrder.Derives.assumption List.mem_cons_self)
         intro element hElement
         exact FirstOrder.Derives.context_weaken
@@ -194,10 +194,9 @@ noncomputable def condition (step : FormulaTemplate.Binary) {bound free : SetCon
 theorem condition_delta0 (step : FormulaTemplate.Binary)
     (hStep : Formula.IsDelta0 set_levy_bound step.body)
     {bound free : SetContext} (carrier root : SetTerm bound free) :
-    Formula.IsDelta0 set_levy_bound (condition step carrier root) :=
-  Formula.IsDelta0.bounded_exists _ (Formula.IsDelta0.conj
-    (Formula.IsDelta0.rel _ _) (Formula.IsDelta0.bounded_forall _
-      (step.instantiate_delta0 hStep _)))
+    Formula.IsDelta0 set_levy_bound (condition step carrier root) := by
+  balance [Formula.IsDelta0.bounded_exists, Formula.IsDelta0.conj, Formula.IsDelta0.rel,
+    Formula.IsDelta0.bounded_forall, step.instantiate_delta0]
 
 @[simp] theorem closed_substituteMapped (step : FormulaTemplate.Binary)
     {sb sf tb tf : SetContext} (trace : SetTerm sb sf)
@@ -248,7 +247,7 @@ theorem positive {T : SetTheory} (S : FiniteSequenceGraphSupport T)
   apply ObjectFiniteSet.forall_intro S rows
   intro row hRow
   rw [step_instantiateTop]
-  exact hStep row hRow
+  balance [hStep]
 
 theorem closed_elim {T : SetTheory} (step : FormulaTemplate.Binary)
     {free : SetContext} {Γ : Context signature free} (trace row : SetOpenTerm free)

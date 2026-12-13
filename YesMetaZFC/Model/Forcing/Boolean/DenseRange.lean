@@ -33,7 +33,7 @@ theorem Dmap_d.small_range_l {P R z Q S w F κ : M.Domain} (h : Dmap_d P R z Q S
   have mapped : M.IsSetFunctionFromTo I F P E := ⟨fn.1,fn.2.1,fun p hp => by
     obtain_dep ⟨x,_,px⟩ := fn.2.2 p hp
     exact ⟨x,(image x).mpr ⟨p,hp,px⟩,px⟩⟩
-  refine ⟨E,image,sub,ZF.ordinal_image_bound_l I hZF hκ size mapped onto,?_⟩
+  refine ⟨E,image,sub,by balance [ZF.ordinal_image_bound_l] ,?_⟩
   intro q hq nz
   obtain_dep ⟨p,r,pr,rq⟩ := h.dense q hq nz
   exact ⟨r,(image r).mpr ⟨p,fn.input_mem_of_pairMember pr,pr⟩,

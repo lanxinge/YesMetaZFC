@@ -147,7 +147,7 @@ theorem dense_bounded_l (D : Nat → P → Prop) (hD : ∀ i, R.Dense_l (D i))
     refine ⟨q, hq, fun i hi => ?_⟩
     rcases Nat.eq_or_lt_of_le hi with e | e
     · exact e ▸ lq
-    · exact kq i (Nat.le_of_lt_succ e)
+    · balance [kq, Nat.le_of_lt_succ]
 
 end PO_pre
 
@@ -252,7 +252,7 @@ theorem sep_le_iff_l (p q : P) :
   constructor
   · exact fun h r hr => h r (R.cmp_of_le_l hr)
   · intro h r ⟨s, hs, ks⟩
-    exact R.cmp_mono_l hs (R.le_refl q) (h s ks)
+    balance [R.cmp_mono_l hs, R.le_refl, h]
 
 noncomputable def sep_pre_l : PO_pre P where
   le := R.Sep_le_l

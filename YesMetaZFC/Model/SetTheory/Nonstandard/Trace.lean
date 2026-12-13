@@ -41,7 +41,7 @@ theorem ns_trace_m (hM : Theory.Models M theory) {a d : Carrier M} :
     exact PureNaturalInduction.omega_project hM
   have hsucc (x : Carrier M) : R.SuccessorOf (suc N x) x := by
     rw [succ_final hM]
-    exact PureNaturalInduction.succ_project hM x
+    balance [PureNaturalInduction.succ_project]
   have hnonstandard : ¬ Std_d (M := R) d :=
     fun ⟨k, h⟩ => hn k ((PureStandardCut.std_num_iff_m hM k).mp h)
   have hbefore (k : Nat) : mem N (numeral N k) d :=

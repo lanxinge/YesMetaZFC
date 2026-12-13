@@ -48,6 +48,6 @@ theorem rr_cross_projection_l {N R Γ Y S k D E u v : M.Domain}
   have hry := ((ru.2 r y).mp hry).2
   let x' : Y₀.Domain := ⟨x, fk.1.output_mem_of_pairMember hsx⟩
   let y' : Y₀.Domain := ⟨y, fk.1.output_mem_of_pairMember hry⟩
-  exact (rf_val_native_l I ny ey x' y' p').mpr ((moved.2 s' r' x' y' hsx hry).mp ((graph s' r').mp hsr))
+  balance [Iff.mpr, rf_val_native_l, ((moved.2 s' r' x' y' hsx hry).mp ((graph s' r').mp hsr))]
 
 end YesMetaZFC.SetTheory.Internal

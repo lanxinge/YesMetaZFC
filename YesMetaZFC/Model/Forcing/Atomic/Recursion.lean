@@ -124,7 +124,7 @@ theorem bisim_max_on_l (kp : M.Models KP) (sep : Sep_schema_d M)
   · rintro p s t ⟨q, hq, hqF⟩
     obtain_dep ⟨G, hG, hqG⟩ := (hF q).mp hqF
     obtain_dep ⟨hl, hr⟩ := ((hc G).mp hG).2 p s t ⟨q, hq, hqG⟩
-    exact ⟨match_mono_l M (hg hG) false hl, match_mono_l M (hg hG) true hr⟩
+    exact ⟨by balance [match_mono_l, hg] , by balance [match_mono_l, hg]⟩
 
 theorem bisim_max_l (hZF : M.Models ZF) (B R z X : M.Domain) :
     ∃ F, Max_bisim_d M B R z X F := by
@@ -201,11 +201,11 @@ private theorem fb_cert_iff_l {B R z S X F : M.Domain} (hS : Supp_d M B S)
     obtain_dep ⟨p',s',t',pB,sS,tS,tag'⟩ := (hX q).mp (h.1 q qF)
     obtain ⟨rfl,rfl,rfl⟩ := triple_inj_l M tag tag'
     obtain_dep ⟨left,right⟩ := h.2 p pB s sS t tS ((fb_rel_iff_l M).mpr ⟨q,tag,qF⟩)
-    exact ⟨(fb_match_iff_l M false hS sS tS).mp left,(fb_match_iff_l M true hS tS sS).mp right⟩
+    exact ⟨by balance [Iff.mp, fb_match_iff_l] ,by balance [Iff.mp, fb_match_iff_l]⟩
   · rintro ⟨sub,sim⟩
     refine ⟨sub,fun p _ s sS t tS rel => ?_⟩
     obtain_dep ⟨left,right⟩ := sim p s t ((fb_rel_iff_l M).mp rel)
-    exact ⟨(fb_match_iff_l M false hS sS tS).mpr left,(fb_match_iff_l M true hS tS sS).mpr right⟩
+    exact ⟨by balance [Iff.mpr, fb_match_iff_l] ,by balance [Iff.mpr, fb_match_iff_l]⟩
 
 /-- 支撑已闭时，每个可模拟三元组只需收集一个有界证书。收集证书的并得到最大关系。 -/
 theorem bisim_max_support_l (kp : M.Models KP) (sep : Sep_schema_d M) {B R z S X : M.Domain}
@@ -245,7 +245,7 @@ theorem bisim_max_support_l (kp : M.Models KP) (sep : Sep_schema_d M) {B R z S X
   · rintro p s t ⟨q,tag,qF⟩
     obtain_dep ⟨G,gC,qG⟩ := (u q).mp qF
     obtain_dep ⟨left,right⟩ := (cert G gC).2 p s t ⟨q,tag,qG⟩
-    exact ⟨match_mono_l M (join gC) false left,match_mono_l M (join gC) true right⟩
+    exact ⟨by balance [match_mono_l, join] ,by balance [match_mono_l, join]⟩
   · intro G sub sim q qG
     have qD := (cut q).mpr ⟨sub q qG,(live q).mpr ⟨G,qG,(fb_cert_iff_l M hS hX).mpr ⟨sub,sim⟩⟩⟩
     obtain_dep ⟨H,hW,h⟩ := cover q qD
@@ -373,8 +373,8 @@ theorem eq_force_unfold_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
 
 theorem eq_force_unfold_l (hZF : M.Models ZF) {B R z p s t}
     (hs : Name_d M B s) (ht : Name_d M B t) : Eq_force_d M B R z p s t ↔
-      M.mem p B ∧ Eq_match_d M false B R z p s t ∧ Eq_match_d M true B R z p t s :=
-  eq_force_unfold_weak_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) hs ht
+      M.mem p B ∧ Eq_match_d M false B R z p s t ∧ Eq_match_d M true B R z p t s := by
+  balance [eq_force_unfold_weak_l, ZF.modelsKP, ZF.separates_l]
 
 section Table
 open SetTheory.InnerModel
@@ -459,11 +459,11 @@ theorem fb_mem_read_l (kp : M.Models KP) (sep : Sep_schema_d M)
   refine ⟨fun h => ⟨h.1,?_⟩,fun h => ⟨h.1,?_⟩⟩
   · intro q hq
     obtain_dep ⟨r,hr,a,ha,b,hb,rz,rq,ab,rb,sa⟩ := h.2 q hq.1 hq.2.1 hq.2.2
-    exact_pack ⟨r,a,b,⟨hr,rz,rq⟩,ab,rb,(fb_eq_table_read_l M kp sep wf hS hF hs ha hr).mp sa⟩
+    exact_pack ⟨r,a,b,⟨hr,rz,rq⟩,ab,rb,by balance [Iff.mp, fb_eq_table_read_l]⟩
   · intro q hq qz qp
     obtain_dep ⟨r,a,b,hr,ab,rb,sa⟩ := h.2 q ⟨hq,qz,qp⟩
     obtain_dep ⟨ha,hb⟩ := supp_entry_l M hS ht ab
-    exact_pack ⟨r,hr.1,a,ha,b,hb,hr.2.1,hr.2.2,ab,rb,(fb_eq_table_read_l M kp sep wf hS hF hs ha hr.1).mpr sa⟩
+    exact_pack ⟨r,hr.1,a,ha,b,hb,hr.2.1,hr.2.2,ab,rb,by balance [Iff.mpr, fb_eq_table_read_l, hr.1]⟩
 
 end Table
 

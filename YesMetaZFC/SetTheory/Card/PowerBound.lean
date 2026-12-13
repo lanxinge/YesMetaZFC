@@ -58,8 +58,8 @@ theorem power_injection_l (hZF : M.Models ZF) {X Y P Q F : M.Domain}
       obtain_dep ⟨y, _, hxy⟩ := hf.1.2.2 x (hD x hx)
       obtain_dep ⟨z, hz, hzy⟩ := (e y).mp ((d y).mpr ⟨x, hx, hxy⟩)
       exact hf.2 z x y hzy hxy ▸ hz
-    exact hZF.1.eq_of_same_members A B fun x => ⟨sub A B ((hP A).mp ha) ((sat A C).mp hA) ((sat B C).mp hB) x,
-      sub B A ((hP B).mp hb) ((sat B C).mp hB) ((sat A C).mp hA) x⟩
+    exact hZF.1.eq_of_same_members A B fun x => ⟨by balance [sub, Iff.mp, hP, sat] ,
+      by balance [sub, Iff.mp, hP, sat]⟩
 
 theorem strong_power_bound_l (hZF : M.Models ZF) {κ X μ P : M.Domain}
     (hκ : M.IsStrongLimitCardinal I κ) (hμ : M.mem μ κ) (hX : M.CardinalLessOrEqual I X μ)

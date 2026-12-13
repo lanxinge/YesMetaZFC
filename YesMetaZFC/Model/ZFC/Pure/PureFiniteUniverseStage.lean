@@ -62,7 +62,7 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
     exact universe_functional hℳ
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
+theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 theorem function_preserved (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
     (hGraph : interpretation.function symbol = PureSetStage.interpretation.function symbol)
@@ -91,8 +91,8 @@ theorem hereditary_definition (hℳ : Theory.Models ℳ theory) (input : Carrier
   balance [realizes_definition, realizes, Eq.refl]
 theorem hereditary_instance (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (expansion hℳ).model bound free) (input : Term S bound free s) :
-    (Nonlogical.BasicSetTheory.hereditarily_finite_definition_instance input).satisfies env :=
-  hereditary_definition hℳ (input.eval env)
+    (Nonlogical.BasicSetTheory.hereditarily_finite_definition_instance input).satisfies env := by
+  balance [hereditary_definition]
 theorem dependencies_covered :
     formulaCovered PureSetStage.functionCovered PureNaturalRelations.relationCovered universeSpec = true ∧
     formulaCovered PureSetStage.functionCovered PureNaturalRelations.relationCovered hereditaryCondition = true := ⟨rfl,rfl⟩

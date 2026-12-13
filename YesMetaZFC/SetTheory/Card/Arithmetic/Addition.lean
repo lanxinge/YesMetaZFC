@@ -85,7 +85,7 @@ theorem associative {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     intro hEq
     have hMember : ℳ.mem leftTag rightTag := (hRightTag leftTag).mpr rfl
     rw [← hEq] at hMember
-    exact hLeftTag leftTag hMember
+    balance [hLeftTag]
   rcases ZF.tagged_union_exists_d hZF 𝕀 hTags firstSet secondSet with
     ⟨leftMiddle, hLeftMiddle⟩
   rcases ZF.tagged_union_exists_d hZF 𝕀 hTags leftMiddle thirdSet with

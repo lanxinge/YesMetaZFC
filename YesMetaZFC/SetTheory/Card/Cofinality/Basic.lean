@@ -85,8 +85,7 @@ theorem value_mem {ℳ : Structure.{u}}
     {𝕀 : 𝒞.Interpretation ℳ}
     {sequence length α index value : ℳ.Domain} (hCofinal :
       ℳ.IsCofinalOrdinalSequence 𝕀 sequence length α) (hIndex : ℳ.mem index length) (hValue : ℳ.PairMember 𝕀 index value sequence) :
-    ℳ.mem value α :=
-  hCofinal.2.2.2 index hIndex value hValue
+    ℳ.mem value α := by balance [hCofinal.2.2.2]
 /-- 共尾序列的任意精确值域都是目标序数的共尾子集。 -/
 theorem range_isCofinalSubset {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     {𝒞 : Definitional.Project.OrderedPairConvention}
@@ -108,7 +107,7 @@ theorem range_isCofinalSubset {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     hCofinal.isIncreasing.1.1
   have hIndex : ℳ.mem index length := (hSequence.2.2 index).mpr
       ⟨value, hPair⟩
-  exact hCofinal.value_mem hIndex hPair
+  balance [hCofinal.value_mem]
 end IsCofinalOrdinalSequence
 namespace IsCofinalNondecreasingOrdinalSequence
 /-- 非递减共尾序列的目标是极限序数。 -/
@@ -145,8 +144,7 @@ theorem value_mem {ℳ : Structure.{u}}
     {sequence length α index value : ℳ.Domain} (hCofinal :
       ℳ.IsCofinalNondecreasingOrdinalSequence 𝕀
         sequence length α) (hIndex : ℳ.mem index length) (hValue : ℳ.PairMember 𝕀 index value sequence) :
-    ℳ.mem value α :=
-  hCofinal.2.2.2 index hIndex value hValue
+    ℳ.mem value α := by balance [hCofinal.2.2.2]
 /-- 非递减共尾序列给出从其长度到目标序数的模型内部函数。 -/
 theorem isSetFunctionFromTo
     {ℳ : Structure.{u}}
@@ -182,7 +180,7 @@ theorem range_isCofinalSubset
   refine ⟨hCofinal.isLimitOrdinal, ?_, hUnion⟩
   intro value hValue
   rcases (hRange value).mp hValue with ⟨index, hPair⟩
-  exact hCofinal.isSetFunctionFromTo.output_mem_of_pairMember hPair
+  balance [hCofinal.isSetFunctionFromTo.output_mem_of_pairMember]
 end IsCofinalNondecreasingOrdinalSequence
 namespace IsCofinality
 /-- 共尾度见证本身是基数。 -/
@@ -204,8 +202,7 @@ theorem minimal {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ}
     {κ α length : ℳ.Domain} (hCofinality : ℳ.IsCofinality 𝕀 κ α) (hLength : ℳ.HasCofinalOrdinalSequence 𝕀 length α) :
-    κ = length ∨ ℳ.mem κ length :=
-  hCofinality.2.2 length hLength
+    κ = length ∨ ℳ.mem κ length := by balance [hCofinality.2.2]
 /-- 同一序数的两个共尾度见证相等。 -/
 theorem eq {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}

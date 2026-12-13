@@ -155,7 +155,7 @@ theorem subset_left (G H K : BV_graph.{u, u} B) :
       (bv_mem 𝔹 J G) := by
     have h := mem_right 𝔹 J H G
     rw [eq_symm 𝔹 H G] at h
-    exact 𝔹.le_trans (𝔹.meet_mono (𝔹.meet_le_left _ _) (𝔹.le_refl _)) h
+    balance [𝔹.le_trans, 𝔹.meet_mono, 𝔹.meet_le_left, 𝔹.le_refl]
   exact 𝔹.le_trans (𝔹.le_meet (𝔹.le_trans (𝔹.meet_le_left _ _) (𝔹.meet_le_right _ _)) he)
     (subset_use 𝔹 G K J)
 

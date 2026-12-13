@@ -338,12 +338,9 @@ theorem quote_specialization_line_intro
   have hResultCode : Γ ⊢ₘ[T]
       formula_code_atₘ(numₘ(0), resultCode) :=
     lift_formal_derives hExpression hResultCodeFormal
-  have hBodyBound : Γ ⊢ₘ[T] bodyCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hBodyBoundFormal
-  have hReplacementBound : Γ ⊢ₘ[T] replacementCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hReplacementBoundFormal
-  have hResultBound : Γ ⊢ₘ[T] resultCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hResultBoundFormal
+  have hBodyBound : Γ ⊢ₘ[T] bodyCode ∈ₘ ωₘ := by balance [lift_formal_derives]
+  have hReplacementBound : Γ ⊢ₘ[T] replacementCode ∈ₘ ωₘ := by balance [lift_formal_derives]
+  have hResultBound : Γ ⊢ₘ[T] resultCode ∈ₘ ωₘ := by balance [lift_formal_derives]
   have hOpen : Γ ⊢ₘ[T]
       formula_open_bound_condition replacementCode bodyCode resultCode := by
     exact lift_expression_derives hExpression (by
@@ -365,8 +362,8 @@ theorem quote_specialization_line_intro
   · exact hBodyBound
   · exact hReplacementBound
   · exact hResultBound
-  · exact Metatheory.Derives.equality_refl certificateCode
-  · exact Metatheory.Derives.equality_refl payloadCode
+  · balance [Metatheory.Derives.equality_refl]
+  · balance [Metatheory.Derives.equality_refl]
   · exact hBodyCode
   · exact hReplacementCode
   · exact hResultCode
@@ -539,10 +536,8 @@ theorem quote_forall_distribution_line_intro
   have hConsequentCode : Γ ⊢ₘ[T]
       formula_code_atₘ(numₘ(1), consequentCode) :=
     lift_formal_derives hExpression hConsequentCodeFormal
-  have hAntecedentBound : Γ ⊢ₘ[T] antecedentCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hAntecedentBoundFormal
-  have hConsequentBound : Γ ⊢ₘ[T] consequentCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hConsequentBoundFormal
+  have hAntecedentBound : Γ ⊢ₘ[T] antecedentCode ∈ₘ ωₘ := by balance [lift_formal_derives]
+  have hConsequentBound : Γ ⊢ₘ[T] consequentCode ∈ₘ ωₘ := by balance [lift_formal_derives]
   have hPayload : Γ ⊢ₘ[T] payloadCode ∈ₘ ωₘ := by
     balance [godel_pairing_mem_omega_of_extends, expression_pairing_extends]
   apply forall_distribution_line_intro
@@ -553,8 +548,8 @@ theorem quote_forall_distribution_line_intro
   · exact hPayload
   · exact hAntecedentBound
   · exact hConsequentBound
-  · exact Metatheory.Derives.equality_refl certificateCode
-  · exact Metatheory.Derives.equality_refl payloadCode
+  · balance [Metatheory.Derives.equality_refl]
+  · balance [Metatheory.Derives.equality_refl]
   · exact hAntecedentCode
   · exact hConsequentCode
   · simpa [antecedentCode, consequentCode] using hCurrent
@@ -678,14 +673,13 @@ theorem quote_vacuous_forall_line_intro
   have hBodyCode : Γ ⊢ₘ[T]
       formula_code_atₘ(numₘ(0), bodyCode) :=
     lift_formal_derives hExpression hBodyCodeFormal
-  have hBodyBound : Γ ⊢ₘ[T] bodyCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hBodyBoundFormal
+  have hBodyBound : Γ ⊢ₘ[T] bodyCode ∈ₘ ωₘ := by balance [lift_formal_derives]
   apply vacuous_forall_line_intro
     sequence certificates certificateCode bodyCode index
   · simpa [certificateCode] using hPayloadBound
   · simpa [certificateCode] using hLogicalCertificate
   · exact hBodyBound
-  · exact Metatheory.Derives.equality_refl certificateCode
+  · balance [Metatheory.Derives.equality_refl]
   · exact hBodyCode
   · simpa [bodyCode] using hCurrent
 
@@ -920,16 +914,11 @@ theorem quote_equality_substitution_line_intro
         rightResultCode ∈ₘ ωₘ :=
     QuineEncoding.formula_code_at_code_mem_of_derives
       (numₘ(0)) rightResultCode hRightResultCodeFormal
-  have hLeftBound : Γ ⊢ₘ[T] leftCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hLeftBoundFormal
-  have hRightBound : Γ ⊢ₘ[T] rightCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hRightBoundFormal
-  have hBodyBound : Γ ⊢ₘ[T] bodyCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hBodyBoundFormal
-  have hLeftResultBound : Γ ⊢ₘ[T] leftResultCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hLeftResultBoundFormal
-  have hRightResultBound : Γ ⊢ₘ[T] rightResultCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hRightResultBoundFormal
+  have hLeftBound : Γ ⊢ₘ[T] leftCode ∈ₘ ωₘ := by balance [lift_formal_derives]
+  have hRightBound : Γ ⊢ₘ[T] rightCode ∈ₘ ωₘ := by balance [lift_formal_derives]
+  have hBodyBound : Γ ⊢ₘ[T] bodyCode ∈ₘ ωₘ := by balance [lift_formal_derives]
+  have hLeftResultBound : Γ ⊢ₘ[T] leftResultCode ∈ₘ ωₘ := by balance [lift_formal_derives]
+  have hRightResultBound : Γ ⊢ₘ[T] rightResultCode ∈ₘ ωₘ := by balance [lift_formal_derives]
   have hOpenLeft : Γ ⊢ₘ[T]
       formula_open_bound_condition leftCode bodyCode leftResultCode := by
     exact lift_expression_derives hExpression (by
@@ -975,8 +964,8 @@ theorem quote_equality_substitution_line_intro
   · exact hBodyBound
   · exact hLeftResultBound
   · exact hRightResultBound
-  · exact Metatheory.Derives.equality_refl certificateCode
-  · exact Metatheory.Derives.equality_refl payloadCode
+  · balance [Metatheory.Derives.equality_refl]
+  · balance [Metatheory.Derives.equality_refl]
   · exact hOpenLeft
   · exact hOpenRight
   · simpa [leftCode, rightCode, leftResultCode, rightResultCode] using hCurrent
@@ -1104,18 +1093,16 @@ theorem quote_equality_reflexivity_line_intro
         termCode ∈ₘ ωₘ :=
     QuineEncoding.term_code_at_code_mem_of_derives
       (numₘ(0)) termCode hTermCodeFormal
-  have hTermCode : Γ ⊢ₘ[T] term_code_atₘ(numₘ(0), termCode) :=
-    lift_formal_derives hExpression hTermCodeFormal
-  have hTermBound : Γ ⊢ₘ[T] termCode ∈ₘ ωₘ :=
-    lift_formal_derives hExpression hTermBoundFormal
+  have hTermCode : Γ ⊢ₘ[T] term_code_atₘ(numₘ(0), termCode) := by balance [lift_formal_derives]
+  have hTermBound : Γ ⊢ₘ[T] termCode ∈ₘ ωₘ := by balance [lift_formal_derives]
   apply equality_reflexivity_line_intro
     sequence certificates certificateCode termCode termCode index
   · simpa [certificateCode] using hPayloadBound
   · simpa [certificateCode] using hLogicalCertificate
   · exact hTermBound
   · exact hTermBound
-  · exact Metatheory.Derives.equality_refl certificateCode
-  · exact Metatheory.Derives.equality_refl termCode
+  · balance [Metatheory.Derives.equality_refl]
+  · balance [Metatheory.Derives.equality_refl]
   · exact hTermCode
   · simpa [termCode] using hCurrent
 

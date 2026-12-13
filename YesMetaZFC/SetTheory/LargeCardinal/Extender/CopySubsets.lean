@@ -36,7 +36,7 @@ theorem Eb_trace_d.map_l {ω κ κ' L L' K K' X R Y S c d σ F F' m D D' E E' a 
   have mσ := hσ.natural_l hZF hω hX hY hm hn hωX m hmω
   have indices' := ep_indices_map_l hZF hω hX hY hm hn hσ theory hωX hL hJ indices
   have seq₀ : Fseq_space_d I ω L T := fun t => (seq t).trans (exists_congr fun n => and_congr_right fun _ =>
-    ⟨fn0_function_l (ZF.modelsKP hZF), fn0_of_function_l (ZF.modelsKP hZF)⟩)
+    ⟨by balance [fn0_function_l] , by balance [fn0_of_function_l]⟩)
   have seq' := hσ.sequences_l hZF hω hX hY hm hn theory hωX hL hT seq₀
   let φ : Formula 1 17 := .conj (rd_graph_m .range (.bound 5) (.bound 5) (.bound 5) (.bound 7))
     (.conj (rd_graph_m .mem (.bound 10) (.bound 10) (.bound 10) (.bound 6))
@@ -68,7 +68,7 @@ theorem Eb_trace_d.map_l {ω κ κ' L L' K K' X R Y S c d σ F F' m D D' E E' a 
   exact_pack ⟨B', J', U', V', ι', T', hBY, hJY, hUY, hVY, hιY, hTY,
     (hσ.subset_l hZF hω hX hY hm hn hK hB).mp kb, indices', range', rel', fb', fi', ids',
     (fun t => (seq' t).trans (exists_congr fun n => and_congr_right fun _ =>
-      ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩)), sub', spec'⟩
+      ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩)), sub', spec'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

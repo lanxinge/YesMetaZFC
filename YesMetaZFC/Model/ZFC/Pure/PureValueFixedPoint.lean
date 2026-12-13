@@ -65,13 +65,13 @@ theorem term_graph_correct (hℳ : Theory.Models ℳ theory) (carrier interpreta
   change (∃ candidate, _ ∧ _) ↔ _
   constructor
   · rintro ⟨candidate,hCandidate,hMember⟩
-    have hCandidate' : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons candidate (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) := (applyTemplate_satisfies _ _ _).mp hCandidate
+    have hCandidate' : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons candidate (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) := by balance [Iff.mp, applyTemplate_satisfies]
     have hMember' : termQuery.satisfies (templateEnv (.cons candidate (.cons code (.cons result .nil)))) := (applyTemplate_satisfies _ _ _).mp hMember
     exact state_unique hℳ carrier interpretation symbols assignment hCandidate' ▸ (term_query_correct hℳ candidate code result).mp hMember'
   · intro h
     refine ⟨state hℳ carrier interpretation symbols assignment,?_,?_⟩
-    · exact (applyTemplate_satisfies _ _ _).mpr (state_graph hℳ carrier interpretation symbols assignment)
-    · exact (applyTemplate_satisfies _ _ _).mpr ((term_query_correct hℳ _ code result).mpr h)
+    · balance [Iff.mpr, applyTemplate_satisfies, state_graph]
+    · balance [Iff.mpr, applyTemplate_satisfies, term_query_correct]
 
 noncomputable def listQuerySource : Formula S [] [s,s,s,s] :=
   membership_formula (PureSyntaxOperator.tupleTerm .termList (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here))))) (.fvar .here)
@@ -95,11 +95,11 @@ theorem list_graph_correct (hℳ : Theory.Models ℳ theory) (carrier interpreta
   change (∃ candidate, _ ∧ _) ↔ _
   constructor
   · rintro ⟨candidate,hCandidate,hMember⟩
-    have hCandidate' : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons candidate (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) := (applyTemplate_satisfies _ _ _).mp hCandidate
+    have hCandidate' : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons candidate (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) := by balance [Iff.mp, applyTemplate_satisfies]
     have hMember' : listQuery.satisfies (templateEnv (.cons candidate (.cons length (.cons code (.cons result .nil))))) := (applyTemplate_satisfies _ _ _).mp hMember
     exact state_unique hℳ carrier interpretation symbols assignment hCandidate' ▸ (list_query_correct hℳ candidate length code result).mp hMember'
   · intro h
     refine ⟨state hℳ carrier interpretation symbols assignment,?_,?_⟩
-    · exact (applyTemplate_satisfies _ _ _).mpr (state_graph hℳ carrier interpretation symbols assignment)
-    · exact (applyTemplate_satisfies _ _ _).mpr ((list_query_correct hℳ _ length code result).mpr h)
+    · balance [Iff.mpr, applyTemplate_satisfies, state_graph]
+    · balance [Iff.mpr, applyTemplate_satisfies, list_query_correct]
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureValueFixedPoint

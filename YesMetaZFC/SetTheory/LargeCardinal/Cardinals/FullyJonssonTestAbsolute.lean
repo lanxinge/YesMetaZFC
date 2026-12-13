@@ -26,7 +26,7 @@ theorem fj_fseq_space_absolute_l {ω κ V P : M.Domain} (hω : M.IsOmega ω)
   have finite {n s} (hn : M.mem n ω) (fn : M.IsSetFunctionFromTo I s n (xt.eval ρ).val) : M.mem s P := by
     obtain_dep ⟨_, _, _, hsV⟩ := ZF.v_finite_function_l hZF hω limit rank omegaV hn
       (fn.mono_target_l I ((power (xt.eval ρ).val).mp (xt.eval ρ).property))
-    exact into s hsV
+    balance [into]
   simp only [fseq_space_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     rt_function_from_formula_l trans np hZF.1 (KP.exists_pair (ZF.modelsKP hZF)), Definitional.Term.eval_weaken]

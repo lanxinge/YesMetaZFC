@@ -53,7 +53,7 @@ theorem At_node_d.prefix_l {ω A R B S e τ n m p s : M.Domain}
   refine ⟨hn, hs, fun i hi j hj => ?_, fun i hi x hx y hy he hτ => ?_, ?_⟩
   · exact (h.coherent i (hnm i hi) j (hnm j hj)).trans (exists_congr fun y => and_congr_right fun _ =>
       and_congr (entry i y hi).symm (entry j y hj).symm)
-  · exact (entry i y hi).mpr (h.prescribed i (hnm i hi) x hx y hy he hτ)
+  · balance [Iff.mpr, entry, h.prescribed, hnm]
   · intro b l F E D q a t hb hF bound hE hD hq ha ht
     have ht' : Cp0_d b m B q p t := ⟨ht.1, fun i hi => by
       obtain_dep ⟨k, hk, y, hy, hik, hky, hiy⟩ := ht.2 i hi
@@ -87,7 +87,7 @@ theorem at_node_of_l {ω c d A R B S j e τ n p : M.Domain}
       obtain_dep ⟨k, hk, y, hy, hvk, hky, hvy⟩ := ht.2 v hv
       have eq := hq.2.2 v hv k hk i (hq.bound_l hvi).2 hvk hvi
       subst k
-      exact ⟨x, hx, y, hy, hvx, maps i x y hk hix hky, hvy⟩⟩
+      exact ⟨x, hx, y, hy, hvx, by balance [maps] , hvy⟩⟩
     balance [hj.finite_sat_l, ha.1]
 
 end YesMetaZFC.SetTheory.Internal

@@ -119,7 +119,7 @@ theorem np_decode_function_l
       obtain_dep ⟨a, b, _, _, hn, hcp⟩ := (sat v p).mp hp
       obtain_dep ⟨c, d, _, _, hn', hcq⟩ := (sat v q).mp hq
       obtain ⟨rfl, rfl⟩ := np_injective_l I hJ hn hn'
-      exact I.unique hcp hcq)
+      balance [I.unique])
     (by
       intro v p hv hp
       obtain_dep ⟨a, b, ha, hb, _, hcp⟩ := (sat v p).mp hp
@@ -363,7 +363,7 @@ theorem tp_to_rp_l
     obtain_dep ⟨p, hp⟩ := I.total a b
     obtain_dep ⟨pL, r, ipL, hL⟩ := (left.2 i a).mp ia
     obtain_dep ⟨pR, l, ipR, hR⟩ := (right.2 i b).mp ib
-    have ep : pL = pR := hq.1.2 i pL pR ipL ipR
+    have ep : pL = pR := by balance [hq.1.2]
     have eab := I.injective hL (ep ▸ hR)
     have epab : p = pL := I.unique hp (eab.2 ▸ hL)
     have ip : M.PairMember I i p q := epab ▸ ipL
@@ -401,13 +401,12 @@ theorem an_prefix_tp_l
     have fx : M.IsSetFunctionFromTo I x ω ω := (hB.2 x).mp hxB
     have fy : M.IsSetFunctionFromTo I y ω ω := (hB.2 y).mp hyB
     obtain_dep ⟨p, fp, hr⟩ := rp_exists_l I hZF hJ fx fy
-    have bp : Branch_d A T p :=
-      (tpath_branch_l I hZF hw hA hJ fx fy hr).mpr hxy
+    have bp : Branch_d A T p := by balance [Iff.mpr, tpath_branch_l]
     obtain_dep ⟨q, hq, qgraph⟩ := np_pair_recode_l hZF hJ hP fx fy hr
     have recode := np_inverse_recode_l hZF dgraph fx fy fp hq hr qgraph
     have qbranch := (branchEq hq fp recode).mpr bp
     have leftRecode := np_left_recode_l hZF left hq fx fy qgraph
-    exact ⟨hxB, ⟨q, hq, qbranch, (left.projection_l I hZF hq).mp leftRecode⟩⟩
+    exact ⟨hxB, ⟨q, hq, qbranch, by balance [Iff.mp, left.projection_l]⟩⟩
   · rintro ⟨hxB, ⟨q, hq, qbranch, hleft⟩⟩
     have fx : M.IsSetFunctionFromTo I x ω ω := (hB.2 x).mp hxB
     obtain_dep ⟨y, t, fy, ft, recode, hr, bp⟩ :=
@@ -515,7 +514,7 @@ theorem Tp_filter_d.image_l {ω Y A d F T K C : M.Domain}
     (left : Tp_left_d I Y A d) (space : Fseq_space_d I ω Y F) (filter : Tp_filter_d I d F T K C) :
     Tp_filter_d J (e d) (e F) (e T) (e K) (e C) := by
   obtain_dep ⟨S, pull, inter⟩ := filter
-  refine ⟨e S, image_tree_pullback_l hM hN e hi he left.1 space pull, fun s => ⟨?_, ?_⟩⟩
+  refine ⟨e S, by balance [image_tree_pullback_l, left.1] , fun s => ⟨?_, ?_⟩⟩
   · intro hs
     obtain ⟨t, ht, rfl⟩ := (he C s).mp hs
     exact ⟨(image_member_l e hi he).mpr ((inter t).mp ht).1,

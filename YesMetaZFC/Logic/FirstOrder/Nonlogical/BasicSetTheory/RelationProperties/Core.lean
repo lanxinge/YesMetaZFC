@@ -230,9 +230,7 @@ theorem is_relation_of_subset
     relation_predicate_theory_subset_relation_plane_theory
     (is_relation_member_is_ordered_pair
       (Γ := Ω) (relation.weakenFree SetSort.set) member)
-  exact FirstOrder.Derives.imp_elim
-    (FirstOrder.Derives.imp_elim hOrdered hRelation)
-    hRelationMember
+  balance [FirstOrder.Derives.imp_elim, (FirstOrder.Derives.imp_elim hOrdered hRelation)]
 
 /-- 左集合中的元素进入二元并。 -/
 theorem mem_binary_union_left
@@ -334,8 +332,7 @@ theorem binary_union_term_eq_right_of_subset
         extensionality_theory_subset_relation_plane_theory
         (membership_specification_unique
           (Γ := Δ) (left ∪ₘ right) right condition)
-  exact FirstOrder.Derives.imp_elim
-    (FirstOrder.Derives.imp_elim hUnique hUnionSpec) hRightSpec
+  balance [FirstOrder.Derives.imp_elim, (FirstOrder.Derives.imp_elim hUnique hUnionSpec)]
 
 /-! ## 配对规格与有限成员 -/
 
@@ -377,7 +374,7 @@ theorem pair_spec_comm_iff
           (FirstOrder.Derives.assumption List.mem_cons_self)
       · exact FirstOrder.Derives.disj_intro_left
           (FirstOrder.Derives.assumption List.mem_cons_self)
-  exact Metatheory.Derives.iff_right_congr_m hDisjunction
+  balance [Metatheory.Derives.iff_right_congr_m]
 
 /-- 无序对函数项满足交换律。 -/
 theorem unordered_pair_term_comm
@@ -455,11 +452,8 @@ theorem pair_spec_implies_subset_of_members
             left.weakenFree SetSort.set ∈ₘ source.weakenFree SetSort.set :=
       FirstOrder.Derives.assumption (by
         simp [Θ, Δ, FreshVariable.extendContext])
-    exact FirstOrder.Derives.iff_elim_right
-      (membership_left_iff_of_equality
-        element (left.weakenFree SetSort.set)
-        (source.weakenFree SetSort.set) hEquality)
-      hLeftMember
+    balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality, left.weakenFree,
+      SetSort.set]
   · have hEquality :
         ((element ≐ₘ right.weakenFree SetSort.set) :: Θ)
           ⊢ₘ[relation_plane_theory]
@@ -471,11 +465,8 @@ theorem pair_spec_implies_subset_of_members
             right.weakenFree SetSort.set ∈ₘ source.weakenFree SetSort.set :=
       FirstOrder.Derives.assumption (by
         simp [Θ, Δ, FreshVariable.extendContext])
-    exact FirstOrder.Derives.iff_elim_right
-      (membership_left_iff_of_equality
-        element (right.weakenFree SetSort.set)
-        (source.weakenFree SetSort.set) hEquality)
-      hRightMember
+    balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality, right.weakenFree,
+      SetSort.set]
 
 /-- 两个生成元都在某集合中时，它们的无序对包含于该集合。 -/
 theorem unordered_pair_subset_of_members
@@ -537,11 +528,8 @@ theorem singleton_subset_of_mem
       element.weakenFree SetSort.set ∈ₘ source.weakenFree SetSort.set :=
     FirstOrder.Derives.assumption (by
       simp [Θ, Δ, FreshVariable.extendContext])
-  exact FirstOrder.Derives.iff_elim_right
-    (membership_left_iff_of_equality member
-      (element.weakenFree SetSort.set)
-      (source.weakenFree SetSort.set) hEquality)
-    hElementSource
+  balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality, SetSort.set,
+    source.weakenFree]
 
 /-- 元素属于其规范单点集。 -/
 theorem mem_singleton_self

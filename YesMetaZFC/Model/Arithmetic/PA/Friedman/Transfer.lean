@@ -69,7 +69,7 @@ private theorem select_m (P : Nat → Prop) (k : Nat) : ∃ l : List Expr,
       refine ⟨p::l,?_,fun i hi hP hW => ?_⟩
       · intro q hq; rcases List.mem_cons.mp hq with rfl | hq
         · exact ⟨hp.symm ▸ Nat.lt_succ_self k,hp.symm ▸ hk⟩
-        · exact up q hq
+        · balance [up]
       · rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with lt | rfl
         · obtain_dep ⟨q,hq,eq⟩ := cover i lt hP hW
           exact ⟨q,List.mem_cons_of_mem _ hq,eq⟩
@@ -152,7 +152,7 @@ theorem forth_m {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v) (x : num_l
       obtain_dep ⟨a,ha,hv⟩ := hd (N p.code) ((Numeral.lt_m h _ _).mpr e) hp
       have dw : lt_l d w := (lt_succ_m (PA.qf_models_m h)).mpr ⟨x,add_comm_m (PA.qf_models_m h) d x⟩
       exact (ex_idx h 1 (p.rename skip) (x::w::u)).mpr ⟨a,lt_trans_m (PA.qf_models_m h) ha dw,
-        (skip_sat p u a x w).mpr ((correct_m h p (a::x::u) O).mp hv)⟩
+        by balance [Iff.mpr, skip_sat, Iff.mp, correct_m]⟩
     obtain_dep ⟨b,hb,ht⟩ := H ψ ⟨w,hψ⟩
     obtain_dep ⟨y,hy,ht⟩ := (ex_idx h 0 (Expr.ands (l.map pack)) (b::v)).mp ht
     refine ⟨y,lt_trans_m (PA.qf_models_m h) hy hb,fun i hi hp => ?_⟩
@@ -167,7 +167,7 @@ theorem forth_m {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v) (x : num_l
   obtain_dep ⟨y,hy,hs⟩ := spill_m h non false B B (stack u) (stack v) x finite
   refine ⟨y,hy,fun p ⟨w,hw⟩ => ?_⟩
   obtain_dep ⟨z,hz,ht⟩ := hs p.code ⟨w,(correct_m h p (w::x::u) O).mpr hw⟩
-  exact ⟨z,hz,(correct_m h p (z::y::v) O).mp ht⟩
+  exact ⟨z,hz,by balance [Iff.mp, correct_m]⟩
 
 theorem back_m {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v)
     (j : Nat) (y : num_l A) (hy : lt_l y (read v j)) : ∃ x, lt_l x (read u j) ∧ Tr_d B (x::u) (y::v) := by
@@ -212,6 +212,6 @@ theorem back_m {B : num_l A} {u v : List (num_l A)} (H : Tr_d B u v)
   obtain_dep ⟨x,hx,hs⟩ := spill_m h non true (read u j) B (stack u) (stack v) y finite
   refine ⟨x,hx,fun p ⟨w,hw⟩ => ?_⟩
   obtain_dep ⟨z,hz,ht⟩ := hs p.code ⟨w,(correct_m h p (w::x::u) O).mpr hw⟩
-  exact ⟨z,hz,(correct_m h p (z::y::v) O).mp ht⟩
+  exact ⟨z,hz,by balance [Iff.mp, correct_m]⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.Friedman

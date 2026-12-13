@@ -40,7 +40,7 @@ theorem instantiate_encode {sorts free : SetContext} (args : Arguments signature
   · intro sort entry
     exact nomatch entry
   · intro sort entry
-    exact slot_encode args entry
+    balance [slot_encode]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxInstantiation
 end _merged_0_SyntaxInstantiation
@@ -87,7 +87,7 @@ theorem run_eq_actual (kind : Kind) (input : Tree) :
   simp only [run, Option.map_map, Function.comp_def]
   congr 1
   funext parameters
-  exact assemble_eq kind parameters
+  balance [assemble_eq]
 
 theorem run_isSome (kind : Kind) (input : Tree) :
     (run kind input).isSome = SupportParameters.actual kind input := by
@@ -102,7 +102,7 @@ theorem run_eq_some_iff (kind : Kind) (input output : Tree) :
 theorem run_sound (kind : Kind) (input output : Tree) (h : run kind input = some output) :
     ∃ φ : SetSentence, output = SyntaxEncode.formula φ ∧ Derives (SupportConclusion.theory kind) [] φ := by
   obtain_dep ⟨parameters, _, hOutput⟩ := (run_eq_some_iff kind input output).mp h
-  exact ⟨sentence kind parameters, hOutput.symm, SupportConclusion.sentence_derives kind parameters⟩
+  exact ⟨sentence kind parameters, hOutput.symm, by balance [SupportConclusion.sentence_derives]⟩
 
 /-- 版本一自然数包承载当前参数外壳，尚未包含外层理论并的完整路径。 -/
 noncomputable def packet (kind : Kind) (number : Nat) : Option Tree :=
@@ -114,7 +114,7 @@ theorem packet_eq_actual (kind : Kind) (number : Nat) :
   rw [Option.map_bind]
   congr 1
   funext input
-  exact run_eq_actual kind input
+  balance [run_eq_actual]
 
 theorem packet_encode (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
     packet kind (NatPacket.encode (SyntaxParameters.encode parameters)) =

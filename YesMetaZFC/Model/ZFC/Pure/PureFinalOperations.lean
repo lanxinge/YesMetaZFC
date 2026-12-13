@@ -105,7 +105,7 @@ theorem composition (hℳ : Theory.Models ℳ theory) :
   · rintro ⟨middle, hFirst, hSecond⟩
     exact_pack ⟨_, _, (projection_value hℳ .domain element _).mpr rfl,
       (projection_value hℳ .range element _).mpr rfl, middle,
-      (pair_member hℳ _ _ a).mp hFirst, (pair_member hℳ _ _ b).mp hSecond⟩
+      (pair_member hℳ _ _ a).mp hFirst, by balance [Iff.mp, pair_member]⟩
 
 theorem membership_relation (hℳ : Theory.Models ℳ theory) :
     membership_relation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by

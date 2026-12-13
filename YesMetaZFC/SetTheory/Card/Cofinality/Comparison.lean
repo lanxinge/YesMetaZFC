@@ -122,7 +122,7 @@ theorem exists_rightInverseInjection_of_surjection_from_ordinal
         ℳ.PairMember 𝕀 output input function :=
       ((Formula.denote_leastPreimageValue_iff 𝕀 env input output).mp ((entries input output).mp edge).2).2.1
     exact ⟨inverse,⟨fn,fun x y n hx hy => hFunction.1.2 n x y (section' x n hx) (section' y n hy)⟩,section'⟩
-  apply exists_setFunctionFromTo_of_denote hZF 𝕀 (BinarySchema.leastPreimageValue 𝒞) env
+  refine_balance [exists_setFunctionFromTo_of_denote]
   · intro input hInput
     rcases hSurjective input hInput with
       ⟨witness, hWitnessSource, hWitnessPair⟩
@@ -169,10 +169,7 @@ theorem exists_rightInverseInjection_of_surjection_from_ordinal
       balance [hSourceOrdinal.wellOrder.linear.irrefl, hLeastData.1]
     · have hLeastOrdinal :=
         hSourceOrdinal.mem hLeastData.1
-      have hSelf :=
-        hLeastOrdinal.transitive
-          earlier hEarlierLeast least hLeastEarlier
-      balance [hLeastOrdinal.wellOrder.linear.irrefl]
+      balance [hLeastOrdinal.wellOrder.linear.irrefl, hLeastOrdinal.transitive]
   · intro input _ first second hFirst hSecond
     rw [Formula.denote_leastPreimageValue_iff 𝕀]
       at hFirst hSecond
@@ -273,11 +270,7 @@ theorem exists_firstIndexAboveFunction
           balance [hLengthOrdinal.wellOrder.linear.irrefl, hLeastData.1]
         · have hLeastOrdinal :=
             hLengthOrdinal.mem hLeastData.1
-          have hSelf :=
-            hLeastOrdinal.transitive
-              earlier hEarlierLeast least hLeastEarlier
-          exact hLeastOrdinal.wellOrder.linear.irrefl
-            least hSelf hSelf) (by
+          balance [hLeastOrdinal.wellOrder.linear.irrefl, hLeastOrdinal.transitive]) (by
         intro input _ first second hFirst hSecond
         rw [Formula.denote_firstIndexAboveValue_iff 𝕀]
           at hFirst hSecond
@@ -407,7 +400,7 @@ theorem cofinality_eq_lengthCofinality
     · intro index hIndex
       rcases (hIndexRange index).mp hIndex with
         ⟨input, hPair⟩
-      exact hIndexSequenceFunction.output_mem_of_pairMember hPair
+      balance [hIndexSequenceFunction.output_mem_of_pairMember]
     · intro index
       constructor
       · intro hIndexLength
@@ -491,10 +484,7 @@ theorem cofinality_eq_lengthCofinality
       · rintro ⟨selectedIndex, hSelectedRange, hIndexSelected⟩
         rcases (hIndexRange selectedIndex).mp hSelectedRange with
           ⟨targetIndex, hTargetIndexSelected⟩
-        have hSelectedIndexLength :=
-          hIndexSequenceFunction.output_mem_of_pairMember
-            hTargetIndexSelected
-        balance [hLengthOrdinal.transitive]
+        balance [hLengthOrdinal.transitive, hIndexSequenceFunction.output_mem_of_pairMember]
   have hLengthLeTarget :=
     hLengthCofinality.eq_or_mem_of_cofinalFunctionRange
       hZF 𝕀 hTargetCofinality.isCardinal

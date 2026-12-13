@@ -195,15 +195,14 @@ theorem mb_h_branch_l {ω θ cf K c S : M.Domain} (hw : M.IsOmega ω)
   refine ⟨B₀,fun x h => (node x).mp (chain.1 x.val ((mem x).mp h)),?_,?_⟩
   · intro x xb y yb
     have hx := (mem x).mp xb
-    have hy := (mem y).mp yb
-    exact (comp x y (chain.1 _ hx) (chain.1 _ hy)).mp (chain.2.1 _ hx _ hy)
+    balance [Iff.mp, comp, chain.1, chain.2.1, mem]
   · intro x tx h
     have xa := (node x).mpr tx
     apply (mem x).mpr (chain.2.2 x.val xa ?_)
     intro y yb
     have ya := chain.1 y yb
     let y₀ : L.Domain := ⟨y,sub y ya⟩
-    exact (comp x y₀ xa ya).mpr (h y₀ ((mem y₀).mpr yb))
+    balance [Iff.mpr, comp, (h y₀ ((mem y₀).mpr yb))]
 
 /-- 每个有限参数模式沿实际逆初等图送进同一个坍塌。 -/
 theorem mb_collapse_branch_l {ω θ cf K c R N d S j κ κ' : M.Domain} (hw : M.IsOmega ω)

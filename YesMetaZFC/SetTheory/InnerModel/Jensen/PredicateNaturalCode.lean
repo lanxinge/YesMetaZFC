@@ -36,8 +36,7 @@ theorem rd_nat_square_mem_l {ω C t X η P : M.Domain} (hw : M.IsOmega ω) (tr :
     intro d hd
     obtain_dep ⟨p, hp, pd⟩ := onto d hd
     obtain_dep ⟨a, ha, b, hb, tag⟩ := (prod p).mp hp
-    exact oc_pair_natural_l I Z hw (ow.transitive t tw a ha) (ow.transitive t tw b hb)
-      ((sq.codes_l Z a b d).mpr ⟨p, hp, tag, pd⟩).1
+    balance [oc_pair_natural_l, ow.transitive, ((sq.codes_l Z a b d).mpr ⟨p, hp, tag, pd⟩).1]
   have ηC := rd_finite_mem_l Z hw cl tc finiteη (fun a ha => nt a (inc a ha))
   obtain_dep ⟨V, vC, v⟩ := cl.exists_l k .prod xC ηC ηC
   have prod' : M.IsCartesianProduct I V X η := fun p => (v p).trans

@@ -90,7 +90,7 @@ theorem nm_power_iterate_l (hZFC : M.Models ZFC)
         (fun _ => ⟨a,old.map.projection.output_mem_of_pairMember κp⟩),fun _ => ⟨a,old.map.projection.output_mem_of_pairMember κp⟩⟩
     let η : Env (smdl_structure_l I (R := K) dst.1.2.1) 2 := ⟨Fin.cases w (fun _ => k),fun _ => k⟩
     have ground := nm_measure_transitive_l Z.1 tx κX uX (fun _ => v_subset_mem_l I rank κX) measure
-    have read : Formula.satisfies ζ φ := (nm_measure_sat_l (rt_model_ext_l Z.1 tx h) ζ _ _).mpr ground
+    have read : Formula.satisfies ζ φ := by balance [Iff.mpr, nm_measure_sat_l, rt_model_ext_l, Z.1]
     have truth := (rp_full_source_l hZFC hw oldU src.1 old functions φ cl (Fin.cases v (fun _ => u)) ρ
       (Fin.cases Up (fun _ => κp))).mpr ⟨D,oldU.1.2.1,fun s hs => ⟨⟨ζ.bound,ζ.free⟩,
         Fin.cases (Uconst s hs) (fun _ => κconst s hs),(smem_formula_l I src h φ ζ).mp read⟩⟩

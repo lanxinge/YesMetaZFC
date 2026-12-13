@@ -31,14 +31,14 @@ theorem em_lift_same_l {M : Structure.{u}} {N : Structure.{v}} (ZM : M.Models ZF
       (∀ t x, Qval_d M Q T z G t x → Qval_d N Q' T' z' H (e t) (j x)) ∧
       (Function.Surjective e → Function.Surjective j) := by
   subst Q' T' z'
-  refine ⟨em_lift_l ZM.1 ZN.1 e ee _same,em_lift_injective_l ZM ZN e ee _same _O _g _h,
+  refine ⟨em_lift_l ZM.1 ZN.1 e ee _same,by balance [em_lift_injective_l] ,
     fun φ hc ρ => em_lift_elementary_l ZM ZN e ee _same _O _g _h φ hc ρ,
     fun _ _ => em_lift_value_l ZM.1 ZN.1 e ee _same,?_⟩
   intro onto y
   obtain_dep ⟨t,nt,ty⟩ := value_name_l y
   obtain ⟨s,rfl⟩ := onto t
   obtain_dep ⟨x,sx⟩ := name_value_l (R := T) (z := z) (U := G) ((em_name_l ZM.1 ZN.1 e ee).mpr nt)
-  exact ⟨x,qval_unique_l (em_lift_value_l ZM.1 ZN.1 e ee _same sx) ty⟩
+  exact ⟨x,by balance [qval_unique_l, em_lift_value_l, ZM.1, ZN.1]⟩
 
 variable {M : Structure.{u}} (Z : M.Models ZF) {c X R : M.Domain}
   (s : Smem_d (kp_pair_l (ZF.modelsKP Z)) c X R)
@@ -204,7 +204,7 @@ theorem local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models ZF)
       obtain ⟨a,rfl⟩ := ls y
       exact ⟨a,bij.1.1.1.2 d (k (l a)) x (keep t' _ d ty tq) dx⟩
     · rintro ⟨a,rfl⟩
-      exact kY (l a)
+      balance [kY]
   · rintro ⟨a,y,at',ay,yx⟩
     exact_pack ⟨a,y,at',ay,at' ▸ (yx ▸ eval a y ay),yx⟩
   · rintro ⟨a,y,at',ay,_,yx⟩

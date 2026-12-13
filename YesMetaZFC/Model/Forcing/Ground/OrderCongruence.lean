@@ -34,9 +34,9 @@ theorem extension_order_congr_l (Z : M.Models ZF)
   · change qmem_l x y ↔ qmem_l (f x) (f y)
     refine exists_congr fun s => exists_congr fun t => ?_
     refine ⟨fun ⟨hs,ht,p,hp,h⟩ => ⟨(same s x).mp hs,(same t y).mp ht,p,hp,
-      (mem_force_order_l rel Z (qval_name_l hs) (qval_name_l ht)).mp h⟩,
+      by balance [Iff.mp, mem_force_order_l, qval_name_l]⟩,
       fun ⟨hs,ht,p,hp,h⟩ => ⟨(same s x).mpr hs,(same t y).mpr ht,p,hp,
-      (mem_force_order_l rel Z (qval_name_l hs) (qval_name_l ht)).mpr h⟩⟩
+      by balance [Iff.mpr, mem_force_order_l, qval_name_l]⟩⟩
   · exact exists_congr fun _ => exists_congr fun s => and_congr_right fun _ => and_congr_right fun _ => same s x
 
 end YesMetaZFC.Model.Forcing.Internal

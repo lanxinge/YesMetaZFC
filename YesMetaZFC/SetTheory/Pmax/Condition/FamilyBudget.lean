@@ -280,6 +280,6 @@ theorem co_pmax_prepare_lr_l {ω Ω Λ m B₀ K₀ A z p : M.Domain}
         Co_pmax_lt_d Z P (q.condition_l CM code) := by
   obtain ⟨d⟩ := co_family_budget_l CM hw hΩ hΛ wΛ cof Λm meas (wf.apply m) b₀ k₀ la sub
   obtain_dep ⟨p₁,s,x,v,q,code,hz,hk,hJ,hc,ha⟩ := co_pmax_prepare_budget_l CM d hw wf hΩ zero P
-  exact_pack ⟨p₁,s,x,v,q,code,q.lt_l CM P code hz hc hk hJ ha⟩
+  exact_pack ⟨p₁,s,x,v,q,code,by balance [q.lt_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

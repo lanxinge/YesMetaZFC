@@ -186,7 +186,7 @@ theorem Tg_context_d.round_regular_l {μ K R : M.Domain}
   let a : Fin 10 → Term 38 := fun i => [.bound 0, .bound 5, .bound 7, .bound 14, .bound 15,
     .bound 16, .bound 27, .bound 28, .bound 29, .bound 30].get i
   let ε := Definitional.Env.substitute ρs a
-  have lang : Formula.satisfies ε ee_language0_m := (Formula.satisfies_bind ρs a ee_language0_m).mp language
+  have lang : Formula.satisfies ε ee_language0_m := by balance [Iff.mp, Formula.satisfies_bind]
   have limit := lang
   simp only [ee_language0_m, Formula.satisfies_conj_iff] at limit
   have hκ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 21)).mp
@@ -209,7 +209,7 @@ theorem Tg_context_d.round_members_l {μ K R L W : M.Domain}
   let a : Fin 10 → Term 38 := fun i => [.bound 0, .bound 5, .bound 7, .bound 14, .bound 15,
     .bound 16, .bound 27, .bound 28, .bound 29, .bound 30].get i
   let ε := Definitional.Env.substitute ρs a
-  have lang : Formula.satisfies ε ee_language0_m := (Formula.satisfies_bind ρs a ee_language0_m).mp language
+  have lang : Formula.satisfies ε ee_language0_m := by balance [Iff.mp, Formula.satisfies_bind]
   have limit := lang
   simp only [ee_language0_m, Formula.satisfies_conj_iff] at limit
   have hκ := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (ρ.bound 21)).mp
@@ -222,7 +222,7 @@ theorem Tg_context_d.round_members_l {μ K R L W : M.Domain}
   let t : Fin 10 → Term 38 := fun i => [.bound 0, .bound 11, .bound 10, .bound 12, .bound 8,
     .bound 13, .bound 2, .bound 15, .bound 17, .bound 18].get i
   let θ := Definitional.Env.substitute ρs t
-  have real : Formula.satisfies θ tt_realized0_m := (Formula.satisfies_bind ρs t tt_realized0_m).mp real
+  have real : Formula.satisfies θ tt_realized0_m := by balance [Iff.mp, Formula.satisfies_bind]
   simp only [tt_realized0_m, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff] at real
   obtain_dep ⟨_, hn, _, _, _, pool, truth⟩ := real
@@ -236,7 +236,7 @@ theorem Tg_context_d.round_members_l {μ K R L W : M.Domain}
       Formula.satisfies_mem_iff, Formula.satisfies_conj_iff] at truth
     intro x hx
     exact ((truth ⟨x, fs.transitive (p 34) (ρ.bound 34).property x hx⟩).mp hx).1
-  exact ⟨all 4, all 5, rank.subset_mem_l owner.transitive hW hPW huX sub⟩
+  exact ⟨all 4, all 5, by balance [rank.subset_mem_l owner.transitive]⟩
 
 end
 variable (hZFC : M.Models ZFC)

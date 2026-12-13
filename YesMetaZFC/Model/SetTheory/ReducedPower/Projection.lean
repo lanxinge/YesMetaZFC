@@ -141,15 +141,15 @@ theorem rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o₀
     intro i hi
     obtain_dep ⟨g, hg, hig⟩ := ha₀.2.2 i hi
     obtain_dep ⟨B, _, hgp⟩ := hM₀.map.projection.2.2 g hg
-    exact_pack ⟨g, B, hig, (rf_fun_mem_l I hZF.1 hX hm hD₀).mpr (s₀ g hg), hgp, eval₀ i hi g B hig hgp⟩
+    exact_pack ⟨g, B, hig, (rf_fun_mem_l I hZF.1 hX hm hD₀).mpr (s₀ g hg), hgp, by balance [eval₀]⟩
   have r₁ : Rs_eval_d I ω D₁ X R p₁ a₁ u₁ := by
     intro i hi
     obtain_dep ⟨g, hg, hig⟩ := ha₀.2.2 i hi
     obtain_dep ⟨B, _, hgp⟩ := hM₀.map.projection.2.2 g hg
     obtain_dep ⟨g', hg', hgg⟩ := hK.2.2 g hg
     obtain_dep ⟨C, _, hgp'⟩ := hM₁.map.projection.2.2 g' hg'
-    exact_pack ⟨g', C, (comp i g').mpr ⟨hi, g, hig, hgg⟩, (rf_fun_mem_l I hZF.1 hX hm hD₁).mpr (s₁ g' hg'), hgp',
-      image i hi B C (eval₀ i hi g B hig hgp) (lift g g' B C hgg hgp hgp')⟩
+    exact_pack ⟨g', C, (comp i g').mpr ⟨hi, g, hig, hgg⟩, by balance [Iff.mpr, rf_fun_mem_l, hZF.1, s₁] , hgp',
+      by balance [image, eval₀, lift]⟩
   have point v w (hvw : Rd_entry_d v w t) f :
       Pe_assign_d I ω D₀ X R a₀ f w ↔ Pe_assign_d I ω D₁ X R a₁ f v := by
     constructor
@@ -157,7 +157,7 @@ theorem rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o₀
       obtain_dep ⟨g, x, hig, _, hwx, hix⟩ := h i hi
       have hg := ha₀.output_mem_of_pairMember hig
       obtain_dep ⟨g', hg', hgg⟩ := hK.2.2 g hg
-      exact_pack ⟨g', x, (comp i g').mpr ⟨hi, g, hig, hgg⟩, (rf_fun_mem_l I hZF.1 hX hm hD₁).mpr (s₁ g' hg'),
+      exact_pack ⟨g', x, (comp i g').mpr ⟨hi, g, hig, hgg⟩, by balance [Iff.mpr, rf_fun_mem_l, hZF.1, s₁] ,
         (rf_val_mem_l I hZF.1 hX hm ((hG₁ g').mp hg').1).mpr
           ((((hk g g').mp hgg).2.2.value_l ht.1 ((hG₀ g).mp hg).2 hvw).mpr
             ((rf_val_mem_l I hZF.1 hX hm ((hG₀ g).mp hg).1).mp hwx)), hix⟩

@@ -510,9 +510,7 @@ theorem witnessSupport_eliminatePersistentWitness
           (witnessSort, witnessIndex) ∉
             HenkinSignature.Formula.witnessSupport sentence := by
         intro hMem
-        exact hTheoryAvoids hTheory
-          ((HenkinSignature.Formula.mem_witnessSupport_iff
-            witnessSort witnessIndex sentence).mp hMem)
+        balance [hTheoryAvoids, Iff.mp, HenkinSignature.Formula.mem_witnessSupport_iff]
       simpa [witnessSupport, eliminatePersistentWitness,
         HenkinSignature.Formula.witnessSupport_fromSentence] using
         (HenkinSignature.withoutWitness_eq_self_of_not_mem hNotMem).symm

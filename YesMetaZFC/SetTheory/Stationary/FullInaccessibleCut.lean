@@ -38,9 +38,9 @@ theorem fe_inaccessible_cut_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
   have κW := src cκ
   have κδ := ZF.v_ordinal_height_l ZN rW reg.isCardinal.1 κW
   let nW : Nonempty {x // (ft_structure_l Z order g).mem x W} := ⟨⟨w,src cw⟩⟩
-  let nU : Nonempty {x // E.mem x U} := ⟨⟨w',cw.target_l Z order g iso⟩⟩
+  let nU : Nonempty {x // E.mem x U} := ⟨⟨w',by balance [cw.target_l]⟩⟩
   let ρ : Env (rt_model_l W nW) 3 := ⟨Fin.cases ⟨X,src cX⟩ (Fin.cases ⟨κ,κW⟩ (fun _ => ⟨w,src cw⟩)),fun _ => ⟨w,src cw⟩⟩
-  let η : Env (rt_model_l U nU) 3 := ⟨Fin.cases ⟨X',cX.target_l Z order g iso⟩ (Fin.cases ⟨κ',cκ.target_l Z order g iso⟩ (fun _ => ⟨w',cw.target_l Z order g iso⟩)),fun _ => ⟨w',cw.target_l Z order g iso⟩⟩
+  let η : Env (rt_model_l U nU) 3 := ⟨Fin.cases ⟨X',by balance [cX.target_l]⟩ (Fin.cases ⟨κ',by balance [cκ.target_l]⟩ (fun _ => ⟨w',by balance [cw.target_l]⟩)),fun _ => ⟨w',by balance [cw.target_l]⟩⟩
   have move φ closed := fe_collapse_truth_l C hw above regular strong rank carrier order g quot iso
     hW nW nU φ closed ρ η (Fin.cases cX (Fin.cases cκ (fun _ => cw)))
   have tU := v_transitive_l K rU

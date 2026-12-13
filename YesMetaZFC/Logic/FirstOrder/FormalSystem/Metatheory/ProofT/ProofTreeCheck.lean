@@ -22,7 +22,7 @@ theorem nodeChecked_sound {T : SetTheory} {axioms : AxiomPresentation T} (decode
   have smaller : values i < code := by
     rw [hCode]
     balance [payload_bound]
-  exact nodeChecked_sound decoder (values i) (hChildren i hi)
+  balance [nodeChecked_sound, values, hChildren]
 termination_by code
 decreasing_by assumption
 
@@ -123,7 +123,7 @@ theorem nodeChecked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decod
     (codec : AxiomCodec decoder) {free : SetContext} {formula : SetOpenFormula free}
     (proof : ProofCertificate axioms free formula) :
     ObjectProofTree.nodeChecked (localCheck decoder) (encode codec proof) = true := by
-  balance [nodeChecked_encode_with, localCheck, localCheck_encode]
+  balance [nodeChecked_encode_with, localCheck_encode]
 
 theorem checked_encode {T : SetTheory} {axioms : AxiomPresentation T} {decoder : AxiomDecoder axioms}
     (codec : AxiomCodec decoder) (proof : ClosedProofCertificate axioms) :

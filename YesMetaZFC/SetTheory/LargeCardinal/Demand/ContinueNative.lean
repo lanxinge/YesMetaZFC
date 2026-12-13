@@ -232,7 +232,7 @@ theorem Er_rank_cut_at_d.demand_double_l
     have rankV := (rr_rank_native_l I mp.2.1 hP ⟨l,common.right_rank.1⟩
       ⟨V,common.right_rank.2.1⟩).mp common.right_rank
     have high := (loc.ordinals_l hP source.transitive source.code).2
-    have hχ : Pn.mem (ε.bound 43) L₂ := by balance [high.transitive, ε.bound]
+    have hχ : Pn.mem (ε.bound 43) L₂ := by balance [high.transitive]
     exact ordinal_down_l hP (v_ordinal_l (kp_pair_l hP) rankV) high
       (fun x hx => historyBound x.val hx) hχ
   have omega' := numbers.omega_l I (ZF.modelsKP hZF) tree.omega hP.1
@@ -424,7 +424,7 @@ theorem Er_rank_cut_at_d.demand_double_l
         (Fin.cases ((restrict.2 _ _).mp aPoint).2 (fun i => Fin.elim0 i)))
   have wLowH : Rd_entry_d (ι'.bound 0).val VH₀ RH :=
     (congrArg Subtype.val (links 0)).symm ▸ insideH _ _ omegaLow omegaH
-  have aLowH : Rd_entry_d (ι'.bound 6).val VH₀ RH := insideH _ _ lettersLow aPoint
+  have aLowH : Rd_entry_d (ι'.bound 6).val VH₀ RH := by balance [insideH]
   have numsIssued : Rr_layer_d I Ω H RH (ι'.bound 0).val zh :=
     (congrArg Subtype.val (links 0)).symm ▸ numsTarget
   obtain_dep ⟨b,pair,answer,keys⟩ := commonH.demand_answer_l hZF tree.omega root mp mh fromP rootH

@@ -192,7 +192,7 @@ theorem Fp_prefix_d.zero_comparison_l {ω A o C S Q T : M.Domain} (stage : Fp_pr
       obtain_dep ⟨ep,ex⟩ := (entries p x).mp px
       obtain_dep ⟨eq,ey⟩ := (entries q y).mp qy
       subst p x q y
-      exact O.refl o hoC
+      balance [O.refl]
     · intro p q x y px qy _
       obtain_dep ⟨ep,ex⟩ := (entries p x).mp px
       obtain_dep ⟨eq,ey⟩ := (entries q y).mp qy

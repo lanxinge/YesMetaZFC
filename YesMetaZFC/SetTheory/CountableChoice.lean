@@ -88,7 +88,7 @@ theorem dc_uniformize_l (hZF : M.Models ZF) {ω X R : M.Domain} (hω : M.IsOmega
       obtain_dep ⟨t, hit, ht⟩ := (sat i y).mp hy
       exact (I.injective hs (hG.1.2 i t s hit his ▸ ht)).2)
     (fun i x _ hx => (val i x hx).1)
-  exact ⟨F, fn0_of_function_l (ZF.modelsKP hZF) hf, fun i x hx => (val i x ((spec i x).mp hx).2).2⟩
+  exact ⟨F, by balance [fn0_of_function_l] , fun i x hx => (val i x ((spec i x).mp hx).2).2⟩
 
 theorem dc_uniformize_formula_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
     {ω X : M.Domain} (hω : M.IsOmega ω) (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)

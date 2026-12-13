@@ -24,7 +24,7 @@ theorem ZF.finite_choice_l (Z : M.Models ZF) {ω R Y n : M.Domain} (hw : M.IsOme
   let φ : UnarySchema 2 := {code := closedₛ fch_on_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest}
   have sat j : φ.denote ρ j ↔ Fch_on_d I R Y j := readₛ fch_on_sat_l I Z.1 ..
   have all : ∀ j, M.mem j ω → Fch_on_d I R Y j := by
-    apply hw.induction (Fch_on_d I R Y)
+    refine_balance [hw.induction]
     · obtain_dep ⟨D, hd⟩ := ZF.separation_exists_d Z φ ρ ω
       exact ⟨D, fun j => (hd j).trans (and_congr_right fun _ => sat j)⟩
     · intro z hz _
@@ -40,7 +40,7 @@ theorem ZF.finite_choice_l (Z : M.Models ZF) {ω R Y n : M.Domain} (hw : M.IsOme
       · exact I.unique tag' tag ▸ sub q hq
       · obtain ⟨q, tag', hq⟩ := jy
         exact I.unique tag' tag ▸ hq
-  exact all n nw h
+  balance [all]
 
 /-- 把有穷行上的可定义关系收集为实际选择图。 -/
 theorem ZF.finite_uniformize_l (Z : M.Models ZF) {ω n Y : M.Domain} (hw : M.IsOmega ω)

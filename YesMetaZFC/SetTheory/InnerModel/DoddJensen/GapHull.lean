@@ -43,7 +43,7 @@ theorem Dj_hull_map_d.below_l {a X : M.Domain} (hw : M.IsOmega ω)
   have ab : M.mem a B := by
     rcases KP.ordinal_trichotomy_l k oa h.limit.1 with eq | lt | gt
     · exact eq.symm ▸ kb
-    · exact h.trans κ kb a lt
+    · balance [h.trans]
     · exact (low (ja_value_ordinals_l K oa lx κ gt)).elim
   let N := rt_model_l B h.toLr_map_d.ne_l
   let d : N.Domain := ⟨a, ab⟩
@@ -74,7 +74,7 @@ theorem Dj_hull_map_d.small_gap_l {T : M.Domain} (hw : M.IsOmega ω) (inf : M.Is
   have wk : M.mem ω κ := by
     rcases (ZF.omega_cardinal_l I Z hw).eq_or_mem_of_cardinalLessOrEqual Z I inf.1 inf.2 with eq | lt
     · exact eq.symm ▸ h.lower
-    · exact h.limit.1.transitive μ h.lower ω lt
+    · balance [h.limit.1.transitive, h.lower]
   obtain_dep ⟨a, X, Y, R, oa, lx, step, low, ry, rel, miss, st⟩ := h.gap_l Z hw u sq wk no sub
   obtain_dep ⟨b, ob, ab⟩ := KP.ordinal_successor_l k oa
   obtain_dep ⟨W, lw⟩ := ja_value_exists_l K U b

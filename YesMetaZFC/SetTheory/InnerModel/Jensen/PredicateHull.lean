@@ -29,7 +29,7 @@ theorem ra_hull_collapse_l (Z : M.Models ZFC) {ω κ U A T : M.Domain} (hw : M.I
   obtain_dep ⟨B, D, F, j, hb, hf, he, hj, inv, pred⟩ := spred_selem_collapse_l z hw hu hm sub elem
   obtain ⟨g, hg⟩ := size
   exact ⟨X, B, D, F, j, seed, sub.subset, ZF.exists_compositionInjection z I hj.1 hg,
-    hb, spred_rud_closed_l I z hw he hb hu hc, hf, he, inv, pred⟩
+    hb, by balance [spred_rud_closed_l] , hf, he, inv, pred⟩
 
 theorem jp_hull_collapse_l (Z : M.Models ZFC) {ω κ a U T : M.Domain} (hw : M.IsOmega ω)
     (hκ : M.IsInfiniteCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l Z))) ω κ)

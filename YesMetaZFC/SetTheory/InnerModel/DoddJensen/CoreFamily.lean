@@ -52,7 +52,7 @@ theorem Dj_target_d.image_l (k : M.Models KP) (l : N.Models KP) (e : M.Domain �
     {i s Y V : M.Domain} (p : Dj_target_d k i s Y V) : Dj_target_d l (e i) (e s) (e Y) (e V) := by
   obtain_dep ⟨D, X, U, a, ⟨t, ht, gt⟩, h⟩ := p
   exact ⟨e D, e X, e U, e a, ⟨e t, image_kpair_l e full ht, image_kpair_l e full gt⟩,
-    h.image_l k l e ei full⟩
+    by balance [h.image_l]⟩
 
 variable (k : M.Models KP) in
 private set_predicate Dj_iter_carrier_d / dj_iter_carrier_m (i s Y) in M using k :=

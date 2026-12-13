@@ -106,7 +106,7 @@ theorem ra_macro_iff_l (Z : M.Models ZF) {A X Y : M.Domain} :
       exact ra_cut_unique_l h.1 hc hy ▸ hz⟩
     obtain ⟨W, hw'⟩ := ja_step_exists_l K A X
     obtain_dep ⟨P, G, hg, zero, succ, _, _, hW⟩ := ja_step_finite_l Z hw tx hw'
-    have eq : W = Y := h.1.eq_of_same_members W Y (fun t => ⟨ja_step_le_l K hXY hx closed hw' t, fun ht => by
+    have eq : W = Y := h.1.eq_of_same_members W Y (fun t => ⟨by balance [ja_step_le_l K hXY] , fun ht => by
       obtain_dep ⟨n, _, F, _, hf, i, _, U, _, hi, ht⟩ := reach t ht
       obtain_dep ⟨e, _, he, hX⟩ := hf.2.2.1
       refine (hW t).mpr ⟨i, U, ra_finite_agree_l Z hw hf.1 hf.2.1 ⟨e, he, hX⟩ ?_ hg zero succ i U hi, ht⟩
@@ -166,7 +166,7 @@ theorem spred_macro_image_l (Z : M.Models ZF) {ω C A D B j X U Y V : M.Domain}
   let row (y x a : M.Domain) : Env M 3 := ⟨Fin.cases y (Fin.cases x (fun _ => a)), fun _ => y⟩
   let p : Formula 1 3 := ra_macro_m (.bound 2) (.bound 1) .newest
   have read (y x a : M.Domain) : Formula.satisfies (row y x a) p ↔ Ra_macro_d a x y := by
-    balance [ra_macro_sat_l, row]
+    balance [ra_macro_sat_l]
   exact (ra_macro_trace_l Z he).symm.trans ((read Y X E).symm.trans
     ((spred_delta_l I Z hw ed hc hd p (ra_macro_m_freeClosed _ _ _ rfl rfl rfl) (ra_macro_delta_l ..)
       (row Y X E) (row V U F) (Fin.cases hy (Fin.cases hx (fun _ => hEF)))).trans

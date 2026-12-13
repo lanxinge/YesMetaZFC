@@ -40,7 +40,7 @@ theorem ec_support_rank_l {ω κ K Y R L V S A : M.Domain}
     obtain_dep ⟨n, hn, fn⟩ := (seq a).mp (fa.bound_l hia).2
     obtain_dep ⟨j, hj, x, _, pair⟩ := (fn0_of_function_l (ZF.modelsKP hZF) fn).1 p hp
     obtain_dep ⟨k, hk⟩ := cover i a j x hia ⟨p, pair, hp⟩
-    exact ⟨j, owner.omega.transitive (ZF.modelsKP hZF) n hn j hj, x, bounded k x hk, pair⟩)
+    exact ⟨j, by balance [owner.omega.transitive, ZF.modelsKP] , x, bounded k x hk, pair⟩)
   exact rank.relation_mem_l owner.transitive hV limit hωV hBV hA (fun p hp => by
     obtain_dep ⟨i, hi, a, _, pair⟩ := fa.1 p hp
     exact ⟨i, hi, a, (values a).mpr ⟨i, p, pair, hp⟩, pair⟩)
@@ -172,7 +172,7 @@ theorem It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W : M.D
   obtain ⟨L₀, hL₀⟩ := ZF.fseq_space_exists_l I hZF hω L
   have hN := fn0_of_function_l (ZF.modelsKP hZF) hn
   have hNL := hN.mono_target_l (fun a ha => (hL₀ a).mpr (((h.indices a).mp ha).elim
-    fun n hh => ⟨n, hh.1, fn0_function_l (ZF.modelsKP hZF) hh.2.1⟩))
+    fun n hh => ⟨n, hh.1, by balance [fn0_function_l, hh.2.1]⟩))
   -- 每条边直接选取所属测度中的见证集，避免把背景分离集误认为源内集合。
   let η := (((((((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push L).push X).push R).push H).push G).push N).push F
   let test : BinarySchema 8 := { code := closedₛ .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
@@ -457,7 +457,7 @@ theorem It_ultra_d.closed_l {ω κ K X R K' Y R' L F c d N S j : M.Domain}
     have faJ := fa.retarget_l (fun n x hnx => ((hn.2 x J).mp (boundJ n x hnx)).2.2)
     have hA := ownerClose J hJY a faJ
     have fa' := faJ.mono_target_l (fun a ha => (seq a).mpr (((system.indices a).mp ha).elim
-      fun n h => ⟨n, h.1, fn0_function_l (ZF.modelsKP hZF) h.2.1⟩))
+      fun n h => ⟨n, h.1, by balance [fn0_function_l, h.2.1]⟩))
     have hAW := ec_support_rank_l hZF owner hLY hL hωL bound hWY rank hA seq fa'
     have hAN := hN W₀ level.member a hAW
     refine ⟨a, (rf_fun_mem_l I hZF.1 hN hn target.omega_mem).mpr ⟨hAN, J, hJN, faJ⟩, ?_⟩

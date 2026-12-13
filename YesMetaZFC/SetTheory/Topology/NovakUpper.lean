@@ -115,6 +115,6 @@ theorem os_novak_omega2_l (Z : M.Models ZFC) {ω κ ν c P S τ G} (hw : M.IsOme
   obtain ⟨f, fi⟩ := ZF.exists_inclusionInjection h I vc
   obtain ⟨T, mat⟩ := nv_refining_matrix_l I Z hw sc space.power gc hd
   obtain ⟨J, data⟩ := nv_pieces_l I Z hw kr sc.2.1 space.power pc (ZF.exists_compositionInjection h I fi eb.1) mat
-  exact ⟨os_novak_omega1_l I Z hw sc space, nv_open_tails_l I Z hw vr sv.2.1 space data⟩
+  exact ⟨by balance [os_novak_omega1_l] , by balance [nv_open_tails_l, sv.2.1]⟩
 
 end YesMetaZFC.SetTheory.Topology

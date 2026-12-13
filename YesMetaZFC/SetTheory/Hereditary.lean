@@ -56,7 +56,7 @@ theorem h_exists_l (hZF : M.Models ZF) {κ} (hκ : M.IsCardinal I κ) : ∃ H, H
 theorem h_transitive_l (hZF : M.Models ZF) {κ H} (hH : H_d I κ H) : M.TransitiveSet H := by
   intro x hx y hy
   obtain_dep ⟨T, μ, hT, hμ, ht⟩ := (hH x).mp hx
-  exact (hH y).mpr (hmem_of_transitive_l I hZF hT.1 (hT.1 x hT.2.1 y hy) hμ ht)
+  balance [Iff.mpr, hH, hmem_of_transitive_l, hT.1, hT.2.1]
 
 /-- 小传递集合的任意子集也遗传小；追加该子集只增加一个基数槽位。 -/
 theorem hmem_of_subset_l (hZF : M.Models ZF) {κ T μ D} (hκ : M.IsLimitOrdinal κ)

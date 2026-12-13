@@ -134,7 +134,7 @@ theorem ssy_path_m {T : Nat → Bool} (ht : ssy_d A T)
         · simp
         · intro i hi _; simp [Nat.testBit_mod_two_pow,show i < j.val by simpa using hi]
       rw [e',← path_take r.testBit jn,e]
-      exact pref l htl _
+      balance [pref]
   obtain_dep ⟨b,nb,hb⟩ := overspill_m h (non.imp (fun _ nu i e => nu ⟨i,e⟩)) φ ((Env.empty.pushFree a)) finite
   obtain_dep ⟨w,hw⟩ := (sat b).mp hb
   let r := fun i => decide (StdBit.bit_d w i)

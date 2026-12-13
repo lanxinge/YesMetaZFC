@@ -92,9 +92,9 @@ private theorem co_image_hull_exists_iff_l {ω κ c H R A X : M.Domain}
     exact mem.trans ((h α ακ).trans mem.symm)
   constructor
   · rintro ⟨Y,yH,cnt,xy,tr,⟨d,S,ss,el⟩,cap⟩
-    exact_pack ⟨e Y,sub.mpr yH,(co_image_card_iff_l Z ZN e inj full powers).mp cnt,sub.mpr xy,(trace Y).mp tr,
-      ⟨e d,e S,image_ssub_l e inj full K KN ss,(image_selem_iff_l e inj full Z ZN hw hwN ss).mp el⟩,
-      (co_image_capture_iff_l e inj full powers).mp cap⟩
+    exact_pack ⟨e Y,sub.mpr yH,by balance [Iff.mp, co_image_card_iff_l] ,sub.mpr xy,(trace Y).mp tr,
+      ⟨e d,e S,by balance [image_ssub_l] ,by balance [Iff.mp, image_selem_iff_l]⟩,
+      by balance [Iff.mp, co_image_capture_iff_l]⟩
   · rintro ⟨Y,yH,cnt,xy,tr,⟨d,S,ss,el⟩,cap⟩
     obtain ⟨U,rfl⟩ := powers H Y yH
     obtain_dep ⟨x,xU⟩ := ss.target.2.1
@@ -103,9 +103,9 @@ private theorem co_image_hull_exists_iff_l {ω κ c H R A X : M.Domain}
     have src' := image_smem_l e inj full K KN src
     have sub₀' := image_ssub_l e inj full K KN sub₀
     obtain_dep ⟨ceq,_⟩ := smem_unique_l J ZN.1 (smem_sub_l J src' sub₀') (smem_sub_l J src' ss)
-    exact_pack ⟨U,sub.mp yH,(co_image_card_iff_l Z ZN e inj full powers).mpr cnt,sub.mp xy,(trace U).mpr tr,
+    exact_pack ⟨U,sub.mp yH,by balance [Iff.mpr, co_image_card_iff_l] ,sub.mp xy,(trace U).mpr tr,
       ⟨c₀,R₀,sub₀,(image_selem_iff_l e inj full Z ZN hw hwN sub₀).mpr (ceq.symm ▸ el)⟩,
-      (co_image_capture_iff_l e inj full powers).mpr cap⟩
+      by balance [Iff.mpr, co_image_capture_iff_l]⟩
 
 /-- 原壳层的坏壳断言在保留旧集合子集的实际扩张中绝对。 -/
 theorem co_bad_hull_image_iff_l {ω κ H A X : M.Domain}
@@ -124,8 +124,7 @@ theorem co_bad_hull_image_iff_l {ω κ H A X : M.Domain}
     exact neg c₀ R₀ src ((co_image_hull_exists_iff_l Z ZN e inj full powers hw hwN src).mpr
       (ceq.symm ▸ Req.symm ▸ bad))
   · intro neg c R sm bad
-    exact neg (e c) (e R) (image_smem_l e inj full K KN sm)
-      ((co_image_hull_exists_iff_l Z ZN e inj full powers hw hwN sm).mp bad)
+    balance [neg, image_smem_l, Iff.mp, co_image_hull_exists_iff_l]
 
 /-- 同一实际目录随幂闭值域比较保持精确成员规格。 -/
 theorem co_bad_catalog_image_iff_l {ω κ H A D : M.Domain}
@@ -136,11 +135,11 @@ theorem co_bad_catalog_image_iff_l {ω κ H A D : M.Domain}
     constructor
     · intro h
       obtain ⟨Y,yD,rfl⟩ := (full D X).mp h
-      exact (co_bad_hull_image_iff_l Z ZN e inj full powers hw hwN).mp ((d Y).mp yD)
+      balance [Iff.mp, co_bad_hull_image_iff_l, ((d Y).mp yD)]
     · intro h
       obtain ⟨Y,rfl⟩ := powers H X h.1
-      exact (image_member_l e inj full).mpr
-        ((d Y).mpr ((co_bad_hull_image_iff_l Z ZN e inj full powers hw hwN).mpr h))
+      balance [Iff.mpr, image_member_l,
+        ((d Y).mpr ((co_bad_hull_image_iff_l Z ZN e inj full powers hw hwN).mpr h))]
   · intro d X
     exact (image_member_l e inj full).symm.trans ((d (e X)).trans
       (co_bad_hull_image_iff_l Z ZN e inj full powers hw hwN).symm)
@@ -192,8 +191,7 @@ theorem co_bad_rank_generic_l {ω χ W B R z b : M.Domain} (hw : M.IsOmega ω)
       ((hH₀ (j a)).mpr ((ran (j a)).mp ⟨a,rfl⟩)) x sub))
   have imageω {a : F.Domain} (wa : F.IsOmega a) : E.IsOmega (j a) :=
     image_omega_kp_l j inj full ZF₀ (ZF.modelsKP ZE) wa
-  have ew : E.IsOmega (e ω) :=
-    image_omega_kp_l e hi he Z (ZF.modelsKP ZE) hw
+  have ew : E.IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP, Z]
   obtain ⟨v,vω⟩ := ZF.exists_omega ZF₀
   have ve : j v = e ω := (imageω vω).eq_l ZE.1 ew
   have omega a (ha : j a = e ω) : F.IsOmega a := (inj (ha.trans ve.symm)).symm ▸ vω

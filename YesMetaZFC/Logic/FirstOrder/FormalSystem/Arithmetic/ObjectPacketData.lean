@@ -79,9 +79,8 @@ theorem list_field_le {head : Nat} {fields : List Nat} (h : head ∈ fields) : h
         (Nat.le_trans (ProofCode.right_le_godel_pair_value _ _) (Nat.le_succ _)))
 
 theorem field_le (tag : Nat) {field : Nat} {fields : List Nat} (h : field ∈ fields) :
-    field ≤ nodeValue tag fields :=
-  Nat.le_trans (list_field_le h)
-    (Nat.le_trans (ProofCode.right_le_godel_pair_value _ _) (Nat.le_succ _))
+    field ≤ nodeValue tag fields := by
+  balance [Nat.le_trans, (list_field_le h), ProofCode.right_le_godel_pair_value, Nat.le_succ]
 
 noncomputable def Expr.addConst {n : Nat} : Nat → Expr n → Expr n
   | 0, input => input

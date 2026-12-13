@@ -70,7 +70,7 @@ theorem pair (hM : Theory.Models M theory) (left right : Carrier M) :
     _root_.YesMetaZFC.SetTheory.Definitional.Project.Formula.pairArguments] at hAx
   change (∀ left right : Carrier M, ∃ output : Carrier M,
     ∀ element, membership M element output ↔ element = left ∨ element = right) at hAx
-  exact hAx left right
+  balance [hAx]
 
 theorem union (hM : Theory.Models M theory) (family : Carrier M) :
     ∃ output : Carrier M, ∀ element, membership M element output ↔
@@ -90,7 +90,7 @@ theorem union (hM : Theory.Models M theory) (family : Carrier M) :
   change (∀ family : Carrier M, ∃ output : Carrier M,
     ∀ element, membership M element output ↔
       ∃ member, membership M member family ∧ membership M element member) at hAx
-  exact hAx family
+  balance [hAx]
 
 theorem power (hM : Theory.Models M theory) (input : Carrier M) :
     ∃ output : Carrier M, ∀ subset, membership M subset output ↔
@@ -110,7 +110,7 @@ theorem power (hM : Theory.Models M theory) (input : Carrier M) :
   change (∀ input : Carrier M, ∃ output : Carrier M,
     ∀ subset, membership M subset output ↔
       ∀ element, membership M element subset → membership M element input) at hAx
-  exact hAx input
+  balance [hAx]
 
 theorem singleton (hM : Theory.Models M theory) (input : Carrier M) :
     ∃ output : Carrier M, ∀ element, membership M element output ↔ element = input := by

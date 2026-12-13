@@ -30,14 +30,14 @@ theorem inj_name_no_collision_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {
   have bad : Formula.satisfies ρ (.falsum : Formula 1 10) := by
     have hα : α.FreeClosed := by
       simp only [α, Definitional.Formula.FreeClosed]
-      exact ⟨inj_name_closed_l _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl, ⟨rfl, rfl⟩,
-        below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-        collision_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl⟩
+      exact ⟨by balance [inj_name_closed_l, Eq.refl] , ⟨rfl, rfl⟩,
+        by balance [below_m_freeClosed, Eq.refl] ,
+        by balance [collision_m_freeClosed, Eq.refl]⟩
     apply source_of_generics_l α .falsum hα (by simp [Definitional.Formula.FreeClosed])
       (.bound 9) (.bound 8) (.bound 7) (.bound 0) rfl rfl rfl rfl
       (fun N hN η L hr U hU hpU => ?_) hZF ρ O hp.1 hp.2.1 ((spec M hZF.1 ρ).mpr ⟨h, hb, hp, hc⟩)
     obtain_dep ⟨hf, hbN, hpb, x, y, v, _, _, _, hyv, hy, hv⟩ := (spec N hN.1 η).mp hr
-    have hbU : U (η.bound 6) := hU.upward (η.bound 0) (η.bound 6) hpU hbN hpb.2.2
+    have hbU : U (η.bound 6) := by balance [hU.upward, η.bound, hpb.2.2]
     obtain_dep ⟨e, he, hm, hi⟩ := check_map_l L hN hU hbU
     obtain ⟨T, ht⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.1
     obtain ⟨W, hw⟩ := name_value_l (R := η.bound 8) (z := η.bound 7) (U := U) hf.2.1
@@ -81,13 +81,13 @@ theorem inj_name_value_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b t w f
     rfl
   have hα : α.FreeClosed := by
     simp only [α, Definitional.Formula.FreeClosed]
-    exact_pack ⟨inj_name_closed_l _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl, ⟨rfl, rfl⟩,
-      check_m_freeClosed _ _ _ rfl rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-      check_m_freeClosed _ _ _ rfl rfl rfl, mem_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩
+    exact_pack ⟨by balance [inj_name_closed_l, Eq.refl] , ⟨rfl, rfl⟩,
+      check_m_freeClosed _ _ _ rfl rfl rfl, by balance [below_m_freeClosed, Eq.refl] ,
+      check_m_freeClosed _ _ _ rfl rfl rfl, by balance [mem_force_m_freeClosed, Eq.refl]⟩
   have hβ : β.FreeClosed := by
     simp only [β, Definitional.Formula.FreeClosed]
-    exact ⟨⟨rfl, rfl⟩, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-      value_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl⟩
+    exact ⟨⟨rfl, rfl⟩, by balance [below_m_freeClosed, Eq.refl] ,
+      by balance [value_m_freeClosed, Eq.refl]⟩
   apply (out M hZF.1 ρ).mp
   apply source_of_generics_l α β hα hβ (.bound 10) (.bound 9) (.bound 8) (.bound 2) rfl rfl rfl rfl
     (fun N hN η L hr U hU hpU => ?_) hZF ρ O hp.1 hp.2.1 ((raw M hZF.1 ρ).mpr ⟨h, hb, hX, hp, hx, hs⟩)

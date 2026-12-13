@@ -24,10 +24,10 @@ theorem checked_iff (packet output : Nat) : checked packet output = true ↔
   constructor
   · intro h
     obtain_dep ⟨certificate, hDecode, hValue⟩ := Option.map_eq_some_iff.mp (of_decide_eq_true h)
-    exact ⟨certificate, (ReducedAxiomPacket.decode_eq_some_iff packet certificate).mp hDecode, hValue⟩
+    exact ⟨certificate, by balance [Iff.mp, ReducedAxiomPacket.decode_eq_some_iff] , hValue⟩
   · rintro ⟨certificate, hPacket, hValue⟩
     exact decide_eq_true (Option.map_eq_some_iff.mpr
-      ⟨certificate, (ReducedAxiomPacket.decode_eq_some_iff packet certificate).mpr hPacket, hValue⟩)
+      ⟨certificate, by balance [Iff.mpr, ReducedAxiomPacket.decode_eq_some_iff] , hValue⟩)
 
 noncomputable def entries : List ObjectFiniteTable.Entry := ObjectFiniteAxioms.entries basis.axioms key
 
@@ -72,16 +72,14 @@ theorem negative (packet output : Nat) (h : checked packet output = false) :
     apply hNo
     apply Option.map_eq_some_iff.mpr
     refine ⟨.inl certificate, ?_, hValue⟩
-    apply (ReducedAxiomPacket.decode_eq_some_iff packet _).mpr
-    exact hPacket
+    balance [Iff.mpr, ReducedAxiomPacket.decode_eq_some_iff]
   · apply ObjectFiniteTable.negative intrinsic_zfc_certificate_core
     intro entry hEntry hPacket hValue
     obtain ⟨index, _, rfl⟩ := List.mem_map.mp hEntry
     apply hNo
     apply Option.map_eq_some_iff.mpr
     refine ⟨.inr index, ?_, hValue⟩
-    apply (ReducedAxiomPacket.decode_eq_some_iff packet _).mpr
-    exact hPacket.symm
+    balance [Iff.mpr, ReducedAxiomPacket.decode_eq_some_iff, hPacket.symm]
 
 noncomputable def binaryTest : ObjectBinaryTest.Test intrinsic_zfc_theory where
   condition := template

@@ -230,7 +230,7 @@ theorem sp_packets_positive_l (Z : M.Models ZF) {ω W B J X} (hω : M.IsOmega ω
   rcases mode with ⟨_, fin⟩ | ⟨⟨A, hA⟩, _, w⟩
   · obtain ⟨b, hb, bound⟩ := (fe_fin_iff_bound_l I Z hω (fun x hx => hW x (hX x hx))).mp ((fin X).mp hx).2
     obtain ⟨n, T, hn, hnb, hTX, ⟨⟨x, hx⟩, _⟩, h⟩ := many b hb
-    exact h x hx (ge hb hn hnb x (bound x (hTX x hx)))
+    balance [h, ge, bound, hTX]
   · obtain ⟨b, hb, bound⟩ := ((w X).mp hx).2
     obtain ⟨n, T, hn, hnb, hTX, big, _⟩ := many b hb
     have large := (sp_big_mono_l I Z big hTX).2.resolve_left (fun h => h A hA)

@@ -20,7 +20,7 @@ noncomputable def degree_l (n : Nat) : Nat := product_l n + 1
 private theorem product_pos_l (n : Nat) : 0 < product_l n := by
   induction n with
   | zero => decide
-  | succ n h => exact Nat.mul_pos h (Nat.succ_pos _)
+  | succ n h => balance [Nat.mul_pos, Nat.succ_pos]
 
 theorem degree_gt_l (n : Nat) : 1 < degree_l n := Nat.succ_lt_succ (product_pos_l n)
 
@@ -46,7 +46,7 @@ private theorem degree_dvd_m {i n : Nat} (h : i < n) : degree_l i ∣ product_l 
   | zero => exact (Nat.not_lt_zero _ h).elim
   | succ n ih =>
     rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ h) with h | rfl
-    · exact Nat.dvd_mul_right_of_dvd (ih h) _
+    · balance [Nat.dvd_mul_right_of_dvd, ih]
     · exact Nat.dvd_mul_left _ _
 
 /-- 以被选中的次数之积作为指数。没有选中的次数与该积互素。 -/
@@ -65,7 +65,7 @@ private theorem exponent_m (P : Nat → Prop) (n : Nat) :
       · exact ⟨fun _ => Nat.dvd_mul_left _ _, fun nn => (nn hn).elim⟩
     · refine ⟨a, Nat.dvd_mul_right_of_dvd ha _, fun i hi => ?_⟩
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with hi | rfl
-      · exact hs i hi
+      · balance [hs]
       · exact ⟨fun pn => (hn pn).elim, fun _ => (coprime_next_m ha).symm⟩
 
 private theorem dvd_two_pow_m {a n : Nat} (h : a ∣ 2^n) : ∃ k, a = 2^k := by

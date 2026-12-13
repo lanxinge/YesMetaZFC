@@ -31,7 +31,7 @@ private theorem td_sync_columns_l {ω A H Y w x q h k d e c b : M.Domain}
     exact ⟨(dx.2 n a).mpr ⟨p,np,row.1⟩,(ch.2 n u).mpr ⟨v,nv,col.1⟩,(bk.2 n l).mpr ⟨v,nv,col.2⟩⟩
   refine ⟨fx,fh,fk,fun n a u l => ⟨?_,?_⟩⟩
   · rintro ⟨p,v,np,pv,vl⟩
-    exact read np pv vl
+    balance [read]
   · rintro ⟨na,nu,nl⟩
     obtain_dep ⟨p,py,np⟩ := fw.2.2 n (fx.input_mem_of_pairMember na)
     obtain_dep ⟨a',_,v,vH,pv⟩ := (letters p).mp py

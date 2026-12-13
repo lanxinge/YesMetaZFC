@@ -120,7 +120,7 @@ theorem tp_disjoint_image_l {N : Structure.{v}} (ZN : N.Models ZF)
   have no w (fw : M.IsSetFunctionFromTo I w ω B) : ¬ Branch_d F D w := by
     intro bw
     obtain_dep ⟨x,hx,hx'⟩ := (tp_sync_branch_l z hw prod fd fe read left right sync space sy sz dr er pu pv inter).mp ⟨w,fw,bw⟩
-    exact disjoint x hx hx'
+    balance [disjoint]
   obtain_dep ⟨α,H,rank⟩ := tree_rank_l z hw dc space dt no
   let J := kp_pair_l (ZF.modelsKP ZN)
   have mem {a b : M.Domain} := image_member_l j ji jf (a := a) (b := b)

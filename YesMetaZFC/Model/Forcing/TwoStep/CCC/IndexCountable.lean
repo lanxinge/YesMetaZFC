@@ -74,7 +74,7 @@ theorem step_index_l (hZF : M.Models ZF) (h : Two_step_d M B R z b A T W C S)
     subst s'
     have he := check_unique_l M hZF.1 (check_ind_l M hZF) b x c c' hc hc'
     subst c'
-    exact nkpair_unique_l M hZF.1 ha ha')
+    balance [nkpair_unique_l, hZF.1])
   have hn a (ha : M.mem a Y) : Name_d M B a := by
     obtain_dep ⟨x, hxD, hxa⟩ := (hY a).mp ha
     obtain_dep ⟨p, s, c, hxp, hc, ha⟩ := (hψ x a).mp hxa
@@ -136,7 +136,7 @@ theorem step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond_or
       obtain_dep ⟨a, p, hap, hp, hay⟩ := (qval_mem_l O hZF hU hg).mp hy
       obtain_dep ⟨x, s, c, hx, hxp, hxc, hcs⟩ := (htg.2 a p).mp hap
       obtain_dep ⟨v, hsv⟩ := name_value_l (R := R) (z := z) (U := U) (hsn hx hxp)
-      exact_pack ⟨x, p, s, v, hx, hxp, hp, hsv, nkpair_val_l O hZF hU hcs (he x c hxc) hsv hay⟩
+      exact_pack ⟨x, p, s, v, hx, hxp, hp, hsv, by balance [nkpair_val_l, he]⟩
     · rintro ⟨x, p, s, v, hx, hxp, hp, hsv, hy⟩
       obtain_dep ⟨c, hxc, hcn, _⟩ := zf_check_l M hZF h.base x
       obtain_dep ⟨a, hcs⟩ := nkpair_l M hZF B c s
@@ -174,7 +174,7 @@ theorem step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond_or
       subst b
       have heq := (kpair_injective_l M hap hbq).2
       subst t
-      exact qval_unique_l hsv htw
+      balance [qval_unique_l]
     · intro x
       constructor
       · intro hx
@@ -198,7 +198,7 @@ theorem step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond_or
       have hvQ := value ha hap hpU hsv
       have heq := old_eq ha hb hap hbq hpU hqU hsv htv
         ⟨v, ⟨hvQ, fun he => KP.mem_irrefl_d (ZF.modelsKP hE) Q (he ▸ hvQ), hp v hvQ⟩, hp v hvQ⟩
-      exact hax.symm.trans ((congrArg e heq).trans hby)
+      balance [hax.symm.trans, Eq.trans, congrArg]
   have ha : Antichain_d E Q V Q K := by
     refine ⟨fun v hv => ?_, fun v w hv hw hvw => ?_⟩
     · obtain_dep ⟨x, hx⟩ := (hK v).mp hv
@@ -212,7 +212,7 @@ theorem step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond_or
       subst b
       have heq := (kpair_injective_l M hap hbq).2
       subst t
-      exact qval_unique_l hsv htw
+      balance [qval_unique_l]
   obtain_dep ⟨f, hf⟩ := hc K ha
   balance [ZF.exists_compositionInjection hE J]
 

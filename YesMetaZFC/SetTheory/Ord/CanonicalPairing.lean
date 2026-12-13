@@ -196,9 +196,7 @@ theorem eq
     · rcases hSecond with ⟨hSecondEq, hLeftRight⟩
       rcases hRightLeft with hEq | hRightLeft
       · exact hFirstEq.trans <| hEq.symm.trans hSecondEq.symm
-      · have hSelf : ℳ.mem left left :=
-          hα.wellOrder.linear.trans left hLeft right hRight left hLeft
-            hLeftRight hRightLeft
+      · have hSelf : ℳ.mem left left := by balance [hα.wellOrder.linear.trans]
         exact False.elim <|
           hα.wellOrder.linear.irrefl left hLeft hSelf
   · rcases hFirst with ⟨hFirstEq, hLeftRight⟩
@@ -206,9 +204,7 @@ theorem eq
     · rcases hSecond with ⟨hSecondEq, hRightLeft⟩
       rcases hRightLeft with hEq | hRightLeft
       · exact hFirstEq.trans <| hEq.trans hSecondEq.symm
-      · have hSelf : ℳ.mem right right :=
-          hα.wellOrder.linear.trans right hRight left hLeft right hRight
-            hRightLeft hLeftRight
+      · have hSelf : ℳ.mem right right := by balance [hα.wellOrder.linear.trans]
         exact False.elim <|
           hα.wellOrder.linear.irrefl right hRight hSelf
     · exact hFirstEq.trans hSecond.1.symm
@@ -329,7 +325,7 @@ theorem isSetCodedLinearOrder
       hFirstSecondMaximum.eq hα hSecondLeft hSecondRight
         hSecondThirdMaximum
     subst secondThirdMaximum
-    apply (pairMember_iff hOrder hFirstCode hThirdCode hFirst hThird).mpr
+    refine_balance [Iff.mpr, pairMember_iff]
     refine ⟨firstMaximum, thirdMaximum,
       hFirstMaximum, hThirdMaximum, ?_⟩
     rcases hFirstLess with hFirstMaximumLess | ⟨hFirstMaximumEq, hFirstLex⟩
@@ -358,10 +354,7 @@ theorem isSetCodedLinearOrder
           · exact Or.inl hSecondLeftLess
           · subst thirdLeft
             exact Or.inr ⟨rfl,
-              hα.wellOrder.linear.trans
-                firstRight hFirstRight secondRight hSecondRight
-                thirdRight hThirdRight
-                hFirstRightLess hSecondRightLess⟩
+              by balance [hα.wellOrder.linear.trans]⟩
   · intro first hFirst second hSecond
     rcases coordinate_data hFirst with
       ⟨firstLeft, hFirstLeft, firstRight, hFirstRight, hFirstCode⟩
@@ -484,7 +477,7 @@ theorem isSetCodedWellOrder
       ⟨hLeftEq, hRightEq⟩
     subst selectedLeft
     subst selectedRight
-    exact hMaximumData.mem hLeft hRight
+    balance [hMaximumData.mem]
   have hMaximumsNonempty : ∃ maximum, ℳ.mem maximum maximums := by
     rcases hMaximumTotal selected hSelected with
       ⟨maximum, hMaximum⟩
@@ -646,8 +639,7 @@ theorem isSetCodedWellOrder
         hCandidateFirstCoordinates.1.symm
     simpa [hCandidateLeftEq, hCandidateMaximumCoordinates.2] using
       hCandidateMaximum
-  have hCandidateCarrier : ℳ.mem candidate carrier :=
-    hSubset candidate hCandidateSubset
+  have hCandidateCarrier : ℳ.mem candidate carrier := by balance [hSubset]
   refine ⟨candidate, hCandidateSubset, ?_⟩
   intro value hValueSubset
   have hValueCarrier := hSubset value hValueSubset
@@ -901,7 +893,7 @@ theorem canonicalOrdinalPairOrderType_existsUnique
   subst otherRelation
   rcases wellOrderType_existsUnique hZF 𝕀 hWellOrder with
     ⟨selected, _, hUnique⟩
-  exact (hUnique other hOtherType).trans (hUnique ordinal hType).symm
+  balance [Eq.trans, hUnique, (hUnique ordinal hType).symm]
 end ZF
 namespace Structure.IsCanonicalOrdinalPairOrderType
 /-- 典范方块序型是序数。 -/

@@ -27,12 +27,12 @@ theorem image_sfm_node_l (hM : M.Models KP) (hN : N.Models KP) (ω r c : M.Domai
       ∃ i j, Sop_d (kp_pair_l hN) k (e c) i j ∧ N.mem i (e A) ∧ N.mem j (e B) := by
     constructor
     · rintro ⟨i,j,h,hi,hj⟩
-      exact ⟨e i,e j,(image_sop_l e inj full hM hN k c i j).mp h,
+      exact ⟨e i,e j,by balance [Iff.mp, image_sop_l] ,
         (image_member_l e inj full).mpr hi,(image_member_l e inj full).mpr hj⟩
     · rintro ⟨i,j,h,hi,hj⟩
       obtain ⟨a,ha,rfl⟩ := (full A i).mp hi
       obtain ⟨b,hb,rfl⟩ := (full B j).mp hj
-      exact ⟨a,b,(image_sop_l e inj full hM hN k c a b).mpr h,ha,hb⟩
+      exact ⟨a,b,by balance [Iff.mpr, image_sop_l] ,ha,hb⟩
   balance [or_congr, op]
 
 omit inj full in
@@ -43,7 +43,7 @@ theorem sfm_letter_function_l {M : Structure.{u}} (K : M.Models KP) {ω n F P Q 
     M.IsSetFunctionFromTo (kp_pair_l K) F n Q := by
   refine ⟨h.2.1.2.1,h.2.1.2.2,fun i hi => ?_⟩
   obtain_dep ⟨c,ic⟩ := (h.2.1.2.2 i).mp hi
-  exact ⟨c,sfm_node_kp_l _ K hw product letters (hw.transitive K n h.1 i hi) (h.2.2 i c ic),ic⟩
+  exact ⟨c,by balance [sfm_node_kp_l, hw.transitive, h.1, h.2.2] ,ic⟩
 
 theorem image_sfm_kp_l (K : M.Models KP) (L : N.Models KP) {ω n F : M.Domain}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) :
@@ -61,7 +61,7 @@ theorem image_sfm_kp_l (K : M.Models KP) (L : N.Models KP) {ω n F : M.Domain}
     refine ⟨hn,⟨hw'.members_areOrdinals L (e n) hn,fn'.1,fn'.2.1⟩,?_⟩
     intro i c ic
     obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full fn.1.1 i c).mp ic
-    exact (image_sfm_node_l e inj full K L ω a b).mp (h.2.2 a b ab)
+    balance [Iff.mp, image_sfm_node_l, (h.2.2 a b ab)]
   · intro h
     have fn' := sfm_letter_function_l L hw' h product' letters'
     let ρ : Env M 3 := ⟨fun k => [n,Q,F].get k,fun _ => F⟩
@@ -99,7 +99,7 @@ theorem image_scode_l {ω C : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e 
   · intro ha
     obtain ⟨b,hb,rfl⟩ := (full C a).mp ha
     obtain_dep ⟨n,F,k,code,program,root⟩ := (h b).mp hb
-    exact_pack ⟨e n,e F,e k,image_kpair_l e full code,(image_sfm_l e inj full hM hN hw hw').mp program,
+    exact_pack ⟨e n,e F,e k,image_kpair_l e full code,by balance [Iff.mp, image_sfm_l] ,
       (image_member_l e inj full).mpr root⟩
   · rintro ⟨n,F,k,code,program,root⟩
     obtain_dep ⟨m,G,pg,mn,gF⟩ := image_sfm_pull_l e inj full hM hN hw hw' program
@@ -158,7 +158,7 @@ theorem image_finite_space_l {ω b A E : M.Domain} (hw : M.IsOmega ω) (hw' : N.
   constructor
   · intro hf
     obtain ⟨s,hs,rfl⟩ := (full E f).mp hf
-    exact image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full ((space s).mp hs)
+    balance [image_function_l, Iff.mp, space]
   · intro ff
     obtain_dep ⟨k,s,_,fs,kb,sf⟩ := image_finite_function_pull_l hM hN e inj full hw hw'
       ((image_member_l e inj full).mpr hb) ff

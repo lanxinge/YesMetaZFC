@@ -63,7 +63,7 @@ theorem Il_succ_d.constant_container_l {ω c X R κ J H a B T j y : M.Domain}
   obtain_dep ⟨x,hx,xy⟩ := bij.2 y hy
   obtain_dep ⟨D,D',dd,xd⟩ := power.constant_container_l Z src k kp hx
   obtain_dep ⟨Y,_,mv⟩ := bij.1.1.2.2 D' (mp.1.1.output_mem_of_pairMember dd)
-  exact ⟨D,Y,(comp.2 _ _).mpr ⟨D',dd,mv⟩,(rec.relation_l I Z hw md dst xy mv).mp xd⟩
+  exact ⟨D,Y,(comp.2 _ _).mpr ⟨D',dd,mv⟩,by balance [Iff.mp _ xd, rec.relation_l]⟩
 
 /-- 常值序数在真实后继的全部内部序数中严格共尾，包括尚未判定良基的后继。 -/
 theorem Il_rel_ultra_d.ordinal_cofinal_l {ω H E t A₀ U c X R κ a F p B T j y : M.Domain}
@@ -126,6 +126,6 @@ theorem Il_succ_d.ordinal_cofinal_l {ω c X R κ J H a B T j y : M.Domain}
   have ox := (il_ord_arrow_l Z hw md dst rec kpC xy).mpr oy
   obtain_dep ⟨η,η₀,oη,edge,lt⟩ := power.ordinal_cofinal_l Z src md k hw kp hx ox
   obtain_dep ⟨η',_,mv⟩ := bij.1.1.2.2 η₀ (mp.1.1.output_mem_of_pairMember edge)
-  exact ⟨η,η',oη,(comp.2 _ _).mpr ⟨η₀,edge,mv⟩,(rec.relation_l I Z hw md dst xy mv).mp lt⟩
+  exact ⟨η,η',oη,(comp.2 _ _).mpr ⟨η₀,edge,mv⟩,by balance [Iff.mp _ lt, rec.relation_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

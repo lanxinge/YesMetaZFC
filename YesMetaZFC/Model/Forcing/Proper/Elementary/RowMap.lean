@@ -39,7 +39,7 @@ theorem Row_map_d.entry_l {α t C D F} (h : Row_map_d M α t C D F) (c q) :
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
     exact ⟨hc, hq, (h.2 _ _ hc hq).mp ⟨v, hv, hvF⟩⟩
   · rintro ⟨hc, hq, hcode⟩
-    exact (h.2 c q hc hq).mpr hcode
+    balance [Iff.mpr, h.2]
 
 theorem row_map_unique_l (hE : Extensional M) {α t C D F G}
     (h : Row_map_d M α t C D F) (k : Row_map_d M α t C D G) : F = G :=
@@ -58,7 +58,7 @@ theorem smem_row_map_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
     · let v' : L.Domain := ⟨v, hH F.val F.property v hv⟩
       obtain_dep ⟨c, q, hc, hq, hv⟩ := hF v' ((smem_member_l I hM hJ v' F).mpr hv)
       exact ⟨c.val, q.val, (smem_member_l I hM hJ c C).mp hc, (smem_member_l I hM hJ q D).mp hq,
-        (smem_kpair_l I hM hJ hH v' c q).mp hv⟩
+        by balance [Iff.mp, smem_kpair_l]⟩
     · let c' : L.Domain := ⟨c, hH C.val C.property c hc⟩
       let q' : L.Domain := ⟨q, hH D.val D.property q hq⟩
       exact (smem_entry_l I hM hJ hH c' q' F).symm.trans
@@ -70,7 +70,7 @@ theorem smem_row_map_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
       let c' : L.Domain := ⟨c, hH C.val C.property c hc⟩
       let q' : L.Domain := ⟨q, hH D.val D.property q hq⟩
       exact ⟨c', q', (smem_member_l I hM hJ c' C).mpr hc, (smem_member_l I hM hJ q' D).mpr hq,
-        (smem_kpair_l I hM hJ hH v c' q').mpr hv⟩
+        by balance [Iff.mpr, smem_kpair_l]⟩
     · exact (smem_entry_l I hM hJ hH c q F).trans
         ((hf c.val q.val ((smem_member_l I hM hJ c C).mp hc) ((smem_member_l I hM hJ q D).mp hq)).trans
           (smem_row_code_l I hM hJ hH α t c q).symm)

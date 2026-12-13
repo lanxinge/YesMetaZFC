@@ -95,7 +95,7 @@ theorem not_surjectiveOnto_powerSet
       hFunction.1.2 input output diagonal
         hInputOutput hInputDiagonal
     subst output
-    exact hMember hMemberOutput
+    balance [hMember]
 /-- 单元素映射 `x ↦ {x}` 给出从任意集合到其幂集的模型内部单射。 -/
 theorem exists_singletonInjectionToPowerSet
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -135,7 +135,7 @@ theorem exists_singletonInjectionToPowerSet
       Structure.IsSingletonOf.eq hZF.1
         hFirstSingleton hSecondSingleton
     subst secondSingleton
-    exact 𝕀.unique hFirstCode hSecondCode
+    balance [𝕀.unique]
   rcases exists_functionalImageOn hZF (singletonGraphSchema 𝒞)
       env source hTotal hUnique with
     ⟨function, hFunctionMembers⟩
@@ -220,9 +220,7 @@ theorem cardinalLess_powerSet
   constructor
   · balance [exists_singletonInjectionToPowerSet]
   · rintro ⟨function, hBijection⟩
-    exact
-      not_surjectiveOnto_powerSet hZF 𝕀
-        hBijection.1.1 hPower hBijection.2
+    balance [not_surjectiveOnto_powerSet, hBijection.1.1, hBijection.2]
 /-- 每个集合都有一个基数严格更大的幂集见证。 -/
 theorem exists_powerSet_cardinalLess
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)

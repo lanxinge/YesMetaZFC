@@ -38,7 +38,7 @@ theorem Ep_source_d.common_functions_l {ω κ K X R K' Y S α V B : M.Domain}
     (fun f hf p hp => by
       obtain_dep ⟨n, hn, fn⟩ := ((source.finite_l (ZF.modelsKP hZF)) f).mp hf
       obtain_dep ⟨i, hi, x, hx, pair⟩ := (fn0_of_function_l (ZF.modelsKP hZF) fn).1 p hp
-      exact ⟨i, source.omega.transitive (ZF.modelsKP hZF) n hn i hi, x, hx, pair⟩)
+      exact ⟨i, by balance [source.omega.transitive, ZF.modelsKP] , x, hx, pair⟩)
   intro n D f hn space fn
   have bound p (hp : M.mem p f) : ∃ s, M.mem s K ∧ ∃ x, M.mem x B ∧ KPair_d M p s x := by
     obtain_dep ⟨s, hs, x, hx, pair⟩ := fn.1 p hp

@@ -62,6 +62,6 @@ theorem cohen_rule_pr_l (ρ : Env M 1) : Row_pr_rule_d I cohen_rule_s ρ := by
   have he := hu k hk
   have hkn : Name_d M B k := he.symm ▸ hkn
   have hne : b ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hs.base)
-  exact_pack ⟨α, B, R, hδ, hB, hR, A, T, t, hn.1.2.1, cohen_names_proper_l hs.order hZFC hkn hn hs.base hne, hNext⟩
+  exact_pack ⟨α, B, R, hδ, hB, hR, A, T, t, hn.1.2.1, by balance [cohen_names_proper_l hs.order, hs.base] , hNext⟩
 
 end YesMetaZFC.Model.Forcing.Internal

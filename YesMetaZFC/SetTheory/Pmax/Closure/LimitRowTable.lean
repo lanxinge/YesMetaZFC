@@ -60,7 +60,7 @@ theorem cl_limit_record_read_l {ω Ω z δ a p P₀ : M.Domain} (hw : M.IsOmega 
     simpa only [hz,hκ,hJ] using hist
   have init' : Rd_entry_d z P.c (v 3) := hz ▸ hc ▸ (show Rd_entry_d (v 6) (v 9) (v 3) from init)
   obtain_dep ⟨tr,terminal⟩ := (co_member0_iff_l K).mp sm
-  exact_pack ⟨co_history_eval_transitive_l Z hw init' root history,
+  exact_pack ⟨by balance [co_history_eval_transitive_l] ,
     hl ▸ (show M.SuccessorOf (v 1) (v 10) from last),hl ▸ (show Rd_entry_d (v 10) (v 11) (v 3) from tip),
     tr,terminal,hz ▸ hl ▸ it_map0_iff_l.mp arrow,hκ ▸ (show Rd_entry_d (v 7) δ (v 14) from kj),
     ha ▸ hb ▸ (show Rd_entry_d (v 16) (v 17) (v 14) from ab),hJ ▸ (show Rd_entry_d (v 8) (v 15) (v 14) from ij),history⟩
@@ -113,7 +113,7 @@ theorem cl_limit_record_theory_l {ω Ω z δ a p : M.Domain}
   have eJ := map.1.1.1.2 _ _ _ jj jv
   subst κ L
   exact_pack ⟨v 11,v 13,B,row,Co_zf_core_d.separates_l (map.native_models_l Z hw P.src.1 src.1 P.circle.core),
-    cl_condition_native_height_l Z hw P tr src map kv row.kp⟩
+    by balance [cl_condition_native_height_l]⟩
 
 end Theory
 
@@ -305,7 +305,7 @@ theorem cl_descending_limit_table_l {ω Ω z E : M.Domain}
     exact ⟨Y,(ran Y).mpr ⟨i,iy⟩,iy⟩⟩
   have cx := ZFC.cc_union_countable_l I CM hw nB u (fun Y yB => by
     obtain_dep ⟨i,iy⟩ := (ran Y).mp yB
-    exact small i Y iy)
+    balance [small])
   have tr : M.TransitiveSet X := by
     intro x xx y yx
     obtain_dep ⟨i,Y,iy,xy⟩ := (u x).mp xx

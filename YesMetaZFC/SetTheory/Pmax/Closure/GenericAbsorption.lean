@@ -84,7 +84,7 @@ theorem Co_generic_root_d.capture_hc_l {N : Structure.{v}} (W : N.Models ZF)
             It_comp_d (j (v 14)) g u ∧ Rd_entry_d a a g := by
   have emp x (hx : M.mem x (j z)) : False := by
     obtain_dep ⟨t,ht,_⟩ := (jf z x).mp hx
-    exact zero t ht
+    balance [zero]
   let KP₀ := ZF.modelsKP W
   let src := image_smem_l j ji jf KP₀ K P.src
   have wD : N.mem ω P.D := by simpa only [P.omega_eq] using P.w.property

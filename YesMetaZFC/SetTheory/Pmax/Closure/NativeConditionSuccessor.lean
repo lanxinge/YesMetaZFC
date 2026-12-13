@@ -105,7 +105,6 @@ theorem Co_pmax_condition_d.tape_successor_l {ω Ω z q : M.Domain} (P : Co_pmax
   obtain_dep ⟨H,hf,hd,legs⟩ := cl_native_next_legs_l Z P.kpD e ei full wf sep wo hw₀ lim P.circle.branch
     (ht.1.transitive ω₀ wκ) power codes uniform old nextNative ambient
   exact_pack ⟨N',J',a',nf,jf,aa,nRead,jRead,F',H,nextNative,next,hf,hd,legs,
-    cl_tape_successor_next_l P.kpD wo len codes uniform tape kr slot nextNative ord βκ lt jβ aa fix inj.1 hf hd
-      nRead legs avoid meets trace⟩
+    by balance [cl_tape_successor_next_l P.kpD, inj.1]⟩
 
 end YesMetaZFC.SetTheory.Pmax

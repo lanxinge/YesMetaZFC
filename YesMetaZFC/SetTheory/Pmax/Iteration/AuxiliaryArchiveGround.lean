@@ -39,8 +39,8 @@ theorem il_aux_collapse_order_l (kp : M.Models KP) {ω θ A P X B R : M.Domain}
 
 noncomputable def il_archive_key_depth_m : Nat := 23 + il_bad_query_m.height_l
 
-theorem il_archive_key_depth_l : 23 + il_bad_query_m.height_l ≤ il_archive_key_depth_m :=
-  Nat.le_refl (23 + il_bad_query_m.height_l)
+theorem il_archive_key_depth_l : 23 + il_bad_query_m.height_l ≤ il_archive_key_depth_m := by
+  balance [Nat.le_refl]
 
 attribute [irreducible] il_archive_key_depth_m
 
@@ -217,7 +217,7 @@ theorem il_aux_archive_l (kp : M.Models KP) (kn : N.Models KP)
   have sub {a b} (h : M.MemberSubset a b) : E.MemberSubset (e a) (e b) := by
     intro x hx
     obtain ⟨y,hy,rfl⟩ := (ef a x).mp hx
-    exact mem.mpr (h y hy)
+    balance [mem.mpr, h]
   have ordE := image_ordinal_l e ei ef kp.1 (ext_foundation_l W (G ∘ j)) (hw.isOrdinal kp)
   have ordF := image_ordinal_l k ki kf extE (ext_foundation_l Z G) ordE
   have ωA : M.MemberSubset ω A := grid.start ▸ rows 0 (Nat.zero_le d)
@@ -410,7 +410,7 @@ theorem il_aux_ground_budget_l (kp : M.Models KP) (zc : N.Models ZFC)
   obtain_dep ⟨f,pair,E,S,e,D,T,k,fmap,hwF,ew,copy,dw,ref,eq⟩ := h
   have empty : ∃ s, Name_d N (j B) s := by
     obtain_dep ⟨z,hz⟩ := KP.exists_empty kn
-    exact ⟨z,name_empty_l N (KP.exists_pair kn) (j B) z hz⟩
+    exact ⟨z,by balance [name_empty_l, KP.exists_pair, j]⟩
   have zfc := val_extension_zfc_l (image_cond_order_l kp kn.1 j ji jf O) zc wn empty g
   let ZF' := ZFC.models_zf_l zfc
   let K := ZF.modelsKP ZF'

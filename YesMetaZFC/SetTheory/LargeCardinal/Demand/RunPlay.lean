@@ -32,7 +32,7 @@ theorem Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d 
   have lift {v : Fin 66 → M.Domain} {i s x y j : M.Domain}
       (hs : Rd_entry_d i s H) (code : Rt_tuple_d v s) (edge : It_map_d (v 9) x y j) : It_map_d (U 2) x y j := by
     obtain_dep ⟨p,pair,entry⟩ := edge
-    exact ⟨p,pair,u.entry_l hZF hs code 2 entry⟩
+    exact ⟨p,pair,by balance [u.entry_l]⟩
   have edge := lift ht cw edge
   have map := u.tree.diagram.elementary (v 5) (w 5) j (v 2) (v 0) (v 1) (w 2) (w 0) (w 1)
     edge (run.node_l hZF u hs cv) (run.node_l hZF u ht cw) vr.model wr.model
@@ -167,7 +167,7 @@ theorem Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g
       intro i x hi hx
       obtain_dep ⟨y,hy,trace⟩ := total i hi
       exact (unique i y x trace ((sat i x).mp hx)) ▸ hy)
-  exact ⟨F,fn0_of_function_l (ZF.modelsKP hZF) fn,
+  exact ⟨F,by balance [fn0_of_function_l] ,
     fun i x => (graph i x).trans (and_congr_right fun _ => sat i x)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

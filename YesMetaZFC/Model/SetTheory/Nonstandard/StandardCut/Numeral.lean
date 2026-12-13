@@ -22,7 +22,7 @@ noncomputable def num_m : (k : Nat) → {n : Nat} → Term n → Formula 1 n
 @[simp] theorem num_closed_l (k : Nat) {n} (x : Term n) (hx : x.freeSupport = []) :
     (num_m k x).FreeClosed := by
   induction k generalizing n with
-  | zero => exact Formula.isEmpty_freeClosed x hx
+  | zero => balance [Formula.isEmpty_freeClosed]
   | succ k ih =>
     simp only [num_m, Definitional.Formula.FreeClosed]
     exact ⟨ih .newest rfl, Formula.isSuccessor_freeClosed _ _ (by simpa using hx) rfl⟩
@@ -94,8 +94,8 @@ theorem num_injective_l (hKP : M.Models KP) {k l} {x : M.Domain} (hk : Num_d k x
   have he : M.mem x x := by
     rcases Nat.lt_or_gt_of_ne h with h | h
     · balance [num_lt_l, hKP.1]
-    · exact num_lt_l hKP.1 hl hk h
-  exact KP.mem_irrefl_d hKP x he
+    · balance [num_lt_l hKP.1 hl]
+  balance [KP.mem_irrefl_d]
 
 theorem num_mem_l (hE : Extensional M) {ω k x} (hω : M.IsOmega ω) (hx : Num_d k x) : M.mem x ω := by
   induction k generalizing x with

@@ -30,7 +30,7 @@ private theorem il_rank_acc_l {x A β F b : M.Domain}
       let r : {y // M.mem y b} := ⟨p,inside p pβ⟩
       exact ih r (down t ta y ya p pβ q.val (fn.bound_l yq).2 ty tp yq) t ta tp
   obtain_dep ⟨p,pβ,xp⟩ := fn.2.1 x xa
-  exact aux ⟨p,inside p pβ⟩ (wf.apply ⟨p,inside p pβ⟩) x xa xp
+  balance [aux, (wf.apply ⟨p,inside p pβ⟩)]
 
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
@@ -70,7 +70,7 @@ theorem il_diagram_bad_window_l {ω α T Q G z κ J V c N R i f b C S : M.Domain
   let a₀ : (smdl_structure_l I (R := R) src.2.1).Domain := ⟨a,an⟩
   have oa := (il_ord_native_l Z src kp an).mp ar
   let b₀ : K.Domain := ⟨b',map.1.1.output_mem_of_pairMember ab⟩
-  have ob : K.IsOrdinal b₀ := (il_ord_arrow_l Z hw src dst map kp ab).mp oa
+  have ob : K.IsOrdinal b₀ := by balance [Iff.mp, il_ord_arrow_l]
   have wf : Il_window_wf_d b₀ := by
     apply Classical.byContradiction
     intro bad'
@@ -125,7 +125,7 @@ theorem il_lifted_limit_bad_shrink_l {ω z κ J V c m D N R i f b C T η β : M.
   have mf := d.elementary z i f c N R b C T zi zc ib src dst
   let K := smdl_structure_l I (R := T) dst.2.1
   let β₀ : K.Domain := ⟨β,mf.1.1.output_mem_of_pairMember ee⟩
-  have oβ : K.IsOrdinal β₀ := (il_ord_arrow_l Z hw src dst mf kp ee).mp oη
+  have oβ : K.IsOrdinal β₀ := by balance [Iff.mp, il_ord_arrow_l]
   obtain_dep ⟨y,yβ,bad'⟩ := il_bad_shrink_l oβ bad
   have hi := (d.order.bound z i (d.map_bound_l Z zi)).2
   obtain_dep ⟨k,ki,g,ζ,kg,zy⟩ := h.2.2.2.2 i b C T hi lim ib dst y.val y.property

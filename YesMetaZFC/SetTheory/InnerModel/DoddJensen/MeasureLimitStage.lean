@@ -77,10 +77,10 @@ theorem dj_jensen_limit_l (Z : M.Models ZF) {α L Q G K : M.Domain}
   obtain_dep ⟨Ai, _, smi⟩ := codes i ci X Si ic mi
   obtain_dep ⟨f, iff'⟩ := (cone.domain i).mp hi
   let root : Dj_lim_node_m I Q P := ⟨i, ci, X, Ai, Si, f, ic, iff', smi⟩
-  have st : Dj_stage_d b Y V := ⟨dj_lim_level_l dst access move root Z iso.transitive levels, ob, hb,
-    dj_lim_ultra_l Z dst access move root iso.transitive measured,
-    dj_lim_normal_l Z dst access move root iso.transitive measured,
-    dj_lim_tails_l Z dst access move root iso.transitive measured⟩
+  have st : Dj_stage_d b Y V := ⟨by balance [dj_lim_level_l, iso.transitive] , ob, hb,
+    by balance [dj_lim_ultra_l, iso.transitive] ,
+    by balance [dj_lim_normal_l, iso.transitive] ,
+    by balance [dj_lim_tails_l, iso.transitive]⟩
   exact ⟨Y, F, V, d, W, P, b, iso, mark, dst, cone, proj, st,
     fun s => dj_lim_s1map_l (dst := dst) k access move s, crit⟩
 

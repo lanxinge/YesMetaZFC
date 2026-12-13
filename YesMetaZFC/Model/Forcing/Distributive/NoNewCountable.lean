@@ -49,7 +49,7 @@ theorem distributive_fn_dense_l {ω a b T w f X} (hD : Distributive_d (M := M) B
   have hl i (_ : M.mem i ω) : Lower_d M B R z (φ.denote ρ i) := by
     intro r q hr hq hi
     obtain_dep ⟨x, hx, hv⟩ := (hφ i r).mp hi
-    exact (hφ i q).mpr ⟨x, hx, old_value_lower_l O hZF hb h.2.2.1 r q hr hq hv⟩
+    exact (hφ i q).mpr ⟨x, hx, by balance [old_value_lower_l, h.2.2.1]⟩
   obtain_dep ⟨q, hq, hdec⟩ := distributive_intersection_l hZF hD φ ρ hd hl hp.1 hp.2.1
   have hqa := below_trans_l O ha.1 hq hp
   have hqb := below_trans_l O hb hqa ha
@@ -134,7 +134,7 @@ theorem no_new_functions_l {ω b X} (hD : Distributive_d (M := M) B R z ω) (hb 
   constructor
   · intro hix
     obtain_dep ⟨j, y, hjy, rfl, rfl⟩ := (image_entries_l e he hG.1.1 i x).mp hix
-    exact hGF j y hjy
+    balance [hGF]
   · intro hix
     obtain ⟨j, hj, rfl⟩ := (he ω i).mp (hF.input_mem_of_pairMember hix)
     obtain_dep ⟨y, _, hjy⟩ := hG.2.2 j hj

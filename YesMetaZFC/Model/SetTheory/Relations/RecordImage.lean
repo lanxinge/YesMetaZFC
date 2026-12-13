@@ -102,7 +102,7 @@ theorem rf_record_native_l {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)
   have read := rr_truth_native_l I nx (rt_record_in0_m φ) (rt_record_in0_closed_l φ closed)
     (Fin.cases C (fun _ => r))
   rw [eq] at read
-  exact read.trans (rt_record_in0_sat_l φ _)
+  balance [read.trans, rt_record_in0_sat_l]
 
 theorem rf_tuple_native_l (ext : Extensional N) {n} (v : Fin (n+1) → (N).Domain) (r : (N).Domain) :
     Rf_tuple_d I X R (fun i => (v i).val) r.val ↔ Rt_tuple_d v r := by
@@ -138,9 +138,9 @@ theorem rf_record_read_l (ext : Extensional N) {n} (φ : Formula 1 (n+1)) (close
   rw [rf_record_native_l I nx φ closed C r, rt_record_in_read_l ext φ closed trans nc]
   constructor
   · rintro ⟨hr, v, tuple, valid⟩
-    exact ⟨hr, ⟨v, fun _ => v 0⟩, (rf_tuple_native_l I nx ext _ r).mpr tuple, valid⟩
+    exact ⟨hr, ⟨v, fun _ => v 0⟩, by balance [Iff.mpr, rf_tuple_native_l] , valid⟩
   · rintro ⟨hr, ρ, tuple, valid⟩
-    exact ⟨hr, ρ.bound, (rf_tuple_native_l I nx ext _ r).mp tuple,
+    exact ⟨hr, ρ.bound, by balance [Iff.mp, rf_tuple_native_l] ,
       (Formula.closed_env_l φ closed (ρ := ρ) (η := ⟨ρ.bound, fun _ => ρ.bound 0⟩) rfl).mp valid⟩
 
 /-- 有限配对在原反射层内产生实际记录码，完整原公式随之保存。 -/
@@ -151,8 +151,8 @@ theorem rf_record_save_l (ext : Extensional N) {n} (φ : Formula 1 (n+1)) (close
     (valid : Formula.satisfies ρ φ) : ∃ r : (N).Domain,
       Rf_record_d I X R φ C.val r.val ∧ Rf_tuple_d I X R (fun i => (ρ.bound i).val.val) r.val := by
   obtain_dep ⟨r, record, tuple⟩ := rt_record_in_save_l ext φ closed trans pair nc ρ valid
-  exact ⟨r, (rf_record_native_l I nx φ closed C r).mpr record,
-    (rf_tuple_native_l I nx ext _ r).mpr tuple⟩
+  exact ⟨r, by balance [Iff.mpr, rf_record_native_l] ,
+    by balance [Iff.mpr, rf_tuple_native_l]⟩
 
 /-- 已保存的完整坐标由原关系配对的单值性恢复，不要求对象码之间的背景配对。 -/
 theorem Rf_record_d.values_l (ext : Extensional N) {n} (φ : Formula 1 (n+1)) (closed : φ.FreeClosed)

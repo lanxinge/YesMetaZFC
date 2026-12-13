@@ -44,11 +44,11 @@ theorem ct_compatible_native_l (w W a b : (𝒩).Domain) (hω : M.IsOmega w.val)
   · rintro ⟨c,hc,ca,cb⟩
     exact ⟨c.val,(ct_cond_native_l hZF trans nn native limit rank cover w W c hω hw
       (v_transitive_l I rank W.val hW c.val hc.1.1)).mp hc,
-      (ft_le_native_l hZF trans nn native c a).mp ca,(ft_le_native_l hZF trans nn native c b).mp cb⟩
+      by balance [Iff.mp, ft_le_native_l] ,by balance [Iff.mp, ft_le_native_l]⟩
   · rintro ⟨c,hc,ca,cb⟩
     have hcV := v_transitive_l I rank W.val hW c hc.1.1
-    exact ⟨⟨c,cover c hcV⟩,(ct_cond_native_l hZF trans nn native limit rank cover w W _ hω hw hcV).mpr hc,
-      (ft_le_native_l hZF trans nn native _ a).mpr ca,(ft_le_native_l hZF trans nn native _ b).mpr cb⟩
+    exact ⟨⟨c,cover c hcV⟩,by balance [Iff.mpr, ct_cond_native_l] ,
+      by balance [Iff.mpr, ft_le_native_l] ,by balance [Iff.mpr, ft_le_native_l]⟩
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CountableCompatibilityAbsolute
@@ -103,7 +103,7 @@ theorem bh_strong_window_l {ω κ L X R₀ A₀ V N S₀ B₀ i κ' K U E : M.Do
   let φ : Formula 1 6 := bh_badset_m (𝒞 := kpair_convention_l)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   let ρ : Env 𝒩 6 := ⟨Fin.cases a (Fin.cases e (Fin.cases u (Fin.cases v (Fin.cases k (fun _ => w))))),fun _ => a⟩
-  have truth : Formula.satisfies ρ φ := (bh_badset_sat_l J native.1 ρ _ _ _ _ _ _).mpr inside
+  have truth : Formula.satisfies ρ φ := by balance [Iff.mpr, bh_badset_sat_l, native.1]
   have rr := (rr_truth_native_l I mn.1.2.1 φ (by simp -implicitDefEqProofs [φ]) ρ.bound).mpr
     ((smem_formula_l I mn nn φ ρ).mp truth)
   have values : (fun j => (ρ.bound j).val) =

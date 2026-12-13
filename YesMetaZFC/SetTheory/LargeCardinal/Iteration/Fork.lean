@@ -175,12 +175,12 @@ theorem it_fork_l (hZFC : M.Models ZFC) {ω κ K L F X R c : M.Domain}
     · exact no (eq ▸ hb.predecessor_mem)
     · rcases tree.diagram.order.forward a z h with eq | haz
       · exact hz z (eq ▸ ha.predecessor_mem)
-      · exact hz a haz
+      · balance [hz]
   have ba : ¬ Rd_entry_d b a T := by
     intro h
     rcases result.diagram.order.forward b a h with eq | hba
     · exact no (eq.symm ▸ hb.predecessor_mem)
-    · exact no (tree.diagram.order.ordinal.transitive a hb.predecessor_mem b hba)
+    · balance [no, tree.diagram.order.ordinal.transitive, hb.predecessor_mem]
   exact_pack ⟨z, a, b, α, T, Q, G, E, d, j, p, hz, ha, hb, extension.1, result, za, zb, ab, ba, hd, edge, ultra, payload, record⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

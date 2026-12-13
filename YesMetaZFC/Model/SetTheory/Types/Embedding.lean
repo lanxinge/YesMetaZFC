@@ -127,7 +127,7 @@ theorem Tt_pool_d.realize_l (hZF : M.Models ZF) {ω c n s δ U Z D p : M.Domain}
   obtain_dep ⟨r, hr, fnr⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
     hs hδ hU names (fn0_of_function_l (ZF.modelsKP hZF) fn)
   obtain_dep ⟨f, hf, fnf⟩ := senv_fill_exists_l I hZF (fn0_function_l (ZF.modelsKP hZF) fnr) hδ
-  exact_pack ⟨z, b, e, r, f, code, hz, hb, fn.2.1, hr, hf, fn0_of_function_l (ZF.modelsKP hZF) fnf,
+  exact_pack ⟨z, b, e, r, f, code, hz, hb, fn.2.1, hr, hf, by balance [fn0_of_function_l] ,
     tt_query_decode_l I (ZF.modelsKP hZF) code hz hb fn.2.1 hr hf⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -330,7 +330,7 @@ theorem tg_column_values_l {ω n b l k κ e Y X s δ a f : M.Domain}
   have nbl i (hi : M.mem i n) : M.mem i l := (hl i).mpr (Or.inl ((hb i).mpr (Or.inl hi)))
   have nlt : M.mem n l := (hl n).mpr (Or.inl hb.predecessor_mem)
   have read i z y (hi : M.mem i l) (he : Rd_entry_d i z e) (value : Tn_value_d n s δ z y) : Rd_entry_d i y f :=
-    (fill.2 i y).mpr ⟨hω.transitive (ZF.modelsKP hZF) l hlω i hi, Or.inl ⟨hi, (assign.2 i y).mpr ⟨z, he, value⟩⟩⟩
+    (fill.2 i y).mpr ⟨by balance [hω.transitive, ZF.modelsKP] , Or.inl ⟨hi, (assign.2 i y).mpr ⟨z, he, value⟩⟩⟩
   have old i y (he : Rd_entry_d i y s) : Rd_entry_d i y f :=
     read i i y (nbl i (tuple.bound_l he).1)
       ((column i i).mpr (Or.inl ⟨(hb i).mpr (Or.inl (tuple.bound_l he).1), rfl⟩)) (Or.inl he)
@@ -417,7 +417,7 @@ theorem tt_constants_exists_l {θ X κ : M.Domain} (hX : V_d I θ X) (hθ : M.Is
   refine ⟨B, U, hB, v_subset_mem_l I hX hPX (fun x hx => (hP x).mpr ?_), spec⟩
   rcases (spec x).mp hx with hx | rfl
   · balance [v_transitive_l]
-  · exact ZF.v_ordinal_subset_l I hZF hB
+  · balance [ZF.v_ordinal_subset_l]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -448,7 +448,7 @@ theorem tn_names0_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (n U N : Term d) 
   · rintro ⟨valid, vars, point, constants⟩ a
     refine ⟨valid a, ?_⟩
     rintro (hi | rfl | ⟨x, hx, pair⟩)
-    · exact vars a hi
+    · balance [vars]
     · exact point
     · obtain_dep ⟨b, hb, code⟩ := constants x hx
       exact kpair_unique_l M hKP.1 code pair ▸ hb
@@ -601,7 +601,7 @@ theorem tt_code_l {ω n U D z : M.Domain} (hω : M.IsOmega ω) (pool : Tt_pool_d
   obtain_dep ⟨p, hp⟩ := (I).total z e
   have hbω := num_mem_l hZF.1 hω hb
   exact_pack ⟨p, (hD p).mpr ⟨z, hz, e, (hE e).mpr ⟨b, hbω, he⟩, hp⟩,
-    N, e, b, hN, hb, fn0_of_function_l (ZF.modelsKP hZF) he, hp,
+    N, e, b, hN, hb, by balance [fn0_of_function_l] , hp,
     fun i x hx => (num_unique_l hZF.1 (hv i) hx) ▸ params i⟩
 
 theorem Tt_code_d.read_l {ω n U D z p : M.Domain} (hω : M.IsOmega ω) (hzω : M.mem z ω)
@@ -638,7 +638,7 @@ theorem Tt_program_d.query_l {ω n U D z p : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨hp, read⟩ := code.read_l hZF hω program.natural pool
   refine ⟨hp, fun c Z R s δ t h ρ values => ?_⟩
   obtain_dep ⟨f, fn, params, truth⟩ := read c Z R s δ t h ρ values
-  exact truth.trans (program.read c Z R f h.model ρ fn params)
+  balance [truth.trans, program.read, h.model]
 
 /-- 查询在任何类型及实现出现之前固定；同一程序和实际名字列供全部模型读取。 -/
 theorem tt_fixed_query_l {ω n U D : M.Domain} (hω : M.IsOmega ω) (pool : Tt_pool_d I ω n U D)
@@ -658,7 +658,7 @@ theorem tt_source_l {ω c Z R n s δ U D t : M.Domain}
     (names : ∀ i, Tn_name_d n U (a i)) (values : ∀ i, Tn_value_d n s δ (a i) (ρ.bound i).val) :
     ∃ p, M.mem p D ∧ (M.mem p t ↔ Formula.satisfies ρ φ) := by
   obtain_dep ⟨p, hp, read⟩ := tt_fixed_query_l hZF hω h.pool φ hφ a names
-  exact ⟨p, hp, read c Z R s δ t h ρ values⟩
+  exact ⟨p, hp, by balance [read]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -794,7 +794,7 @@ theorem Smap_d.type_frame_l {ω θ X R Y S c d j n U U' D D' : M.Domain}
   simp only [ψ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1] at tr
   have seq' : ∀ e, M.mem e Y → (M.mem e T' ↔ ∃ b, M.mem b ω ∧ Fn0_d b N' e) :=
     tr.mp (fun e _ => (seq e).trans (exists_congr fun b => and_congr_right fun _ =>
-      ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩))
+      ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩))
   let χ : Formula 1 4 := .iff (.mem .newest (.bound 1)) (Formula.existsMem (.bound 3)
     (Formula.existsMem (.bound 3) (kpair0_m (.bound 2) (.bound 1) .newest)))
   have tr := hj.forall_delta_l hZF hω ht hY hm hn χ (by simp -implicitDefEqProofs [χ, Definitional.Formula.FreeClosed])
@@ -831,7 +831,7 @@ theorem Smap_d.type_pool_cover_l {ω θ X R Y S c d j n U U' D D' V E : M.Domain
     · exact Or.inr (Or.inr ⟨x, hVU x hx, pair⟩)
   have fn' : M.IsSetFunctionFromTo I e b N' := ⟨fn.1, fn.2.1,
     fun i hi => (fn.2.2 i hi).imp fun a ha => ⟨name_image a i ha.2, ha.2⟩⟩
-  exact (prod' p hpY).mpr ⟨z, hz, e, (seq' e heY).mpr ⟨b, hb, fn0_of_function_l (ZF.modelsKP hZF) fn'⟩, code⟩
+  exact (prod' p hpY).mpr ⟨z, hz, e, (seq' e heY).mpr ⟨b, hb, by balance [fn0_of_function_l]⟩, code⟩
 
 /-- 目标覆盖 V_L 且 L≤j(κ) 时，j(Vκ) 包含整个实际 V_L。 -/
 theorem Smap_d.type_constants_cover_l {ω θ X R Y S c d j κ κ' B U U' L V : M.Domain}

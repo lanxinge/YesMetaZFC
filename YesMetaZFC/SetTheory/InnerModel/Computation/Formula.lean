@@ -41,12 +41,12 @@ theorem cp_eval_unique_l (hE : Extensional M) {n} (p : Cp_code n) (ρ : Env M n)
     have he := ih ρ ha ha'; subst a'
     have he := jh ρ hb hb'; subst b'
     have he := kh ρ hc hc'; subst c'
-    exact rd_fun_unique_l hE hy hz
+    balance [rd_fun_unique_l]
   | let1 p q ih jh =>
     obtain_dep ⟨a, ha, hy⟩ := hy
     obtain_dep ⟨b, hb, hz⟩ := hz
     have he := ih ρ ha hb; subst b
-    exact jh (ρ.push a) hy hz
+    balance [jh]
   | bunion p q ih _ =>
     obtain_dep ⟨X, R, hx, _, hr, hy⟩ := hy
     obtain_dep ⟨X', R', hx', _, hr', hz⟩ := hz
@@ -172,7 +172,7 @@ theorem cp_cert_sat_l (hKP : M.Models KP) {n d} (p : Cp_code n) (ρ : Env M d)
     Formula.satisfies ρ (cp_cert_m p e y T) ↔
       Cp_cert_d p ⟨fun i => (e i).eval ρ, ρ.free⟩ (y.eval ρ) (T.eval ρ) := by
   induction p generalizing d with
-  | var i => exact Formula.satisfies_extensionalEq_iff_eq hKP.1 _ _ _
+  | var i => balance [Formula.satisfies_extensionalEq_iff_eq hKP.1]
   | zero => simp only [cp_cert_m, Cp_cert_d, Formula.satisfies_forallMem_iff, Formula.satisfies_falsum_iff]
   | op k p q r ih jh kh =>
     simp only [cp_cert_m, Cp_cert_d, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff,
@@ -197,7 +197,7 @@ theorem cp_matrix_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env 
 theorem cp_graph_sound_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M n) {x y : M.Domain}
     (h : (cp_graph_s p).schema.denote ρ x y) : Cp_eval_d p (ρ.push x) y := by
   obtain_dep ⟨T, ht⟩ := ((cp_graph_s p).sat_l ρ x y).mp h
-  exact cp_cert_sound_l hKP.1 p _ ((cp_matrix_sat_l hKP p ρ x y T).mp ht)
+  balance [cp_cert_sound_l hKP.1, Iff.mp, cp_matrix_sat_l]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Formula

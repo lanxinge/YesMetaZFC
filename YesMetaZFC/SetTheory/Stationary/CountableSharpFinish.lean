@@ -66,7 +66,7 @@ theorem cr_long_outer_l (zM : M.Models ZF) (zE : E.Models ZF)
     | intro a _ ih =>
       refine .intro _ (fun x hx => ?_)
       obtain ⟨b,hb,rfl⟩ := (kf a x).mp hx
-      exact ih b hb
+      balance [ih]
   have restrict (β : U.Domain) (hβ : U.IsOrdinal β) :
       _root_.WellFounded (fun x y : {a // U.mem a β} => U.mem x.val y.val) := by
     obtain ⟨b,ob,rfl⟩ := ordK β hβ
@@ -263,7 +263,7 @@ theorem cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     | intro a _ ih =>
       refine .intro _ (fun x hx => ?_)
       obtain ⟨b,hb,rfl⟩ := (ef a x).mp hx
-      exact ih b hb
+      balance [ih]
   have stdN := rel.omega_standard_l hZFC h tb space.1 wc (acE ω (acc.inv wW))
   have short := cr_sharp_short_l nz rank within lev tc src space αt ωα regα να νsize measure large ready
     en incr tasks bp ind zy nspace code sY sys all stdN

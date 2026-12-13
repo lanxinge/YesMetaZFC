@@ -267,7 +267,7 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
     co_weak_extension_power_l kK sepK powerK wL (b := ⟨p,pk₀⟩) o gK pu
   have common (a : E.Domain) : ∃ P, E.IsPowerSetOf P a ∧ F.IsPowerSetOf (k P) (k a) := by
     obtain_dep ⟨P,hP⟩ := powers a
-    exact ⟨P,hP,co_common_power_l k ki kf hP (cover a)⟩
+    exact ⟨P,hP,by balance [co_common_power_l, cover]⟩
   have empty : ∃ t, Name_d L ⟨Q,qK⟩ t := by
     obtain_dep ⟨t,ht⟩ := KP.exists_empty kK
     exact ⟨t,name_empty_l L (KP.exists_pair kK) ⟨Q,qK⟩ t ht⟩
@@ -281,7 +281,7 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
   have ww : (l₁ (k (e (v₀ 1)))).val = ω := (fix (v₀ 1)).trans wOld
   have wN : M.mem ω N₁ := ww ▸ (l₁ (k (e (v₀ 1)))).property
   have sharedReals (x : M.Domain) (real : Fn0_d ω ω x) : M.mem x N₁ ↔ M.mem x (l D₀) := by
-    refine ⟨?_,tr₁ (l D₀) root x⟩
+    refine ⟨?_,by balance [tr₁]⟩
     intro hx
     obtain ⟨b,rfl⟩ := (lr x).mp hx
     let a := e (v₀ 1)
@@ -314,7 +314,7 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
     let qB : B.Domain := ⟨Q,sub Q qK⟩
     let tB : B.Domain := ⟨T,sub T tK⟩
     let pB : B.Domain := ⟨p,sub p pk₀⟩
-    have oB : Cond_order_d B qB tB qB := by balance [co_cond_order_native_l Z, sub]
+    have oB : Cond_order_d B qB tB qB := by balance [co_cond_order_native_l Z]
     have Ωχ := Prep.h_ordinal_lt_of_mem_l CM reg.isCardinal hC hΩ.1 (back.1.1.output_mem_of_pairMember κj)
     exact co_prepared_rep_collapse_l CM hw lim wθ layer reg wχ Ωχ hC big outer map
       (Q := qB) (R := tB) (z := qB) (b := pB) (k := kB) qf tf qf kC kf₀ O'
@@ -363,7 +363,7 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
     let tH := (⟨T',map.1.1.output_mem_of_pairMember tf⟩ : (smdl_structure_l I (R := D) outer.1.2.1).Domain)
     let pH := (⟨p'',map.1.1.output_mem_of_pairMember pf⟩ : (smdl_structure_l I (R := D) outer.1.2.1).Domain)
     let kH := (⟨Ω,map.1.1.output_mem_of_pairMember kf₀⟩ : (smdl_structure_l I (R := D) outer.1.2.1).Domain)
-    have oB : Cond_order_d B qB tB qB := by balance [co_cond_order_native_l Z, sub]
+    have oB : Cond_order_d B qB tB qB := by balance [co_cond_order_native_l Z]
     obtain_dep ⟨_,cof⟩ := cf.hasCofinalSequence
     have lim := cof.isLimitOrdinal
     have wθ := (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ wσ)
@@ -395,12 +395,12 @@ theorem co_preparation_history_l {ω Ω χ H a D C c₀ R₀ K N c d R S f j Q T
     have source : F'.Models Il_source_axiom_d := by
       refine ⟨ext₁,fun s hs => ?_⟩
       cases hs with
-      | kp_axiom s hs => exact send s (native.1.2 s hs)
+      | kp_axiom s hs => balance [send, native.1.2]
       | sep φ =>
         refine send _ ((Structure.satisfiesSentence_iff F _).mpr fun g => ?_)
         exact (Formula.satisfies_forallClosure_iff g (Axioms.Schema.separationCore φ)).mpr fun v =>
           (Axioms.Schema.separation_sat_iff_d ⟨v,g⟩ φ).mpr (native.2.2.1 φ ⟨v,g⟩)
-      | local_axiom => exact send _ localSat
+      | local_axiom => balance [send]
       | power => exact semantic _ (fun E CE _ _ _ hω wa lim strong layer ny =>
           (co_large_native_theory_l E CE hω wa lim strong layer ny).2.2.2)
       | algebra => exact semantic _ co_large_algebra_valid_l

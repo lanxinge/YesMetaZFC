@@ -139,12 +139,12 @@ theorem co_relation_image_inside_l {c E L W X Y R f : M.Domain}
     ((smem_delta_image_l I src tr (KP.ord0_delta_l _) ρ).mpr
       ((KP.ord0_sat_l k (image_env_l e ρ) .newest).mpr ord))
   obtain_dep ⟨g,gi⟩ := co_relation_image_bound_l K (X := a) (Y := b) (R := r) ow
-    ⟨⟨f,fE⟩,(co_injection_inside_l Z src tr K xE wE fE).mpr size⟩ (fun y yb => by
+    ⟨⟨f,fE⟩,by balance [Iff.mpr, co_injection_inside_l]⟩ (fun y yb => by
       obtain_dep ⟨x,h,xy⟩ := onto y.val ((mem y b).mp yb)
       let x₀ : N.Domain := ⟨x,tr X xE x h⟩
       exact ⟨x₀,(mem x₀ a).mpr h,(entry x₀ y r).mpr xy⟩)
     (fun x y z xa yb zb xy xz => ei (single x.val y.val z.val ((mem x a).mp xa) ((mem y b).mp yb)
       ((mem z b).mp zb) ((entry x y r).mp xy) ((entry x z r).mp xz)))
-  exact ⟨g.val,g.property,(co_injection_inside_l Z src tr K yE wE g.property).mp gi⟩
+  exact ⟨g.val,g.property,by balance [Iff.mp, co_injection_inside_l, g.property]⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -240,7 +240,7 @@ theorem internal_power_l (A : (E).Domain) : ∃ P : (E).Domain, ∀ X : (E).Doma
   obtain_dep ⟨T, hT⟩ := ZF.exists_cartesianProduct hZF I S B
   obtain_dep ⟨K, hK⟩ := ZF.exists_powerSet hZF T
   have hk s (hs : M.mem s K) : Name_d M B s := by
-    apply name_adjoin_l M (KP.exists_pair (ZF.modelsKP hZF)) (KP.exists_union (ZF.modelsKP hZF)) hS
+    refine_balance [name_adjoin_l, KP.exists_pair, ZF.modelsKP, KP.exists_union]
     intro p hp
     obtain_dep ⟨a, ha, b, hb, h⟩ := (hT p).mp ((hK s).mp hs p hp)
     exact ⟨a, b, h, ha, hb⟩
@@ -316,7 +316,7 @@ theorem internal_separation_l {n} (φ : UnarySchema n) (η : Env E n) (A : (E).D
     obtain_dep ⟨a, p, ha, hp, hax⟩ := (qval_mem_l O hZF hU hC).mp hx
     obtain_dep ⟨_, _, ha⟩ := (he a p).mp ha
     obtain ⟨ha, hφ⟩ := (hψ a p).mp ha
-    exact ⟨source_val_l O hZF hU hA hax ha hp,
+    exact ⟨by balance [source_val_l] ,
       (UnarySchema.denote_iff φ η x).mpr ((forcing_truth_l O hZF hU φ.code.erase φ.code.closed (ρ.push a) (η.push x)
         (env_val_push_l hZF hρ hax)).mp ⟨p, hp, hφ⟩)⟩
   · rintro ⟨hx, hφ⟩
@@ -353,7 +353,7 @@ theorem internal_pair_l (A C : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Dom
   obtain_dep ⟨t, ht, hC⟩ := value_name_l C
   obtain_dep ⟨q, hq⟩ := npair_l M hZF B s t
   obtain_dep ⟨Q, hQ⟩ := name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF hs ht hq)
-  exact ⟨Q, npair_val_l O hZF hU hq hA hC hQ⟩
+  exact ⟨Q, by balance [npair_val_l]⟩
 
 theorem internal_union_l (A : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Domain,
     x ∈ Q ↔ ∃ y : (E).Domain, y ∈ A ∧ x ∈ y := by
@@ -376,7 +376,7 @@ theorem internal_union_l (A : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).Doma
     obtain_dep ⟨a, ha, has⟩ := (hφ s p).mp ((he s p).mp hs).2.2
     have han : Name_d M B a := ha.elim fun c hc => (name_entry_l M ⟨S, htS, hS⟩ hc.1).1
     obtain_dep ⟨y, hay⟩ := name_value_l (R := R) (z := z) (U := U) han
-    exact ⟨y, source_val_l O hZF hU hA hay ha hp, source_val_l O hZF hU hay hsv has hp⟩
+    exact ⟨y, by balance [source_val_l] , by balance [source_val_l]⟩
   · rintro ⟨y, hy, hx⟩
     obtain_dep ⟨a, c, ha, hc, hav⟩ := (qval_mem_l O hZF hU hA).mp hy
     obtain_dep ⟨s, d, hs, hd, hsv⟩ := (qval_mem_l O hZF hU hav).mp hx
@@ -412,7 +412,7 @@ theorem internal_infinity_l : ∃ W : (E).Domain,
   obtain_dep ⟨te, E', hce, hve⟩ := cv e
   refine ⟨W, ⟨E', fun x hx => ?_, ?_⟩, fun x hx => ?_⟩
   · obtain_dep ⟨c, _, hc, _⟩ := (check_val_mem_l O hZF hU hce hve hb).mp hx
-    exact he c hc
+    balance [he]
   · exact (check_val_mem_l O hZF hU hcI hvI hb).mpr ⟨e, te, hei, hce, hve⟩
   · obtain_dep ⟨a, ta, hai, hca, hva⟩ := (check_val_mem_l O hZF hU hcI hvI hb).mp hx
     obtain_dep ⟨s, hsa, hsi⟩ := hI a hai
@@ -471,7 +471,7 @@ theorem preserves_zf_l : (E).Models ZF := by
       (name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he)
     have h : ∃ x : (E).Domain, ∀ y, ¬ (E).mem y x := ⟨x, fun y hy => by
       obtain_dep ⟨s, b, ⟨p, _, hp⟩, _⟩ := (qval_mem_l O hZF hU hx).mp hy
-      exact he p hp⟩
+      balance [he]⟩
     simpa [Axioms.emptySet, Sentence.ofFormula] using h
   | foundation =>
     rw [SetTheory.Structure.satisfiesSentence_iff]
@@ -543,7 +543,7 @@ theorem extension_countable_l {B R z : M.Domain} {G : M.Domain → Prop}
   refine ⟨e,fun y => ?_⟩
   obtain_dep ⟨τ,name,value⟩ := value_name_l y
   obtain ⟨n,rfl⟩ := onto τ
-  exact ⟨n,qval_unique_l (read n name) value⟩
+  exact ⟨n,by balance [qval_unique_l, read]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -632,8 +632,8 @@ theorem preserves_zfc_l : (extension_l M (ZFC.models_zf_l h) B R z U).Models ZFC
   have hE := preserves_zf_l O (ZFC.models_zf_l h) hU
   refine ⟨hE.1, fun s hs => ?_⟩
   cases hs with
-  | zf hs => exact hE.2 s hs
-  | choice => exact internal_choice_axiom_l O h hU
+  | zf hs => balance [hE.2]
+  | choice => balance [internal_choice_axiom_l]
 
 omit O h hU in
 /-- 实际小图地模型和二元布尔主泛型滤子，直接实例化完整 ZFC 保持端点。 -/

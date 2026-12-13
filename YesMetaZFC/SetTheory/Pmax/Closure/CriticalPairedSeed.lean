@@ -144,7 +144,7 @@ theorem cl_paired_seed_l {ω Ω z c X R κ J P a m NS A B B₁ χ C Pow : M.Doma
   obtain_dep ⟨p,code⟩ := rt_tuple_exists_l kp v
   have all : ∀ i, M.mem (v i) C := Fin.cases γC (Fin.cases πC (Fin.cases dC
     (Fin.cases uC (Fin.cases vC (Fin.cases wC fun i => Fin.elim0 i)))))
-  exact_pack ⟨s,p,v,co_hchi_tuple_l CM hw reg wχ layer code all,code,ej.symm ▸ cert⟩
+  exact_pack ⟨s,p,v,by balance [co_hchi_tuple_l] ,code,ej.symm ▸ cert⟩
 
 /-- 回嵌同时识别派生的末箭头及固定根参数，整份比较逐项反射。 -/
 theorem cl_paired_cert_pull_l {ω C X c R d S f p q Ω κ j k A B : M.Domain} {v : Fin 6 → M.Domain}

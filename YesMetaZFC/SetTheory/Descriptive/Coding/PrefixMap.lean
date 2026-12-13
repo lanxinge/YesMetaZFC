@@ -107,7 +107,7 @@ theorem Pf_map_d.cut_l {ω F g x y n : M.Domain} (h : Pf_map_d I ω F g) (hw : M
   obtain_dep ⟨s,fs,sc,_⟩ := ds_prefix_l I z hw f nw
   obtain_dep ⟨t,_,st⟩ := h.function.2.2 s ((space s).mpr ⟨n,nw,fs⟩)
   have sx := (ds_restrict_iff_l I fs f.1).mp sc
-  exact_pack ⟨s,t,fn0_of_function_l kp fs,h.length s t n st nw (fn0_of_function_l kp fs),sx,ev s t st sx,st⟩
+  exact_pack ⟨s,t,fn0_of_function_l kp fs,by balance [h.length, fn0_of_function_l] ,sx,ev s t st sx,st⟩
 
 private set_predicate Pf_value_row_d / pf_value_row_m (F g x i v) in M :=
   ⟪∃ s ∈ F, ∃ t ∈ F, s ⊆ x ∧ rd_entry0_sat_l(s,t,g) ∧ rd_entry0_sat_l(i,v,t)⟫
@@ -147,10 +147,10 @@ theorem Pf_map_d.eval_exists_l {ω F g x : M.Domain} (h : Pf_map_d I ω F g) (hw
           (uv' : Rd_entry_d v t' g) (sub : M.MemberSubset u v) (ia : Rd_entry_d i a t)
           (ib : Rd_entry_d i b t') : a = b := by
         obtain_dep ⟨p,ip,pt⟩ := ia
-        exact fn.2 i a b ⟨p,ip,h.mono _ _ _ _ uv uv' sub p pt⟩ ib
+        exact fn.2 i a b ⟨p,ip,by balance [h.mono]⟩ ib
       rcases o.compare_eq_l z.1 nw nw' with eq | lt | gt
       · exact compare ft'.1 st st' (comp fs fs' sx sx' ((eq ▸ fun _ h => h))) ia ib
-      · exact compare ft'.1 st st' (comp fs fs' sx sx' ((o.mem nw').transitive.memberSubset lt)) ia ib
+      · balance [compare, (comp fs fs' sx sx' ((o.mem nw').transitive.memberSubset lt)), ft'.1]
       · exact (compare ft.1 st' st (comp fs' fs sx' sx ((o.mem nw).transitive.memberSubset gt)) ib ia).symm)
     (fun i v _ hv => by
       obtain_dep ⟨s,sF,t,_,_,st,iv⟩ := (sat i v).mp hv

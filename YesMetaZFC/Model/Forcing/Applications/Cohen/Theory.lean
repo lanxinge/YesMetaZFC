@@ -27,8 +27,7 @@ theorem cohen_formula_extension_l (r : Nat → Nat → Prop)
   let N := cohen_names_l r
   let R := (positive_order_l cohen_algebra_l.toBA_alg).toPO_pre
   let e := span_enum_l cohen_algebra_l (cohen_family_l r) (cohen_node_enum_l r)
-  have he : Function.Surjective e := by
-    balance [span_enum_surjective_l, cohen_family_l, cohen_node_surjective_l]
+  have he : Function.Surjective e := by balance [span_enum_surjective_l, cohen_node_surjective_l]
   let E n q := fm_dense_l cohen_algebra_l N e (Q (NatPairing.first n)).formula
     (Q (NatPairing.first n)).env (NatPairing.second n) q ∧ D (NatPairing.first n) q
   have hE n : R.Dense_l (E n) := R.dense_inter_l
@@ -39,7 +38,7 @@ theorem cohen_formula_extension_l (r : Nat → Nat → Prop)
   · obtain_dep ⟨q, hq, _, hd⟩ := h (NatPairing.pair n 0)
     exact ⟨q, hq, by simpa only [NatPairing.first_pair] using hd⟩
   · apply val_formula_iff_l cohen_algebra_l N U hU hg
-    apply fm_generic_of_meets_l cohen_algebra_l N e he U
+    refine_balance [fm_generic_of_meets_l]
     intro k
     obtain_dep ⟨q, hq, hφ, _⟩ := h (NatPairing.pair n k)
     have hc := congrArg (fun i : Nat × Nat =>

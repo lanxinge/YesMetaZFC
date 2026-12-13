@@ -139,8 +139,8 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
         rcases hQuery with rfl | rfl | rfl
         · exact formula_accept body
-        · exact term_accept point
-        · exact instantiate_accept body point)
+        · balance [term_accept]
+        · balance [instantiate_accept])
     exact h
   | forall_distribution sort a b =>
     cases ‹SetSort›
@@ -177,8 +177,8 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
         rcases hQuery with rfl | rfl | rfl
         · exact formula_accept body
-        · exact term_accept point
-        · exact instantiate_accept body point)
+        · balance [term_accept]
+        · balance [instantiate_accept])
     exact h
   | exists_elimination sort body conclusion =>
     cases ‹SetSort›
@@ -207,10 +207,10 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
         rcases hQuery with rfl | rfl | rfl | rfl | rfl
         · exact term_accept left
-        · exact term_accept right
+        · balance [term_accept]
         · exact formula_accept body
-        · exact instantiate_accept body left
-        · exact instantiate_accept body right)
+        · balance [instantiate_accept]
+        · balance [instantiate_accept])
     exact h
   | equality_reflexivity point =>
     cases ‹SetSort›
@@ -221,7 +221,7 @@ theorem checked_encode {free : SetContext} {formula : SetOpenFormula free}
         dsimp only [rule26] at query hQuery ⊢
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hQuery
         obtain rfl := hQuery
-        exact term_accept point)
+        balance [term_accept])
     exact h
 
 end YesMetaZFC.Automation.ObjectLogicalAxiom

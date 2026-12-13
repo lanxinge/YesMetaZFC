@@ -44,6 +44,6 @@ theorem source_complete {free : SetContext} (body : SetOpenFormula free)
   apply Metatheory.Derives.forall_close_open
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
-  exact (forall_close_iff body).mpr (h 𝒩 h𝒩)
+  balance [Iff.mpr, forall_close_iff, h]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

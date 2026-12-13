@@ -95,7 +95,7 @@ theorem cp_proofs_complete (s : Project.Sentence) (h : Derives cp_theory [] (pro
 
 /-- 高层重新运行同一检查定义，得到旧捕获集的升层像。 -/
 theorem cp_proofs_lift (s : Project.Sentence) :
-    V.eq (gl_lift (cp_proofs.{u} s)) (cp_proofs s) := cp_set_lift (cp_checked s)
+    V.eq (gl_lift (cp_proofs.{u} s)) (cp_proofs s) := by balance [cp_set_lift]
 
 /-- 原模式的一项实际参数由标准证明检查器给出。 -/
 noncomputable def cp_params {n} (s : Project.Sentence) (ρ : Env.{u} (Project.fo_bound_context n) []) :

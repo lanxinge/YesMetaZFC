@@ -157,6 +157,6 @@ theorem rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C' G
       ((fn0_function_l kp fb).2.1.eq Z.1 (e.symm ▸ (fn0_function_l kp fd).2.1) ▸ nm)
     exact_pack ⟨u,fu,uv,a,a_sub _ aa,a',a_sub _ a'a,
       (fl u ((xx u).mpr fu) a).mpr (.inl ⟨b,br,zip,ba⟩),
-      (gl v vw a').mpr (.inl ⟨d,dr,zip',da⟩),rank.proper b d a a' ba da bd ne⟩
+      (gl v vw a').mpr (.inl ⟨d,dr,zip',da⟩),by balance [rank.proper]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

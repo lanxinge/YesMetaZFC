@@ -19,7 +19,7 @@ theorem nm_last_projection_l {κ n m D E : M.Domain} (succ : M.SuccessorOf m n)
   have fe := fn.mono_target_l fun i hi => (succ i).mpr (Or.inl hi)
   obtain_dep ⟨t,ft,read⟩ := cp0_projection_l kp fe he hd
   exact_pack ⟨e,t,fe,id,ft,read,fun z s a hz hs app =>
-    (read z s).mpr ⟨hz,nm_append_prefix_l Z succ id ((hd s).mp hs) app⟩⟩
+    (read z s).mpr ⟨hz,by balance [nm_append_prefix_l, Iff.mp, hd]⟩⟩
 
 set_predicate Nm_curry_value_d / nm_curry_value_m (n κ X f s h) in M using I, Z, Z.1 :=
   ⟪fn0_sat_l(κ,X,h) ∧ ∀ a x, esp_entry(a,x,h) ↔
@@ -205,7 +205,7 @@ theorem nm_curry_atom_l (b : Bool) {ω κ U n m D E V W S X H R f g f' g' : M.Do
     · rintro ⟨Q,hQ,qs⟩
       exact old.1.2.2.1 Q B hQ (fun s hs => by
         obtain_dep ⟨h,_,k,_,sh,sk,r⟩ := qs s hs
-        exact (local_read sh sk).mpr r) bd
+        balance [Iff.mpr, local_read]) bd
   refine wide.symm.trans ((w C).trans ((and_iff_right ce).trans ((nm_fubini_l Z hw hκ wκ measure hn hm space sections).trans ?_)))
   refine Iff.trans ?_ narrow
   refine ⟨fun ⟨A,hA,as⟩ => (v B).mpr ⟨bd,A,hA,fun s fs si => (bs s).mpr

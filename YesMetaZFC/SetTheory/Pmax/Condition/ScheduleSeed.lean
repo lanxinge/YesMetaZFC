@@ -55,7 +55,7 @@ theorem co_stage_enum_kp_l (K : M.Models KP) {ω D a : M.Domain}
 theorem co_stage_enum_l {ω D a : M.Domain} (count : M.CardinalLessOrEqual I D ω) (aD : M.mem a D) :
     ∃ e, M.IsSetFunctionFromTo I e ω D ∧ M.IsRangeOf I D e := by
   obtain_dep ⟨e,fn,onto⟩ := co_stage_enum_kp_l (ZF.modelsKP Z) count aD
-  exact ⟨e,fn0_function_l (ZF.modelsKP Z) fn,fun x =>
+  exact ⟨e,by balance [fn0_function_l] ,fun x =>
     ⟨fun xD => (onto x xD).imp fun _ h => h.2,fun ⟨_,nx⟩ => (fn.bound_l nx).2⟩⟩
 
 /-- 同一临界点只命中一项调度；其索引、枚举值、运输箭头和值逐一唯一。 -/

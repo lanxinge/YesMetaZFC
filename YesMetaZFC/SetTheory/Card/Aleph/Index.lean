@@ -32,8 +32,7 @@ theorem ZF.aleph_index_le_l (Z : M.Models ZF) {ω i a} (wc : M.IsCardinal I ω)
     obtain ⟨j, jo, bad, min⟩ := ZF.ordinal_min_l Z φ ρ io ((sat i).mpr ⟨a, aleph, gt⟩)
     obtain ⟨b, jb, bj⟩ := (sat j).mp bad
     obtain ⟨c, bc, _⟩ := ZF.aleph_existsUnique Z I ω (jo.mem bj)
-    exact min b bj ((sat b).mpr ⟨c, bc, ZF.aleph_isIncreasingOnOrdinals Z I wc
-      b j (jo.mem bj) jo bj c b bc jb⟩)
+    exact min b bj ((sat b).mpr ⟨c, bc, by balance [ZF.aleph_isIncreasingOnOrdinals, jo.mem]⟩)
 
 /-- 取首个达到目标基数的 Aleph。连续性排除极限跳跃，基数后继排除后继跳跃。 -/
 theorem ZF.aleph_index_below_l (Z : M.Models ZF) {ω μ γ ℓ} (wc : M.IsCardinal I ω)

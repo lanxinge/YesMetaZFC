@@ -144,7 +144,7 @@ theorem onto_antichains_bound_l {ω μ p P H : M.Domain} (hω : M.IsOmega ω) (h
       balance [cover]
     obtain_dep ⟨j,hj⟩ := ZFC.surjection_bound_l I hZFC typed onto
     obtain_dep ⟨k,hk⟩ := sizes i A ia
-    exact ZF.exists_compositionInjection hZF I hj hk) (by
+    balance [ZF.exists_compositionInjection]) (by
     intro x hx
     obtain_dep ⟨q,hq,i,hi,value⟩ := onto_old_dense_l O hZF name hb ha hT hw hx p hp
     exact ⟨i,hi,(sat i x).mpr ⟨q,hq,value⟩⟩)
@@ -251,7 +251,7 @@ theorem collapse_antichain_l {B R z a b T w f ω κ p : M.Domain} (O : Cond_orde
     refine ⟨fun q hq => ?_,fun q r hq hr compat => ?_⟩
     · obtain_dep ⟨i,C,ic,qc⟩ := (member q).mp hq
       obtain_dep ⟨_,_,_,_,anti,_,_⟩ := block i C ic
-      exact anti.1 q qc
+      balance [anti.1]
     · obtain_dep ⟨i,C,ic,qc⟩ := (member q).mp hq
       obtain_dep ⟨j,D,jd,rd⟩ := (member r).mp hr
       obtain_dep ⟨s,_,is,_,antiC,cs,_⟩ := block i C ic
@@ -275,7 +275,7 @@ theorem collapse_antichain_l {B R z a b T w f ω κ p : M.Domain} (O : Cond_orde
   intro smallA
   obtain_dep ⟨μ,μκ,inf,am⟩ := ZF.small_infinite_bound_l I hZF hκ (small anti) smallA
   apply ZF.cardinal_not_le_member_l I hZF hκ.1 μκ
-  apply onto_antichains_bound_l hZF O hZFC hω inf name hb ha hT hw hp inf.2 rows decide
+  refine_balance [onto_antichains_bound_l hZF, inf.2]
   intro i D id
   obtain_dep ⟨C,_,ic⟩ := blocks.2.2 i (rows.input_mem_of_pairMember id)
   obtain_dep ⟨_,D',_,id',_,_,dc⟩ := block i C ic
@@ -420,7 +420,7 @@ theorem kr_factory_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E : M.Domain} 
       have edge : Entry_d M α q F := ⟨v,pair,hv⟩
       exact (product v).mpr ⟨α,typed.input_mem_of_pairMember edge,q,typed.output_mem_of_pairMember edge,pair⟩
     · intro α q αq
-      exact bound q (bij.1.1.output_mem_of_pairMember αq)
+      balance [bound, bij.1.1.output_mem_of_pairMember]
     · intro α β q r αq βr compat
       have eq := anti.2 q r (bij.1.1.output_mem_of_pairMember αq) (bij.1.1.output_mem_of_pairMember βr) compat
       exact bij.1.2 α β q αq (eq.symm ▸ βr)
@@ -500,7 +500,7 @@ theorem kr_machine_l (O : Cond_order_d M B R z) (hω : M.IsOmega ω) (ha : M.mem
     obtain_dep ⟨s,α,input,step⟩ := (sat v t).mp ht
     obtain_dep ⟨s',hs,α',_,input'⟩ := (inputs v).mp hv
     obtain ⟨rfl,rfl⟩ := (I).injective input input'
-    exact typed hs step)
+    balance [typed])
   exact ⟨D,K,inputs,fn,fun v t => (values v t).trans (and_congr_right fun _ => sat v t)⟩
 
 /-- 由一个实际工厂直接收集全部内部有限历史的状态求值表。 -/
@@ -630,7 +630,7 @@ theorem kr_tree_l (hZFC : M.Models ZFC) {B R z a b T w f ω κ E : M.Domain} (O 
   refine_pack ⟨F,Γ,space,map,?_,?_,?_⟩
   · intro s q sq
     obtain_dep ⟨_,t,n,st,pair⟩ := (graph s q).mp sq
-    exact (cone q).mp (bound st pair)
+    balance [Iff.mp, cone, bound]
   · intro e he
     obtain_dep ⟨o',empty',ho'⟩ := hω.1.1
     have heω := hZF.1.eq_of_same_members e o' (fun x => iff_of_false (he x) (empty' x))
@@ -707,7 +707,7 @@ theorem Kr_tree_d.level_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ) :
       subst k
       have eq := decomp.prefix_sequence.2.2.2.eq hZF.1 sn.2.1
       subst l
-      exact decomp.length_successor.eq hZF.1 succ
+      balance [decomp.length_successor.eq hZF.1]
     exact_pack ⟨t,d,mm ▸ tm,(children t α d ((tree.space t).mpr ⟨m',hm,tm⟩) end').mpr αd,
       v,below_trans_l O hq.1 vu uq,vd⟩
 
@@ -898,9 +898,9 @@ theorem Kr_tree_d.compat_l (tree : Kr_tree_d hZF B R z a b f E ω κ F Γ)
         ⟨v,⟨vq.1,vq.2.1,vr⟩,vq.2.2⟩)
   · rintro (st | ts)
     · have hr := tree.below t r tr
-      exact ⟨r,⟨hr.1,hr.2.1,tree.mono_l hZF O hω sq tr st⟩,O.refl r hr.1⟩
+      exact ⟨r,⟨hr.1,hr.2.1,by balance [tree.mono_l]⟩,O.refl r hr.1⟩
     · have hq := tree.below s q sq
-      exact ⟨q,below_refl_l O hq.1 hq.2.1,tree.mono_l hZF O hω tr sq ts⟩
+      exact ⟨q,below_refl_l O hq.1 hq.2.1,by balance [tree.mono_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -953,7 +953,7 @@ theorem kripke_map_l {B R z a b T w f ω κ : M.Domain} (O : Cond_order_d M B R 
     have ht := tree.function.input_mem_of_pairMember tr
     rcases compat with st | ts
     · exact ⟨t,⟨ht,nonzero t ht,(order t s).mpr ⟨ht,hs,st⟩⟩,source.refl t ht⟩
-    · exact ⟨s,below_refl_l source hs (nonzero s hs),(order s t).mpr ⟨hs,ht,ts⟩⟩
+    · exact ⟨s,by balance [below_refl_l, nonzero] ,(order s t).mpr ⟨hs,ht,ts⟩⟩
   · intro q hq _
     obtain_dep ⟨s,c,sc,cq⟩ := tree.dense_l hZF O hω name hb ha hT hw enum onto q ((cone q).mp hq)
     exact ⟨s,c,sc,cq.2.2⟩

@@ -116,7 +116,7 @@ theorem il_given_restriction_l {ω c N R d D S m κ P J H b₀ C₀ T₀ l₀ m�
   obtain_dep ⟨fs,scope⟩ := il_cut_coordinates_l Z sub mN κD cut budget.1 coords rows fn
   have bd s x (sx : Rd_entry_d s x t') : Rd_entry_d x κ S := by
     obtain ⟨hs,rfl⟩ := (rows s x).mp sx
-    exact scope s hs
+    balance [scope]
   have onto x (hx : Rd_entry_d x κ S) : ∃ s, Rd_entry_d s x t' :=
     ot' x ((sub.relation x κ).mp hx).2.2
   have traces A : M.mem A U' ↔ ∃ x, M.mem x H ∧ Rt_trace_d I E' t' S x A := by

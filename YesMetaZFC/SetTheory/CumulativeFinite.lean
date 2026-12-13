@@ -35,7 +35,7 @@ theorem v_finite_function_of_mem_l {ω η Y n F : M.Domain} (hω : M.IsOmega ω)
       exact rk_unique_l Q hZF.1 ha (hf.1.2 i y x hiy hix ▸ hb))
     (fun i α _ h => by
       obtain_dep ⟨x, hx, _, hα⟩ := (sat i α).mp h
-      exact (rk_mem_l Q hZF hα hY).mp hx)
+      balance [Iff.mp, rk_mem_l])
   obtain_dep ⟨S, range⟩ := exists_range_of_setFunction hZF Q hg.1 hg.2.1
   have gs : M.IsSetFunctionFromTo Q G n S := ⟨hg.1, hg.2.1,
     fun i hi => (hg.2.2 i hi).imp fun α ha => ⟨(range α).mpr ⟨i, ha.2⟩, ha.2⟩⟩

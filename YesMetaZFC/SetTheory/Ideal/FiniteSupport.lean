@@ -76,7 +76,7 @@ theorem id_fin_extend_exists_l (Z : M.Models ZF) {ω D J E} (hω : M.IsOmega ω)
     obtain ⟨H, hH⟩ := KP.exists_unionOfTwo K F G
     obtain ⟨V, hV, hv⟩ := hJ.2.2.2 B C hB hC
     refine ⟨U, (read U).mpr ⟨fun x hx => ((hU x).mp hx).elim (hXD x) (hYD x),
-      H, ZF.finite_union_l I Z hω hF hG hH, fun a ha => ((hH a).mp ha).elim (hFE a) (hGE a),
+      H, by balance [ZF.finite_union_l] , fun a ha => ((hH a).mp ha).elim (hFE a) (hGE a),
       V, hV, fun x hx => ?_⟩, hU⟩
     rcases (hU x).mp hx with hx | hx
     · exact (hb x hx).elim (fun h => Or.inl ((hv x).mpr (Or.inl h)))

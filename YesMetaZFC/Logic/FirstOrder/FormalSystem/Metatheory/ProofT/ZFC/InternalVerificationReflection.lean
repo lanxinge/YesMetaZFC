@@ -33,7 +33,7 @@ theorem verificationRoot_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_th
   intro field hf
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
   rcases hf with rfl | rfl
-  · exact variable_evaluation h𝒩 env _ hv .here hi hg
+  · balance [variable_evaluation]
   · exact hQuote
 
 /-- 原检查器正文的反射，不再要求调用者提供轨迹骨架或连边证明。 -/

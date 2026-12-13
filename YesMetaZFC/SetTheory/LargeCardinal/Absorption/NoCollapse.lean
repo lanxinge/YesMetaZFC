@@ -47,7 +47,7 @@ theorem Ag_guard_d.append_l {ω b τ g U H Γ n A V a v a' v' d r : M.Domain}
   refine ⟨?_,?_,?_⟩
   · intro i t it
     rcases (rv i t).mp it with it | ⟨rfl,rfl⟩
-    · exact guard.names i t it
+    · balance [guard.names]
     · exact name
   · intro k i t z kt iz ki nz
     rcases (rv k t).mp kt with kt | ⟨rfl,rfl⟩
@@ -556,7 +556,7 @@ theorem Ag_witness_d.guard_node_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM �
   obtain_dep ⟨_,_,q,_,_,_,join⟩ := tg_join_exists_l I hM fh₀ fa₀ fv₀
   have fq := join.typed_l hM typedh typeda typedv s.auxiliary.pair s.auxiliary.triple
   have qs := (s.auxiliary.nodes q).mpr ⟨(s.auxiliary.space q).mpr
-    ⟨k,hk,fn0_function_l (ZF.modelsKP hM) fq⟩,k,h₀,a₀,v₀,hk,typedh,legal,typeda,typedv,join,aux⟩
+    ⟨k,hk,by balance [fn0_function_l]⟩,k,h₀,a₀,v₀,hk,typedh,legal,typeda,typedv,join,aux⟩
   have node : Tg_node_d I k s.S h₀ a₀ v₀ :=
     ⟨⟨fh₀.1,fh₀.2.1⟩,⟨fa₀.1,fa₀.2.1⟩,⟨fv₀.1,fv₀.2.1⟩,q,qs,join⟩
   have fmin : M.IsSetFunctionFromTo I v₀ k s.V₀ := ⟨fv₀.1,fv₀.2.1,fun i hi => by
@@ -621,13 +621,12 @@ theorem Ag_witness_d.reply_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω κ
     subst d r
     obtain_dep ⟨s,hs,sg,sr,good⟩ := w.step d₀ r₀ hd₀ hr
     refine ⟨j s,sg,(sat z (j s)).mpr ⟨j d₀,j r₀,pair,
-      (image_entry_iff_l j inj full (KP.exists_pair (ZF.modelsKP hZF)) hNZF.1 s r₀ p.U).mp sr,?_⟩⟩
+      by balance [Iff.mp, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, hNZF.1] ,?_⟩⟩
     intro q hq
     obtain_dep ⟨q₀,hq₀,eq⟩ := (full p.Q q).mp (bound q hq)
     subst q
-    exact (ag_drel_image_l (ZF.modelsKP hZF) hNZF.1 j inj full).mp
-      ((table q₀ s d₀).mpr ⟨hq₀,hs,hd₀,good q₀ hq⟩))
-  refine_pack ⟨Γ,B,F,table,prod,fn0_of_function_l (ZF.modelsKP hNZF) fn,?_⟩
+    balance [Iff.mp, ag_drel_image_l, ZF.modelsKP, hNZF.1, ((table q₀ s d₀).mpr ⟨hq₀,hs,hd₀,good q₀ hq⟩)])
+  refine_pack ⟨Γ,B,F,table,prod,by balance [fn0_of_function_l] ,?_⟩
   intro d r z s pair zs
   obtain_dep ⟨d',r',pair',good⟩ := (sat z s).mp (read z s zs)
   obtain ⟨rfl,rfl⟩ := J.injective pair pair'
@@ -707,7 +706,7 @@ theorem Ag_witness_d.round_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM �
   have weave' := weave.append_l hN hw' hk add sn fh f₁ fa fv e₁ e₂ ea ev
   have odd : ¬ Gm_even_d J (j ω) m := fun even => ((gm_even_successor_l J hN hw' hn sn).mp even) ⟨k,hk,add⟩
   have check : N.mem h₂ L := (game.checks h₂).mpr ⟨(game.space h₂).mpr
-    ⟨n',hn',fn0_function_l (ZF.modelsKP hN) f₂⟩,n',hn',f₂,Or.inr ⟨m,r,sm,
+    ⟨n',hn',by balance [fn0_function_l]⟩,n',hn',f₂,Or.inr ⟨m,r,sm,
       (e₂.entries_l J hN.1 (fn0_function_l (ZF.modelsKP hN) f₁).2.1 m r).mpr (Or.inr ⟨rfl,rfl⟩),
       Or.inr ⟨odd,hr₀,k',u,a',v',hk',add',fa',minimal,cut,node,weave'⟩⟩⟩
   have h₂R := control.step m h₁ r h₂ hm h₁R hrV f₁ e₂ (Or.inl ⟨(game.turns m).mpr ⟨hm,odd⟩,check⟩)
@@ -851,7 +850,7 @@ theorem Ag_witness_d.tagged_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hM 
   have weave' := weave.append_l hN hw' hk add sn fh f₁ fc fd e₁ e₂ ec ed
   have odd : ¬ Gm_even_d J (j ω) m := fun even => ((gm_even_successor_l J hN hw' hn sn).mp even) ⟨k,hk,add⟩
   have check : N.mem h₂ L := (game.checks h₂).mpr ⟨(game.space h₂).mpr
-    ⟨n',hn',fn0_function_l (ZF.modelsKP hN) f₂⟩,n',hn',f₂,Or.inr ⟨m,R₀,sm,
+    ⟨n',hn',by balance [fn0_function_l]⟩,n',hn',f₂,Or.inr ⟨m,R₀,sm,
       (e₂.entries_l J hN.1 (fn0_function_l (ZF.modelsKP hN) f₁).2.1 m R₀).mpr (Or.inr ⟨rfl,rfl⟩),
       Or.inr ⟨odd,hR₀,k',u,c',d',hk',add',fc',fd',cut,node',weave'⟩⟩⟩
   have h₂R := control.step m h₁ R₀ h₂ hm h₁R hR₀V f₁ e₂ (Or.inl ⟨(game.turns m).mpr ⟨hm,odd⟩,check⟩)
@@ -957,7 +956,7 @@ theorem Ag_system_d.collapse_not_negative_l {ω κ δ X : M.Domain} {p : Ag_forc
       (j ω) (j s.A) (j s.F₀) (j s.R₀) (j p.D) (j s.V₀) (j s.S) := by
   rintro ⟨σ,first,wins⟩
   obtain_dep ⟨f,ff,branch,played,no⟩ := s.collapse_no_first_l hZFC hw above strong smallκ generic hb j inj full checks first
-  exact no (wins f ff branch played)
+  balance [no, wins]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -1010,7 +1009,7 @@ theorem Ag_system_d.separated_not_negative_l {ω κ δ X : M.Domain} {p : Ag_for
       (j ω) (j s.A) (j s.F₀) (j s.R₀) (j U) (j V) (j T) := by
   rintro ⟨σ,first,wins⟩
   obtain_dep ⟨f,ff,branch,played,no⟩ := s.separated_no_first_l hZFC hw above strong smallκ retag generic hb j inj full checks first
-  exact no (wins f ff branch played)
+  balance [no, wins]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -1044,13 +1043,13 @@ theorem Ag_system_d.not_collapse_l {Ω c X R : M.Domain}
   have hN := ZFC.models_zf_l native
   let J := kp_pair_l (ZF.modelsKP hN)
   have infinite : N.IsInfiniteCardinal J ω δ :=
-    ⟨strong.1,ZF.exists_inclusionInjection hN J (strong.1.1.transitive ω above)⟩
+    ⟨strong.1,by balance [ZF.exists_inclusionInjection, strong.1.1.transitive]⟩
   obtain_dep ⟨i,identity⟩ := ZF.exists_identityBijection hN J δ
   have bound := ZF.fseq_bound_l J hN hw infinite ⟨i,identity.1⟩ p.big_space
   obtain_dep ⟨H,_,hb,generic⟩ := count.generic_l hZF hΩ dc source trans hN δ p.P p.U p.b p.big_order bound p.big_base
   intro collapse
   obtain_dep ⟨j,inj,full,checks,negative⟩ := collapse p.P p.U p.big_space p.big_edges p.big_order
     (fun q => M.mem q.val H) generic p.b hb
-  exact s.separated_not_negative_l native hw above strong small retag generic hb j inj full checks negative
+  balance [s.separated_not_negative_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

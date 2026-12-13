@@ -125,7 +125,7 @@ theorem intrinsic_proof_row_quote_formula_element_mem
     ([] : Context signature []) ⊢ₘ[intrinsic_proof_row_theory]
       element ∈ₘ syntax_formula_code_set_term := by
   rcases List.mem_map.mp hElement with ⟨formula, _, rfl⟩
-  exact intrinsic_proof_row_quote_formula_mem formula
+  balance [intrinsic_proof_row_quote_formula_mem]
 
 /-- 规范有限图在有效行位置的函数值等式。 -/
 theorem row_value_of_standard_sequence
@@ -355,12 +355,8 @@ theorem nat_sequence_graph_ne
         numₘ(left.length) ≐ₘ domₘ(rightSequence) :=
       Metatheory.Derives.equality_trans
         hLeftDomainSymm hDomainEquality
-    have hLengthEquality : Δ ⊢ₘ[T]
-        numₘ(left.length) ≐ₘ numₘ(right.length) :=
-      Metatheory.Derives.equality_trans
-        hLeftLengthToRightDomain hRightDomain
-    balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.context_weaken_cons,
-      numeral_ne_in_free_context, S.toArithmeticSupport]
+    balance [FirstOrder.Derives.neg_elim, numeral_ne_in_free_context, S.toArithmeticSupport,
+      Metatheory.Derives.equality_trans]
 
 /-! ## 等式上下文归一 -/
 

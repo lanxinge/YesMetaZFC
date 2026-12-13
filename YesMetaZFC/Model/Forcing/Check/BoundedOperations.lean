@@ -64,7 +64,7 @@ private theorem ck_coordinates_l {F L p a b : M.Domain}
     (hp : M.mem p F) (ab : KPair_d M p a b) : M.mem a L ∧ M.mem b L := by
   obtain_dep ⟨U,up,au⟩ := (kpair_union_l M ab a).mpr (.inl rfl)
   obtain_dep ⟨V,vp,bv⟩ := (kpair_union_l M ab b).mpr (.inr rfl)
-  exact ⟨cover p hp U up a au,cover p hp V vp b bv⟩
+  exact ⟨by balance [cover] ,by balance [cover]⟩
 
 private theorem ck_double_union_l (kp : M.Models KP) (F : M.Domain) :
     ∃ L, ∀ x, M.mem x L ↔ ∃ p, M.mem p F ∧ ∃ V, M.mem V p ∧ M.mem x V := by

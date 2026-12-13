@@ -86,7 +86,7 @@ theorem it_ultra_rank_l {ω κ K L X R F c d j N S α V : M.Domain}
     ep_collapse_l hZF cut family' system' limit' model' elementary' (iso.well_founded_l (ZF.modelsKP hZF))
   obtain_dep ⟨eb, _⟩ := smem_unique_l I hZF.1 mx₀ code
   subst b₀
-  have iso₀ : Wc_iso_d C' W' B₀ e₀ := ⟨ht₀, fn0_of_function_l (ZF.modelsKP hZF) bij₀.1.1, bij₀.2,
+  have iso₀ : Wc_iso_d C' W' B₀ e₀ := ⟨ht₀, by balance [fn0_of_function_l, bij₀.1.1] , bij₀.2,
     fun x _ y _ z _ => bij₀.1.2 x y z,
     fun E _ H _ x _ y _ => wc₀.member_l (fn0_of_function_l (ZF.modelsKP hZF) bij₀.1.1) bij₀.1.2⟩
   have eb := iso₀.unique_l hZF iso
@@ -151,11 +151,11 @@ theorem it_ultra_unique_l {ω κ K L X R F c d j N S d' j' N' S' : M.Domain}
       ((system.indices a).mpr ((system'.indices a).mp haJ)) ha hd hf ff
     exact ⟨E, hE, (reps a f E E' fe).mpr fe'⟩
   obtain_dep ⟨k, hk, ks⟩ := ZF.exists_compositionFunction hZF I hg.1 bij'.1.1
-  have iso : Wc_iso_d C W N e := ⟨hN, fn0_of_function_l (ZF.modelsKP hZF) bij.1.1,
+  have iso : Wc_iso_d C W N e := ⟨hN, by balance [fn0_of_function_l, bij.1.1] ,
     bij.2, fun x _ y _ z _ => bij.1.2 x y z,
     fun E _ H _ x _ y _ => wc.member_l (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1) bij.1.2⟩
   have iso' : Wc_iso_d C W N' k := by
-    refine ⟨hN', fn0_of_function_l (ZF.modelsKP hZF) hk, ?_, ?_, ?_⟩
+    refine ⟨hN', by balance [fn0_of_function_l] , ?_, ?_, ?_⟩
     · intro x hx
       obtain_dep ⟨E', hE', he⟩ := bij'.2 x hx
       obtain_dep ⟨E, hE, hEE⟩ := onto E' hE'

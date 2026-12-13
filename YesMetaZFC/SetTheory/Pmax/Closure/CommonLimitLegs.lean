@@ -129,7 +129,7 @@ theorem Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E C D
   have βstrict t k (tk : Rd_entry_d t k H) : M.mem k β := by
     obtain_dep ⟨s,hs,ts⟩ := lim.2.2 t ((dom t).mpr ⟨k,tk⟩)
     obtain_dep ⟨q,sq⟩ := (dom s).mp hs
-    exact (sup k).mpr ⟨s,q,sq,strict t s k q ts tk sq⟩
+    exact (sup k).mpr ⟨s,q,sq,by balance [strict]⟩
   have cover y : M.mem y X' ↔ ∃ t j x, Rd_entry_d t j D ∧ Rd_entry_d x y j := by
     constructor
     · intro yy
@@ -283,7 +283,7 @@ theorem Cl_stage_columns_d.simultaneous_limit_l {ω Ω z α T Qs Gs H As L E C D
     obtain_dep ⟨_,_,q₀,g₀,h₀,_⟩ := cl_limit_record_eq_l Z wf hw zero P root early early₀
     obtain_dep ⟨_,_,q₁,g₁,h₁,_⟩ := cl_limit_record_eq_l Z wf hw zero P root late rec
     rw [q₀,g₀,h₀,q₁,g₁,h₁]
-    exact keep s' sd
+    balance [keep]
   have kept : Cl_archive_prefix_d ω z δ a β a' E := by
     intro i p iw
     obtain_dep ⟨U,iu⟩ := (old.ideals.2 i).mp iw

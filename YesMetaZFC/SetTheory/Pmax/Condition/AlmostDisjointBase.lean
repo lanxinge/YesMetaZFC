@@ -99,7 +99,7 @@ theorem co_ad_step_unique_l (K : M.Models KPi) (wf : WellFounded M.mem) {S O s �
   have FH := rd_fun_unique_l kp.1 range ran
   subst j H
   rcases a with ⟨hw,ar⟩ | ⟨hw,ar⟩ <;> rcases b with ⟨hw',bu⟩ | ⟨hw',bu⟩
-  · exact base.2 i r u ar bu
+  · balance [base.2]
   · exact (hw' hw).elim
   · exact (hw hw').elim
   · balance [ja_order_least_unique_l]
@@ -135,7 +135,7 @@ theorem co_ad_pair_sat_l (K : M.Models KP) (ω p n : M.Domain) :
   have read W : co_ad_pair_s.matrix.toUnarySchema.denote (((co_ad_pair_env_l ω).push p).push n) W ↔
       Co_ad_pair0_d ω p n W := by
     simp only [co_ad_pair_s, schema_read]
-    exact co_ad_pair0_sat_l K ..
+    balance [co_ad_pair0_sat_l]
   constructor
   · rintro ⟨W,h⟩
     obtain_dep ⟨t,_,D,_,a,_,G,_,ht,h,d,p⟩ := (read W).mp h
@@ -208,13 +208,13 @@ theorem co_ad_base_exists_l (Z : M.Models ZF) (wf : WellFounded M.mem) (k : N.Mo
   have classify p (pX : N.mem p X) n (h : co_ad_pair_s.schema.denote (co_ad_pair_env_l w) p n) :
       ∃ i j, N.mem i w ∧ N.mem j w ∧ KPair_d N p i j ∧ Oc_pair_d I (e i) (e j) (e n) := by
     obtain_dep ⟨i,iw,j,jw,tag⟩ := (prod p).mp pX
-    exact_pack ⟨i,j,iw,jw,tag,co_ad_pair_code_l Z (image_kpair_l e ef tag) (co_ad_pair_up_l e ei ef h)⟩
+    exact_pack ⟨i,j,iw,jw,tag,by balance [co_ad_pair_code_l, image_kpair_l, co_ad_pair_up_l]⟩
   obtain_dep ⟨C,fn,read⟩ := s1_function_l k co_ad_pair_s (co_ad_pair_env_l w) X w exists_value (by
     intro p pX n m pn pm
     obtain_dep ⟨i,j,_,_,tag,h⟩ := classify p pX n pn
     obtain_dep ⟨a,b,_,_,tag',g⟩ := classify p pX m pm
     obtain ⟨rfl,rfl⟩ := kpair_injective_l N tag tag'
-    exact ei (oc_pair_unique_l I Z h g)) (by
+    balance [ei, oc_pair_unique_l]) (by
     intro p pX n pn
     obtain_dep ⟨i,j,iw,jw,_,h⟩ := classify p pX n pn
     exact (image_member_l e ei ef).mp (wω.symm ▸ oc_pair_natural_l I Z hw

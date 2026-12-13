@@ -13,7 +13,7 @@ noncomputable def numberRow (relation : Nat) (table : List Nat) (cutoff : Nat) (
 theorem term_number_reject (table : List Nat) (cutoff : Nat) (input : Tree) (output : Nat)
     (hBad : (SchemaRename.term (lifted cutoff table) input).map treeValue ≠ some output) :
     Rejection rules (numberRow 3 table cutoff input output) := by
-  apply Rejection.of_tagged heads_tagged 3 [listValue table, cutoff, treeValue input, output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_three] at hRule
   have hRule := List.mem_singleton.mp hRule
@@ -52,7 +52,7 @@ private theorem unary_result (tag : Nat) (binder : Bool) (table : List Nat) (cut
     (SchemaRename.formula (lifted cutoff table) (.node tag [body])).map treeValue = some (nodeValue tag [out]) := by
   obtain ⟨bodyOut, hRun, rfl⟩ := Option.map_eq_some_iff.mp hBody
   exact Option.map_eq_some_iff.mpr ⟨.node tag [bodyOut] ,
-    unary_success tag binder table cutoff body bodyOut hTag hRun, rfl⟩
+    by balance [unary_success] , rfl⟩
 
 private theorem binary_number_matched (tag : Nat) (atomic : Bool) (table : List Nat) (cutoff : Nat)
     (input : Tree) (output : Nat) (values : Fin 6 → Nat)
@@ -125,7 +125,7 @@ private theorem unary_number_matched (tag : Nat) (binder : Bool) (table : List N
 theorem formula_number_reject (table : List Nat) (cutoff : Nat) (input : Tree) (output : Nat)
     (hBad : (SchemaRename.formula (lifted cutoff table) input).map treeValue ≠ some output) :
     Rejection rules (numberRow 2 table cutoff input output) := by
-  apply Rejection.of_tagged heads_tagged 2 [listValue table, cutoff, treeValue input, output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   have ih : ∀ nextCutoff child childOut, sizeOf child < sizeOf input →
       (SchemaRename.formula (lifted nextCutoff table) child).map treeValue ≠ some childOut →
@@ -161,7 +161,7 @@ termination_by sizeOf input
 theorem run_number_reject (target : Nat) (table : List Nat) (input : Tree) (output : Nat)
     (hBad : (SchemaRename.run target table input).map treeValue ≠ some output) :
     Rejection rules (nodeValue 5 [target, listValue table, treeValue input, output]) := by
-  apply Rejection.of_tagged heads_tagged 5 [target, listValue table, treeValue input, output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_five] at hRule
   have hRule := List.mem_singleton.mp hRule

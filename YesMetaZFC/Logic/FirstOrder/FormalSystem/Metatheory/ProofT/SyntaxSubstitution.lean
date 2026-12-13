@@ -215,7 +215,7 @@ theorem formula_substitute {sb sf tb tf : SetContext} (b f : Nat → Tree)
       | here => rfl
       | there entry => exact (congrArg shift (hb entry)).trans (shift_encode (bs entry))
     · intro sort entry
-      exact (congrArg shift (hf entry)).trans (shift_encode (fs entry))
+      balance [Eq.trans, congrArg, hf, shift_encode, fs]
 
 /-- 将最新自由变量变为新束缚变量，其他变量按内核约定移动。 -/
 noncomputable def abstractTop (input : Tree) : Tree :=
@@ -242,6 +242,6 @@ theorem close_encode {free : SetContext} (input : SetOpenFormula free) :
   | cons sort free ih =>
     cases sort
     rw [List.length_cons, close, abstractTop_encode, Metatheory.Formula.forall_close_cons]
-    exact ih (input.forallFreeTop SetSort.set)
+    balance [ih]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.SyntaxSubstitution

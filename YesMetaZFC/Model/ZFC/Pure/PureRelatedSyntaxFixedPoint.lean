@@ -61,7 +61,7 @@ theorem graph2_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols 
     have h := (query2_correct hℳ kind candidate depth code).mp hMember
     exact state_unique hℳ symbols hCandidate ▸ h
   · intro hMember
-    exact ⟨state hℳ symbols,state_graph hℳ symbols,(query2_correct hℳ kind _ depth code).mpr hMember⟩
+    exact ⟨state hℳ symbols,state_graph hℳ symbols,by balance [Iff.mpr, query2_correct]⟩
 
 theorem graph3_correct (hℳ : Theory.Models ℳ theory) (symbols depth length code : Carrier ℳ) :
     graph3.satisfies (templateEnv (.cons symbols (.cons depth (.cons length (.cons code .nil))))) ↔
@@ -74,6 +74,6 @@ theorem graph3_correct (hℳ : Theory.Models ℳ theory) (symbols depth length c
     have h := (query3_correct hℳ candidate depth length code).mp hMember
     exact state_unique hℳ symbols hCandidate ▸ h
   · intro hMember
-    exact ⟨state hℳ symbols,state_graph hℳ symbols,(query3_correct hℳ _ depth length code).mpr hMember⟩
+    exact ⟨state hℳ symbols,state_graph hℳ symbols,by balance [Iff.mpr, query3_correct]⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureRelatedSyntaxFixedPoint

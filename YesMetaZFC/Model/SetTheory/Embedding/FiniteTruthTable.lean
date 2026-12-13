@@ -73,7 +73,7 @@ theorem smap_finite_iff_l {ω c d X R Y S j : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨A,hA⟩ := ZF.exists_functionSpace Z I b X
     obtain_dep ⟨B,hB⟩ := ZF.exists_functionSpace Z I b Y
     have st : Smap_assign_d I b j s t := fun i hi x y ix xy =>
-      (cut'.2 i y).mpr ⟨hi,assign i (bg i hi) x y ((cut.2 i x).mp ix).2 xy⟩
+      (cut'.2 i y).mpr ⟨hi,by balance [assign, bg, ((cut.2 i x).mp ix).2]⟩
     have left := ssat_spaces_l I Z (R := R) code.2.1 bound hE hA bg (fun _ h => h) code.2.2
       ((hE f).mpr hf) ((hA s).mpr sf) (smf_cut_agree_l Z cut)
     have right := ssat_spaces_l I Z (R := S) code.2.1 bound hD hB bg (fun _ h => h) code.2.2
@@ -122,7 +122,7 @@ private theorem smf_evaluation_l {ω b n L F : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨C,range⟩ := ZF.exists_range_of_setFunction Z I ev.1.2.1 ev.1.2.2
   have fn : M.IsSetFunctionFromTo I H n C := ⟨ev.1.2.1,ev.1.2.2,fun a ha =>
     ((ev.1.2.2 a).mp ha).imp fun x hx => ⟨(range x).mpr ⟨a,hx⟩,hx⟩⟩
-  exact ⟨E,C,H,space,fv_eval_of_l Z hw program space ev (fn0_of_function_l kp fn)⟩
+  exact ⟨E,C,H,space,by balance [fv_eval_of_l, fn0_of_function_l]⟩
 
 /-- 原初等箭头等价于每个合法程序都具有双边的实际有界真值证书。 -/
 theorem smap_finite_cert_iff_l {ω c d X R Y S j J K : M.Domain} (hw : M.IsOmega ω)

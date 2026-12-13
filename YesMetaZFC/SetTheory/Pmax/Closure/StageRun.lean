@@ -75,8 +75,8 @@ theorem Cl_stage_run_d.append_l {ω Ω z α T Qs Gs H As L E β b F' N' J' X' C 
   have strict t s k l (ts : M.mem t s) (tk : Rd_entry_d t k H') (sl : Rd_entry_d s l H') : M.mem k l := by
     rcases (hr s l).mp sl with sl | ⟨rfl,rfl⟩
     · have hs := (h.heights.2 s).mpr ⟨l,sl⟩
-      exact h.strict t s k l ts ((preserve (ord.transitive s hs t ts) (hr t k)).mp tk) sl
-    · exact higher t k ((preserve ts (hr t k)).mp tk)
+      balance [h.strict t s, Iff.mp, preserve, ord.transitive, hr]
+    · balance [higher, Iff.mp, preserve, hr]
   have pre : Cl_stage_prefix_d α T Qs Gs H As L U A B H' As' L' := by
     refine ⟨fun t s hs => preserve hs (us t s),fun t k ht => preserve ht (hr t k),
       fun t a ht => preserve ht (ar t a),fun t s f hs => preserve hs (lr t s f),?_⟩

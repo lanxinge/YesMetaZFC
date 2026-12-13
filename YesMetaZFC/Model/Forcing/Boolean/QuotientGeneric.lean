@@ -51,7 +51,7 @@ theorem quotient_generic_l {Q T w K S e u A L V d J P c τ : M.Domain}
     exact ⟨j x,x,hx,rfl⟩
   · rintro x y ⟨b,hb,rfl⟩ hy xy
     obtain_dep ⟨a,ha,_,rfl,_⟩ := (quotient y).mp hy
-    exact ⟨a,big.upward b a hb ha ((entry b a V).mpr xy),rfl⟩
+    exact ⟨a,by balance [big.upward, Iff.mpr, entry] ,rfl⟩
   · rintro x y ⟨a,ha,rfl⟩ ⟨b,hb,rfl⟩
     obtain_dep ⟨s,hs,sa,sb⟩ := big.directed a b ha hb
     exact ⟨j s,⟨s,hs,rfl⟩,(entry s a V).mp sa,(entry s b V).mp sb⟩

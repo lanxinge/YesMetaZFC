@@ -110,7 +110,7 @@ theorem rw_op_read_l (hKP : M.Models KP) (ρ : Env M 0) {T B F p : M.Domain}
   have unary k x y z (hz : (rd_unary_s k).matrix.toUnarySchema.denote ((ρ.push x).push y) z) :
       Rd_fun_d k x x x y := (rd_unary_sat_l hKP k ρ x y).mp ((S1_binary.sat_l _ ρ x y).mpr ⟨z, hz⟩)
   refine_pack ⟨X, Y, D, E, U, R, ht B hB X hXB, ht v hvT Y hYv, ht a haT D hDa, ht b hbT E hEb,
-    ht v' hJoinT U hUv', ht v' hJoinT R hRv', unary _ _ _ w hX,
+    by balance [ht] , by balance [ht] , unary _ _ _ w hX,
     rp_image_matrix_value_l hKP ρ false hd, rp_image_matrix_value_l hKP ρ true hf,
     unary _ _ _ e hu, unary _ _ _ g hr, hp, ?_⟩
   obtain_dep ⟨h, g⟩ := (rw_state_s.image_matrix_l ρ X Y w').mp hY
@@ -133,17 +133,17 @@ theorem rw_op_in_l (hKP : M.Models KP) {C B F p : M.Domain} (hC : Rd_closed_d C)
     · intro q hq
       obtain_dep ⟨z, hz⟩ := rp_proj_total_l hKP i q
       exact ⟨z, (ha z).mpr ⟨q, hq, hz⟩, q, hb Y hY q hq,
-        (S1_binary.of_delta0_matrix_l _ ρ q z q).mpr ((rp_proj_schema_l hKP.1 ρ i q z).mpr hz)⟩
+        by balance [Iff.mpr, S1_binary.of_delta0_matrix_l, rp_proj_schema_l, hKP.1]⟩
     · intro z hz
       obtain_dep ⟨q, hq, hz⟩ := (ha z).mp hz
       exact ⟨q, hq, q, hb Y hY q hq,
-        (S1_binary.of_delta0_matrix_l _ ρ q z q).mpr ((rp_proj_schema_l hKP.1 ρ i q z).mpr hz)⟩
-  have left : Si_cert_d C (rp_union_s false) ρ Y U := si_comp_l hKP hC (projection false D hD hd) (unary .union D U hU hu)
-  have right : Si_cert_d C (rp_union_s true) ρ Y R := si_comp_l hKP hC (projection true E hE he) (unary .union E R hR hr)
+        by balance [Iff.mpr, S1_binary.of_delta0_matrix_l, rp_proj_schema_l, hKP.1]⟩
+  have left : Si_cert_d C (rp_union_s false) ρ Y U := by balance [si_comp_l, projection, unary]
+  have right : Si_cert_d C (rp_union_s true) ρ Y R := by balance [si_comp_l, projection, unary]
   have joined : Si_cert_d C rw_join_s ρ Y p := by balance [si_pair_l]
   have im := (rw_state_s.image_matrix_l ρ X Y B).mp hs
   have stepped := si_image_l hKP hC hBC hb (enclosed Y hY) rw_state_s ρ im.1 im.2
-  exact si_comp_l hKP hC (unary .range F X hX hx) (si_comp_l hKP hC stepped joined)
+  balance [si_comp_l, unary]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_OperatorWitness

@@ -98,7 +98,7 @@ theorem co_history_hchi_l {ω Ω γ T Q G H E z c₀ X₀ R₀ κ₀ J₀ S d Y 
       obtain_dep ⟨x,y,pair⟩ := src.1.2.2.1 p hp
       obtain_dep ⟨hx,hy,_⟩ := (src.2 x y).mp ⟨p,pair,hp⟩
       exact ⟨x,hx,y,hy,pair⟩)
-    exact ZFC.h_kpair_l CM hw reg wχ layer src.1.1 XK WK
+    balance [ZFC.h_kpair_l, src.1.1]
   have QK := ZFC.h_function_l CM hw reg wχ layer γK (F := Q) ⟨diag.model_function,diag.model_domain,fun i hi => by
     obtain_dep ⟨c,ic⟩ := (diag.model_domain i).mp hi
     exact ⟨c,codeK i c ic,ic⟩⟩
@@ -119,7 +119,7 @@ theorem co_history_hchi_l {ω Ω γ T Q G H E z c₀ X₀ R₀ κ₀ J₀ S d Y 
   have EK := ZFC.h_function_l CM hw reg wχ layer ΩK (F := E) ⟨ef,enumDom,fun i iΩ => by
     obtain_dep ⟨c,X,W,ic,_,src,row⟩ := stages i ((hγ i).mpr (.inl iΩ))
     obtain_dep ⟨_,e,ie,fn,_⟩ := co_enum_read_l Z (row iΩ)
-    exact ⟨e,relation ωK (carrier i c X W ic src) fn,ie⟩⟩
+    exact ⟨e,by balance [relation, carrier] ,ie⟩⟩
   have filterK i U (iU : Rd_entry_d i U H) : M.mem U K := by
     obtain_dep ⟨iγ,j,sj⟩ := hb i U iU
     have jγ := diag.order.ordinal.transitive i iγ j sj.predecessor_mem
@@ -155,7 +155,7 @@ theorem co_hchi_tuple_l {ω χ K : M.Domain} (hw : M.IsOmega ω) (reg : M.IsRegu
   | zero => exact code.symm ▸ slots 0
   | succ n ih =>
     obtain_dep ⟨q,pair,tail⟩ := code
-    exact ZFC.h_kpair_l CM hw reg wχ layer pair (slots 0) (ih tail (fun i => slots i.succ))
+    balance [ZFC.h_kpair_l, slots, ih]
 
 /-- 每个递归记录的四张表是末记录各表的子集，故整个实际递归图同样属于 Hχ。 -/
 theorem co_history_run_hchi_l {ω Ω z c κ J S γ F T Q G H E r χ K : M.Domain}
@@ -244,7 +244,7 @@ theorem co_condition_hchi_archive_l {ω Ω z c X R κ J P NS χ K : M.Domain}
       (Fin.cases EK (Fin.cases dK (Fin.cases YK (Fin.cases WK (Fin.cases rK (Fin.cases JK
       (Fin.cases CK (fun i => Fin.elim0 i))))))))))))))
   obtain_dep ⟨a,ca⟩ := rt_tuple_exists_l kp v
-  exact_pack ⟨a,S,γ,F,T,Q,G,H,E,d,Y,W,r,J',C,co_hchi_tuple_l CM hw reg wχ layer ca slots,ca,
+  exact_pack ⟨a,S,γ,F,T,Q,G,H,E,d,Y,W,r,J',C,by balance [co_hchi_tuple_l] ,ca,
     hγ,run,hist,Ωd,tr,dst,⟨p,pair,pr⟩,kΩ,jJ,club,trace⟩
 
 end YesMetaZFC.SetTheory.Pmax

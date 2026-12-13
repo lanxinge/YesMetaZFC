@@ -39,8 +39,8 @@ theorem rs_formula_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
     constructor
     · intro hg
       obtain_dep ⟨hx, fg⟩ := (hG g).mp hg
-      exact ⟨fg, g, (rf_fun_mem_l I hZF.1 hX hm hD).mpr
-        (sc_function_domain_l (theory.algebra_l I (ZF.modelsKP hZF) hX hm) hx fg), decode hx⟩
+      exact ⟨fg, g, by
+        balance [Iff.mpr, rf_fun_mem_l, hZF.1, sc_function_domain_l, theory.algebra_l, ZF.modelsKP], decode hx⟩
     · rintro ⟨fg, f, ff, graph⟩
       have sf := (rf_fun_mem_l I hZF.1 hX hm hD).mp ff
       have eq := graph.unique_l I hZF.1 ft fg (sf.function_l hX) (decode sf.1)
@@ -125,8 +125,8 @@ theorem rs_delta_image_l {ω a X R D U c G p C T d Y S j : M.Domain}
     obtain_dep ⟨x, hx⟩ := hm.1.2.1
     let η' : Env (smdl_structure_l I (R := R) hm.1.2.1) n :=
       ⟨fun i => ⟨η.bound i, ((hG (f i)).mp (hf i)).2.bound_l (entries i) |>.2⟩, fun _ => ⟨x, hx⟩⟩
-    exact (Formula.closed_env_l φ hφ (ρ := image_env_l Subtype.val η') (η := η) rfl).mp
-      ((smem_delta_image_l I hm hX hd η').mp (holds s hs η' entries))
+    balance [Iff.mp, Formula.closed_env_l, Eq.refl,
+      ((smem_delta_image_l I hm hX hd η').mp (holds s hs η' entries))]
   · intro holds s hs η entries
     exact (smem_delta_image_l I hm hX hd η).mpr
       (holds s hs ⟨fun i => (η.bound i).val, fun i => (η.free i).val⟩ entries)

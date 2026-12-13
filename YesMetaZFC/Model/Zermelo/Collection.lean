@@ -57,11 +57,11 @@ theorem sc_pbind {s n m} (φ : Project.Formula s n) (hc : φ.FreeClosed)
           (p x hx ((sat_mem _ _ _).mpr ((k x 0) ▸ (sat_mem _ _ _).mp q)))),
         fun p x hx q => (sat_mem _ _ _).mpr ((k x 1) ▸ (sat_mem _ _ _).mp
           (p x hx ((sat_mem _ _ _).mpr ((k x 0).symm ▸ (sat_mem _ _ _).mp q))))⟩
-  | neg _ ih => exact not_congr (ih hc θ ht _ _ h)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih ik => exact and_congr (ih hc.1 θ ht _ _ h) (ik hc.2 θ ht _ _ h)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih hc.1 θ ht _ _ h) (ik hc.2 θ ht _ _ h))
-  | imp _ _ ih ik => exact imp_congr (ih hc.1 θ ht _ _ h) (ik hc.2 θ ht _ _ h)
-  | iff _ _ ih ik => exact st_iff_congr (ih hc.1 θ ht _ _ h) (ik hc.2 θ ht _ _ h)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, hc.1, ik, hc.2]
+  | imp _ _ ih ik => balance [imp_congr, ih, hc.1, ik, hc.2]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, hc.1, ik, hc.2]
   | forallE φ ih | existsE φ ih =>
     have e x := ih hc (Term.liftSubstitution θ) (Term.liftSubstitution_closed θ ht)
       (ρ.pushBound x) (τ.pushBound x) (fun i =>
@@ -235,7 +235,7 @@ theorem sc_collection_valid {n} (φ : Project.BinarySchema n) (r i j w e : V.{u}
     sat (sc_collection φ) (((((ρ.pushFree r).pushFree w).pushFree i).pushFree j).pushFree e) := by
   intro a ha h
   let c := sc_collect φ r i w ρ a
-  have hc : c ∈ e := he _ (sc_collect_bound φ r i w ρ a)
+  have hc : c ∈ e := by balance [he, sc_collect_bound]
   have e₁ x y := sc_pbind φ.code.erase φ.code.closed (.bound ∘ BoundEmbedding.binaryUnderOne)
     (fun _ => rfl) r (((ρ.pushBound a).pushBound x).pushBound y)
     ((ρ.pushBound x).pushBound y)

@@ -128,11 +128,11 @@ theorem nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J : M.Domain}
     (fun n hn A₁ A₂ h₁ h₂ => by
       obtain_dep ⟨W₁, hW₁, hA₁W, hA₁U⟩ := (hφ n A₁).mp h₁
       obtain_dep ⟨W₂, hW₂, hA₂W, hA₂U⟩ := (hφ n A₂).mp h₂
-      have hWeq : W₁ = W₂ := hSeq.2.2.2.1 n W₁ W₂ hW₁ hW₂
+      have hWeq : W₁ = W₂ := by balance [hSeq.2.2.2.1]
       subst W₂
       have hPart := hSeq.2.2.2.2.1 n W₁ hn hW₁
       obtain_dep ⟨C, hCU, hCA₁, hCA₂⟩ := hu.1.2.2.2 A₁ A₂ hA₁U hA₂U
-      exact hPart.unique_parent_l ((hpos C).mp hCU) hA₁W hA₂W hCA₁ hCA₂)
+      balance [hPart.unique_parent_l, ((hpos C).mp hCU)])
     (fun n A _ h => by obtain_dep ⟨_, _, _, hAU⟩ := (hφ n A).mp h; exact hAU)
   have hB0 : Fn0_d ω U B := fn0_of_function_l hKP hB
   obtain_dep ⟨x, _, hxB⟩ := ed_countable_l hωκ hu.2.1 hc B hB0
@@ -143,7 +143,7 @@ theorem nm_dual_precipitous_l (hZF : M.Models ZF) {ω κ D U J : M.Domain}
   · obtain_dep ⟨n, hn, A, _, hkp⟩ := hB0.1 p hp
     exact ⟨n, A, hn, hkp⟩
   · obtain_dep ⟨W', hW', hAW', _⟩ := (hφ n A).mp ((readB n A).mp hnA).2
-    have heq : W' = W := hSeq.2.2.2.1 n W' W hW' hWn
+    have heq : W' = W := by balance [hSeq.2.2.2.1]
     exact heq ▸ hAW'
   · obtain_dep ⟨Wn, hWn, hAnWn, _⟩ := (hφ n An).mp ((readB n An).mp hnAn).2
     obtain_dep ⟨Wm, hWm, hAmWm, hAmU⟩ := (hφ m Am).mp ((readB m Am).mp hmAm).2
@@ -402,8 +402,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
         (fun k hk A₁ A₂ h₁ h₂ => by
           obtain_dep ⟨u₁, p₁, hku₁, hkp_p₁, hkp_u₁⟩ := (hφB k A₁).mp h₁
           obtain_dep ⟨u₂, p₂, hku₂, hkp_p₂, hkp_u₂⟩ := (hφB k A₂).mp h₂
-          have hu12 : u₁ = u₂ :=
-            hd'.2.2 k hk u₁ (hd'.bound_l hku₁).2 u₂ (hd'.bound_l hku₂).2 hku₁ hku₂
+          have hu12 : u₁ = u₂ := by balance [hd'.2.2, (hd'.bound_l hku₁).2, (hd'.bound_l hku₂).2]
           subst u₂
           obtain ⟨_, rfl⟩ := kpair_injective_l M hkp_u₁ hkp_u₂
           exact (kpair_injective_l M hkp_p₁ hkp_p₂).2)
@@ -488,7 +487,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
           · exact False.elim (h₂.1 j₁ (hkj₁.predecessor_mem))
           · have heq := Structure.SuccessorOf.predecessor_eq hZF.1 (hω.members_areOrdinals hKP j₁ hj₁ω) hkj₁ hkj₂
             subst j₂
-            exact hd'.2.2 j₁ hj₁ω u₁ (hd'.bound_l hju₁).2 u₂ (hd'.bound_l hju₂).2 hju₁ hju₂)
+            balance [hd'.2.2, (hd'.bound_l hju₁).2, (hd'.bound_l hju₂).2])
         (fun k u _ h => by
           rcases (hφShift k u).mp h with h | ⟨j, _, _, hju⟩
           · exact h.2 ▸ hu_prevT
@@ -524,7 +523,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
           ((hω.isOrdinal hKP |>.mem hmω).transitive n₀ hn₀m_lt m hn₀m.predecessor_mem)
   obtain_dep ⟨α, rk, hαOrd, hrk_fn, _, hrk_wr⟩ := wr_exists_l I hZF hwT
   obtain ⟨θ, hθs⟩ := KP.exists_successor hKP α
-  have hθOrd : M.IsOrdinal θ := KP.successor_isOrdinal hKP hαOrd hθs
+  have hθOrd : M.IsOrdinal θ := by balance [KP.successor_isOrdinal]
   have hαθ : M.mem α θ := hθs.predecessor_mem
   have hsub_αθ : M.MemberSubset α θ := fun y hy => (hθs y).mpr (Or.inl hy)
   obtain ⟨F_Dθ, hF_Dθ⟩ := ZF.exists_functionSpace hZF I D θ
@@ -598,7 +597,7 @@ theorem id_no_branch_rank_l (hZFDC : M.Models ZFDC) {ω D J S F : M.Domain}
           · have htT : M.mem t T := (specT t).mpr
               ⟨x, p, n, A, Wn, ‹_›, hnω, hnWn, hAWn, hxA, hkp_p, hkp_t⟩
             have hyα := hrk_fn.output_mem_of_pairMember (let ⟨r, hr, hrf⟩ := hty; ⟨r, hr, hrf⟩)
-            exact hsub_αθ y hyα
+            balance [hsub_αθ]
           · exact hαθ)
       have hg0 : Fn0_d D θ g := fn0_of_function_l hKP hg
       exact ⟨g, (hφG q g).mpr ⟨(specFDθ g).mpr hg0, n, A, hkp_q, fun x y =>

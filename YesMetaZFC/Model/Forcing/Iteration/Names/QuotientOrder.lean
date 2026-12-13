@@ -63,7 +63,7 @@ theorem row_quot_accept_l (hZF : M.Models ZF) {α B R b D V N τ p q K γ}
   refine ⟨hq, fun r hr => ?_⟩
   obtain_dep ⟨a, ha, har⟩ := k.restrict r hr.1
   have hap : Below_d M B R B a p := ⟨ha, (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ ha)),
-    k.mono r q a p hr.1 hq har hpq hr.2.2⟩
+    by balance [k.mono, hr.1, hr.2.2]⟩
   obtain_dep ⟨c, hca, r₀, a₀, v, hc⟩ := row_quot_decide_l hK hτK a hap
   have hcp := below_trans_l O hp hca hap
   obtain_dep ⟨q', hq'⟩ := row_splice_exists_l M hZF α c q

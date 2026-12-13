@@ -58,7 +58,7 @@ theorem ep_join_l (z : M.Models ZF) {ω H h n a v : M.Domain}
               (no.mem ih) gt j i ja ia
           exact (KP.mem_irrefl_d kp i (((hw.members_areOrdinals kp k hk).mem (fs.input_mem_of_pairMember ix)).transitive
             j ji i ij)).elim
-      exact hv.2.2 i' ih j' jh lt x y ix' jy'
+      balance [hv.2.2]
 
 /-- 在极限序数内取实际长度为 n 的区间，随后沿任一递增图读出序数列。 -/
 theorem ep_run_l (z : M.Models ZF) {ω κ β H e δ n : M.Domain}
@@ -302,7 +302,7 @@ theorem ep_shift_l (z : M.Models ZF)
     exact_pack ⟨m,j,sum,fj,qj,gj⟩
   obtain_dep ⟨m,j,sum,fj,qj,gj⟩ := extend fq aq ftail hg (headApart hg ηH zg) fg
   have yes := (ep_eq_read_l z no add (ff fr) aq ar gtail qj gj).mpr
-    ⟨y,readVal fq aq ftail fy,readVal fr ar gtail gy⟩
+    ⟨y,by balance [readVal] ,by balance [readVal]⟩
   obtain_dep ⟨s',fs',as',vtail⟩ := join hv av
   have at₀ i j a₀ y (ia : Rd_entry_d i a₀ a) (jy : Rd_entry_d j y t) : M.mem a₀ y :=
     (bt j y jy).elim (fun eq => eq ▸ ab i a₀ ia)

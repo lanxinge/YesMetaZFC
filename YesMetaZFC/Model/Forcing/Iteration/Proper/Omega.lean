@@ -36,7 +36,7 @@ theorem row_pr_omega_l {ω δ F G b U χ H N w v D V F' G'}
     have heB := h.conditions.2.1.2 ω B D hB hD
     have heR := h.relations.2.1.2 ω R V hR hV
     subst B; subst R
-    balance [row_pil_id_l, ZF.modelsKP, h.stages]
+    balance [row_pil_id_l, h.stages]
   · intro τ p K hK hτ hτK hp
     obtain_dep ⟨A, E, X, Q, x, p₀, α₀, B₀, R₀, hA, hc, ha, hE, _, he, hQ, hx, hα₀, _, hR₀, hxp₀, hpp₀, hLow, hv, hs, _⟩ :=
       row_pr_omega_thread_l hZFC h hU hN hLift hFN hGN hUN hωN hD hV hα hB hR hK hτ hτK hp
@@ -59,6 +59,6 @@ theorem row_iteration_pr_omega_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {�
   obtain_dep ⟨U, χ, H, N, w, v, J, hU, hN, hAN, hωN, hFN, hGN, _, _, hUN, _, hLift, _⟩ :=
     row_iteration_pr_prepare_l hZFC hω hRule hPr h ha
   obtain_dep ⟨F', G', hF, hG, _, hl⟩ := row_iteration_limit_l hZF hω hRule h (hω.isLimitOrdinal (ZF.modelsKP hZF)) hD hV
-  exact_pack ⟨χ, H, N, hN, hAN, row_pr_omega_l hZFC h.1 hU hN hLift hFN hGN hUN hωN hD hV hF hG h.2.1 hl⟩
+  exact_pack ⟨χ, H, N, hN, hAN, by balance [row_pr_omega_l, h.1, h.2.1]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

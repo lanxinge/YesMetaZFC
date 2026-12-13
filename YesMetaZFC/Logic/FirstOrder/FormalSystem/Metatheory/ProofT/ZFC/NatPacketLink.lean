@@ -36,8 +36,7 @@ theorem positive (packet : Nat) (input : Tree) (h : NatPacket.decode packet = so
 theorem negative (packet : Nat) (input : Tree) (h : NatPacket.decode packet ≠ some input) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (numₘ(treeValue input) : Code)) := by
   rw [condition, ObjectPacket.template_apply]
-  exact ObjectPacket.negative intrinsic_zfc_certificate_core
-    intrinsic_zfc_arithmetic_support.toArithmeticSupport packet input h
+  balance [ObjectPacket.negative intrinsic_zfc_certificate_core intrinsic_zfc_arithmetic_support.toArithmeticSupport]
 
 theorem positive_at_tree (packet : Nat) (input : Tree) (h : NatPacket.decode packet = some input) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (tree input)) := by
@@ -84,6 +83,6 @@ theorem proof_packet {packet : Nat} {certificate : IntrinsicClosedProofCertifica
     ∃ input, NatPacket.decode packet = some input ∧
       Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (tree input)) := by
   obtain_dep ⟨input, hPacket, _⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨input, hPacket, positive_at_tree packet input hPacket⟩
+  exact ⟨input, hPacket, by balance [positive_at_tree]⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.NatPacketLink

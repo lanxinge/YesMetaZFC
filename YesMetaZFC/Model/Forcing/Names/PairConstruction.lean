@@ -19,7 +19,7 @@ noncomputable def force_at_m {n m} (φ : Formula 1 n) (e : Fin n → Term m) (B 
     (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hp : p.freeSupport = []) :
     (force_at_m φ e B R z p).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr (force_code_closed_l φ hφ)
-  exact Fin.cases hp (Fin.cases hz (Fin.cases hR (Fin.cases hB he)))
+  balance [Fin.cases]
 
 theorem force_at_sat_l {M : SetTheory.Structure.{u}} {n m} (φ : Formula 1 n) (ρ : Env M m)
     (e : Fin n → Term m) (B R z p : Term m) :
@@ -286,7 +286,7 @@ theorem nkpair_val_l {a b t} {x y v : (E).Domain} (ht : Nkpair_d M B a b t)
   obtain_dep ⟨c, hc⟩ := name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF (qval_name_l ha) (qval_name_l ha) hs)
   obtain_dep ⟨d, hd⟩ := name_value_l (R := R) (z := z) (U := U) (npair_name_l M hZF (qval_name_l ha) (qval_name_l hb) hu)
   have hc' := npair_val_l O hZF hU hs ha ha hc
-  exact ⟨c, d, fun z => (hc' z).trans ⟨fun h => h.elim id id, Or.inl⟩, npair_val_l O hZF hU hu ha hb hd,
-    npair_val_l O hZF hU ht hc hd hv⟩
+  exact ⟨c, d, fun z => (hc' z).trans ⟨fun h => h.elim id id, Or.inl⟩, by balance [npair_val_l] ,
+    by balance [npair_val_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

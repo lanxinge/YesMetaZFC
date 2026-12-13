@@ -29,7 +29,7 @@ theorem image_ssub_l (hM : M.Models KP) (hN : N.Models KP) {c d X R Y S : M.Doma
     (sub : Ssub_d (kp_pair_l hM) c d X R Y S) :
     Ssub_d (kp_pair_l hN) (e c) (e d) (e X) (e R) (e Y) (e S) := by
   have entry := image_entry_iff_l e inj full (KP.exists_pair hM) hN.1
-  refine ⟨image_smdl_l e inj full hM hN sub.source,image_smdl_l e inj full hM hN sub.target,
+  refine ⟨by balance [image_smdl_l, sub.source] ,by balance [image_smdl_l, sub.target] ,
     (image_subset_iff_l e inj full).mpr sub.subset,fun a b => ?_⟩
   constructor
   · intro edge

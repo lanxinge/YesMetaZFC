@@ -69,7 +69,7 @@ theorem il_linear0_iff_l (hE : Extensional M) {α T : M.Domain} : Il_linear0_d �
       have h := order.bound i j ⟨p,ij,pT⟩
       exact ⟨i,h.1,j,h.2,ij⟩
     · rintro (rfl | ij)
-      · exact order.refl i iα
+      · balance [order.refl]
       · balance [linear]
 
 variable (ext : Extensional M) in
@@ -150,7 +150,7 @@ theorem il_history_core0_archive_l {S ω α T Q G : M.Domain}
     obtain_dep ⟨X,R,m⟩ := diag.models i c ic
     obtain_dep ⟨p,pc,xp⟩ := (kpair_union_l M m.1 X).mpr (.inl rfl)
     obtain_dep ⟨q,qc,rq⟩ := (kpair_union_l M m.1 R).mpr (.inr rfl)
-    exact ⟨X,tr p (tr c cS p pc) X xp,R,tr q (tr c cS q qc) R rq,(smdl0_iff_l kp).mpr m⟩
+    exact ⟨X,by balance [tr] ,R,by balance [tr] ,(smdl0_iff_l kp).mpr m⟩
   · exact fun i _ f _ m x _ y _ xy => diag.identity i f (it_map0_iff_l.mp m) x y xy
   · exact fun i _ j _ k _ f _ g _ h _ ij jk ik x _ y _ z _ xy yz =>
       diag.comp i j k f g h (it_map0_iff_l.mp ij) (it_map0_iff_l.mp jk) (it_map0_iff_l.mp ik) x y z xy yz
@@ -169,6 +169,6 @@ theorem il_history_diagram0_iff_l {S ω L C P α T Q G W A : M.Domain}
     obtain_dep ⟨d,lin⟩ := Il_history_core0_d.read_l Z tr gS core (arrows.read_l Z hw prod ops codes qf.1 gf.1 gf.2.1)
     exact ⟨d,lin,arrows⟩
   · rintro ⟨d,lin,arrows⟩
-    exact ⟨il_history_core0_archive_l Z tr qS gS d lin,arrows⟩
+    exact ⟨by balance [il_history_core0_archive_l] ,arrows⟩
 
 end YesMetaZFC.SetTheory.Pmax

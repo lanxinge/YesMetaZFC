@@ -32,7 +32,7 @@ theorem real_tc_image_l (hM : M.Models KP) (hN : Extensional N)
     · rintro ⟨y,hy,xy⟩
       obtain ⟨b,hb,rfl⟩ := (full B y).mp hy
       obtain ⟨a,ab,rfl⟩ := (full b x).mp xy
-      exact (image_member_l e inj full).mpr ((un a).mpr ⟨b,hb,ab⟩)
+      balance [Iff.mpr, image_member_l, ((un a).mpr ⟨b,hb,ab⟩)]
   apply rf_seed_l (image_transitive_l e full trans) (fun x hx => ?_) (ne.elim fun x hx => ⟨e x,(image_member_l e inj full).mpr hx⟩)
     (union un) (union un')
   · intro x
@@ -86,7 +86,7 @@ theorem lr_truth_decode_l (hM : M.Models ZF) {ω B : M.Domain}
   have seed : Lr_seed_d hM ω B S := ⟨space,tc⟩
   obtain_dep ⟨params,Q,sub,sat⟩ := truth
   refine_pack ⟨fun i => eq ▸ params i,S,tc,Q.val,(lr_iff_l hM seed Q.val).mp Q.property,?_,
-    (st_image_l (M := L) (N := M) Subtype.val inj full Q φ hc x).mp sat⟩
+    by balance [Iff.mp, st_image_l, Subtype.val]⟩
   intro y hy
   obtain ⟨z,hz,rfl⟩ := (full b y).mp (eq.symm ▸ hy)
   exact sub z hz

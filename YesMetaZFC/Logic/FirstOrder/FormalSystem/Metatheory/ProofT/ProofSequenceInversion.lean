@@ -100,10 +100,7 @@ theorem proof_sequence_step_code_elim
       have hFinalXi : Ξ ⊢ₘ[T] numₘ(targetCode) ≐ₘ
           (trace.weakenFree SetSort.set ·ₘ numₘ(index + 1)) := by
         simpa using lift_to_row hFinal
-      apply nat_sequence_step_value_elim C
-        (trace.weakenFree SetSort.set ·ₘ numₘ(index)) proof_sequence_row_code_term
-        targetCode bound _ hTraceBoundXi hRowCodeBound
-        (FirstOrder.Derives.eq_trans hFinalXi hOuter)
+      refine_balance [nat_sequence_step_value_elim, (FirstOrder.Derives.eq_trans hFinalXi hOuter)]
       intro accumulator hAccumulator item hItem hMatch
       refine_balance [hBranch]
       simpa [proof_sequence_code_step_condition] using!
@@ -164,9 +161,9 @@ theorem proof_sequence_code_prefix_unique
           intro accumulator hAccumulator item hItem hMatch hInner
           exact Nat.noConfusion hMatch
         constructor
-        · exact FirstOrder.Derives.falsum_elim hFalse
+        · balance [FirstOrder.Derives.falsum_elim]
         · intro index hIndex
-          exact FirstOrder.Derives.falsum_elim hFalse
+          balance [FirstOrder.Derives.falsum_elim]
   | hSnoc xs row ih =>
       by_cases hLength : length = 0
       · subst length
@@ -178,9 +175,9 @@ theorem proof_sequence_code_prefix_unique
           exact Nat.succ_pos _
         have hFalse : Γ ⊢ₘ[T] Formula.falsum := by balance [falsum_of_numeral_equality, Nat.ne_of_gt]
         constructor
-        · exact FirstOrder.Derives.falsum_elim hFalse
+        · balance [FirstOrder.Derives.falsum_elim]
         · intro index hIndex
-          exact FirstOrder.Derives.falsum_elim hFalse
+          balance [FirstOrder.Derives.falsum_elim]
       · obtain ⟨prefixLength, rfl⟩ :=
           Nat.exists_eq_succ_of_ne_zero hLength
         let lastConclusion : SetOpenFormula free :=
@@ -408,7 +405,7 @@ theorem proof_sequence_code_condition_unique_of_code_equality
             S.toFiniteSequenceSpaceSupport.toArithmeticSupport
             (sequence.weakenFree SetSort.set)
             length index hDomainXi hIndex
-        balance [proof_sequence_code_row_condition_at, SetSort.set, code.weakenFree, P.pointwise]
+        balance [proof_sequence_code_row_condition_at, SetSort.set, P.pointwise]
       have hTraceData := sequence_trace_numeral_data S.toFiniteSequenceSpaceSupport.toArithmeticSupport
         (sequence.weakenFree SetSort.set) proof_sequence_trace_term
         (code.weakenFree SetSort.set) length bound hDomainXi hCodeEqualityXi

@@ -29,7 +29,7 @@ private theorem ck_args_closed_l {n d} (b : Term d) (a t : Fin n → Term d)
     (is : List (Fin n)) : (ck_args_m b a t is).FreeClosed := by
   induction is with
   | nil => trivial
-  | cons i _ ih => exact ⟨check_m_freeClosed _ _ _ hb (ha i) (ht i),ih⟩
+  | cons i _ ih => exact ⟨by balance [check_m_freeClosed, ha, ht] ,ih⟩
 
 private theorem ck_args_sat_l (ext : Extensional M) {n d} (ρ : Env M d) (b : Term d)
     (a t : Fin n → Term d) (is : List (Fin n)) :
@@ -177,7 +177,7 @@ theorem some_check_forces_l {B R z : M.Domain} (O : Cond_order_d M B R z)
     have old a : Ext_l N U (ground_map_l M wf a) := by
       obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep ind hq.1 a
       exact (ext_iff_l M wf (ground_setlike_l M) B empty U _).mpr
-        ⟨s,check_ground_val_l M kp sep wf hq.1 qU hs⟩
+        ⟨s,by balance [check_ground_val_l, hq.1]⟩
     let e (a : M.Domain) : (ext_structure_l N U).Domain := ⟨ground_map_l M wf a,old a⟩
     exact ⟨U,g,e,fun _ => rfl,(check_forces_generic_l O kp sep wf empty φ fc v g e (fun _ => rfl)).mp
       ⟨q,qU,hq⟩⟩

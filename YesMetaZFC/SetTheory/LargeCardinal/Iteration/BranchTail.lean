@@ -127,7 +127,7 @@ theorem It_cone_d.owner_l
     (inside : M.MemberSubset U N) :
     ∀ y, M.mem y U → ∃ i f x, Rd_entry_d i f P ∧ Rd_entry_d x y f := by
   intro y hy
-  exact cone.cover y (inside y hy)
+  balance [cone.cover, inside]
 
 /-! 极限模型内集合的 owner 读取。
 
@@ -429,7 +429,7 @@ theorem it_limit_cone_l {ω α T Q G B L A p H R q c C V d N W e : M.Domain}
     obtain_dep ⟨f, hf⟩ := (pd i).mp hi
     exact ⟨i, f, x, hf, (((ps i f).mp hf).2.2 x y).mpr
       ⟨a, hp, (rs a y).mpr ⟨(limit.projection.bound_l haz).1, z, haz, hzy⟩⟩⟩
-  exact_pack ⟨P, r, ⟨⟨target, pf, pd, typed, commute⟩, cover⟩, fn0_of_function_l (ZF.modelsKP hZF) hr, rs, ps⟩
+  exact_pack ⟨P, r, ⟨⟨target, pf, pd, typed, commute⟩, cover⟩, by balance [fn0_of_function_l] , rs, ps⟩
 
 theorem it_limit_model_l {ω α T Q G B L A p H R q c C V i b X S : M.Domain}
     (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) (inside : M.MemberSubset B α)
@@ -451,7 +451,7 @@ theorem it_limit_model_l {ω α T Q G B L A p H R q c C V i b X S : M.Domain}
   obtain_dep ⟨f, hf⟩ := (cone.domain i).mp hi
   have ff := cone.elementary i f b X S hf hb mx
   obtain_dep ⟨K', next⟩ := source.image_mem_l hZF mx target ht ff
-  exact_pack ⟨d, N, W, P, e, r, cone, it_source_mem_l hZF target next, target, ht, wc, bij, elem, hr, rs, ps⟩
+  exact_pack ⟨d, N, W, P, e, r, cone, by balance [it_source_mem_l] , target, ht, wc, bij, elem, hr, rs, ps⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -518,7 +518,7 @@ theorem It_embedding_d.record_values_l (hZF : M.Models ZF) {n} (b a : Fin (n+1))
       obtain_dep ⟨v,s,j,hs,code,hj,hx⟩ := (sat i x).mp hx
       obtain_dep ⟨c,X,R,node,model,_⟩ := nodes i s v hs code
       exact (cone.elementary (v b) j c X R hj node model).1.1.output_mem_of_pairMember hx)
-  refine ⟨F,fn0_of_function_l (ZF.modelsKP hZF) ff,fun i x => (fs i x).trans ?_⟩
+  refine ⟨F,by balance [fn0_of_function_l] ,fun i x => (fs i x).trans ?_⟩
   exact (and_congr_right fun _ => sat i x).trans ⟨And.right,fun hx =>
     ⟨hx.elim fun _ hv => hv.elim fun _ hs => hs.elim fun _ hs => (fn.bound_l hs.1).1,hx⟩⟩
 
@@ -579,7 +579,7 @@ theorem It_tag_d.wf_l (hZF : M.Models ZF) {B Q A p R D H : M.Domain}
 theorem It_branch_d.forward_l {α T B i j : M.Domain} (h : It_order_d α T) (b : It_branch_d α T B)
     (hi : M.mem i B) (hj : M.mem j B) (below : i = j ∨ M.mem i j) : Rd_entry_d i j T := by
   rcases below with rfl | hij
-  · exact h.refl _ (b.subset _ hj)
+  · balance [h.refl, b.subset]
   · rcases b.chain i j hi hj with ht | ht
     · exact ht
     · rcases h.forward j i ht with rfl | hji
@@ -663,9 +663,7 @@ theorem It_wf_branch_d.root_wf_l
     (node : Rd_entry_d o c Q) (model : Smdl_d I c X R) : Wf_rel_d X R := by
   have ho := num_mem_l hZF.1 hw (show Num_d 0 o from empty)
   obtain_dep ⟨k,hk,_⟩ := wf.1.cofinal o ho
-  have root := wf.1.down o k
-    (diagram.order.root_l hZF empty k (wf.1.subset k hk)) hk
-  balance [wf.node_wf_l]
+  balance [wf.node_wf_l, wf.1.down, diagram.order.root_l, wf.1.subset]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -749,7 +747,7 @@ theorem It_branch_d.successor_sequence_l {ω T B z : M.Domain} (hw : M.IsOmega �
     (fun x y z _ _ hz xy yz => (ord.mem (branch.subset z hz)).transitive y yz x xy)
     (fun i j x y succ hx hy => (step i j x y succ hx hy).2.1)
   obtain_dep ⟨e, empty, he⟩ := hw.1.1
-  refine ⟨F, fn0_of_function_l (ZF.modelsKP hZF) ff, first, pred, fun i x hx => ?_⟩
+  refine ⟨F, by balance [fn0_of_function_l] , first, pred, fun i x hx => ?_⟩
   rcases ord.wellOrder.linear.compare e he i (ff.input_mem_of_pairMember hx) with eq | lt | gt
   · have eq := hZF.1.eq_of_same_members e i eq
     exact Or.inl (ff.1.2 i z x (eq ▸ first e empty) hx)

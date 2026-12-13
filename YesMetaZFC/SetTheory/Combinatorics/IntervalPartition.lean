@@ -74,7 +74,7 @@ theorem ev_boundaries_cofinal_l (h : M.Models ZF) {ω h₀ a} (hw : M.IsOmega ω
   let ρ : Env M 1 := ⟨fun _ => a, fun _ => a⟩
   have sat i : φ.denote ρ i ↔ Ev_index_lower_d I a i := readₛ ev_index_lower_sat_l I h.1 ..
   have low : ∀ i, M.mem i ω → Ev_index_lower_d I a i := by
-    apply hw.induction (Ev_index_lower_d I a)
+    refine_balance [hw.induction]
     · obtain ⟨D, hD⟩ := ZF.separation_exists_d h φ ρ ω
       exact ⟨D, fun i => (hD i).trans (and_congr_right fun _ => sat i)⟩
     · intro z hz x zx

@@ -58,7 +58,7 @@ theorem distributive_extension_l {ω b} (hω : M.IsOmega ω)
   refine_pack ⟨hE, e, hv, he, hi, hw, (fun x hx => ?_),
     (fun _ _ hF => no_new_functions_l O hZF hU hD hb e hv he hF),
     (fun _ _ hY hy => no_new_countable_l O hZF hU hω hD hb e hv he hY hy),
-    (fun _ => ⟨distributive_countable_reflect_l O hZF hU hω hD hb e hi he hv, ?_⟩),
+    (fun _ => ⟨by balance [distributive_countable_reflect_l] , ?_⟩),
     fun _ hκ => distributive_omega_one_l O hZF hU hω hD hb e hi he hv hκ⟩
   · obtain_dep ⟨a, ha, _, hax⟩ := no_new_countable_l O hZF hU hω hD hb e hv he hx
       (ZF.exists_inclusionInjection hE J hx)

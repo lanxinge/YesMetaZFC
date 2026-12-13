@@ -67,7 +67,7 @@ private theorem pr_name_payload_eval_l {S : Structure.{u}} (ρ : Env S 2)
     have old : (Term.bound j).eval (rt_push_d η 18 b) = η.bound i := by
       change (rt_push_d η 18 b).bound j = _
       rw [show j = ⟨18+i.val, by omega⟩ from Fin.ext eq]
-      exact rt_push_old_l η b i
+      balance [rt_push_old_l]
     by_cases last : j.val = 24
     · have hi : i = Fin.last 6 := Fin.ext (by dsimp [i]; omega)
       rw [old, hi]
@@ -169,9 +169,9 @@ theorem Ra_r1_d.name_atom_l (Z : M.Models ZF)
   have nat : M.MemberSubset ω B := fun x hx => sub x (ja_pr1_omega_l Z hw oa hC hρ x hx)
   have eB := nat i iw
   let v : Fin 6 → {x // M.mem x B} := fun j =>
-    [⟨s, rd_finite_seq_mem_l Z hw cl eB bw (fn.mono_target_l I sub)⟩, ⟨i, nat i iw⟩,
+    [⟨s, by balance [rd_finite_seq_mem_l, fn.mono_target_l]⟩, ⟨i, nat i iw⟩,
       ⟨a, rd_sformula_mem_l Z hw cl nat ha.1⟩,
-      ⟨s', rd_finite_seq_mem_l Z hw cl eB bw' (fn'.mono_target_l I sub)⟩, ⟨i', nat i' iw'⟩,
+      ⟨s', by balance [rd_finite_seq_mem_l, fn'.mono_target_l]⟩, ⟨i', nat i' iw'⟩,
       ⟨a', rd_sformula_mem_l Z hw cl nat ha'.1⟩].get j
   obtain_dep ⟨z, data⟩ := rt_tuple_exists_l k (fun j => (v j).val)
   have zB := rd_tuple_mem_l k cl data (fun j => (v j).property)

@@ -108,7 +108,7 @@ theorem nv_refining_matrix_l (Z : M.Models ZFC) {ω κ P G}
         obtain ⟨A, ja, read⟩ := read' j D jd
         obtain ⟨_, _, data⟩ := row hist ja
         balance [nv_below_dense_l, data.1]
-      · exact hd.1 _ dg
+      · balance [hd.1]
     obtain ⟨X, xx⟩ := fi_meet_l h P V
     have sets Y (yx : M.mem Y X) : Sp_inf_d I ω Y :=
       (hd.1 D₀ dg).1 Y (((xx Y).mp yx).2 D₀ ((vv D₀).mpr (Or.inr rfl)))

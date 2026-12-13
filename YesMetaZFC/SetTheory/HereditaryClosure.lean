@@ -35,14 +35,14 @@ theorem h_small_closed_l (hZFC : M.Models ZFC) {ω χ H A μ} (hω : M.IsOmega �
   have hUt : M.TransitiveSet U := by
     intro x hx y hy
     obtain_dep ⟨T, hTC, hxT⟩ := (hU x).mp hx
-    exact (hU y).mpr ⟨T, hTC, hCt T hTC x hxT y hy⟩
+    exact (hU y).mpr ⟨T, hTC, by balance [hCt]⟩
   obtain_dep ⟨ν, hν, hu⟩ := small_union_l I hZFC hω hχ hωχ hμ hCμ hU (fun T hTC => by
     obtain_dep ⟨x, hxA, hxT⟩ := (hC T).mp hTC
     obtain_dep ⟨S, ν, hS, hν, hs⟩ := (hH x).mp (hA x hxA)
     have he := tc_unique_l hZF.1 ((hφ x T).mp hxT) hS
     exact ⟨ν, hν, he.symm ▸ hs⟩)
   apply (hH A).mpr
-  apply ZF.hmem_of_subset_l I hZF hχ.isLimitOrdinal hUt ?_ hν hu
+  refine_balance [ZF.hmem_of_subset_l, hχ.isLimitOrdinal]
   intro x hx
   obtain ⟨T, hxT⟩ := total x
   exact (hU x).mpr ⟨T, (hC T).mpr ⟨x, hx, hxT⟩, ((hφ x T).mp hxT).2.1⟩

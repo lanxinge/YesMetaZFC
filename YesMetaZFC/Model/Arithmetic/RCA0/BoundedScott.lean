@@ -63,6 +63,6 @@ theorem omits_bound_m {F : (Nat → Bool) → Prop} {J : Nat → Bool} (hS : Sco
     (upper : ∀ Y, F Y → Rec_d J (bit_l Y)) : ¬ F J := by
   intro hj
   obtain_dep ⟨Y, hy, _, no⟩ := scott_above_m hS hj
-  exact no (upper Y hy)
+  balance [no, upper]
 
 end YesMetaZFC.Model.Arithmetic.RCA0

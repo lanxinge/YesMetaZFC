@@ -67,7 +67,7 @@ theorem row_fusion_l (hZFC : M.Models ZFC) {δ F H e ω D V J Q}
       exact (row hr).functional i s t (((pre β r hr).2 i s).mpr ⟨hiβ, his⟩)
         (((pre β r hr).2 i t).mpr ⟨hiβ, hit⟩)
     · obtain_dep ⟨α, p, hp, hip⟩ := (edge i s).mp his
-      exact h.conditions.1.transitive α (idx hp) i ((row hp).domain i s hip)
+      balance [h.conditions.1.transitive, ((row hp).domain i s hip), idx]
   have hQ : M.IsSetFunctionFromTo I Q J X := ⟨hf.function, hf.domain, fun α hα => by
     obtain ⟨p, hp⟩ := (hf.domain α).mp hα
     exact ⟨p, (hX p).mpr ⟨α, hp⟩, hp⟩⟩
@@ -79,7 +79,7 @@ theorem row_fusion_l (hZFC : M.Models ZFC) {δ F H e ω D V J Q}
     (fun p hp => by
       obtain ⟨α, hp⟩ := (hX p).mp hp
       obtain_dep ⟨B, hB, hpB⟩ := hf.conditions α p hp
-      exact hS α B hB p hpB)
+      balance [hS])
   have qs : Row_supp_d I true ω q := by
     refine ⟨C, fun i => (hC i).trans ⟨?_, ?_⟩, hc⟩
     · rintro ⟨p, hp, s, his⟩

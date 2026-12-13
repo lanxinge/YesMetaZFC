@@ -12,7 +12,7 @@ noncomputable def row_invariant_s {n} (φ : BinarySchema (n+4)) (k : Bool) : Una
   code := closedₛ[by
     simp only [Definitional.Formula.FreeClosed]
     exact ⟨Formula.isRecursiveSequence_freeClosed _ _ _ _ _ (Definitional.TermVector.boundParameters_freeClosed _ _) rfl rfl,
-      row_good_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩] .forallE (.imp (Formula.isRecursiveSequence kpair_convention_l (row_op_s φ k)
+      by balance [row_good_m_freeClosed, Eq.refl]⟩] .forallE (.imp (Formula.isRecursiveSequence kpair_convention_l (row_op_s φ k)
     (Definitional.TermVector.boundParameters (n+2) 2) .newest (.bound 1))
     (.existsE (.existsE (row_good_m k (.bound 5) (.bound 4) (.bound 2) (.bound 3) (.bound 1) .newest)))) }
 
@@ -50,8 +50,7 @@ theorem successor_not_union_l {δ α} (hα : M.IsOrdinal α) (hδ : M.SuccessorO
   obtain_dep ⟨β, hβ, hαβ⟩ := (h α).mp hδ.predecessor_mem
   rcases (hδ β).mp hβ with hβα | hβα
   · balance [hα.wellOrder.linear.irrefl, hα.transitive]
-  · have hh := (hβα α).mp hαβ
-    exact hα.wellOrder.linear.irrefl α hh hh
+  · balance [hα.wellOrder.linear.irrefl, Iff.mp, hβα]
 
 theorem row_action_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {k ω δ F H e}
     (hω : M.IsOmega ω) (hRule : Row_rule_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω φ ρ)

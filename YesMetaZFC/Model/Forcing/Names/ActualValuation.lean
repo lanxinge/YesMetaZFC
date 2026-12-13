@@ -134,7 +134,7 @@ theorem nv_eval_generic_l (z : M.Models ZF) (zN : N.Models ZF) {B R b : M.Domain
         obtain_dep ⟨u,p,ent,pG,uw⟩ := (qval_mem_l O z gen tx).mp wx
         have uS := (supp_entry_l M supp ht ent).1
         exact ⟨e u,em.mpr uS,(edges.read _ _).mpr ⟨em.mpr uS,em.mpr ht,e p,(hits p).mp pG,(pair u p t).mp ent⟩,
-          ih u (entry_descent_l M ent) uS w uw⟩
+          by balance [ih, entry_descent_l]⟩
   balance [claim, acc.transGen]
 
 /-- 同一滤子在共同背景中的递归取值精确等于原扩张中名字的像。 -/

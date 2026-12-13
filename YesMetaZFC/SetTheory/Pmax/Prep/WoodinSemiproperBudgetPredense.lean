@@ -173,8 +173,8 @@ end
 
 private theorem fup_p2_closed_l : fup_p2_m.FreeClosed := by
   dsimp only [fup_p2_m]
-  exact ⟨lcoll_on_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-    lcoll_on_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
+  exact ⟨by balance [lcoll_on_m_freeClosed, Eq.refl] ,
+    by balance [lcoll_on_m_freeClosed, Eq.refl] ,
     cond_order_m_freeClosed _ _ _ rfl rfl rfl,
     cond_order_m_freeClosed _ _ _ rfl rfl rfl⟩
 
@@ -276,8 +276,7 @@ private theorem fup_eval_stat_l {N : Structure.{u}} (hNZ : N.Models ZFC)
     cases t with
     | free _ => exact hcκV
     | bound i => match i with | ⟨0, _⟩ => exact hcκV | ⟨1, _⟩ => exact hσV
-  exact (oc_stationary_sat_l ηE (.bound 0) (.bound 1)).mp
-    ((forcing_truth_l O_δ hNZF hGδ φStat hS ρM ηE hEnv).mp ⟨p, hpG, hF⟩)
+  balance [Iff.mp, ((forcing_truth_l O_δ hNZF hGδ φStat hS ρM ηE hEnv).mp ⟨p, hpG, hF⟩)]
 
 private theorem fup_refute_neg_stat_l {N : Structure.{u}} (hNZ : N.Models ZFC)
     {B_η R_η c_κ σ q : N.Domain} {G_η : N.Domain → Prop}
@@ -300,7 +299,7 @@ private theorem fup_refute_neg_stat_l {N : Structure.{u}} (hNZ : N.Models ZFC)
     | bound i => match i with | ⟨0, _⟩ => exact hcκV | ⟨1, _⟩ => exact hσV
   have hSatNeg := (forcing_truth_l O_η hNZF hGη (.neg φStat) hS ρM ηE hEnv).mp ⟨q, hqG, hF⟩
   rw [Formula.satisfies_neg_iff] at hSatNeg
-  exact hSatNeg ((oc_stationary_sat_l ηE (.bound 0) (.bound 1)).mpr hStat)
+  balance [hSatNeg, Iff.mpr, oc_stationary_sat_l]
 
 private theorem fup_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models ZFC)
     (enumN : Nat → N.Domain) (hEnumN : Function.Surjective enumN)
@@ -343,7 +342,7 @@ private theorem fup_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models ZFC
   have hσNameη : Name_d N B_η σ := hSubB.2.2.2.2 σ hσNameδ
   obtain ⟨S_δ, hSδ⟩ := name_value_l (R := R_δ) (z := B_δ) (U := G_δ) hσNameδ
   obtain ⟨S_η, hSη⟩ := name_value_l (R := R_η) (z := B_η) (U := G_η) hσNameη
-  have hStatδ : Oc_stationary_d (e_δ κ) S_δ := by balance [fup_eval_stat_l, (hv_δ₀ κ c_κ hcκ)]
+  have hStatδ : Oc_stationary_d (e_δ κ) S_δ := by balance [fup_eval_stat_l, hv_δ₀]
   have hExtT : Extensional _ :=
     extension_ext_l O_T (ZFC.models_zf_l (preserves_zfc_l O_δ hNZ hGδ)) hHtail
   have hMatch := lcoll_nice_sub_factor_l hNZ O_η O_δ hGη hGδ hExtT φ φ_mem φ_surj
@@ -351,7 +350,7 @@ private theorem fup_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models ZFC
   have hStatEquiv := lcoll_tail_stationary_l hNZ hω hκ hColη hColδ O_η hGη hbη e_η hv_η
     hGδ hbδ e_δ hi_δ he_δ hv_δ O_T hHtail hClT hbη e_η hv_η hbT e_T hi_T he_T hv_T
     φ φ_mem φ_surj φ_grd hMatch
-  exact fup_refute_neg_stat_l hNZ O_η hGη (hv_η₀ κ c_κ hcκ) hSη hqGη hForceNeg (hStatEquiv.mpr hStatδ)
+  balance [fup_refute_neg_stat_l, hv_η₀, hStatEquiv.mpr]
 
 /-- 若 `σ` 仅为下层 `B_δ` 的好子集名称且 `p ∈ B_δ` 在 `B_δ` 中力迫 `σ` 平稳，
     则同一个条件 `p` 在 `B_η` 中亦力迫 `σ` 平稳。 -/
@@ -380,10 +379,8 @@ theorem lcoll_force_stat_up_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hS : φStat.FreeClosed := oc_stationary_m_freeClosed _ _ rfl rfl
   let ρM := bp_env2 c_κ σ (fun _ => c_κ)
   have hSubB := lcoll_on_sub_l hKP hSub hColδ hColη
-  have hcκName : Name_d M B_η c_κ :=
-    hSubB.2.2.2.2 c_κ (check_name_l M (check_range_l M hZF) he₀δ hcκ)
-  have hσName : Name_d M B_η σ :=
-    hSubB.2.2.2.2 σ (lcoll_nice_sub_name_l hZF he₀δ hσNice)
+  have hcκName : Name_d M B_η c_κ := by balance [hSubB.2.2.2.2, check_name_l, check_range_l]
+  have hσName : Name_d M B_η σ := by balance [hSubB.2.2.2.2, lcoll_nice_sub_name_l]
   have hNames : ∀ t : Term 2, Name_d M B_η (t.eval ρM) := fun t => by
     cases t with
     | free _ => exact hcκName
@@ -466,8 +463,8 @@ end
 
 private theorem fdown_p2_closed_l : fdown_p2_m.FreeClosed := by
   dsimp only [fdown_p2_m]
-  exact ⟨lcoll_on_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-    lcoll_on_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
+  exact ⟨by balance [lcoll_on_m_freeClosed, Eq.refl] ,
+    by balance [lcoll_on_m_freeClosed, Eq.refl] ,
     cond_order_m_freeClosed _ _ _ rfl rfl rfl,
     cond_order_m_freeClosed _ _ _ rfl rfl rfl⟩
 
@@ -579,8 +576,8 @@ private theorem fdown_eval_inter_l {N : Structure.{u}} (hNZ : N.Models ZFC)
     cases t with
     | free _ => exact hcκV
     | bound i => match i with | ⟨0, _⟩ => exact hcκV | ⟨1, _⟩ => exact hSV | ⟨2, _⟩ => exact hTV
-  exact (ns_inter_stat_sat_l ηE (.bound 0) (.bound 1) (.bound 2)).mp
-    ((forcing_truth_l O_η hNZF hGη φInter hI ρM ηE hEnv).mp ⟨p, hpG, hF⟩)
+  balance [Iff.mp, ns_inter_stat_sat_l,
+    ((forcing_truth_l O_η hNZF hGη φInter hI ρM ηE hEnv).mp ⟨p, hpG, hF⟩)]
 
 private theorem fdown_refute_neg_inter_l {N : Structure.{u}} (hNZ : N.Models ZFC)
     {B_δ R_δ c_κ σ τ q : N.Domain} {G_δ : N.Domain → Prop}
@@ -704,7 +701,7 @@ private theorem fdown_reflect_contradict_l {N : Structure.{u}} (hNZ : N.Models Z
     fun x hx => ((hWδ x).mp hx).1
   have hWδSubT : (extension_l N hNZF B_δ R_δ B_δ G_δ).MemberSubset W_δ T_δ :=
     fun x hx => ((hWδ x).mp hx).2
-  balance [fdown_refute_neg_inter_l, (hv_δ₀ κ c_κ hcκ)]
+  balance [fdown_refute_neg_inter_l, hv_δ₀]
 
 /-- 若 `σ, τ` 均为下层 `B_δ` 的好子集名称且 `p ∈ B_δ` 在上层 `B_η` 中力迫 `σ ∩ τ` 含平稳子集，
     则同一个条件 `p` 在 `B_δ` 中亦力迫 `σ ∩ τ` 含平稳子集。 -/
@@ -732,8 +729,8 @@ theorem lcoll_force_inter_down_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hI : φInter.FreeClosed := ns_inter_stat_closed_l _ _ _ rfl rfl rfl
   let ρM := bp_env3 c_κ σ τ (fun _ => c_κ)
   have hcκName : Name_d M B_δ c_κ := by balance [check_name_l, check_range_l]
-  have hσName : Name_d M B_δ σ := lcoll_nice_sub_name_l hZF he₀δ hσNice
-  have hτName : Name_d M B_δ τ := lcoll_nice_sub_name_l hZF he₀δ hτNice
+  have hσName : Name_d M B_δ σ := by balance [lcoll_nice_sub_name_l]
+  have hτName : Name_d M B_δ τ := by balance [lcoll_nice_sub_name_l]
   have hNames : ∀ t : Term 3, Name_d M B_δ (t.eval ρM) := fun t => by
     cases t with
     | free _ => exact hcκName
@@ -781,7 +778,7 @@ private noncomputable def bp_dense_hit_s : UnarySchema 6 where
       bp_term3_closed_l rfl rfl rfl
     exact ⟨⟨rfl, rfl⟩,
       Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl,
-      force_at_closed_l _ _ _ _ _ _ hI he rfl rfl rfl rfl⟩] (
+      by balance [force_at_closed_l, Eq.refl]⟩] (
     let φInter : Formula 1 3 := ns_inter_stat_m (.bound 0) (.bound 1) (.bound 2)
     let eInter : Fin 3 → Term 9 := bp_term3 (.bound 7) (.bound 8) .newest
     .existsE (.existsE
@@ -830,7 +827,7 @@ private theorem bp_pull_stat_l {M : Structure.{u}} (hZF : M.Models ZF)
     cases t with
     | free _ => exact hv_δ κ c_κ hcκ
     | bound i => match i with | ⟨0, _⟩ => exact hv_δ κ c_κ hcκ | ⟨1, _⟩ => exact hσV
-  have hSat : Formula.satisfies ηE φStat := (oc_stationary_sat_l ηE (.bound 0) (.bound 1)).mpr hStat
+  have hSat : Formula.satisfies ηE φStat := by balance [Iff.mpr, oc_stationary_sat_l]
   balance [Iff.mpr _ hSat, forcing_truth_l]
 
 private theorem bp_pull_inter_l {M : Structure.{u}} (hZF : M.Models ZF)
@@ -855,8 +852,8 @@ private theorem bp_pull_inter_l {M : Structure.{u}} (hZF : M.Models ZF)
     cases t with
     | free _ => exact hv_δ κ c_κ hcκ
     | bound i => match i with | ⟨0, _⟩ => exact hv_δ κ c_κ hcκ | ⟨1, _⟩ => exact hσV | ⟨2, _⟩ => exact hτV
-  exact (ns_inter_stat_sat_l ηE (.bound 0) (.bound 1) (.bound 2)).mp
-    ((forcing_truth_l O_δ hZF hGδ φInter hI ρM ηE hEnv).mp ⟨r, hrG, hF⟩)
+  balance [Iff.mp, ns_inter_stat_sat_l,
+    ((forcing_truth_l O_δ hZF hGδ φInter hI ρM ηE hEnv).mp ⟨r, hrG, hF⟩)]
 
 /-- 在对阵列闭包函数 `F_arr` 与第二类预稠密预算函数 `F₂` 同时封闭的不可达基数 `δ ∈ η` 处，
     任何 `B_δ`-泛型扩张中由 `lcoll_factor_nice_family_l` 截出的行名称 `A_{n,δ}` 均为
@@ -945,7 +942,7 @@ theorem ns_predense_at_closed_inacc_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain_dep ⟨u, hKu, hu⟩ := hβτ
     have hβτ_pm : M.PairMember I β τ F_n := ⟨u, (bp_kpair_iff_l hZFC.1 I u β τ).mpr hKu, hu⟩
     obtain_dep ⟨_, hNice_y, _⟩ := hSpec n F_n β τ hnω hnFn hβξ hβτ_pm V_y B_y R_y hVy hColy
-    exact bp_lcoll_nice_sub_mono_l hKP (lcoll_on_sub_l hKP (hOrdδ.transitive.memberSubset hyδ) hColy hColδ).1 hNice_y
+    balance [bp_lcoll_nice_sub_mono_l, (lcoll_on_sub_l hKP (hOrdδ.transitive.memberSubset hyδ) hColy hColδ).1]
   obtain_dep ⟨A_n, hFamδ, hNameδ, _⟩ :=
     lcoll_factor_nice_family_l hZFC hSubδη hColη hColδ he₀δ hFnNiceδ
   refine ⟨A_n, hFamδ, hNameδ, hFnNiceδ, fun {G_δ} hGδ he₀Gδ e_δ hi_δ he_δ hv_δ A_val hAval => ?_⟩

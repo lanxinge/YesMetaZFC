@@ -48,7 +48,7 @@ theorem dj_const_graph_l (Z : M.Models ZF) {D X U G p C : M.Domain}
   have hiD := hU.base.bounds A hA i hi
   have fnf := h.functions f (h.projection.input_mem_of_pairMember hf)
   have fng := h.functions g (h.projection.input_mem_of_pairMember hg)
-  exact (fnf.2.2 i hiD x hx v hv (fv i hiD) hif).trans (fng.2.2 i hiD v hv y hy hig (gv i hiD))
+  balance [Eq.trans, fnf.2.2, fv, fng.2.2, gv]
 
 /-- 任意闭有界公式沿同一个实际常值图保持并反映。 -/
 theorem dj_const_delta_l (Z : M.Models ZF) {U a X D R c G p C T j : M.Domain}

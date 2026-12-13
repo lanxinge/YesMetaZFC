@@ -71,7 +71,7 @@ theorem co_ordinal_bounded_choice_l (K : M.Models KP) {A B R ν e : M.Domain}
     have kν := ord.transitive j jν k kj
     rcases min k ((u k).mpr ⟨kν,(sat k).mpr ⟨c,cB,kc,xc⟩⟩) with eq | jk
     · exact KP.mem_irrefl_d K j ((K.1.eq_of_same_members j k eq).symm ▸ kj)
-    · exact KP.mem_irrefl_d K k (ord.wellOrder.linear.trans k kν j jν k kν kj jk)) (by
+    · balance [KP.mem_irrefl_d, ord.wellOrder.linear.trans]) (by
     intro x _ y z hy hz
     obtain_dep ⟨xy,i,iν,iy,mi⟩ := (read x y).mp hy
     obtain_dep ⟨xz,j,jν,jz,mj⟩ := (read x z).mp hz

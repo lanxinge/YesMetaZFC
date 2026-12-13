@@ -43,8 +43,7 @@ theorem hartogs_regular_l (hZFC : M.Models ZFC) {ω μ κ} (hω : M.IsOmega ω)
     obtain ⟨P, hP⟩ := ZF.exists_cartesianProduct hZF I μ μ
     obtain ⟨G, hG⟩ := union_bound_l I hZFC hAμ hU (fun α hα => by
       obtain ⟨i, hi⟩ := (hA α).mp hα
-      have hακ := hf.output_mem_of_pairMember hi
-      exact (hκ.2 α (hk.1.mem hακ)).mp hακ) hP
+      balance [Iff.mp, hκ.2, hk.1.mem, hf.output_mem_of_pairMember]) hP
     obtain ⟨H, hH⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
       ⟨hμ.1, J, hJ⟩ hP (ZF.infiniteCardinal_selfMultiplication hZF I hω hw hμ)
     balance [ZF.exists_compositionInjection]

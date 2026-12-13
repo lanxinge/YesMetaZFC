@@ -34,7 +34,7 @@ theorem image_mc_truth_l {ω c X R B u n a p s m l F r : M.Domain}
     · intro ix
       obtain_dep ⟨j,y,jy,rfl,rfl⟩ := (image_entries_l e ef hp.1.1 i x).mp ix
       obtain_dep ⟨jm,k,add,kx⟩ := (tail.2 j y).mp jy
-      exact ⟨em.mpr jm,e k,image_nat_add_l z zN e ei ef hw (hw.transitive kp m hm j jm) add,(entry k y q).mp kx⟩
+      exact ⟨em.mpr jm,e k,by balance [image_nat_add_l, hw.transitive] ,(entry k y q).mp kx⟩
     · rintro ⟨im,k,ka,kx⟩
       obtain ⟨j,jm,rfl⟩ := (ef m i).mp im
       obtain_dep ⟨k₀,y,k₀y,ek,rfl⟩ := (image_entries_l e ef qf.1.1 k x).mp kx
@@ -67,10 +67,10 @@ theorem bp_inc_image_l {A n s : M.Domain} (hs : M.IsSetFunctionFromTo I s n A)
   have hsN := image_function_l (hEN := zN.1) (hPN := KP.exists_pair (ZF.modelsKP zN)) e ei ef hs
   constructor
   · intro inc
-    refine ⟨⟨⟨(image_ordinal_kp_iff_l e ei ef (ZF.modelsKP z) (ZF.modelsKP zN)).mp hn,hsN.1,hsN.2.1⟩,?_⟩,?_⟩
+    refine ⟨⟨⟨by balance [Iff.mp, image_ordinal_kp_iff_l, ZF.modelsKP] ,hsN.1,hsN.2.1⟩,?_⟩,?_⟩
     · intro i _ x ix
       obtain_dep ⟨j,y,jy,_,rfl⟩ := (image_entries_l e ef hs.1.1 i x).mp ix
-      exact (image_ordinal_kp_iff_l e ei ef (ZF.modelsKP z) (ZF.modelsKP zN)).mp (hA y (hs.output_mem_of_pairMember jy))
+      balance [Iff.mp, image_ordinal_kp_iff_l, ZF.modelsKP, (hA y (hs.output_mem_of_pairMember jy))]
     · intro i hi j hj ij x y ix jy
       obtain_dep ⟨a,c,ac,rfl,rfl⟩ := (image_entries_l e ef hs.1.1 i x).mp ix
       obtain_dep ⟨b,d,bd,rfl,rfl⟩ := (image_entries_l e ef hs.1.1 j y).mp jy
@@ -127,7 +127,7 @@ theorem bp_full_image_l {ω κ δ c X R B u H J D C Q S P T A F g : M.Domain}
     have sh := sf.1.1.mono_target_l I sub
     have siN := (bp_inc_image_l z zN e ei ef sh no (fun x hx => ord.mem (hHκ x hx))).mp si
     have codeN : Sformula_d K (e ω) (e a) (e l) (e F) (e r) := ⟨image_kpair_l e ef code.1,
-      (image_sfm_l e ei ef z zN hw hwN).mp code.2.1,em.mpr code.2.2⟩
+      by balance [Iff.mp, image_sfm_l, code.2.1] ,em.mpr code.2.2⟩
     exact (bp.read_l I ind hj ⟨v,av,jp⟩ code hn hm (fn0_of_function_l kp pf) (fn0_of_function_l kp sh) si).trans
       ((image_mc_truth_l z zN e ei ef hw hwN src hB hu hn hm pf (sh.mono_target_l I hHX) code).trans
         (bp'.read_l K indN (em.mpr hj) ⟨e v,image_kpair_l e ef av,image_kpair_l e ef jp⟩ codeN
@@ -141,7 +141,7 @@ theorem bp_full_image_l {ω κ δ c X R B u H J D C Q S P T A F g : M.Domain}
       exact (same j ((bp j).mp hj).1).mp hj
     · intro hy
       obtain ⟨j,hj,rfl⟩ := (ef J y).mp ((bp' y).mp hy).1
-      exact em.mpr ((same j hj).mpr hy)
+      balance [em.mpr, Iff.mpr, same]
   exact ⟨eq.symm ▸ bp',indN⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -238,7 +238,7 @@ theorem Tg_image_at_d.raw_reset_reply_l
   have transport : Tg_raw_reply_transport_d I ω P R₂ j₂ t t₀ l mp.2.1
       (fun i => (ρ.bound i).val.val) (fun i => (ι.bound i).val.val) (fun i => (vals i).val) ε :=
     ⟨points,reply,linked,⟨z₂,numbers⟩,ew.symm ▸ omega,arity,cap,label,scalars⟩
-  have huW : Nn.mem (ρ.bound 11).val W := v_subset_mem_l (kp_pair_l hN) rW hQW answer.1
+  have huW : Nn.mem (ρ.bound 11).val W := by balance [v_subset_mem_l, answer.1]
   obtain_dep ⟨η₂,C₂,iw,iη,iC,current,nd,ι₂,ε₂,issuedPoints,issued₂,eqω,ordinal,
     candidateBound,belowδ,member,regular,values₂,reflected,same,iLabel,domainView,iType,finiteL,finiteNp,
     pointBase,belowτ,key,Aq,Uq,Dq,rq,mq,bq,hq,qq,domainEq,table,language₂,queries⟩ :=

@@ -31,7 +31,7 @@ theorem mc_value_ordinal_bound_l (K : M.Models KPi) {X a v : M.Domain}
   have sub {z : M.Domain} (hz : M.mem z y) : M.IsOrdinal z ∧ M.mem z b := by
     obtain_dep ⟨c, cb, _, cz⟩ := (mc_value_equation_l K hy z).mp hz
     obtain ⟨oz, zc⟩ := (sat c).mp (ih c cb) (ob.mem cb) z cz
-    exact ⟨oz, ordinal_down_l k oz ob zc cb⟩
+    exact ⟨oz, by balance [ordinal_down_l]⟩
   refine ⟨KP.ordinal_of_transitive_l k ?_ (fun z hz => (sub hz).1), fun z hz => (sub hz).2⟩
   intro z hz t ht
   obtain_dep ⟨c, cb, _, cz⟩ := (mc_value_equation_l K hy z).mp hz

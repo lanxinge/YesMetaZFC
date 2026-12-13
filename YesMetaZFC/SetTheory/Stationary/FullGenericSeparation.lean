@@ -56,7 +56,7 @@ theorem fg_trace_seed_l {T a X : M.Domain} (transT : M.TransitiveSet T) (ha : M.
     have hz := transT a ha z za
     obtain_dep ⟨y,_,xy⟩ := total x (transT z hz x xz)
     obtain_dep ⟨w,_,zw⟩ := total z hz
-    exact ⟨y,w,xy.entry_l hZFC carrier order generic image,
+    exact ⟨y,w,by balance [xy.entry_l] ,
       (pred z w zw y).mpr ⟨x,xz,xy⟩,(pred a q copy w).mpr ⟨z,za,zw⟩⟩
   · rintro ⟨y,z,vy,yz,zq⟩
     obtain_dep ⟨b,ba,bz⟩ := (pred a q copy z).mp zq
@@ -75,7 +75,7 @@ theorem fg_selected_generic_l {T a : M.Domain} (transT : M.TransitiveSet T)
   have sub : M.MemberSubset X T := by
     intro x hx
     obtain_dep ⟨z,za,xz⟩ := (union x).mp hx
-    exact transT z (transT a ha z za) x xz
+    balance [transT z, transT]
   obtain_dep ⟨t,_,_,trace⟩ := ft_seed_rep_l I Z s.generic s.union (fun x hx => seed.1 x (sub x hx))
   have read := fg_trace_seed_l hZFC hω rank carrier order generic transT ha union seed transB iso copy trace
   obtain_dep ⟨r,image,rq⟩ := copy
@@ -107,11 +107,9 @@ theorem ft_generic_separation_l {T D : M.Domain} (transT : M.TransitiveSet T)
   · intro hp
     obtain_dep ⟨pd,selected⟩ := (read p).mp hp
     obtain_dep ⟨a,ha,ap⟩ := (pred D d copy p).mp pd
-    exact ⟨a,ha,(fg_selected_generic_l hZFC hω rank carrier order generic transT
-      (transT D hD a ha) (conditions a ha) seed transB iso ap).mp selected,ap⟩
+    exact ⟨a,ha,by balance [Iff.mp, fg_selected_generic_l, transT, conditions] ,ap⟩
   · rintro ⟨a,ha,hG,ap⟩
     exact (read p).mpr ⟨(pred D d copy p).mpr ⟨a,ha,ap⟩,
-      (fg_selected_generic_l hZFC hω rank carrier order generic transT
-        (transT D hD a ha) (conditions a ha) seed transB iso ap).mpr hG⟩
+      by balance [Iff.mpr, fg_selected_generic_l, transT, conditions]⟩
 
 end YesMetaZFC.SetTheory.Stationary

@@ -61,7 +61,7 @@ theorem cl_archives_native_l (CM : M.Models ZFC) (k : W.Models KP)
     obtain_dep ⟨j,t,jt,rfl,rfl⟩ := (image_entries_l e full ff.1.1 i s).mp is
     obtain_dep ⟨_,p,v,jp,tag,check,y,L⟩ := (sat j t).mp (read j t jt)
     exact_pack ⟨e p,fun i => e (v i),(rd j p E).mp jp,(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
-      (cl_limit_record_image_l K k e ei full).mp check,(rd j (v 12) N).mp y,(rd j (v 15) J).mp L⟩
+      by balance [Iff.mp, cl_limit_record_image_l] ,(rd j (v 12) N).mp y,(rd j (v 15) J).mp L⟩
   refine ⟨F',fnV,⟨⟨lift.1,lift.2.1⟩,h.models,h.ideals,?_,?_,h.theory,h.link,h.union,h.transitive⟩⟩
   · intro i s is
     obtain_dep ⟨p,v,ip,tag,check,_,_⟩ := cert i s is

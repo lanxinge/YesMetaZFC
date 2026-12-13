@@ -29,8 +29,7 @@ theorem term_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         (numeral_natural h𝒩 depth) hTable (numeral_natural h𝒩 entry.index) (by intro h; cases h)) (by
       intro sort entry
       change Graph 1 _ _ _ (originalValues 𝒩 entry.index) _
-      exact free_replace h𝒩 (numeral_natural h𝒩 depth) hTable (numeral_natural h𝒩 entry.index)
-        (hValues entry.index) (hLookup entry.index (SyntaxDecode.variable_lt entry))) input
+      balance [free_replace, numeral_natural, hValues, hLookup, SyntaxDecode.variable_lt]) input
   simpa only [Term.substituteMapped_id] using! h
 
 theorem arguments_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -48,8 +47,7 @@ theorem arguments_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         (numeral_natural h𝒩 depth) hTable (numeral_natural h𝒩 entry.index) (by intro h; cases h)) (by
       intro sort entry
       change Graph 1 _ _ _ (originalValues 𝒩 entry.index) _
-      exact free_replace h𝒩 (numeral_natural h𝒩 depth) hTable (numeral_natural h𝒩 entry.index)
-        (hValues entry.index) (hLookup entry.index (SyntaxDecode.variable_lt entry))) input
+      balance [free_replace, numeral_natural, hValues, hLookup, SyntaxDecode.variable_lt]) input
   simpa only [Arguments.substituteMapped_id] using! h
 
 theorem formula_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -67,8 +65,7 @@ theorem formula_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         (numeral_natural h𝒩 (depth + relative)) hTable (numeral_natural h𝒩 entry.index) (by intro h; cases h)) (by
       intro relative sort entry
       simp only [SyntaxTransform.freeLift_id]
-      exact free_replace h𝒩 (numeral_natural h𝒩 (depth + relative)) hTable (numeral_natural h𝒩 entry.index)
-        (hValues entry.index) (hLookup entry.index (SyntaxDecode.variable_lt entry))) 0 input
+      balance [free_replace, numeral_natural, depth, hValues, hLookup, SyntaxDecode.variable_lt]) 0 input
   simpa only [SyntaxTransform.boundLift, SyntaxTransform.freeLift, Formula.substituteMapped_id, Nat.add_zero] using! h
 
 /-- 单槽数码代入直接连接当前 quotation 与实际变换图。 -/

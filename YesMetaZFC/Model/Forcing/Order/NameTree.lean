@@ -47,7 +47,7 @@ theorem nr_tree_l {ω X Q T A F₀ A₀ de df : M.Domain} (hw : M.IsOmega ω)
     rw [sat q]
     refine ⟨And.right,fun h => ?_⟩
     obtain_dep ⟨n,x,h',t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,check⟩ := h
-    exact_pack ⟨(space q).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fq⟩,
+    exact_pack ⟨(space q).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
       n,x,h',t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,check⟩
   refine_pack ⟨Z,W,H,a,b,c,d,l,r,Y,dx,dh,F,S,letters,fe,ff,space₀,tree₀,space,⟨fun q hq => ((sep q).mp hq).1,?_⟩,nodes⟩
   intro q hq q' hq' sub
@@ -63,8 +63,8 @@ theorem nr_tree_l {ω X Q T A F₀ A₀ de df : M.Domain} (hw : M.IsOmega ω)
     intro i hi
     obtain_dep ⟨y,_,p,pair,hp⟩ := fq'.2.2 i hi
     exact fq.input_mem_of_pairMember ⟨p,pair,sub p hp⟩
-  exact (nodes q').mpr ⟨n,x',h',t',z',s',u',v',w',e',f',hn,fn0_of_function_l (ZF.modelsKP hZF) fq',cols',
+  exact (nodes q').mpr ⟨n,x',h',t',z',s',u',v',w',e',f',hn,by balance [fn0_of_function_l] ,cols',
     tree₀.2 s hs s' ((space₀ s').mpr ⟨n,hn,fs'⟩) ss,se',sf',
-    check.prefix_l bound (se'.mono_l I se ss) (sf'.mono_l I sf ss) xx uu vv ww⟩
+    by balance [check.prefix_l, se'.mono_l, sf'.mono_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

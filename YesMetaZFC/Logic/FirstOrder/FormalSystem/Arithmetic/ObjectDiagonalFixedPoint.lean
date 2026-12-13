@@ -98,7 +98,7 @@ private theorem fixedPoint_numeral {T : SetTheory} (S : Support T) (P : FormulaT
     have hTransport := FirstOrder.Derives.eq_subst (body := P (.bvar .here)) hEq
     rw [FormulaTemplate.apply_one_instantiateTop_bvar,
       FormulaTemplate.apply_one_instantiateTop_bvar] at hTransport
-    exact hTransport (FirstOrder.Derives.conj_elim_right hBoth)
+    balance [hTransport, FirstOrder.Derives.conj_elim_right]
   · rw [fixedPoint_shape, diagonalCondition]
     apply FirstOrder.Derives.exists_intro (numₘ(value body (code body)))
     rw [diagonalBody_at]

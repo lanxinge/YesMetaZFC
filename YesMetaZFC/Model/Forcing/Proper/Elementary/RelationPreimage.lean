@@ -35,10 +35,10 @@ theorem smem_rel_pull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
       ∃ q, Entry_d M p.val q F.val ∧ M.mem q D.val := by
     constructor
     · rintro ⟨q, hpq, hq⟩
-      exact ⟨q.val, (smem_entry_l I hM hT hH p q F).mp hpq, (smem_member_l I hM hT q D).mp hq⟩
+      exact ⟨q.val, by balance [Iff.mp, smem_entry_l] , (smem_member_l I hM hT q D).mp hq⟩
     · rintro ⟨q, hpq, hq⟩
       let q' : L.Domain := ⟨q, hH D.val D.property q hq⟩
-      exact ⟨q', (smem_entry_l I hM hT hH p q' F).mpr hpq, (smem_member_l I hM hT q' D).mpr hq⟩
+      exact ⟨q', by balance [Iff.mpr, smem_entry_l] , (smem_member_l I hM hT q' D).mpr hq⟩
   constructor
   · rintro ⟨hE, he⟩
     refine ⟨(smem_subset_l I hM hT hH E C).mp hE, fun p hpc => ?_⟩

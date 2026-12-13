@@ -43,7 +43,7 @@ theorem ZF.fc_slice_l (hZF : M.Models ZF) {ω X S T D G i} (hω : M.IsOmega ω)
     subst F'
     have hkk := I.unique hk' hpair
     subst k''
-    exact hG.1.2 k' x y hx hy
+    balance [hG.1.2]
   obtain_dep ⟨K, hK, hK'⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique
     (fun k x _ hx => by
       obtain_dep ⟨_, _, _, k', _, _, _, hx⟩ := (hφ k x).mp hx

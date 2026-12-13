@@ -36,10 +36,7 @@ theorem exponent_unique
     first = second := by
   rcases hFirst with ⟨firstPower, hFirstValue, hFirstPower⟩
   rcases hSecond with ⟨secondPower, hSecondValue, hSecondPower⟩
-  have hPowerEq : firstPower = secondPower :=
-    hSequence.2.2.1.2 index firstPower secondPower
-      hFirstValue hSecondValue
-  balance [hFirstPower.exponent_eq_of_power_eq]
+  balance [hFirstPower.exponent_eq_of_power_eq, hSequence.2.2.1.2]
 end IsPrimePowerAt
 namespace IsPrimePowerSequenceOfLength
 /-- 素数幂序列每个有效位置的指数存在且唯一。 -/
@@ -57,7 +54,7 @@ theorem exponent_existsUnique
   rcases hSequence.2 index hIndex with ⟨exponent, hExponent⟩
   refine ⟨exponent, hExponent, ?_⟩
   intro other hOther
-  exact (hExponent.exponent_unique hZF hω hSequence.1 hOther).symm
+  balance [Eq.symm, hExponent.exponent_unique, hSequence.1]
 /-- 相同逐位置指数视图唯一决定整条素数幂序列。 -/
 theorem sequence_unique_of_exponents
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -79,9 +76,7 @@ theorem sequence_unique_of_exponents
     rcases (hExponents index exponent).mp
         ⟨firstPower, hFirstPowerValue, hFirstPower⟩ with
       ⟨secondPower, hSecondPowerValue, hSecondPower⟩
-    have hValueEq : value = firstPower :=
-      hFirst.1.2.2.1.2 index value firstPower
-        hFirstValue hFirstPowerValue
+    have hValueEq : value = firstPower := by balance [hFirst.1.2.2.1.2]
     have hPowerEq : firstPower = secondPower := by balance [hFirstPower.power_unique]
     simpa [hValueEq, hPowerEq] using hSecondPowerValue
   · intro hSecondValue
@@ -91,9 +86,7 @@ theorem sequence_unique_of_exponents
     rcases (hExponents index exponent).mpr
         ⟨secondPower, hSecondPowerValue, hSecondPower⟩ with
       ⟨firstPower, hFirstPowerValue, hFirstPower⟩
-    have hValueEq : value = secondPower :=
-      hSecond.1.2.2.1.2 index value secondPower
-        hSecondValue hSecondPowerValue
+    have hValueEq : value = secondPower := by balance [hSecond.1.2.2.1.2]
     have hPowerEq : secondPower = firstPower := by balance [hSecondPower.power_unique]
     simpa [hValueEq, hPowerEq] using hFirstPowerValue
 end IsPrimePowerSequenceOfLength

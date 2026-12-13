@@ -50,7 +50,7 @@ theorem cohen_no_choice_l :
       constructor
       intro b ba
       obtain ⟨b, bb, rfl⟩ := (he a b).mp ba
-      exact ih b bb
+      balance [ih]
   have std := (SetTheory.Internal.std_omega_acc_iff_l (ZF.modelsKP ZE) hΩ).mp (acc ω (wf.apply ω))
   obtain_dep ⟨A, nA, aA⟩ := cr_family_name_l (ω := ω) (l := l) ZF₀ hoB ω
   obtain ⟨C, hC⟩ := name_value_l (R := R) (z := B) (U := U) nA
@@ -71,7 +71,7 @@ theorem cohen_no_choice_l :
     intro y yx
     obtain_dep ⟨i, iω, t, ht, tx⟩ := members.mp xc
     obtain_dep ⟨n, nω, rfl, _, _, _⟩ := (cr_name_val_l ZF₀ O hU hoB ht tx e hv).mp yx
-    exact ha_ordinal_l ZE true C ((hΩ.isOrdinal (ZF.modelsKP ZE)).mem ((he ω (e n)).mpr ⟨n, nω, rfl⟩))
+    balance [ha_ordinal_l, ((hΩ.isOrdinal (ZF.modelsKP ZE)).mem ((he ω (e n)).mpr ⟨n, nω, rfl⟩))]
   let N := hp_model_l ZE C
   let ZN := hp_model_zf_l ZE C
   refine ⟨N, ZN, fun ac => ?_⟩
@@ -107,8 +107,8 @@ theorem cohen_no_choice_l :
   let xN : N.Domain := ⟨x, ha_trans_l hseed xC⟩
   obtain_dep ⟨ξ, ξα, ξx⟩ := surj xN xC
   have oξ := image_ordinal_l j ji jf ZN.1 (fun _ h => KP.mem_minimal_exists_d (ZF.modelsKP ZE) h) (oα.mem ξα)
-  have edge : Entry_d E (j ξ) x f.val :=
-    (image_entry_iff_l j ji jf (KP.exists_pair (ZF.modelsKP ZN)) ZE.1 ξ xN f).mp ξx
+  have edge : Entry_d E (j ξ) x f.val := by
+    balance [Iff.mp _ ξx, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, ZE.1]
   obtain_dep ⟨a, _, aq⟩ := (ords q).mp oq
   obtain_dep ⟨d, _, dξ⟩ := (ords (j ξ)).mp oξ
   obtain_dep ⟨q', qc, _, _⟩ := zf_check_l M ZF₀ hoB a
@@ -129,15 +129,14 @@ theorem cohen_no_choice_l :
       ∃ i ∈ L, Cr_name_d M B o ω l i (ρ.bound b) :=
     fin_cases (Or.inl ⟨d, ξc⟩) (fin_cases (Or.inl ⟨a, qc⟩)
       (fun b => Or.inr ⟨g b, List.mem_ofFn.mpr ⟨b, rfl⟩, (th b).1⟩))
-  exact ni (cr_unique_row_l Z O hω ho ol hX hY hB hR enum onto nA aA φ ρ L params iω
-    hs (hU.proper p up).1 hp)
+  balance [ni, cr_unique_row_l, (hU.proper p up).1]
 
 /-- 反模型满足原 Project 的 ZF 与显式否定句。 -/
 theorem zf_not_ac_model_l : ∃ N : Structure.{1}, N.Models ZF_not_AC := by
   obtain_dep ⟨N, zf, nac⟩ := cohen_no_choice_l
   have hn : N.SatisfiesSentence not_choice_sentence_l := by
     intro free
-    apply (Formula.satisfies_neg_iff (⟨Fin.elim0, free⟩ : Env N 0) _).mpr
+    refine_balance [Iff.mpr, Formula.satisfies_neg_iff]
     intro sat
     apply nac
     intro other
@@ -149,7 +148,7 @@ theorem zf_not_ac_model_l : ∃ N : Structure.{1}, N.Models ZF_not_AC := by
 theorem zf_not_derives_choice_l : ¬ Derives ZF Axioms.choice := by
   intro h
   obtain_dep ⟨N, zf, nac⟩ := cohen_no_choice_l
-  exact nac (FirstOrderSemantics.sound_l zf h)
+  balance [nac, FirstOrderSemantics.sound_l]
 
 /-- 在原 Project 推导核中，ZF 既不证明选择公理，也不证明其否定。 -/
 theorem ac_independent_l : ¬ Derives ZF Axioms.choice ∧ ¬ Derives ZF not_choice_sentence_l := by

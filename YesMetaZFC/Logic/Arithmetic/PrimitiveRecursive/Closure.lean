@@ -25,7 +25,7 @@ theorem primitive_m (c : code_m) : primitive_l (eval_l c) := by
   | left => exact .left
   | right => exact .right
   | pair c d hc hd => exact .pair hc hd
-  | comp c d hc hd => exact primitive_l.comp (f := eval_l c) (g := eval_l d) hc hd
+  | comp c d hc hd => balance [primitive_l.comp (f := eval_l c) (g := eval_l d)]
   | prec c d hc hd => exact .prec hc hd
 
 theorem complete_m {f : Nat → Nat} (h : primitive_l f) : ∃ c, eval_l c = f := by

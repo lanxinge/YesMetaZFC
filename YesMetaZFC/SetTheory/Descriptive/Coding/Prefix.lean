@@ -44,7 +44,7 @@ theorem ds_extend_l (hZF : M.Models ZF) {ω X s n a} (hω : M.IsOmega ω)
   have hr : M.IsRestrictionOf I s f n := by
     refine ⟨hs.1.1, fun i x => ⟨fun hx => ?_, fun ⟨hi, hx⟩ => ?_⟩⟩
     · have hi := hs.input_mem_of_pairMember hx
-      exact ⟨hi, (he.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) n hn i hi, Or.inl ⟨hi, hx⟩⟩⟩
+      exact ⟨hi, (he.2 i x).mpr ⟨by balance [hω.transitive, ZF.modelsKP] , Or.inl ⟨hi, hx⟩⟩⟩
     · exact ((he.2 i x).mp hx).2.elim And.right (fun h => (h.1 hi).elim)
   exact ⟨f, hf, hr, (he.2 n a).mpr ⟨hn, Or.inr ⟨KP.mem_irrefl_d (ZF.modelsKP hZF) n, rfl⟩⟩⟩
 

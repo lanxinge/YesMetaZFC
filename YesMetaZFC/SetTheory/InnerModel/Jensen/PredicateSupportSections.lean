@@ -106,7 +106,7 @@ private theorem ra_r1_pullback_sequence_l (Z : M.Models ZF)
   let ψ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have check s U : Formula.satisfies (ξ s U) ψ ↔ Fn0_d m U s := fn0_sat_l k.1 ..
   have dp : ψ.IsDelta0 := fn0_delta_l ..
-  have cp : ψ.FreeClosed := fn0_m_freeClosed (.bound 0) (.bound 1) (.bound 2) rfl rfl rfl
+  have cp : ψ.FreeClosed := by balance [fn0_m_freeClosed, Eq.refl]
   have law := f.base_l I k s₀ s₁ tr₀ tr dp cp (ξ s U) (ξ s' U')
     (Fin.cases (nat m mw) (Fin.cases uu (Fin.cases ss (fun i => i.elim0))))
   have cert := (check s U).mp (law.mpr ((check s' U').mpr
@@ -145,13 +145,13 @@ theorem Ra_r1_d.pullback_master_l (Z : M.Models ZF)
     have lw := oc_pair_natural_l I Z hw (sc_num_natural_l I Z hw num) iw idx
     have le := f.inject.2 l₀ l l ll (f.nat_fixed_l Z hw s₀ h.model tr₀ tr nat₀ l lw)
     subst l₀
-    have xr := (ht₀ x).mpr ⟨f.inject.1.input_mem_of_pairMember xx,(f.ordinal_l k s₀ h.model tr₀ tr xx).mpr (ρo.mem x'r)⟩
+    have xr := (ht₀ x).mpr ⟨f.inject.1.input_mem_of_pairMember xx,by balance [Iff.mpr, f.ordinal_l, h.model, ρo.mem]⟩
     have fs := ra_r1_pullback_sequence_l Z hw h₀ ht₀ lim₀ ρo tr s₀ h.model f ss mw fs'
     obtain_dep ⟨_,_,_,_,_,_,truth⟩ := read up xr mw fs iw idx num ha key tag
     exact ⟨x,t,l,s,tag,key,xr,⟨m,mw,fs⟩,z,i,a,n,F,r,iw,idx,num,ha,truth.mp hq⟩
   · rintro ⟨x,t,l,s,tag,key,xr,⟨m,mw,fs⟩,z,i,a,n,F,r,iw,idx,num,ha,truth⟩
     obtain_dep ⟨_,_,_,_,_,_,read⟩ := read up xr mw fs iw idx num ha key tag
-    exact read.mpr truth
+    balance [read.mpr]
 
 /-- 源序数与参数原像足以唯一地生成坍塌层的每个元素。 -/
 theorem Ra_r1_d.pullback_generate_l (Z : M.Models ZF)
@@ -195,8 +195,7 @@ theorem Ra_r1_d.pullback_generate_l (Z : M.Models ZF)
     let η : Env N 3 := ⟨fun i => [x,P'',⟨p,pc⟩].get i,fun _ => ⟨p,pc⟩⟩
     have native := lift.native_truth_l Z hw ob oa hY hC hs' hs zt up aa (nat i iw) back ha iw
     have run : Ssk_wit_d I ω c C p a i s' t ↔ Formula.satisfies η pr_nv_point_m := read x
-    have value : Formula.satisfies η pr_nv_point_m ↔ Ra_nv_val_d k A C L p P' t := by balance [pr_nv_point_read_l]
-    exact native.trans (run.trans value)
+    balance [native.trans, run.trans, pr_nv_point_read_l]
   refine ⟨a,n,D,r,i,m,s,ha,iw,mw,fs,fun z zY => ⟨?_,fun eq => eq.symm ▸ (test y x yx).mpr val⟩⟩
   intro hz
   obtain_dep ⟨t,_,zt⟩ := lift.inject.1.2.2 z zY

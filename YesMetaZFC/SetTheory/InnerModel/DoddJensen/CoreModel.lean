@@ -81,7 +81,7 @@ theorem dj_core_rank_or_cofinal_l {r V : M.Domain} (hw : M.IsOmega ω) (rank : V
     obtain_dep ⟨x, xv, _, tx, least⟩ := gen t ta
     refine ⟨x, xv, tx, fun sx => ?_⟩
     rcases least s (fam s sa) sx with rfl | ts
-    · exact order.irrefl sa st
+    · balance [order.irrefl]
     · exact order.irrefl sa (order.trans sa ta sa st ((read t s).mpr ⟨ta, sa, ts⟩))
   · intro x
     refine ⟨fun hx => ?_, fun ⟨s, sa, sx⟩ => .inr ⟨s, fam s sa, sx⟩⟩

@@ -85,6 +85,6 @@ theorem sh_tree_exists_l (hZFC : M.Models ZFC) {ω c X R B : M.Domain} (hw : M.I
     obtain_dep ⟨i,hi,xi⟩ := inj.1.2.2 x hx
     exact ⟨i,hi,retract x i xi⟩
   obtain_dep ⟨f,ff,branch,de⟩ := data.of_closed_l hZF hw hull.2.1 hull.2.2.1 (fn0_of_function_l (ZF.modelsKP hZF) fe) onto
-  exact_pack ⟨u,C,L,T,E,K,Q,D,J,Y,d,h,F,A,data,N,e,f,hull.1,fn0_of_function_l (ZF.modelsKP hZF) fe,onto,ff,branch,de⟩
+  exact_pack ⟨u,C,L,T,E,K,Q,D,J,Y,d,h,F,A,data,N,e,f,hull.1,by balance [fn0_of_function_l] ,onto,ff,branch,de⟩
 
 end YesMetaZFC.SetTheory.Internal

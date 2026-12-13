@@ -64,7 +64,7 @@ theorem smap_factor_l (hZF : M.Models ZF) {ω c d e X Y Z f g j : M.Domain}
     Smap_d I ω c d X Y f := by
   have inj a b y (ha : M.PairMember I a y f) (hb : M.PairMember I b y f) : a = b := by
     obtain_dep ⟨z, _, hyz⟩ := hj.1.1.2.2 y (hf.output_mem_of_pairMember ha)
-    exact hg.1.2 a b z (comm a y z ha hyz) (comm b y z hb hyz)
+    balance [hg.1.2, comm]
   obtain_dep ⟨C, hC, read⟩ := hg.2
   obtain_dep ⟨D, hD, next⟩ := hj.2
   refine ⟨⟨hf, inj⟩, C, hC, fun a t s ha ht hs assign => ?_⟩
@@ -127,7 +127,7 @@ theorem smap_same_range_l {ω X C N Y b c d R S f i g k : M.Domain}
   have elem := smap_of_iso_l I hZF hω hc hd bij (fun E H z w hEz hHw => by
     obtain_dep ⟨_, y, hEy, hzy⟩ := (spec E z).mp hEz
     obtain_dep ⟨_, y', hHy, hwy⟩ := (spec H w).mp hHw
-    exact rel E H z w y y' hEy hHy hzy hwy)
+    balance [rel])
   obtain_dep ⟨i', hi', cs⟩ := smap_comp_l I hZF hf elem
   have eq : i' = i := by
     apply (fn0_of_function_l (ZF.modelsKP hZF) hi'.1.1).ext_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) hi)

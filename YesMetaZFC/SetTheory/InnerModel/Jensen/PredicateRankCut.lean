@@ -20,7 +20,7 @@ include Z
 theorem Ja_member_d.transitive_l {F x y : M.Domain} (hx : Ja_member_d F x) (yx : M.mem y x) :
     Ja_member_d F y := by
   obtain_dep ⟨a, X, oa, lev, xx⟩ := hx
-  exact ⟨a, X, oa, lev, ja_value_trans_l K lev x xx y yx⟩
+  exact ⟨a, X, oa, lev, by balance [ja_value_trans_l K]⟩
 
 theorem ja_member_ordinal_l (F : M.Domain) {a : M.Domain} (oa : M.IsOrdinal a) : Ja_member_d F a := by
   obtain_dep ⟨s, os, hs⟩ := KP.ordinal_successor_l k oa

@@ -48,8 +48,8 @@ theorem ordered_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b : �
     𝒩.funcInterp .unorderedPair (.cons a (.cons b .nil)), hSingle, hPair, hOrdered⟩
 
 theorem ordered_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b : 𝒩.Carrier .set) :
-    ordered 𝒩 a b = ordered (canonical h𝒩) a b :=
-  (PureFinalPairs.ordered_value (PureZFCModels.reduct_models h𝒩) a b _).mpr (ordered_code h𝒩 a b)
+    ordered 𝒩 a b = ordered (canonical h𝒩) a b := by
+  balance [Iff.mpr, PureFinalPairs.ordered_value, PureZFCModels.reduct_models, ordered_code]
 
 theorem pair_member (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (a b f : 𝒩.Carrier .set) :
     mem 𝒩 (ordered 𝒩 a b) f ↔ PureKuratowski.PairMember (PureProjectEmbedding.reduct 𝒩) a b f := by
@@ -150,7 +150,7 @@ theorem mapping_project (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
         (.fvar (.there (.there .here))) (.fvar (.there .here))
         (.fvar .here : SetOpenTerm [.set,.set,.set,.set]))).sound
         h𝒩 (templateEnv (.cons input (.cons target (.cons source (.cons f .nil))))) (by intro φ h; cases h)
-    exact ⟨_, h hMapping hDomain, application_graph h𝒩 hFunction hDomain⟩
+    exact ⟨_, h hMapping hDomain, by balance [application_graph]⟩
 
 theorem application_value (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {f source target input : 𝒩.Carrier .set} (hMapping : Mapping 𝒩 f source target)

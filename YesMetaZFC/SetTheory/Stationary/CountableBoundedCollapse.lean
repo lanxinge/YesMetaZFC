@@ -140,7 +140,7 @@ theorem cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
       obtain_dep ⟨_,p,_,_,_,ps,px⟩ := decode cx
       exact (readY x).mpr ⟨p,ps,px⟩)
   have iso : Wc_iso_d C'.val S'.val Y F := by
-    refine ⟨trY,fn0_of_function_l (ZF.modelsKP zE) fn,?_,?_,?_⟩
+    refine ⟨trY,by balance [fn0_of_function_l] ,?_,?_,?_⟩
     · intro x hx
       obtain_dep ⟨p,ps,px⟩ := (readY x).mp hx
       obtain_dep ⟨r,fr,rp⟩ := represent ps

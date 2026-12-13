@@ -71,7 +71,7 @@ theorem Rd_closed_d.exists_l {C : M.Domain} (hC : Rd_closed_d C) (hKP : M.Models
     (k : Rd_sym) {a b c : M.Domain} (ha : M.mem a C) (hb : M.mem b C) (hc : M.mem c C) :
     ∃ t, M.mem t C ∧ Rd_fun_d k a b c t := by
   obtain ⟨t, ht⟩ := rd_fun_exists_l hKP k a b c
-  exact ⟨t, hC k a b c ha hb hc t ht, ht⟩
+  exact ⟨t, by balance [hC] , ht⟩
 
 theorem rt_power_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d C) (hU : M.mem U C) (n : Nat) :
     ∃ R, M.mem R C ∧ Rt_table_d (n := n) U (fun _ => True) R := by

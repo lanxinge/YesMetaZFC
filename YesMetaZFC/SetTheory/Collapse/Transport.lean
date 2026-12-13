@@ -32,31 +32,31 @@ theorem Mc_map_d.core_formula_l (h : Mc_map_d X B F)
     obtain ⟨j, rfl⟩ := rt_term_l t hφ.2
     balance [h.member, he]
   case atom r hr ts => cases r <;> cases hr
-  case neg φ ih => exact not_congr (ih hφ ρ η he)
+  case neg φ ih => balance [not_congr, ih]
   case conj φ ψ ih jh => exact and_congr (ih hφ.1 ρ η he) (jh hφ.2 ρ η he)
-  case disj φ ψ ih jh => exact or_congr (ih hφ.1 ρ η he) (jh hφ.2 ρ η he)
-  case imp φ ψ ih jh => exact imp_congr (ih hφ.1 ρ η he) (jh hφ.2 ρ η he)
-  case iff φ ψ ih jh => exact iff_congr (ih hφ.1 ρ η he) (jh hφ.2 ρ η he)
+  case disj φ ψ ih jh => balance [or_congr, ih, hφ.1, jh, hφ.2]
+  case imp φ ψ ih jh => balance [imp_congr, ih, hφ.1, jh, hφ.2]
+  case iff φ ψ ih jh => balance [iff_congr, ih, hφ.1, jh, hφ.2]
   case forallE φ ih =>
     constructor
     · intro hs y
       obtain ⟨a, ha⟩ := h.onto y.val y.property
       let x : (rt_model_l X hX).Domain := ⟨a, (h.function.bound_l ha).1⟩
-      exact (ih hφ (ρ.push x) (η.push y) (Fin.cases ha he)).mp (hs x)
+      balance [Iff.mp, ih, ρ.push, η.push, Fin.cases, (hs x)]
     · intro hs x
       obtain_dep ⟨b, hb, hab⟩ := h.function.2.1 x.val x.property
       let y : (rt_model_l B hB).Domain := ⟨b, hb⟩
-      exact (ih hφ (ρ.push x) (η.push y) (Fin.cases hab he)).mpr (hs y)
+      balance [Iff.mpr, ih, ρ.push, η.push, Fin.cases, (hs y)]
   case existsE φ ih =>
     constructor
     · rintro ⟨x, hx⟩
       obtain_dep ⟨b, hb, hab⟩ := h.function.2.1 x.val x.property
       let y : (rt_model_l B hB).Domain := ⟨b, hb⟩
-      exact ⟨y, (ih hφ (ρ.push x) (η.push y) (Fin.cases hab he)).mp hx⟩
+      exact ⟨y, by balance [Iff.mp, ih, ρ.push, η.push, Fin.cases]⟩
     · rintro ⟨y, hy⟩
       obtain ⟨a, ha⟩ := h.onto y.val y.property
       let x : (rt_model_l X hX).Domain := ⟨a, (h.function.bound_l ha).1⟩
-      exact ⟨x, (ih hφ (ρ.push x) (η.push y) (Fin.cases ha he)).mpr hy⟩
+      exact ⟨x, by balance [Iff.mpr, ih, ρ.push, η.push, Fin.cases]⟩
 
 theorem Mc_map_d.formula_l (h : Mc_map_d X B F)
     (hX : Nonempty {x : M.Domain // M.mem x X}) (hB : Nonempty {x : M.Domain // M.mem x B})

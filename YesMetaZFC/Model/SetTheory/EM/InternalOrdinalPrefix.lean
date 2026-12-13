@@ -28,7 +28,7 @@ theorem Et_flat_d.seed_l (z : M.Models ZF) {ω c X R u B C T P D f x : M.Domain}
     exact ⟨l,F,r,ha⟩)
   have hi : M.mem i ω := by
     obtain_dep ⟨_,_,_,_,_,_,hi,_⟩ := code
-    exact num_mem_l z.1 hw hi
+    balance [num_mem_l z.1]
   obtain_dep ⟨s,seq⟩ := wt_seq_exists_l I kp (fun _ : Fin 1 => x)
   obtain_dep ⟨n,hn⟩ := num_exists_l kp 1
   have fs := seq.function_l I kp hn (fun _ => hx)

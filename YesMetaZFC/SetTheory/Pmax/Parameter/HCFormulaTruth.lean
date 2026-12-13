@@ -65,7 +65,7 @@ theorem kc_hc_compile_truth_l {ω z A B : M.Domain} (hw : M.IsOmega ω) (dc : Dc
       funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))
     exact (Iff.of_eq (congrArg (Rt_truth_d A B kc_pred_t) eq)).trans
       (kc_pred_truth_l Z hw index.fst hz zw Breal sub cert)
-  | neg _ ih => exact not_congr (ih p q t v w index names)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih jh => exact and_congr (ih p q t v w index names) (jh p q t v w index names)
   | @existsE n φ ih =>
     let τ : Fin (n+1) → Fin (m+1) := Fin.cases 0 fun i => (t i).succ

@@ -167,11 +167,11 @@ theorem sft_at_truth_l {ω X R C J T b n F E r f : M.Domain}
   have code : Sformula_d I ω a n F r := ⟨ha,hF,hr⟩
   refine ⟨?_,fun h => ⟨a,(codes a).mpr ⟨n,F,r,code⟩,ha,(table a f).mpr
     ⟨(codes a).mpr ⟨n,F,r,code⟩,(space f).mpr ⟨b,bω,(hE f).mp hf⟩,
-      (sft_query_l Z code bω bound hE hf).mpr h⟩⟩⟩
+      by balance [Iff.mpr, sft_query_l]⟩⟩⟩
   rintro ⟨a',_,ha',h⟩
   have eq := kpair_unique_l M Z.1 ha ha'
   subst a'
-  exact (sft_query_l Z code bω bound hE hf).mp ((table a f).mp h).2.2
+  balance [Iff.mp, sft_query_l, ((table a f).mp h).2.2]
 
 /-- 真实总表通过四条有界递归方程。 -/
 theorem sft_chart_l {ω b n L F X R J C T : M.Domain} (hw : M.IsOmega ω)
@@ -251,7 +251,7 @@ theorem sft_chart_truth_l {ω b n L F X R J C T E r f : M.Domain} (hw : M.IsOmeg
   obtain_dep ⟨U,_,table⟩ := sft_table_l Z ω X R C J
   have agree := sft_chart_agree_l Z hw p chart (sft_chart_l Z hw p codes space table) hr f
     ((space f).mpr ⟨b,p.1,(hE f).mp hf⟩) (fn0_of_function_l kp ((hE f).mp hf))
-  exact agree.trans (sft_at_truth_l Z codes space table (p.read_l Z hw).1 p.1 (p.read_l Z hw).2 hE hr hf)
+  balance [agree.trans, sft_at_truth_l, (p.read_l Z hw).1, p.1, (p.read_l Z hw).2]
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_1_FiniteTruthCheck
@@ -340,7 +340,7 @@ theorem smap_chart_exists_l {ω c d L C X R Y S j : M.Domain} (hw : M.IsOmega ω
   let fn := fn0_of_function_l kp inj.1
   refine_pack ⟨J,K,T,U,(sft_fseq_iff_l Z hw).mpr hJ,(sft_fseq_iff_l Z hw).mpr hK,fn,tBound,uBound,
     fun x _ y _ z _ => inj.2 x y z,fun _ _ _ _ F _ b _ n _ p => ?_⟩
-  refine ⟨sft_chart_l Z hw p codes hJ tRead,sft_chart_l Z hw p codes hK uRead,?_⟩
+  refine ⟨by balance [sft_chart_l] ,by balance [sft_chart_l] ,?_⟩
   obtain_dep ⟨prog,bnd⟩ := p.read_l Z hw
   obtain_dep ⟨E,hE⟩ := ZF.exists_functionSpace Z I b X
   obtain_dep ⟨D,hD⟩ := ZF.exists_functionSpace Z I b Y

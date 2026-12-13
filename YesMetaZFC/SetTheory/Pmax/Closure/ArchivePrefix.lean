@@ -29,8 +29,8 @@ theorem cl_collapse_pair_l {W R D Y e : M.Domain} (ne : ∃ x, M.mem x W)
   have moved := cl_initial_collapse_delta_l Z ne ⟨p.val,pd⟩ init iso φ
     (kpair0_m_freeClosed _ _ _ rfl rfl rfl) (kpair0_delta_l ..) ρ η
     (Fin.cases pq (Fin.cases xa (Fin.cases yb (fun i => i.elim0))))
-  exact ⟨a,b,xa,yb,(kpair0_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2)).mp
-    (moved.mp ((kpair0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).mpr pair))⟩
+  exact ⟨a,b,xa,yb,by
+    balance [Iff.mp, kpair0_sat_l, Z.1, (moved.mp ((kpair0_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).mpr pair))]⟩
 
 /-- 坍塌后的有序对表，每一条边都能从原表反读出实际端点。 -/
 theorem cl_collapse_entries_l {W R D Y e A : M.Domain} (ne : ∃ x, M.mem x W)
@@ -117,7 +117,7 @@ theorem Cl_prefix_scope_d.prefix_l {ω z c X S κ J P W R B D V e β : M.Domain}
   have filters := cl_collapse_entries_l Z ne kp.1 scope.initial scope.iso hh (fun p ph => by
     obtain_dep ⟨i,_,U,_,tag⟩ := cut.filters.2.1 p ph
     exact ⟨i,U,tag⟩)
-  refine_pack ⟨T,N,G,H,co_history_eval_transitive_l Z hw zc root out,⟨?_,?_,?_⟩⟩
+  refine_pack ⟨T,N,G,H,by balance [co_history_eval_transitive_l] ,⟨?_,?_,?_⟩⟩
   · intro i c
     refine (model i c).trans ⟨?_,?_⟩
     · rintro ⟨j,d,je,de,jd⟩

@@ -86,7 +86,7 @@ theorem two_step_master_decompose_l {ω χ H c J d N K v q t} (hω : M.IsOmega �
     (hv : M.mem v C) (hvq : KPair_d M v q t) : ∃ μ, Ng_name_d M B N μ ∧
       (Mstr_d M C S C N v ↔ Mstr_d M B R z N q ∧ Forces_d M B R z mstr_body_m (mstr_env_l A T μ t) q) := by
   obtain ⟨μ, hμ⟩ := ng_name_exists_l M hZF B N
-  exact ⟨μ, hμ, two_step_master_iff_l O hZFC hω hχ hωχ hH hJ hSub hElem hB hR hz hC hS h L hT hv hvq hμ⟩
+  exact ⟨μ, hμ, by balance [two_step_master_iff_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Decomposition

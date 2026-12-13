@@ -117,7 +117,7 @@ theorem em_lift_elementary_l {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (ρ : E
       Formula.satisfies (image_env_l f ρ) ψ := by
     obtain_dep ⟨p, hp, forced⟩ := (forcing_truth_l O hM hU ψ hs η ρ values).mpr h
     exact (forcing_truth_l target hN hV ψ hs (image_env_l e η) (image_env_l f ρ) values').mp
-      ⟨e p, accepted p hp, (em_forces_l j hj ψ hs η P R z p).mp forced⟩
+      ⟨e p, accepted p hp, by balance [Iff.mp, em_forces_l]⟩
   refine ⟨forward φ hc, fun h => Classical.byContradiction (fun no => ?_)⟩
   exact forward (.neg φ) hc no h
 
@@ -167,7 +167,7 @@ theorem em_member_l (a b : M.Domain) : M.mem a b ↔ N.mem (e a) (e b) := by
   let ρ : Env M 2 := ⟨Fin.cases b (fun _ => a), fun _ => a⟩
   let φ : Formula 1 2 := .mem (.bound 1) .newest
   have hc : φ.FreeClosed := by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]
-  exact hj φ hc ρ
+  balance [hj]
 
 theorem em_entry_l (a b R : M.Domain) : Entry_d M a b R ↔ Entry_d N (e a) (e b) (e R) := by
   let ρ : Env M 3 := ⟨Fin.cases R (Fin.cases b (fun _ => a)), fun _ => a⟩
@@ -204,7 +204,7 @@ theorem em_generic_l {P R z : M.Domain} {U : M.Domain → Prop}
     exact ⟨e p, p, hp, rfl⟩
   · rintro p q ⟨a, ha, rfl⟩ hq pq
     obtain ⟨b, hb, rfl⟩ := conditions q hq
-    exact ⟨b, hU.upward a b ha hb ((em_entry_l hM hN.1 j hj a b R).mpr pq), rfl⟩
+    exact ⟨b, by balance [hU.upward, Iff.mpr, em_entry_l, hN.1] , rfl⟩
   · rintro p q ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
     obtain_dep ⟨c, hc, ca, cb⟩ := hU.directed a b ha hb
     exact ⟨e c, ⟨c, hc, rfl⟩, (em_entry_l hM hN.1 j hj c a R).mp ca, (em_entry_l hM hN.1 j hj c b R).mp cb⟩
@@ -215,7 +215,7 @@ theorem em_generic_l {P R z : M.Domain} {U : M.Domain → Prop}
       intro b hb
       obtain_dep ⟨q, hq, hd⟩ := dense (e b) ((em_below_l hM hN.1 j hj P R z b a).mp hb)
       obtain ⟨c, _, rfl⟩ := conditions q hq.1
-      exact ⟨c, (em_below_l hM hN.1 j hj P R z c b).mpr hq,
+      exact ⟨c, by balance [Iff.mpr, em_below_l, hN.1] ,
         (em_member_l j hj c C).mpr (eq.symm ▸ (inter (e c)).mpr ⟨hd, hq.1⟩)⟩
     obtain_dep ⟨q, hq, qc⟩ := hU.meets a ha C dense'
     exact ⟨e q, ⟨q, hq, rfl⟩, ((inter (e q)).mp (eq ▸ (em_member_l j hj q C).mp qc)).1⟩
@@ -239,8 +239,8 @@ theorem em_small_lift_l {P R z : M.Domain} {U : M.Domain → Prop}
       ∀ {n} (φ : Formula 1 n), φ.FreeClosed → ∀ ρ, Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l f ρ) φ := by
   have hV := em_generic_l hM.1 (ZF.modelsKP hN) j hj hU conditions subsets
   have accepted p (hp : U p) : Em_generic_d e U (e p) := ⟨p, hp, rfl⟩
-  exact ⟨hV, em_lift_l hM.1 hN.1 j hj accepted, em_lift_injective_l hM hN j hj accepted O hU hV,
-    fun _ _ => em_lift_value_l hM.1 hN.1 j hj accepted, em_lift_elementary_l hM hN j hj accepted O hU hV⟩
+  exact ⟨hV, em_lift_l hM.1 hN.1 j hj accepted, by balance [em_lift_injective_l] ,
+    fun _ _ => em_lift_value_l hM.1 hN.1 j hj accepted, by balance [em_lift_elementary_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -282,12 +282,12 @@ theorem iso_extension_l (e : M.Domain → N.Domain)
     obtain ⟨s,rfl⟩ := onto t
     have ns := (em_name_l hM.1 hN.1 e elem).mpr nt
     obtain_dep ⟨x,sx⟩ := name_value_l (R := R) (z := z) (U := G) ns
-    exact ⟨x,qval_unique_l (em_lift_value_l hM.1 hN.1 e elem accepted sx) ty⟩
+    exact ⟨x,by balance [qval_unique_l, em_lift_value_l, hM.1, hN.1]⟩
   have forward x y (hy : Gval_d M B R z G x y) :
       Gval_d N (e B) (e R) (e z) (Em_generic_d e G) (e x) (f y) := by
     obtain_dep ⟨p,t,hp,check,value⟩ := hy
     exact ⟨e p,e t,accepted p hp,(em_check_l hM.1 hN.1 e elem).mp check,
-      em_lift_value_l hM.1 hN.1 e elem accepted value⟩
+      by balance [em_lift_value_l]⟩
   refine_pack ⟨moved,f,fm,fi,fs,fun x y => ⟨forward x y,fun hy => ?_⟩⟩
   obtain_dep ⟨v,hv⟩ := gval_exists_l hM generic x
   exact fi ((forward x v hv).unique_l target hN moved hy) ▸ hv
@@ -347,7 +347,7 @@ theorem em_global_generic_l {P R z : M.Domain} {G : M.Domain → Prop}
     exact ⟨j p,p,hp,rfl⟩
   · rintro p q ⟨a,ha,rfl⟩ hq pq
     obtain ⟨b,hb,rfl⟩ := conditions q hq
-    exact ⟨b,generic.upward a b ha hb ((edge a b R).mpr pq),rfl⟩
+    exact ⟨b,by balance [generic.upward, Iff.mpr, edge] ,rfl⟩
   · rintro p q ⟨a,ha,rfl⟩ ⟨b,hb,rfl⟩
     obtain_dep ⟨r,hr,ra,rb⟩ := generic.directed a b ha hb
     exact ⟨j r,⟨r,hr,rfl⟩,(edge r a R).mp ra,(edge r b R).mp rb⟩
@@ -379,7 +379,7 @@ theorem em_dense_family_l (hM : Extensional M) (hN : Extensional N)
   have transfer := elem φ (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed,dense_set_m_freeClosed]) ρ
   simp only [φ,Formula.satisfies_forall_iff,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,
     dense_set_sat_l M hM,dense_set_sat_l N hN,Definitional.Term.eval_weaken] at transfer
-  exact transfer.mp family
+  balance [transfer.mp]
 
 end YesMetaZFC.Model.Forcing.Internal
 

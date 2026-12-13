@@ -35,7 +35,7 @@ theorem fn0_function_l (hKP : M.Models KP) {A B F : M.Domain} (h : Fn0_d A B F) 
     obtain_dep ⟨a, _, b, _, hab⟩ := h.1 p hp
     exact ⟨a, b, hab⟩
   · intro a b c hb hc
-    exact h.2.2 a (h.bound_l hb).1 b (h.bound_l hb).2 c (h.bound_l hc).2 hb hc
+    balance [h.2.2, (h.bound_l hb).1, (h.bound_l hb).2, (h.bound_l hc).2]
   · exact fun a => ⟨fun ha => (h.2.1 a ha).elim fun b hb => ⟨b, hb.2⟩,
       fun ⟨b, hb⟩ => (h.bound_l hb).1⟩
 

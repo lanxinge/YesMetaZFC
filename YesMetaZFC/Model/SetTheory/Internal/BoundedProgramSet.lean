@@ -132,10 +132,10 @@ theorem Sg_bset_d.read_l (Z : M.Models ZF) {ω D t n m F V j g r : M.Domain} (hw
   · refine (sg_ball_read_l I Z hF hH all₁ hs tr hE hf jf).trans ⟨?_, fun h x xp s upd => (read₁ x xp s upd).mpr (h x xp)⟩
     intro h x xp
     obtain_dep ⟨s, upd, _⟩ := senv_update_exists_l I Z ff tw (pc x xp)
-    exact (read₁ x xp s upd).mp (h x xp s upd)
+    balance [Iff.mp, read₁, h]
   · refine (sg_ball_read_l I Z hF hH all₂ hs tr hE hf gf).trans ⟨?_, fun h x xb s upd => (read₂ x xb s upd).mpr (h x xb)⟩
     intro h x xb
     obtain_dep ⟨s, upd, _⟩ := senv_update_exists_l I Z ff tw (bc x xb)
-    exact (read₂ x xb s upd).mp (h x xb s upd)
+    balance [Iff.mp, read₂, h]
 
 end YesMetaZFC.SetTheory.Internal

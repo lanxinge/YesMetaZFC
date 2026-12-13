@@ -41,7 +41,7 @@ theorem cl_native_limit_collapse_l (Z : M.Models ZF) (k : W.Models KP) (sep : Se
     obtain_dep ⟨a,tag⟩ := I.total i x
     have ha := (s.tags.nodes a).mpr ⟨i,x,hi,tag,b,A₀,R₀,ib,ms.1,hx⟩
     obtain_dep ⟨z,hz,az⟩ := l.projection.2.1 a ha
-    exact ⟨z,hz,law a i x g z y tag ig az xy⟩
+    exact ⟨z,hz,by balance [law a]⟩
   have iso : Wc_iso_d (e C) (e S) Y f :=
     ⟨tr,fn0_of_function_l K m.1.1,onto,fun a _ b _ z _ az bz => m.1.2 a b z az bz,
       fun a _ b _ u hu v hv au bv => (m.relation_l I Z nw src sm.1 au bv).trans

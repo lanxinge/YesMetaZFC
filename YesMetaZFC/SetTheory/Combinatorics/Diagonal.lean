@@ -69,7 +69,7 @@ private theorem fe_cut_row_l (Z : M.Models ZF) {ω C e} (hω : M.IsOmega ω) :
     intro i _ k l hk hl
     obtain ⟨hkω, hk⟩ := (read i k).mp hk
     obtain ⟨hlω, hl⟩ := (read i l).mp hl
-    exact fe_cut_unique_l I Z hω hkω hlω hk hl) (fun i k _ h => ((read i k).mp h).1)
+    balance [fe_cut_unique_l]) (fun i k _ h => ((read i k).mp h).1)
   exact ⟨f, hf, fun i _ k hik => ((read i k).mp ((hread i k).mp hik).2).2⟩
 
 /-- 内部自然数值列的任一内部有限前缀具有统一上界。 -/
@@ -129,7 +129,7 @@ private theorem fe_diag_cut_l (Z : M.Models ZF) {ω N C E κ a} (hω : M.IsOmega
     obtain ⟨ff, frow⟩ := (read e f).mp hfg
     obtain ⟨gf, grow⟩ := (read e g).mp hgg
     exact ff.1.1.eq_of_pairMember_iff Z.1 gf.1.1 (fun _ _ =>
-      ⟨unique ff gf frow grow, unique gf ff grow frow⟩)) (by
+      ⟨by balance [unique] , by balance [unique]⟩)) (by
     intro e f he h
     obtain ⟨ff, fr⟩ := (read e f).mp h
     exact (hf f).mpr ⟨(hN f).mpr ff, e, he, fr⟩)

@@ -146,7 +146,7 @@ private theorem ifc_quote_formula_code_mem
     (formula : Formula σ bound free) :
     ([] : Context signature []) ⊢ₘ[formal_language_encoding_theory]
       (quote_hilbert formula : SetOpenTerm []) ∈ₘ ωₘ := by
-  balance [formula_code_at_code_mem_of_derives, quote_hilbert, quote_hilbert_formula_code_at]
+  balance [formula_code_at_code_mem_of_derives, quote_hilbert_formula_code_at]
 
 private theorem ifc_related_formula_equality
     (depth left right : SetOpenTerm [])
@@ -180,12 +180,7 @@ private theorem ifc_related_formula_equality
       (T := intrinsic_syntax_carrier_theory)
       (Γ := ([] : Context signature []))
       (structural_node_code_term .equality [left, right] : SetOpenTerm []))
-  exact ifc_related_formula_of_condition
-    NonlogicalSymₘ depth
-    (structural_node_code_term .equality [left, right] : SetOpenTerm [])
-    hDepth
-    (by simpa using hCode)
-    (FirstOrder.Derives.disj_intro_left hBranch)
+  balance [ifc_related_formula_of_condition, FirstOrder.Derives.disj_intro_left]
 
 theorem related_formula_equality_code_at_intro
     (depth left right : SetOpenTerm [])
@@ -534,7 +529,7 @@ theorem related_quote_hilbert_formula_code_at_of_depth
           related_formula_code_atₘ(NonlogicalSymₘ, numₘ(depth), code)) := {
     relation := fun relation arguments depth hBound =>
       ⟨ifc_quote_formula_code_mem (.rel relation arguments),
-        related_quote_relation_formula_code_at_of_depth relation arguments depth hBound⟩
+        by balance [related_quote_relation_formula_code_at_of_depth]⟩
     equality := fun left right depth hBound =>
       ⟨ifc_quote_formula_code_mem (.equal left right),
         ifc_related_formula_equality (numₘ(depth)) (quote_term left) (quote_term right)
@@ -546,11 +541,11 @@ theorem related_quote_hilbert_formula_code_at_of_depth
       ⟨unary .negation body hBody.1,
         ifc_related_formula_negation (numₘ(depth)) body (ifc_omega_mem depth) hBody.2 hBody.1⟩
     implication := fun depth left right hLeft hRight =>
-      ⟨binary .implication left right hLeft.1 hRight.1,
+      ⟨by balance [binary, hLeft.1, hRight.1] ,
         ifc_related_formula_implication (numₘ(depth)) left right (ifc_omega_mem depth)
           hLeft.2 hRight.2 hLeft.1 hRight.1⟩
     universal := fun depth body hBody =>
-      ⟨unary .universal body hBody.1,
+      ⟨by balance [unary, hBody.1] ,
         ifc_related_formula_universal (numₘ(depth)) body (ifc_omega_mem depth)
           (by simpa only [finite_numeral_term] using hBody.2) hBody.1⟩
   }
@@ -647,7 +642,7 @@ theorem intrinsic_syntax_carrier_formula_mem_of_related
           related_formula_code_condition symbols code := by
     simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
       related_formula_set_spec, related_formula_code_condition] using hAt
-  exact FirstOrder.Derives.iff_elim_right hAt' hCondition
+  balance [FirstOrder.Derives.iff_elim_right hAt']
 
 theorem intrinsic_syntax_carrier_quote_formula_mem
     {σ : Signature} [QuotationNumbering σ]
@@ -655,7 +650,7 @@ theorem intrinsic_syntax_carrier_quote_formula_mem
     (formula : Formula σ bound free) :
     ([] : Context signature []) ⊢ₘ[intrinsic_syntax_carrier_theory]
       (quote formula : SetOpenTerm []) ∈ₘ syntax_formula_code_set_term := by
-  balance [intrinsic_syntax_carrier_formula_mem_of_related, quote, related_quote_formula_code_at]
+  balance [intrinsic_syntax_carrier_formula_mem_of_related, related_quote_formula_code_at]
 
 end ProofT
 end FormalSystem

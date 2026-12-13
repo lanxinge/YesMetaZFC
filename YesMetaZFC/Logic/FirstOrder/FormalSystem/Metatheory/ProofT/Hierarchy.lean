@@ -272,8 +272,7 @@ theorem condition_sigma1
     {bound free : SetContext}
     (proofCode conclusion : SetTerm bound free) :
     Formula.IsSigma1 set_levy_bound
-      (G.condition proofCode conclusion) :=
-  G.sigma1 proofCode conclusion
+      (G.condition proofCode conclusion) := by balance [G.sigma1]
 
 /-- 普通一元可证性谓词。 -/
 noncomputable def provability

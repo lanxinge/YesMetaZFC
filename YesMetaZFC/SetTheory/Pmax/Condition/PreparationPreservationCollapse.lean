@@ -21,7 +21,7 @@ theorem co_prepared_trace_l {L : Structure.{u}} {E : Structure.{v}} (e : L.Domai
   have sub a : E.MemberSubset (e a) (e κ) ↔ L.MemberSubset a κ := by
     refine ⟨fun h x hx => mem.mp (h (e x) (mem.mpr hx)),fun h y hy => ?_⟩
     obtain ⟨x,hx,rfl⟩ := (ef a y).mp hy
-    exact mem.mpr (h x hx)
+    balance [mem.mpr, h]
   have nonstat {A} (sub : E.MemberSubset A (e κ)) : E.mem A J' ↔ ¬ Oc_stationary_d (e κ) A :=
     ⟨fun a st => ((ns_pos_iff_stationary_l ns A).mpr st).2 a,
       fun n => Classical.byContradiction fun a => n ((ns_pos_iff_stationary_l ns A).mp ⟨sub,a⟩)⟩
@@ -101,7 +101,7 @@ theorem co_preparation_cut_collapse_l {ω χ K H c d S R f : M.Domain} (hw : M.I
       refine (mv x (w 2)).trans ((power x.val).trans ⟨fun h y hy => (mv y (w 0)).mpr (h y.val ((mv y x).mp hy)),?_⟩)
       intro h y hy
       obtain ⟨b,hb,rfl⟩ := (full x y).mp hy
-      exact (mv b (w 0)).mp (h b hb)
+      balance [Iff.mp, mv, w, h]
     have sub : V.MemberSubset (w 3) (w 2) := fun x hx => (mv x (w 2)).mpr
       ((power x.val).mpr (((ns x.val).mp ((mv x (w 3)).mp hx)).1))
     let ψ : Formula 1 8 := .conj (Formula.isPowerSet (a 2) (a 0)) (Formula.subset (a 3) (a 2))

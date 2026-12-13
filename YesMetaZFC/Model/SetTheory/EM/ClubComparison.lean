@@ -131,6 +131,6 @@ theorem bp_normal_enum_eq_l (z : M.Models ZF)
     Oc_club_d κ H ∧ Oc_club_d κ K ∧ D = E := by
   have clH := oc_enum_club_l z reg.isLimitOrdinal subH enumH normH
   have clK := oc_enum_club_l z reg.isLimitOrdinal subK enumK normK
-  exact ⟨clH,clK,bp_common_club_eq_l z hw above reg family clH clK bpH bpK indH indK⟩
+  exact ⟨clH,clK,by balance [bp_common_club_eq_l]⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -237,8 +237,8 @@ theorem spred_mem_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R)
   · intro hxy
     refine ⟨(h.2.2 x y).mpr ⟨hx, hy, Or.inl hxy⟩, fun hyx => ?_⟩
     rcases ((h.2.2 y x).mp hyx).2.2 with hm | ⟨rfl, _⟩
-    · exact asymm hxy hm
-    · exact KP.mem_irrefl_d hKP _ hxy
+    · balance [asymm]
+    · balance [KP.mem_irrefl_d]
 
 noncomputable def spred_core_l : {n : Nat} → Formula 0 n → Formula 1 n
   | _, .falsum => .falsum
@@ -270,12 +270,12 @@ theorem spred_core_sat_l (hKP : M.Models KP) {c X A R} (h : Spred_d I c X A R)
     Formula.satisfies_disj_iff, Formula.satisfies_imp_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_forall_iff, Formula.satisfies_exists_iff, Definitional.Semantics.satisfies]
   case atom _ ht _ => have ht : (0 : Nat) < 0 := ht; omega
-  case mem s t => exact spred_mem_l I hKP h (s.eval ρ).property (t.eval ρ).property
+  case mem s t => balance [spred_mem_l, (s.eval ρ).property, (t.eval ρ).property]
   case neg φ ih => exact not_congr (ih ρ)
   case conj φ ψ ih jh => exact and_congr (ih ρ) (jh ρ)
-  case disj φ ψ ih jh => exact or_congr (ih ρ) (jh ρ)
-  case imp φ ψ ih jh => exact imp_congr (ih ρ) (jh ρ)
-  case iff φ ψ ih jh => exact iff_congr (ih ρ) (jh ρ)
+  case disj φ ψ ih jh => balance [or_congr, ih, jh]
+  case imp φ ψ ih jh => balance [imp_congr, ih, jh]
+  case iff φ ψ ih jh => balance [iff_congr, ih, jh]
   case forallE φ ih => exact forall_congr' (fun x => ih (ρ.push x))
   case existsE φ ih => exact exists_congr (fun x => ih (ρ.push x))
 

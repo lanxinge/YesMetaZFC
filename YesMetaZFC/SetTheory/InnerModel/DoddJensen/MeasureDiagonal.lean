@@ -139,7 +139,7 @@ theorem Ra_last_table_d.measure_l {n m P E H J B : M.Domain}
     (bx : M.mem B X) (ex : M.mem E X) (sub : M.MemberSubset H X) (cut : Ra_cut_d U H J)
     (tab : Ra_last_table_d κ n P E H J B) : Nm_large_d Z m E U ↔ Nm_large_d Z n B U := by
   obtain_dep ⟨_, _, _, _, next⟩ := st.sample_succ_l C hw sample
-  refine ⟨?_, tab.extend_l Z hw st next hn nm bx ex sub cut⟩
+  refine ⟨?_, by balance [tab.extend_l Z]⟩
   rintro ⟨L, lu, large⟩
   refine ⟨L, lu, ?_⟩
   intro s fs inc

@@ -44,7 +44,7 @@ theorem Qread_d.order_l (hZF : M.Models ZF) (hN : Extensional N)
   refine ⟨?_,?_,?_⟩
   · intro x hx
     obtain_dep ⟨q,hq,_,rfl,_⟩ := (read x).mp hx
-    exact (entry q q V).mp (O.refl q hq)
+    balance [Iff.mp, entry, O.refl]
   · intro x y z hx hy hz xy yz
     obtain_dep ⟨a,ha,_,rfl,_⟩ := (read x).mp hx
     obtain_dep ⟨b,hb,_,rfl,_⟩ := (read y).mp hy
@@ -64,7 +64,7 @@ theorem quotient_intermediate_l {Q T w A L V d J : M.Domain} (O : Cond_order_d M
       (∀ a t, Check_d M c a t → Qval_d M Q T w H t (j a)) ∧
       ∃ D : (extension_l M hZF Q T w H).Domain, Qread_d j H A L V d J D := by
   let E := extension_l M hZF Q T w H
-  have hE : E.Models ZF := preserves_zf_l O hZF generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨b,hb⟩ := generic.inhabited
   obtain ⟨γ,name⟩ := gname_exists_l hZF (generic.proper b hb).1
   obtain_dep ⟨Y,value⟩ := name_value_l (R := T) (z := w) (U := H) name.1
@@ -107,13 +107,13 @@ theorem quotient_intermediate_l {Q T w A L V d J : M.Domain} (O : Cond_order_d M
   · rintro ⟨hx,hz,compat⟩
     obtain ⟨q,hq,rfl⟩ := (full L x).mp hx
     refine ⟨q,hq,fun eq => hz (congrArg j eq),rfl,fun a y ha hit ay => ?_⟩
-    exact (image_cmp_l hZF hE.1 j inj full).mp
-      (compat (j a) ((oldMember a).mpr ⟨ha,hit⟩) (j y) ((entry a y J).mp ay))
+    balance [Iff.mp, image_cmp_l, hE.1,
+      (compat (j a) ((oldMember a).mpr ⟨ha,hit⟩) (j y) ((entry a y J).mp ay))]
   · rintro ⟨q,hq,hz,rfl,compat⟩
     refine ⟨(image_member_l j inj full).mpr hq,fun eq => hz (inj eq),fun a ha y ay => ?_⟩
     obtain ⟨s,hs,rfl⟩ := (full A a).mp ((member a).mp ha).1
     obtain ⟨t,_,rfl⟩ := (full L y).mp (imageFn.output_mem_of_pairMember ay)
-    exact (image_cmp_l hZF hE.1 j inj full).mpr (compat s t hs ((oldMember s).mp ha).2 ((entry s t J).mpr ay))
+    balance [Iff.mpr, image_cmp_l, hE.1, (compat s t hs ((oldMember s).mp ha).2 ((entry s t J).mpr ay))]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_IntermediateQuotient
@@ -152,9 +152,9 @@ theorem badj_cmp_l {A R z B S w F b a c y : M.Domain}
   obtain_dep ⟨m,bm⟩ := K.meet b y ba.1 hy
   obtain_dep ⟨d,ad⟩ := L.meet a c ba.2.1 hc
   obtain_dep ⟨y',ty⟩ := K.imp t w ht K.bot_mem
-  have ty : BooleanZF.Imp_d I B S t w y := K.double_neg y t y' hy yt ty ▸ ty
+  have ty : BooleanZF.Imp_d I B S t w y := by balance [K.double_neg] ▸ ty
   obtain_dep ⟨c',nc⟩ := L.imp n z cn.1 L.bot_mem
-  have nc : BooleanZF.Imp_d I A R n z c := L.double_neg c n c' hc cn nc ▸ nc
+  have nc : BooleanZF.Imp_d I A R n z c := by balance [L.double_neg] ▸ nc
   have zeros : m = w ↔ d = z :=
     (K.neg_test_l I ba.1 ht ty bm).symm.trans ((ba.2.2 n t nt).trans (L.neg_test_l I ba.2.1 cn.1 nc ad))
   exact (boolean_cmp_meet_l hZF K bm).trans ((not_congr zeros).trans (boolean_cmp_meet_l hZF L ad).symm)
@@ -184,7 +184,7 @@ theorem ropen_hit_iff_all_cmp_l {a : M.Domain} (ha : M.mem a K) :
   obtain_dep ⟨n,neg⟩ := algebra.imp a e ha algebra.bot_mem
   have hit := (ropen_hit_neg_l hZF O family order generic algebra empty ha neg).mpr no
   obtain_dep ⟨r,hr,rn⟩ := all n neg.1 hit
-  exact hr.2.1 (algebra.disjoint_l I ha hr.1 neg hr.2.2 rn)
+  balance [hr.2.1, algebra.disjoint_l, hr.1, hr.2.2]
 
 theorem ropen_interval_hit_neg_l {u A a n : M.Domain} (interval : BooleanZF.Bi_d I K S u A)
     (hit : ∃ q, H q ∧ M.mem q u) (ha : M.mem a A) (neg : BooleanZF.Imp_d I A S a e n) :
@@ -214,7 +214,7 @@ theorem ropen_interval_hit_iff_all_cmp_l {u A a : M.Domain} (interval : BooleanZ
     obtain_dep ⟨n,neg⟩ := L.imp a e ha L.bot_mem
     have nhit := (ropen_interval_hit_neg_l hZF O family order algebra empty generic interval hit ha neg).mpr no
     obtain_dep ⟨r,hr,rn⟩ := all n neg.1 nhit
-    exact hr.2.1 (L.disjoint_l I ha hr.1 neg hr.2.2 rn)
+    balance [hr.2.1, L.disjoint_l, hr.1, hr.2.2]
 
 theorem Qread_d.projection_l {N : Structure.{v}} {j : M.Domain → N.Domain} (inj : Function.Injective j)
     {u A L V d J x a : M.Domain} {D : N.Domain} (interval : BooleanZF.Bi_d I K S u A)
@@ -231,7 +231,7 @@ theorem Qread_d.projection_l {N : Structure.{v}} {j : M.Domain → N.Domain} (in
     subst y
     refine ⟨yz,accept.mpr (fun c hc chit => ?_)⟩
     obtain_dep ⟨v,_,cv⟩ := hom.function.2.2 c hc
-    exact (badj_cmp_l hZF source target hom xa cv).mp (all c v hc chit cv)
+    balance [Iff.mp, badj_cmp_l, all]
   · rintro ⟨nz,hitA⟩
     exact (read (j x)).mpr ⟨x,xa.1,nz,rfl,fun c v hc chit cv =>
       (badj_cmp_l hZF source target hom xa cv).mpr (accept.mp hitA c hc chit)⟩

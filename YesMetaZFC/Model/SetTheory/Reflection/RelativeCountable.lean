@@ -109,7 +109,7 @@ theorem sc_countable_function_rank_l {ω c Z R α V D σ η : M.Domain}
   have hσV := sc_indexed_rank_l hZF hω hZ hm theory hωZ hαZ hne hVZ hv bound hσZ hηZ
     (Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) countable) (fun p hp => by
       obtain_dep ⟨x, hx, y, hy, hxy⟩ := fn.1 p hp
-      exact hv.kpair_mem_l hZF hZ hVZ hl (ht D hDV x hx) hy (hZ σ hσZ p hp) hxy)
+      balance [hv.kpair_mem_l, ht, hZ])
   have hn := fn0_of_function_l (ZF.modelsKP hZF) countable.1
   obtain_dep ⟨ξ, hξ, hi⟩ := sc_graph_numbering_l hZF hω hZ hm theory hωZ hσZ hωZ hηZ hηZ countable hn
   refine ⟨hσV, sc_indexed_rank_l hZF hω hZ hm theory hωZ hαZ hne hVZ hv bound hηZ hξ

@@ -119,7 +119,7 @@ theorem principal_order_d (𝕀 : 𝒞.Interpretation ℳ) {B R a b I J : ℳ.Do
     exact ((hJ a).mp (h a ((hI a).mpr ⟨ha, hR.refl a ha⟩))).2
   · intro h c hc
     obtain_dep ⟨hcB, hca⟩ := (hI c).mp hc
-    exact (hJ c).mpr ⟨hcB, hR.trans c a b hcB ha hb hca h⟩
+    exact (hJ c).mpr ⟨hcB, by balance [hR.trans]⟩
 
 theorem cut_lower_d (𝕀 : 𝒞.Interpretation ℳ) {B R I a b : ℳ.Domain}
     (hR : Order_d 𝕀 B R) (hI : Cut_d 𝕀 B R I) (ha : ℳ.mem a B)
@@ -252,7 +252,7 @@ theorem double_neg_d (𝕀 : 𝒞.Interpretation ℳ) (hZF : ℳ.Models ZF)
       obtain_dep ⟨hmn, hmc⟩ := meet_bounds_d 𝕀 hB.order hm
       have hmd := (hd.2 m hm.1).mpr ⟨hmn,
         hB.order.trans m c b hm.1 (hI.1 c hc) hb hmc (hIb c hc)⟩
-      exact hB.order.trans m d z hm.1 hd.1 hB.bot_mem hmd hdz
+      balance [hB.order.trans, hm.1, hd.1, hB.bot_mem]
     have haq := (hq.2 a haB).mpr (fun m hm => ((hZ m).mp (haK n hnK m hm)).2)
     exact hqb ▸ haq
   · intro ha
@@ -355,7 +355,7 @@ theorem principal_imp_d (𝕀 : 𝒞.Interpretation ℳ) {B R z a b c I J K : �
     obtain_dep ⟨hmd, hme⟩ := meet_bounds_d 𝕀 hB.order hm
     have hmq := (hq.2 m hm.1).mpr ⟨hmd,
       hB.order.trans m e a hm.1 ((hI e).mp he).1 ha hme ((hI e).mp he).2⟩
-    exact hB.order.trans m q b hm.1 hq.1 hb hmq hqb
+    balance [hB.order.trans, hm.1, hq.1]
   · rintro ⟨hd, hdI⟩
     exact (hK d).mpr ⟨hd, (h.2 d hd).mpr (fun m hm =>
       ((hJ m).mp (hdI a ((hI a).mpr ⟨ha, hB.order.refl a ha⟩) m hm)).2)⟩

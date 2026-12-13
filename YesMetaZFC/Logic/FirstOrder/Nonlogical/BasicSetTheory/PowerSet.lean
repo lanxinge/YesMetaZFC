@@ -173,9 +173,7 @@ theorem power_set_eq_iff_spec
           intro sentence hSentence
           exact Or.inr (Or.inr (Or.inr hSentence)))
           (power_set_unique (Γ := Γ) source candidate power))
-    exact FirstOrder.Derives.imp_elim
-      (FirstOrder.Derives.imp_elim hUnique hCandidateSpec)
-      hPowerSpec
+    balance [FirstOrder.Derives.imp_elim, (FirstOrder.Derives.imp_elim hUnique hCandidateSpec)]
 
 /-- 已证明的集合等式可直接提升为幂集函数项等式。 -/
 theorem power_set_term_congr_of_equality
@@ -195,8 +193,8 @@ theorem power_set_term_congr
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ (𝒫ₘ(left) ≐ₘ 𝒫ₘ(right)) := by
-  apply FirstOrder.Derives.imp_intro
-  balance [power_set_term_congr_of_equality, FirstOrder.Derives.assumption, List.mem_cons_self]
+  balance [FirstOrder.Derives.imp_intro, power_set_term_congr_of_equality,
+    FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 等价的源集合可运输同一个候选对象的幂集等式。 -/
 theorem power_set_eq_transport
@@ -212,11 +210,8 @@ theorem power_set_eq_transport
       ((candidate ≐ₘ 𝒫ₘ(left)) :: (left ≐ₘ right) :: Γ) ⊢ₘ[T]
         left ≐ₘ right :=
     FirstOrder.Derives.assumption (by simp)
-  have hCandidateEquality :
-      ((candidate ≐ₘ 𝒫ₘ(left)) :: (left ≐ₘ right) :: Γ) ⊢ₘ[T]
-        candidate ≐ₘ 𝒫ₘ(left) :=
-    FirstOrder.Derives.assumption List.mem_cons_self
-  balance [Metatheory.Derives.equality_trans, power_set_term_congr_of_equality]
+  balance [Metatheory.Derives.equality_trans, power_set_term_congr_of_equality,
+    FirstOrder.Derives.assumption, List.mem_cons_self]
 
 end BasicSetTheory
 end Nonlogical

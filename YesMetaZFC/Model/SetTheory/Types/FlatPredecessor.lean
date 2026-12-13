@@ -49,9 +49,9 @@ theorem ft_prev_source_l (F n r f : (N).Domain) {c R a : M.Domain}
     let c' : (N).Domain := ⟨c, hb⟩
     let R' : (N).Domain := ⟨R, hS⟩
     exact_pack ⟨η, A, c', R', (sv_max_rank_l I hZF hV hW hs hωY η).mpr rfl,
-      (rt_fp_v_l I hZF hω hW hωY η A).mpr ((v_pairing_l I Q hZF).mp hV),
-      (rt_fp_smem_l I hZF hω hW hωY c' A R').mpr hm,
-      (ft_source_satisfaction_l I hZF hω hW hωY A R' F n r f hV hs hων hm.1 ha hf).mpr truth⟩
+      by balance [Iff.mpr, rt_fp_v_l, Iff.mp, v_pairing_l] ,
+      by balance [Iff.mpr, rt_fp_smem_l] ,
+      by balance [Iff.mpr, ft_source_satisfaction_l, hm.1]⟩
 
 noncomputable def ft_prev_local_m {d} (Y ω F n r f : Term d) : Formula 1 d :=
   lr_rel_m (ft_prev_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5)) Y

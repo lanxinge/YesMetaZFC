@@ -17,8 +17,8 @@ variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion PureRoundOneRelations.interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (PureRoundOneRelations.functional hℳ)
 
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) :=
-  expansion_realizes (PureRoundOneRelations.functional hℳ)
+theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+  balance [expansion_realizes]
 
 theorem membership_correct (hℳ : Theory.Models ℳ theory) (element set : Carrier ℳ) :
     (expansion hℳ).relation .membership (.cons element (.cons set .nil)) ↔ membership ℳ element set := by

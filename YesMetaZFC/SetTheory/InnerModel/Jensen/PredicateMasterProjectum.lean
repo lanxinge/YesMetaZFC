@@ -107,7 +107,7 @@ theorem Ra_mc_d.projectum_le_l (Z : M.Models ZF) {ω A α e Y R ρ u Q σ : M.Do
   have ωY : M.mem ω Y := by
     rcases KP.ordinal_trichotomy_l k (hw.isOrdinal k) lim.1 with e | l | g
     · exact e.symm ▸ rY
-    · balance [tr ρ]
+    · balance [tr]
     · exact (KP.mem_irrefl_d k ρ (ωρ ρ g)).elim
   obtain_dep ⟨β,B,βa,bY,hB,height⟩ := ja_en_prefix_layer_l Z hw oa hY lim rY
   obtain_dep ⟨X,J,xY,jY,hX,inj⟩ := ja_square_into_l Z hw oa hY lim rY
@@ -126,7 +126,7 @@ theorem Ra_mc_d.projectum_le_l (Z : M.Models ZF) {ω A α e Y R ρ u Q σ : M.Do
     (ra_mp_row_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest (.bound 1))
   let arg : Fin 3 → Term 9 := fun j => .bound (([0,3,8] : List (Fin 9)).get j)
   have dp : p.IsDelta0 := .conj (.mem ..) (ra_mp_row_delta_l ..)
-  have cp : p.FreeClosed := ⟨⟨rfl,rfl⟩,ra_mp_row_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl⟩
+  have cp : p.FreeClosed := ⟨⟨rfl,rfl⟩,by balance [ra_mp_row_m_freeClosed, Eq.refl]⟩
   obtain ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure dp) (pr_base_closed_l p cp) (hφ.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) φ).mpr cφ)
   obtain_dep ⟨a,n,F,r,i,m,s,ha,iw,mw,fs,run⟩ := pr_s1_query_l Z hw hs tr (fun _ h => h) uY

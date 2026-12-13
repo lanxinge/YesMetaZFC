@@ -46,7 +46,7 @@ theorem add_right_cancel_m {s t : Term signature_m [] Δ .num}
   simp only [φ, s₁, t₁, Formula.instantiateFreeTop_imp, Formula.instantiateFreeTop_equal,
     add_m, Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
     Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree] at h₂
-  exact Derives.imp_elim h₂ h
+  balance [Derives.imp_elim]
 
 theorem add_left_cancel_m (s : Term signature_m [] Δ .num)
     {t u : Term signature_m [] Δ .num}
@@ -85,10 +85,10 @@ theorem add_eq_zero_left_m {s t : Term signature_m [] Δ .num}
   simp only [φ, s₁, Formula.instantiateFreeTop_imp, Formula.instantiateFreeTop_equal,
     add_m, Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
     Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree] at h₂
-  exact Derives.imp_elim h₂ h
+  balance [Derives.imp_elim]
 
 theorem add_eq_zero_right_m {s t : Term signature_m [] Δ .num}
-    (h : Derives T Γ (.equal (add_m s t) zero_m)) : Derives T Γ (.equal t zero_m) :=
-  add_eq_zero_left_m hO (Derives.eq_trans (add_comm_m hO t s) h)
+    (h : Derives T Γ (.equal (add_m s t) zero_m)) : Derives T Γ (.equal t zero_m) := by
+  balance [add_eq_zero_left_m, Derives.eq_trans, add_comm_m]
 
 end YesMetaZFC.Logic.Arithmetic.PA

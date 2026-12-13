@@ -56,8 +56,8 @@ theorem Dj_basis_d.recover_l {ω θ A b Y V γ ρ q : M.Domain} (hw : M.IsOmega 
     exact ⟨(h s).mpr ⟨D, X, U, γ, ρ, p, code, m, rt, step, g⟩,
       fun i hi => f.inject.1.output_mem_of_pairMember (fix i hi)⟩
   obtain_dep ⟨T, β, L, H, seed, ob, order, hull⟩ := ra_sw_projectum_hull_l Z oa hw ly sa.2 qy
-  exact ⟨s, sa.1, H, ⟨β, L, T, ob, order, seed, hull.1, hull.2.1, hull.run_l Z hw ob order⟩,
-    orig.collapse_l Z hw st ob order seed hull⟩
+  exact ⟨s, sa.1, H, ⟨β, L, T, ob, order, seed, hull.1, hull.2.1, by balance [hull.run_l]⟩,
+    by balance [orig.collapse_l]⟩
 
 section
 variable {B : M.Domain} (tr : M.TransitiveSet B) (ne : Nonempty {x // M.mem x B})
@@ -71,7 +71,7 @@ theorem rt_sw_hull_l {w V Y L T H : N.Domain} (hw : M.IsOmega w.val)
     Ra_sw_hull_d k w.val V.val Y.val L.val T.val H.val := by
   have ei : Function.Injective e := fun _ _ h => Subtype.ext h
   have full := rt_model_full_l tr ne
-  exact ⟨fun x hx => th ⟨x, tr T.val T.property x hx⟩ hx, rt_sw_closed_l tr ne l Z hw cl,
+  exact ⟨fun x hx => th ⟨x, tr T.val T.property x hx⟩ hx, by balance [rt_sw_closed_l] ,
     run.minimal_l l Z e ei full (rt_omega_l tr ne Z.1 w hw) hw⟩
 
 omit Z l in

@@ -22,7 +22,7 @@ theorem gc_iso_up_l (hE : Extensional M) {W : M.Domain} (trans : M.TransitiveSet
   refine ⟨⟨fn, ?_, ?_⟩, ?_⟩
   · intro y hy
     obtain_dep ⟨a, edge⟩ := iso.onto ⟨y, trans B.val B.property y hy⟩ hy
-    exact ⟨a.val, (rt_entry_l trans nw hE a _ F).mp edge⟩
+    exact ⟨a.val, by balance [Iff.mp, rt_entry_l]⟩
   · intro a b x y ax by'
     have ha := rd_entry_transitive_l trans F.property ax
     have hb := rd_entry_transitive_l trans F.property by'
@@ -77,7 +77,7 @@ theorem ft_ground_transitive_collapse_l (above : M.mem ω m) (regular : M.IsRegu
   obtain_dep ⟨B, F, transB, iso, _⟩ := mc_collapse_l (ZF.models_kpi_l (ZFC.models_zf_l modelW)) ext
   have transB' : (N).TransitiveSet B.val := fun x hx y hy =>
     transB ⟨x, transW B.val B.property x hx⟩ hx
-      ⟨y, transW x (transW B.val B.property x hx) y hy⟩ hy
+      ⟨y, by balance [transW, B.val, B.property]⟩ hy
   have iso' := gc_iso_up_l NZ.1 transW nw S B F iso
   exact_pack ⟨s,B.val,F.val,seed,hsW,B.property,F.property,transB',iso'⟩
 

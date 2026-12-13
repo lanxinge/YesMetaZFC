@@ -28,7 +28,7 @@ theorem it_model_mem_l {c X R : M.Domain} (model : Smdl_d I c X R)
     obtain_dep ⟨x, y, pair⟩ := model.2.2.1 p hp
     have bound := model.2.2.2 x y ⟨p, pair, hp⟩
     exact ⟨x, bound.1, y, bound.2, pair⟩)
-  exact ⟨ZFC.h_kpair_l hZFC hω hχ hωχ hZ model.1 hx hr, hx, hr⟩
+  exact ⟨by balance [ZFC.h_kpair_l, model.1] , hx, hr⟩
 
 theorem It_diagram_d.h_mem_l {α T Q G : M.Domain} (diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
     (hα : M.mem α Z) (models : ∀ i c, Rd_entry_d i c Q → ∃ X R,
@@ -109,8 +109,7 @@ theorem Wi_tree_d.mem_l {t c X R T Q G E L : M.Domain} (hωZ : M.mem ω Z)
     have hκ := zt _ hy _ loc.2.1
     have hρZ := zt _ hy _ loc.2.2.1
     have hF := zt _ hy _ loc.2.2.2.1
-    exact_pack ⟨p, ρ, hp, hρ, ZFC.h_kpair_l hZFC hω hχ hωχ hZ pq hκ
-      (ZFC.h_kpair_l hZFC hω hχ hωχ hZ qf hρZ hF), hρZ⟩
+    exact_pack ⟨p, ρ, hp, hρ, by balance [ZFC.h_kpair_l] , hρZ⟩
   have ed i : (∃ p, Rd_entry_d i p E) ↔ M.mem i ω := (nice.tree.move_domain i).trans
     ⟨fun ⟨j, hj, sj⟩ => (hω.isOrdinal (ZF.modelsKP hZF)).transitive j hj i sj.predecessor_mem,
       fun hi => (hω.1.2 i hi).imp fun j ⟨sj, hj⟩ => ⟨hj, sj⟩⟩
@@ -214,7 +213,7 @@ theorem wi_selector_tree_exists_of_formula_l
       · obtain_dep ⟨u, hu, answer⟩ := good
         exact ⟨u, hu, (sat r u).mpr (Or.inl answer)⟩
       · exact ⟨u₀, hu₀, (sat r u₀).mpr (Or.inr ⟨rfl, good⟩)⟩)
-  refine ⟨Ψ, fn0_of_function_l (ZF.modelsKP hZF) hf, ?_, ?_⟩
+  refine ⟨Ψ, by balance [fn0_of_function_l] , ?_, ?_⟩
   · intro r u edge
     rcases (sat r u).mp (selects r u edge) with ⟨_, _, _, B, s, _, pu, _⟩ | ⟨eq, _⟩
     · exact ⟨B, s, pu⟩
@@ -247,7 +246,7 @@ theorem wi_selector_exists_l (hZFC : M.Models ZFC) {ω a A S o s₀ Z u₀ : M.D
     · obtain_dep ⟨u, hu, answer⟩ := good
       exact ⟨u, hu, (sat r u).mpr (Or.inl answer)⟩
     · exact ⟨u₀, hu₀, (sat r u₀).mpr (Or.inr ⟨rfl, good⟩)⟩)
-  refine ⟨Ψ, fn0_of_function_l (ZF.modelsKP hZF) hf, ?_, ?_⟩
+  refine ⟨Ψ, by balance [fn0_of_function_l] , ?_, ?_⟩
   · intro r u edge
     rcases (sat r u).mp (selects r u edge) with ⟨_, _, _, B, s, _, pu, _⟩ | ⟨eq, _⟩
     · exact ⟨B, s, pu⟩
@@ -488,7 +487,7 @@ theorem wi_strategy_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ Ψ :
     have sat : φ.denote ρ F ↔ Wi_position_d Ω Z F := readₛ wi_position_sat_l hZF.1 ..
     refine (ds F).trans ⟨fun hh => sat.mp hh.2, fun hh => ⟨?_, sat.mpr hh⟩⟩
     obtain_dep ⟨α, _, hα, _, ff⟩ := hh
-    balance [ZFC.h_function_l, (zt Ω hΩZ α hα), (fn0_function_l (ZF.modelsKP hZF) ff)]
+    balance [ZFC.h_function_l, (zt Ω hΩZ α hα), fn0_function_l]
   have total F (hf : M.mem F D) : ∃ B, Wi_public_d hZF o Ψ Z F B := by
     obtain_dep ⟨α, ξ, hα, succ, ff⟩ := (domain F).mp hf
     have hαZ := zt Ω hΩZ α hα
@@ -510,7 +509,7 @@ theorem wi_strategy_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ Ψ :
     (fun F B _ hb => by
       obtain_dep ⟨_, _, _, _, r, u, _, _, _, _, _, _, edge, pair⟩ := (sat F B).mp hb
       exact (pair.mem_l M zt (select.function.bound_l edge).2).1)
-  exact ⟨D, Γ, domain, fn0_of_function_l (ZF.modelsKP hZF) fn,
+  exact ⟨D, Γ, domain, by balance [fn0_of_function_l] ,
     fun F B => (gs F B).trans (and_congr_right fun _ => sat F B)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -569,7 +568,7 @@ theorem wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀ P�
       rcases (hΩ.mem hi).classify hZF'.1 with empty | ⟨ξ, hξ, succ⟩ | limit
       · have eq := hZF'.1.eq_of_same_members i o (fun x => iff_of_false (empty x) (ho x))
         subst i
-        exact ⟨o, s₀, wi_answer_root_l hZF' ho hα₀ pack₀ root hist⟩
+        exact ⟨o, s₀, by balance [wi_answer_root_l]⟩
       · have move : Rd_entry_d ξ t F := by
           rcases input with ⟨η, next, ht⟩ | ⟨no, _⟩
           · exact (Structure.SuccessorOf.predecessor_eq hZF'.1 hξ succ next).symm ▸ ht
@@ -629,7 +628,7 @@ theorem wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀ P�
   refine ⟨history, fun i s hs => ?_⟩
   have hi := run.1.2.input_mem_of_pairMember hs
   obtain_dep ⟨H, rh, drive⟩ := run.2 i hi s hs
-  exact answer hi rh (history.restrict_l hZF' (hΩ.transitive i hi) rh) drive
+  balance [answer, (history.restrict_l hZF' (hΩ.transitive i hi) rh)]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -812,6 +811,6 @@ theorem it_nice_weakly_iterable_l {ω c X R K θ a A S π : M.Domain}
     have fn := fn0_of_function_l (ZF.modelsKP hZF)
       (rf.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) moves) (hb.transitive α hα))
     obtain_dep ⟨B, _, chosen⟩ := strategy.2.1.2.1 F' ((strategy.1 F').mpr ⟨α, ξ, sub α hα, succ, fn⟩)
-    exact ⟨B, chosen, strategy.play_l hZF (fn0_function_l (ZF.modelsKP hZF) select.function).1 ho moves run replies hα succ rf chosen⟩
+    exact ⟨B, chosen, by balance [strategy.play_l, (fn0_function_l (ZF.modelsKP hZF) select.function).1]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

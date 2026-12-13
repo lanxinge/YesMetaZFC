@@ -136,7 +136,7 @@ private theorem nr_native_delta_l {d n} (φ : Nr_formula n) (ω D R : Term d) (e
   | dom => exact .mem ..
   | edge => exact rd_entry0_delta_l ..
   | neg _ ih => exact .neg (ih ..)
-  | bin b _ _ ih jh => exact b.form_delta_l (ih ..) (jh ..)
+  | bin b _ _ ih jh => balance [b.form_delta_l, ih, jh]
   | ex _ ih => exact .existsMem _ (ih ..)
 
 private theorem nr_native_closed_l {d n} (φ : Nr_formula n) (ω D R : Term d) (e : Fin n → Term d)
@@ -147,7 +147,7 @@ private theorem nr_native_closed_l {d n} (φ : Nr_formula n) (ω D R : Term d) (
   | dom i => exact ⟨he i,hD⟩
   | edge i j => balance [rd_entry0_m_freeClosed, he]
   | neg _ ih => exact ih ω D R e hω hD hR he
-  | bin b _ _ ih jh => exact b.form_closed_l (ih ω D R e hω hD hR he) (jh ω D R e hω hD hR he)
+  | bin b _ _ ih jh => balance [b.form_closed_l, ih, jh]
   | ex _ ih =>
     refine ⟨⟨rfl,by simpa using hω⟩,ih _ _ _ _ (by simpa using hω)
       (by simpa using hD) (by simpa using hR) ?_⟩
@@ -161,7 +161,7 @@ private theorem nr_native_sat_l (ext : Extensional M) {d n} (φ : Nr_formula n)
   induction φ generalizing d with
   | bot => exact Formula.satisfies_falsum_iff ..
   | dom => exact Formula.satisfies_mem_iff ..
-  | edge => exact rd_entry0_sat_l ext ..
+  | edge => balance [rd_entry0_sat_l]
   | neg _ ih => exact (Formula.satisfies_neg_iff ..).trans (not_congr (ih ..))
   | bin b φ ψ ih jh =>
     refine (b.form_sat_l ..).trans ?_

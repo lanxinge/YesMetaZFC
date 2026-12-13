@@ -50,10 +50,10 @@ theorem step_index_forces_countable_l (O : Cond_order_d M B R z) (hZF : M.Models
   have hn : ∀ i, (names i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
   have hα : α.FreeClosed := by
     simp only [α, Definitional.Formula.FreeClosed]
-    exact_pack ⟨two_step_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl,
-      name_m_freeClosed _ _ rfl rfl, force_at_closed_l _ _ _ _ _ _ hpre hn rfl rfl rfl rfl,
-      force_at_closed_l _ _ _ _ _ _ hccc hn rfl rfl rfl rfl,
-      antichain_m_freeClosed _ _ _ _ rfl rfl rfl rfl, step_index_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
+    exact_pack ⟨by balance [two_step_m_freeClosed, Eq.refl] ,
+      name_m_freeClosed _ _ rfl rfl, by balance [force_at_closed_l, Eq.refl] ,
+      by balance [force_at_closed_l, Eq.refl] ,
+      by balance [antichain_m_freeClosed, Eq.refl] , by balance [step_index_m_freeClosed, Eq.refl] ,
       name_m_freeClosed _ _ rfl rfl, Formula.isOmega_freeClosed _ rfl, check_m_freeClosed _ _ _ rfl rfl rfl⟩
   let φ : Formula 1 2 := Formula.cardinalLessOrEqual kpair_convention_l (.bound 0) (.bound 1)
   have hφ : φ.FreeClosed := Formula.cardinalLessOrEqual_freeClosed _ _ _ rfl rfl
@@ -93,8 +93,7 @@ theorem step_index_forces_countable_l (O : Cond_order_d M B R z) (hZF : M.Models
     apply (Formula.satisfies_cardinalLessOrEqual_iff J hE.1 ξ _ _).mpr
     change E.CardinalLessOrEqual J (ξ.bound 0) (ξ.bound 1)
     rw [← heq.trans hwv]
-    exact step_index_countable_l L hN hU hs (two_step_order_l L hN hs hTn hpre')
-      ha hidx e hinj he hQ hV (hv 0) hG (two_step_preord_l L hN hU hQ hV hbU hpre').1 hcE
+    balance [step_index_countable_l, two_step_order_l, hv, (two_step_preord_l L hN hU hQ hV hbU hpre').1]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Forcing

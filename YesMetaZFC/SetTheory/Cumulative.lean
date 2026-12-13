@@ -22,7 +22,7 @@ theorem v_op_denote_l (ρ : Env M 0) : (v_op_l 𝒞).denote ρ = V_step_d I := b
   funext F V
   exact propext (by
     simp only [schema_read, v_op_l]
-    exact v_step_sat_l I ((ρ.push F).push V) _ _)
+    balance [v_step_sat_l])
 
 set_predicate V_d / v_m[𝒞] (α V) in M using I, (v_op_l 𝒞), (fun _ : Fin 0 → M.Domain => V_step_d I), (v_op_denote_l I) :=
   ⟪Formula.satisfies_recursion_read_l(rowₛ[], α, V)⟫
@@ -81,7 +81,7 @@ theorem v_exists_l (hZF : M.Models ZF) {α} (hα : M.IsOrdinal α) : ∃ V, V_d 
   have hOp := v_op_denote_l I ρ
   have hClass : M.IsClassFunctionOnTransfiniteSequences I ((v_op_l 𝒞).denote ρ) := by
     rw [hOp]
-    exact v_step_class_l I hZF
+    balance [v_step_class_l]
   obtain_dep ⟨V, hV⟩ := recursionValue_exists hZF I ρ (v_op_l 𝒞) hClass hα
   exact ⟨V, by simpa only [V_d, hOp] using hV⟩
 
@@ -90,7 +90,7 @@ theorem v_unique_l (hZF : M.Models ZF) {α V W} (hV : V_d I α V) (hW : V_d I α
   have hOp := v_op_denote_l I ρ
   have hClass : M.IsClassFunctionOnTransfiniteSequences I ((v_op_l 𝒞).denote ρ) := by
     rw [hOp]
-    exact v_step_class_l I hZF
+    balance [v_step_class_l]
   exact recursionValue_unique hZF I ρ (v_op_l 𝒞) hClass
     (by simpa only [V_d, hOp] using hV) (by simpa only [V_d, hOp] using hW)
 
@@ -144,7 +144,7 @@ theorem v_limit_mem_l (hZF : M.Models ZF) {α V} (hV : V_d I α V)
     obtain_dep ⟨U, hU⟩ := v_exists_l I hZF ((v_ordinal_l I hV).mem hγ)
     exact ⟨γ, U, hγ, hU, (v_unfold_l I hZF hU x).mpr ⟨β, W, hβγ, hW, hxW⟩⟩
   · rintro ⟨β, W, hβ, hW, hx⟩
-    exact v_mono_l I hZF hW hV ((v_ordinal_l I hV).transitive.memberSubset hβ) x hx
+    balance [v_mono_l, ((v_ordinal_l I hV).transitive.memberSubset hβ)]
 
 /-- 极限层中的有限参数列有同一个严格较低的层界；不要求不可数共尾度。 -/
 theorem v_list_bound_l (hZF : M.Models ZF) {δ Z} (rank : V_d I δ Z)

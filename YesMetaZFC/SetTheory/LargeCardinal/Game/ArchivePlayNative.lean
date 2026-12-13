@@ -27,7 +27,7 @@ theorem Tg_request_state_d.play_value_l (hKP : M.Models KP)
   obtain_dep ⟨nc,ρ,eq,issued,_⟩ := request.read_l I hKP en
   obtain_dep ⟨fn,t,played,graph⟩ := prior
   obtain_dep ⟨n',x',point',image,val⟩ := (graph i y (fn.bound_l actual).1 (fn.bound_l actual).2).mp actual
-  have same : n' = n := request.numbers.injection.1.1.2 i n' n point' point
+  have same : n' = n := by balance [request.numbers.injection.1.1.2]
   subst n'
   have fs := request.context.finite_l nx en
   let J := rt_pair_l fs.transitive nc en fs.pair

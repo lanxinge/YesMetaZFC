@@ -43,7 +43,7 @@ theorem indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega ω
     have hej := Structure.SuccessorOf.eq hZF.1 hj hj'
     have hey := hF.1.2 s y y' hy hy'
     subst j' y'
-    exact I.unique ht hu) (by
+    balance [I.unique]) (by
     intro s t hsD ht
     obtain_dep ⟨i, x, j, y, hs, ht, hj, hy⟩ := (hψ s t).mp ht
     obtain_dep ⟨i', hi, x', _, hs'⟩ := (hD s).mp hsD

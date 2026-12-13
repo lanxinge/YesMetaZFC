@@ -60,8 +60,8 @@ theorem term_eval_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : SortCont
     (ρ : Env (reduct_m h) Γ Δ) {s : sort_m} (t : Term σ Γ Δ s) :
     (term_m t).eval (env_m ρ) = (t.eval ρ).val := by
   match t with
-  | .bvar v => exact val_m ρ.boundVal v
-  | .fvar v => exact val_m ρ.freeVal v
+  | .bvar v => balance [val_m]
+  | .fvar v => balance [val_m]
   | .app f a =>
     have e := args_eval_m ρ a
     cases f <;> simp only [term_m, app_m, Term.eval] <;> rw [e]
@@ -76,8 +76,8 @@ theorem args_eval_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ Θ : SortC
   match a with
   | .nil => rfl
   | .cons t a =>
-    exact congr (congrArg (Values.cons (Carrier := N.Carrier) (sort := .set)) (term_eval_m ρ t))
-      (args_eval_m ρ a)
+    balance [congr (congrArg (Values.cons (Carrier := N.Carrier) (sort := .set)) (term_eval_m ρ t)),
+      args_eval_m]
 end
 
 /-- 保持带参数的全部公式，包括对非标准内部输入的量化。 -/
@@ -90,7 +90,7 @@ theorem form_sat_m {h : Theory.Models N intrinsic_zfc_theory} {Γ Δ : SortConte
   | .equal a b =>
     simp only [form_m, Formula.satisfies, term_eval_m]
     exact ⟨Subtype.ext, congrArg Subtype.val⟩
-  | .neg a => exact not_congr (form_sat_m ρ a)
+  | .neg a => balance [not_congr, form_sat_m]
   | .conj a b => exact and_congr (form_sat_m ρ a) (form_sat_m ρ b)
   | .disj a b => balance [or_congr, form_sat_m]
   | .imp a b => balance [imp_congr, form_sat_m]

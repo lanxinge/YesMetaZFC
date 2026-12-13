@@ -88,7 +88,7 @@ theorem axiom_valid (L : BV_laws 𝔹.toBA_alg ℳ) {f} {φ : OpenFormula σ f}
     rw [𝔹.valid_imp_iff, 𝔹.le_imp_iff, 𝔹.meet_neg]; exact 𝔹.bot_le _
   case classical φ =>
     rw [𝔹.valid_imp_iff]
-    exact 𝔹.case_use (𝔹.meet_le_right _ _) (𝔹.imp_elim _ _)
+    balance [𝔹.case_use, 𝔹.meet_le_right, 𝔹.imp_elim]
   case explosion φ ψ =>
     rw [𝔹.valid_imp_iff, 𝔹.le_imp_iff, 𝔹.meet_comm, 𝔹.meet_neg]; exact 𝔹.bot_le _
   case case_analysis φ ψ =>

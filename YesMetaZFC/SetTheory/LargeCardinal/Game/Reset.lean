@@ -32,7 +32,7 @@ theorem tg_reset_type_l {ω e l n ν η X δ U D S : M.Domain}
   obtain_dep ⟨c, R, model⟩ := smdl_membership_l I hZF ⟨δ, point⟩
   obtain_dep ⟨T, truth, _⟩ := tt_truth_exists_l I hZF ω c n r δ D
   have type : Tt_realized_d I ω c X R n r δ U D T :=
-    ⟨model.1, hn, fn0_of_function_l (ZF.modelsKP hZF) fn, point, constants, pool, truth⟩
+    ⟨model.1, hn, by balance [fn0_of_function_l] , point, constants, pool, truth⟩
   have set : Sg_set_d I e l r e := by
     intro x
     refine iff_of_false (he x) ?_

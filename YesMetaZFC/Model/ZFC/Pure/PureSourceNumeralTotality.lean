@@ -58,7 +58,7 @@ theorem exists_unique (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       intro number hNumber hProperty
       obtain_dep ⟨output, hOutput, hGraph, hUnique⟩ := (uniqueOutput_satisfies _ _).mp hProperty
       apply (uniqueOutput_satisfies _ _).mpr
-      refine ⟨next 𝒩 output, next_natural h𝒩 hOutput, successor h𝒩 hNumber hOutput hGraph, ?_⟩
+      refine ⟨next 𝒩 output, next_natural h𝒩 hOutput, by balance [successor] , ?_⟩
       intro other hOther hGraphOther
       obtain_dep ⟨previous, hp, hPrevious, hEqual⟩ := (successor_iff h𝒩 hNumber hOther).mp hGraphOther
       exact hEqual.trans (congrArg (next 𝒩) (hUnique previous hp hPrevious)))
@@ -82,9 +82,9 @@ theorem standard_iff (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (number :
     Graph 𝒩 (numeral 𝒩 number) output ↔ output = numeral 𝒩 (ObjectNumeralSyntax.value number) := by
   constructor
   · intro hGraph
-    balance [functional, (standard_graph h𝒩 number), numeral_natural, ObjectNumeralSyntax.value]
+    balance [functional, (standard_graph h𝒩 number), numeral_natural]
   · rintro rfl
-    exact standard_graph h𝒩 number
+    balance [standard_graph]
 
 /-- 实际源理论中的闭句推导，不将数码总性当作新的假设。 -/
 theorem totalUnique_derives : Derives intrinsic_zfc_theory [] ObjectNumeralSyntax.totalUnique := by

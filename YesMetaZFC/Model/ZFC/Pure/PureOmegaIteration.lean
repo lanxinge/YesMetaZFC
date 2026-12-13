@@ -56,9 +56,8 @@ noncomputable def sequenceBody (step : Project.BinarySchema 0) : Project.Formula
   Project.Formula.isRecursiveSequence PureKuratowskiProject.convention (history step)
     (TermVector.boundParameters 1 2) (.bound 0) (.bound 1)
 
-theorem sequenceBody_closed (step : Project.BinarySchema 0) : (sequenceBody step).FreeClosed :=
-  Project.Formula.isRecursiveSequence_freeClosed _ _ _ _ _
-    (TermVector.boundParameters_freeClosed _ _) rfl rfl
+theorem sequenceBody_closed (step : Project.BinarySchema 0) : (sequenceBody step).FreeClosed := by
+  balance [Project.Formula.isRecursiveSequence_freeClosed, TermVector.boundParameters_freeClosed, Eq.refl]
 
 noncomputable def sequencePure (step : Project.BinarySchema 0) : Formula ℒ [] [setSort,setSort,setSort] :=
   PureProjectTemplate.toPure (sequenceBody step) (sequenceBody_closed step)
@@ -98,7 +97,7 @@ theorem graph_correct (hℳ : Theory.Models ℳ theory) {step : Project.BinarySc
     balance [Iff.mp _ hSequence, sequencePure_correct, (omega hℳ)]
   · intro hSequence
     exact ⟨omega hℳ,((PureDifferenceStage.realizes hℳ).function .omega .nil _).mpr rfl,
-      (sequencePure_correct hℳ hRep sequence (omega hℳ) seed).mpr hSequence⟩
+      by balance [Iff.mpr, sequencePure_correct, omega]⟩
 
 theorem operator_functional (hℳ : Theory.Models ℳ theory) {relation : Carrier ℳ → Carrier ℳ → Prop}
     (hTotal : ∀ input, ∃ output, relation input output ∧ ∀ other, relation input other → other = output) (seed : Carrier ℳ) :
@@ -150,7 +149,7 @@ theorem iterates_of_graph (hℳ : Theory.Models ℳ theory) {step : Project.Bina
   · obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hSequence.2 (zero hℳ) (zero_mem hℳ) _ (hValue (zero_mem hℳ))
     have hRestriction := hSequence.1.restriction (zero_mem hℳ) hRestricted
     obtain_dep ⟨_,_,hUnique⟩ := operator_functional hℳ hTotal seed restricted ⟨zero hℳ,hRestriction⟩
-    exact (hUnique _ hOutput).trans (hUnique seed (Or.inl ⟨⟨zero hℳ,hRestriction,zero_spec hℳ⟩,rfl⟩)).symm
+    balance [Eq.trans, hUnique, (hUnique seed (Or.inl ⟨⟨zero hℳ,hRestriction,zero_spec hℳ⟩,rfl⟩)).symm]
   · intro input hInput
     obtain_dep ⟨restricted,hRestricted,hOutput⟩ := hSequence.2 (succ hℳ input) (succ_mem hℳ hInput) _ (hValue (succ_mem hℳ hInput))
     have hRestriction := hSequence.1.restriction (succ_mem hℳ hInput) hRestricted

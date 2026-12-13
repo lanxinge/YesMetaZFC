@@ -82,7 +82,7 @@ theorem cl_critical_initial_l {X κ U W : M.Domain} (cover : Cl_kp_cover_d Z X)
       obtain_dep ⟨xC,xa⟩ := (read x).mp xA
       obtain_dep ⟨f,fx⟩ := (model.map.range x).mp xC
       have fg := (model.relation f g x a fx ga).mp xa
-      exact (below x).mpr ⟨xC,(model.relation f h x b fx hb).mpr (cl_rp_ord_trans_l Z u.base Rm gf constantOrd fg gh)⟩
+      exact (below x).mpr ⟨xC,by balance [Iff.mpr, model.relation, cl_rp_ord_trans_l, u.base]⟩
     · intro x xA y yD yx
       obtain_dep ⟨xC,xa⟩ := (read x).mp xA
       have yC := ((below y).mp yD).1
@@ -92,7 +92,7 @@ theorem cl_critical_initial_l {X κ U W : M.Domain} (cover : Cl_kp_cover_d Z X)
       have fg := (model.relation f g x a fx ga).mp xa
       have ord i t (it : Rd_entry_d i t g) := ok.mem (data.function.bound_l it).2
       have ff := model.map.functions f (model.map.projection.input_mem_of_pairMember fx)
-      exact (read y).mpr ⟨yC,(model.relation r g y a ry ga).mpr (cl_rp_ord_trans_l Z u.base Rm ff ord rf fg)⟩
+      exact (read y).mpr ⟨yC,by balance [Iff.mpr, model.relation, cl_rp_ord_trans_l, u.base]⟩
   obtain ⟨Θ,un⟩ := KP.exists_union K W
   have oΘ : M.IsOrdinal Θ := by
     apply KP.ordinal_of_transitive_l K

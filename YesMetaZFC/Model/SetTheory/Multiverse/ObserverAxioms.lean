@@ -115,8 +115,8 @@ theorem mv_ultrapower_read_l (B : Mv_bg_m.{u}) (M N : B.world_m) (z : M.zfc_d B.
       obtain_dep ⟨a,b⟩ := atoms s.graph.val s.graph.property t.graph.val t.graph.property
         ((rep _).mpr ⟨s.function,s.domain⟩) ((rep _).mpr ⟨t.function,t.domain⟩)
         x.val x.property y.val y.property sx ty
-      exact ⟨Subtype.ext_iff.trans (a.trans (mv_nu_atom_read_l B.pair_l M Z U s t false)),
-        b.trans (mv_nu_atom_read_l B.pair_l M Z U s t true)⟩
+      exact ⟨by balance [Subtype.ext_iff.trans, a.trans, mv_nu_atom_read_l] ,
+        by balance [b.trans, mv_nu_atom_read_l, B.pair_l]⟩
   · rintro ⟨u,h⟩
     refine ⟨(mv_ultrafilter_at_read_l B.pair_l M D U).mpr u,?_,?_,?_⟩
     · intro s hs r
@@ -376,7 +376,7 @@ theorem mv_observer_read_l (B : Mv_bg_m.{u}) (p : B.model.Domain)
     obtain_dep ⟨_,_,_,_,_,_,_,n,_,_⟩ := facts M hM
     obtain_dep ⟨q,a,b⟩ := n D.val D.property U.val U.property
       ((mv_ultrafilter_at_read_l _ M D U).mpr hU)
-    exact ⟨q,(mv_ultrapower_read_l B M M z D U q).mp a,(mv_constant_read_l B M M z D U U q).mp b⟩
+    exact ⟨q,(mv_ultrapower_read_l B M M z D U q).mp a,by balance [Iff.mp, mv_constant_read_l]⟩
   refine ⟨{
     inhabited := h.1
     worlds := fun c hc => ?_

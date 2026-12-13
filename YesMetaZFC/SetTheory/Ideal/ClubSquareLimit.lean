@@ -47,7 +47,7 @@ theorem oc_shelah_no_tail_ready_l (Z : M.Models ZFC) {ω κ ν α η T G R z}
     obtain ⟨D',id⟩ := ((gd β S' bS).1.2.1 i).mp ik
     obtain ⟨eq,good⟩ := align i j β ie jb
     obtain ⟨g,dir⟩ := good χ wχ ci H hc B bB
-    exact ⟨B,bB,g,oc_shelah_direct_restrict_l ao bα (eq S S' D D' aS bS iD id).2 direct (dir S' D' bS id)⟩
+    exact ⟨B,bB,g,by balance [oc_shelah_direct_restrict_l, (eq S S' D D' aS bS iD id).2, dir]⟩
   have clubU : Oc_club_d α U := ⟨closed,fun x xa => by
     obtain ⟨β,bw,xb⟩ := wc.2 x xa
     obtain ⟨j,jb⟩ := (rr β).mp bw

@@ -99,8 +99,7 @@ theorem syntax_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   obtain_dep ⟨head, hHeadNat, hValue, hChildren⟩ := rule_ranked h𝒩 rule hRule values hv
   have hRank := (rank_unique h𝒩 hHeadNat hr (hValue.trans hHead.symm)).trans he
   rw [hHead]
-  apply horn_rule_values h𝒩 ObjectFormulaSyntax.rules rule hRule
-    (ObjectFormulaSyntax.head_variables rule hRule) values hv hGuards
+  refine_balance [horn_rule_values, ObjectFormulaSyntax.head_variables]
   intro premise hp
   obtain_dep ⟨child, hc, hChild, hLess⟩ := hChildren premise hp
   rw [hRank] at hLess
@@ -119,8 +118,8 @@ theorem syntax_at_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       apply (syntaxAt_satisfies h𝒩 (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) (.fvar .here) hi).mpr
       apply syntax_step h𝒩
       intro previous hp
-      exact (syntaxAt_satisfies h𝒩 (templateEnv (.cons previous .nil) : Env 𝒩 [] [.set]) (.fvar .here) (member_natural h𝒩 hi hp)).mp (hLower previous hp)
-  exact (syntaxAt_satisfies h𝒩 (templateEnv (.cons input .nil) : Env 𝒩 [] [.set]) (.fvar .here) hi).mp (hAll input hi)
+      balance [Iff.mp, syntaxAt_satisfies, member_natural, hLower]
+  balance [Iff.mp, syntaxAt_satisfies, templateEnv, hAll]
 
 /-- 原一般语法图的任意内部根行，包括全部项、参数列和公式规则。 -/
 theorem syntax_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -150,6 +149,6 @@ theorem syntax_positive_derives : Derives intrinsic_zfc_theory []
   rw [forallNatural_satisfies]
   intro root hr
   rw [implication_satisfies, horn_satisfies, hornAt_satisfies]
-  exact syntax_positive h𝒩 hr
+  balance [syntax_positive]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

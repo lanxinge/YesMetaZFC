@@ -123,12 +123,12 @@ theorem ja_square_map_l (Z : M.Models ZF) {A α C D E X Y F : M.Domain} (oa : M.
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M kp kp'
       obtain rfl := f.1.1.2 _ _ _ ax ax'
       obtain rfl := f.1.1.2 _ _ _ by' by''
-      exact kpair_unique_l M Z.1 kq kq')
+      balance [kpair_unique_l, Z.1])
     (fun ⟨a,_,b,_,x,_,y,_,kp,kq,ax,by'⟩ ⟨a',_,b',_,x',_,y',_,kp',kq',ax',by''⟩ => by
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M kq kq'
       obtain rfl := f.2 _ _ _ ax ax'
       obtain rfl := f.2 _ _ _ by' by''
-      exact kpair_unique_l M Z.1 kp kp')
+      balance [kpair_unique_l, Z.1])
   exact ⟨G,gC,g⟩
 
 end YesMetaZFC.SetTheory.InnerModel

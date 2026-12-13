@@ -37,12 +37,12 @@ private theorem curry_eq_global_step_l {x}
                 (curry_children_m (.bound 10) (.bound 9) (.bound 8) (.bound 15) (.bound 14) (.bound 4) (.bound 3) (.bound 2)))))))))
   have hα : α.FreeClosed := by
     simp only [α, Definitional.Formula.FreeClosed]
-    exact_pack ⟨two_step_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl,
+    exact_pack ⟨by balance [two_step_m_freeClosed, Eq.refl] ,
       cond_order_m_freeClosed _ _ _ rfl rfl rfl, name_m_freeClosed _ _ rfl rfl,
-      name_m_freeClosed _ _ rfl rfl, eq_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl,
-      kpair_m_freeClosed _ _ _ rfl rfl rfl, curry_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
-      curry_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
-      curry_children_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl⟩
+      name_m_freeClosed _ _ rfl rfl, by balance [eq_force_m_freeClosed, Eq.refl] ,
+      kpair_m_freeClosed _ _ _ rfl rfl rfl, by balance [curry_m_freeClosed, Eq.refl] ,
+      by balance [curry_m_freeClosed, Eq.refl] ,
+      by balance [curry_children_m_freeClosed, Eq.refl]⟩
   let e : Fin 5 → Term 16 := fun i => .bound ⟨i.val + 11, by omega⟩
   let ρ₀ := iter_eq_env_l A T s u v
   let ρ := (((((((fenv_l ρ₀ B R z p).push b).push W).push C).push S).push x).push y).push c
@@ -235,11 +235,11 @@ theorem curry_pull_match_l {x y c a d q} (hx : Name_d M C x) (hy : Name_d M C y)
     (.bound 9) (.bound 8) (.bound 2) (.bound 4) (.bound 6)
   have hα : α.FreeClosed := by
     simp only [α, Definitional.Formula.FreeClosed]
-    exact_pack ⟨two_step_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl,
+    exact_pack ⟨by balance [two_step_m_freeClosed, Eq.refl] ,
       cond_order_m_freeClosed _ _ _ rfl rfl rfl, name_m_freeClosed _ _ rfl rfl,
       name_m_freeClosed _ _ rfl rfl, name_m_freeClosed _ _ rfl rfl, ⟨rfl, rfl⟩,
-      curry_pull_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl,
-      entry_m_freeClosed _ _ _ rfl rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
+      by balance [curry_pull_m_freeClosed, Eq.refl] ,
+      entry_m_freeClosed _ _ _ rfl rfl rfl, by balance [below_m_freeClosed, Eq.refl] ,
       entry_m_freeClosed _ _ _ rfl rfl rfl, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩
   have hβ : β.FreeClosed := by balance [curry_pull_wit_m_freeClosed, Eq.refl]
   apply (curry_pull_wit_sat_l hZF.1 ρ (.bound 16) (.bound 15) (.bound 14) (.bound 12) (.bound 11)
@@ -251,8 +251,7 @@ theorem curry_pull_match_l {x y c a d q} (hx : Name_d M C x) (hy : Name_d M C y)
       cond_order_sat_l hN.1, name_sat_l N hN.1, curry_pull_sat_l hN.1, entry_sat_l N hN.1,
       below_sat_l N hN.1, kpair_sat_l N hN.1] at hraw
     obtain_dep ⟨hstep, J, hT', hx', hy', hc', he', had', hq', hqd', hqp'⟩ := hraw
-    exact (curry_pull_wit_sat_l hN.1 η _ _ _ _ _ _ _ _ _ _).mpr
-      (curry_pull_generic_match_l K hN hU hstep J hT' hx' hy' hc' he' had' hq' hqd' hqp' hpU)
+    balance [Iff.mpr, curry_pull_wit_sat_l, hN.1, curry_pull_generic_match_l]
   · simp only [α, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff, two_step_sat_l hZF.1,
       cond_order_sat_l hZF.1, name_sat_l M hZF.1, curry_pull_sat_l hZF.1, entry_sat_l M hZF.1,
       below_sat_l M hZF.1, kpair_sat_l M hZF.1]

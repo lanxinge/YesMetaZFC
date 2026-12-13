@@ -95,7 +95,7 @@ theorem ja_rank_bound_l (Z : M.Models ZF) {ω A a δ X V : M.Domain}
         fun hx => (cut x).mpr ⟨h.2 x hx, oe.mem hx⟩⟩
     refine ⟨top, fun x hx => ?_⟩
     rcases (ZF.ordinalAddition_mem_iff Z I ow add).mp hx with lower | ⟨n, nw, xn⟩
-    · exact old.2.1 x (h.2 x lower)
+    · balance [old.2.1, h.2]
     · exact rd_oa_finite_mem_l Z hw old.1.1 (fix ▸ dY) nw xn
   · obtain_dep ⟨T, ht, union⟩ := (ZF.ordinalMultiplication_limit_iff Z I ow lim).mp mult
     constructor
@@ -168,6 +168,6 @@ theorem ja_height_exists_l (Z : M.Models ZF) {ω A δ : M.Domain} (hw : M.IsOmeg
   have eq := (ZF.ordinalAddition_zero_iff Z I empty).mp add
   subst b
   obtain ⟨X, hx⟩ := ja_value_exists_l (ZF.models_kpi_l Z) A a
-  exact ⟨a, X, oa, mul, hx, ja_height_l Z hw oa mul hx⟩
+  exact ⟨a, X, oa, mul, hx, by balance [ja_height_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

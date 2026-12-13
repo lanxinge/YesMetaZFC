@@ -68,7 +68,7 @@ theorem rt_dj_initial_l {b Y V : N.Domain} {C P : M.Domain}
   have ab : M.mem a B := by
     rcases KP.ordinal_trichotomy_l k oa ou' with eq | lt | gt
     · exact eq.symm ▸ u.property
-    · exact tr u.val u.property a lt
+    · balance [tr u.val u.property]
     · exact (KP.mem_irrefl_d k u.val (sub _ gt)).elim
   let v : N.Domain := ⟨a, ab⟩
   obtain_dep ⟨c, h⟩ := ja_value_exists_l L V v

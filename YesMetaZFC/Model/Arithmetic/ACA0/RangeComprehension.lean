@@ -122,11 +122,11 @@ theorem sigma_models_m (h : Theory.Models L RangeTheory) : Theory.Models L Logic
   obtain_dep ⟨rule, hR⟩ := Theory.models_insert.mp h
   intro θ hθ
   cases hθ with
-  | base hθ => exact hR _ hθ
+  | base hθ => balance [hR]
   | collect φ hφ =>
     apply (Automation.ModelClosure.forall_close_iff _).mpr
     intro η
-    exact (Z2.comprehension_sat_m φ η).mpr (positive_set_m hR rule φ (sigma_positive_m hφ) η)
+    balance [Iff.mpr, Z2.comprehension_sat_m, positive_set_m, sigma_positive_m]
 
 /-- 两个理论在任意数域及集域上的模型性等价。 -/
 theorem models_iff_m : Theory.Models L RangeTheory ↔ Theory.Models L ACA :=

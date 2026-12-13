@@ -70,7 +70,7 @@ theorem reg_generic_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   · rintro p q ⟨x, hpx, hx⟩ hq hpq
     have hqz : q ≠ z := fun hz => (h.domain p x hpx).2.1 (O.zero p (h.domain p x hpx).1 (hz ▸ hpq))
     obtain ⟨y, hqy⟩ := h.total q hq hqz
-    exact ⟨y, hqy, hV.upward x y hx (h.domain q y hqy).2.2.1 (h.mono p q x y hpx hqy hpq)⟩
+    exact ⟨y, hqy, by balance [hV.upward, (h.domain q y hqy).2.2.1, h.mono]⟩
   · rintro p q ⟨x, hpx, hx⟩ ⟨y, hqy, hy⟩
     obtain_dep ⟨u, hu, hux, huy⟩ := hV.directed x y hx hy
     let ρ : Env M 5 := ((((⟨fun _ => P, fun _ => P⟩ : Env M 1).push R).push z).push p).push q

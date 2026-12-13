@@ -111,7 +111,7 @@ theorem il_bound_member_l (kp : (L[Z,src]).Models KP) {κ A f z : M.Domain}
       (mp y' q').mpr (pair y |>.mpr (.inr rfl))⟩))
   obtain_dep ⟨g,fn,agree⟩ := il_bound_function_l kp ((il_function_image_l Z src tr k C F).mpr fC)
     ((smem_member_l I src.1 src.2 v a).mpr zA)
-  refine ⟨g.val,g.property,(il_function_image_l Z src tr k a g).mp fn,fun i y hy iy => ?_⟩
+  refine ⟨g.val,g.property,by balance [Iff.mp, il_function_image_l] ,fun i y hy iy => ?_⟩
   let i' : (L[Z,src]).Domain := ⟨i,tr κ kN i (hf.bound_l iy).1⟩
   let y' : (L[Z,src]).Domain := ⟨y,tr A aN y hy⟩
   exact (il_entry_image_l Z src tr i' y' g).mp
@@ -138,7 +138,7 @@ theorem il_const_member_l (kp : (L[Z,src]).Models KP) {κ x A : M.Domain}
   refine ⟨f.val,f.property,((il_function_image_l Z src tr k s f).mp fn).mono_target_l
     (fun y hy => (single y hy).symm ▸ xA),fun i hi => ?_⟩
   let i' : (L[Z,src]).Domain := ⟨i,tr κ kN i hi⟩
-  exact (il_entry_image_l Z src tr i' a f).mp (row i' ((smem_member_l I src.1 src.2 i' k).mpr hi))
+  balance [Iff.mp, il_entry_image_l, (row i' ((smem_member_l I src.1 src.2 i' k).mpr hi))]
 
 end
 
@@ -219,7 +219,7 @@ theorem il_successor_raw_l {κ D N c R d S Q T U : M.Domain}
       (∀ y, Rd_entry_d y m S₀ ↔ ∃ x, Rd_entry_d x y j) ∧
       ∀ x, M.mem x D → ∃ f v w, (∀ i, M.mem i κ → Rd_entry_d i x f) ∧
         Rd_entry_d f v p ∧ Rd_entry_d f w q ∧ Rd_entry_d v w j := by
-  refine ⟨il_generic_l Z trN dN qD dst kpN subsets g,?_⟩
+  refine ⟨by balance [il_generic_l] ,?_⟩
   have sub : M.MemberSubset D N := trN D dN
   have κN := sub κ κD
   have base := il_filter_base_l κQ bound order g

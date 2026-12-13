@@ -62,12 +62,12 @@ theorem ja_order_least_unique_l (K : M.Models KPi) (wf : WellFounded M.mem) {s S
     have xV := end₀.1 x xU
     exact same wV xV yV (my x xV px) (fun yx => by
       obtain_dep ⟨yU,h⟩ := (end₀.2 y x xU).mp yx
-      exact mx y yU py h)
+      balance [mx])
   · have end₀ := ja_order_end_l K wf seed tr wo kind oa ba v u
     have yU := end₀.1 y yV
     exact same wU xU yU (fun xy => by
       obtain_dep ⟨xV,h⟩ := (end₀.2 x y yV).mp xy
-      exact my x xV px h) (mx y yU py)
+      balance [my]) (mx y yU py)
 
 variable (k : M.Models KP) (l : N.Models KP)
   (e : M.Domain → N.Domain) (ei : Function.Injective e)

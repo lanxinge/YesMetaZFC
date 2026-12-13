@@ -205,7 +205,7 @@ theorem cl_canonical_powerset_l {ω Ω NS F P B C : M.Domain}
     obtain_dep ⟨γ,π,D,o,b,c,m⟩ := axiom₀ A (fun x hx => ((ax x).mp hx).1) bp cp apart
     exact ⟨γ,(read X γ).mpr ⟨A,π,D,ax,o,b,c,m⟩⟩) (fun X γ _ mark => by
     obtain_dep ⟨_,π,_,_,ord,bij,_⟩ := (read X γ).mp mark
-    exact bound ord bij)
+    balance [bound])
   refine ⟨μ,f,hμ,fn0_function_l K fn,?_⟩
   intro X Y γ xγ yγ
   obtain_dep ⟨A,p,D,ax,o,bp',d₀,xa⟩ := (read X γ).mp (data X γ xγ)

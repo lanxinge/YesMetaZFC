@@ -137,7 +137,7 @@ theorem st_term_closed_l {ω T : M.Domain} {G : Type v} (t : Wt_term_m G (St_lab
     {d : Nat} (v : G → Term d) (u x : Term d) (hv : ∀ a, (v a).freeSupport = [])
     (hu : u.freeSupport = []) (hx : x.freeSupport = []) : (st_term_m I t v u x).FreeClosed := by
   induction t generalizing d with
-  | gen a => balance [st_eq_closed_l, v, hv]
+  | gen a => balance [st_eq_closed_l, hv]
   | app l n t ih =>
     apply st_bind_closed_l
     intro b p w hp hw
@@ -172,7 +172,7 @@ theorem st_term_native_sat_l {N : Structure.{u}} (ext : Extensional N)
     Definitional.Semantics.satisfies Semantics.interpretation ρ (st_term_m I t v z x) ↔
       St_term_native_d I (fun a => (v a).eval ρ) (z.eval ρ) t (x.eval ρ) := by
   induction t generalizing d with
-  | gen a => balance [st_eq_sat_l, v]
+  | gen a => balance [st_eq_sat_l]
   | app l n t ih =>
     change Definitional.Semantics.satisfies Semantics.interpretation ρ (st_bind_m n _) ↔ ∃ w, _
     apply st_bind_sat_l
@@ -192,7 +192,7 @@ theorem st_term_native_sat_l {N : Structure.{u}} (ext : Extensional N)
         funext fun a => pull (v a)
       simpa only [ev, pull z] using ih i η (fun a => (v a).bind p) (z.bind p) (w i)
     · rw [pad, pull z, pull x]
-      balance [st_value_free_l, l.formula, l.closed]
+      balance [st_value_free_l, l.closed]
 
 section
 variable {N : Structure.{u}} {ω T : M.Domain} {G : Type v} (s t : Wt_term_m G (St_label_m I ω T))
@@ -246,9 +246,9 @@ theorem St_label_m.apply_l (l : St_label_m I ω T) {n : Nat} (w : Fin n → (N).
     have hd := (hK.domain p).mpr ⟨l.entry.val, l.entry.property, s,
       (hK.params s).mpr ⟨b, num_mem_l hZF.1 hω hb, hs.function_l I (ZF.modelsKP hZF) hb (fun j => (w j).property)⟩, hp⟩
     exact ⟨s, p, hs, hp, (hK.value_l I label hp).mpr
-      ⟨hd, (code.value_l I hZF hω hM u x w e hs).mpr hx⟩⟩
+      ⟨hd, by balance [Iff.mpr, code.value_l]⟩⟩
   · rintro ⟨s, p, hs, hp, hx⟩
-    exact (code.value_l I hZF hω hM u x w e hs).mp (((hK.value_l I label hp).mp hx).2)
+    balance [Iff.mp, code.value_l, (((hK.value_l I label hp).mp hx).2)]
 
 /-- 有限存在绑定直接编译整个嵌套项，语义始终是原来的 Wt_eval。 -/
 theorem st_term_sat_l (ext : Extensional (N)) {G : Type v}
@@ -325,7 +325,7 @@ theorem st_term_mem_sat_l (ext : Extensional (N)) {G : Type v}
   · intro hxy
     let a : (N).Domain := ⟨x, wt_eval_bound_l I hK.graph _ (fun g => ((v g).eval ρ).property) hx⟩
     let b : (N).Domain := ⟨y, wt_eval_bound_l I hK.graph _ (fun g => ((v g).eval ρ).property) hy⟩
-    exact ⟨a, b, (read s a b (.bound 1)).mpr hx, (read t a b .newest).mpr hy, hxy⟩
+    exact ⟨a, b, by balance [Iff.mpr, read] , (read t a b .newest).mpr hy, hxy⟩
 
 end Semantics
 

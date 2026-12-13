@@ -75,7 +75,7 @@ theorem il_weak_extension_code_l {c N R H : M.Domain} (ground : Smem_d I c N R)
         have ha := (names a).mpr (name_entry_l L ((names t).mp ht) ab).1
         obtain_dep ⟨v,_,av⟩ := ev.function.2.1 a.val ha
         have e := (edges.read a.val t.val).mpr ⟨ha,ht,b.val,hb,(pair a b t).mp ab⟩
-        exact ⟨v,((ev.graph_l.2 _ _ ty).2.2 v).mpr ⟨a.val,ha,e,av⟩,ih a (entry_descent_l L ab) av az⟩
+        exact ⟨v,((ev.graph_l.2 _ _ ty).2.2 v).mpr ⟨a.val,ha,e,av⟩,by balance [ih, entry_descent_l]⟩
   have empty : ∃ t, Name_d L Q t := by
     obtain_dep ⟨t,ht⟩ := KP.exists_empty kN
     exact ⟨t,name_empty_l L (KP.exists_pair kN) Q t ht⟩

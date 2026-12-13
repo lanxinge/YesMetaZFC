@@ -85,7 +85,7 @@ theorem il_ordinal_tail_l (Z : M.Models ZF) {α γ k z : M.Domain} (oγ : M.IsOr
     obtain_dep ⟨S,range,union⟩ := (ZF.ordinalAddition_limit_iff Z I lu).mp ((val _ _).mp uj).2
     have oj := oα.mem (fn.bound_l uj).2
     have zu := lu.1.empty_mem_of_nonempty kp lu.2.1 hz
-    refine ⟨oj,⟨k,(order z u k j root uj).mp zu⟩,?_⟩
+    refine ⟨oj,⟨k,by balance [Iff.mp, order]⟩,?_⟩
     intro x xj
     obtain_dep ⟨y,yS,xy⟩ := (union x).mp xj
     obtain_dep ⟨v,vu,yadd⟩ := (range y).mp yS
@@ -175,7 +175,7 @@ private theorem il_tail_edges_l {α T k z β F U : M.Domain}
         rcases ((new u v).mp ⟨p,c,hp⟩).2.2 with e | uv
         · have eq := il_tail_value_l tail.graph ui (e.symm ▸ vj)
           exact eq ▸ old.refl i (tail.graph.bound_l ui).2
-        · exact linear i j (tail.graph.bound_l vj).2 ((tail.order u v i j ui vj).mp uv)
+        · balance [linear, (tail.graph.bound_l vj).2, Iff.mp, tail.order]
       obtain_dep ⟨r,cr,hr⟩ := ij
       exact kpair_unique_l M Z.1 cr d ▸ hr)
   exact ⟨E,fn0_of_function_l kp fn,fun p q => (read p q).trans (and_congr_right fun _ => sat p q)⟩
@@ -228,7 +228,7 @@ theorem il_tail_diagram_l {ω α T Q G k z β F : M.Domain}
       exact (tail.graph.bound_l ui).1
   · intro u c uc
     obtain_dep ⟨i,_,ic⟩ := (qread u c).mp uc
-    exact diag.models i c ic
+    balance [diag.models]
   · intro p
     refine ⟨fun hp => ?_,fun ⟨f,pf⟩ => ?_⟩
     · obtain_dep ⟨q,qT,pq⟩ := ef.2.1 p hp
@@ -238,7 +238,7 @@ theorem il_tail_diagram_l {ω α T Q G k z β F : M.Domain}
       exact (ef.bound_l pq).1
   · intro u v f c X R d Y S uv uc vd mc md
     obtain_dep ⟨i,j,ui,vj,ij⟩ := (arrows u v f).mp uv
-    exact diag.elementary i j f c X R d Y S ij ((qAt u i c ui).mp uc) ((qAt v j d vj).mp vd) mc md
+    balance [diag.elementary, Iff.mp, qAt]
   · intro u f uu x y xy
     obtain_dep ⟨i,j,ui,uj,ij⟩ := (arrows u u f).mp uu
     exact diag.identity i f ((il_tail_value_l tail.graph ui uj).symm ▸ ij) x y xy

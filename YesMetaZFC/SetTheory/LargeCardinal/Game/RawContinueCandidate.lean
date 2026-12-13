@@ -121,10 +121,8 @@ private theorem Ic_common_d.elastic_native_l
       (fun p hp => ((drop.2 p).mp hp).1)
     let v₀ : (rt_model_l U₀ nu).Domain := ⟨v.val,hv⟩
     simp only [φ,tg_elastic_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff]
-    exact ⟨v₀,(td_dcp_source_l hX.1 (KP.exists_pair hX) ut nu up
-      (ρU.push v₀) (.bound 5) (.bound 2) (.bound 8) (.bound 1) (.bound 0)).mpr drop,
-      (ee_elastic_absolute_l ut nu (ρU.push v₀)
-        (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 0)).mpr elastic⟩
+    exact ⟨v₀,by balance [Iff.mpr, td_dcp_source_l, hX.1, ρU.push] ,
+      by balance [Iff.mpr, ee_elastic_absolute_l, ρU.push]⟩
   have target := (rr_native_slice_l I mx.2.1 my.2.1 U₀ V₀ nu nv h.carrier h.injection h.image h.pred
     φ closed ρU θV points).mp source
   simp only [φ,tg_elastic_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff] at target ⊢
@@ -135,10 +133,8 @@ private theorem Ic_common_d.elastic_native_l
     (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 0)).mp elastic
   let v₀ : (rt_model_l (M := P) ⟨C',cy.member⟩ nd).Domain :=
     ⟨v.val,inside v.val.val v.property⟩
-  exact ⟨v₀,(td_dcp_source_l hY.1 (KP.exists_pair hY) ft.transitive nd ft.pair
-    (θ.push v₀) (.bound 5) (.bound 2) (.bound 8) (.bound 1) (.bound 0)).mpr drop,
-    (ee_elastic_absolute_l ft.transitive nd (θ.push v₀)
-      (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 0)).mpr elastic⟩
+  exact ⟨v₀,by balance [Iff.mpr, td_dcp_source_l, hY.1, ft.transitive, ft.pair, θ.push] ,
+    by balance [Iff.mpr, ee_elastic_absolute_l, ft.transitive]⟩
 
 /-- 十二个候选坐标保留同一共同图，语言与 dcp 均由实际源证书生产。 -/
 theorem Ic_common_d.candidate_native_l
@@ -196,13 +192,12 @@ theorem Ic_common_d.candidate_native_l
   obtain_dep ⟨u',iu⟩ := values (ρ.bound 0).val hu
   obtain_dep ⟨m',im⟩ := values (ρ.bound 1).val hmU
   let θ := χ.push m' |>.push u'
-  have points : ∀ i, Rd_entry_d (ρ.bound i).val.val (θ.bound i).val.val t :=
-    Fin.cases iu (Fin.cases im images)
+  have points : ∀ i, Rd_entry_d (ρ.bound i).val.val (θ.bound i).val.val t := by balance [Fin.cases]
   have lang : Formula.satisfies θ (ee_language0_m.rename (fun i => i.succ.succ)) :=
     (Formula.satisfies_rename ..).mpr ((Formula.closed_env_l ee_language0_m ee_language0_closed_l
       (show χ.bound = (Env.reindex θ (fun i : Fin 10 => i.succ.succ)).bound from rfl)).mp moved)
   exact ⟨nd,θ,points,hχ,(Formula.satisfies_conj_iff ..).mpr
-    ⟨lang,common.elastic_native_l hZF mx my hX hY cx cy inside nc nd ρ θ points elastic⟩⟩
+    ⟨lang,by balance [common.elastic_native_l]⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

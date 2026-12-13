@@ -96,8 +96,7 @@ private theorem free_variable_occurs_term_leaf (index : Nat) :
           intro field hField
           simp only [List.mem_cons, List.not_mem_nil] at hField
           rcases hField with rfl | hField
-          · exact finite_numeral_mem_formal_language_encoding_theory
-              (Γ := []) index
+          · balance [finite_numeral_mem_formal_language_encoding_theory]
           · contradiction)
   · apply FirstOrder.Derives.disj_intro_left
     apply FirstOrder.Derives.conj_intro

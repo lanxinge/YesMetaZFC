@@ -98,7 +98,7 @@ theorem cl_limit_pair_rows_l {ω α T N G N' G' J : M.Domain}
     obtain_dep ⟨j,tj,exactLegs⟩ := common t s f g tf tg
     obtain_dep ⟨_,_,member,_⟩ := rows t c X' R b W U tc tb mx mw
     exact (exactMark tx tc mx).symm ▸ (exactMark sy sd my).symm ▸
-      ((exactLegs c X' R b W U tc tb mx mw).2 X' Y').mpr ⟨member,images t s j c X' R d Y' S tj tc sd mx my⟩
+      ((exactLegs c X' R b W U tc tb mx mw).2 X' Y').mpr ⟨member,by balance [images]⟩
   · intro t s f g u v tf tg tu sv x y a b xy xa ab
     have bound := small.order.bound t s (small.map_bound_l Z tf)
     obtain_dep ⟨X,_,tx⟩ := af.2.2 t bound.1

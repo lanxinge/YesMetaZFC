@@ -94,7 +94,7 @@ theorem unequal (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           rw [heq, hRight]; rfl
         have hPreviousProof := (unequalAll_satisfies _ _).mp hProperty
           predecessor hPred previous other hp ho hPrevious hOther hDifferent
-        exact successor_inequality h𝒩 hl hPred hp ho hPrevious hOther hPreviousProof)
+        balance [successor_inequality])
   exact (unequalAll_satisfies _ _).mp (hAll left hl) right hr first second hf hs hFirst hSecond hUnequal
 
 /-- 统一不等式反射的实际对象闭句推导。 -/

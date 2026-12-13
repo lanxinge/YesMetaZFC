@@ -63,7 +63,7 @@ theorem sc_v_hierarchy_l (hZF : M.Models ZF) {δ X : M.Domain} (hδ : M.IsLimitO
   have hαδ := ZF.v_ordinal_height_l hZF hX ho hα
   obtain_dep ⟨V, hV⟩ := ZF.v_exists_l I hZF ho
   obtain_dep ⟨B, F, hB, hF, cert, _⟩ := vr_source_l hZF hX hδ hαδ hV
-  exact_pack ⟨V, ZF.v_mem_l I hZF hV hX hαδ, B, F, hB, hF, fun t _ => cert t⟩
+  exact_pack ⟨V, by balance [ZF.v_mem_l] , B, F, hB, hF, fun t _ => cert t⟩
 
 theorem sc_hierarchy_iff_l (hZF : M.Models ZF) {ω c d X R Y S j : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)
@@ -202,7 +202,7 @@ theorem Smap_d.power_l (hZF : M.Models ZF) {ω c d X R Y S j A A' P P' : M.Domai
   simp only [schema_read, φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_subset_iff] at tr
   have read := tr.mp (fun x hx => (power x).trans ⟨And.right, fun hs => ⟨hx, hs⟩⟩)
   exact fun x => ⟨fun hx => ⟨hY P' (hj.1.1.output_mem_of_pairMember hP) x hx,
-    (read x (hY P' (hj.1.1.output_mem_of_pairMember hP) x hx)).mp hx⟩, fun ⟨hx, hs⟩ => (read x hx).mpr hs⟩
+    by balance [Iff.mp, read, hY, hj.1.1.output_mem_of_pairMember]⟩, fun ⟨hx, hs⟩ => (read x hx).mpr hs⟩
 
 theorem sc_power_subset_l (hZF : M.Models ZF) {ω c X R A B P : M.Domain} (hω : M.IsOmega ω)
     (hX : M.TransitiveSet X) (hm : Smem_d (kp_pair_l (ZF.modelsKP hZF)) c X R)
@@ -283,7 +283,7 @@ theorem Sc_power_d.rank_l {Z α V : M.Domain} (h : Sc_power_d Z)
   intro A hA
   obtain_dep ⟨P, hP, spec⟩ := h A (hZ V hV A hA)
   have hPV := rank.subsets_mem_l hZ hV hα hA hP (fun B hB => ((spec B).mp hB).2)
-  exact ⟨P, hPV, fun B => ⟨fun hB => ⟨rank.transitive_l hZ hV P hPV B hB, ((spec B).mp hB).2⟩,
+  exact ⟨P, hPV, fun B => ⟨fun hB => ⟨by balance [rank.transitive_l] , ((spec B).mp hB).2⟩,
     fun ⟨hB, sub⟩ => (spec B).mpr ⟨hZ V hV B hB, sub⟩⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -326,7 +326,7 @@ theorem Sc_inaccessible_d.limit_l (hKP : M.Models KP) {ω X κ : M.Domain} (hX :
   let J := rt_pair_l hX nx hKP.1 hp
   simp only [sc_inaccessible_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_isRegularCardinal_iff J (rt_model_ext_l hKP.1 hX nx)] at h
-  exact (rt_limit_l hX nx hKP ⟨κ, hκ⟩).mp h.2.1.isLimitOrdinal
+  balance [Iff.mp, rt_limit_l, h.2.1.isLimitOrdinal]
 
 /-- 完整初等图传输原始公式，不把目标内部不可达性提升为背景不可达性。 -/
 theorem Sc_inaccessible_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ κ' : M.Domain}
@@ -407,7 +407,7 @@ theorem sc_v_inaccessible_l (hZF : M.Models ZF) {δ X ω κ : M.Domain}
     have pow : M.IsPowerSetOf P.val a.val := by
       intro B
       refine ⟨fun hb x hx => ?_, fun sub => ?_⟩
-      · exact (power ⟨B, ht P.val P.property B hb⟩).mp hb ⟨x, ht B (ht P.val P.property B hb) x hx⟩ hx
+      · exact (power ⟨B, ht P.val P.property B hb⟩).mp hb ⟨x, by balance [ht, P.val, P.property]⟩ hx
       · exact (power ⟨B, v_subset_mem_l I hX a.property sub⟩).mpr (fun x hx => sub x.val hx)
     have hPK := v_power_mem_l I hK hr.isLimitOrdinal (ZF.v_ordinal_mem_l I hZF hK ha) pow
     obtain_dep ⟨⟨f, hf⟩, not_bij⟩ := hs.2 a.val ha P.val pow
@@ -446,7 +446,7 @@ theorem Sc_inaccessible_d.rank_l (hZF : M.Models ZF) {ω X α V κ : M.Domain}
   have pq : ∀ a b, M.mem a V → M.mem b V → ∃ p, M.mem p V ∧ Pair_d M p a b := by
     intro a b ha hb
     obtain_dep ⟨p, hpx, pair⟩ := hp a b (hX V hV a ha) (hX V hV b hb)
-    exact ⟨p, rank.pair_mem_l hZF hX hV hα ha hb hpx pair, pair⟩
+    exact ⟨p, by balance [rank.pair_mem_l] , pair⟩
   let K := rt_pair_l ht nv hZF.1 pq
   let l (x : Q.Domain) : N.Domain := ⟨x.val, hX V hV x.val x.property⟩
   let k : Q.Domain := ⟨κ, hκ⟩
@@ -514,7 +514,7 @@ theorem Sc_inaccessible_d.of_rank_l (hZF : M.Models ZF) {ω X α V κ : M.Domain
   have pq : ∀ a b, M.mem a V → M.mem b V → ∃ p, M.mem p V ∧ Pair_d M p a b := by
     intro a b ha hb
     obtain_dep ⟨p, hpx, pair⟩ := hp a b (hX V hV a ha) (hX V hV b hb)
-    exact ⟨p, rank.pair_mem_l hZF hX hV hα ha hb hpx pair, pair⟩
+    exact ⟨p, by balance [rank.pair_mem_l] , pair⟩
   let I := rt_pair_l hX nx hZF.1 hp
   let J := rt_pair_l ht nv hZF.1 pq
   let l (x : Q.Domain) : N.Domain := ⟨x.val, hX V hV x.val x.property⟩
@@ -526,7 +526,7 @@ theorem Sc_inaccessible_d.of_rank_l (hZF : M.Models ZF) {ω X α V κ : M.Domain
   obtain_dep ⟨above, hr, hs⟩ := h
   have ho := (rt_ordinal_iff_l ht nv (ZF.modelsKP hZF) k).mp hr.1.1
   have cardinal : N.IsCardinal I (l k) := by
-    refine ⟨rt_ordinal_l hX nx (l k) ho, ?_⟩
+    refine ⟨by balance [rt_ordinal_l] , ?_⟩
     rintro μ hμ ⟨f, bf⟩
     have bf := (rt_bijection_l hX nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hp f μ (l k)).mp bf
     have hμV := ht κ hκ μ.val hμ
@@ -562,7 +562,7 @@ theorem Sc_inaccessible_d.of_rank_l (hZF : M.Models ZF) {ω X α V κ : M.Domain
   · intro a ha P power
     have haV := ht κ hκ a.val ha
     have bound : ∀ B, M.mem B P.val → M.MemberSubset B a.val := fun B hb z hz =>
-      (power ⟨B, hX P.val P.property B hb⟩).mp hb ⟨z, hX B (hX P.val P.property B hb) z hz⟩ hz
+      (power ⟨B, hX P.val P.property B hb⟩).mp hb ⟨z, by balance [hX, P.val, P.property]⟩ hz
     have hPV := rank.subsets_mem_l hX hV hα haV P.property bound
     have pow : Q.IsPowerSetOf ⟨P.val, hPV⟩ ⟨a.val, haV⟩ := fun B =>
       ⟨fun hb z hz => (power (l B)).mp hb (l z) hz,
@@ -776,7 +776,7 @@ theorem Sc_rank_size_d.rank_l (hZF : M.Models ZF) {X α V L : M.Domain}
       (hf : M.mem f X) (bf : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP hZF)) f μ W) :
       M.mem W V ∧ Vr_d V β W ∧ M.mem f V := by
     obtain_dep ⟨hW', hw'⟩ := rank.rank_l hZF hX hV hα hβ hW hw
-    exact ⟨hW', hw', rank.relation_mem_l hX hV hα hμ hW' hf (fn0_of_function_l (ZF.modelsKP hZF) bf.1.1).1⟩
+    exact ⟨hW', hw', by balance [rank.relation_mem_l, (fn0_of_function_l (ZF.modelsKP hZF) bf.1.1).1]⟩
   obtain_dep ⟨W, f, hW, hw, hf, bf⟩ := h.level
   obtain_dep ⟨hW', hw', hf'⟩ := move hL hL hW hw hf bf
   refine ⟨⟨W, f, hW', hw', hf', bf⟩, fun β hβ => ?_⟩
@@ -856,7 +856,7 @@ theorem Sc_inaccessible_closure_d.rank_l (hZF : M.Models ZF) {ω X α V : M.Doma
   intro L inaccessible
   obtain_dep ⟨regular, sizes⟩ := h L (inaccessible.of_rank_l hZF hX hp hV rank hα)
   obtain_dep ⟨_, hL, _⟩ := inaccessible
-  exact ⟨fun μ hμ f hf => regular μ hμ f (hX V hV f hf), sizes.rank_l hZF hX hV rank hα hL⟩
+  exact ⟨fun μ hμ f hf => regular μ hμ f (hX V hV f hf), by balance [sizes.rank_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -907,7 +907,7 @@ theorem sc_rank_limit_l {ω c X R L V x : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨α, hα, U, hU, hu, sub⟩ := ((cert x hxX).2.2.2).mp hx
   obtain_dep ⟨β, hβ, hαβ⟩ := limit.2.2 α hα
   obtain_dep ⟨W, hW, hw⟩ := (cert V hV).2.1.2.1 β hβ
-  exact_pack ⟨β, W, hβ, hX B hB W hW, sc_rank_stage_l hZF hω hX hm theory hV hB hF cert hβ hw,
+  exact_pack ⟨β, W, hβ, hX B hB W hW, by balance [sc_rank_stage_l] ,
     ((cert x hxX).2.2.1 β hβ W hW hw).mpr ⟨α, hαβ, U, hU, hu, sub⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -1016,7 +1016,7 @@ theorem sc_v_rank_size_l (hZFC : M.Models ZFC) {δ X ω L : M.Domain} (hω : M.I
   have hLδ := ZF.v_ordinal_height_l hZF hX hr.isCardinal.1 hL
   have history {α W} (ha : M.mem α δ) (hw : V_d I α W) : M.mem W X ∧ Vr_d X α W := by
     obtain_dep ⟨B, F, hB, hF, cert, _⟩ := vr_source_l hZF hX hδ ha hw
-    exact_pack ⟨ZF.v_mem_l I hZF hw hX ha, B, F, hB, hF, fun t _ => cert t⟩
+    exact_pack ⟨by balance [ZF.v_mem_l] , B, F, hB, hF, fun t _ => cert t⟩
   have owned {μ W f} (hμ : M.mem μ X) (hW : M.mem W X) (bf : M.IsSetBijectionFromTo I f μ W) : M.mem f X := by
     obtain_dep ⟨B, hB, μb, wb⟩ := v_joint_bound_l I hX hμ hW
     exact v_relation_mem_l I hX hδ hB (fun p hp => by
@@ -1030,7 +1030,7 @@ theorem sc_v_rank_size_l (hZFC : M.Models ZFC) {δ X ω L : M.Domain} (hω : M.I
   obtain_dep ⟨hW, rank⟩ := history (hδ.1.transitive L hLδ α hα) hw
   obtain_dep ⟨ξ, hξ, bound⟩ := ZFC.inaccessible_level_small_l I hZFC hω above hr hs hα hw
   obtain_dep ⟨μ, f, hμ, _, bf⟩ := ZF.small_enumeration_l I hZF hr.isCardinal hξ bound
-  exact_pack ⟨W, μ, f, hW, rank, hμ, owned (ht L hL μ hμ) hW bf, bf⟩
+  exact_pack ⟨W, μ, f, hW, rank, hμ, by balance [owned, ht] , bf⟩
 
 theorem sc_v_inaccessible_closure_l (hZFC : M.Models ZFC) {δ X ω : M.Domain} (hω : M.IsOmega ω)
     (hδ : M.IsLimitOrdinal δ) (hX : V_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ X) :

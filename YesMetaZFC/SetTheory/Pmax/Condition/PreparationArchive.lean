@@ -122,7 +122,7 @@ theorem co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.Doma
     · intro h
       refine ⟨fun x hx => ?_,fun C hC => ?_⟩
       · obtain ⟨y,hy,rfl⟩ := (kf X x).mp hx
-        exact mem.mpr (h.1 y hy)
+        balance [mem.mpr, h.1]
       · obtain ⟨D,rfl⟩ := cover (e a) C hC.1.1
         obtain_dep ⟨y,yx,yd⟩ := h.2 D ((club (e a) D).mpr hC)
         exact ⟨k y,mem.mpr yx,mem.mpr yd⟩
@@ -139,7 +139,7 @@ theorem co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.Doma
       Formula.satisfies (image_env_l e ρ) φ ∧
         Formula.satisfies (image_env_l k (image_env_l e ρ)) φ := by
     have hE := (delta0_image_l e ei ef δ ρ).mp ((delta0_image_l a ai af δ ρ).mpr h)
-    exact ⟨hE,(delta0_image_l k ki kf δ (image_env_l e ρ)).mp hE⟩
+    exact ⟨hE,by balance [Iff.mp, delta0_image_l, image_env_l]⟩
   let x : Fin 29 → L.Domain := fun i => ⟨v i,inside i⟩
   let y : L.Domain := ⟨q,old⟩
   let ρ : Env L 29 := ⟨x,fun _ => x 0⟩
@@ -157,9 +157,9 @@ theorem co_preparation_archive_l {ω χ H a D C K N c d R S f Q T p q U : M.Doma
   have same := il_ns_image_l k ki kf (ext_extensional_l A G) (cover (e (x 18))) (stat (x 18)) jJ jJ'
   refine_pack ⟨e,k,ei,ef,ki,kf,kv,fun a₀ => (ev a₀).trans (weak_ground_value_image_l wL wf a af a₀),
     cover,stat,⟨t₀,D₀,tn,tD,dTrans,dRange⟩,?_,?_,h.1,h.2,?_,?_,J,jJ,same.symm ▸ jJ'⟩
-  · exact (rt_tuple0_sat_l (ext_extensional_l W (G ∘ j)) (image_env_l e η) s (.bound 0)).mp hT.1
-  · exact (rt_tuple0_sat_l (ext_extensional_l A G) (image_env_l k (image_env_l e η)) s (.bound 0)).mp hT.2
-  · exact (co_c1_last0_sat_l (ext_extensional_l W (G ∘ j)) (image_env_l e ρ) t).mp hL.1
+  · balance [Iff.mp, rt_tuple0_sat_l, ext_extensional_l, G, hT.1]
+  · balance [Iff.mp _ hT.2, rt_tuple0_sat_l, (ext_extensional_l A G)]
+  · balance [Iff.mp, co_c1_last0_sat_l, ext_extensional_l, G, hL.1]
   · exact (co_c1_last0_sat_l (ext_extensional_l A G) (image_env_l k (image_env_l e ρ)) t).mp hL.2
 
 end YesMetaZFC.SetTheory.Pmax

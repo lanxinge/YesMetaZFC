@@ -72,7 +72,7 @@ theorem two_step_extension_over_l (Z : M.Models ZF) {B R z : M.Domain} (O : Cond
   have iso : Miso_over_d (extension_l M Z C S C (Compose_generic_d M B R z C G U))
       (extension_l E ZE Q T Q U) (Gval_d M C S C (Compose_generic_d M B R z C G U))
       (fun a => Gval_d E Q T Q U (j a)) :=
-    ⟨f, mem, inj, onto, curry_ground_l O Z gen step K generic composed f values inj hb j checks⟩
+    ⟨f, mem, inj, onto, by balance [curry_ground_l]⟩
   exact_pack ⟨C, S, _, order, composed, iso.trans_l (trim.comp_l j)⟩
 
 end YesMetaZFC.Model.Forcing.Internal

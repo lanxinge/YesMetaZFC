@@ -19,7 +19,7 @@ theorem Vr_d.absolute_l (hKP : M.Models KP) {Z α V : M.Domain}
   apply vc_sound_l hKP (B := B) (F := F)
   intro t
   by_cases ht : M.mem t Z
-  · exact cert t ht
+  · balance [cert]
   · have outside β W (hW : M.mem W Z) : Vc_step_d β B F W t := by
       refine iff_of_false (fun hx => ht (trans W hW t hx)) ?_
       rintro ⟨γ,_,U,hU,_,sub⟩

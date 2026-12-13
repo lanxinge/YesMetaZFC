@@ -117,7 +117,7 @@ theorem val_eq_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
           apply (hr d).mpr
           rw [e]
           exact (val_mem_l _ _ _).mpr ⟨d, hd, rfl⟩
-  exact he G.root H.root
+  balance [he]
 
 theorem val_mem_iff_l (U : Filter_l 𝔹.toBA_alg) (hU : U.Maximal_l)
     (G H : BV_graph.{u, v} B) (h : Name_generic_l 𝔹 U G H) :

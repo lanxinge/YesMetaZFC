@@ -21,7 +21,7 @@ private theorem args_bound {Γ Δ : List sort_m} {k : Nat} : ∀ {l : List sort_
     args_code nat_sym ts < k → ∃ q : Arguments (fin_l k) Γ Δ l, (all_l k).args q = ts
   | _, .nil, _ => ⟨.nil,rfl⟩
   | _, .cons t ts, h => by
-    obtain ⟨x,rfl⟩ := term_bound t (Nat.lt_trans (left_lt _ _ : tm_code nat_sym t < _) h)
+    obtain ⟨x,rfl⟩ := by balance [term_bound, Nat.lt_trans, left_lt]
     obtain ⟨xs,rfl⟩ := args_bound ts (Nat.lt_trans (right_lt _ _ : args_code nat_sym ts < _) h)
     exact ⟨.cons x xs,rfl⟩
 end

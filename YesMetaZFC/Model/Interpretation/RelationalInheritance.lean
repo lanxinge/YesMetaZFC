@@ -80,6 +80,6 @@ theorem specification_regraph {ℳ : Structure.{0,0,0,x} τ}
     (hSpec : FunctionSpecification source symbol spec args output) :
     FunctionSpecification target symbol spec args output := by
   rw [FunctionSpecification, function_regraph I functions relations source hSource target hTarget symbol hGraph args]
-  exact hSpec.trans (transfer_regraph I functions relations source hSource target hTarget spec hTranslate (.cons output args))
+  balance [hSpec.trans, transfer_regraph]
 
 end YesMetaZFC.Automation.RelationalTranslation

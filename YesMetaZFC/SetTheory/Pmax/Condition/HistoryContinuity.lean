@@ -52,7 +52,7 @@ theorem co_history_critical_continuous_l {ω α T Q G z c X R κ F : M.Domain}
         exact ⟨fun ij => ((dom i).mp (inside i ij)).imp fun a ia => (cut.2 i a).mpr ⟨ij,ia⟩,
           fun ⟨a,ia⟩ => ((cut.2 i a).mp ia).1⟩
       · intro i ij a ia
-        exact inc.1.2 i (inside i ij) a ((cut.2 i a).mp ia).2
+        balance [inc.1.2, inside, ((cut.2 i a).mp ia).2]
     have ur i a : Rd_entry_d i a U ↔ M.mem i j ∧ ∃ p, It_map_d G' z i p ∧ Rd_entry_d κ a p := by
       constructor
       · intro ia
@@ -160,7 +160,7 @@ theorem co_history_geometry_l {ω α T Q G z c X R κ J P H : M.Domain}
   obtain_dep ⟨fix,cont⟩ := co_history_critical_continuous_l Z hw diag linear zero zc root.model.1 inc read stage limits
     (fun i k g a x sk ig ia xa => by
       obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,h,_⟩ := succ i k g a sk ig ia
-      exact h x xa)
+      balance [h])
   exact ⟨F,inc,read,fix,cont⟩
 
 /-- 原临界点表及其尾腿固定性。 -/
@@ -247,7 +247,7 @@ theorem co_history_filter_inside_l {ω α T Q G z c X R κ J P H i k l p r a W e
     refine ⟨fun AC => ?_,fun AU => ?_⟩
     · obtain_dep ⟨AW,h⟩ := (cut A).mp AC
       obtain_dep ⟨y,_,Ay,ay⟩ := (val A).mp h
-      exact (seed A y AW Ay).mp ay
+      balance [Iff.mp, seed]
     · have AW := sub A AU
       obtain_dep ⟨y,yY,Ay⟩ := rmap.1.1.2.2 A (trB W (m.1.1.output_mem_of_pairMember pW) A AW)
       exact (cut A).mpr ⟨AW,(val A).mpr ⟨y,yY,Ay,(seed A y AW Ay).mpr AU⟩⟩)

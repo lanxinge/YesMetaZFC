@@ -46,7 +46,7 @@ theorem il_height_frame_l (Z : M.Models ZF) (d : Nat) {ω : M.Domain} (hw : M.Is
     obtain_dep ⟨β,f,oβ,fn,_,read⟩ := ZF.rk_image_l I Z hS.1
     refine_pack ⟨S,β,f,hS.2.1,hS.1,oβ,fn0_of_function_l K fn,?_⟩
     intro x _ y _ i _ j _ xy xi yj
-    exact ZF.rk_member_l I Z ((read x i).mp xi).2 ((read y j).mp yj).2 xy) hw A
+    balance [ZF.rk_member_l, ((read x i).mp xi).2, ((read y j).mp yj).2]) hw A
   obtain_dep ⟨X,union⟩ := KP.exists_unionOfTwo K θ A
   exact_pack ⟨A,ν,μ,θ,X,tr,wp,vp,tower,budget,union⟩
 
@@ -120,7 +120,7 @@ theorem il_height_basis_l (d : Nat) {ω D c R : M.Domain}
   have jsub {x y : N.Domain} (sub : N.MemberSubset x y) : E.MemberSubset (j x) (j y) := by
     intro t ht
     obtain ⟨b,hb,rfl⟩ := (jf x t).mp ht
-    exact jm.mpr (sub b hb)
+    balance [jm.mpr, sub]
   obtain_dep ⟨V₀,V₁,V₂,ranks⟩ := il_archive_budget_image_l M₀ Z aw a ai af frame.budget
   have oθ := image_ordinal_l j ji jf W.1 (fun _ => KP.mem_minimal_exists_d K') frame.budget.2.2.2.2.2.1
   have trA := image_transitive_l j jf frame.transitive
@@ -249,7 +249,7 @@ theorem il_height_stage_l {ω Ω z c X R κ J P α i D c₀ R₀ : M.Domain}
     have ims {a b : E.Domain} (h : E.MemberSubset a b) : M.MemberSubset (e a) (e b) := by
       intro x hx
       obtain ⟨y,hy,rfl⟩ := (ef a x).mp hx
-      exact em.mpr (h y hy)
+      balance [em.mpr, h]
     let fix' := fixed.map (il_fixed_image_m e ef)
     have efixed : ∀ q ∈ fix', ∃ a, (q.1,a) ∈ il_height_slots_m (e w) (e (s 0)) (e (s 1)) (e (s 2))
         (e (s 3)) (e (s 4)) (e (s 5)) (e (s 6)) (e (s 7)) ∧ Rd_entry_d q.2.val a (e k) := by

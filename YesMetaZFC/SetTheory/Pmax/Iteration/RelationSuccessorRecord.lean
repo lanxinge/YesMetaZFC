@@ -79,7 +79,7 @@ theorem il_succ_record0_exists_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.
   obtain_dep ⟨u,v,_,cut,id,_,check⟩ := (il_succ0_normal_l Z hw src κX kX th unif prod ops codes sizeX).mp h
   let w (i : Fin 20) : M.Domain := Fin.addCases (m := 12) (n := 8) (motive := fun _ => M.Domain) u v i
   obtain_dep ⟨p,rec⟩ := rt_tuple_exists_l kp w
-  refine ⟨p,fun S tr hp => ⟨w,Rt_tuple_d.members_l (k := 19) (v := w) rec tr hp,rec,?_,?_,?_,?_⟩⟩
+  refine ⟨p,fun S tr hp => ⟨w,by balance [Rt_tuple_d.members_l] ,rec,?_,?_,?_,?_⟩⟩
   · exact fun x hx => (src.2.2.2 x κ ((cut x).mp hx)).1
   · exact fun x _ => cut x
   · exact fun x hx => (id x x).mpr ⟨hx,rfl⟩

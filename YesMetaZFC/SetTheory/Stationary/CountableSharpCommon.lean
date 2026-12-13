@@ -38,7 +38,7 @@ theorem cc_common_model_l (z : E.Models ZF) {P S R : E.Domain} (tr : E.Transitiv
     intro a ha b hb
     obtain ⟨a,ha₀,rfl⟩ := (jf P a).mp ha
     obtain ⟨b,hb₀,rfl⟩ := (jf a b).mp hb
-    exact mem.mpr (tr a ha₀ b hb₀)
+    balance [mem.mpr, tr]
   obtain_dep ⟨c,W,model,rel⟩ := smdl_membership_l I zF ⟨j S,mem.mpr sP⟩
   let src : Smem_d I c (j P) W := ⟨model,rel⟩
   let Q' := smdl_structure_l I (R := W) src.1.2.1
@@ -124,7 +124,7 @@ theorem cc_common_model_l (z : E.Models ZF) {P S R : E.Domain} (tr : E.Transitiv
       obtain_dep ⟨b,hb,eq⟩ := (jf P a.val).mp a.property
       exact ⟨b,hb,(ord_map (ZF.modelsKP z) zf j ji jf b).mpr (eq.symm ▸ ((same a) ▸ ox)),eq.trans (same a).symm⟩
     · rintro ⟨a,ha,oa,rfl⟩
-      exact ⟨cover _ (mem.mpr ha),(ord_map (ZF.modelsKP z) zf j ji jf a).mp oa⟩
+      exact ⟨cover _ (mem.mpr ha),by balance [Iff.mp, ord_map, ZF.modelsKP]⟩
   exact_pack ⟨T,L,tt,cover,lEq ▸ ran L₀,lmem,ordinals,nt,zt⟩
 
 end YesMetaZFC.SetTheory.Stationary
@@ -298,7 +298,7 @@ theorem cr_common_sharp_at_l (z : E.Models ZF) (zF : F.Models ZF)
     obtain_dep ⟨l',checks,full,inj⟩ := check_map_l O Z gen hp
     have eq : l' = k := funext fun a => (gval_check_map_l O Z gen hp l' checks a (k a)).mp (kg a)
     subst l'
-    exact (image_member_l k inj full).mpr δm
+    balance [Iff.mpr, image_member_l]
   obtain_dep ⟨_,_,leftShort⟩ := short
   obtain_dep ⟨δ₀,_,_,copy,_,_,_,hw,ha,hδ,hB,_,_,left⟩ :=
     cr_sharp_left_model_l hZFC h z zF rel trD rank tLim αt wc rc dc zb leftShort j ji jf tr dX zX

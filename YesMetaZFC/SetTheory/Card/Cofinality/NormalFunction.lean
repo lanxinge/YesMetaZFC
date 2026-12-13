@@ -33,8 +33,7 @@ theorem ZF.normal_cofinal_l (Z : M.Models ZF) {n} (φ : BinarySchema n) (ρ : En
   intro i hi b ib
   obtain ⟨j, hj, ij⟩ := lim.2.2 i hi
   obtain ⟨c, cr, jc⟩ := ff.2.2 j hj
-  exact (un b).mpr ⟨c, cr, normal.2.1 i j (lim.1.mem hi) (lim.1.mem hj) ij b c
-    ((fr i b).mp ib).2 ((fr j c).mp jc).2⟩
+  exact (un b).mpr ⟨c, cr, by balance [normal.2.1, lim.1.mem, And.right, Iff.mp, fr]⟩
 
 /-- 在每个极限指标处，整张 Aleph 表共尾。 -/
 theorem ZF.aleph_limit_cofinal_l (Z : M.Models ZF) {ω α β} (wc : M.IsCardinal I ω)
@@ -47,7 +46,7 @@ theorem ZF.aleph_limit_cofinal_l (Z : M.Models ZF) {ω α β} (wc : M.IsCardinal
     funext fun i => funext fun b => propext (BinarySchema.denote_aleph_iff I Z.1 ρ i b)
   have normal : M.IsNormalOrdinalFunction (φ.denote ρ) := by
     rw [rel]
-    exact ZF.aleph_isNormalOrdinalFunction Z I wc
+    balance [ZF.aleph_isNormalOrdinalFunction]
   simpa only [rel] using ZF.normal_cofinal_l I Z φ ρ normal lim
     (show φ.denote ρ α β from rel.symm ▸ aleph)
 
@@ -61,7 +60,7 @@ theorem ZF.ordinal_add_limit_cofinal_l (Z : M.Models ZF) {a b c} (ao : M.IsOrdin
     funext fun i => funext fun v => propext (BinarySchema.denote_ordinalAddition_iff I Z.1 ρ i v)
   have normal : M.IsNormalOrdinalFunction (φ.denote ρ) := by
     rw [rel]
-    exact ZF.ordinalAddition_isNormalOrdinalFunction Z I ao
+    balance [ZF.ordinalAddition_isNormalOrdinalFunction]
   obtain ⟨f, cof, _⟩ := ZF.normal_cofinal_l I Z φ ρ normal lim
     (show φ.denote ρ b c from rel.symm ▸ add)
   exact ⟨f, cof⟩

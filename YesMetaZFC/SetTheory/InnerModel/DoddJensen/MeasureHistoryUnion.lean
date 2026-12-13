@@ -159,7 +159,7 @@ theorem dj_history_union_l (Z : M.Models ZF) {D X V α : M.Domain} (lim : M.IsLi
     refine ⟨order, funcs 0, qd, ?_, funcs 1, gd, ?_, ?_, ?_⟩
     · intro i c ic
       obtain_dep ⟨β, v, _, hv, ic⟩ := (part 0 i c).mp ic
-      exact hv.diagram.models i c ic
+      balance [hv.diagram.models]
     · intro i j f c Y R d W S ij ic jd sy sw
       obtain_dep ⟨β, v, hb, hv, hj⟩ := cofinal j (order.bound i j (bound ij)).2
       have hi := earlier hv hj (bound ij)
@@ -168,11 +168,10 @@ theorem dj_history_union_l (Z : M.Models ZF) {D X V α : M.Domain} (lim : M.IsLi
         ((fixed hb hv 0 j d ((hv.diagram.model_domain j).mp hj)).mp jd) sy sw
     · intro i f ii
       obtain_dep ⟨β, v, hb, hv, hi⟩ := cofinal i (order.bound i i (bound ii)).2
-      exact hv.diagram.identity i f ((maps hb hv hi).mp ii)
+      balance [hv.diagram.identity, Iff.mp, maps]
     · intro i j l f g r ij jl il
       obtain_dep ⟨β, v, hb, hv, hl⟩ := cofinal l (order.bound j l (bound jl)).2
-      exact hv.diagram.comp i j l f g r ((maps hb hv (earlier hv hl (bound jl))).mp ij)
-        ((maps hb hv hl).mp jl) ((maps hb hv hl).mp il)
+      balance [hv.diagram.comp, Iff.mp, maps, earlier, bound]
   refine ⟨L, F 0, F 1, F 2, F 3, diag, linear, funcs 2, kd, funcs 3, ud, ?_, ?_, ?_, ?_, ?_⟩
   · intro i a Y W c R s
     obtain_dep ⟨β, v, hb, hv, hi⟩ := cofinal i (stage_mem s)

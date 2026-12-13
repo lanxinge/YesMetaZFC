@@ -99,8 +99,8 @@ theorem ja_rel_mem_l (Z : M.Models ZF) {A α C d U B R : M.Domain} (oa : M.IsOrd
     intro a ha
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl
-    · exact ja_transitive_enclosure_l Z hC uC
-    · exact ja_transitive_enclosure_l Z hC bC)
+    · balance [ja_transitive_enclosure_l]
+    · balance [ja_transitive_enclosure_l])
   let φ : Delta0UnarySchema 2 := {
     code := closedₛ ra_rel_pair_m (.bound 2) (.bound 1) .newest
     delta0 := deltaₛ ra_rel_pair_delta_l .. }
@@ -172,8 +172,8 @@ theorem ja_s1_witness_local_l (Z : M.Models ZF) {ω A B α C d R u a i s x l F r
       intro y h
       simp only [List.mem_cons, List.not_mem_nil, or_false] at h
       rcases h with rfl | rfl
-      · exact ja_transitive_enclosure_l Z hC sC
-      · exact ja_transitive_enclosure_l Z hC hx)
+      · balance [ja_transitive_enclosure_l]
+      · balance [ja_transitive_enclosure_l])
     have us := inside s (by simp)
     have uU := sub u u₀u
     have xU := inside x (by simp)

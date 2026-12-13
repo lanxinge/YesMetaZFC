@@ -77,7 +77,7 @@ theorem co_critical_trace_l {ω α T Q G z c X R κ : M.Domain}
     exact (diag.elementary z i p c X R d Y S zp zc id src dst).1.1.1.2 κ a b ka kb
   obtain ⟨Y,hY⟩ := ZF.exists_functionalImage Z φ ρ α total (fun i a b ha hb => by
     obtain_dep ⟨p,hp,_⟩ := (sat i a).mp ha
-    exact unique i (diag.order.bound z i (diag.map_bound_l Z hp)).2 a b ha hb)
+    balance [unique, (diag.order.bound z i (diag.map_bound_l Z hp)).2])
   obtain_dep ⟨F,fn,read⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total unique
     (fun i a hi ha => (hY a).mpr ⟨i,hi,ha⟩)
   exact ⟨F,⟨diag.order.ordinal,fn.1,fn.2.1⟩,fun i a => (read i a).trans (and_congr_right fun _ => sat i a)⟩
@@ -152,7 +152,7 @@ theorem co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r : M.Domain}
     have iα := bound i a ia
     have ot := seq.2 i iα a ia
     obtain_dep ⟨e,U,L,ie,_,si⟩ := stage i iα
-    refine_balance [It_cone_d.fixed_l (K := a), si.1]
+    refine_balance [It_cone_d.fixed_l, si.1]
     intro k kα
     have later : ∃ j, M.mem j α ∧ Rd_entry_d k j T ∧ Rd_entry_d i j T := by
       rcases diag.order.ordinal.wellOrder.linear.compare k kα i iα with eq | ki | ik
@@ -164,12 +164,12 @@ theorem co_critical_limit_l {ω α T Q G z c X R κ F d Y S P b r : M.Domain}
     obtain_dep ⟨g,ig⟩ := diag.map_l Z ij
     obtain_dep ⟨e',V,W,je,vt,sj⟩ := stage j jα
     have emb := diag.elementary i j g e U L e' V W ig ie je si.1 sj.1
-    refine_pack ⟨j,g,e',V,W,jα,kj,ig,je,sj.1,ot.transitive,fun x hx => ⟨x,fix i j g a x ig ia hx⟩,?_⟩
+    refine_pack ⟨j,g,e',V,W,jα,kj,ig,je,sj.1,ot.transitive,fun x hx => ⟨x,by balance [fix]⟩,?_⟩
     intro x y xa xy v
     have xx := fix i j g a x ig ia xa
     have ey := emb.1.1.1.2 x y x xy xx
     subst y
-    exact ⟨fun h => ⟨v,((sj.2 v x).mp h).2.2,fix i j g a v ig ia (ot.transitive x xa v ((sj.2 v x).mp h).2.2)⟩,
+    exact ⟨fun h => ⟨v,((sj.2 v x).mp h).2.2,by balance [fix, ot.transitive, ((sj.2 v x).mp h).2.2]⟩,
       fun ⟨w,wx,wv⟩ => by
         have eq := emb.1.1.1.2 w v w wv (fix i j g a w ig ia (ot.transitive x xa w wx))
         subst v

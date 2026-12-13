@@ -139,9 +139,7 @@ theorem falsum_of_numeral_equality
     {left right : Nat}
     (hNe : left ≠ right)
     (hEquality : Γ ⊢ₘ[T] numₘ(left) ≐ₘ numₘ(right)) :
-    Γ ⊢ₘ[T] Formula.falsum :=
-  FirstOrder.Derives.neg_elim hEquality
-    (numeral_ne_context C hNe)
+    Γ ⊢ₘ[T] Formula.falsum := by balance [FirstOrder.Derives.neg_elim, numeral_ne_context]
 
 /-! ## 有限前缀反演 -/
 
@@ -161,8 +159,7 @@ theorem nat_sequence_step_value_elim
     Γ ⊢ₘ[T] conclusion := by
   refine_balance [C.member_elim]
   intro accumulator hAccumulator
-  apply C.member_elim bound value conclusion
-    (FirstOrder.Derives.context_weaken_cons hValue)
+  refine_balance [C.member_elim bound, FirstOrder.Derives.context_weaken_cons]
   intro item hItem
   have hPreviousEq : (value ≐ₘ numₘ(item)) :: (previous ≐ₘ numₘ(accumulator)) :: Γ
       ⊢ₘ[T] previous ≐ₘ numₘ(accumulator) :=
@@ -404,20 +401,16 @@ theorem nat_sequence_code_condition_unique_of_code_equality
             (sequence.weakenFree SetSort.set)
             nat_sequence_trace_term (numₘ(index)) := by
         intro index hIndex
-        have hIndexDomain := row_index_mem_of_domain S.toArithmeticSupport
-          (sequence.weakenFree SetSort.set) length index hDomainXi hIndex
-        balance [nat_sequence_code_step_condition_at, SetSort.set, P.step]
+        balance [nat_sequence_code_step_condition_at, SetSort.set, P.step, row_index_mem_of_domain,
+          S.toArithmeticSupport]
       have hValueReplay : ∀ index, index < length →
           Ξ ⊢ₘ[T]
             ((sequence.weakenFree SetSort.set) ·ₘ numₘ(index)) ∈ₘ numₘ(bound) := by
         intro index hIndex
         have hIndexDomain := row_index_mem_of_domain S.toArithmeticSupport
           (sequence.weakenFree SetSort.set) length index hDomainXi hIndex
-        have hValueCode := nat_sequence_value_code_bound_at
-          (sequence.weakenFree SetSort.set)
-          (code.weakenFree SetSort.set) (numₘ(index))
-          hValueBoundXi hIndexDomain
-        balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality]
+        balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality,
+          nat_sequence_value_code_bound_at, SetSort.set, code.weakenFree]
       have hTraceData := sequence_trace_numeral_data S.toArithmeticSupport
         (sequence.weakenFree SetSort.set) nat_sequence_trace_term
         (code.weakenFree SetSort.set) length bound hDomainXi hCodeEqualityXi

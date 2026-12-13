@@ -30,7 +30,7 @@ theorem s1_graph_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X 
       obtain_dep ⟨y, hy, hp⟩ := (sat x p).mp hp
       obtain_dep ⟨z, hz, hq⟩ := (sat x q).mp hq
       have he := hu x hx y z hy hz; subst z
-      exact kpair_unique_l M hKP.1 hp hq)
+      balance [kpair_unique_l, hKP.1])
   exact ⟨F, fun p => (hf p).trans (exists_congr fun x => and_congr_right fun _ => sat x p)⟩
 
 end YesMetaZFC.SetTheory.KP

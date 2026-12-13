@@ -195,10 +195,10 @@ theorem pf_countable_with_l (hZF : M.Models ZF) {ω A B J n t H} (hB : Baire_d I
       cases b
       · intro i p hip
         obtain_dep ⟨c, hc, _⟩ := (hH.2.2.2 i p hip).2
-        exact (ev (pf_code_l I hH hip) hc hxB).mpr (hv i c ((eg i c).mpr ⟨p, hip, hc⟩))
+        balance [Iff.mpr, ev, pf_code_l, (hv i c ((eg i c).mpr ⟨p, hip, hc⟩))]
       · obtain_dep ⟨i, c, hic, hv⟩ := hv
         obtain_dep ⟨p, hip, hc⟩ := (eg i c).mp hic
-        exact ⟨i, p, hip, (ev (pf_code_l I hH hip) hc hxB).mpr hv⟩
+        exact ⟨i, p, hip, by balance [Iff.mpr, ev, pf_code_l]⟩
     · rintro ⟨hxB, hv⟩
       apply (pev_mem_l I hZF hB.1 hk).mpr
       apply (ev hcode hq hxB).mpr
@@ -207,10 +207,10 @@ theorem pf_countable_with_l (hZF : M.Models ZF) {ω A B J n t H} (hB : Baire_d I
       cases b
       · intro i c hic
         obtain_dep ⟨p, hip, hc⟩ := (eg i c).mp hic
-        exact (ev (pf_code_l I hH hip) hc hxB).mp (hv i p hip)
+        balance [Iff.mp, ev, pf_code_l, (hv i p hip)]
       · obtain_dep ⟨i, p, hip, hv⟩ := hv
         obtain_dep ⟨c, hc, _⟩ := (hH.2.2.2 i p hip).2
-        exact ⟨i, c, (eg i c).mpr ⟨p, hip, hc⟩, (ev (pf_code_l I hH hip) hc hxB).mp hv⟩
+        exact ⟨i, c, (eg i c).mpr ⟨p, hip, hc⟩, by balance [Iff.mp, ev, pf_code_l]⟩
   · obtain_dep ⟨d, q, K, _, hq, hcode, hk, val⟩ := build (!b)
     have ev {p c x} (hc : Pc_d I ω A n t p) (hp : Ppack_d I p n t c) (hx : M.mem x B) :
         Pev_d I ω A B J p x ↔ ¬ Pm_d I ω A B J n c x :=
@@ -229,7 +229,7 @@ theorem pf_countable_with_l (hZF : M.Models ZF) {ω A B J n t H} (hB : Baire_d I
         apply hv ((val x).mpr ⟨hxB, ?_⟩)
         intro i c hic
         obtain_dep ⟨p, hip, hc⟩ := (eg i c).mp hic
-        exact Classical.byContradiction (fun h => he ⟨i, p, hip, (ev (pf_code_l I hH hip) hc hxB).mpr h⟩)
+        exact Classical.byContradiction (fun h => he ⟨i, p, hip, by balance [Iff.mpr, ev, pf_code_l]⟩)
     · rintro ⟨hxB, hv⟩
       apply (pev_mem_l I hZF hB.1 hk).mpr
       apply (ev hcode hq hxB).mpr
@@ -533,9 +533,9 @@ theorem fd_op_l (hZF : M.Models ZF) {ω A B J n t H V x} (hω : M.IsOmega ω)
   cases b
   · refine ⟨fun hall i K hi => ?_, fun hall i p hip => ?_⟩
     · obtain_dep ⟨p, hip, hk⟩ := (hv.2 i K).mp hi
-      exact (pev_mem_l I hZF hω hk).mpr (hall i p hip)
+      balance [Iff.mpr, pev_mem_l, (hall i p hip)]
     · obtain_dep ⟨K, hk, _⟩ := pden_exists_unique_l I hZF (B := B) (J := J) hω (pc_code_l I (pf_code_l I h hip))
-      exact (pev_mem_l I hZF hω hk).mp (hall i K ((hv.2 i K).mpr ⟨p, hip, hk⟩))
+      balance [Iff.mp, pev_mem_l, (hall i K ((hv.2 i K).mpr ⟨p, hip, hk⟩))]
   · exact ⟨fun ⟨i, p, hip, K, hk, hx⟩ => ⟨i, K, (hv.2 i K).mpr ⟨p, hip, hk⟩, hx⟩,
       fun ⟨i, K, hi, hx⟩ => ((hv.2 i K).mp hi).elim fun p hp => ⟨i, p, hp.1, K, hp.2, hx⟩⟩
 
@@ -623,7 +623,7 @@ theorem ps_project_l (hZF : M.Models ZF) {ω A B J n m K L} (hB : Baire_d I ω B
   obtain_dep ⟨R, hr, hRK⟩ := (ps_succ_l I hZF hB.1 hn hm).mp hk
   obtain_dep ⟨f, hf, ef⟩ := ac_graph_l I hZF hB hA hJ
   obtain_dep ⟨S, hs⟩ := ip_exists_l I hZF B f R
-  refine (ps_succ_l I hZF hB.1 hn hm).mpr ⟨S, pp_pull_l I hZF hB hA ha hJ hn hf hr hs, fun x => ⟨?_, ?_⟩⟩
+  refine (ps_succ_l I hZF hB.1 hn hm).mpr ⟨S, by balance [pp_pull_l] , fun x => ⟨?_, ?_⟩⟩
   · intro hx
     obtain_dep ⟨hxB, y, p, hyB, hpB, hxy, hpK⟩ := (hl x).mp hx
     obtain_dep ⟨_, z, q, hzB, hqB, hpz, hqR⟩ := (hRK p).mp hpK
@@ -650,7 +650,7 @@ theorem pp_all_l (hZF : M.Models ZF) {ω A B J n m K L} (hB : Baire_d I ω B)
   obtain_dep ⟨V, hv⟩ := pr_exists_l I hZF B J D
   obtain_dep ⟨U, hu⟩ := cm_exists_l (ZF.modelsKP hZF) B V
   have hall := all_compl_l I (cm_symm_l (ps_subset_l I hd) hk) hv hu
-  exact all_unique_l I hZF.1 hall hl ▸ ⟨V, ps_project_l I hZF hB hA ha hJ hn hm hd hv, hu⟩
+  exact all_unique_l I hZF.1 hall hl ▸ ⟨V, by balance [ps_project_l] , hu⟩
 
 /-- 对已有正层 Σ 码加存在量词，直接返回同层实际码和解释。 -/
 theorem pc_project_l (hZF : M.Models ZF) {ω A B J n m z p K} (hB : Baire_d I ω B)
@@ -878,10 +878,10 @@ theorem universal_an_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
   obtain_dep ⟨f, hf, ef⟩ := ai_graph_l I hZF hB hA hJ
   obtain_dep ⟨D, hd⟩ := ip_exists_l I hZF B f C
   obtain_dep ⟨U, hu⟩ := pr_exists_l I hZF B J D
-  refine ⟨U, (an_proj_l I).mpr ⟨D, borel_pull_l I hZF hB.1 hA ha hf cb hd, hu⟩, fun K hk => ?_⟩
+  refine ⟨U, (an_proj_l I).mpr ⟨D, by balance [borel_pull_l, hB.1] , hu⟩, fun K hk => ?_⟩
   obtain_dep ⟨R, hr, hp⟩ := (an_closed_l I hZF hB hA ha hJ).mp hk
   obtain_dep ⟨p, hs⟩ := universal R hr
-  exact ⟨p, sect_project_l I hZF hB hJ ef hd hu hs hp⟩
+  exact ⟨p, by balance [sect_project_l]⟩
 
 theorem us_one_l (hZF : M.Models ZF) {ω A B J o} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
@@ -936,7 +936,7 @@ theorem universal_pp_l (hZF : M.Models ZF) {ω A B J n} (hB : Baire_d I ω B)
   obtain_dep ⟨U, hu⟩ := cm_exists_l (ZF.modelsKP hZF) B V
   refine ⟨U, ⟨V, hv.1, hu⟩, fun K ⟨L, hl, hk⟩ => ?_⟩
   obtain_dep ⟨p, hp⟩ := hv.2 L hl
-  exact ⟨p, sect_compl_l I hZF hB hJ hp hu hk⟩
+  exact ⟨p, by balance [sect_compl_l]⟩
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -956,7 +956,7 @@ theorem pp_step_ps_l (hZF : M.Models ZF) {ω A B J n m K} (hB : Baire_d I ω B)
   obtain_dep ⟨f, hf, ef⟩ := fst_graph_l I hZF hB hA hJ
   obtain_dep ⟨V, hv⟩ := ip_exists_l I hZF B f K
   have bound : M.MemberSubset K B := hk.elim fun _ h => fun x hx => ((h.2 x).mp hx).1
-  refine (ps_succ_l I hZF hB.1 hn hm).mpr ⟨V, pp_pull_l I hZF hB hA ha hJ hn hf hk hv, fun x => ⟨?_, ?_⟩⟩
+  refine (ps_succ_l I hZF hB.1 hn hm).mpr ⟨V, by balance [pp_pull_l] , fun x => ⟨?_, ?_⟩⟩
   · intro hx
     have hxf := (hB.2 x).mp (bound x hx)
     obtain_dep ⟨p, hp, pair⟩ := rp_exists_l I hZF hJ hxf hxf
@@ -982,7 +982,7 @@ theorem pp_step_pd_l (hZF : M.Models ZF) {ω A B J n m K} (hB : Baire_d I ω B)
     (hn : M.mem n ω) (hm : M.SuccessorOf m n) (hk : Pp_d I ω A B J n K) : Pd_d I ω A B J m K := by
   obtain_dep ⟨L, hl, hc⟩ := hk
   exact ⟨pp_step_ps_l I hZF hB hA ha hJ hn hm ⟨L, hl, hc⟩,
-    L, ps_next_l I hZF hB hA ha hJ n hn m L hm hl, hc⟩
+    L, by balance [ps_next_l] , hc⟩
 
 /-- 通用集的实际对角逆像及其补；该输入由 universal_ps_l 在所有正层构造。 -/
 theorem us_diagonal_l (hZF : M.Models ZF) {ω A B J n U} (hB : Baire_d I ω B)
@@ -1035,7 +1035,7 @@ theorem pd_strict_l (hZF : M.Models ZF) {ω A B J n m} (hB : Baire_d I ω B)
       ∃ K, Pd_d I ω A B J m K ∧ ¬ Pd_d I ω A B J n K := by
   obtain_dep ⟨_, P, _, _, hp, np, _⟩ := projective_nonselfdual_l I hZF hB hA ha hJ hn hne
   exact ⟨fun K hk => ps_step_pd_l I hZF hB hA ha hJ hn hm hk.1,
-    P, pp_step_pd_l I hZF hB hA ha hJ hn hm hp, fun h => np h.1⟩
+    P, by balance [pp_step_pd_l] , fun h => np h.1⟩
 
 theorem an_non_borel_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J) :

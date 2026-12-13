@@ -83,9 +83,8 @@ theorem rk_transitive_mem_l (hZF : M.Models ZF) {T κ μ V}
   obtain ⟨G, hG⟩ := ordinal_image_bound_l I hZF (hκ.1.mem hμ) ht hF hs
   have not_le (hκα : M.MemberSubset κ α) : False := by
     obtain ⟨J, hJ⟩ := exists_inclusionInjection hZF I hκα
-    have hκμ := exists_compositionInjection hZF I hJ hG
-    have hμκ := exists_inclusionInjection hZF I (hκ.1.transitive.memberSubset hμ)
-    balance [hκ.2, equinumerous_of_cardinalLessOrEqual]
+    balance [hκ.2, equinumerous_of_cardinalLessOrEqual, exists_inclusionInjection,
+      hκ.1.transitive.memberSubset, exists_compositionInjection]
   have hακ : M.mem α κ := by
     rcases Structure.IsOrdinal.trichotomy hZF.1 hα hκ.1
         (KP.difference_exists_d (modelsKP hZF)) (KP.intersection_exists_d (modelsKP hZF) α κ) with he | hακ | hκα
@@ -96,7 +95,7 @@ theorem rk_transitive_mem_l (hZF : M.Models ZF) {T κ μ V}
   refine (v_unfold_l I hZF hV T).mpr ⟨α,U,hακ,hU,?_⟩
   intro x hx
   obtain_dep ⟨β, hβα, hxβ⟩ := hF.2.2 x hx
-  exact (rk_mem_l I hZF ((hf x β).mp hxβ).2 hU).mpr hβα
+  balance [Iff.mpr, rk_mem_l, ((hf x β).mp hxβ).2]
 
 /-- 传递集合的全部成员亦落在同一秩层。 -/
 theorem rk_transitive_bound_l (hZF : M.Models ZF) {T κ μ V}

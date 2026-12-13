@@ -36,7 +36,7 @@ theorem sg_bind_build_l (Z : M.Models ZF) {ω N F T U p n : M.Domain} (hw : M.Is
   have all : ∀ i, M.mem i ω → Sg_bind_build_d I ω N F p T i := by
     intro i iw
     apply (sat i).mp
-    apply hw.induction (fun j => φ.denote η j) (ZF.separation_exists_d Z φ η ω) ?_ ?_ i iw
+    refine_balance [hw.induction, ZF.separation_exists_d]
     · intro z ze
       obtain_dep ⟨l, zl, _⟩ := hw.1.2 z (num_mem_l Z.1 hw (show Num_d 0 z from ze))
       obtain_dep ⟨V, fv, read⟩ := ZF.exists_constantFunction Z I (source := l) (hU.2.1 p pU)
@@ -88,7 +88,7 @@ theorem Sg_bind_d.read_l (Z : M.Models ZF) {ω n m F V p q : M.Domain} (hw : M.I
   have all : ∀ i, M.mem i ω → Sg_bind_eval_d I ω X R E m F V l p i := by
     intro i iw
     apply (sat i).mp
-    apply hw.induction (fun j => φ.denote η j) (ZF.separation_exists_d Z φ η ω) ?_ ?_ i iw
+    refine_balance [hw.induction, ZF.separation_exists_d]
     · intro e ee
       apply (sat e).mpr
       intro _ r er f fe

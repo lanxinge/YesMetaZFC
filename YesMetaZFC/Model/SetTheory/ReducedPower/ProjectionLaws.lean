@@ -25,7 +25,7 @@ theorem rs_projection_id_l {D X U G p C K j t}
       exact ⟨v, hv, x, hx, (ht v v).mpr ⟨hv, rfl⟩, hvx, hvx⟩⟩
     exact hl f f B B ((hK f f).mpr ⟨hfG, hfG, hcp⟩) hf hf
   exact fun B A => ⟨fun h => ⟨hj.input_mem_of_pairMember h,
-    hj.1.2 B B A (fixed B (hj.input_mem_of_pairMember h)) h⟩, fun ⟨hB, he⟩ => he ▸ fixed B hB⟩
+    by balance [hj.1.2, fixed, hj.input_mem_of_pairMember]⟩, fun ⟨hB, he⟩ => he ▸ fixed B hB⟩
 
 theorem rs_projection_comp_l {D₀ D₁ D₂ X U₀ U₁ U₂ G₀ G₁ G₂ p₀ p₁ p₂ C₀ C₁ C₂ K₀₁ K₁₂ K₀₂ j₀₁ j₁₂ j₀₂ t s u}
     (hp₀ : Rp_map_d I D₀ X U₀ G₀ p₀ C₀) (hp₁ : Rp_map_d I D₁ X U₁ G₁ p₁ C₁) (hp₂ : Rp_map_d I D₂ X U₂ G₂ p₂ C₂)
@@ -47,7 +47,7 @@ theorem rs_projection_comp_l {D₀ D₁ D₂ X U₀ U₁ U₂ G₀ G₁ G₂ p�
     obtain_dep ⟨A, _, hgp⟩ := hp₁.projection.2.2 g hg
     obtain_dep ⟨C, _, hhp⟩ := hp₂.projection.2.2 h hh
     have hfh := k₀₂ f h hfG hh (Cp0_d.assoc_l ht hs hu (hp₀.functions f hfG) (k₀₁ f g hfg) (k₁₂ g h hgh))
-    exact ⟨A, C, l₀₁ f g B A hfg hf hgp, l₁₂ g h A C hgh hgp hhp, l₀₂ f h B C hfh hf hhp⟩
+    exact ⟨A, C, by balance [l₀₁] , by balance [l₁₂] , by balance [l₀₂]⟩
   intro B C
   constructor
   · intro h

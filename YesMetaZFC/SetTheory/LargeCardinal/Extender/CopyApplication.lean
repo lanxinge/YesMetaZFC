@@ -24,7 +24,7 @@ theorem ep_function_image_l {ω κ κ' K K' X R Y S c d π n f f' : M.Domain}
   obtain_dep ⟨D, hd, hf⟩ := hf
   have hDX := source.space_mem_l hZF hnω hd
   obtain_dep ⟨D', _, hDD⟩ := hπ.1.1.2.2 D hDX
-  exact ⟨D', ep_space_map_l hZF source target hm hn hπ hκ hnω hd hDD,
+  exact ⟨D', by balance [ep_space_map_l] ,
     (hπ.sfun_l hZF source.omega source.transitive target.transitive hm hn hDD hff
       (source.function_l hZF (hπ.1.1.input_mem_of_pairMember hff) hf)).function_l target.transitive⟩
 
@@ -338,9 +338,9 @@ theorem ep_copy_apply_l
   obtain_dep ⟨J, O, Z, D, p, T, V, q, e, C, W, h, limit, model, _⟩ := ep_apply_l hZF source family coherent agree
   obtain_dep ⟨J', O', Z', D', p', T', V', q', e', C', W', h', limit', model', _⟩ := ep_apply_l hZF target family' coherent' agree'
   exact_pack ⟨J, O, Z, D, p, T, V, q, e, C, W, J', O', Z', D', p', T', V', q', e', C', W', h, limit, model, h', limit', model',
-    ep_copy_l hZF source target hm hn hπ hκ owner owner' h₀ h₁ hσ theory hωN hL hF
-      (family.transfer_l agree) (family'.transfer_l agree') (coherent.transfer_l hZF agree) (coherent'.transfer_l hZF agree') maps
-      h limit model h' limit' model'⟩
+    by
+      balance [ep_copy_l, family.transfer_l, family'.transfer_l, coherent.transfer_l,
+        coherent'.transfer_l]⟩
 
 end
 
@@ -372,7 +372,7 @@ theorem ep_owned_copy_l {ω κ L F : M.Domain}
   obtain_dep ⟨π, hπ, ps⟩ := smap_identity_l I hZF (c := c) (X := X) hω
   obtain_dep ⟨σ, hσ, ss⟩ := smap_identity_l I hZF (c := b) (X := N) hω
   have maps : Ea_maps_d ω κ X π σ := fun n D A B hn hD _ hAD hAB =>
-    (ss A B).mpr ⟨full₀ n D A hn hD hAD, ((ps A B).mp hAB).2⟩
+    (ss A B).mpr ⟨by balance [full₀] , ((ps A B).mp hAB).2⟩
   exact_pack ⟨K, N, R₀, K', X, R, b, c, π, σ, owner, source, hn, hm, hFN, hLN, hNX, agree, hπ, hσ, ps, ss,
     ep_copy_apply_l hZF source source hm hm hπ ((ps κ κ).mpr ⟨source.cardinal_mem, rfl⟩)
       owner.transitive owner.transitive hn hn hσ owner.theory owner.omega_mem

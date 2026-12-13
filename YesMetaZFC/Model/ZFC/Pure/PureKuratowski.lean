@@ -56,7 +56,7 @@ theorem code_intersection {output left right : Carrier ℳ} (hCode : Code ℳ ou
     exact (hSingle element).mp (h single ((hOutput single).mpr (Or.inl rfl)))
   · intro h member hMember
     rcases (hOutput member).mp hMember with rfl | rfl
-    · exact (hSingle element).mpr h
+    · balance [Iff.mpr, hSingle]
     · exact (hPair element).mpr (Or.inl h)
 
 theorem code_union {output left right : Carrier ℳ} (hCode : Code ℳ output left right)
@@ -68,7 +68,7 @@ theorem code_union {output left right : Carrier ℳ} (hCode : Code ℳ output le
   · rintro ⟨member, hMember, hElement⟩
     rcases (hOutput member).mp hMember with rfl | rfl
     · exact Or.inl ((hSingle element).mp hElement)
-    · exact (hPair element).mp hElement
+    · balance [Iff.mp, hPair]
   · intro h
     exact ⟨pair, (hOutput pair).mpr (Or.inr rfl), (hPair element).mpr h⟩
 
@@ -118,6 +118,6 @@ noncomputable def Application (ℳ : Structure.{0, 0, 0, x} ℒ) (output functio
 
 theorem application_unique {first second function input : Carrier ℳ}
     (hFirst : Application ℳ first function input) (hSecond : Application ℳ second function input) :
-    first = second := hFirst.1.2 input first second hFirst.2 hSecond.2
+    first = second := by balance [hFirst.1.2, hFirst.2, hSecond.2]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureKuratowski

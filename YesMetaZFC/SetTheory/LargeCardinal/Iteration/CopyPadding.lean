@@ -88,8 +88,7 @@ theorem Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G' : M.Domain}
         exact_pack ⟨b, X, A, π, z, Z, α, cell, hd, (qs m z).mpr (Or.inr ⟨rfl, rfl⟩), row₀⟩
     · intro i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ ai aj hij
       rcases (split j).mp (bound aj) with hj | eq
-      · exact hist.past i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂
-          ((old (hist.diagram.order.ordinal.transitive j hj i hij)).mp ai) ((old hj).mp aj) hij
+      · balance [hist.past, Iff.mp, old, hist.diagram.order.ordinal.transitive]
       · subst j
         obtain_dep ⟨e₁, e₂, e₃, e₄, e₅, e₆⟩ := aj.unique_l (ZF.modelsKP hZF) jf.2.1 top
         subst X₂ A₂ π₂ z₂ Z₂ α₂
@@ -240,7 +239,7 @@ theorem Ic_history_d.pad_extend_l {ω c θ T Q G E L n m H S Q' G' : M.Domain}
     · exact Or.inr ⟨i, (hm i).mpr (Or.inl hi), (height_eq i χ hi).mpr height⟩
   · intro i a hi ha
     rcases (hm i).mp hi with hi | eq
-    · exact bound.upper i a hi ((height_eq i a hi).mp ha)
+    · balance [bound.upper, Iff.mp, height_eq]
     · have eq := hZF.1.eq_of_same_members i n eq
       subst i
       exact (no_new ha).elim

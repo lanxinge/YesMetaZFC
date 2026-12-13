@@ -53,18 +53,18 @@ theorem nu_los_representatives_l {κ : M.Domain} {U : M.Domain → Prop} (hU : N
     constructor
     · rintro ⟨a,ha⟩
       obtain ⟨s,rfl⟩ := onto a
-      exact ⟨s,(ih hφ (Fin.cases s r) (ρ.push (q s)) (Fin.cases rfl values)).mp ha⟩
+      exact ⟨s,by balance [Iff.mp, ih, Fin.cases, ρ.push, q, Eq.refl]⟩
     · rintro ⟨s,hs⟩
-      exact ⟨q s,(ih hφ (Fin.cases s r) (ρ.push (q s)) (Fin.cases rfl values)).mpr hs⟩
+      exact ⟨q s,by balance [Iff.mpr, ih, Fin.cases, ρ.push, q, Eq.refl]⟩
   case forallE φ ih =>
     apply Iff.trans ?_ (nu_holds_all_l hZF hU hZFC φ hφ r o).symm
     change (∀ a, Definitional.Semantics.satisfies Semantics.interpretation (ρ.push a) φ) ↔ _
     constructor
     · intro h s
-      exact (ih hφ (Fin.cases s r) (ρ.push (q s)) (Fin.cases rfl values)).mp (h _)
+      balance [Iff.mp, ih, Fin.cases, ρ.push, q, Eq.refl, h]
     · intro h a
       obtain ⟨s,rfl⟩ := onto a
-      exact (ih hφ (Fin.cases s r) (ρ.push (q s)) (Fin.cases rfl values)).mpr (h s)
+      balance [Iff.mpr, ih, Fin.cases, ρ.push, q, Eq.refl, h]
 
 variable {κ U : M.Domain} (hU : FilterZF.Maximal_d (ℳ := M) κ U)
 local_alias "N" => nu_structure_l (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (And.left hU) (ZFC.models_zf_l hZFC)
@@ -93,7 +93,7 @@ theorem nu_extensional_l : Extensional (N) := by
       have holds := (nu_los_l hZFC hU φ (st_eq_closed_l _ _ rfl rfl) r ρ
         (fun _ => rfl) o).mp raw
       obtain_dep ⟨a, ha, truth⟩ := holds
-      apply Quotient.sound (s := nu_setoid_l I hU.1)
+      refine_balance [Quotient.sound]
       refine ⟨a, ha, fun z hz => ?_⟩
       obtain_dep ⟨w, hw, h⟩ := truth z hz
       exact ⟨w 0, w 1, hw 0, hw 1, (st_eq_sat_l hZF.1 (⟨w, fun _ => o⟩ : Env M 2) (.bound 0) (.bound 1)).mp h⟩
@@ -134,7 +134,7 @@ theorem nu_elementary_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     obtain_dep ⟨w, hw, ht⟩ := truth z hz
     have same : w = ρ.bound := funext fun i =>
       (r i).function.2 z (w i) (ρ.bound i) (hw i) ((hr i).1 z (hU.1.1 a ha z hz))
-    exact (pure_closed_env_l φ hφ same).mp ht
+    balance [Iff.mp, pure_closed_env_l]
   · intro ht
     exact ⟨κ, hU.1.2.1, fun z hz => ⟨ρ.bound,
       fun i => (hr i).1 z hz,

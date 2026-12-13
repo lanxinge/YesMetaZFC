@@ -104,7 +104,7 @@ theorem ja_path_l {ω T Q G E Y W z π A R g : M.Domain} (hω : M.IsOmega ω)
       obtain_dep ⟨_, _, k, _, _, _, hik⟩ := (seen i).mp hi
       exact (h.bound i k hik).1, compare, fun i j hij hj => by
       obtain_dep ⟨n, s, k, P, hs, hp, hjk⟩ := (seen j).mp hj
-      exact (seen i).mpr ⟨n, s, k, P, hs, hp, h.trans i j k hij hjk⟩, fun i hi => by
+      exact (seen i).mpr ⟨n, s, k, P, hs, hp, by balance [h.trans]⟩, fun i hi => by
       obtain_dep ⟨n, k, hk, hik⟩ := cofinal i hi
       obtain_dep ⟨s, P, hs, hp⟩ := point n k hk
       exact ⟨k, (seen k).mpr ⟨n, s, k, P, hs, hp, h.refl k (ff.output_mem_of_pairMember hk)⟩, Or.inr hik⟩⟩
@@ -177,8 +177,8 @@ theorem ja_row_l {ω T Q G E Y W z π A R g B i c X V e d : M.Domain}
       have pq := (kpair_injective_l M (st ▸ hp) hq).2
       have e := (space.node_l hZF (fg.bound_l ht).2 hq).function.2 i p q (pq ▸ hr) hr'
       exact eq (row n t l Q' q ht hq hr') hau hav (fun r hr => e ▸ hr)
-    · exact eq (row m t l Q' q ht hq hr') hau hav
-        (((path.chain n m s t hnm hs ht).read_l hp hq).2.2 i p q hr hr')
+    · balance [eq, (row m t l Q' q ht hq hr'),
+      (((path.chain n m s t hnm hs ht).read_l hp hq).2.2 i p q hr hr')]
     · exact (eq (row n s k P p hs hp hr) hav hau
         (((path.chain m n t s hmn ht hs).read_l hq hp).2.2 i q p hr' hr)).symm
   let φ : BinarySchema 2 := { code := closedₛ ja_observe_m (.bound 2) (.bound 3) (.bound 1) .newest }
@@ -214,7 +214,7 @@ theorem ja_row_l {ω T Q G E Y W z π A R g B i c X V e d : M.Domain}
     have pf := pr.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fn)
       (((hω.isOrdinal (ZF.modelsKP hZF)).mem node.length).transitive.memberSubset hnk)
     have sub : M.MemberSubset p q := (Descriptive.ds_restrict_iff_l I pf (fn0_function_l (ZF.modelsKP hZF) fn).1).mp pr
-    refine ⟨p, atnode.prefix_l hZF hn (fn0_of_function_l (ZF.modelsKP hZF) pf) sub, pf.1.1, fun a y => ?_⟩
+    refine ⟨p, by balance [atnode.prefix_l, fn0_of_function_l, ZF.modelsKP] , pf.1.1, fun a y => ?_⟩
     refine (pr.2 a y).trans (and_congr_right fun ha => ?_)
     have hak := ((hω.isOrdinal (ZF.modelsKP hZF)).mem node.length).transitive n hnk a ha
     obtain_dep ⟨u, _, hau⟩ := fn.2.1 a hak
@@ -227,7 +227,7 @@ theorem ja_row_l {ω T Q G E Y W z π A R g B i c X V e d : M.Domain}
   · intro hxy
     obtain_dep ⟨n, _, hxn⟩ := fι.2.1 x (ff.1.bound_l hxy).1
     exact ⟨e, n, he, (psat x n).mp (sect x n hxn),
-      (read n y).mp ((ff.value_l fι (fn0_of_function_l (ZF.modelsKP hZF) fv) hxn).mp hxy)⟩
+      by balance [Iff.mp, read, ff.value_l, fn0_of_function_l]⟩
   · rintro ⟨e', n, he', hnx, hny⟩
     exact maps n x y (en.function.2 i e' e he' he ▸ hnx) ((read n y).mpr hny)
 
@@ -260,7 +260,7 @@ private theorem ja_common_l {ω T Q G E Y W z π A R g B i j a b u v : M.Domain}
       (hip : Rd_entry_d i p P) (hau : Rd_entry_d a u p) : ∃ q, Rd_entry_d i q Q' ∧ Rd_entry_d a u q := by
     obtain_dep ⟨q, hiq⟩ := (nq.domain i).mpr (h.trans i k l ((np.domain i).mp ⟨p, hip⟩) hkl)
     obtain_dep ⟨r, hr, hrp⟩ := hau
-    exact ⟨q, hiq, r, hr, sub i p q hip hiq r hrp⟩
+    exact ⟨q, hiq, r, hr, by balance [sub]⟩
   rcases h.ordinal.wellOrder.linear.compare n (fg.bound_l hs).1 m (fg.bound_l ht).1 with eq | hnm | hmn
   · have eq := hZF.1.eq_of_same_members n m eq
     subst m
@@ -360,7 +360,7 @@ theorem ja_counterexample_rank_l {ω T Q G E Y W z π c₀ X₀ V₀ d : M.Domai
     have root := ja_root_l hZF en space fg path hzB hc mx pi ps
       (fun f hf => fn0_of_function_l (ZF.modelsKP hZF) (maps.elementary z f c₀ X₀ V₀ hf hc mx).1.1)
       ((maps.domain z).mp hzB)
-    exact bad (it_embedding_return_l hZF hω h path.branch hzB hc source my maps root))
+    balance [bad, it_embedding_return_l, path.branch])
   obtain_dep ⟨β, F, hb, hf, _, rank⟩ := wr_exists_l I hZF wf
   exact_pack ⟨A, R, β, F, space, hb, hf, rank⟩
 

@@ -31,7 +31,7 @@ theorem Mc_iso_d.pull_injection_l (hKP : M.Models KP) {X B F A G : M.Domain} (h 
       obtain_dep ⟨b, _, hab, hxb⟩ := (sat a x).mp hx
       obtain_dep ⟨c, _, hac, hyc⟩ := (sat a y).mp hy
       have eq := hg.1.1.2 a b c hab hac; subst c
-      exact h.injective x y b hxb hyc) (by
+      balance [h.injective]) (by
         intro a _ x hx
         obtain_dep ⟨b, _, _, hxb⟩ := (sat a x).mp hx
         exact (h.function.bound_l hxb).1)

@@ -126,7 +126,7 @@ theorem last_table_l {n P P' E E' H H' J J' B B' : M.Domain}
     (by simp -implicitDefEqProofs [φ]) (ρ a P E H J B) (ρ b P' E' H' J' B')
     (Fin.cases ab (Fin.cases nn (Fin.cases pp (Fin.cases ee (Fin.cases hh
       (Fin.cases jj (Fin.cases bb (fun t => t.elim0))))))))
-  exact (read b P' E' H' J' B').mp (test.mp ((read a P E H J B).mpr tab))
+  balance [Iff.mp, read, (test.mp ((read a P E H J B).mpr tab))]
 
 /-- 在实际后继处追加源临界点，恰好检验旧截面是否属于测度。 -/
 theorem last_seed_l {ω n P E E' H J B s t : M.Domain}

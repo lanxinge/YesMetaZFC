@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.Balance
 /-! # 任意指标族的多排序闭包
 
 一条规则由一族已给定的输入和一个输出组成；指标可以打包运算符、实参及定义域证书。
@@ -46,8 +47,8 @@ theorem closed_l (A : ∀ s, C s → Prop) : F.Closed_l (F.Closure_l A) :=
 theorem least_l {A B : ∀ s, C s → Prop} (h : ∀ s a, A s a → B s a)
     (hB : F.Closed_l B) {s a} (ha : F.Closure_l A s a) : B s a := by
   induction ha with
-  | seed ha => exact h _ _ ha
-  | rule i _ ih => exact hB i ih
+  | seed ha => balance [h]
+  | rule i _ ih => balance [hB]
 
 theorem mono_l {A B : ∀ s, C s → Prop} (h : ∀ s a, A s a → B s a)
     {s a} (ha : F.Closure_l A s a) : F.Closure_l B s a :=

@@ -167,7 +167,7 @@ theorem Fn_code_d.real_value_l (hM : M.Models KP) (hN : N.Models ZF)
     (exists_congr fun a => exists_congr fun b => and_congr_right fun _ => and_congr_right fun _ =>
       nentry_truth_l hN O g hb value j checks a b)
   exact_pack ⟨τ,j,y,value,fun a => (gval_check_map_l O hN g hb j checks a (j a)).mpr rfl,
-    fn0_of_function_l (ZF.modelsKP hE) (result.range_l hM (ZF.modelsKP hE) ki kf inj full fy (fn0_function_l hM real)),result⟩
+    by balance [fn0_of_function_l, ZF.modelsKP, result.range_l, fn0_function_l] ,result⟩
 
 theorem fn_code_real_lift_l (hM : M.Models KP) (hN : Extensional N) (hL : L.Models ZF)
     (e : N.Domain → L.Domain) (elem : Pe_d e)
@@ -247,8 +247,8 @@ theorem fn_value_real_pull_l (hM : M.Models KP) (hN : N.Models ZF) (hL : L.Model
     obtain_dep ⟨t,ct,_⟩ := zf_check_l N hN (gU.proper b hb).1 s
     have vg : Gval_d L (e B) (e R) (e z) V (e s) (f (a s)) :=
       ⟨e b,e t,accepted b hb,(em_check_l hN.1 hL.1 e elem).mp ct,
-        em_lift_value_l hN.1 hL.1 e elem accepted (checks s t ct)⟩
-    balance [vg.unique_l, ground, e]
+        by balance [em_lift_value_l, checks]⟩
+    balance [vg.unique_l, ground]
   have name := (em_name_l hN.1 hL.1 e elem).mpr (qval_name_l value)
   obtain ⟨y₀,v₀⟩ := name_value_l (R := R) (z := z) (U := U) name
   have eq : f y₀ = y := by balance [qval_unique_l, em_lift_value_l]
@@ -371,7 +371,7 @@ theorem fn_bg_image_l {X B R z D A H x : M.Domain}
     obtain ⟨a,ha,rfl⟩ := (full X i).mp hi
     obtain ⟨c,hc,rfl⟩ := (full X y).mp hy
     obtain ⟨q₀,hq₀,rfl⟩ := (full X q).mp hq
-    exact (image_entry_iff_l e inj full (KP.exists_pair hM) hN.1 a c x).mp
-      ((rows a c).mpr ⟨ha,hc,q₀,hq₀,mem.mp qH,(edge a c q₀).mpr force⟩)
+    balance [Iff.mp, image_entry_iff_l, KP.exists_pair, hN.1,
+      ((rows a c).mpr ⟨ha,hc,q₀,hq₀,mem.mp qH,(edge a c q₀).mpr force⟩)]
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -71,7 +71,7 @@ theorem co_matrix_sat_l (ext : Extensional M) {n d} (φ : Co_matrix_m n) (ρ : E
   induction φ generalizing d with
   | falsum => exact Formula.satisfies_falsum_iff _
   | equal => balance [Formula.satisfies_extensionalEq_iff_eq]
-  | member | ns | real => exact Formula.satisfies_mem_iff _ _ _
+  | member | ns | real => balance [Formula.satisfies_mem_iff]
   | neg _ ih => exact (Formula.satisfies_neg_iff _ _).trans (not_congr (ih ..))
   | conj _ _ ih kh => exact (Formula.satisfies_conj_iff ..).trans (and_congr (ih ..) (kh ..))
   | @existsMem n i φ ih =>
@@ -89,9 +89,9 @@ theorem co_matrix_trace_l {D J A J' A' : M.Domain} (tr : M.TransitiveSet D)
     Co_matrix_truth_d J A φ v ↔ Co_matrix_truth_d J' A' φ v := by
   induction φ with
   | falsum | equal | member => rfl
-  | ns i => exact ns _ (vD i)
-  | real i => exact real _ (vD i)
-  | neg _ ih => exact not_congr (ih v vD)
+  | ns i => balance [ns, vD]
+  | real i => balance [real, vD]
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih kh => exact and_congr (ih v vD) (kh v vD)
   | existsMem i _ ih =>
     exact exists_congr fun x => and_congr_right fun hx =>

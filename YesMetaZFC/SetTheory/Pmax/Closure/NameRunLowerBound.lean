@@ -104,6 +104,6 @@ theorem Co_prepared_q_d.name_run_lower_bound_l {ω Ω A z X p₀ u x : M.Domain}
   refine_pack ⟨q',P,rfl,rfl,rfl,params,fun i p ip R => ?_⟩
   obtain_dep ⟨i₀,p₀,ip₀,rfl,rfl⟩ := image_entry_pull_l k K.1 e ei full ip
   obtain_dep ⟨hist,saved,_⟩ := finish ip₀ R
-  exact ⟨⟨view.counted i₀.val p₀.val ip,hist⟩,saved⟩
+  exact ⟨⟨by balance [view.counted] ,hist⟩,saved⟩
 
 end YesMetaZFC.SetTheory.Pmax

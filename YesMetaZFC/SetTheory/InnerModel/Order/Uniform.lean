@@ -57,7 +57,7 @@ theorem js_less_sat_l (hKP : M.Models KP) (ρ : Env M 0) (x y : M.Domain) :
   · exact fun ⟨_, h⟩ => h.sound_l
   · rintro ⟨a, U, R, ha, ⟨p, hp, hpUR⟩, hx, hy, hxy⟩
     obtain_dep ⟨T, hm⟩ := (S1_binary.sat_l _ ρ a p).mp ((js_state_env_l ρ a p).mpr hp)
-    exact ⟨T, js_less_witness_l hKP ha hpUR hx hy hxy hm⟩
+    exact ⟨T, by balance [js_less_witness_l]⟩
 
 theorem js_less_at_l (hM : M.Models KPi) {a U R x y : M.Domain} (ha : M.IsOrdinal a)
     (h : Js_value_d a U R) (hx : M.mem x U) (hy : M.mem y U) : Js_lt_d x y ↔ Rd_entry_d x y R := by
@@ -98,7 +98,7 @@ theorem js_less_local_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C) 
     have entry := (js_less_at_l hM ha hu hx hy).mp hxy
     obtain_dep ⟨p, hp, hpUR⟩ := hu
     obtain_dep ⟨T, hTC, _, _, ht⟩ := js_state_in_l hM hC hc η ha hp hpUR hUC
-    exact ⟨⟨T, hTC⟩, js_less_witness_l hKP ha hpUR hx hy entry ht⟩
+    exact ⟨⟨T, hTC⟩, by balance [js_less_witness_l]⟩
 
 /-- 统一局部定义：原 Jₐ 无需可容许性，也不要求背景的 ω 或序数外部标准。 -/
 theorem jh_local_sigma1_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C)

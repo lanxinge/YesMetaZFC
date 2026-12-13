@@ -77,7 +77,7 @@ theorem Cl_stage_columns_d.packages_l {ω Ω z α T Qs Gs H As L E : M.Domain}
     obtain_dep ⟨δ,a,F,N,J,X,rows,tk,ta,charts⟩ := h.stage t ht
     let v : Fin 6 → M.Domain := fun i => [δ,a,F,N,J,X].get i
     obtain_dep ⟨r,tag⟩ := rt_tuple_exists_l K₀ v
-    exact ⟨r,(sat t r).mpr ⟨v,tag,tk,ta,(cl_countable_rows_iff_l CM wf hw roots).mpr rows,charts⟩⟩)
+    exact ⟨r,(sat t r).mpr ⟨v,tag,tk,ta,by balance [Iff.mpr, cl_countable_rows_iff_l] ,charts⟩⟩)
   exact ⟨S,fn.1,fn.2.1,fun t r tr => (sat t r).mp (read t r tr)⟩
 
 /-- 内部前段检验精确恢复原运行不变量，实际表中的每项仍可直接读回。 -/
@@ -91,7 +91,7 @@ theorem cl_stage_run_native_read_l {ω Ω z E α T Qs Gs H As L S : M.Domain}
   intro t ht
   obtain_dep ⟨r,tr⟩ := (sd t).mp ht
   obtain_dep ⟨v,_,tk,ta,table,charts⟩ := packages t r tr
-  exact_pack ⟨v 0,v 1,v 2,v 3,v 4,v 5,(cl_countable_rows_iff_l CM wf hw roots).mp table,tk,ta,charts⟩
+  exact_pack ⟨v 0,v 1,v 2,v 3,v 4,v 5,by balance [Iff.mp, cl_countable_rows_iff_l] ,tk,ta,charts⟩
 
 theorem Cl_stage_run_d.native_l {ω Ω z E α T Qs Gs H As L : M.Domain}
     (h : Cl_stage_run_d CM ω Ω z α T Qs Gs H As L E)

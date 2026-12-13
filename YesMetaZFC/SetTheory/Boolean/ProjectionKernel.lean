@@ -42,7 +42,7 @@ theorem Bi_d.project_l {B R z u A : M.Domain} (interval : Bi_d I B R u A)
     have ma := ((graph a a').mp aa).2
     have mn := ((graph n n').mp nn).2
     have forward {d m} (hd : M.mem d A) (meet : Meet_d I B R d a m) : Meet_d I A R d a' m := by
-      apply (interval.meet_l I source hd ha').mpr
+      refine_balance [Iff.mpr, interval.meet_l]
       refine ⟨meet.1,fun x hx => (meet.2 x hx).trans ?_⟩
       exact ⟨fun ⟨xd,xa⟩ => ⟨xd,(ma.2 x hx).mpr ⟨xa,source.order.trans x d u hx
         ((interval.carrier d).mp hd).1 interval.bound xd ((interval.carrier d).mp hd).2⟩⟩,
@@ -58,7 +58,7 @@ theorem Bi_d.project_l {B R z u A : M.Domain} (interval : Bi_d I B R u A)
       obtain_dep ⟨t,ht⟩ := source.meet d a bound.1 ha
       exact (forward hd ht).unique_l I algebra.order meet ▸ all t ht
     · intro all m meet
-      exact all m (forward hd meet)
+      balance [all m, forward]
   · intro D a a' sub sup aa
     have ma := ((graph a a').mp aa).2
     constructor
@@ -71,7 +71,7 @@ theorem Bi_d.project_l {B R z u A : M.Domain} (interval : Bi_d I B R u A)
       apply sup.2.2 i imp.1
       intro x hx
       obtain_dep ⟨y,_,xy⟩ := fn.2.2 x (sub x hx)
-      exact (imp.adjoint_l I source.order (sub x hx) ((graph x y).mp xy).2).mpr (upper x y hx xy)
+      balance [Iff.mpr, imp.adjoint_l, source.order, sub, ((graph x y).mp xy).2, upper]
 
 end YesMetaZFC.SetTheory.BooleanZF
 end _merged_0_Projection
@@ -178,8 +178,8 @@ theorem Cbh_d.kernel_l {B R z C S w F : M.Domain} (hom : Cbh_d I B R z C S w F)
       (hom.meet a n m x n' m' ax nn mm meet)).mp xy
     have mk := (principal m meet.1).mp (eq ▸ mm)
     have mu := source.order.trans m a u meet.1 ha.1 neg.1 (meet_bounds_d I source.order meet).1 ha.2
-    exact (source.toBoolean_d.neg_test_l I ha.1 hb.1 hn meet).mpr
-      (source.toBoolean_d.disjoint_l I sup.1 meet.1 neg mk mu)
+    balance [Iff.mpr, source.toBoolean_d.neg_test_l, ha.1, hb.1, source.toBoolean_d.disjoint_l, sup.1,
+      meet.1]
   have injective : M.IsSetInjectionFromTo I G A C := ⟨fn,fun a b y ay bb =>
     source.order.antisymm a b ((domain a).mp (fn.input_mem_of_pairMember ay)).1
       ((domain b).mp (fn.input_mem_of_pairMember bb)).1

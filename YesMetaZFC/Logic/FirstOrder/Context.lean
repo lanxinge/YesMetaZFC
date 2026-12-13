@@ -44,7 +44,7 @@ theorem sat_cons_iff_m {σ : Signature.{u, v, w}}
   · rintro ⟨hFormula, hContext⟩ ψ hMem
     rcases List.mem_cons.mp hMem with rfl | hMem
     · exact hFormula
-    · exact hContext ψ hMem
+    · balance [hContext]
 
 theorem sat_weaken_m {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {free : SortContext σ}

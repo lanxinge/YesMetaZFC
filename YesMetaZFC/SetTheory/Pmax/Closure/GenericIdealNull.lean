@@ -53,11 +53,11 @@ theorem cl_root_row_image_l {ω c X R κ J B : N.Domain}
     change Id_normal_d (f a) (f b) at h
     rwa [fa,fb] at h
   refine_pack ⟨image_transitive_l j jf row.transitive,src,a'.property,b'.property,mem.mpr row.power_mem,kp,lim,?_,
-    image_sc_theory_l j ji jf W Z hw ow row.model.1 row.theory,
+    by balance [image_sc_theory_l, row.model.1, row.theory] ,
     image_sc_uniform_l j ji jf W Z hw ow row.model row.transitive row.kappa_mem row.uniform,?_,ideal,normal⟩
   · intro x xκ
     obtain ⟨t,tκ,rfl⟩ := (jf κ x).mp xκ
-    exact mem.mpr (row.bounded t tκ)
+    balance [mem.mpr, row.bounded]
   · intro x
     refine ⟨fun xB => ?_,fun ⟨xX,xκ⟩ => ?_⟩
     · obtain ⟨t,tB,rfl⟩ := (jf B x).mp xB
@@ -168,7 +168,7 @@ theorem Co_generic_root_d.ideal_club_l {N : Structure.{u}} {E : Structure.{v}}
   let I := kp_pair_l K
   have empty a (az : E.mem a (j z)) : False := by
     obtain_dep ⟨x,xz,_⟩ := (jf z a).mp az
-    exact zero x xz
+    balance [zero]
   have wΩ' := (image_member_l j ji jf).mpr wΩ
   obtain ⟨_,row₀⟩ := P.row_l W wf hw
   have row := cl_root_row_image_l W Z j ji jf hw ow row₀
@@ -197,6 +197,6 @@ theorem Co_generic_root_d.ideal_club_l {N : Structure.{u}} {E : Structure.{v}}
   have bJ := cl_club_complement_ideal_l endRow.kp lim endRow.ideal.1 bounded endRow.normal cn comp
   have vB : D.MemberSubset V₀ B := fun i iv => (comp i).mpr
     ⟨(mem i k).mpr (sub _ ((mem i V₀).mp iv)),fun ic => disjoint _ ((mem i V₀).mp iv) ((mem i C₀).mp ic)⟩
-  exact (mem V₀ J₀).mp (endRow.ideal.1.2.2.1 B V₀ bJ vB)
+  balance [Iff.mp, mem, endRow.ideal.1.2.2.1]
 
 end YesMetaZFC.SetTheory.Pmax

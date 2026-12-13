@@ -43,6 +43,6 @@ theorem ng_countable_l {N ω} (hω : M.IsOmega ω) (hN : M.CardinalLessOrEqual I
   obtain_dep ⟨Y, hY⟩ := ng_set_l O hZF hU N
   have hE := preserves_zf_l O hZF hU
   have hωE : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP]
-  exact ⟨Y, e ω, hY, hωE, ng_cardinal_bound_l O hZF hU hb (hω.isOrdinal (ZF.modelsKP hZF)) hN hY e hi he hv⟩
+  exact ⟨Y, e ω, hY, hωE, by balance [ng_cardinal_bound_l, hω.isOrdinal, ZF.modelsKP]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

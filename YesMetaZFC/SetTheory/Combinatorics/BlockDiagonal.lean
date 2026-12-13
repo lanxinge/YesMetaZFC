@@ -100,7 +100,7 @@ private theorem bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.IsO
     obtain ⟨_, V, _, hv, hnT, hs⟩ := pick n T ht
     obtain ⟨D, hD, d, hd⟩ := h V hv
     obtain ⟨e, he⟩ := ZF.exists_inclusionInjection Z I (fun x hx =>
-      (hD x).mpr ⟨hit_sub T n hn ht x hx, ((hs x).mp hx).2.2⟩)
+      (hD x).mpr ⟨by balance [hit_sub] , ((hs x).mp hx).2.2⟩)
     balance [hnT, ZF.exists_compositionInjection]
   · intro n A hnA
     have hn := hY.input_mem_of_pairMember hnA

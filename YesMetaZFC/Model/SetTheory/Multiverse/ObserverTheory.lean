@@ -108,7 +108,7 @@ theorem gh_observer_theory_l (V : Mv_bg_m.{u}) (Z : V.model.Models ZFC) (ns : ¬
       ⟨List.mem_map.mpr ⟨k.val,List.mem_range.mpr k.isLt,eq⟩,decide_eq_true m⟩
     have r : i = v (enc φ) := num_unique_l V.zf.1 (e.symm ▸ ki) (hv (enc φ))
     rw [r]
-    exact (num K s hb φ).mpr (h φ hφ)
+    balance [Iff.mpr, num, h]
   let ρ : SetTheory.Env V.model 8 := ⟨fun i => [g 0,g 1,g 2,g 3,V.omega,v 0,p,a].get i,fun _ => a⟩
   let s : Fin 4 → Term 9 := fun i => .bound ⟨i.val+1,by omega⟩
   let F := mv_family_prefix_m s (.bound 5) (.bound 6) (.bound 7) (.bound 8) .newest

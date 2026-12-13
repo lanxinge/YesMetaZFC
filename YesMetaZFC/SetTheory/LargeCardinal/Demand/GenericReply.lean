@@ -213,8 +213,7 @@ theorem td_counter_continue_l
     (second y).trans (or_congr Iff.rfl ⟨fun cy => (I).unique cy cp',fun eq => eq.symm ▸ cp'⟩)
   exact_pack ⟨z,k',n',h₁,h₂,z',s',a',b',p',cp,hz,next,hk',hn',twice,f₂,h₂C,end₁,end₂,reply,hz',
     rest,node,fa',fb',weave',cp',appendA,appendB,
-    woodin_demand_continue_l hZFC hd hw empty hθ hθχ hχ hY model type record perm points bound height
-      next node appendA appendB⟩
+    by balance [woodin_demand_continue_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

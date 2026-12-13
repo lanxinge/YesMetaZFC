@@ -95,7 +95,7 @@ private theorem sort_code_l (a : (ℒ).SortSymbol) : pure_symbols_l.sort.encode 
 private theorem rel_code_l (a : (ℒ).RelSymbol) : pure_symbols_l.relation.encode a = 0 := rfl
 private theorem tm_ne_l {Γ Δ : SortContext ℒ} (t : Tm Γ Δ) : term_encode pure_symbols_l t ≠ 0 := by
   match t with
-  | .bvar _ | .fvar _ => exact Nat.ne_of_gt (bp_pos_l _ _)
+  | .bvar _ | .fvar _ => balance [Nat.ne_of_gt, bp_pos_l]
 
 attribute [local irreducible] FirstOrder.NatPairing.pair tag rest left right read_m
 

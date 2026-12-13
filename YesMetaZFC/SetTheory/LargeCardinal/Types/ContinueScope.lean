@@ -71,7 +71,7 @@ theorem tc_seed_scope_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
   have sub : M.MemberSubset (ρ.bound 7).val (ρ.bound 6).val := fun x hx =>
     ((truth ⟨x, fs.transitive _ (ρ.bound 7).property x hx⟩).mp hx).1
   exact_pack ⟨hn, hU, hD, v_subset_mem_l I rank hD sub, slots,
-    A, names.rank_mem_l (ZF.modelsKP hZF) hω rank limit hwB hn hU, names⟩
+    A, by balance [names.rank_mem_l, ZF.modelsKP] , names⟩
 
 /-- 当前候选的真实实现也给出查询域上界；包含 τ 的极限秩段因此包含整个候选。 -/
 theorem tc_current_scope_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
@@ -114,6 +114,6 @@ theorem tc_current_scope_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at truth
   have sub : M.MemberSubset (ρ.bound 13).val (ρ.bound 12).val := fun x hx =>
     ((truth ⟨x, fs.transitive _ (ρ.bound 13).property x hx⟩).mp hx).1
-  exact ⟨hn, hU, hD, v_subset_mem_l I rank hD sub⟩
+  exact ⟨hn, hU, hD, by balance [v_subset_mem_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

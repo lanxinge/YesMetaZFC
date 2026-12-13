@@ -41,9 +41,9 @@ theorem overspill_l (cross : ∀ ⦃a b⦄, I a → ¬ I b → r a b)
   have na : ¬ I a := by
     intro ia
     obtain_dep ⟨x, ix, hax, hx⟩ := h a ia
-    exact ha x hax (cross ix hb) hx
+    balance [ha, cross]
   obtain_dep ⟨x, nx, hxa⟩ := prev a na
-  exact hm x hxa (stop x nx)
+  balance [hm, stop]
 
 /-- 取 a 上方首个 P 点。若它在截面外，共初性便给出更小的 P 点。 -/
 theorem underspill_l (cross : ∀ ⦃a b⦄, I a → ¬ I b → r a b) (proper : ∃ b, ¬ I b)
@@ -70,7 +70,7 @@ theorem initial_l (spill : Coi_d r I (fun x => ¬ P x) → Cof_d r I (fun x => �
       (fun na => nb ⟨a, fun ia => na (h a ia), hab, na⟩)⟩
   obtain ⟨a, ha⟩ := nonempty
   obtain_dep ⟨b, hb, _, nb⟩ := spill d a ha
-  exact nb (h b hb)
+  balance [nb, h]
 
 /-- 若 P 包含截面外侧，则对 ¬P 应用强溢流可得从截面内开始的尾段。 -/
 theorem final_l (spill : Cof_d r I (fun x => ¬ P x) → Coi_d r I (fun x => ¬ P x))
@@ -85,6 +85,6 @@ theorem final_l (spill : Cof_d r I (fun x => ¬ P x) → Coi_d r I (fun x => ¬ 
       (fun nb => na ⟨b, Classical.byContradiction (fun ib => nb (h b ib)), hab, nb⟩)⟩
   obtain ⟨b, hb⟩ := proper
   obtain_dep ⟨a, ha, _, na⟩ := spill d b hb
-  exact na (h a ha)
+  balance [na, h]
 
 end YesMetaZFC.Model.Nonstandard.Cut

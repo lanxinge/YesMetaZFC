@@ -66,7 +66,7 @@ theorem Er_agree_d.conjugate_l
     subst w
     have e := a.injection.2 x v y xy vw
     subst v
-    exact bx.1.1.1.2 x x' v' xx vv
+    balance [bx.1.1.1.2 x]
   · intro x' y' hxy v'
     obtain_dep ⟨x,y,xy,xx,yy⟩ := (graph x' y').mp hxy
     constructor

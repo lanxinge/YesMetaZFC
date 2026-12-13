@@ -49,7 +49,7 @@ theorem Bp_set_d.read_l {ω c X B u H J D j a n p l F r m s : M.Domain}
   · intro hd
     obtain_dep ⟨a', n', p', ht, truth⟩ := ((h j).mp hd).2
     obtain ⟨rfl, rfl, rfl⟩ := ht.unique_l I task
-    exact truth s hs hi
+    balance [truth]
   · intro truth
     refine (h j).mpr ⟨hj, a, n, p, task, fun t ht hit => ?_⟩
     balance [Iff.mp _ truth, ind]

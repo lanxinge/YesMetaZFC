@@ -119,7 +119,7 @@ theorem hasCofinalOrdinalSequence_self
         intro input _ first second hFirst hSecond
         rw [Definitional.Project.Formula.denote_identityValue_iff hZF.1]
           at hFirst hSecond
-        exact hFirst.symm.trans hSecond) (by
+        balance [hFirst.symm.trans]) (by
         intro input output hInput hValue
         rw [Definitional.Project.Formula.denote_identityValue_iff hZF.1]
           at hValue
@@ -136,7 +136,7 @@ theorem hasCofinalOrdinalSequence_self
     have hEq := (Definitional.Project.Formula.denote_identityValue_iff
         hZF.1 env index value).mp hValueData.2
     subst value
-    exact hα.1.mem hIndex
+    balance [hα.1.mem]
   have hIncreasing :
       ℳ.IsIncreasingOrdinalSequence 𝕀 identity α := by
     refine ⟨hOrdinalValued, ?_⟩

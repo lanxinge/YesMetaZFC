@@ -50,7 +50,7 @@ theorem tn_value_unique_l (hKP : M.Models KP) {n s δ Z a x y : M.Domain}
   have disjoint z (hz : M.mem a n) (hp : KPair_d M a z z) : False :=
     hp.not_transitive_l M (KP.mem_irrefl_d hKP) (hn.mem hz).transitive
   rcases hx with hx | ⟨rfl, rfl⟩ | hx <;> rcases hy with hy | ⟨he, rfl⟩ | hy
-  · exact hf.1.2 a x y hx hy
+  · balance [hf.1.2]
   · exact (KP.mem_irrefl_d hKP n (he ▸ hf.input_mem_of_pairMember hx)).elim
   · exact (disjoint y (hf.input_mem_of_pairMember hx) hy).elim
   · exact (KP.mem_irrefl_d hKP a (hf.input_mem_of_pairMember hy)).elim
@@ -106,7 +106,7 @@ theorem tn_assign_exists_l (hZF : M.Models ZF) {n s δ U Z N b e : M.Domain}
     (fun i hi => (total i hi).imp fun _ hx => hx.2) (fun i _ => unique i)
     (fun i x hi hx => by obtain_dep ⟨y, hy, hy'⟩ := total i hi; exact unique i x y hx hy' ▸ hy)
   refine ⟨r, ⟨hr.1.1, fun i x => (spec i x).trans ((and_congr_right fun _ => sat i x).trans
-    ⟨And.right, fun hh => ⟨?_, hh⟩⟩)⟩, fn0_of_function_l (ZF.modelsKP hZF) hr⟩
+    ⟨And.right, fun hh => ⟨?_, hh⟩⟩)⟩, by balance [fn0_of_function_l]⟩
   obtain_dep ⟨a, ha, _⟩ := hh
   exact hf.input_mem_of_pairMember ha
 
@@ -351,10 +351,10 @@ theorem tm_quote_l {e ν n P Z A s : M.Domain} (he : ∀ x, ¬ M.mem x e)
     rcases mark with ⟨hy, ha⟩ | ⟨hne, code⟩
     · subst y a
       have v : Tn_value_d e e μ e μ := Or.inr (Or.inl ⟨rfl, rfl⟩)
-      exact ⟨fun h => Or.inl ⟨rfl, tn_value_unique_l (ZF.modelsKP hZF) (Structure.IsOrdinal.of_no_members he) empty h v⟩,
+      exact ⟨fun h => Or.inl ⟨rfl, by balance [tn_value_unique_l, ZF.modelsKP, Structure.IsOrdinal.of_no_members]⟩,
         fun h => h.elim (fun h => h.2.symm ▸ v) (fun h => (h.1 rfl).elim)⟩
     · have v : Tn_value_d e e μ a y := Or.inr (Or.inr code)
-      exact ⟨fun h => Or.inr ⟨hne, tn_value_unique_l (ZF.modelsKP hZF) (Structure.IsOrdinal.of_no_members he) empty h v⟩,
+      exact ⟨fun h => Or.inr ⟨hne, by balance [tn_value_unique_l, ZF.modelsKP, Structure.IsOrdinal.of_no_members]⟩,
         fun h => h.elim (fun h => (hne h.1).elim) (fun h => h.2.symm ▸ v)⟩
   have select i y (hy : Rd_entry_d i y s) : ∃ a, Rd_entry_d i a E ∧
       ((y = ν ∧ a = e) ∨ (y ≠ ν ∧ KPair_d M a y y)) := by
@@ -373,7 +373,7 @@ theorem tm_quote_l {e ν n P Z A s : M.Domain} (he : ∀ x, ¬ M.mem x e)
       rcases (transfer mark).mp value with ⟨hyν, hxν⟩ | ⟨_, hxy⟩
       · exact (hyν.trans hxν.symm) ▸ hy
       · exact hxy.symm ▸ hy
-  refine ⟨E, fn0_of_function_l (ZF.modelsKP hZF) ef, assign, quote, fun μ r hr i x => ?_⟩
+  refine ⟨E, by balance [fn0_of_function_l] , assign, quote, fun μ r hr i x => ?_⟩
   refine (hr.2 i x).trans ⟨?_, ?_⟩
   · rintro ⟨a, ha, value⟩
     obtain_dep ⟨y, hy, mark⟩ := (quote i a).mp ha

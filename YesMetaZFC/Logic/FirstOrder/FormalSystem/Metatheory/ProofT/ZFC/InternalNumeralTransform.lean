@@ -76,7 +76,7 @@ theorem graph_transform (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       apply (invariantAt_satisfies _ _ _ _ _).mpr
       intro output ho hg
       rw [(zero_iff h𝒩 ho).mp hg]
-      exact zero_transform h𝒩 hm hd hp hSmall) (by
+      balance [zero_transform]) (by
       intro input hi hProperty
       apply (invariantAt_satisfies _ _ _ _ _).mpr
       intro output ho hg

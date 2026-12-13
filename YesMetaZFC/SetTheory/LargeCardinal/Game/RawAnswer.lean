@@ -167,7 +167,7 @@ theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
   have keepAnswer : N₀.MemberSubset (θ.bound 20).val t.val := fun a ha =>
     ((fseq_end_sat_l J ext ..).mp endt).subset_l J
       ⟨a,fs.transitive _ (θ.bound 20).property a ha⟩ ha
-  refine_pack ⟨v,t,q,pair,next,endt,record t trace,archive t trace keepAnswer,?_⟩
+  refine_pack ⟨v,t,q,pair,next,endt,record t trace,by balance [archive] ,?_⟩
   dsimp only
   intro x hx
   obtain_dep ⟨v',t',j',n',hv,even,odd,digit,succ,start,ε,head,num,issued',value,aux,
@@ -221,7 +221,7 @@ theorem Tg_context_d.answer_raw_l {N R w η C : M.Domain}
   have fresh : Tg_raw_archive_entry_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p N R χ.val w C (θ.bound 4).val.val
       (θ.bound 1).val.val (θ.bound 2).val.val (θ.bound 3).val.val z (ε.bound 20).val.val m₀ r₀ :=
     ⟨s,code₀,model,saved,numbers₀,sourceName,sourceBase,sourceCofinal,χ.val,V,Γ,g,common,Or.inr rfl,roots,
-      archive (ε.bound 20) trace keep⟩
+      by balance [archive]⟩
   have updated := Tg_raw_archive_views_d.push_l I raised fresh entries
   have linked := Tg_raw_archive_links_d.push_l I oldLinks code₀ sourceLink entries
   have requestε : Tg_raw_request_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ A₀ N R w η C χ.val z m' H' rε.val p frame

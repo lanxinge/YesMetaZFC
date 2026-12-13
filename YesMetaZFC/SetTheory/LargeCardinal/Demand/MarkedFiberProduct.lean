@@ -192,7 +192,7 @@ theorem Td_sync_tree_d.fiber_product_l
       exact ⟨u,uT,(ds_restrict_iff_l I (fn0_function_l kp fu) fw.1).mpr uw⟩)
     have hm := cols.mark_branch_l Z mark hw ((sync.branch_iff_l Z hw fw).mp path)
     refine ⟨path,(classify h cols.mark hm).mpr ?_⟩
-    apply tab.not_bad_l Z seeds letters hw mark.words code cols.mark hm (fn0_function_l kp fa)
+    refine_balance [tab.not_bad_l, mark.words, cols.mark, fn0_function_l]
     intro n nw s R fs sh sR
     obtain_dep ⟨u,v,t,Q,fu,fv,_,uw,va,mt,tQ,vQ⟩ := components n nw
     have ht := mt.mono_l I mm uw

@@ -106,15 +106,14 @@ theorem Dj_history_d.reindex_l (Z : M.Models ZF) {D X V α L Q G K U δ β e : M
     refine ⟨ol,fq,dq,?_,fg,dg,?_,?_,?_⟩
     · intro i c ic
       obtain_dep ⟨x,ix⟩ := point dq ic
-      exact h.relation.models x c ((mq i x c ix).mp ic)
+      balance [h.relation.models, Iff.mp, mq]
     · intro i j f c X R d Y S ij ic jd sx sy
       obtain_dep ⟨x,ix⟩ := point dq ic
       obtain_dep ⟨y,jy⟩ := point dq jd
-      exact h.relation.relation x y f c X R d Y S ((maps i j x y f ix jy).mp ij)
-        ((mq i x c ix).mp ic) ((mq j y d jy).mp jd) sx sy
+      balance [h.relation.relation, Iff.mp, maps, mq]
     · intro i f ii
       obtain_dep ⟨x,_,ix⟩ := he.2.2 i (mem ii).1
-      exact h.relation.identity x f ((maps i i x x f ix ix).mp ii)
+      balance [h.relation.identity, Iff.mp, maps]
     · intro i j t f g' p ij jt it a b c ab bc
       obtain_dep ⟨x,_,ix⟩ := he.2.2 i (mem ij).1
       obtain_dep ⟨y,_,jy⟩ := he.2.2 j (mem ij).2
@@ -135,12 +134,11 @@ theorem Dj_history_d.reindex_l (Z : M.Models ZF) {D X V α L Q G K U δ β e : M
     · intro i j f c X A R d Y B S ij ic jd sx sy
       obtain_dep ⟨x,ix⟩ := point dq ic
       obtain_dep ⟨y,jy⟩ := point dq jd
-      exact h.arrows x y f c X A R d Y B S ((maps i j x y f ix jy).mp ij)
-        ((mq i x c ix).mp ic) ((mq j y d jy).mp jd) sx sy
+      balance [h.arrows, Iff.mp, maps, mq]
     · intro i j f a a' ij ia ja
       obtain_dep ⟨x,ix⟩ := point db ia
       obtain_dep ⟨y,jy⟩ := point db ja
-      exact h.critical x y f a a' ((maps i j x y f ix jy).mp ij) ((mb i x a ix).mp ia) ((mb j y a' jy).mp ja)
+      balance [h.critical, Iff.mp, maps, mb]
   exact ⟨l,q,g,b,u,d,fu,du,mq,mb,mu,maps⟩
 
 end YesMetaZFC.SetTheory.InnerModel

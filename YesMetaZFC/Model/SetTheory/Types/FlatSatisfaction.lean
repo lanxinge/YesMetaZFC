@@ -92,7 +92,7 @@ theorem ft_step_l {ω ν X R E F n b H T r c f p : M.Domain} (hω : M.IsOmega ω
     constructor
     · rintro ⟨x, g, q, hx, update, cq, truth⟩
       have hg := (hE g).mpr (update.function_l J ((hE f).mp hf) hi hx)
-      exact ⟨x, g, hx, update, (read j hj g q hg cq).mp truth⟩
+      exact ⟨x, g, hx, update, by balance [Iff.mp, read]⟩
     · rintro ⟨x, g, hx, update, truth⟩
       have hg := update.function_l J ((hE f).mp hf) hi hx
       obtain_dep ⟨q, _, cq⟩ := fp_finite_rank_l I hZF hω hV hων hg (hp.bound_l J).1
@@ -147,7 +147,7 @@ theorem ft_eval_rank_l {ω ν μ X Y R E F n b : M.Domain} (hω : M.IsOmega ω)
     intro h
     obtain_dep ⟨hr, f, hf, cp, ht⟩ := h
     have hrω := (hω.isOrdinal (ZF.modelsKP hZF)).transitive n hF.1 r hr
-    exact ⟨ZF.v_ordinal_mem_l I hZF hV (hων r hrω), (cp.bound_l J).2, (sat r p).mpr ⟨hr, f, hf, cp, ht⟩⟩
+    exact ⟨by balance [ZF.v_ordinal_mem_l, hων] , (cp.bound_l J).2, (sat r p).mpr ⟨hr, f, hf, cp, ht⟩⟩
   have truth r (hr : M.mem r n) f p (hf : M.mem f E) (cp : Fs_code_d J ω X f b p) :
       M.PairMember J r p T ↔ Ssat_d J X R E F n r f := by
     refine (read r p).trans ⟨?_, fun h => ⟨hr, f, hf, cp, h⟩⟩
@@ -184,8 +184,8 @@ theorem sfm_node_naturals_l (hZF : M.Models ZF) {ω r c i j : M.Domain} {k : Nat
     obtain ⟨rfl, rfl, rfl⟩ := sop_injective_l I (ZF.modelsKP hZF) hs ht
   · exact ⟨ha, hb⟩
   · exact ⟨ha, hb⟩
-  · exact ⟨hω.transitive (ZF.modelsKP hZF) r hr i ha, hω.transitive (ZF.modelsKP hZF) r hr j hb⟩
-  · exact ⟨ha, hω.transitive (ZF.modelsKP hZF) r hr j hb⟩
+  · exact ⟨by balance [hω.transitive, ZF.modelsKP] , by balance [hω.transitive, ZF.modelsKP]⟩
+  · exact ⟨ha, by balance [hω.transitive, ZF.modelsKP]⟩
 
 /-- 任一合法指令的三项坐标均为自然数，结论与配对约定无关。 -/
 theorem sfm_node_components_l (hZF : M.Models ZF) {ω r c k p i j : M.Domain}
@@ -214,7 +214,7 @@ theorem fp_program_rank_l {ω ν X n F : M.Domain} (hω : M.IsOmega ω)
   have op {k i j} (hs : Sop_d K k c i j) : M.mem c X := by
     have ij := sfm_node_naturals_l K hZF hω hr (hF.2.2 r c hc) hs
     obtain_dep ⟨a, o, ho, ca, cc⟩ := hs
-    exact pair cc (natural o (num_mem_l hZF.1 hω ho)) (pair ca (natural i ij.1) (natural j ij.2))
+    balance [pair, natural, num_mem_l, hZF.1, ij.1, ij.2]
   apply pair code (natural r hr)
   rcases hF.2.2 r c hc with ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ | ⟨_, _, h, _, _⟩ <;> exact op h
 
@@ -234,10 +234,10 @@ theorem rt_num_l {Y : M.Domain} (hY : M.TransitiveSet Y) (ny : Nonempty {y // M.
   | succ k ih =>
     constructor
     · rintro ⟨y, hn, succ⟩
-      exact ⟨y.val, (ih y).mp hn, (rt_successor_l hY ny hE x y).mp succ⟩
+      exact ⟨y.val, (ih y).mp hn, by balance [Iff.mp, rt_successor_l]⟩
     · rintro ⟨y, hn, succ⟩
       let y' : (rt_model_l Y ny).Domain := ⟨y, hY x.val x.property y succ.predecessor_mem⟩
-      exact ⟨y', (ih y').mpr hn, (rt_successor_l hY ny hE x y').mpr succ⟩
+      exact ⟨y', (ih y').mpr hn, by balance [Iff.mpr, rt_successor_l]⟩
 
 variable {ω μ Y : M.Domain} (hω : M.IsOmega ω) (hW : V_d I μ Y) (hωY : M.mem ω Y)
 local_alias "N" => rt_model_l Y (Nonempty.intro (Subtype.mk ω hωY))
@@ -296,11 +296,11 @@ theorem rt_ft_arg_l (k : Nat) (A R b T f p i j : (N).Domain) {ν : M.Domain}
     rintro ⟨x, hx, hy⟩
     let x' : (N).Domain := ⟨x, (rt_fp_coordinates_l I hZF hω hW f.property hx).2⟩
     exact ⟨x', (entry i x' f).mpr hx, (entry j x' f).mpr hy⟩
-  · exact not_congr (or_congr (entry i p T) (entry j p T))
+  · balance [not_congr, or_congr, entry]
   · constructor
     · rintro ⟨x, g, q, hx, update, code, truth⟩
-      exact_pack ⟨x.val, g.val, q.val, hx, (rt_fp_update_l I hZF hω hW hωY f i x g).mp update,
-        (rt_fs_code_l I hZF hω hW hωY A g b q hV hων).mp code, (entry j q T).mp truth⟩
+      exact_pack ⟨x.val, g.val, q.val, hx, by balance [Iff.mp, rt_fp_update_l] ,
+        by balance [Iff.mp, rt_fs_code_l] , (entry j q T).mp truth⟩
     · rintro ⟨x, g, q, hx, update, code, truth⟩
       have hg := update.function_l K hf hi hx
       have bound := fp_function_rank_l I hZF hω hV hων
@@ -308,8 +308,8 @@ theorem rt_ft_arg_l (k : Nat) (A R b T f p i j : (N).Domain) {ν : M.Domain}
       let x' : (N).Domain := ⟨x, trans A.val A.property x hx⟩
       let g' : (N).Domain := ⟨g, (ZF.v_successor_l I hZF hV hW hs g).mpr bound⟩
       let q' : (N).Domain := ⟨q, trans A.val A.property q (code.bound_l K).2⟩
-      exact_pack ⟨x', g', q', hx, (rt_fp_update_l I hZF hω hW hωY f i x' g').mpr update,
-        (rt_fs_code_l I hZF hω hW hωY A g' b q' hV hων).mpr code, (entry j q' T).mpr truth⟩
+      exact_pack ⟨x', g', q', hx, by balance [Iff.mpr, rt_fp_update_l] ,
+        by balance [Iff.mpr, rt_fs_code_l] , (entry j q' T).mpr truth⟩
 
 theorem rt_ft_node_l (A R b T c f p : (N).Domain) {ν r : M.Domain}
     (hV : V_d I ν A.val) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
@@ -319,14 +319,14 @@ theorem rt_ft_node_l (A R b T c f p : (N).Domain) {ν r : M.Domain}
   · rintro ⟨k, i, j, code, arg⟩
     have code' := (rt_fp_sop_l I hZF hω hW hωY k.val c i j).mp code
     have hi := (sfm_node_naturals_l K hZF hω hr hc code').1
-    exact ⟨k, i.val, j.val, code', (rt_ft_arg_l I hZF hω hW hωY k.val A R b T f p i j hV hs hων hf hi).mp arg⟩
+    exact ⟨k, i.val, j.val, code', by balance [Iff.mp, rt_ft_arg_l, k.val]⟩
   · rintro ⟨k, i, j, code, arg⟩
     have ij := fp_sop_coordinates_l I hZF hω hW c.property code
     let i' : (N).Domain := ⟨i, ij.1⟩
     let j' : (N).Domain := ⟨j, ij.2⟩
     have hi := (sfm_node_naturals_l K hZF hω hr hc code).1
-    exact ⟨k, i', j', (rt_fp_sop_l I hZF hω hW hωY k.val c i' j').mpr code,
-      (rt_ft_arg_l I hZF hω hW hωY k.val A R b T f p i' j' hV hs hων hf hi).mpr arg⟩
+    exact ⟨k, i', j', by balance [Iff.mpr, rt_fp_sop_l, k.val] ,
+      by balance [Iff.mpr, rt_ft_arg_l, k.val]⟩
 
 theorem rt_ft_eval_l (A R b F n T : (N).Domain) {ν : M.Domain}
     (hV : V_d I ν A.val) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν)
@@ -343,7 +343,7 @@ theorem rt_ft_eval_l (A R b F n T : (N).Domain) {ν : M.Domain}
     hω.transitive (ZF.modelsKP hZF) n.val hF.1 r ((hF.2.1.2.2 r).mpr ⟨c, hc⟩)
   constructor
   · rintro ⟨rel, bound, eval⟩
-    refine ⟨(rt_fp_relation_l I hZF hω hW hωY T).mp rel, ?_, ?_⟩
+    refine ⟨by balance [Iff.mp, rt_fp_relation_l] , ?_, ?_⟩
     · intro r p hp
       have rp := rt_fp_coordinates_l I hZF hω hW T.property hp
       let r' : (N).Domain := ⟨r, rp.1⟩
@@ -360,7 +360,7 @@ theorem rt_ft_eval_l (A R b F n T : (N).Domain) {ν : M.Domain}
         ((fn f').mpr hf) ((code f' p').mpr cp)).trans
         (rt_ft_node_l I hZF hω hW hωY A R b T c' f' p' hV hs hων hf (row r c hc) (hF.2.2 r c hc)))
   · rintro ⟨rel, bound, eval⟩
-    refine ⟨(rt_fp_relation_l I hZF hω hW hωY T).mpr rel, ?_, ?_⟩
+    refine ⟨by balance [Iff.mpr, rt_fp_relation_l] , ?_, ?_⟩
     · intro r p hp
       obtain_dep ⟨hr, f, hf, cp⟩ := bound r.val p.val ((entry r p T).mp hp)
       let f' : (N).Domain := ⟨f, own f hf⟩
@@ -413,8 +413,8 @@ theorem ft_sat_source_l (A R F n r f : (N).Domain) {ν E : M.Domain}
     let p' : (N).Domain := ⟨p, trans A.val A.property p hp⟩
     let T' : (N).Domain := ⟨T, ht⟩
     exact_pack ⟨(rt_fp_function_from_l I hZF hω hW hωY f ⟨ω, hωY⟩ A).mpr hf, b', p', T',
-      (rt_fs_code_l I hZF hω hW hωY A f b' p' hV hων).mpr code,
-      (rt_ft_eval_l I hZF hω hW hωY A R b' F n T' hV hs hων hF).mpr eval,
+      by balance [Iff.mpr, rt_fs_code_l] ,
+      by balance [Iff.mpr, rt_ft_eval_l] ,
       (entry r p' T').mpr ((eval.correct_l I hZF hω hV hων hF hE hr ((hE f.val).mpr hf) code).mpr truth)⟩
 
 /-- 自动构造赋值空间，并把源内单一原公式接回已有统一满足关系。 -/

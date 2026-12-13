@@ -43,7 +43,7 @@ theorem ord_support_rename_l {G : Type w} {A O : Type u} {L : Type v} (f : G →
     intro x hx
     simp only [Wt_term_m.subst,ord_support,List.mem_flatten,List.mem_ofFn] at hx
     obtain_dep ⟨_,⟨i,rfl⟩,hx⟩ := hx
-    exact ih i x hx
+    balance [ih]
 
 end Wt_term_m
 
@@ -91,7 +91,7 @@ private theorem fs_insert_l {O : Type u} (r : O → O → Prop)
       · intro x hx
         rcases (member x).mp hx with rfl | hx
         · exact hda
-        · exact hd x hx
+        · balance [hd]
       · simp only [List.mem_cons, member]
         exact or_left_comm
 
@@ -251,7 +251,7 @@ theorem wt_increasing_sequence_l (hKP : M.Models KP) {ω α : M.Domain} (hω : M
   · intro i _ j _ hij x y hx hy
     obtain ⟨p, hp, rfl⟩ := (hs.entries i x).mp hx
     obtain ⟨q, hq, rfl⟩ := (hs.entries j y).mp hy
-    exact inc p q ((num_lt_iff_l hKP hp hq).mp hij)
+    balance [inc, Iff.mp, num_lt_iff_l]
 
 /-- 已构造的外部有限支撑产生实际内部递增列，供全公式不可分辨性直接读取。 -/
 theorem wt_support_sequence_l (hKP : M.Models KP) {ω α : M.Domain} (hω : M.IsOmega ω)

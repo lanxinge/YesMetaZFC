@@ -118,8 +118,8 @@ theorem Ic_common_d.raw_restart_link_l
       (carry t.val (ψ.bound 6).val (ρ.bound 41).val (ζ.bound 6).val pointT (images 6) labelSub)
   obtain_dep ⟨entry,ends⟩ := tg_recovered_graph_l hP.1 ft.transitive nd r recovered
   have entry := Eq.mp (congrArg (fun x => Rd_entry_d x (r.bound 1).val (r.bound 2).val) indexEq) entry
-  have both : ((r.bound 9).val,(r.bound 26).val) = ((ρ.bound 22).val,(ρ.bound 42).val) :=
-    Prod.ext indexEq graphEq
+  have both : ((r.bound 9).val,(r.bound 26).val) = ((ρ.bound 22).val,(ρ.bound 42).val) := by
+    balance [Prod.ext]
   have ends (p : Pn.Domain) : Pn.mem p (ρ'.bound 42).val ↔
       Pn.mem p (ρ.bound 42).val ∨ KPair_d Pn p (ρ.bound 22).val (r.bound 1).val :=
     Eq.mp (congrArg (fun x : Pn.Domain × Pn.Domain => Pn.mem p (r.bound 2).val ↔

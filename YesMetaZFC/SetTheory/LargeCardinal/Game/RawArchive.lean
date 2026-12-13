@@ -44,7 +44,7 @@ theorem Tg_raw_archive_row_d.eq_l {a b : Tg_raw_archive_row_d M.Domain} (h : a.v
 
 /-- 十一项原行实际打包，不加入工作模型或闲置坐标。 -/
 theorem Tg_raw_archive_row_d.tuple_l (hKP : M.Models KP) (s : Tg_raw_archive_row_d M.Domain) :
-    ∃ r, Rt_tuple_d s.values_d r := rt_tuple_exists_l hKP s.values_d
+    ∃ r, Rt_tuple_d s.values_d r := by balance [rt_tuple_exists_l]
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 structure Tg_raw_archive_frame_d (α : Type u) where
@@ -119,7 +119,7 @@ theorem Tg_raw_archive_views_d.push_l {Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D D' 
     Tg_raw_archive_views_d I Ω S₀ X₀ R₀ γ₀ D₀ C₀ p D' N S χ w C c e a b z h := by
   intro l s hs
   rcases (entries l s).mp hs with hs | ⟨rfl,rfl⟩
-  · exact old l s hs
+  · balance [old]
   · exact entry
 
 theorem Tg_raw_archive_links_d.push_l {f : Tg_raw_archive_frame_d M.Domain} {D D' m r : M.Domain}
@@ -179,7 +179,7 @@ private theorem tg_raw_view_image_l
   obtain_dep ⟨s',is',carry_play⟩ := move.2 s play
   exact_pack ⟨v,code,n',t',κ',u',index' m index,(square (v 41) t t' it).mpr it',
     (square (v 15) κ κ' iκ).mpr iκ',(square (v 11) u u' iu).mpr iu',carry H member keep,
-    s',(square (v 40) s s' is).mpr is',carry_play H member keep⟩
+    s',(square (v 40) s s' is).mpr is',by balance [carry_play]⟩
 
 /-- 一次活动把整份已选档案列推进到新原端点；新界就是本次目标端点。 -/
 theorem Tg_raw_archive_views_d.step_l
@@ -210,8 +210,8 @@ theorem Tg_raw_archive_views_d.step_l
   obtain_dep ⟨l',W',g',next,below',graph⟩ := step.native_archive_step_l hZF mn mp hN ext κ K rank below square
     row.X row.R row.L l row.U W Δ g common low
   exact_pack ⟨row,code,model,saved,numbers,name,base,cofinal,l',W',Δ,g',next,Or.inl below',
-    roots.comp_l (common.graph_comp_l hZF next graph) root,
-    tg_raw_view_image_l hZF view move graph member keep⟩
+    by balance [roots.comp_l, common.graph_comp_l] ,
+    by balance [tg_raw_view_image_l]⟩
 
 /-- 两次原工厂的共同图及同一偶数边，同时推进全部旧档案事件与统一端点界。 -/
 theorem Tg_raw_archive_views_d.advance_l
@@ -250,7 +250,7 @@ theorem Tg_raw_archive_views_d.advance_l
   obtain_dep ⟨l',B',g',next,below',graph⟩ := first.native_archive_image_l hZF second mn mp my hN hP ext
     κ₀ K rank point below above inverse square row.X row.R row.L l₀ row.U B D₀ g common low
   exact_pack ⟨row,code,model,saved,numbers,name,base,cofinal,l',B',D₀,g',next,Or.inl below',
-    roots.comp_l (common.graph_comp_l hZF next graph) root,
-    tg_raw_view_image_l hZF view move graph member keep⟩
+    by balance [roots.comp_l, common.graph_comp_l] ,
+    by balance [tg_raw_view_image_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -62,11 +62,9 @@ theorem Ic_history_d.original_prefix_l
     have hr := mo.transitive j hj r pred.1
     have pred₀ : It_pred_d T r j := ⟨pred.1,fun i =>
       (old_order i j hj).symm.trans ((pred.2 i).trans (or_congr Iff.rfl (old_order i r hr)))⟩
-    have hin := prior hj succ.predecessor_mem
-    balance [hist.steps, moves]
+    balance [hist.steps, moves, prior, succ.predecessor_mem]
   · intro i j p succ hj hp empty
-    have hin := prior hj succ.predecessor_mem
-    balance [hist.pads, moves]
+    balance [hist.pads, moves, prior, succ.predecessor_mem]
   · intro i j r X A π z Z α Y B σ u U β ρ ψ a b ai aj succ hr hρ hψ ha hb hij
     have hjn := prior hr succ.predecessor_mem
     exact hist.increasing i j r X A π z Z α Y B σ u U β ρ ψ a b ai aj succ hr

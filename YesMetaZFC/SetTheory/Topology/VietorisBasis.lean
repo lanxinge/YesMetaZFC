@@ -32,7 +32,7 @@ theorem vt_basic_to_bracket_l (Z : M.Models ZF) {ω X τ O G} (hω : M.IsOmega �
     Z.1.eq_of_same_members W W' (fun x => (((r V W).mp h) x).trans (((r V W').mp h') x).symm)
   obtain ⟨C, hC⟩ := ZF.exists_functionalImageOn Z φ ρ G total unique
   obtain ⟨D, hD⟩ := KP.exists_insert (ZF.modelsKP Z) C O
-  refine ⟨D, ZF.finite_insert_l I Z hω (ZF.finite_defined_image_l I Z hω hg φ ρ total unique hC) hD,
+  refine ⟨D, by balance [ZF.finite_insert_l, ZF.finite_defined_image_l] ,
     ?_, fun F hne => ?_⟩
   · intro W hw
     rcases (hD W).mp hw with hw | rfl

@@ -177,7 +177,7 @@ private theorem Nr_gate.form_closed_l {d} (g : Nr_gate) {p q : Formula 1 d}
   cases g with
   | bot | top => trivial
   | copy | neg => exact hp
-  | bin b => exact b.form_closed_l hp hq
+  | bin b => balance [b.form_closed_l]
 
 private theorem Nr_gate.form_delta_l {d} (g : Nr_gate) {p q : Formula 1 d}
     (hp : p.IsDelta0) (hq : q.IsDelta0) : (g.form_m p q).IsDelta0 := by
@@ -186,7 +186,7 @@ private theorem Nr_gate.form_delta_l {d} (g : Nr_gate) {p q : Formula 1 d}
   | top => exact .truth
   | copy => exact hp
   | neg => exact .neg hp
-  | bin b => exact b.form_delta_l hp hq
+  | bin b => balance [b.form_delta_l]
 
 private theorem Nr_gate.form_sat_l {d} (g : Nr_gate) (ρ : Env M d) (p q : Formula 1 d) :
     Formula.satisfies ρ (g.form_m p q) ↔ g.denote (Formula.satisfies ρ p) (Formula.satisfies ρ q) := by
@@ -195,7 +195,7 @@ private theorem Nr_gate.form_sat_l {d} (g : Nr_gate) (ρ : Env M d) (p q : Formu
   | top => exact Formula.satisfies_truth_iff ..
   | copy => exact Iff.rfl
   | neg => exact Formula.satisfies_neg_iff ..
-  | bin b => exact b.form_sat_l ρ p q
+  | bin b => balance [b.form_sat_l]
 
 private noncomputable def nr_gate_slots_m (m : Nat) : Fin (3+m) → Term (6+(4+m)) :=
   Fin.addCases (fun i => .bound ⟨i.val,by omega⟩) (fun i => .bound ⟨10+i.val,by omega⟩)

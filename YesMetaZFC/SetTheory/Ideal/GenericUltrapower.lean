@@ -345,7 +345,7 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨E_n, hEn⟩ := sep φEn ρEn Q
     have sat q : φEn.denote ρEn q ↔ Good n q := by
       apply (UnarySchema.read_open _ _ ρEn q).trans
-      exact good_sat_l kp.1 (ρEn.push q) ..
+      balance [good_sat_l kp.1]
     exact ⟨E_n, fun q => (hEn q).trans
       ⟨fun h => (sat q).mp h.2, fun h => ⟨h.1, (sat q).mpr h⟩⟩⟩
   have hDenseGood : ∀ n, M.mem n ω → ∀ E_n, (∀ q, M.mem q E_n ↔ Good n q) →
@@ -353,7 +353,7 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have ⟨r₁, hr₁r, f₁, hf₁, hv₁⟩ : ∃ q, Below_d M Q R_Q Q q r ∧ ∃ f, M.mem f F_DX ∧
         Value_d M Q R_Q Q b τ_a q n f := Classical.byContradiction fun h =>
       hNeg r hrS (Or.inr (Or.inl ⟨n, hn, fun q hq f hf hv => h ⟨q, hq, f, hf, hv⟩⟩))
-    have hr₁S : Below_d M Q R_Q Q r₁ S := below_trans_l O hSQ hr₁r hrS
+    have hr₁S : Below_d M Q R_Q Q r₁ S := by balance [below_trans_l]
     obtain_dep ⟨m, hmn, hmω⟩ := hω.1.2 n hn
     have ⟨r₂, hr₂r₁, f₂, hf₂, hv₂⟩ : ∃ q, Below_d M Q R_Q Q q r₁ ∧ ∃ f, M.mem f F_DX ∧
         Value_d M Q R_Q Q b τ_a q m f := Classical.byContradiction fun h =>
@@ -382,10 +382,10 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have hZsubS : M.MemberSubset Z_good S := fun x hx =>
       ((hR Z_good S).mp (below_trans_l O hSQ hZbelow_r hrS).2.2).2.2 x hx
     refine ⟨Z_good, hZbelow_r, (specE Z_good).mpr ⟨hZQ, hZsubS, f₁, hf₁,
-      value_lower_l O b τ_a n f₁ r₂ Z_good hr₂S.1 hZbelow_r₂ hv₁', fun m' _ hm'n => ?_⟩⟩
+      by balance [value_lower_l, hr₂S.1] , fun m' _ hm'n => ?_⟩⟩
     have heqm : m' = m := kp.1.eq_of_same_members m' m fun z => (hm'n z).trans (hmn z).symm
     subst m'
-    refine ⟨f₂, hf₂, value_lower_l O b τ_a m f₂ r₂ Z_good hr₂S.1 hZbelow_r₂ hv₂,
+    refine ⟨f₂, hf₂, by balance [value_lower_l, hr₂S.1] ,
       fun x hx => ((specZ x).mp hx).2⟩
   obtain_dep ⟨P_Q, hPQ⟩ := power Q
   let φEseq : BinarySchema 8 := {
@@ -437,7 +437,7 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have hBGood : ∀ n A, M.mem n ω → Rd_entry_d n A B_seq →
       Good n A ∧ M.mem A Q ∧ M.MemberSubset A S ∧ M.mem x₀ A := fun n A hn hnA => by
     obtain_dep ⟨Wn, hnWn⟩ := hSeqF.2.2.1 n hn
-    have hAWn : M.mem A Wn := hB_seq.2.2.2.1 n Wn A hn hnWn hnA
+    have hAWn : M.mem A Wn := by balance [hB_seq.2.2.2.1]
     have hg := hGoodW n Wn A hn hnWn hAWn
     refine ⟨hg, hg.1, hg.2.1, hx₀B n A hn hnA⟩
   obtain_dep ⟨d₀, hd₀, readD₀⟩ := exists_setFunctionFromTo_sep_l kp sep φD₀ ρD₀
@@ -453,7 +453,7 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (fun n hn u₁ u₂ h₁ h₂ => by
       obtain_dep ⟨A₁, hnA₁, f₁, hf₁, hv₁, hxf₁⟩ := (hφD₀ n u₁).mp h₁
       obtain_dep ⟨A₂, hnA₂, f₂, hf₂, hv₂, hxf₂⟩ := (hφD₀ n u₂).mp h₂
-      have hA12 : A₁ = A₂ := hB_seq.2.2.1 n A₁ A₂ hnA₁ hnA₂
+      have hA12 : A₁ = A₂ := by balance [hB_seq.2.2.1]
       subst A₂
       obtain_dep ⟨_, hAQ, hAS, hx₀A⟩ := hBGood n A₁ hn hnA₁
       have hAneQ : A₁ ≠ Q := fun he => KP.mem_irrefl_d kp Q (he ▸ hAQ)
@@ -463,7 +463,7 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
       subst f₂
       have hf1fn := hFDX f₁ hf₁
       have hx₀D : M.mem x₀ D := ((hQ A₁).mp hAQ).1 x₀ hx₀A
-      exact hf1fn.2.2 x₀ hx₀D u₁ (hf1fn.bound_l hxf₁).2 u₂ (hf1fn.bound_l hxf₂).2 hxf₁ hxf₂)
+      balance [hf1fn.2.2, (hf1fn.bound_l hxf₁).2, (hf1fn.bound_l hxf₂).2])
     (fun n u hn h => by
       obtain_dep ⟨A, hnA, f, hf, _, hxf⟩ := (hφD₀ n u).mp h
       exact ((hFDX f hf).bound_l hxf).2)
@@ -475,7 +475,7 @@ theorem id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨Am, hmAm, fm, hfm, hvm, hxfm⟩ := (hφD₀ m um).mp ((readD₀ m um).mp hmum).2
     obtain_dep ⟨hgAn, hAnQ, _, _⟩ := hBGood n An hnω hnAn
     obtain_dep ⟨hgAm, hAmQ, hAmS, hx₀Am⟩ := hBGood m Am hmω hmAm
-    have hAmSubAn : M.MemberSubset Am An := hB_seq.2.2.2.2.1 n m An Am hnω hmn hnAn hmAm
+    have hAmSubAn : M.MemberSubset Am An := by balance [hB_seq.2.2.2.2.1]
     have hAmneQ : Am ≠ Q := fun he => KP.mem_irrefl_d kp Q (he ▸ hAmQ)
     have hAmBelAn : Below_d M Q R_Q Q Am An := ⟨hAmQ, hAmneQ, (hR Am An).mpr ⟨hAmQ, hAnQ, hAmSubAn⟩⟩
     have hAmBelS : Below_d M Q R_Q Q Am S := ⟨hAmQ, hAmneQ, (hR Am S).mpr ⟨hAmQ, hSQ, hAmS⟩⟩
@@ -844,7 +844,7 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
         | ⟨2, _⟩ => balance [check_name_l, check_range_l]
     obtain_dep ⟨r, hrBel, hNegFor⟩ :=
       regular_neg_witness_l (forces_regular_l O hZF φUlt ρUlt hρUlt) hDQ hDneQ hnFor
-    have hrNeg : Forces_d M Q R_Q Q (.neg φUlt) ρUlt r := (forces_neg_l hZF.1 φUlt ρUlt r).mpr hNegFor
+    have hrNeg : Forces_d M Q R_Q Q (.neg φUlt) ρUlt r := by balance [Iff.mpr, forces_neg_l, hZF.1]
     let σ : Env M 12 := (⟨Fin.elim0, fun _ => ω⟩ : Env M 0).push ω |>.push D |>.push J |>.push
       Q |>.push R_Q |>.push θ |>.push R_θ |>.push F_Dθ |>.push c_F |>.push c_R |>.push τ_G |>.push r
     obtain_dep ⟨A, hA, ha, hEN, enumN, henumN⟩ :=
@@ -950,7 +950,7 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
     let I_E := kpair_interpretation_l E (extension_ext_l hO' hNZF hU) (internal_pair_l hO' hNZF hU)
     obtain_dep ⟨e, hv, he, hi⟩ := check_map_l hO' hNZF hU hUD'
     let η : Env E 3 := qenv_l hNZF ρUlt' hρUlt'
-    have hη : Env_val_d (R := R_Q') (z := Q') (U := U) hNZF ρUlt' η := qenv_val_l hNZF ρUlt' hρUlt'
+    have hη : Env_val_d (R := R_Q') (z := Q') (U := U) hNZF ρUlt' η := by balance [qenv_val_l]
     have hnSat : ¬ Formula.satisfies η φUlt := (Formula.satisfies_neg_iff η φUlt).mp
       ((forcing_truth_l hO' hNZF hU (.neg φUlt) hφUltClosed ρUlt' η hη).mp ⟨r', hr'U, hrNeg'⟩)
     let H := η.bound 1
@@ -1136,7 +1136,7 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
     obtain_dep ⟨e, hv, he, hi⟩ := check_map_l hO' hNZF hU hUD'
     have hmemE {x y} : N.mem x y ↔ E.mem (e x) (e y) := (image_member_l e hi he).symm
     let η : Env E 3 := qenv_l hNZF ρUlt' hρUlt'
-    have hη : Env_val_d (R := R_Q') (z := Q') (U := U) hNZF ρUlt' η := qenv_val_l hNZF ρUlt' hρUlt'
+    have hη : Env_val_d (R := R_Q') (z := Q') (U := U) hNZF ρUlt' η := by balance [qenv_val_l]
     have hSatUlt : Formula.satisfies η φUlt :=
       (forcing_truth_l hO' hNZF hU φUlt hφUltClosed ρUlt' η hη).mp ⟨D', hUD', hForD'⟩
     let H := η.bound 1
@@ -1177,7 +1177,7 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
     have hp₀Dom : N.mem p₀ Dom_G' := (hDomG' p₀).mpr ⟨o, A₀, Wo, hoω, hWo, hA₀Wo, hp₀K⟩
     obtain_dep ⟨g₀, _, hp₀g₀⟩ := hGfn'.2.1 p₀ hp₀Dom
     obtain_dep ⟨a, haY, hmin⟩ := hSatUlt Y_E (fun g hg => ((specYE g).mp hg).1)
-      ⟨e g₀, hYE_mk o Wo A₀ p₀ g₀ hoω hWo hA₀Wo hUA₀ hp₀K hp₀g₀⟩
+      ⟨e g₀, by balance [hYE_mk o]⟩
     obtain_dep ⟨haF, nE, hnE, WE, AE, hAEW, pE, hpnW, hAEH, hkpa, hpgG⟩ := (specYE a).mp haY
     obtain ⟨g₁, hg₁F, rfl⟩ := (he F_Dθ' a).mp haF
     obtain ⟨A₀', hUA, rfl⟩ := (hH AE).mp hAEH
@@ -1192,8 +1192,8 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
       refine kpair_unique_l E hEZF.1 ?_ (image_kpair_l e he hpNK)
       exact hnEq ▸ hkpa
     subst hpEeq
-    have hpgN : Rd_entry_d pN g₁ G' :=
-      (image_entry_iff_l e hi he (KP.exists_pair hNKP) hEZF.1 pN g₁ G').mpr hpgG
+    have hpgN : Rd_entry_d pN g₁ G' := by
+      balance [Iff.mpr _ hpgG, image_entry_iff_l, KP.exists_pair, hEZF.1]
     obtain_dep ⟨m, hmn, hmω⟩ := hω'.1.2 n hnω
     obtain_dep ⟨Wm, hWm⟩ := hSeq'.2.2.1 m hmω
     obtain_dep ⟨B, hBWm, hUB, _⟩ :=
@@ -1215,8 +1215,8 @@ theorem id_precipitous_iff_ultrapower_wf_l {M : Structure.{u}} (hZFC : M.Models 
         x hxB y₁ y₂ hxy₁ hxy₂
     have hry₂₁ : Rd_entry_d y₂ y₁ R_θ' := (hRθ' y₂ y₁).mpr ⟨hy₂θ, hy₁θ, hy₂₁⟩
     exact ⟨e y₂, e y₁,
-      (image_entry_iff_l e hi he (KP.exists_pair hNKP) hEZF.1 x y₂ g₂).mp hxy₂,
-      (image_entry_iff_l e hi he (KP.exists_pair hNKP) hEZF.1 x y₁ g₁).mp hxy₁,
-      (image_entry_iff_l e hi he (KP.exists_pair hNKP) hEZF.1 y₂ y₁ R_θ').mp hry₂₁⟩
+      by balance [Iff.mp _ hxy₂, image_entry_iff_l, KP.exists_pair, hEZF.1] ,
+      by balance [Iff.mp _ hxy₁, image_entry_iff_l, KP.exists_pair, hEZF.1] ,
+      by balance [Iff.mp _ hry₂₁, image_entry_iff_l, KP.exists_pair, hEZF.1]⟩
 
 end YesMetaZFC.SetTheory.Ideal

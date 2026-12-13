@@ -165,7 +165,7 @@ theorem ordinalClassFunction_of_progressive
       simp [property, Definitional.Project.UnarySchema.denote_neg,
         Definitional.Project.Formula.satisfies_ordinalValueClosure_iff]
     · exact hProgressive
-  exact hProperty value hValue
+  balance [hProperty value]
 /--
 若“当前序数以下的函数值都严格小于当前函数值”是递进性质，
 则该可定义类关系在序数上严格递增。
@@ -202,7 +202,7 @@ theorem increasingOnOrdinals_of_progressive
       simp [property, Definitional.Project.UnarySchema.denote_neg,
         Definitional.Project.Formula.satisfies_ordinalIncreasingAt_iff]
     · exact hProgressive
-  exact hProperty left hLeftRight
+  balance [hProperty left]
 /--
 若可定义类关系的“当前输入处全部值为空”性质是递进的，
 则它在所有序数输入处都只取空值。
@@ -283,8 +283,7 @@ theorem normalValuesDominateInputs
     simp [property, Definitional.Project.UnarySchema.denote_neg,
       Definitional.Project.Formula.satisfies_inputLeValueAt_iff hZF.1]
   · intro current hCurrent hPrevious currentValue hCurrentValue
-    have hCurrentValueOrdinal : ℳ.IsOrdinal currentValue :=
-      hNormal.1.2 current currentValue hCurrent hCurrentValue
+    have hCurrentValueOrdinal : ℳ.IsOrdinal currentValue := by balance [hNormal.1.2]
     rcases hCurrent.classify hZF.1 with
       hEmpty | hSuccessor | hLimit
     · by_cases hValueEmpty : ∀ member, ¬ ℳ.mem member currentValue

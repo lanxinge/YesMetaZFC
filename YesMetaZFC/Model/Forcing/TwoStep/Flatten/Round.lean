@@ -20,7 +20,7 @@ set_predicate Round_body_formula_d / round_body_m (x0 x1 x2 x3) bound in M satis
 
 @[simp] theorem round_closed_l : round_body_m.FreeClosed := by
   simp only [round_body_m, Definitional.Formula.FreeClosed]
-  exact ⟨name_m_freeClosed _ _ rfl rfl, ⟨rfl, rfl⟩, eq_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩
+  exact ⟨name_m_freeClosed _ _ rfl rfl, ⟨rfl, rfl⟩, by balance [eq_force_m_freeClosed, Eq.refl]⟩
 
 noncomputable def round_env_l {M : SetTheory.Structure.{u}} (A T x t : M.Domain) : Env M 4 :=
   (((⟨fun _ => A, fun _ => A⟩ : Env M 1).push T).push x).push t
@@ -166,10 +166,10 @@ private theorem flat_round_global_step_l {x}
             (flat_round_children_m (.bound 8) (.bound 7) (.bound 6) (.bound 4) (.bound 12) (.bound 11) (.bound 2) (.bound 10))))))
   have hα : α.FreeClosed := by
     simp only [α, Definitional.Formula.FreeClosed]
-    exact_pack ⟨two_step_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl,
-      cond_order_m_freeClosed _ _ _ rfl rfl rfl, flat_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl,
-      curry_m_freeClosed _ _ _ _ rfl rfl rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-      flat_round_children_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl⟩
+    exact_pack ⟨by balance [two_step_m_freeClosed, Eq.refl] ,
+      cond_order_m_freeClosed _ _ _ rfl rfl rfl, by balance [flat_m_freeClosed, Eq.refl] ,
+      by balance [curry_m_freeClosed, Eq.refl] , by balance [below_m_freeClosed, Eq.refl] ,
+      by balance [flat_round_children_m_freeClosed, Eq.refl]⟩
   let e : Fin 4 → Term 13 := fun i => .bound ⟨i.val + 9, by omega⟩
   let ρ := (((((fenv_l (round_env_l A T x t) B R z p).push b).push W).push C).push S).push f
   apply forces_of_generics_l round_body_m round_closed_l α hα e

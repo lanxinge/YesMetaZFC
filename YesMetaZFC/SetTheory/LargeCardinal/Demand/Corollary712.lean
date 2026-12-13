@@ -264,7 +264,7 @@ theorem Td_collapse_win_d.tree_l {ω δ A F₀ R π U V P Y F S T W one z a : M.
     Td_tree_collapse_d hZF ω δ A F₀ R U V S := by
   intro C Q finite order O G generic b hb
   let N := extension_l M hZF C Q C G
-  have hN : N.Models ZF := preserves_zf_l O hZF generic
+  have hN : N.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨e,hi,he,check,negative⟩ := win C Q finite order O G generic b hb
   have hw' := image_omega_kp_l e hi he hZF (ZF.modelsKP hN) hw
   exact ⟨e,hi,he,check,negative.tree_l hN hw'
@@ -350,7 +350,7 @@ theorem Td_run_d.copy_sequence_l {g : Fin 10 → M.Domain} {X K r a f H o J₀ S
       obtain_dep ⟨t',quad'⟩ := rd_quad_exists_l (ZF.modelsKP hZF) J' S' Q' G'
       exact ⟨t',(valid j t').mpr ⟨s',hs',w,J',S',Q',G',pt,quad',next⟩,
         (step i t t').mpr ⟨J,S,Q,G,J',S',Q',G',quad,quad',rows,codes,maps⟩⟩)
-  exact_pack ⟨D,F,t₀,fn0_of_function_l (ZF.modelsKP hZF) fn,start,quad₀,
+  exact_pack ⟨D,F,t₀,by balance [fn0_of_function_l] ,start,quad₀,
     fun i t ht => (valid i t).mp (all i t ht),
     fun i j s t succ hs ht => (step i s t).mp (chain i j s t succ hs ht)⟩
 
@@ -428,9 +428,9 @@ theorem Td_run_d.copy_history_l {g : Fin 10 → M.Domain} {X K r a f H o J₀ S�
     have state := run.read_l hZF hs code
     obtain_dep ⟨m,succ,hm⟩ := u.tree.omega.1.2 (v 5) state.finite
     exact_pack ⟨v 6,J,S,Q,G,succ.eq hZF.1 state.successor ▸ hm,run.span_l hZF hs ⟨v,code,rfl⟩,
-      quad,run.copy_original_l hZF u hs code frame⟩
+      quad,by balance [run.copy_original_l]⟩
   obtain_dep ⟨J,Qw,Gw,hist,kept⟩ := ic_sequence_union_l hZF u.tree.omega u.tree.diagram fn frames chain
-  exact ⟨J,Qw,Gw,hist,kept o t₀ J₀ S₀ Q₀ G₀ start quad₀⟩
+  exact ⟨J,Qw,Gw,hist,by balance [kept]⟩
 
 /-- 指定原根嵌入实际复制全运行；初态的空历史界来自原游戏的空对象。 -/
 theorem Td_run_d.copy_l {g : Fin 10 → M.Domain} {X K r a f H A π z Z α : M.Domain}
@@ -565,7 +565,7 @@ theorem Td_run_step_d.even_real_l {g : Fin 10 → M.Domain} {v w : Fin 66 → M.
   · exact Fin.cases (next.issued.1 4) (Fin.cases (ρ.bound 19).property
       (Fin.cases (next.issued.1 3) (Fin.cases (next.issued.1 20)
         (Fin.cases (digit.1 8) (fun i => Fin.elim0 i)))))
-  · exact (tg_event_sat_l (kp_pair_l hN) hN.1 _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr event
+  · balance [Iff.mpr, tg_event_sat_l, kp_pair_l, hN.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -795,7 +795,7 @@ theorem Td_choice_d.strategy_l (h : Td_choice_d hZF g A r X D K)
       obtain_dep ⟨_,_,fs⟩ := (space s).mp hs
       exact unique s fs.1 x y ((sat s x).mp hx) ((sat s y).mp hy))
     (fun s y _ hy => bound s y ((sat s y).mp hy))
-  exact ⟨σ,fn0_of_function_l (ZF.modelsKP hZF) fn,fun s y =>
+  exact ⟨σ,by balance [fn0_of_function_l] ,fun s y =>
     (values s y).trans (and_congr_right fun _ => sat s y)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -843,7 +843,7 @@ theorem Td_choice_d.follows_play_l (h : Td_choice_d hZF g A r X D K)
         have event := step.even_real_l hZF ((run.rows n s ns).1.read_l hZF cv)
           (next.read_l hZF cw) root (index.symm ▸ even)
         have event : Td_real_record_d I t n x := ⟨w,cw,index ▸ event⟩
-        exact (next.real_unique_l hZF root.model real event).trans xb
+        balance [Eq.trans, next.real_unique_l, root.model]
       · have xa : x = a := inp.elim (fun hx => (odd hx.1).elim) And.right
         obtain_dep ⟨q,cut⟩ := ZF.exists_restriction hZF I f n
         have fq := cut.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP hZF) n hn)
@@ -959,7 +959,7 @@ theorem Td_game_d.fixed_strategy_l
       (fn0_function_l (ZF.modelsKP hZF) input) valid union hn
     exact_pack ⟨s,v,table.function.output_mem_of_pairMember ps,tp,nv,cut⟩
   have markedRun : Td_mark_history_d hZF Ω C (U 0) (U 1) (U 2) (U 3) μ :=
-    ⟨histories,⟨f,run,U,fn0_function_l (ZF.modelsKP hZF) input,valid,union,rfl,rfl,rfl,rfl⟩⟩
+    ⟨histories,⟨f,run,U,by balance [fn0_function_l] ,valid,union,rfl,rfl,rfl,rfl⟩⟩
   exact_pack ⟨ρ, (ι.bound 24).val, rank, lower, ordinal, by balance [valid.fixed_shifted_l]⟩
 
 theorem Td_game_d.mem_strategy_l

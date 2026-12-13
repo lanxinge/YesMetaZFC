@@ -87,7 +87,7 @@ theorem Dg_counter_d.root_l (h : Dg_counter_d hZF ω U₁ U₂ x S V F L G J B W
   have he := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
   have fe : Fn0_d e V e := ⟨fun p hp => (empty p hp).elim,
     fun i hi => (empty i hi).elim,fun i hi => (empty i hi).elim⟩
-  refine (h.legal e).mpr ⟨(h.space e).mpr ⟨e,he,fn0_function_l (ZF.modelsKP hZF) fe⟩,?_⟩
+  refine (h.legal e).mpr ⟨(h.space e).mpr ⟨e,he,by balance [fn0_function_l]⟩,?_⟩
   intro q hq sub
   have fq : Fn0_d e V q := ⟨fun p hp => (empty p (sub p hp)).elim,
     fun i hi => (empty i hi).elim,fun i hi => (empty i hi).elim⟩
@@ -173,7 +173,7 @@ theorem Dg_counter_d.first_round_l {ω U₁ U₂ x S V F L G J B W O e σ R n h 
     (hn : M.mem n ω) (fh : Fn0_d n V h) (hh : M.mem h R) (even : Gm_even_d I ω n) :
     ∃ m t d, M.mem m ω ∧ M.SuccessorOf m n ∧ Fn0_d m V t ∧ M.mem t R ∧
       Fseq_end_d I ω t h d ∧ M.mem d U₁ := by
-  have hf := (game.space h).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fh⟩
+  have hf := (game.space h).mpr ⟨n,hn,by balance [fn0_function_l]⟩
   obtain_dep ⟨d,hd,value⟩ := control.strategy.2.1 h hf
   obtain_dep ⟨m,t,hm,ft,end'⟩ := ZF.fseq_end_exists_l I hZF hw hn (fn0_function_l (ZF.modelsKP hZF) fh) hd
   have own : ¬ M.mem n J := fun h => ((game.turns n).mp h).2 even
@@ -186,7 +186,7 @@ theorem Dg_counter_d.first_round_l {ω U₁ U₂ x S V F L G J B W O e σ R n h 
   obtain_dep ⟨l,_,fl,check⟩ := ((game.checks t).mp (game.legal.current_l ((control.positions t).mp ht).1)).2
   have eq := fl.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) ft)
   subst l
-  refine_pack ⟨m,t,d,hm,data.length_successor,fn0_of_function_l (ZF.modelsKP hZF) ft,ht,end',?_⟩
+  refine_pack ⟨m,t,d,hm,data.length_successor,by balance [fn0_of_function_l] ,ht,end',?_⟩
   rcases check with no | ⟨i,z,succ,iz,rule⟩
   · exact (no n data.length_successor.predecessor_mem).elim
   · have eq := data.length_successor.predecessor_eq hZF.1 (hw.members_areOrdinals (ZF.modelsKP hZF) n hn) succ
@@ -290,7 +290,7 @@ theorem Dg_counter_d.reply_round_l
   subst n₀ m₀
   have h₁F := (game.space h₁).mpr ⟨m,hm,f₁⟩
   have check₁ : M.mem h₁ L := (game.checks h₁).mpr
-    ⟨h₁F,m,hm,fn0_of_function_l (ZF.modelsKP hZF) f₁,
+    ⟨h₁F,m,hm,by balance [fn0_of_function_l] ,
       Or.inr ⟨n,z,d₁.length_successor,d₁.last_value,Or.inl ⟨even,hz⟩⟩⟩
   have notOwn : ¬ M.mem n J := fun own => ((game.turns n).mp own).2 even
   have h₁R := control.step n h z h₁ hn hh hzV fh end₁ (Or.inl ⟨notOwn,check₁⟩)
@@ -320,7 +320,7 @@ theorem Dg_counter_d.reply_round_l
       subst y
       exact checks.elim (fun h => (odd h.1).elim) And.right
   exact_pack ⟨m,n',h₁,h₂,z',hm,hn',d₁.length_successor,d₂.length_successor,
-    fn0_of_function_l (ZF.modelsKP hZF) f₁,fn0_of_function_l (ZF.modelsKP hZF) f₂,
+    by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
     h₁R,h₂R,end₁,end₂,value,good⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -527,8 +527,8 @@ theorem Dg_counter_d.enumeration_strategy_l
     by_cases even : Gm_even_d I ω n
     · obtain_dep ⟨k,hk,add⟩ := even
       obtain_dep ⟨y,_,point⟩ := ef.2.1 k hk
-      exact ⟨y,(sat s y).mpr ⟨n,hn,fn0_of_function_l (ZF.modelsKP hZF) fs,Or.inl ⟨k,hk,add,point⟩⟩⟩
-    · exact ⟨a,(sat s a).mpr ⟨n,hn,fn0_of_function_l (ZF.modelsKP hZF) fs,Or.inr ⟨even,rfl⟩⟩⟩
+      exact ⟨y,(sat s y).mpr ⟨n,hn,by balance [fn0_of_function_l] ,Or.inl ⟨k,hk,add,point⟩⟩⟩
+    · exact ⟨a,(sat s a).mpr ⟨n,hn,by balance [fn0_of_function_l] ,Or.inr ⟨even,rfl⟩⟩⟩
   have one s y z (hy : φ.denote ρ s y) (hz : φ.denote ρ s z) : y = z := by
     obtain_dep ⟨n,_,fs,left⟩ := (sat s y).mp hy
     obtain_dep ⟨m,_,ft,right⟩ := (sat s z).mp hz
@@ -548,7 +548,7 @@ theorem Dg_counter_d.enumeration_strategy_l
       rcases rule with ⟨_,_,_,point⟩ | ⟨_,eq⟩
       · exact (ef.bound_l point).2
       · exact eq.symm ▸ ha)
-  refine ⟨σ,fn0_of_function_l (ZF.modelsKP hZF) fn,?_⟩
+  refine ⟨σ,by balance [fn0_of_function_l] ,?_⟩
   intro n s k z fs hk add point
   obtain_dep ⟨m,_,ft,rule⟩ := (sat s z).mp ((values s z).mp point).2
   have eq := ft.domain_eq_l hZF.1 fs
@@ -615,11 +615,11 @@ theorem Dg_counter_d.enumerated_play_l
       · have even : Gm_even_d I ω n := Classical.byContradiction (fun odd => own ((game.turns n).mpr ⟨hn,odd⟩))
         have hy₁ := (strategy.bound_l (opponent n hn own s rs y point)).2
         have check : M.mem t L := (game.checks t).mpr
-          ⟨(game.space t).mpr ⟨m,hm,ft⟩,m,hm,fn0_of_function_l (ZF.modelsKP hZF) ft,
+          ⟨(game.space t).mpr ⟨m,hm,ft⟩,m,hm,by balance [fn0_of_function_l] ,
             Or.inr ⟨n,y,succ,(rest.2 n y).mpr ⟨succ.predecessor_mem,point⟩,Or.inl ⟨even,hy₁⟩⟩⟩
         exact control.step n s y t hn (ih s rs) hy (fn0_of_function_l (ZF.modelsKP hZF) fs) ends
           (Or.inl ⟨own,check⟩)
-  refine ⟨h,fn0_of_function_l (ZF.modelsKP hZF) hf,follows,
+  refine ⟨h,by balance [fn0_of_function_l] ,follows,
     fun n hn t rest => ((control.positions t).mp (all n hn t rest)).1,?_⟩
   intro k n y hk add point
   have hn := hf.input_mem_of_pairMember point
@@ -700,7 +700,7 @@ theorem Dg_counter_d.weave_run_l
     subst j'
     have eq := succ.eq hZF.1 succ'
     subst l'
-    exact fh.1.2 l y z point point'
+    balance [fh.1.2]
   let ρ : Env M 1 := ⟨fun _ => h,fun _ => h⟩
   let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
     (Formula.isOrdinalAddition kpair_convention_l (.bound 1) (.bound 3) (.bound 3))
@@ -740,7 +740,7 @@ theorem Dg_counter_d.weave_run_l
     rintro ⟨hi,iy⟩
     obtain_dep ⟨z,_,iz⟩ := fa.2.1 i hi
     exact (ff.2 i y z iy (keep i z iz)).symm ▸ iz
-  refine ⟨b,fn0_of_function_l (ZF.modelsKP hZF) fb,weave,?_⟩
+  refine ⟨b,by balance [fn0_of_function_l] ,weave,?_⟩
   intro k hk
   obtain_dep ⟨l,n,t,s,a,b₀,sk,hl,add,cut,rest,fa,fb₀,node,woven⟩ := rounds k hk
   have acut : M.IsRestrictionOf I a e l := restriction fa fe.1 (by

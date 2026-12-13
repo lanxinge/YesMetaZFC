@@ -159,7 +159,7 @@ theorem satisfies_isAlephNumber_iff
     satisfies env (isAlephNumber 𝒞 ω index aleph) ↔
       ℳ.IsAlephNumber 𝕀 (ω.eval env) (index.eval env) (aleph.eval env) := by
   rw [isAlephNumber, satisfies_related_iff]
-  balance [BinarySchema.denote_aleph_iff, index.eval, aleph.eval]
+  balance [BinarySchema.denote_aleph_iff]
 end Formula
 end Project
 end Definitional

@@ -20,7 +20,7 @@ theorem Im_d.dj_stage_l {M : Structure.{u}} {N : Structure.{v}} {e : N.Domain �
   obtain_dep ⟨C, hC⟩ := ja_value_exists_l W u b
   have eq : C = x := h.inj (ja_value_unique_l Z (hC.image_l e h.inj h.full) lev)
   subst C
-  exact (dj_stage_image_iff_l k l e h.inj h.full ob hC).mpr stage
+  balance [Iff.mpr, dj_stage_image_iff_l, h.inj, h.full]
 
 end YesMetaZFC.SetTheory.InnerModel
 
@@ -45,7 +45,7 @@ theorem la_measure_successor_l {D X U b Y V j : M.Domain} (hD : La_d S D) (hX : 
     (d := ⟨D, hD⟩) (x := ⟨X, hX⟩) (u := ⟨U, hU⟩) stage
   obtain_dep ⟨r, result, _⟩ := dj_succ_out_total_l W inner
   rcases result with ⟨b₀, y, v, f, _, _, _, good⟩ | ⟨_, bad⟩
-  · have out : Dj_succ_d D X U (e b₀) (e y) (e v) (e f) := good.image_l k l e ei full
+  · have out : Dj_succ_d D X U (e b₀) (e y) (e v) (e f) := by balance [good.image_l]
     obtain ⟨eb, ey, ev, ef⟩ := out.unique_l Z next
     have hb : La_d S (e b₀) := b₀.property
     have hy : La_d S (e y) := y.property

@@ -38,7 +38,7 @@ theorem get_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           intro value hv
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
           rcases hv with rfl | rfl | rfl
-          · exact numeral_natural h𝒩 1
+          · balance [numeral_natural]
           · exact hHead
           · exact hTailCode))
         (ObjectProjection.head_variables _ (by table_mem))
@@ -55,10 +55,10 @@ theorem get_list (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           intro value hv
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
           rcases hv with rfl | rfl | rfl | rfl | rfl
-          · exact numeral_natural h𝒩 1
+          · balance [numeral_natural]
           · exact hHead
           · exact hTailCode
-          · exact numeral_natural h𝒩 index
+          · balance [numeral_natural]
           · exact hOutput))
         (ObjectProjection.head_variables _ (by table_mem))
         (by intro guard hg; cases hg) (by
@@ -83,10 +83,10 @@ theorem field_node (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (tag : Nat)
       intro value hv
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
       rcases hv with rfl | rfl | rfl | rfl
-      · exact numeral_natural h𝒩 tag
-      · exact fields_natural h𝒩 hFields
-      · exact numeral_natural h𝒩 index
-      · exact hFields _ (List.getElem_mem hIndex)))
+      · balance [numeral_natural]
+      · balance [fields_natural]
+      · balance [numeral_natural]
+      · balance [hFields, List.getElem_mem]))
     (ObjectProjection.head_variables _ (by table_mem))
     (by intro guard hg; cases hg) (by
       intro premise hp

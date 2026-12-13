@@ -61,7 +61,7 @@ theorem It_desc_table_d.vectors_l (CM : M.Models ZFC)
       (fun b a _ ha => by
         obtain_dep ⟨f,bf,ia⟩ := (sat b a).mp ha
         exact (law b f bf).2 i a ia)
-    exact ⟨D,f,fn0_of_function_l (ZF.modelsKP Z) fn,dom,
+    exact ⟨D,f,by balance [fn0_of_function_l] ,dom,
       fun b a => (read b a).trans (and_congr_right fun _ => sat b a)⟩
   have bounds {i D f} (read : ∀ b a, Rd_entry_d b a f ↔ M.mem b D ∧ It_vector_read_d F i b a)
       {b a} (ba : Rd_entry_d b a f) : M.IsOrdinal a ∧ Ep_at_d Q i a := by
@@ -76,7 +76,7 @@ theorem It_desc_table_d.vectors_l (CM : M.Models ZFC)
     obtain_dep ⟨D,f,fn,dom,read⟩ := vector i
     obtain_dep ⟨u,ud⟩ := (I).total D f
     exact ⟨u,(reads i u).mpr ⟨D,f,ud,fn,dom,read⟩⟩)
-  refine ⟨B,θ,H,C,⟨bs,ord,fn0_of_function_l (ZF.modelsKP Z) hH,?_,?_⟩⟩
+  refine ⟨B,θ,H,C,⟨bs,ord,by balance [fn0_of_function_l] ,?_,?_⟩⟩
   · intro i u iu
     obtain_dep ⟨D,f,p,fn,dom,read⟩ := (reads i u).mp (rows i u iu)
     exact_pack ⟨D,f,p,fn,dom,fun _ _ ba => bounds read ba⟩

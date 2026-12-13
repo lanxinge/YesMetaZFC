@@ -18,7 +18,7 @@ theorem scoord_unique_l {F r i j k l} (hF : M.IsSetFunction I F)
   have he := hF.2 r c d hc hd
   subst d
   obtain ⟨_, rfl⟩ := I.injective ho hp
-  exact I.injective ha hb
+  balance [I.injective]
 
 theorem sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF : Sfm_d I ω n F) :
     ∃ b, M.mem b ω ∧ Sbound_d I F b := by
@@ -46,10 +46,10 @@ theorem sbound_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hF : 
       obtain_dep ⟨a, o, _, ha, ho⟩ := hs
       exact ⟨i, j, ⟨c, o, a, hc, ho, ha⟩, hi, hj⟩
     rcases hF.2.2 r c hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
-    · exact op hs hi hj
-    · exact op hs hi hj
-    · exact op hs (hω.transitive (ZF.modelsKP hZF) r hr i hi) (hω.transitive (ZF.modelsKP hZF) r hr j hj)
-    · exact op hs hi (hω.transitive (ZF.modelsKP hZF) r hr j hj)
+    · balance [op]
+    · balance [op]
+    · balance [op, hω.transitive, ZF.modelsKP]
+    · balance [op, hω.transitive, ZF.modelsKP]
   let ρ : Env M 2 := (⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push F
   let φ : UnarySchema 2 := {
     code := closedₛ .existsE (.conj (.mem .newest (.bound 3)) (.forallE (.forallE (.forallE

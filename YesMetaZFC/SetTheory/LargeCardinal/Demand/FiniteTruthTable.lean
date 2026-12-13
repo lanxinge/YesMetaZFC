@@ -18,7 +18,7 @@ private theorem td_tuple_space_l {ω A : M.Domain} (hw : M.IsOmega ω)
   | succ n ih =>
     obtain_dep ⟨B,cb,read⟩ := ih
     obtain_dep ⟨D,pair⟩ := ZF.exists_cartesianProduct Z I A B
-    refine ⟨D,ZF.countable_product_l I Z hw count cb pair,fun p => (pair p).trans ⟨?_,?_⟩⟩
+    refine ⟨D,by balance [ZF.countable_product_l] ,fun p => (pair p).trans ⟨?_,?_⟩⟩
     · rintro ⟨a,ha,b,hb,ab⟩
       obtain_dep ⟨v,hv,va⟩ := (read b).mp hb
       let w : Fin (n + 2) → M.Domain := Fin.cases a v

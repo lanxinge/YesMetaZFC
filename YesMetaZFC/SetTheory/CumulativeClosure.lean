@@ -255,6 +255,6 @@ theorem ZF.v_fibers_mem_l (hZF : M.Models ZF) {δ V R B T} (hV : V_d I δ V)
   intro x hx
   obtain_dep ⟨p, code, hpr⟩ := (fiber x).mp hx
   obtain_dep ⟨s, hs, hxs⟩ := (kpair_union_l M code x).mpr (Or.inl rfl)
-  exact ht s (ht p (hRY p hpr) s hs) x hxs
+  balance [ht s, ht, hRY]
 
 end YesMetaZFC.SetTheory

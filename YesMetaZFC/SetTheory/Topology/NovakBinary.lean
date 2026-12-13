@@ -91,8 +91,8 @@ theorem nv_binary_l (Z : M.Models ZFC) {ω κ T X D z o}
         have uf := ut.isSetFunctionFromTo ((ss t).mp (gg.1.input_mem_of_pairMember tc))
           (fun x hx => (nm x).mpr (Or.inl hx))
         obtain ⟨U, _, uu⟩ := ff.1.2.2 u ((ps u).mpr uf)
-        exact fe_subset_trans_l I h hw (sub u U t C uu tc ut)
-          (lower s B u U sb uu (ut.trans st ((wo.mem mw).transitive k km)))
+        balance [fe_subset_trans_l, (sub u U t C uu tc ut),
+          (lower s B u U sb uu (ut.trans st ((wo.mem mw).transitive k km)))]
       · have eq := h.1.eq_of_same_members k m ke
         subst k
         have eq := hist.1.2.1.2 m r p kr mp

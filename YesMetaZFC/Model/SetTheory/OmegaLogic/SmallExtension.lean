@@ -63,7 +63,7 @@ theorem ol_rank_image_l {ω α X T : M.Domain} (hw : M.IsOmega ω)
       obtain_dep ⟨G,r,code,eg,er⟩ := image_kpair_pull_l kp Z.1 e inj full h.1
       obtain_dep ⟨m,_,em⟩ := (full ω n).mp h.2.1.1
       subst n F k
-      exact_pack ⟨m,G,r,code,(YesMetaZFC.SetTheory.Internal.image_sfm_l e inj full z Z hw eω).mpr h.2.1,mem.mp h.2.2⟩
+      exact_pack ⟨m,G,r,code,by balance [Iff.mpr, YesMetaZFC.SetTheory.Internal.image_sfm_l, h.2.1] ,mem.mp h.2.2⟩
     rw [ol_rank_codes_l I z hw rank sm space, ol_rank_codes_l J Z eω target sm' space']
     constructor
     · intro all a ha

@@ -54,7 +54,7 @@ theorem existsUnique_length
   rcases hSequence with ⟨length, hLength⟩
   refine ⟨length, hLength, ?_⟩
   intro other hOther
-  exact (hLength.length_unique hExt hOther).symm
+  balance [Eq.symm, hLength.length_unique]
 /-- 在序列定义域中的每个位置都有唯一值。 -/
 theorem value_existsUnique
     {ℳ : Structure.{u}} {𝒞 : Definitional.Project.OrderedPairConvention}
@@ -68,7 +68,7 @@ theorem value_existsUnique
   rcases (hSequence.2.2.2 index).mp hIndex with ⟨value, hValue⟩
   refine ⟨value, hValue, ?_⟩
   intro other hOther
-  exact (hSequence.2.2.1.2 index value other hValue hOther).symm
+  balance [Eq.symm, hSequence.2.2.1.2]
 /-- 两个有限序列若逐点相同，则其函数图相同。 -/
 theorem eq_of_pairMember_iff
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)
@@ -90,7 +90,7 @@ theorem empty_sequence_unique
     (hSecond : ℳ.IsFiniteSequenceOfLength 𝕀 ω second secondLength) (hFirstEmpty : ∀ index, ¬ ℳ.mem index firstLength)
     (hSecondEmpty : ∀ index, ¬ ℳ.mem index secondLength) :
     first = second := by
-  apply hFirst.eq_of_pairMember_iff hExt hSecond
+  refine_balance [hFirst.eq_of_pairMember_iff]
   intro index value
   constructor
   · intro hValue
@@ -118,8 +118,7 @@ theorem exists_of_nonempty
   have hPrefixSequence :
       ℳ.IsFiniteSequenceOfLength 𝕀 ω prefix_graph predecessor :=
     ⟨hPredecessorOmega,
-      IsSequenceOfLength.restriction
-        hSource.2 hPredecessorLength hRestriction⟩
+      by balance [IsSequenceOfLength.restriction hSource.2]⟩
   rcases (hSource.2.2.2 predecessor).mp hPredecessorLength with
     ⟨last, hLast⟩
   exact ⟨predecessor, prefix_graph, last,
@@ -140,8 +139,7 @@ theorem components_unique
       firstPrefixSequence = secondPrefixSequence ∧
         firstLast = secondLast := by
   have hFirstPredecessorLength : ℳ.mem firstPredecessor length := (hFirst.length_successor firstPredecessor).mpr (Or.inr fun _ => Iff.rfl)
-  have hFirstPredecessorOrdinal : ℳ.IsOrdinal firstPredecessor :=
-    hFirst.source.2.1.mem hFirstPredecessorLength
+  have hFirstPredecessorOrdinal : ℳ.IsOrdinal firstPredecessor := by balance [hFirst.source.2.1.mem]
   have hPredecessorEq : firstPredecessor = secondPredecessor := by
     balance [SuccessorOf.predecessor_eq, hFirst.length_successor, hSecond.length_successor]
   have hPrefixEq : firstPrefixSequence = secondPrefixSequence := by
@@ -150,8 +148,7 @@ theorem components_unique
       hFirst.prefix_restriction hSecond.prefix_restriction
   have hLastEq : firstLast = secondLast := by
     subst secondPredecessor
-    exact hFirst.source.2.2.1.2 firstPredecessor
-      firstLast secondLast hFirst.last_value hSecond.last_value
+    balance [hFirst.source.2.2.1.2, hFirst.last_value, hSecond.last_value]
   exact ⟨hPredecessorEq, hPrefixEq, hLastEq⟩
 /-- 非空有限序列的前缀、末项和前驱长度存在且唯一。 -/
 theorem exists_unique_of_nonempty

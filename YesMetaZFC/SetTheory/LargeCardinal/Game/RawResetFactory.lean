@@ -85,7 +85,7 @@ theorem Tg_raw_request_d.reset_factory_l
     (tree : It_tree_d (ZFC.models_zf_l hZFC) ω c₀ m T Q G E) (hm : M.SuccessorOf m n)
     (qn : Rd_entry_d n d Q) (mn : Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) d N R)
     (qr : Rd_entry_d o c₀ Q) (empty : v 23 = v 1) :
-    let right := tree.diagram.elementary o n q c₀ X₀ R₀ d N R request.origin qr qn root.model mn
+    let right := by balance [tree.diagram.elementary, request.origin, root.model]
     let ground := (root.map_l (ZFC.models_zf_l hZFC) tree.omega mn right).native_l
       (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) (ZFC.models_zf_l hZFC) tree.omega
     let hN := ZF.modelsKP (ZFC.models_zf_l ground)
@@ -174,7 +174,7 @@ theorem Tg_raw_request_d.reset_factory_l
   have keep x y (point : Rd_entry_d x y q) : Rd_entry_d x y q₁ := by
     obtain_dep ⟨v,_,hv⟩ := pad.1.1.2.2 y (right.1.1.output_mem_of_pairMember point)
     have fixed : Rd_entry_d y y j := (identity y v hv).symm ▸ hv
-    exact next.diagram.comp o n m q j q₁ oldRoot edge root₁ x y y point fixed
+    balance [next.diagram.comp]
   have padRoot := next.diagram.elementary o m q₁ c₀ X₀ R₀ d N R root₁
     (extension.2.2.1 o c₀ qr) node root.model mn
   have same x y : Rd_entry_d x y q₁ ↔ Rd_entry_d x y q := by

@@ -52,7 +52,7 @@ theorem Co_generic_root_d.name_cover_value_l (W : M.Models ZF)
   have sub₀ : E.MemberSubset (j b) (j P.k.val) := by
     intro x xb
     obtain ⟨a,ab,rfl⟩ := (jf b x).mp xb
-    exact mem.mpr (sub a ab)
+    balance [mem.mpr, sub]
   have sub' := (fm.subset_l ZE ow (image_transitive_l j jf P.transitive) tr src sm readB ku).mp sub₀
   refine_pack ⟨X',b',edge,absorb,readB,sub',fun y τy => ?_⟩
   have bit (α : E.Domain) (αk : E.mem α (j Ω)) : E.mem α b' ↔ E.mem α y := by

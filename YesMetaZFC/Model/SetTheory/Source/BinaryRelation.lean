@@ -72,7 +72,7 @@ theorem sc_binary_relation_l {ω c X R E F n r i j f : M.Domain} (hω : M.IsOmeg
       obtain_dep ⟨v, uv, fv⟩ := senv_update_exists_l I hZF fg hi x.property
       obtain_dep ⟨w, uw, _⟩ := senv_update_exists_l I hZF fv hj y.property
       exact ⟨x.val, v, x.property, uv, (read₃ X R E v ((hE v).mpr fv)).mpr
-        ⟨y.val, w, y.property, uw, (matrix x v uv y w uw).mpr ht⟩⟩
+        ⟨y.val, w, y.property, uw, by balance [Iff.mpr, matrix]⟩⟩
   obtain_dep ⟨Q, hQ, sep⟩ := separate E G m k s f P.val hE build.program build.root hs hf P.property
   let Q₀ : N.Domain := ⟨Q, hQ⟩
   have spec (p : N.Domain) : N.mem p Q₀ ↔ N.mem p P ∧ ∃ x y : N.Domain,

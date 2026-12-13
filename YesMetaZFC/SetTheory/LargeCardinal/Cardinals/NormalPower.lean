@@ -110,8 +110,8 @@ theorem nm_power_project_l {ω κ U m n q D E P Q V W : M.Domain} (hw : M.IsOmeg
     intro i hi j hj ij a b ia jb
     obtain_dep ⟨c,ic,ca⟩ := out i a ia
     obtain_dep ⟨d,jd,db⟩ := out j b jb
-    exact si.2 c (hf.input_mem_of_pairMember ca) d (hf.input_mem_of_pairMember db)
-      (iq.2 i hi j hj ij c d ic jd) a b ca db
+    balance [si.2, (hf.input_mem_of_pairMember ca), (hf.input_mem_of_pairMember db),
+      (iq.2 i hi j hj ij c d ic jd)]
   refine ⟨t,ft,read,ft,?_⟩
   intro A hA
   let ρ : Env M 2 := ⟨Fin.cases A (fun _ => t),fun _ => A⟩

@@ -75,7 +75,7 @@ theorem rd_image_exists_l (hKP : M.Models KP) (k : Rd_sym) (U : M.Domain) :
     obtain_dep ⟨d, _, e, _, f, _, ⟨r, hr, hp'⟩, ht⟩ := (hφ p t).mp ht
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hr
-    exact rd_fun_unique_l hKP.1 hs ht)
+    balance [rd_fun_unique_l hKP.1])
   refine ⟨V, fun t => (hV t).trans ?_⟩
   constructor
   · rintro ⟨p, _, h⟩
@@ -167,7 +167,7 @@ theorem rd_step_transitive_l (hE : Extensional M) {U V : M.Domain}
   have coords {p a b : M.Domain} (hp : M.mem p U) (h : KPair_d M p a b) : M.mem a U ∧ M.mem b U := by
     have lift t (ht : t = a ∨ t = b) : M.mem t U := by
       obtain_dep ⟨s, hs, ht⟩ := (kpair_union_l M h t).mpr ht
-      exact hU s (hU p hp s hs) t ht
+      balance [hU s, hU]
     exact ⟨lift a (Or.inl rfl), lift b (Or.inr rfl)⟩
   have entry {R a b : M.Domain} (hR : M.mem R U) (h : Rd_entry_d a b R) : M.mem a U ∧ M.mem b U := by
     obtain_dep ⟨p, hp, hpR⟩ := h
@@ -182,7 +182,7 @@ theorem rd_step_transitive_l (hE : Extensional M) {U V : M.Domain}
   have hw := (ht w).mp hw
   cases k with
   | pair => exact hw.elim (fun h => h.symm ▸ old ha) (fun h => h.symm ▸ old hb)
-  | diff => exact old (hU a ha w hw.1)
+  | diff => balance [old, hU, hw.1]
   | prod => obtain_dep ⟨x, y, hx, hy, hp⟩ := hw; exact pair (hU a ha x hx) (hU b hb y hy) hp
   | mid =>
     obtain_dep ⟨x, y, z, hy, hp, ht⟩ := hw

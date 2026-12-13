@@ -33,8 +33,7 @@ theorem Ag_branch_d.common_rank_l {Ω c X R z Q G b f : M.Domain} (hΩ : M.IsOme
   obtain_dep ⟨μ,K,hμ,hK,low,ha,point⟩ := r.low
   let μ₀ : N.Domain := ⟨μ,hμ⟩
   let K₀ : N.Domain := ⟨K,hK⟩
-  have rank₀ : V_d J μ₀ K₀ := (rr_rank_native_l I source.1.2.1 (ZF.modelsKP native) μ₀ K₀).mp
-    ((rr_rank_mem_l I (ZF.modelsKP hZF) source trans hμ hK).mpr low)
+  have rank₀ : V_d J μ₀ K₀ := by balance [Iff.mp, rr_rank_native_l, ZF.modelsKP, Iff.mpr, rr_rank_mem_l]
   have member {a d : N.Domain} : M.mem a.val d.val ↔ N.mem a d := (smem_member_l I source.1 source.2 a d).symm
   have ha₀ : N.mem s.A K₀ := member.mp ha
   have hQ : N.mem p.Q K₀ := (v_transitive_l J rank₀) s.A ha₀ p.Q ((s.source.alphabet p.Q).mpr (Or.inr s.source.full))
@@ -49,7 +48,7 @@ theorem Ag_branch_d.common_rank_l {Ω c X R z Q G b f : M.Domain} (hΩ : M.IsOme
     (w := Fin.cases V.val (fun _ : Fin 1 => κ.val))
     (by simp -implicitDefEqProofs) (Fin.cases fixedV (fun _ => fixedκ))
   have hV' := r.map.1.1.output_mem_of_pairMember fixedV
-  exact_pack ⟨(rr_rank_mem_l I (ZF.modelsKP hZF) source trans κ.property V.property).mp old,hV',
+  exact_pack ⟨by balance [Iff.mp, rr_rank_mem_l, ZF.modelsKP, κ.property, V.property] ,hV',
     (rr_rank_mem_l I (ZF.modelsKP hZF) r.target r.transitive
       (r.map.1.1.output_mem_of_pairMember fixedκ) hV').mp ((rr_rank_truth_l I).mpr moved),fixedκ,fixedV,points⟩
 
@@ -147,7 +146,7 @@ theorem _root_.YesMetaZFC.SetTheory.Internal.Smap_d.old_product_l
       (decoded : Fn_read_d Subtype.val j y x) : Fn_read_d Subtype.val k (l y) x := by
     obtain_dep ⟨τ,_,vy⟩ := value_name_l y
     have named : Fn_value_d native Subtype.val P T P ω τ U x :=
-      ⟨j,y,vy,ground,real.function_l native hw fa product g j ground,decoded⟩
+      ⟨j,y,vy,ground,by balance [real.function_l] ,decoded⟩
     obtain_dep ⟨k₀,y',vy',base₀,_,decoded'⟩ := named.elementary_l native native' e elem cover O g g'
       (fun p hp => ⟨p,hp,rfl⟩) numbers
     have eqk : k₀ = k := funext fun a => (base₀ a).unique_l O' native' g' (base a)

@@ -318,8 +318,8 @@ theorem Sc_bounded_omega_closed_d.cut_l {ω N R D S z : M.Domain}
     have delta : φ.IsDelta0 := rd_entry0_delta_l ..
     have relative : Formula.satisfies η φ ↔ Formula.satisfies ε φ :=
       rt_model_delta_l (M := P) ut nu delta η
-    have absolute : Formula.satisfies η φ ↔ Rd_entry_d x y F :=
-      relative.trans (rd_entry0_sat_l en ε .newest (.bound 1) (.bound 2))
+    have absolute : Formula.satisfies η φ ↔ Rd_entry_d x y F := by
+      balance [relative.trans, rd_entry0_sat_l]
     have equal : Formula.satisfies (image_env_l l η) φ ↔ Formula.satisfies τ φ :=
       Formula.closed_env_l φ (by simp -implicitDefEqProofs [φ])
         (funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))))

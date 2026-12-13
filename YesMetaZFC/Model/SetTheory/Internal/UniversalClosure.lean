@@ -44,10 +44,10 @@ theorem senv_patch_l (hZF : M.Models ZF) {ω X b f g : M.Domain}
     (fun i _ x y hx hy => by
       rcases (sat i x).mp hx with ⟨hi, hx⟩ | ⟨hi, hx⟩ <;>
         rcases (sat i y).mp hy with ⟨hj, hy⟩ | ⟨hj, hy⟩
-      · exact hg.1.2 i x y hx hy
+      · balance [hg.1.2]
       · exact (hj hi).elim
       · exact (hi hj).elim
-      · exact hf.1.2 i x y hx hy)
+      · balance [hf.1.2])
     (fun i x _ hx => ((sat i x).mp hx).elim (fun h => hg.output_mem_of_pairMember h.2) (fun h => hf.output_mem_of_pairMember h.2))
   refine ⟨h, hh, fun i x hi => ?_, fun i hi hn x => ?_⟩
   · exact ⟨fun hx => (spec i x).mpr ⟨hb i hi, (sat i x).mpr (Or.inl ⟨hi, hx⟩)⟩,
@@ -81,7 +81,7 @@ theorem sall_exists_l (hZF : M.Models ZF) {ω F n r b : M.Domain} (hω : M.IsOme
   have sat a : φ.denote ρ a ↔ ∃ m G k, Sall_d I ω a F n r G m k := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, sall_sat_l I hZF.1]; rfl
   apply (sat b).mp
-  apply hω.induction (fun a => φ.denote ρ a) (ZF.separation_exists_d hZF φ ρ ω) ?_ ?_ b hb
+  refine_balance [hω.induction, ZF.separation_exists_d]
   · intro z hz
     refine (sat z).mpr ⟨n, F, r, hF, hr, fun X R E f hE hf => ⟨?_, ?_⟩⟩
     · intro ht g hg tail
@@ -111,7 +111,7 @@ theorem sall_exists_l (hZF : M.Models ZF) {ω F n r b : M.Domain} (hω : M.IsOme
       · have hn' : ¬ M.mem i s := fun h => ((successor i).mp h).elim hn eq
         have update : M.PairMember I i y u ↔ M.PairMember I i y f := (hu.2 i y).trans
           ⟨fun h => h.elim (fun h => (eq h.1).elim) And.right, fun h => Or.inr ⟨eq, h⟩⟩
-        exact update.trans (tail i hi hn' y)
+        balance [update.trans, tail]
     · intro ht x u hx hu
       apply (old X R E u hE ((hE u).mpr (hu.function_l I ((hE f).mp hf) ha hx))).mpr
       intro g hg tail

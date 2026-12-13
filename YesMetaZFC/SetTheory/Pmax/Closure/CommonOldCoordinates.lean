@@ -52,7 +52,7 @@ theorem cl_history_limit_stage_l {ω z c κ J α β T T' Q Q' G G' H H' δ a A R
   · intro i hi f
     rcases hi with eq | lt
     · exact eq.symm ▸ self f
-    · exact read i lt f
+    · balance [read]
   · intro F
     have absent {α T Q G H} (h : Co_trans_history_d Z ω z c κ J α T Q G H) (df : Rd_entry_d δ F H) : False := by
       obtain_dep ⟨_,k,sk⟩ := h.filter_index δ F df
@@ -74,7 +74,7 @@ theorem cl_history_limit_tables_eq_l {ω z c κ J α β T T' Q Q' G G' H H' δ a
   subst β
   obtain_dep ⟨eqt,eqq,eqg,eqh⟩ := co_history_tables_eq_l Z u v (fun i hi => by
     rcases (dα i).mp hi with lt | he
-    · exact same i lt
+    · balance [same]
     · exact (Z.1.eq_of_same_members i δ he).symm ▸ atδ)
   exact_pack ⟨rfl,eqt,eqq,eqg,eqh,eqd,eqA,eqR⟩
 
@@ -343,7 +343,7 @@ theorem Cl_limit_row_table_d.archive_tail_l
   have memz := (old.diagram.model_domain z).mpr ⟨root.c,old.first⟩
   have zd := ((succ z).mp memz).resolve_right (fun e => by
     obtain_dep ⟨t,td⟩ := work.limit.2.1
-    exact zero t ((e t).mpr td))
+    balance [zero, Iff.mpr, e])
   obtain_dep ⟨cc,_,rootFix⟩ := charts z root.c root.D root.R zd old.first root.src.1
   have zEq : w 6 = z := fn.1.2 z _ _ (cert.2.1 ▸ img 6) (fix z zd)
   have rootCoords : v 7 = root.k.val ∧ v 8 = root.J.val ∧ v 9 = root.c ∧ v 16 = root.a.val := by

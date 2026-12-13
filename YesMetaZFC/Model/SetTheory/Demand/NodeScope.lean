@@ -56,7 +56,7 @@ theorem td_any_build_l (hZF : M.Models ZF) {ω A b n n₀ F₀ : M.Domain}
       td_build_sat_l I hZF.1,td_any_sat_l I hZF.1]
     rfl
   apply (sat n).mp
-  apply hω.induction (fun k => φ.denote ρ k) (ZF.separation_exists_d hZF φ ρ ω) ?_ ?_ n hn
+  refine_balance [hω.induction, ZF.separation_exists_d]
   · intro z hz
     obtain_dep ⟨m,G,add,eq⟩ := sfm_eq_l I hZF hω base hb hb
     obtain_dep ⟨l,H,u,neg,read⟩ := sfm_neg_l I hZF hω add.program add.root
@@ -118,7 +118,7 @@ theorem td_group_build_l (hZF : M.Models ZF) {ω A n b p n₀ F₀ : M.Domain}
   · intro all x
     by_cases hx : M.mem x X
     · obtain_dep ⟨f₁,update,_⟩ := senv_update_exists_l I hZF fn hp hx
-      exact (body x f₁ hx update).mp (all x f₁ hx update)
+      balance [Iff.mp, body, all]
     · exact iff_of_false (fun h => hx (trans g hG x h))
         (fun ⟨_,_,_,h⟩ => hx (fn.output_mem_of_pairMember h))
   · exact fun all x f₁ hx update => (body x f₁ hx update).mpr (all x)
@@ -210,12 +210,12 @@ theorem td_node_build_l {ω e l b A B : M.Domain} (hω : M.IsOmega ω)
   refine (satisfies_decode_l I hZF.1 model.1 form hE).trans ((first X R E f hf).trans ⟨?_,?_⟩)
   · rintro ⟨g,f₁,hg,ug,valid⟩
     obtain_dep ⟨h,f₂,hh,uh,truth⟩ := (second X R E f₁ ((hE f₁).mpr (ug.function_l I ff hb hg))).mp valid
-    exact ⟨g,h,hg,hh,(body g h hg hh f₁ f₂ ug uh).mp truth⟩
+    exact ⟨g,h,hg,hh,by balance [Iff.mp, body]⟩
   · rintro ⟨g,h,hg,hh,truth⟩
     obtain_dep ⟨f₁,ug,ff₁⟩ := senv_update_exists_l I hZF ff hb hg
     obtain_dep ⟨f₂,uh,_⟩ := senv_update_exists_l I hZF ff₁ hp hh
     exact ⟨g,f₁,hg,ug,(second X R E f₁ ((hE f₁).mpr ff₁)).mpr
-      ⟨h,f₂,hh,uh,(body g h hg hh f₁ f₂ ug uh).mpr truth⟩⟩
+      ⟨h,f₂,hh,uh,by balance [Iff.mpr, body]⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -388,7 +388,7 @@ theorem td_node_query_sat_l (I : kpair_convention_l.Interpretation M) (hKP : M.M
     Formula.satisfies ρ (td_node_query_m ω e n l U D s k q) ↔ Td_node_query_d I
       (ω.eval ρ) (e.eval ρ) (n.eval ρ) (l.eval ρ) (U.eval ρ) (D.eval ρ) (s.eval ρ) (k.eval ρ) (q.eval ρ) := by
   rw [td_node_query_m, Formula.satisfies_bind]
-  exact td_node_query0_formula_l I hKP _
+  balance [td_node_query0_formula_l]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -634,7 +634,7 @@ theorem td_renew_l {ω e k X S a b p α d q n r : M.Domain}
       subst i
       exact Or.inr (Or.inr ⟨rfl,newFn.2 n x α hx record.height⟩)
   · rintro (⟨hi,hx⟩ | ⟨eq,ex⟩ | ⟨eq,ex⟩)
-    · exact (old i x hi).mpr hx
+    · balance [Iff.mpr, old]
     · exact eq.symm ▸ ex.symm ▸ record.pending
     · exact eq.symm ▸ ex.symm ▸ record.height
 

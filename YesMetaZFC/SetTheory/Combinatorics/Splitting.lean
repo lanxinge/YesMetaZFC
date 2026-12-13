@@ -148,7 +148,7 @@ theorem sp_s_exists_l (Z : M.Models ZFC) {ω P} (hω : M.IsOmega ω) (hP : M.IsP
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP z) hκ ha.1.1 with rfl | h | h
   · obtain ⟨i, hi⟩ := ha.2
     obtain ⟨j, hj⟩ := ZF.exists_inclusionInjection z I hF
-    exact ZF.exists_compositionInjection z I hi.1 hj
+    balance [ZF.exists_compositionInjection, hi.1]
   · obtain ⟨i, hi⟩ := ha.2
     obtain ⟨j, hj⟩ := ZF.exists_inclusionInjection z I (ha.1.1.transitive κ h)
     obtain ⟨k, hk⟩ := ZF.exists_inclusionInjection z I hF

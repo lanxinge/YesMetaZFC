@@ -161,7 +161,7 @@ theorem kq_witness_hmem_l {n : Nat} {ω θ K A B L J o a b P F T Q G U : M.Domai
   obtain_dep ⟨s₀,z,s₀v,zB,pz,read⟩ := parent v vB
   have eq := s₀v.unique_l I Z.1 vs
   subst s₀
-  refine ⟨z,ZF.h_transitive_l I Z hK B bK z zB,(kq_pack_iff_l Z table (fn0_function_l kp fn) real).mpr pz,?_⟩
+  refine ⟨z,by balance [ZF.h_transitive_l] ,(kq_pack_iff_l Z table (fn0_function_l kp fn) real).mpr pz,?_⟩
   rintro ⟨p,_,branch⟩
   have yes := read.mp ⟨p,(mh_branch_iff_l Z hw fs).mp branch⟩
   obtain_dep ⟨y,yB,truth⟩ := yes
@@ -171,8 +171,8 @@ theorem kq_witness_hmem_l {n : Nat} {ω θ K A B L J o a b P F T Q G U : M.Domai
   have nw := num_mem_l Z.1 hw (show Num_d (n+1) b from ⟨a,na,ab⟩)
   have bθ := lim.1.transitive ω wθ b nw
   obtain_dep ⟨g,gK,gU⟩ := (mh_projection_hmem_l Z hw lim hK uK gs).mpr (read.mpr truth)
-  exact_pack ⟨y,yB,t,kq_function_hmem_l Z hw lim wθ hK (ZF.h_ordinal_l I Z lim hK bθ) bK ft,
-    z,ZF.h_transitive_l I Z hK B bK z zB,con,(kq_pack_iff_l Z table ft real).mpr pz,g,gK,gU⟩
+  exact_pack ⟨y,yB,t,by balance [kq_function_hmem_l, ZF.h_ordinal_l] ,
+    z,by balance [ZF.h_transitive_l] ,con,(kq_pack_iff_l Z table ft real).mpr pz,g,gK,gU⟩
 
 /-- 目标中的父模板有内部正枝时，从搬运后的见证句取得真实绑定值，
     并用同一子模板的外部投影方程读出背景真值。 -/

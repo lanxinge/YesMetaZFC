@@ -123,7 +123,7 @@ theorem er_support_factor_l {ω L N T w z A B : M.Domain}
   have en : n₁ = n.val := congrArg (fun x : N₀.Domain => x.val) (fn.domain_eq_l ext native)
   have hmm : Rd_entry_d m₀ m.val z := em ▸ hmm
   have hnn : Rd_entry_d n₀ n.val z := en ▸ hnn
-  obtain_dep ⟨r, fr, comp⟩ := ec_factor_l hZF fA ⟨fn0_function_l (ZF.modelsKP hZF) fB, inj⟩ (fun i x hix => by
+  obtain_dep ⟨r, fr, comp⟩ := ec_factor_l hZF fA ⟨by balance [fn0_function_l] , inj⟩ (fun i x hix => by
     obtain_dep ⟨i₀, hi₀, hii⟩ := numbers.injection.1.2.2 i
       (numbers.transitive m₀ (numbers.injection.1.input_mem_of_pairMember hmm) i (fA.bound_l hix).1)
     have val := (ga i i₀ x hii).mp hix
@@ -391,7 +391,7 @@ theorem It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o C W
     obtain_dep ⟨D, F, g, E, dc, fF, graph, comp, value, _⟩ := h.bounded_value_l hZF hω model ext theory
       nx hN U w ξ ℓ e β numbers finite powers carrier ownerClosed fk image pred closed hξ length limit hβb
       m α' d f ((h.indices α).mpr index) code fa ds hf ff loc
-    exact ⟨E, (sat u E).mpr (Er_eval_d.write_l hZF nx hN.1 u' α' f d β code ff pair dc fF graph comp value)⟩
+    exact ⟨E, by balance [Iff.mpr, sat, Er_eval_d.write_l, hN.1]⟩
   have unique u (hu : M.mem u D₁) E P (he : φ.denote η u E) (hp : φ.denote η u P) : E = P := by
     let u' : N₀.Domain := ⟨u, ((ca u).mp hu).1⟩
     obtain_dep ⟨α, m, α', d, f, index, code, _, fa, ds, _, ff, pair⟩ := prepare u' ((ca u).mp hu).2
@@ -487,7 +487,7 @@ theorem It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o C W
       obtain_dep ⟨u, pair⟩ := KpN.total α' f
       have hu := pool.node_l hN sequences hm hα fa ds (space_mem m d hm ds) (complete m d f hm ds ff) ff pair
       have huD := (ca u.val).mpr ⟨u.property, hu⟩
-      exact ⟨u.val, huD, (values u.val E).mpr ⟨huD, Er_eval_d.write_l hZF nx hN.1 u α' f d β code ff pair dc fF graph comp value⟩⟩
+      exact ⟨u.val, huD, (values u.val E).mpr ⟨huD, by balance [Er_eval_d.write_l, hN.1]⟩⟩
   have nextExt := embed.extensional_l hZF hω model next ext
   have hβU : N₀.mem β U := ((carrier β.val).mp (fk.1.input_mem_of_pairMember hβb)).2
   let nu : Nonempty {x : N₀.Domain // N₀.mem x U} := ⟨⟨β, hβU⟩⟩
@@ -535,7 +535,7 @@ theorem It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o C W
     (fn0_of_function_l (ZF.modelsKP hZF) vf) nextExt relation' (fun u E huE P hPE => (covers P).mpr
       (newTrans ⟨E, vf.output_mem_of_pairMember huE⟩ ((covers E).mp ⟨u, vf.input_mem_of_pairMember huE, huE⟩)
         ⟨P, (limit.bounded P E hPE).1⟩ hPE))
-  refine_pack ⟨D₁, Γ₁, s, v, t, ca, cz, sf, sr, fn0_of_function_l (ZF.modelsKP hZF) vf,
+  refine_pack ⟨D₁, Γ₁, s, v, t, ca, cz, sf, sr, by balance [fn0_of_function_l] ,
     values, prepare, relation, covers, ft, ?_, fun E => ?_, fun x E hx P => ?_, ?_⟩
   · intro x E
     constructor

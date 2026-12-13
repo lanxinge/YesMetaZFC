@@ -97,7 +97,7 @@ theorem Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega
         (∀ a t, Gval_d N (r.w 3) (r.w 4) (r.w 3) V a t → j t = a.val) ∧ ∃ y, j y = x := by
     obtain_dep ⟨j,jm,ji,js,jg⟩ := iso
     obtain_dep ⟨v,eq⟩ := js u
-    refine_pack ⟨preserves_zf_l L r.native gen,Y,e ∘ j,tY,sub,fun a => range (j a),ei.comp ji,?_,
+    refine_pack ⟨by balance [preserves_zf_l] ,Y,e ∘ j,tY,sub,fun a => range (j a),ei.comp ji,?_,
       fun a t ht => base a (j t) ((jg a t).mp ht),v,(congrArg e eq).trans ux⟩
     intro a y
     apply (ef (j a) y).trans

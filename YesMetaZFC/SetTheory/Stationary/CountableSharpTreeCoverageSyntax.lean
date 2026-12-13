@@ -52,8 +52,8 @@ noncomputable def cr_tree_total_m : Formula 1 5 := cr_tree_total_fields_m Term.b
 theorem cr_tree_total_m_freeClosed : cr_tree_total_m.FreeClosed :=
   cr_tree_total_fields_m_freeClosed _ (fun _ => rfl)
 
-theorem cr_tree_total_sat_l (ρ : Env M 5) : Formula.satisfies ρ cr_tree_total_m ↔ Cr_tree_total_d Z ρ.bound :=
-  cr_tree_total_shape_l Z ρ Term.bound
+theorem cr_tree_total_sat_l (ρ : Env M 5) : Formula.satisfies ρ cr_tree_total_m ↔ Cr_tree_total_d Z ρ.bound := by
+  balance [cr_tree_total_shape_l]
 
 set_predicate Cr_tree_cover_d / cr_tree_cover_m (a:62) bound in M using Z :=
   ⟪cr_tree_total_shape_l(rowₛ[a[0] ,a[55] ,a[58] ,a[60] ,a[61]])⟫

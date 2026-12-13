@@ -126,7 +126,7 @@ theorem co_hchi_ns_precipitous_l {χ H ω κ J P : M.Domain} (lim : M.IsLimitOrd
       Ns_ideal_d (M := L) ⟨κ,κH⟩ ⟨J,jH⟩ ∧ Id_precipitous_d (M := L) ⟨ω,wH⟩ ⟨κ,κH⟩ ⟨J,jH⟩ := by
   have wH := ZF.h_ordinal_l I Z lim hH wχ
   have jH := ZF.h_subsets_l I Z lim hH pH J (fun A AJ => (power A).mpr ((ns A).mp AJ).1)
-  exact ⟨wH,jH,co_native_ns_l (ZF.h_transitive_l I Z hH) κH jH (ZF.h_subsets_l I Z lim hH κH) ns,
+  exact ⟨wH,jH,by balance [co_native_ns_l, ZF.h_transitive_l, ZF.h_subsets_l] ,
     co_hchi_precipitous_l Z lim hH ⟨⟨κ,κH⟩⟩ ⟨ω,wH⟩ ⟨κ,κH⟩ ⟨J,jH⟩ hw wχ prec⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -266,7 +266,7 @@ theorem co_preparation_precip_force_l {η χ H c S : M.Domain}
   let α : Formula 1 11 :=
     .conj (co_levy_slice_data_m t) (co_precip_cut_extra_m (.bound 1) (.bound 2) (.bound 3) (.bound 5))
   have ac : α.FreeClosed :=
-    ⟨co_levy_slice_data_m_freeClosed t (fun _ => rfl),co_precip_cut_extra_m_freeClosed _ _ _ _ rfl rfl rfl rfl⟩
+    ⟨co_levy_slice_data_m_freeClosed t (fun _ => rfl),by balance [co_precip_cut_extra_m_freeClosed, Eq.refl]⟩
   let φ := lr_rel_m co_prepared_precip_m (.bound 0) (fun i => .bound i.succ)
   have closed : φ.FreeClosed := by balance [lr_rel_closed_l, Eq.refl, co_prepared_precip_closed_l]
   have fc : ∀ i, (f i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
@@ -320,11 +320,11 @@ theorem co_preparation_precip_force_l {η χ H c S : M.Domain}
       · rintro ⟨q,h,rfl⟩
         exact h
     have cover (A : E.Domain) (sub : E.MemberSubset A k) : ∃ a : L.Domain, a.val = A :=
-      ⟨⟨A,ZF.h_subsets_l IE ZE rc.isLimitOrdinal layer kY A sub⟩,rfl⟩
+      ⟨⟨A,by balance [ZF.h_subsets_l, rc.isLimitOrdinal]⟩,rfl⟩
     have ext := rt_model_ext_l ZE.1 tr ny
     have ideal := (il_ideal_image_l (fun x : L.Domain => x.val) (fun _ _ h => Subtype.ext h) full
       (κ := ⟨k,kY⟩) (J := ⟨J,jY⟩) cover).mpr
-      ⟨ns_is_ideal_l IE ZE wo wk regular ns,ns_nonprincipal_l (ZF.modelsKP ZE) regular.isLimitOrdinal ns⟩
+      ⟨by balance [ns_is_ideal_l] ,ns_nonprincipal_l (ZF.modelsKP ZE) regular.isLimitOrdinal ns⟩
     have normal := il_normal_reflect_l ext ZE.1 (fun a : L.Domain => a.val) (fun _ _ h => Subtype.ext h) full
       (κ := ⟨k,kY⟩) (J := ⟨J,jY⟩) cover (ns_normal_l IE CE wo wk regular ns)
     have sat : Formula.satisfies ζ co_prepared_precip_m :=

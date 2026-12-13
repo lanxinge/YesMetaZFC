@@ -55,6 +55,6 @@ theorem co_pmax_max_local_l {ω Ω Λ m B₀ K₀ ξ V B R z : M.Domain} {A₀ :
         (fun i : Fin 4 => [ω,d.Q,d.F,d.Tpos].get i) → Co_pmax_max_d CM ω Ω z B₀ A₀ ψ) := by
   have la := (lr_iff_l Z ⟨baire,tc⟩ A₀.val).mp A₀.property
   obtain ⟨d,ξη⟩ := co_family_budget_above_l CM hw hΩ hΛ ξΛ cof Λm meas (wf.apply m) baire tc la sub
-  exact ⟨d,ξη,co_pmax_max_l CM d wf hw hΩ zero hΛ wΛ cof Λm meas baire tc sub ψ rank bV rV ξη O⟩
+  exact ⟨d,ξη,by balance [co_pmax_max_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

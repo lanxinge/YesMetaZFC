@@ -158,7 +158,7 @@ theorem Dj_iterable_d.regular_fixed_l (Z : M.Models ZFC) {ω κ D X U μ : M.Dom
     have trans := ja_value_trans_l (ZF.models_kpi_l z) hY
     have no : ¬ M.MemberSubset κ a := fun hs => by
       obtain_dep ⟨g,hg⟩ := ZF.exists_inclusionInjection z I (fun x hx => trans a ys.index x (hs x hx))
-      exact ZF.cardinal_not_le_member_l I z reg.isCardinal νκ (ZF.exists_compositionInjection z I hg hf)
+      balance [ZF.cardinal_not_le_member_l, ZF.exists_compositionInjection, reg.isCardinal]
     rcases KP.ordinal_trichotomy_l k ys.ordinal oκ with e | lt | gt
     · subst a
       exact (no fun _ h => h).elim

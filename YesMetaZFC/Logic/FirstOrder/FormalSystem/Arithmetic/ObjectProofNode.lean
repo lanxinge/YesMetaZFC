@@ -45,7 +45,7 @@ theorem checked_decode_iff (free packet output : Nat) :
     obtain_dep ⟨tree, hTree, hCertificate⟩ := Option.bind_eq_some_iff.mp hDecode
     refine ⟨result.1, result.2, ?_, hOutput⟩
     rw [LogicalAxiomEncode.encode_of_decode (ctx free) tree result hCertificate]
-    exact treeValue_of_decode hTree
+    balance [treeValue_of_decode]
 
 end YesMetaZFC.Automation.ObjectLogicalAxiom
 end _merged_0_ObjectLogicalAxiomSpec

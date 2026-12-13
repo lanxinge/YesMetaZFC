@@ -75,7 +75,7 @@ noncomputable def woodin_m {d} (δ : Term d) : Formula 1 d :=
 theorem woodin_sat_l (hE : Extensional M) {d} (ρ : Env M d) (δ : Term d) :
     Formula.satisfies ρ (woodin_m (𝒞 := 𝒞) δ) ↔ Woodin_d I (δ.eval ρ) := by
   rw [woodin_m, Formula.satisfies_bind]
-  exact woodin0_read_l I hE _
+  balance [woodin0_read_l]
 
 /-- 真类个表示在全部内部序数中无界，不使用宿主 Type 的基数或外部序数。 -/
 set_predicate Wd_proper_d / wd_proper_m[𝒞] () bound in M using I :=
@@ -287,7 +287,7 @@ theorem Woodin_d.rank_l {c U R θ : M.Domain} (source : Smem_d I c U R)
       Formula.satisfies_isRegularCardinal_iff J native.1,Formula.satisfies_isStrongLimitCardinal_iff J native.1] at card'
     exact card'
   refine_pack ⟨w,V,hwN,nativeCard.1,nativeCard.2.1,nativeCard.2.2,
-    (source.rank_iff_l hZF upper limit (ZF.modelsKP native) δ V).mpr rank,?_⟩
+    by balance [Iff.mpr, source.rank_iff_l, ZF.modelsKP] ,?_⟩
   intro A subA
   obtain_dep ⟨κ,hκ,large⟩ := all A.val (subset.mp subA)
   let k₀ : N.Domain := ⟨κ,trans δ.val δ.property κ hκ⟩
@@ -309,10 +309,10 @@ theorem Woodin_d.rank_l {c U R θ : M.Domain} (source : Smem_d I c U R)
   let W₀ : N.Domain := ⟨W,hW⟩
   let k₁ : N.Domain := ⟨k,hk⟩
   refine_pack ⟨Y₀,B₀,j₀,W₀,k₁,?_,subset.mpr yx,subset.mpr dy,
-    (source.rank_iff_l hZF upper limit (ZF.modelsKP native) ν W₀).mpr rW,subset.mpr wy,
-    reflect_spred_emb_l Subtype.val inj full native hZF hwN hw pred,?_,member.mpr νk,?_⟩
+    by balance [Iff.mpr, source.rank_iff_l, ZF.modelsKP] ,subset.mpr wy,
+    by balance [reflect_spred_emb_l] ,?_,member.mpr νk,?_⟩
   · intro a ha b hb
-    exact member.mpr (ty a.val (member.mp ha) b.val (member.mp hb))
+    balance [member.mpr, ty, a.val, member.mp, b.val]
   · exact_pack ⟨(ordinal k₀).mpr crit.ordinal,member.mpr crit.source,(ordinal k₁).mpr crit.ordinal_image,
       (edge k₀ k₁ j₀).mpr crit.image,fun eq => crit.moved (congrArg Subtype.val eq),
       fun a ha => (edge a a j₀).mpr (crit.fixed a.val (member.mp ha))⟩

@@ -115,7 +115,7 @@ theorem bp_template_value_l (member : Bool) (s t : Bp_term_m I ω B κ T)
       (ez : wt_parameters_expand_l b r z₀ = z) {w : M.Domain}
       (hw : Wt_eval_d I K bp_seed_l (St_realize_m I z) w) :
       Wt_eval_d I K (fun i => bp_seed_l (wt_parameter_gen_l b r i)) (St_realize_m I z₀) w := by
-    apply (wt_parameters_eval_l I hZF.1 hK.graph.1 b r bp_seed_l (St_realize_m I z₀) w).mp
+    refine_balance [Iff.mp, wt_parameters_eval_l, hZF.1, hK.graph.1]
     rw [← bp_realize_expand_l I b r z₀, ez]
     exact hw
   have coords : (fun i : Fin (b.length + r.length) =>
@@ -165,7 +165,7 @@ private theorem bp_code_read_l (member : Bool) (s t : Bp_term_m I ω B κ T)
   have br i := (r.get i).property
   have truth := pr_compile_read_l I hZF hω hM (bp_template_m I member s₀ t₀) v ha hv compile
     (fun i => (b.get i).val) (fun i => (r.get i).val) hN hq hp ax br hBX hu
-  exact read.trans (truth.trans (bp_template_value_l hZF hω hM hκX hBX hu hK ext member s t b r s₀ t₀ es et hx hy))
+  balance [read.trans, truth.trans, bp_template_value_l]
 
 include family
 
@@ -320,7 +320,7 @@ theorem bl_assigned_l (member : Bool) (s t : Γ)
         (eq : wt_parameters_expand_l b r t₀ = t) {x : M.Domain}
         (tx : Wt_eval_d I K e (St_realize_m I t) x) := by
       have tx' : Wt_eval_d I K e (St_realize_m I (wt_parameters_expand_l b r t₀)) x := eq.symm ▸ tx
-      exact (st_eval_rename_l I z.1 weak.graph.1 (wt_parameter_gen_l b r) e t₀ x).mp tx'
+      balance [Iff.mp, st_eval_rename_l, z.1, weak.graph.1]
     have ext := smem_ext_l I src.1 src.2 tr z.1
     refine bf.trans (truth.trans ?_)
     cases member
@@ -330,7 +330,7 @@ theorem bl_assigned_l (member : Bool) (s t : Γ)
         (coords.symm ▸ val s s₀ hs sx) (coords.symm ▸ val t t₀ ht ty)
   constructor
   · rintro ⟨b,r,s₀,t₀,order,cover,_,hs,ht,n,p,q,L,F,h,v,j,hN,rp,hq,hv,hc,task,hd⟩
-    exact (read b r s₀ t₀ order cover hs ht v hN rp hq hv hc task ((bp j).mp hd).1).mp hd
+    balance [Iff.mp _ hd, read, ((bp j).mp hd).1]
   · intro h
     obtain_dep ⟨b,r,order,cover,rs,s₀,t₀,hs,ht⟩ := wt_common_parameters_l z.1 oa s t
     obtain_dep ⟨n,hn⟩ := num_exists_l kp b.length
@@ -341,7 +341,7 @@ theorem bl_assigned_l (member : Bool) (s t : Γ)
     obtain_dep ⟨j,jJ,task,_⟩ := family.index_l z ((family.codes q).mpr ⟨L,F,k,hq⟩)
       (num_mem_l z.1 hw hn) ((family.params p).mpr ⟨m,num_mem_l z.1 hw hm,rp.function_l I kp hm (fun i => (r.get i).property)⟩)
     exact_pack ⟨b,r,s₀,t₀,order,cover,rs,hs,ht,n,p,q,L,F,k,v,j,hn,rp,hq,hv,hc,task,
-      (read b r s₀ t₀ order cover hs ht v hn rp hq hv hc task jJ).mpr h⟩
+      by balance [Iff.mpr, read]⟩
 
 end Source
 end YesMetaZFC.SetTheory.Internal

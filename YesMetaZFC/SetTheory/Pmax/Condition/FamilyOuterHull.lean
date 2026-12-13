@@ -313,8 +313,7 @@ theorem co_hc_small_forcing_l {ω Ω Λ m B₀ K₀ A ξ V₀ B R b : M.Domain}
         (Kh_truth_d A (Hmem_d I Ω) φ v ↔ Kh_truth_d A' (Hmem_d J Ω') φ (e ∘ v)) := by
   obtain_dep ⟨d,V,W,τ,Y,W',μ,ad,rV',bV',rV₁,oβ,pow,size,τβ,prod,pow',size',μβ⟩ :=
     co_family_forcing_budget_l CM hw hΩ hΛ ξΛ cof Λm meas acc ba tc la aB rank bV rV
-  exact ⟨d,co_family_budget_image_l CM d hw hΩ ad rV' bV' rV₁ oβ pow size τβ prod pow' size' μβ
-    O gen e gb ei ef ec⟩
+  exact ⟨d,by balance [co_family_budget_image_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_FamilyOuterHull

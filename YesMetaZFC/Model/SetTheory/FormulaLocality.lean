@@ -34,9 +34,9 @@ theorem closed_of_atoms {k} (h : Atom_local (M := M) I k) : Closed_local (M := M
     exact (Iff.of_eq (congrArg (fun a => I.atom r a ρ.free) v)).trans (h r hr _ _ _)
   | neg p ih => exact not_congr (ih hp ρ η e)
   | conj p q ih jh => exact and_congr (ih hp.1 ρ η e) (jh hp.2 ρ η e)
-  | disj p q ih jh => exact or_congr (ih hp.1 ρ η e) (jh hp.2 ρ η e)
-  | imp p q ih jh => exact imp_congr (ih hp.1 ρ η e) (jh hp.2 ρ η e)
-  | iff p q ih jh => exact iff_congr (ih hp.1 ρ η e) (jh hp.2 ρ η e)
+  | disj p q ih jh => balance [or_congr, ih, hp.1, jh, hp.2]
+  | imp p q ih jh => balance [imp_congr, ih, hp.1, jh, hp.2]
+  | iff p q ih jh => balance [iff_congr, ih, hp.1, jh, hp.2]
   | forallE p ih => exact forall_congr' fun a => ih hp (ρ.push a) (η.push a) (funext (Fin.cases rfl (congrFun e)))
   | existsE p ih => exact exists_congr fun a => ih hp (ρ.push a) (η.push a) (funext (Fin.cases rfl (congrFun e)))
 

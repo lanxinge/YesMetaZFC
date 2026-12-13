@@ -50,7 +50,7 @@ theorem rr_rank_native_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
   have eq : (fun i => (v i).val) =
       Fin.cases V.val (fun _ : Fin 1 => a.val) := funext (Fin.cases rfl (fun _ => rfl))
   rw [eq] at read
-  exact read.trans (v_sigma_sat_l hN _ (.bound 1) .newest)
+  balance [read.trans, v_sigma_sat_l]
 
 theorem rr_rank_mem_l (hKP : M.Models KP) {c X R a V : M.Domain}
     (model : Smem_d I c X R) (trans : M.TransitiveSet X) (ha : M.mem a X) (hv : M.mem V X) :
@@ -60,10 +60,10 @@ theorem rr_rank_mem_l (hKP : M.Models KP) {c X R a V : M.Domain}
   have eq : Rr_rank_d I X R a V ↔ Formula.satisfies ρ (v_sigma_m (.bound 1) .newest) := by
     constructor
     · rintro ⟨_, _, h⟩
-      exact (smem_formula_l I model nx _ ρ).mpr h
+      balance [Iff.mpr, smem_formula_l]
     · intro h
       exact ⟨ha, hv, (smem_formula_l I model nx _ ρ).mp h⟩
-  exact eq.trans (vr_sat_l hKP trans nx ρ (.bound 1) .newest)
+  balance [eq.trans, vr_sat_l]
 
 end YesMetaZFC.SetTheory.Internal
 

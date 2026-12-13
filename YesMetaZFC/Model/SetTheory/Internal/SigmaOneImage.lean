@@ -96,8 +96,8 @@ theorem ss1_roots_image_l {ω n F T U : M.Domain} (hF : Sfm_d I ω n F) :
 theorem image_ss1_formula_l {ω a n F r : M.Domain} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     (h : Ss1_formula_d I ω a n F r) : Ss1_formula_d J (e ω) (e a) (e n) (e F) (e r) := by
   obtain_dep ⟨⟨code, pg, hr⟩, T, U, labels, hU⟩ := h
-  exact ⟨⟨image_kpair_l e full code, (image_sfm_kp_l e ei full k l hw hw').mp pg, (image_member_l e ei full).mpr hr⟩,
-    e T, e U, (ss1_roots_image_l k l e ei full pg).mp labels, (image_member_l e ei full).mpr hU⟩
+  exact ⟨⟨image_kpair_l e full code, by balance [Iff.mp, image_sfm_kp_l] , (image_member_l e ei full).mpr hr⟩,
+    e T, e U, by balance [Iff.mp, ss1_roots_image_l] , (image_member_l e ei full).mpr hU⟩
 
 end
 
@@ -120,7 +120,7 @@ theorem image_ss1_formula_pull_l {ω : M.Domain} {a n F r : N.Domain}
   obtain_dep ⟨T₀, _, rfl⟩ := image_finite_subset_pull_l Z W e ei full hw hw' pg₀.1 labels.1.1
   obtain_dep ⟨U₀, _, rfl⟩ := image_finite_subset_pull_l Z W e ei full hw hw' pg₀.1 labels.2.1
   obtain_dep ⟨a₀, aF⟩ := I.total F₀ r₀
-  exact ⟨a₀, n₀, F₀, r₀, ⟨⟨aF, pg₀, hr₀⟩, T₀, U₀, (ss1_roots_image_l k l e ei full pg₀).mpr labels,
+  exact ⟨a₀, n₀, F₀, r₀, ⟨⟨aF, pg₀, hr₀⟩, T₀, U₀, by balance [Iff.mpr, ss1_roots_image_l] ,
     (image_member_l e ei full).mp hU⟩, kpair_unique_l N W.1 (image_kpair_l e full aF) code, rfl, rfl, rfl⟩
 
 end YesMetaZFC.SetTheory.Internal

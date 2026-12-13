@@ -61,7 +61,7 @@ theorem tg_one_graph_recovery_l {ω e j k l n U D s t q₁ q₂ r δ S α a B ν
   subst T β
   obtain_dep ⟨z, hz, extension⟩ := tg_graph_extend_l (ZF.modelsKP hZF).1 (KP.exists_pair (ZF.modelsKP hZF)) hk ga node.2.2.1 sub
   exact_pack ⟨A, c, H, r', g, z, π, hA, newModel, newType, bij, moved,
-    (maxQuery.2 ν A c H r' δ u α hA newModel newType newLast).mp qm, newRoot, newLast, set, node, hz, extension⟩
+    by balance [Iff.mp, maxQuery.2] , newRoot, newLast, set, node, hz, extension⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -104,7 +104,7 @@ theorem tg_reply_base_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e l n r b
     Formula.satisfies ρ (tg_reply_base_m ω e l n r b h) ↔
       Tg_reply_base_d I (ω.eval ρ) (e.eval ρ) (l.eval ρ) (n.eval ρ) (r.eval ρ) (b.eval ρ) (h.eval ρ) := by
   rw [tg_reply_base_m, Formula.satisfies_bind]
-  exact tg_reply_base0_read_l I hKP _
+  balance [tg_reply_base0_read_l]
 
 theorem Tg_reply_base_d.scope_l (hKP : M.Models KP) {ω e l n r b h V W : M.Domain}
     (base : Tg_reply_base_d I ω e l n r b h) (pool : Tt_pool_d I ω n V W) (hw : M.mem ω V) :
@@ -112,7 +112,7 @@ theorem Tg_reply_base_d.scope_l (hKP : M.Models KP) {ω e l n r b h V W : M.Doma
   obtain_dep ⟨U, D, pair, small, root, bound, height⟩ := base
   have sub : M.MemberSubset U V := fun x hx => ((pair x).mp hx).elim
     (fun eq => eq.symm ▸ hw) (fun eq => eq.symm ▸ hw)
-  exact ⟨root.scope_l I hKP small pool sub, bound.scope_l I hKP small pool sub, height.scope_l I hKP small pool sub⟩
+  exact ⟨by balance [root.scope_l] , by balance [bound.scope_l] , by balance [height.scope_l]⟩
 
 theorem tg_reply_base_l (hZF : M.Models ZF) {ω e l n : M.Domain} (hω : M.IsOmega ω)
     (he : ∀ x, ¬ M.mem x e) (hen : M.mem e n) (hl : M.mem l n) :
@@ -187,7 +187,7 @@ theorem tg_query_base_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω e l n k s
       Tg_query_base_d I (ω.eval ρ) (e.eval ρ) (l.eval ρ) (n.eval ρ) (k.eval ρ) (s.eval ρ) (t.eval ρ)
         (r.eval ρ) (m.eval ρ) (b.eval ρ) (h.eval ρ) (q.eval ρ) := by
   rw [tg_query_base_m, Formula.satisfies_bind]
-  exact tg_query_base0_read_l I hKP _
+  balance [tg_query_base0_read_l]
 
 variable (hKP₀ : M.Models KP) in
 /-- 原游戏行同时保存 k、k+1、k+2 三个内部元数。 -/
@@ -231,8 +231,8 @@ theorem Tg_query_base_d.scope_l (hKP : M.Models KP) {ω e l n k s t r m b h q V 
     exact hs
     exact ht
     exact hk
-  exact ⟨root.scope_l I hKP small pool sub, max.scope_l I hKP small pool sub,
-    bound.scope_l I hKP small pool sub, height.scope_l I hKP small pool sub, node.scope_l I hKP small pool sub⟩
+  exact ⟨by balance [root.scope_l] , by balance [max.scope_l] ,
+    by balance [bound.scope_l] , by balance [height.scope_l] , by balance [node.scope_l]⟩
 
 theorem tg_query_base_l (hZF : M.Models ZF) {ω e l n k s t : M.Domain}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (hn : M.mem n ω) (hl : M.mem l n) (hel : M.mem e l) :

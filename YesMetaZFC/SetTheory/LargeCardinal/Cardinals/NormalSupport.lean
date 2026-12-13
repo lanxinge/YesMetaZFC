@@ -44,7 +44,7 @@ theorem Nm_term_d.arity_l {ω κ ℓ G S X t : M.Domain} (term : Nm_term_d Z ω 
     Nm_arity_d ω κ ℓ X t := by
   obtain_dep ⟨f,s,n,ts,hf,hn,fs,_⟩ := term
   exact ⟨f,s,n,ts,hn,fs,fun b fb => (funs f hf).2.2 b
-    ((space b).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP Z) fb⟩)⟩
+    ((space b).mpr ⟨n,hn,by balance [fn0_function_l]⟩)⟩
 
 private theorem nm_eval_arity_l {ω κ ℓ X A H p t : M.Domain}
     (term : Nm_arity_d ω κ ℓ X t) (hκ : M.MemberSubset H κ)
@@ -116,14 +116,14 @@ theorem nm_first_coordinate_l {ω κ S X o : M.Domain}
     intro b hb x y hx hy
     obtain_dep ⟨_,_,fn⟩ := seq b hb
     rcases (read b x).mp hx with hx | hx <;> rcases (read b y).mp hy with hy | hy
-    · exact fn.1.2 o x y hx hy
+    · balance [fn.1.2]
     · exact (hy.1 ⟨x,hx⟩).elim
     · exact (hx.1 ⟨y,hy⟩).elim
     · exact hx.2.trans hy.2.symm) (by
     intro b x hb hx
     obtain_dep ⟨_,_,fn⟩ := seq b hb
     rcases (read b x).mp hx with hx | hx
-    · exact subX x (fn.output_mem_of_pairMember hx)
+    · balance [subX, fn.output_mem_of_pairMember]
     · exact hx.2.symm ▸ subX o oκ)
   exact ⟨f,ff,fun b x => (graph b x).trans (and_congr_right fun _ => read b x)⟩
 
@@ -246,7 +246,7 @@ theorem nm_support_relation_wf_l {ω κ ℓ U X A R : M.Domain}
     exact ⟨x,hx,(ev i x).mpr ⟨t,it,ex⟩⟩
   obtain_dep ⟨g,fg,vals⟩ := ZFC.uniformize_formula_l I hZFC ε γ total
   obtain_dep ⟨Q,wf,mem⟩ := wf_membership_l Z X
-  apply wf_no_desc_l Z hw wf (fn0_of_function_l kp fg)
+  refine_balance [wf_no_desc_l Z, fn0_of_function_l]
   intro i j x y ij ix jy
   obtain_dep ⟨t,it,ex⟩ := (ev i x).mp (vals i x ix)
   obtain_dep ⟨u,ju,ey⟩ := (ev j y).mp (vals j y jy)
@@ -322,7 +322,7 @@ theorem nm_support_height_l {ω κ ℓ U X : M.Domain}
     obtain_dep ⟨v,uv,fv,av⟩ := (lab a u).mp hu
     have eq := rs_const_unique_l Z.1 fs fv as av
     subst v
-    exact kpair_unique_l M Z.1 ts uv) (by
+    balance [kpair_unique_l, Z.1]) (by
     intro a t _ ht
     obtain_dep ⟨s,ts,fs,_⟩ := (lab a t).mp ht
     refine (terms t).mpr ⟨f,s,n,ts,fG,hn,fs,⟨⟨⟨hw.members_areOrdinals kp n hn,

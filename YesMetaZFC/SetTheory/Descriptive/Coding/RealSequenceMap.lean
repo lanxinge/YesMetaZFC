@@ -60,7 +60,7 @@ theorem rs_cons_map_l (z : M.Models ZF) {ω B o n t : M.Domain}
   intro i r s ir is j jd v
   rcases (cq.2 i r).mp ir with ⟨rfl,rfl⟩ | ⟨k,kr,step⟩
   · rcases (cs.2 _ s).mp is with ⟨_,rfl⟩ | ⟨k,_,step⟩
-    · exact xy j jd v
+    · balance [xy]
     · exact (empty k step.predecessor_mem).elim
   · have kw := (space.1.isOrdinal kp).transitive n nw k (tail.input_mem_of_pairMember kr)
     have ks := (cs.successor_l I z space.1 empty kw step).mp is

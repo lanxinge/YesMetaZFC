@@ -41,7 +41,7 @@ theorem fo_code_exists_l {β A : M.Domain} (hβ : M.IsOrdinal β) (power : M.IsP
     apply (power α).mpr
     rcases type.bound_l hZF hβ sub with eq | lt
     · exact eq.symm ▸ (fun _ h => h)
-    · exact hβ.transitive α lt
+    · balance [hβ.transitive]
   exact ⟨f, ⟨fn.1, fn.2.1, fun z hz => (fn.2.2 z hz).imp fun α ha => ⟨bound z α ha.2, ha.2⟩⟩, fn.1.1, read⟩
 
 theorem Fo_code_d.function_l {β A f : M.Domain} (code : Fo_code_d hZF β f)
@@ -248,7 +248,7 @@ theorem fe_rank_value_unique_l {B x y : E.Domain}
   have eq := (ft_class_eq_l Z order generic r s).mpr ((quot.equality r s B B hr hs rd sd).mp rfl)
   have pt := rk_unique_l NI NZ.1 rp (eq.symm ▸ st)
   have ab := ft_ordinal_injective_l hZFC hω rank carrier order generic cp (pt.symm ▸ ct)
-  exact ex.symm.trans ((congrArg e ab).trans ey)
+  balance [ex.symm.trans, Eq.trans, congrArg]
 
 theorem fe_rank_value_total_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
     (strong : M.IsStrongLimitCardinal I m) (cofinal : Ft_jonsson_d I ω m)
@@ -305,7 +305,7 @@ theorem fe_rank_function_l (above : M.mem ω m) (regular : M.IsRegularCardinal I
       exact eq ▸ (image_member_l e inj full).mpr hβ)
   have graph B y : Rd_entry_d B y K ↔ E.mem B C ∧ Fe_rank_value_d (e F) (e T) q B y :=
     (read B y).trans (and_congr_right fun _ => sat B y)
-  exact ⟨K,fn0_of_function_l (ZF.modelsKP hE) fn,graph,fun B D x y bd bx dy =>
+  exact ⟨K,by balance [fn0_of_function_l] ,graph,fun B D x y bd bx dy =>
     fe_rank_value_decrease_l hZFC hω limit rank carrier order generic hE e inj full quot rankFn rankRead
       ordFn ordRead bd ((graph B x).mp bx).2 ((graph D y).mp dy).2⟩
 
@@ -316,7 +316,7 @@ theorem fe_quotient_wf_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m
     quot rankFn rankRead ordFn ordRead above regular strong cofinal
   obtain_dep ⟨S,wf,read⟩ := wf_membership_l hE (e m)
   exact wf_of_map_l hE wf fn (fun B D x y bd bx dy =>
-    (read x y).mpr ⟨(fn.bound_l bx).2,(fn.bound_l dy).2,decrease B D x y bd bx dy⟩)
+    (read x y).mpr ⟨(fn.bound_l bx).2,(fn.bound_l dy).2,by balance [decrease]⟩)
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_3_FullExtensionRank

@@ -64,7 +64,7 @@ theorem It_active_d.measured_collapse_l
     obtain_dep ⟨x,_,xx⟩ := cy.onto x' (prev.1.1.input_mem_of_pairMember xz)
     obtain_dep ⟨y,xy,yz⟩ := (commute.2 x z).mp ((prevCut.2 x z).mpr ⟨x',xx,xz⟩)
     obtain_dep ⟨y',yy,yz'⟩ := (back.2 y z).mp yz
-    exact ⟨y',low x x' y y' xx xy yy,yz'⟩
+    exact ⟨y',by balance [low] ,yz'⟩
   have square : It_comp_d i h r := by
     refine ⟨prev.1.1.1.1,fun x' z => ⟨forward x' z,?_⟩⟩
     rintro ⟨y',xy,yz⟩

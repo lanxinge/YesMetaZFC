@@ -171,7 +171,7 @@ theorem il_relation_external_wf_l {X R : M.Domain} (wf : WellFounded M.mem) (wel
       refine .intro a fun c ca => ?_
       obtain_dep ⟨u,_,cu⟩ := fn.2.1 c.val c.property
       have uv := ((collapse.2 a.val v av).2.2 u).mpr ⟨c.val,c.property,ca,cu⟩
-      exact ih u uv c cu
+      balance [ih u uv]
   refine ⟨fun a => ?_⟩
   obtain_dep ⟨v,_,av⟩ := fn.2.1 a.val a.property
   balance [move, wf.apply]

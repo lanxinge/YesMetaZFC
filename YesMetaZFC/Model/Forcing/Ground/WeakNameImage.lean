@@ -17,7 +17,7 @@ theorem weak_val_image_l {B t : M.Domain} {G : N.Domain → Prop} {x : SG_set.{u
     (val : Val_d M B (G ∘ e) t x) : Val_d N (e B) G (e t) x := by
   have lift {t : M.Domain} (h : Name_d M B t) : Name_d N (e B) (e t) := by
     obtain_dep ⟨S,tS,hS⟩ := h
-    exact ⟨e S,(full S (e t)).mpr ⟨t,tS,rfl⟩,(image_supp_l kp ext e ei full).mp hS⟩
+    exact ⟨e S,(full S (e t)).mpr ⟨t,tS,rfl⟩,by balance [Iff.mp, image_supp_l]⟩
   have step (t : M.Domain) (acc : Acc (Relation.TransGen M.mem) t) :
       ∀ x : SG_set.{u}, Val_d M B (G ∘ e) t x → Val_d N (e B) G (e t) x := by
     induction acc with

@@ -175,6 +175,6 @@ theorem fseq_product_extension_l {ω X Y P Q R S C T : M.Domain}
   obtain_dep ⟨b,hb⟩ := g.inhabited
   have reg := map.regular_l O
   have hit := reg.dense_hit_l Z O g hb (fun q hq => map.dense q hq.1 hq.2.1)
-  exact ⟨F,map,reg_generic_l L O Z reg g hit,map.ground_l Z L O g⟩
+  exact ⟨F,map,by balance [reg_generic_l] ,map.ground_l Z L O g⟩
 
 end YesMetaZFC.Model.Forcing.Internal

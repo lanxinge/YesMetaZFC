@@ -36,8 +36,8 @@ theorem Td_reply_base_d.scope_l (hKP : M.Models KP) {ω A e k q n m pp pb ph V W
     exact hA
     exact hk
     exact hk
-  exact ⟨pending.scope_l I hKP small pool sub,bound.scope_l I hKP small pool sub,
-    height.scope_l I hKP small pool sub⟩
+  exact ⟨by balance [pending.scope_l] ,by balance [bound.scope_l] ,
+    by balance [height.scope_l]⟩
 
 theorem td_reply_base_l (hZF : M.Models ZF) {ω A e k q n m : M.Domain}
     (hw : M.IsOmega ω) (hm : M.mem m ω) (he : M.mem e m) (hq : M.mem q m) (hn : M.mem n m) :

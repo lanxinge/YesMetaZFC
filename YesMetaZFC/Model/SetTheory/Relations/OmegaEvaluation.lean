@@ -133,7 +133,7 @@ theorem Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀ z�
     have point := ((gg₀ n x₀ f hnx₀).mp hnf).map_l I hZF hω mx my map hx hfF hG
     obtain_dep ⟨d', _, hdd⟩ := map.1.1.2.2 d (ff.elim fun hd _ => hd)
     exact_pack ⟨a₀, F, E, d', (gA n x a₀ hnx).mp ((comp n a₀).mpr ⟨hn, b₀, hnb, hba⟩), point, hnE,
-      ff.map_l I hZF hω mx my map hdd hfF, value⟩
+      by balance [ff.map_l] , value⟩
   -- 原关系内部对 A(x) 与 j(G)(x) 求值，统一见证仍是目标自身的函数对象。
   let N := smdl_structure_l I (R := S) my.2.1
   let w : N.Domain := ⟨w₁, next.member⟩
@@ -156,7 +156,7 @@ theorem Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀ z�
     let f' : N.Domain := ⟨F, (xF.bounds_l I).2.1⟩
     let y : N.Domain := ⟨E, (fs.bound_l hnE).2⟩
     exact ⟨y, (sat x y).mpr ⟨a', f', (rf_val_native_l I my.2.1 en x a' A₀).mp xa,
-      (rf_val_native_l I my.2.1 en x f' G').mp xF, (rf_val_native_l I my.2.1 en a' y f').mp value⟩⟩
+      (rf_val_native_l I my.2.1 en x f' G').mp xF, by balance [Iff.mp, rf_val_native_l, my.2.1]⟩⟩
   obtain_dep ⟨T, Q, fn, choose⟩ := uniform.formula_l I hZF hω my.2.1 w χ ε total
   have fT := (rf_fun_native_l I my.2.1 en w T).mpr ⟨Q, fn⟩
   refine ⟨T.val, fT, fun n x E hnx => ?_⟩

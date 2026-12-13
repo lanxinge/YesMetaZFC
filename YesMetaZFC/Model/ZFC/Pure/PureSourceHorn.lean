@@ -18,7 +18,7 @@ theorem expr_natural (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
     {values : Fin n → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩)) (expr : ObjectHorn.Expr n) :
     mem 𝒩 (exprValue 𝒩 values expr) (w 𝒩) := by
   induction expr with
-  | literal number => exact PureSourceCoding.numeral_natural h𝒩 number
+  | literal number => balance [PureSourceCoding.numeral_natural]
   | var i => exact hValues i
   | succ body ih => exact (omega_closed h𝒩).2 _ ih
   | pair left right ihLeft ihRight => exact (PureSourceCoding.pairing_spec h𝒩 ihLeft ihRight).1
@@ -27,7 +27,7 @@ theorem expr_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {n : Nat}
     {values : Fin n → 𝒩.Carrier .set} (hValues : ∀ i, mem 𝒩 (values i) (w 𝒩)) (expr : ObjectHorn.Expr n) :
     exprValue 𝒩 values expr = exprValue (canonical h𝒩) values expr := by
   induction expr with
-  | literal number => exact numeral_agrees h𝒩 number
+  | literal number => balance [numeral_agrees]
   | var i => rfl
   | succ body ih =>
     exact (successor_agrees h𝒩 _).trans (congrArg (suc (canonical h𝒩)) ih)
@@ -101,7 +101,7 @@ theorem local_rule_agrees {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_
   · apply forall_congr'; intro query
     apply imp_congr_right; intro hQuery
     rw [← expr_agrees h𝒩 hNatural query.2]
-    balance [hQueries, expr_natural, query.2]
+    balance [hQueries, expr_natural]
 
 theorem localTest {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (C : CertificateCore T) (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
@@ -113,9 +113,9 @@ theorem localTest {T : SetTheory} (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theo
   constructor
   · rintro ⟨formula, hFormula, h⟩
     obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hFormula
-    exact ⟨_, List.mem_map.mpr ⟨rule, hRule, rfl⟩, (local_rule_agrees h𝒩 rule (hQueries rule hRule) row hRow).mp h⟩
+    exact ⟨_, List.mem_map.mpr ⟨rule, hRule, rfl⟩, by balance [Iff.mp, local_rule_agrees, hQueries]⟩
   · rintro ⟨formula, hFormula, h⟩
     obtain ⟨rule, hRule, rfl⟩ := List.mem_map.mp hFormula
-    exact ⟨_, List.mem_map.mpr ⟨rule, hRule, rfl⟩, (local_rule_agrees h𝒩 rule (hQueries rule hRule) row hRow).mpr h⟩
+    exact ⟨_, List.mem_map.mpr ⟨rule, hRule, rfl⟩, by balance [Iff.mpr, local_rule_agrees, hQueries]⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceHorn

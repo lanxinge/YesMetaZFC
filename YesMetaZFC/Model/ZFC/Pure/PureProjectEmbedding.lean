@@ -66,7 +66,7 @@ theorem term_correct {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
     (env : Env 𝒩 (project_bound_context depth) []) :
     (Project.fo_term term hClosed).eval (pureEnv env) = (project_term term hClosed).eval env := by
   cases term with
-  | bound entry => exact pureEnv_variable env entry
+  | bound entry => balance [pureEnv_variable]
   | free id => cases hClosed
 
 theorem weakened_term_correct {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
@@ -75,7 +75,7 @@ theorem weakened_term_correct {𝒩 : Structure.{0,0,0,x} S} {depth : Nat}
     ((Project.fo_term term hClosed).weakenBound PureModel.setSort).eval ((pureEnv env).pushBound value) =
       (project_term term hClosed).eval env := by
   cases term with
-  | bound entry => exact pureEnv_variable env entry
+  | bound entry => balance [pureEnv_variable]
   | free id => cases hClosed
 
 /-- 任意自由闭合 Project 公式在两种实际嵌入下等价。 -/
@@ -106,7 +106,7 @@ theorem formula_correct {𝒩 : Structure.{0,0,0,x} S}
   | neg body ih =>
       simp only [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed] at hClosed
       simp only [Project.fo_formula, project_formula, Formula.satisfies]
-      exact not_congr (ih hClosed env)
+      balance [not_congr, ih]
   | conj left right ihLeft ihRight =>
       simp only [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed] at hClosed
       simp only [Project.fo_formula, project_formula, Formula.satisfies]
@@ -114,15 +114,15 @@ theorem formula_correct {𝒩 : Structure.{0,0,0,x} S}
   | disj left right ihLeft ihRight =>
       simp only [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed] at hClosed
       simp only [Project.fo_formula, project_formula, Formula.satisfies]
-      exact or_congr (ihLeft hClosed.1 env) (ihRight hClosed.2 env)
+      balance [or_congr, ihLeft, hClosed.1, ihRight, hClosed.2]
   | imp left right ihLeft ihRight =>
       simp only [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed] at hClosed
       simp only [Project.fo_formula, project_formula, Formula.satisfies]
-      exact imp_congr (ihLeft hClosed.1 env) (ihRight hClosed.2 env)
+      balance [imp_congr, ihLeft, hClosed.1, ihRight, hClosed.2]
   | iff left right ihLeft ihRight =>
       simp only [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed] at hClosed
       simp only [Project.fo_formula, project_formula, Formula.satisfies]
-      exact iff_congr (ihLeft hClosed.1 env) (ihRight hClosed.2 env)
+      balance [iff_congr, ihLeft, hClosed.1, ihRight, hClosed.2]
   | forallE body ih =>
       simp only [_root_.YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed] at hClosed
       simp only [Project.fo_formula, project_formula, Formula.satisfies]

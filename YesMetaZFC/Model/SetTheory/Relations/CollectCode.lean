@@ -83,9 +83,9 @@ theorem rr_rel_anchor_sat_l (I : 𝒞.Interpretation M) {n d}
       term ρ X e (ts 0) (closed 0), term ρ X e (ts 1) (closed 1)]
   | neg φ ih => exact not_congr (ih ρ X R e closed)
   | conj φ ψ ih jh => exact and_congr (ih ρ X R e closed.1) (jh ρ X R e closed.2)
-  | disj φ ψ ih jh => exact or_congr (ih ρ X R e closed.1) (jh ρ X R e closed.2)
-  | imp φ ψ ih jh => exact imp_congr (ih ρ X R e closed.1) (jh ρ X R e closed.2)
-  | iff φ ψ ih jh => exact iff_congr (ih ρ X R e closed.1) (jh ρ X R e closed.2)
+  | disj φ ψ ih jh => balance [or_congr, ih, closed.1, jh, closed.2]
+  | imp φ ψ ih jh => balance [imp_congr, ih, closed.1, jh, closed.2]
+  | iff φ ψ ih jh => balance [iff_congr, ih, closed.1, jh, closed.2]
   | existsE φ ih | forallE φ ih =>
     let f : Fin (_+1) → Term (d+1) := Fin.cases .newest (fun i => (e i).weaken)
     have row x : (fun i => (f i).eval (ρ.push x)) = Fin.cases x (fun i => (e i).eval ρ) :=
@@ -112,7 +112,7 @@ theorem rr_rel_anchor_sat_l (I : 𝒞.Interpretation M) {n d}
     cases r <;> simp -implicitDefEqProofs [rr_rel_m, Formula.forallMem, Definitional.Formula.FreeClosed, hX, hR, h0, h1]
   case neg φ ih => exact ih hφ X R e hX hR he
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
-    exact ⟨ih hφ.1 X R e hX hR he, jh hφ.2 X R e hX hR he⟩
+    exact ⟨by balance [ih hφ.1] , by balance [jh hφ.2]⟩
   case existsE φ ih | forallE φ ih =>
     exact ⟨⟨rfl, by simpa using hX⟩, ih hφ X.weaken R.weaken _ (by simpa using hX)
       (by simpa using hR) (Fin.cases rfl (fun i => by simpa using he i))⟩
@@ -140,7 +140,7 @@ theorem rr_rel_sat_l (I : 𝒞.Interpretation M) {X R : M.Domain}
       Formula.satisfies_atom_subset_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest,
       term ρ θ e he (ts 0) (hφ 0), term ρ θ e he (ts 1) (hφ 1), hT, hS]
     all_goals exact ⟨fun h x => h x.val x.property, fun h x hx => h ⟨x, hx⟩⟩
-  case neg φ ih => exact not_congr (ih hφ ρ θ T S e hT hS he)
+  case neg φ ih => balance [not_congr, ih]
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     simp only [rr_rel_m, Formula.satisfies_conj_iff, Formula.satisfies_disj_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff, ih hφ.1 ρ θ T S e hT hS he, jh hφ.2 ρ θ T S e hT hS he]
@@ -214,7 +214,7 @@ theorem smdl_function_l {X R D t : M.Domain} (nx : ∃ x, M.mem x X)
       exact congrArg Subtype.val (function.2.2 x (domain s x.val hsx) _ (function.bound_l hxy).2
         _ (function.bound_l hxz).2 hxy (eq.symm ▸ hxz)))
     (fun s y _ h => bound s y h)
-  refine ⟨g, fn0_of_function_l (ZF.modelsKP hZF) fg, ?_⟩
+  refine ⟨g, by balance [fn0_of_function_l] , ?_⟩
   intro s x y hsx
   refine (spec s y.val).trans ((and_congr_right fun _ => sat s y).trans ⟨?_, ?_⟩)
   · rintro ⟨_, x', hsx', h⟩
@@ -555,7 +555,7 @@ theorem smdl_graph_l {X R : M.Domain} (nx : ∃ x, M.mem x X)
       let x' : N.Domain := ⟨x, ((cd x).mp hx).1⟩
       let y' : N.Domain := ⟨y, (((sat x y).mp hy).bounds_l I).2.1⟩
       exact (ca y).mpr ⟨y'.property, (fn.bound_l ((read x' y').mp hy)).2⟩)
-  refine_pack ⟨D, A, g, cd, ca, fn0_of_function_l (ZF.modelsKP hZF) fg, fun x y => ?_⟩
+  refine_pack ⟨D, A, g, cd, ca, by balance [fn0_of_function_l] , fun x y => ?_⟩
   exact (spec x.val y.val).trans ((and_congr_right fun _ => read x y).trans
     ⟨And.right, fun h => ⟨(cd x.val).mpr ⟨x.property, (fn.bound_l h).1⟩, h⟩⟩)
 
@@ -720,8 +720,7 @@ set_predicate Rr_ord_formula_d / rr_ord_m (X R a) in M
 
 @[simp] theorem rr_ord_closed_l {d} (X R a : Term d)
     (hx : X.freeSupport = []) (hr : R.freeSupport = []) (ha : a.freeSupport = []) :
-    (rr_ord_m X R a).FreeClosed :=
-  rr_ord_m_freeClosed X R a hx hr ha
+    (rr_ord_m X R a).FreeClosed := by balance [rr_ord_m_freeClosed]
 
 theorem rr_ord_sat_l (I : kpair_convention_l.Interpretation M) {d}
     (η : Env M d) (X R a : Term d) :

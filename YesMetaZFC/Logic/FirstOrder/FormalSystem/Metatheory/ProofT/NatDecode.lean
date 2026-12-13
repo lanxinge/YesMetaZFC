@@ -93,7 +93,7 @@ theorem check_sound {T : SetTheory} {axioms : AxiomPresentation T}
   unfold check at hChecked
   split at hChecked
   · contradiction
-  · exact ClosedProofCertificate.check_sound hChecked
+  · balance [ClosedProofCertificate.check_sound]
 
 /-- 公开接受结果的精确含义，避免把 `none` 误读成不可证性。 -/
 theorem check_eq_true_iff {T : SetTheory} {axioms : AxiomPresentation T}

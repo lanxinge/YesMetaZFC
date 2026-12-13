@@ -34,8 +34,7 @@ theorem er_space_mem_l {ω c X R κ n D : M.Domain}
     have hD := h.elim fun b _ => b 0
     have space := (read hD).mp h
     refine ⟨hD, fun s => ⟨fun hs => ?_, fun hs => ?_⟩⟩
-    · exact (rt_fn_l fs.transitive ⟨⟨D, hD⟩⟩ ext ..).mp
-        ((space ⟨s, fs.transitive D hD s hs⟩).mp hs)
+    · balance [Iff.mp, rt_fn_l, fs.transitive, ((space ⟨s, fs.transitive D hD s hs⟩).mp hs)]
     · exact (space ⟨s, fs.functions n κ s hn (fs.transitive κ hκ) hs⟩).mpr
         ((rt_fn_l fs.transitive ⟨⟨D, hD⟩⟩ ext ..).mpr hs)
   · rintro ⟨hD, space⟩
@@ -142,8 +141,7 @@ theorem Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k : M.Domain}
     constructor
     · intro hg
       obtain_dep ⟨hgY, fg⟩ := (functions g).mp hg
-      exact ⟨fg, g, (rf_fun_mem_l I hKP.1 hy my hdY).mpr
-        (sc_function_domain_l algebra hgY fg), decode is hgY⟩
+      exact ⟨fg, g, by balance [Iff.mpr, rf_fun_mem_l, hKP.1, sc_function_domain_l] , decode is hgY⟩
     · rintro ⟨fg, f, ff, graph⟩
       have sf := (rf_fun_mem_l I hKP.1 hy my hdY).mp ff
       have eq := graph.unique_l I hKP.1 fiY fg (sf.function_l hy) (decode is sf.1)

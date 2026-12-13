@@ -65,14 +65,14 @@ theorem Tg_run_code_d.choice_l {ω c o C γ Z A S r : M.Domain}
     intro s x hs hx
     obtain_dep ⟨n,run,name⟩ := (valid s).mp hs
     obtain_dep ⟨m,t,succ,next,edge,move⟩ := run.advance_l hZFC ho hγ hωZ hAZ hx
-    exact ⟨t,(valid t).mpr ⟨m,next,edge.name_l hZF run next name⟩,(action s x t).mpr ⟨n,m,run,succ,next,edge,move⟩⟩)
-  refine ⟨X,D,K,⟨initial,name,mem,prod,fn0_of_function_l (ZF.modelsKP hZF) fn,?_⟩⟩
+    exact ⟨t,(valid t).mpr ⟨m,next,by balance [edge.name_l]⟩,(action s x t).mpr ⟨n,m,run,succ,next,edge,move⟩⟩)
+  refine ⟨X,D,K,⟨initial,name,mem,prod,by balance [fn0_of_function_l] ,?_⟩⟩
   intro n s x t p run name pair entry
   obtain_dep ⟨vt,act⟩ := steps s x t p pair entry ((valid s).mpr ⟨n,run,name⟩)
   obtain_dep ⟨k,m,old,succ,next,edge,move⟩ := (action s x t).mp act
   obtain_dep ⟨v,code,_,eq⟩ := old
   obtain_dep ⟨w,pack,_,eq'⟩ := run
-  have kn : k = n := eq.symm.trans ((congrFun (rt_tuple_inj_l code pack) 37).trans eq')
+  have kn : k = n := by balance [eq.symm.trans, Eq.trans, congrFun, rt_tuple_inj_l]
   exact_pack ⟨m,kn ▸ succ,next,((valid t).mp vt).choose_spec.2,edge,kn ▸ move⟩
 
 end Choice
@@ -171,7 +171,7 @@ theorem Tg_run_choice_d.strategy_l {ω c o C γ Z A S r X D K a F : M.Domain}
     intro s y _ hy
     obtain_dep ⟨n,_,_,_,_,_,q,_,_,_,_,_,_,real,last⟩ := (sat s y).mp hy
     exact ((real.function_l I).bound_l last).2)
-  exact ⟨σ,fn0_of_function_l (ZF.modelsKP hZF) fn,fun s y => (values s y).trans (and_congr_right fun _ => sat s y)⟩
+  exact ⟨σ,by balance [fn0_of_function_l] ,fun s y => (values s y).trans (and_congr_right fun _ => sat s y)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -274,7 +274,7 @@ theorem Tg_run_choice_d.sequence_l {ω c o C γ Z A S r X D K a F σ f : M.Domai
     obtain_dep ⟨n,_,nu⟩ := (sat i u).mp hu
     exact (run.1.bound_l nu).2)
   have read i u (hu : Rd_entry_d i u H) := (sat i u).mp ((hs i u).mp hu).2
-  refine ⟨H,⟨fn0_of_function_l (ZF.modelsKP hZF) hf,?_,?_⟩,?_,?_⟩
+  refine ⟨H,⟨by balance [fn0_of_function_l] ,?_,?_⟩,?_,?_⟩
   · intro i u hu
     obtain_dep ⟨n,ni,nu⟩ := read i u hu
     exact ⟨n,ni,(h.valid_l hZF hw ho run n u nu).1⟩

@@ -62,7 +62,7 @@ theorem params_exist_m {Δ : SortContext τ} (v : Assignment (expansion_l ℳ) �
       intro t i
       cases i with
       | here => rfl
-      | there i => exact (eval_wk_m η _ f i).trans (hf i)
+      | there i => balance [Eq.trans, eval_wk_m, hf]
     | set =>
       obtain_dep ⟨Q, φ, ν, hφ⟩ := (v .here).property
       obtain_dep ⟨R, a, i, j, hi, hj⟩ := Env.merge_m η ν
@@ -144,14 +144,11 @@ theorem formula_sat_m {Γ Δ : SortContext τ} {P : SortContext σ}
     exact and_congr (formula_sat_m η b f φ (Bool.and_eq_true_iff.mp h).1)
       (formula_sat_m η b f ψ (Bool.and_eq_true_iff.mp h).2)
   | .disj φ ψ, h =>
-    exact or_congr (formula_sat_m η b f φ (Bool.and_eq_true_iff.mp h).1)
-      (formula_sat_m η b f ψ (Bool.and_eq_true_iff.mp h).2)
+    balance [or_congr, formula_sat_m]
   | .imp φ ψ, h =>
-    exact imp_congr (formula_sat_m η b f φ (Bool.and_eq_true_iff.mp h).1)
-      (formula_sat_m η b f ψ (Bool.and_eq_true_iff.mp h).2)
+    balance [imp_congr, formula_sat_m]
   | .iff φ ψ, h =>
-    exact iff_congr (formula_sat_m η b f φ (Bool.and_eq_true_iff.mp h).1)
-      (formula_sat_m η b f ψ (Bool.and_eq_true_iff.mp h).2)
+    balance [iff_congr, formula_sat_m]
   | .forallE .num φ, h =>
     rw [formula_m, Formula.satisfies_forallFreeTop]
     apply forall_congr'

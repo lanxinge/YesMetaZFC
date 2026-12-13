@@ -31,9 +31,8 @@ theorem dmap_of_order_l {P R z Q S w F : M.Domain} (L : Cond_order_d M Q S w)
   obtain_dep ⟨r,hr,ry⟩ := cmp
   obtain_dep ⟨s,t,st,tr⟩ := dense r hr.1 hr.2.1
   have hs := domain s t st
-  exact ⟨s,⟨hs.1.1,hs.1.2,(order s p t x st px).mp
-    (L.trans t r x hs.2.1 hr.1 (domain p x px).2.1 tr hr.2.2)⟩,
-    (order s q t y st qy).mp (L.trans t r y hs.2.1 hr.1 (domain q y qy).2.1 tr ry)⟩
+  exact ⟨s,⟨hs.1.1,hs.1.2,by balance [Iff.mp, order, L.trans, hs.2.1, hr.1, (domain p x px).2.1, hr.2.2]⟩,
+    by balance [Iff.mp, order, L.trans, hs.2.1, hr.1, (domain q y qy).2.1]⟩
 
 theorem Dmap_d.lower_l {P R z Q S w F p x q : M.Domain} (h : Dmap_d P R z Q S w F)
     (L : Cond_order_d M Q S w) (px : Entry_d M p x F) (qx : Below_d M Q S w q x) :

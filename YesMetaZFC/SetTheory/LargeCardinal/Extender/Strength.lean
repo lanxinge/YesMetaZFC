@@ -108,8 +108,8 @@ theorem ep_predicate_map_l {ω κ K L X R F a b m n s Q₀ Q₁ U V G₀ G₁ r�
   intro f g E H hfg hf hg
   exact (spec E H).mpr ⟨hp.map.projection.output_mem_of_pairMember hf, hq.map.projection.output_mem_of_pairMember hg,
     m, n, s, f, g, hm, hn, hs, hb, ha, hp.map.representative_l I hu.1.base_l hf,
-    hq.map.representative_l I hv.1.base_l hg, ep_pull_of_comp_l hQ₀ hQ₁ ht
-      (hp.map.functions f (hK.input_mem_of_pairMember hfg)) ts ((ks f g).mp hfg).2.2⟩
+    hq.map.representative_l I hv.1.base_l hg, by
+      balance [ep_pull_of_comp_l, hp.map.functions, hK.input_mem_of_pairMember, ((ks f g).mp hfg).2.2]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -159,7 +159,7 @@ theorem difference_exists {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models 
           value (PureSequenceStage.expansion hℳ).model second input
       · exact hEqual
       · exact False.elim (hExists ⟨input, hInput, hEqual⟩)
-    exact ⟨_, application_member hℳ hFirst hInput, hEqual.symm ▸ application_member hℳ hSecond hInput⟩
+    exact ⟨_, by balance [application_member] , hEqual.symm ▸ application_member hℳ hSecond hInput⟩
 
 noncomputable def differenceCondition : Formula S [] [s,s,s] :=
   .neg (.equal

@@ -26,7 +26,7 @@ theorem oa_finite_bound_l {ω δ τ n x : M.Domain} (hω : M.IsOmega ω) (hδ : 
       Formula.satisfies_isOrdinalAddition_iff I hZF.1, Formula.satisfies_mem_iff]
     rfl
   have all : ∀ k, M.mem k ω → φ.denote ρ k := by
-    apply hω.induction _ (ZF.separation_exists_d hZF φ ρ ω)
+    refine_balance [hω.induction, ZF.separation_exists_d]
     · intro e he
       exact (sat e).mpr (fun y hy => ((ordinalAddition_zero_iff hZF I he).mp hy).symm ▸ hτ)
     · intro k hk ih l hs
@@ -89,7 +89,7 @@ theorem oa_omega_countable_bound_l {ω δ τ : M.Domain} (hω : M.IsOmega ω) (h
   have cnt := ordinal_image_bound_l I hZF (hω.isOrdinal (ZF.modelsKP hZF))
     (exists_inclusionInjection hZF I (fun _ => id)) fR
     (fun r hr => ((range r).mp hr).imp fun i e => ⟨ff.input_mem_of_pairMember e,e⟩)
-  exact bounded R sub cnt
+  balance [bounded]
 
 theorem oa_omega_bound_l {ω δ χ τ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
     (hχ : M.IsCofinality I χ δ) (hwχ : M.mem ω χ) (hτ : M.mem τ δ) :

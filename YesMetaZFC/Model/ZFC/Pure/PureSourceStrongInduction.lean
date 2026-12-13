@@ -54,8 +54,8 @@ theorem strong_induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       apply (hSem _ _ _).mpr
       intro input hi
       rcases (successor_spec h𝒩 limit input).mp hi with hi | rfl
-      · exact hp input hi
-      · exact hStep _ hl hp
+      · balance [hp]
+      · balance [hStep]
   intro input hi
   exact hStep input hi ((hSem _ _ _).mp (hAll input hi))
 

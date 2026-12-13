@@ -118,9 +118,8 @@ private theorem kc_collapse_decoded_native_l {X c R ω o f g b D S : M.Domain}
   let η : Env M 9 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
   have h := (kc_iso_sat_l kpX.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     (.bound 5) (.bound 6) (.bound 7) (.bound 8)).mpr cert
-  have actual : Kc_iso_d ω o f g b D T.val F.val x.val :=
-    (kc_iso_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-      (.bound 5) (.bound 6) (.bound 7) (.bound 8)).mp ((smem_delta_image_l I src tr (kc_iso_delta_l ..) ρ).mp h)
+  have actual : Kc_iso_d ω o f g b D T.val F.val x.val := by
+    balance [Iff.mp, kc_iso_sat_l, Z.1, ((smem_delta_image_l I src tr (kc_iso_delta_l ..) ρ).mp h)]
   exact_pack ⟨T.val,F.val,x.val,T.property,F.property,x.property,actual⟩
 
 /-- 合法码的良基性和外延性下传到真实关系，实际 KP 与分离产生全坍塌图。 -/

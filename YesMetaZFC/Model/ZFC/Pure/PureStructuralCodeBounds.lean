@@ -38,7 +38,7 @@ theorem numeral (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
   | succ number ih =>
     change membership ℳ ((PureRoundTwoStage.expansion hℳ).function .successor (.cons ((finite_numeral_term number).eval env) .nil)) _
     rw [PureSyntaxOperator.succ_eq hℳ]
-    exact succ_mem hℳ ih
+    balance [succ_mem]
 
 theorem raw_node (hℳ : Theory.Models ℳ theory) {bound free : SortContext S}
     (env : Env (E hℳ).model bound free) (tag : StructuralCodeTag) (payload : SetTerm bound free)

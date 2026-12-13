@@ -122,7 +122,7 @@ theorem er_family_l (hZFC : M.Models ZFC) {ω δ X κ : M.Domain} (hω : M.IsOme
     have hVX := ZF.v_mem_l I hZF hV hX hαδ
     have hgX := ZFC.h_function_l hZFC hω hr hωδ hH hμX (bij.1.1.mono_target_l I (ht V hVX))
     obtain_dep ⟨p, hp⟩ := I.total μ g
-    exact ⟨p, ZFC.h_kpair_l hZFC hω hr hωδ hH hp hμX hgX, (sat α p).mpr ⟨V, μ, g, hV, hp, hμ, bij⟩⟩)
+    exact ⟨p, by balance [ZFC.h_kpair_l] , (sat α p).mpr ⟨V, μ, g, hV, hp, hμ, bij⟩⟩)
   have hGX := ZFC.h_function_l hZFC hω hr hωδ hH hκX hg
   obtain_dep ⟨p, hp⟩ := I.total κ G
   have hpX := ZFC.h_kpair_l hZFC hω hr hωδ hH hp hκX hGX
@@ -132,7 +132,7 @@ theorem er_family_l (hZFC : M.Models ZFC) {ω δ X κ : M.Domain} (hω : M.IsOme
   have bound α p (hap : Rd_entry_d α p G) : M.mem p T := by
     obtain_dep ⟨r, hr, hrG⟩ := hap
     exact (hr.mem_l M hTt (hTt G hGT r hrG)).2
-  exact_pack ⟨G, T, hGX, ZF.v_mem_l I hZF hT hX hβ, hTt, hκT, hGT,
+  exact_pack ⟨G, T, hGX, by balance [ZF.v_mem_l] , hTt, hκT, hGT,
     (fn0_of_function_l (ZF.modelsKP hZF) hg).retarget_l bound, fun α p hp => (sat α p).mp (gs α p hp)⟩
 
 theorem er_stage_l (hZF : M.Models ZF) {κ H F T G : M.Domain} (hκ : M.IsOrdinal κ) (hT : M.TransitiveSet T)
@@ -145,7 +145,7 @@ theorem er_stage_l (hZF : M.Models ZF) {κ H F T G : M.Domain} (hκ : M.IsOrdina
   have eq := ZF.v_unique_l I hZF hV (history α U hαU)
   subst V
   obtain ⟨hμT, hgT⟩ := hpg.mem_l M hT hp
-  exact_pack ⟨μ, hμT, g, hgT, hpg, ⟨fn0_of_function_l (ZF.modelsKP hZF) hg.1.1, hg.2⟩,
+  exact_pack ⟨μ, hμT, g, hgT, hpg, ⟨by balance [fn0_of_function_l, hg.1.1] , hg.2⟩,
     fun ν hν hsur => ZF.enumeration_minimal_l I hZF hμ hg (hκ.mem hν)
       (fn0_function_l (ZF.modelsKP hZF) hsur.1) hsur.2⟩
 
@@ -196,7 +196,7 @@ theorem er_length_l (hZFC : M.Models ZFC) {ω δ X κ ν : M.Domain} (hω : M.Is
   exact_pack ⟨L, V, μ, g, U, hL, hLo.transitive a haL κ hκa, hLo.transitive a haL ν hνa,
     hLo.transitive b hbL μ hμb, hV, hU,
     ZF.v_mono_l I hZF hW hU (hLo.transitive α (hLo.transitive b hbL α hαb)) g hgW,
-    fn0_of_function_l (ZF.modelsKP hZF) hg.1.1, hg.2⟩
+    by balance [fn0_of_function_l, hg.1.1] , hg.2⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -233,7 +233,7 @@ theorem er_hit_unique_l (hKP : M.Models KP) {T G i r s x y n κ : M.Domain}
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
   obtain_dep ⟨V, ν, f, _, hp'', _, bij⟩ := enums α p hαp
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp''
-  exact bij.1.1.1.2 β x y hgx hgy
+  balance [bij.1.1.1.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -378,7 +378,7 @@ theorem er_cover_l (hZFC : M.Models ZFC)
     (hSY a ((hS a).mpr ⟨two, h2ω, ha⟩)) (fn0_of_function_l (ZF.modelsKP hZF) ha)
   exact ee_represent_l hZF source hX hr.isLimitOrdinal h hY hc hL hS hSY hF system limit
     h2ω hD₀ (fn0_of_function_l (ZF.modelsKP hZF) ha) hfX (hf.mono_target_l (source.transitive Q hQX))
-    ⟨f', hjf, eval a haD x (hit.bound_l hQ') hit⟩
+    ⟨f', hjf, by balance [eval, hit.bound_l]⟩
 
 /-- 不可达支撑的每个严格秩层都有短枚举，故同一系统覆盖整个 V_L。 -/
 theorem er_inaccessible_cover_l (hZFC : M.Models ZFC)
@@ -404,8 +404,8 @@ theorem er_inaccessible_cover_l (hZFC : M.Models ZFC)
   obtain_dep ⟨ℓ, V₀, μ, g, U₀, hℓ, _, _, hμ, hv₀, hu₀, hg, onto⟩ := er_length_l hZFC source.omega hωL rL sL hU hκL hν
   have vl := ZF.v_mono_l I hZF hv₀ hU (rL.isCardinal.1.transitive ν hν)
   have ul := ZF.v_mono_l I hZF hu₀ hU (rL.isCardinal.1.transitive ℓ hℓ)
-  exact er_cover_l hZFC source hX hr hs hκ h hY hc hL rL.isCardinal.1
-    hS hSY hF system limit hν hv₀ (fun y hy => hUY y (vl y hy)) (rL.isCardinal.1.transitive ℓ hℓ μ hμ)
-    (hUY g (ul g hg)) onto x (ZF.v_unique_l I hZF hv hv₀ ▸ hxν)
+  refine_balance [er_cover_l, rL.isCardinal.1, rL.isCardinal.1.transitive, hUY, ul]
+  · exact fun y hy => hUY y (vl y hy)
+  · exact ZF.v_unique_l I hZF hv hv₀ ▸ hxν
 
 end YesMetaZFC.SetTheory.LargeCardinal

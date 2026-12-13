@@ -52,7 +52,7 @@ theorem td_counter_ground_l
     have fj := imageFn fi
     have ij := hi (fj.2.1.eq hN.1 (eq.symm ▸ fg.2.1))
     subst i
-    exact ⟨g₀,fn0_of_function_l (ZF.modelsKP hM) fi,eq⟩
+    exact ⟨g₀,by balance [fn0_of_function_l] ,eq⟩
   have hn := ZF.ordinalAddition_mem_omega hM I hw hk hk add
   have faN := fn0_of_function_l (ZF.modelsKP hN) (imageFn (fn0_function_l (ZF.modelsKP hM) fa))
   have fbN := fn0_of_function_l (ZF.modelsKP hN) (imageFn (fn0_function_l (ZF.modelsKP hM) fb))
@@ -84,7 +84,7 @@ theorem td_counter_ground_l
     · intro cp
       obtain_dep ⟨r,cr⟩ := (I).total i x
       exact (hi ((J).unique cp (image_kpair_l e he cr))).symm ▸ cr
-    · exact image_kpair_l e he
+    · balance [image_kpair_l]
   have first p : M.mem p a' ↔ M.mem p a ∨ KPair_d M p k z :=
     (image_member_l e hi he).symm.trans ((appendA (e p)).trans
       (or_congr (image_member_l e hi he) (pair p k z)))

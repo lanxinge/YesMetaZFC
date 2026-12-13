@@ -149,7 +149,7 @@ theorem form_sat (R : F [s,s]) (p : Rule Δ) (r : VariableRenaming Δ Θ) (b : T
     change read R (b.eval η) ((x.renameFree r).eval η) ↔ read R (b.eval η) (x.eval (pull η r))
     exact Iff.of_eq (congrArg (read R (b.eval η)) (Term.eval_rename η (.map VariableRenaming.id r) x))
   | conj p q hp hq => exact and_congr (hp _ _ _) (hq _ _ _)
-  | disj p q hp hq => exact or_congr (hp _ _ _) (hq _ _ _)
+  | disj p q hp hq => balance [or_congr, hp, hq]
   | ex p hp =>
     rw [form, Formula.satisfies_existsFreeTop]
     exact exists_congr fun a => by rw [hp, Term.eval_weakenFree, pull_lift]
@@ -314,12 +314,12 @@ theorem eval_iff (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (r : Rule [s
     have mem_t (y : num_l A) : mem t y ↔ y = x ∨ Rule.read (union_m r) b y := by
       rw [show t = pair a (pair c d) from rfl, mem_pack h]
       exact ⟨fun ⟨e,hy⟩ => (sat y).mp ((hac y e).mp hy), fun hy =>
-        ⟨bound y hy, (hac y (bound y hy)).mpr ((sat y).mpr hy)⟩⟩
+        ⟨bound y hy, by balance [Iff.mpr, hac, bound, sat]⟩⟩
     refine (eval_sat r x).mpr ⟨t,(valid_sat r t).mpr ?_,(mem_t x).mpr (.inl rfl)⟩
     intro y hy
     have inc (z : num_l A) (hz : Rule.read (union_m r) b z) := (mem_t z).mpr (.inr hz)
     rcases (mem_t y).mp hy with rfl | hy
-    · exact r.mono inc _ hb
+    · balance [r.mono]
     · obtain_dep ⟨v,hv,hvalid,hm⟩ := (union_sat r b y).mp hy
       exact r.mono (fun z hz => inc z ((union_sat r b z).mpr ⟨v,hv,hvalid,hz⟩)) _
         ((valid_sat r v).mp hvalid y hm)

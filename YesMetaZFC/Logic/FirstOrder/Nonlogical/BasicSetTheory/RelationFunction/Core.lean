@@ -304,7 +304,7 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
         (right.weakenFree introduced)
         (pair.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [ordered_pair_spec_renameMapped, VariableRenaming.weaken]
+  balance [ordered_pair_spec_renameMapped]
 
 @[simp] theorem left_projection_spec_renameMapped
     {bound sourceFree targetFree : SetContext}
@@ -329,7 +329,7 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
       left_projection_spec (pair.weakenFree introduced)
         (left.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [left_projection_spec_renameMapped, VariableRenaming.weaken]
+  balance [left_projection_spec_renameMapped]
 
 /-- 左投影规格的顶部参数槽实例化后恢复原上下文规格。 -/
 @[simp] theorem left_projection_spec_instantiateFreeTop_context
@@ -382,7 +382,7 @@ noncomputable def ordered_pair_reverse_operator_theory : SetTheory :=
       right_projection_spec (pair.weakenFree introduced)
         (right.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [right_projection_spec_renameMapped, VariableRenaming.weaken]
+  balance [right_projection_spec_renameMapped]
 
 /-! ## 理论嵌入 -/
 
@@ -507,9 +507,8 @@ theorem ordered_pair_term_spec_derives
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[ordered_pair_operator_theory]
       ordered_pair_spec left right ⟨left, right⟩ₘ := by
-  have hDefinition := ordered_pair_definition_instance_derives
-    (Γ := Γ) left right ⟨left, right⟩ₘ
-  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
+    ordered_pair_definition_instance_derives]
 
 theorem ordered_pair_eq_iff_spec
     {free : SetContext} {Γ : Context signature free}
@@ -671,7 +670,7 @@ theorem left_projection_spec_transport_pair_of_equality
   dsimp [body] at hTransport
   rw [left_projection_spec_instantiateTop_pair_context,
     left_projection_spec_instantiateTop_pair_context] at hTransport
-  exact FirstOrder.Derives.iff_elim_right hTransport hSpec
+  balance [FirstOrder.Derives.iff_elim_right]
 
 /-- 两个坐标等式可组合为有序对函数项等式。 -/
 theorem ordered_pair_term_congr_of_equalities
@@ -796,12 +795,7 @@ theorem ordered_pair_term_eq_iff_coordinates
     have hInnerSpec₂AtFirst := pair_spec_transport_first_of_equality
       left₁ left₂ right₂ {left₂, right₂}ₘ
       hLeftEquality hInnerSpec₂
-    have hRightEquality :
-        Δ ⊢ₘ[ordered_pair_operator_theory] right₁ ≐ₘ right₂ :=
-      pair_spec_right_unique_of_pair_equality
-        left₁ right₁ right₂ {left₁, right₁}ₘ {left₂, right₂}ₘ
-        hInnerSpec₁ hInnerSpec₂AtFirst hInnerPairEquality
-    balance [FirstOrder.Derives.conj_intro]
+    balance [FirstOrder.Derives.conj_intro, pair_spec_right_unique_of_pair_equality]
   · let coordinateEqualities : SetOpenFormula free :=
       (left₁ ≐ₘ left₂) ∧ₘ (right₁ ≐ₘ right₂)
     let Δ : Context signature free := coordinateEqualities :: Γ

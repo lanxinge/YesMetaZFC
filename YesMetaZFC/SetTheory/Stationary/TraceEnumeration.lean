@@ -42,13 +42,13 @@ theorem fs_label_l (hZF : M.Models ZF) {ω Y S F : M.Domain} (hω : M.IsOmega ω
       obtain_dep ⟨t, s, pair, hsx⟩ := (sat p x).mp hx
       obtain_dep ⟨t', s', pair', hsy⟩ := (sat p y).mp hy
       obtain ⟨rfl, rfl⟩ := I.injective pair pair'
-      exact hF.1.2 s x y hsx hsy)
+      balance [hF.1.2])
     (fun p x _ hx => ((sat p x).mp hx).elim fun _ hh => hh.elim fun _ hh => hF.output_mem_of_pairMember hh.2)
   refine_pack ⟨T, D, K, count, hd, hk, fun a => ⟨?_, ?_⟩⟩
   · rintro closed x ⟨n, s, t, p, hn, hs, _, pair, hpx⟩
     obtain_dep ⟨t', s', pair', hsx⟩ := (sat p x).mp ((read p x).mp hpx).2
     obtain ⟨rfl, rfl⟩ := I.injective pair pair'
-    balance [closed n]
+    balance [closed]
   · intro closed n s x hn hs hsx
     obtain_dep ⟨p, pair⟩ := I.total o s
     have hoT := (ht o).mpr rfl

@@ -60,7 +60,7 @@ theorem projection_get_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ :=
     rule_cases h𝒩 ObjectProjection.rules (node_natural h𝒩 1 hFields) hGraph
   rw [hHead]
-  apply horn_rule_values h𝒩 ObjectProjection.rules rule hRule (ObjectProjection.head_variables rule hRule) values hv hGuards
+  refine_balance [horn_rule_values, ObjectProjection.head_variables]
   intro premise hp
   simp only [ObjectProjection.rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -109,7 +109,7 @@ theorem projection_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hg : Witness (ObjectHorn.step ObjectProjection.rules) root) : HornProv 𝒩 ObjectProjection.rules root := by
   obtain_dep ⟨rule, hRule, values, hv, hHead, hGuards, hPremises⟩ := rule_cases h𝒩 ObjectProjection.rules hr hg
   rw [hHead]
-  apply horn_rule_values h𝒩 ObjectProjection.rules rule hRule (ObjectProjection.head_variables rule hRule) values hv hGuards
+  refine_balance [horn_rule_values, ObjectProjection.head_variables]
   intro premise hp
   simp only [ObjectProjection.rules, List.mem_cons, List.not_mem_nil, or_false] at hRule
   rcases hRule with rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -137,6 +137,6 @@ theorem projection_positive_derives : Derives intrinsic_zfc_theory []
   rw [forallNatural_satisfies]
   intro root hr
   rw [implication_satisfies, horn_satisfies, hornAt_satisfies]
-  exact projection_positive h𝒩 hr
+  balance [projection_positive]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

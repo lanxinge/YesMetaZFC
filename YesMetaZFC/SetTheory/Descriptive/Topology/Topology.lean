@@ -206,7 +206,7 @@ theorem ds_topology_l (hZF : M.Models ZF) {ω X B S}
   have ht U : M.mem U τ ↔ Open_d S B U := by
     have h := (hτ U).trans (and_congr_right fun _ => readₛ open_sat_l (ρ.push U) _ _ _)
     exact h.trans ⟨And.right, fun h => ⟨(hP U).mpr h.1, h⟩⟩
-  refine ⟨τ, ⟨fun U hU => ((ht U).mp hU).1, (ht B).mpr (ds_open_whole_l I hZF hω hB hS), ?_, ?_, ?_⟩, ht⟩
+  refine ⟨τ, ⟨fun U hU => ((ht U).mp hU).1, by balance [Iff.mpr, ht, ds_open_whole_l] , ?_, ?_, ?_⟩, ht⟩
   · obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
     exact ⟨e, he, (ht e).mpr (ds_open_empty_l he)⟩
   · intro U V hU hV
@@ -271,7 +271,7 @@ theorem ds_countable_basis_l (hZF : M.Models ZF) {ω B S : M.Domain}
     (hF.2.2 s hs).elim fun V hV => ⟨V, (hK V).mpr ⟨s, hV.2⟩, hV.2⟩⟩
   have fs : M.IsSetSurjectiveOnto I F S K := fun V hV =>
     ((hK V).mp hV).elim fun s hs => ⟨s, hF.input_mem_of_pairMember hs, hs⟩
-  refine ⟨K, ZF.ordinal_image_bound_l I hZF (hω.isOrdinal (ZF.modelsKP hZF)) hs fk fs, hk, fun U => ⟨?_, ?_⟩⟩
+  refine ⟨K, by balance [ZF.ordinal_image_bound_l, hω.isOrdinal, ZF.modelsKP] , hk, fun U => ⟨?_, ?_⟩⟩
   · intro hU
     refine ⟨hU.1, fun f hfU => ?_⟩
     obtain_dep ⟨s, hs, hsf, hu⟩ := hU.2 f hfU

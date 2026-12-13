@@ -35,15 +35,13 @@ theorem ext_eval_unique_l {𝒞 : OrderedPairConvention} {I : 𝒞.Interpretatio
     {F X Y : M.Domain} (function : M.IsSetFunctionFromTo I F X Y)
     {x y : M.Domain} (hx : M.mem x X)
     (hxy : M.PairMember I x y F) :
-    ext_eval_l function x hx = y := by
-  exact function.1.2 x _ _ (ext_eval_spec_l function x hx).2 hxy
+    ext_eval_l function x hx = y := by balance [function.1.2, (ext_eval_spec_l function x hx).2]
 
 noncomputable def ext_internal_num_l {hKP : M.Models KP} (k : Nat) : M.Domain :=
   Classical.choose (num_exists_l hKP k)
 
 theorem ext_internal_num_spec_l {hKP : M.Models KP} (k : Nat) :
-    Num_d k (ext_internal_num_l (M := M) (hKP := hKP) k) :=
-  Classical.choose_spec (num_exists_l (M := M) hKP k)
+    Num_d k (ext_internal_num_l (M := M) (hKP := hKP) k) := by balance [Classical.choose_spec]
 
 /-! 外部读取内部 ω-共尾序列。标准初段接口把可达的内部索引读成宿主自然数，
 再由函数图唯一性把对应值读成 host 序列。 -/
@@ -194,6 +192,6 @@ theorem It_cone_d.owner_host_transport_l
   have hleft := Smap_d.host_graph_l left x
   change Rd_entry_d x.1 (Smap_d.host_l left x).1 u at hleft
   apply Subtype.ext
-  exact left.1.1.1.2 x.1 _ _ hleft hcomp
+  balance [left.1.1.1.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal

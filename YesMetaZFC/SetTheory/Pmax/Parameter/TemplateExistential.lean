@@ -111,8 +111,8 @@ theorem kq_pullback_native_l {X c R ω P Q K g T : M.Domain}
   have read b (bF : M.mem b F) : Kq_pull_node_d ω P Q K H g T b ↔ Tp_pull_node_d ω P Q g T b := by
     constructor
     · rintro ⟨n,nw,s,_,t,_,v,_,w,wt,fs,ft,fv,fb,fw,st,bz,wz⟩
-      exact_pack ⟨n,nw,s,t,v,w,fs,ft,fv,fw,st,wt,(kq_zip0_iff_l Z pair fs fv fb).mp bz,
-        (kq_zip0_iff_l Z pair ft fv fw).mp wz⟩
+      exact_pack ⟨n,nw,s,t,v,w,fs,ft,fv,fw,st,wt,by balance [Iff.mp, kq_zip0_iff_l] ,
+        by balance [Iff.mp, kq_zip0_iff_l]⟩
     · rintro ⟨n,nw,s,t,v,w,fs,ft,fv,fw,st,wt,bz,wz⟩
       obtain_dep ⟨m,_,fb⟩ := (space b).mp bF
       have eq := bz.length_l Z fs fv (fn0_of_function_l kp fb)
@@ -120,7 +120,7 @@ theorem kq_pullback_native_l {X c R ω P Q K g T : M.Domain}
       have fb₀ := fn0_of_function_l kp fb
       exact_pack ⟨n,nw,s,map.function.input_mem_of_pairMember st,t,map.function.output_mem_of_pairMember st,
         v,(labels v).mpr ⟨n,nw,fn0_function_l kp fv⟩,w,wt,fs,ft,fv,fb₀,fw,st,
-        (kq_zip0_iff_l Z pair fs fv fb₀).mpr bz,(kq_zip0_iff_l Z pair ft fv fw).mpr wz⟩
+        by balance [Iff.mpr, kq_zip0_iff_l] ,by balance [Iff.mpr, kq_zip0_iff_l]⟩
   let η : Env M 7 := image_env_l (Subtype.val : N.Domain → M.Domain) ρ
   have sat b : φ.denote η b ↔ Kq_pull_node_d ω P Q K H g T b :=
     readₛ kq_pull_node_sat_l Z.1 (η.push b) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) .newest
@@ -260,12 +260,11 @@ theorem kq_witness_native_l {X c R ω B C L J A P Q F T W G S : M.Domain} {n : N
     obtain_dep ⟨y,yB,truth⟩ := yes
     obtain_dep ⟨b,t,bw,ab,ft,cons⟩ := cons_exists_l I Z hw hz yB aw fB
     obtain_dep ⟨z,_,pack,_⟩ := rs_pack_exists_l Z ba bw ft
-    exact_pack ⟨y,t,z,yB,cons,pack,(same z).mpr
-      ((repr.truth_l Z (Fin.cases yB vB) (cons_seq yB ab ft cons) pack).mpr truth)⟩
+    exact_pack ⟨y,t,z,yB,cons,pack,by balance [Iff.mpr, same, repr.truth_l, Fin.cases, cons_seq]⟩
   obtain_dep ⟨y,yX,yB,b,t,z,ab,ft,cons,pack,branch⟩ :=
     kq_cons_witness_native_l Z src tr weak.sep weak.power alg rank hw hz ow aw wX cX lX jX sX
       pX qX tX ba fs real prod table pair space tree has
-  exact ⟨y,yX,yB,(repr.truth_l Z (Fin.cases yB vB) (cons_seq yB ab ft cons) pack).mp ((same z).mp branch)⟩
+  exact ⟨y,yX,yB,by balance [Iff.mp, repr.truth_l, Fin.cases, cons_seq, same]⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_TemplateExistential

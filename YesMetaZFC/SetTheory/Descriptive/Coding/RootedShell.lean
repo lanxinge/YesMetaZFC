@@ -44,13 +44,12 @@ theorem rc_real_rank_l {ω V b : M.Domain} (hw : M.IsOmega ω) (r : V_d I ω V)
   · intro p pb
     obtain_dep ⟨i,v,iv⟩ := g.1.1 p pb
     have edge : Rd_entry_d i v b := ⟨p,iv,pb⟩
-    exact ZF.v_kpair_mem_l z lim r (ZF.v_ordinal_mem_l I z r (g.input_mem_of_pairMember edge))
-      (ZF.v_ordinal_mem_l I z r (g.output_mem_of_pairMember edge)) iv
+    balance [ZF.v_kpair_mem_l, ZF.v_ordinal_mem_l, g.input_mem_of_pairMember, g.output_mem_of_pairMember]
   · intro bV
     obtain_dep ⟨β,W,βw,rW,sub⟩ := (ZF.v_unfold_l I z r b).mp bV
     obtain_dep ⟨v,_,p,edge,pb⟩ := g.2.2 β βw
     have βW := (KPair_d.mem_l M edge (v_transitive_l I rW) (sub p pb)).1
-    exact KP.mem_irrefl_d kp β (ZF.v_ordinal_height_l z rW (ord.mem βw) βW)
+    balance [KP.mem_irrefl_d, ZF.v_ordinal_height_l, ord.mem]
 
 /-- 对同一固定内层对，六个新节点各不相同且均不属于 Vω。 -/
 theorem rc_shell_exists_l {ω V o c d e b : M.Domain} (hw : M.IsOmega ω) (r : V_d I ω V)

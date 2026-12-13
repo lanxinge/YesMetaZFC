@@ -49,14 +49,14 @@ theorem ordinalAddition_empty_left
       Definitional.Project.BinarySchema.ordinalIdentity (fun α hα hPrevious
           sum identityValue hSum hIdentity => by
         rw [hRelation] at hPrevious hSum
-        have hIdentityEq : α = identityValue := (Definitional.Project.BinarySchema.denote_ordinalIdentity_iff
-            hZF.1 env α identityValue).mp hIdentity
+        have hIdentityEq : α = identityValue := by
+          balance [Iff.mp, Definitional.Project.BinarySchema.denote_ordinalIdentity_iff, hZF.1]
         rcases hα.classify hZF.1 with
           hEmpty | hSuccessor | hLimit
         · have hSumEq := (ordinalAddition_zero_iff
               hZF 𝕀 hEmpty).mp hSum
-          have hLeftEq : left = α := hZF.1.eq_of_empty_l hLeftEmpty hEmpty
-          exact hSumEq.trans (hLeftEq.trans hIdentityEq)
+          have hLeftEq : left = α := by balance [hZF.1.eq_of_empty_l]
+          balance [hSumEq.trans, hLeftEq.trans]
         · rcases hSuccessor with
             ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
           rcases (ordinalAddition_successor_iff
@@ -69,8 +69,7 @@ theorem ordinalAddition_empty_left
               previous predecessor hPreviousValue ((Definitional.Project.BinarySchema.denote_ordinalIdentity_iff
                 hZF.1 env predecessor predecessor).mpr rfl)
           subst previous
-          exact (Structure.SuccessorOf.eq hZF.1
-              hSumSuccessor hSuccessor).trans hIdentityEq
+          balance [Eq.trans, Structure.SuccessorOf.eq, hZF.1]
         · rcases (ordinalAddition_limit_iff
               hZF 𝕀 hLimit).mp hSum with
             ⟨range, hRange, hUnion⟩
@@ -104,7 +103,7 @@ theorem ordinalAddition_empty_left
                 ⟨larger, (hRange larger).mpr
                   ⟨larger, hLarger, hLargerValue⟩,
                   hValueLarger⟩
-          exact hSumEq.trans hIdentityEq)
+          balance [hSumEq.trans])
   intro right hRight sum hSum
   rw [hRelation] at hAgreement
   exact hAgreement right hRight sum right hSum ((Definitional.Project.BinarySchema.denote_ordinalIdentity_iff
@@ -121,9 +120,7 @@ theorem ordinalMultiplication_one_right
       hZF 𝕀 hLeft (Structure.IsOrdinal.of_no_members hZero)
       hSuccessor).mp hProduct with
     ⟨previous, hPrevious, hProductAddition⟩
-  have hPreviousEmpty := (ordinalMultiplication_zero_iff
-      hZF 𝕀 hLeft hZero).mp hPrevious
-  balance [ordinalAddition_empty_left]
+  balance [ordinalAddition_empty_left, Iff.mp, ordinalMultiplication_zero_iff]
 end ZF
 end SetTheory
 end YesMetaZFC

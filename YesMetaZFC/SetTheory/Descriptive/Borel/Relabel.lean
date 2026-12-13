@@ -41,7 +41,7 @@ theorem bpack_ext_l {c d T R N F} (h : Bpack_d I c T R N F) (k : Bpack_d I d T R
   subst q'
   have e := I.unique hp hp'
   subst p'
-  exact I.unique hc hd
+  balance [I.unique]
 
 structure Btree_d (ω A S T R N F : M.Domain) : Prop where
   tree : Tree_d A T
@@ -114,7 +114,7 @@ theorem bsem_exists_unique_l (hZF : M.Models ZF) {T R : M.Domain} (hw : Wf_rel_d
   subst L'
   have e := hZF.1.eq_of_same_members U' U (fun a => (hu' a).trans (hU a).symm)
   subst U'
-  exact hu W hw'
+  balance [hu]
 
 set_predicate Bvalue_d / bvalue_m (T R N F x) in M using I :=
   ⟪∃ x1 x2, Bsem_d(T, R, N, F, x, x1) ∧ Formula.satisfies_isEmpty_iff(x2) ∧ x2 ∈ x1⟫
@@ -460,7 +460,7 @@ theorem bgraft_valid_l (hZF : M.Models ZF) {ω A S z H E T R N F}
     have hw := (bgraft_labels_l I hZF hω hA hz hH hG hs w).mp hw
     obtain_dep ⟨i, U, V, hc, _, _⟩ := hs
     exact (bsub_valid_l I hH hc).2.leaf_fn.2 s v w hv hw
-  refine_pack ⟨tree, hG.edges, bgraft_wf_l I hZF hω hA hz hH hG, ⟨z, hz, root⟩, ?_, funF, ?_, ?_⟩
+  refine_pack ⟨tree, hG.edges, by balance [bgraft_wf_l] , ⟨z, hz, root⟩, ?_, funF, ?_, ?_⟩
   · intro t ht
     exact (hG.nodes t).mpr (((hG.negs t).mp ht).elim (fun h => Or.inl h.1)
       (fun ⟨s, Q, G, h, _⟩ => Or.inr ⟨s, Q, G, h⟩))
@@ -472,7 +472,7 @@ theorem bgraft_valid_l (hZF : M.Models ZF) {ω A S z H E T R N F}
     obtain_dep ⟨_, hvS, hn, he⟩ := (bsub_valid_l I hH hc).2.leaf s v hv
     refine ⟨htT, hvS, fun h => hn (hneg.mp h), fun b _ hb => ?_⟩
     obtain_dep ⟨r, hr, _, hrs⟩ := (bgraft_child_l I hZF hω hA hz hH hG hc hs ht b).mp hb
-    exact he r hr hrs
+    balance [he]
   · intro t htN
     rcases (hG.negs t).mp htN with ⟨e, he⟩ | ⟨s, Q, G, hs, hsQ⟩
     · subst t
@@ -559,7 +559,7 @@ theorem bgraft_value_l (hZF : M.Models ZF) {ω A S z H E T R N F x D}
       obtain_dep ⟨W, hW, _⟩ := bsem_exists_unique_l I hZF hU.wf Q G x
       have hzW := (bgraft_eval_l I hZF hω hA hz hH hG hc hD hW z (bsub_root_l I hZF.1 hz hH hc) b hb).mp hbD
       obtain_dep ⟨c, hic, hp⟩ := hc
-      exact ⟨i, c, hic, (bsat_root_l I hZF hp hU hW hz).mpr hzW⟩
+      exact ⟨i, c, hic, by balance [Iff.mpr, bsat_root_l]⟩
     · rintro ⟨i, c, hic, hx⟩
       obtain_dep ⟨hi, U, V, Q, G, hp, hU⟩ := hH.2 i c hic
       have hc : Bsub_d I H i U V Q G := ⟨c, hic, hp⟩
@@ -615,7 +615,7 @@ theorem bjoin_unique_l (hE : Extensional M) {ω z H E c d}
   subst G
   have e := tree_edges_unique_l I hE h.edges k.edges
   subst Q
-  exact bpack_ext_l I hp kp
+  balance [bpack_ext_l]
 
 theorem bjoin_exists_l (hZF : M.Models ZF) {ω A S z H E}
     (hω : M.IsOmega ω) (hA : Fseq_space_d I ω ω A) (hz : ∀ p, ¬ M.mem p z) (hzω : M.mem z ω)

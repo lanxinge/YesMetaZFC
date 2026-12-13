@@ -85,7 +85,7 @@ theorem er_real_seed_value_l (z : M.Models ZF) {ω B S C X k : M.Domain}
     simp only [tc_real_reach_d] at path
     rcases path with rfl | ⟨r,hr,rfl | ⟨p,hp,rfl | ⟨q,hq,rfl | ⟨d,hd,rfl⟩⟩⟩⟩
     · exact base
-    · exact reals _ hr
+    · balance [reals]
     · obtain_dep ⟨i,hi,j,hj,ij⟩ := (realFn r hr).1 x hp
       exact kpairs (tr ω ωX i hi) (tr ω ωX j hj) (tr r (tr B BX r hr) x hp) ij (nat i hi) (nat j hj)
     · obtain_dep ⟨i,hi,j,hj,s,t,hs,ht,hst⟩ := (realFn r hr).1 p hp

@@ -67,7 +67,7 @@ theorem disjoint_refinement (p : B → Prop) :
     · apply (𝔹.sup_le_iff _ _).mpr
       intro c hc
       obtain_dep ⟨d, hd, hcd⟩ := (hq c hc).2
-      exact 𝔹.le_trans hcd (𝔹.le_sup hd)
+      balance [𝔹.le_trans, 𝔹.le_sup]
     · have hgq (b : B) (hb : FP_stage R f b) : 𝔹.le (g b) (𝔹.sup q) := by
         by_cases h : g b = 𝔹.bot
         · rw [h]; exact 𝔹.bot_le _

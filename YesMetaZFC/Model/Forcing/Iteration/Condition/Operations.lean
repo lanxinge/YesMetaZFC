@@ -104,9 +104,9 @@ theorem row_append_row_l {α β t p s q} (hα : ¬ M.mem α α) (hp : Row_d M α
   refine ⟨?_, ?_, ?_⟩
   · intro v hv
     rcases h with ⟨_, rfl⟩ | ⟨_, a, ha, hq⟩
-    · exact hp.graph v hv
+    · balance [hp.graph]
     · rcases (hq v).mp hv with hv | rfl
-      · exact hp.graph v hv
+      · balance [hp.graph]
       · exact ⟨α, s, ha⟩
   · intro i u v hu hv
     rcases (row_append_entry_l M h i u).mp hu with hu | ⟨_, hui, hus⟩ <;>

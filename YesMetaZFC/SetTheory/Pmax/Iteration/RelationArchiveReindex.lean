@@ -133,12 +133,11 @@ theorem il_anchor_reindex_l (ext : Extensional M) (sep : Sep0_schema_d M)
     obtain_dep ⟨l,hl,li,ly⟩ := (anchor.2 i hi x hx ix y hy).mp yx
     obtain_dep ⟨b,hb,lb⟩ := old.function.2.1 l hl
     obtain_dep ⟨m,hm,mb⟩ := new.onto b hb
-    exact ⟨m,hm,(new.member m hm j hj b hb a ha mb ja).mpr
-      ((old.member l hl i hi b hb a ha lb ia).mp li),(value l m b y lb mb).mpr ly⟩
+    exact ⟨m,hm,by balance [Iff.mpr, new.member, Iff.mp, old.member] ,by balance [Iff.mpr, value]⟩
   · rintro ⟨m,hm,mj,my⟩
     obtain_dep ⟨l,hl,b,hb,ly,lb,mb⟩ := ((read m y).mp my).2.2
     exact (anchor.2 i hi x hx ix y hy).mpr ⟨l,hl,
-      (old.member l hl i hi b hb a ha lb ia).mpr ((new.member m hm j hj b hb a ha mb ja).mp mj),ly⟩
+      by balance [Iff.mpr, old.member, Iff.mp, new.member] ,ly⟩
 
 noncomputable def Il_param_archive_d (K : kpair_convention_l.Interpretation M) (ω P θ A : M.Domain)
     (want : List (Fin 22 × M.Domain)) : Prop :=
@@ -168,7 +167,7 @@ theorem il_param_archive_l (ext : Extensional M) (sep : Sep0_schema_d M)
     intro q hq
     obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hq
     obtain_dep ⟨i,_,ia,ix⟩ := fixed (p.1,p.2.val) (List.mem_map.mpr ⟨p,hp,rfl⟩)
-    exact (codeRead i (code p.2).val p.2.val _ ia (read p.2)).mpr ix
+    balance [Iff.mpr, codeRead, read]
   · rintro ⟨D,R,e,dw,rp,typed,bad,he,rank',H,hH,fixed⟩
     refine_pack ⟨I,J,h,E,S,k,iw,ew,rank,ref,D,R,e,dw,rp,typed,bad,he,rank',H,hH,?_⟩
     intro q hq

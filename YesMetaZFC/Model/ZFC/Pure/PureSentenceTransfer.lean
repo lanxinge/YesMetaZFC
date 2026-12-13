@@ -99,8 +99,7 @@ theorem embed_derives_m {φ : Sentence ℒ} (h : Derives PureModel.theory [] φ)
     Derives intrinsic_zfc_theory [] (embed_m φ) := by
   apply Completeness.strong_completeness PureRosserSchedule.source
   intro 𝒩 h𝒩
-  exact (embed_truth_m 𝒩 φ).mpr
-    (h.semantically_entails _ (PureZFCModels.reduct_models h𝒩))
+  balance [Iff.mpr, embed_truth_m, h.semantically_entails, PureZFCModels.reduct_models]
 
 theorem derives_iff_m (φ : Sentence ℒ) :
     Derives intrinsic_zfc_theory [] (embed_m φ) ↔ Derives PureModel.theory [] φ :=

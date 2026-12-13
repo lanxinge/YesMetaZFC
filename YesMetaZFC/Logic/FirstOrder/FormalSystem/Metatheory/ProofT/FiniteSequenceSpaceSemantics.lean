@@ -272,11 +272,7 @@ theorem finite_sequence_member_condition_implies_finite_sequence
           (domₘ(sequence.weakenFree SetSort.set) ∈ₘ ωₘ) :=
       FirstOrder.Derives.conj_intro hFunction hDomainOmega
     simpa [body, finite_sequence_condition] using hResult
-  have hLift := Metatheory.Derives.exists_imp_of_imp
-    (T := T) (Γ := Γ) (sort := SetSort.set) hImp
-  exact FirstOrder.Derives.imp_elim
-    (by simpa [body, finite_sequence_member_condition, length] using hLift)
-    hCondition
+  balance [FirstOrder.Derives.imp_elim, Metatheory.Derives.exists_imp_of_imp]
 
 /-- 非空有限序列空间成员与普通空间成员及零点定义域条件的规范等价。 -/
 theorem nonempty_sequence_space_member_iff_condition
@@ -358,10 +354,8 @@ theorem standard_sequence_mem_nonempty_sequence_space
         (Γ := Γ) S.toFiniteSequenceGraphSupport 0
         (elements := elements) 0
         hLengthPositive
-  exact FirstOrder.Derives.iff_elim_right
-    (nonempty_sequence_space_member_iff_condition
-      S target (standard_sequence elements) hTargetNonempty)
-    (FirstOrder.Derives.conj_intro hSpace hZeroDomain)
+  balance [FirstOrder.Derives.iff_elim_right, nonempty_sequence_space_member_iff_condition,
+    FirstOrder.Derives.conj_intro]
 
 /-- 普通有限序列空间在定义域内的函数值落入源集合。 -/
 theorem sequence_space_member_application_mem

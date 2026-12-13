@@ -267,10 +267,8 @@ theorem Term.not_usesWitness_of_witnessBound_le
       intro hUses
       change (sort = witnessSort ∧ index = witnessIndex) ∨
         Arguments.usesWitness witnessSort witnessIndex arguments at hUses
-      have hIndex : index < witnessIndex :=
-        Nat.lt_of_succ_le
-          (Nat.le_trans (Nat.le_max_left (index + 1)
-            (Arguments.witnessBound arguments)) hBound)
+      have hIndex : index < witnessIndex := by
+        balance [Nat.lt_of_succ_le, Nat.le_trans, Nat.le_max_left, index]
       rcases hUses with hHead | hArguments
       · exact (Nat.ne_of_lt hIndex) hHead.2
       · balance [Arguments.not_usesWitness_of_witnessBound_le, Nat.le_trans, Nat.le_max_right]

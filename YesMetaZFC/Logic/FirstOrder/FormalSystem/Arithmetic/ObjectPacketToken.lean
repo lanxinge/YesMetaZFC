@@ -51,7 +51,7 @@ theorem affine_reject (wide : Bool) (digit tail output : Nat)
     Rejection rules (nodeValue (relation wide) [digit, tail, output]) := by
   induction tail using Nat.strongRecOn generalizing output with
   | ind tail ih =>
-    apply Rejection.of_tagged heads_tagged (relation wide) [digit, tail, output]
+    refine_balance [Rejection.of_tagged heads_tagged]
     intro rule hRule values _ hHead hGuards
     rw [affine_rules] at hRule
     rcases List.mem_cons.mp hRule with rfl | hRule
@@ -152,7 +152,7 @@ theorem token_reject (n tail output : Nat) (hBad : token n tail ≠ output) :
     Rejection rules (nodeValue 2 [n, tail, output]) := by
   induction n using Nat.strongRecOn generalizing tail output with
   | ind n ih =>
-    apply Rejection.of_tagged heads_tagged 2 [n, tail, output]
+    refine_balance [Rejection.of_tagged heads_tagged]
     intro rule hRule values _ hHead hGuards
     rw [rulesFor_two] at hRule
     rcases List.mem_cons.mp hRule with rfl | hRule
@@ -179,7 +179,7 @@ theorem token_reject (n tail output : Nat) (hBad : token n tail ≠ output) :
       by_cases hAffine : values 3 + 128 * values 4 = values 0
       · by_cases hToken : token (values 4) (values 1) = values 5
         · refine ⟨node (n := 6) 1 [Expr.addConst 128 (.var 3), .var 5, .var 2] ,
-            List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), ?_⟩
+            by balance [List.mem_cons_of_mem, List.mem_cons_self] , ?_⟩
           change Rejection rules (nodeValue 1 [values 3 + 128, values 5, values 2])
           apply affine_reject true
           intro hGood

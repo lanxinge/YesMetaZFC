@@ -194,7 +194,7 @@ theorem ct_bad_shell_seed_l (CM : M.Models ZFC) {ω δ V P R χ α X D A : M.Dom
   let η : Env N 6 := ⟨fun i => [ω₀,χ₀,α₀,X₀,D₀,A₀].get i,fun _ => X₀⟩
   let ψ := Formula.forallMem (.bound (5 : Fin 6)) (cr_bad_shell_m (𝒞 := kpair_convention_l)
     (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest)
-  have cl : ψ.FreeClosed := ⟨⟨rfl,rfl⟩,cr_bad_shell_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩
+  have cl : ψ.FreeClosed := ⟨⟨rfl,rfl⟩,by balance [cr_bad_shell_m_freeClosed, Eq.refl]⟩
   have images : ∀ i, Ft_image_d Z order g (ρ.bound i) (η.bound i) :=
     Fin.cases wi (Fin.cases ki (Fin.cases ai (Fin.cases xi (Fin.cases di (Fin.cases aimage (fun k => Fin.elim0 k))))))
   have gp : Formula.satisfies ρ ψ := (Formula.satisfies_forallMem_iff ρ _ _).mpr

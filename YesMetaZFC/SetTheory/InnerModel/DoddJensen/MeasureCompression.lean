@@ -52,7 +52,7 @@ theorem compress_l (hw : M.IsOmega ω) (ux : M.MemberSubset U X) (lim : M.IsLimi
   by_cases jd : M.mem j δ
   · obtain_dep ⟨f, jj⟩ := h.map_l hj hj (.inl rfl)
     obtain_dep ⟨z, _, yz⟩ := (h.arrow_function_l jj sj sj).2.2 y hy
-    exact ⟨j, jd, le, b, Y, W, d, S, f, y, sj, h.shift_l Z hw ux jj sj sj sub,
+    exact ⟨j, jd, le, b, Y, W, d, S, f, y, sj, by balance [h.shift_l] ,
       (h.diagram.identity j f jj y z yz).symm ▸ yz⟩
   have dj : M.MemberSubset δ j := by
     rcases KP.ordinal_trichotomy_l k lim.1 oj with rfl | lt | gt

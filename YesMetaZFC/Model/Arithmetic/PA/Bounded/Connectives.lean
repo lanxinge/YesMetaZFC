@@ -25,8 +25,8 @@ theorem Expr.rename_val (p : Expr) (f : Nat → Nat) (ρ : Nat → num_l A) (y :
     (p.rename f).value ρ y ↔ p.value (ρ ∘ f) y := by
   induction p generalizing f ρ y with
   | zero => rfl
-  | head => exact Expr.var_val _ _ _
-  | shift p ih => exact ih _ _ _
+  | head => balance [Expr.var_val]
+  | shift p ih => balance [ih]
   | succ p ih => simp only [Expr.rename,Expr.value,ih]
   | bin o p q hp hq => simp only [Expr.rename,Expr.value,hp,hq]
   | ex b p hb hp =>
@@ -50,7 +50,7 @@ theorem Expr.eq_sat {x y : Expr} {a b : num_l A} {ρ : Nat → num_l A}
     (ha : x.value ρ a) (hb : y.value ρ b) : (.bin .eq x y : Expr).Sat ρ ↔ a=b := by
   constructor
   · rintro ⟨u,v,hu,hv,⟨e,_⟩|⟨_,e⟩⟩
-    · exact (x.unique ρ ha hu).trans (e.trans (y.unique ρ hv hb))
+    · balance [Eq.trans, x.unique, e.trans, y.unique]
     · exact (nz h e).elim
   · exact fun e => ⟨a,b,ha,hb,.inl ⟨e,rfl⟩⟩
 

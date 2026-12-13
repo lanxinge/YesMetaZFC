@@ -150,7 +150,7 @@ theorem pc_tarski_delta_l (V : M.Domain → N.Domain → Prop)
     constructor
     · rintro ⟨x, hx, hx'⟩
       obtain ⟨a, xa⟩ := total x
-      exact ⟨a, (mem xa rel).mp hx, (ih cp (ρ.push x) (τ.push a) (Fin.cases xa par)).mp hx'⟩
+      exact ⟨a, (mem xa rel).mp hx, by balance [Iff.mp, ih, ρ.push, τ.push, Fin.cases]⟩
     · intro h
       let q : Formula 1 (n+1) := .conj (.mem .newest s.weaken) p
       have sat a : Formula.satisfies (τ.push a) q ↔ N.mem a (s.eval τ) ∧ Formula.satisfies (τ.push a) p := by
@@ -177,6 +177,6 @@ theorem pc_tarski_delta_l (V : M.Domain → N.Domain → Prop)
       exact ((sat b).mp hb).2 ((ih cp (ρ.push x) (τ.push b) (Fin.cases xb par)).mp (h x ((mem xb rel).mpr ((sat b).mp hb).1)))
     · intro h x hx
       obtain ⟨a, xa⟩ := total x
-      exact (ih cp (ρ.push x) (τ.push a) (Fin.cases xa par)).mpr (h a ((mem xa rel).mp hx))
+      balance [Iff.mpr, ih, τ.push, Fin.cases, (h a ((mem xa rel).mp hx))]
 
 end YesMetaZFC.SetTheory

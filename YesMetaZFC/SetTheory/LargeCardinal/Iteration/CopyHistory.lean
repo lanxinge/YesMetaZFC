@@ -150,7 +150,7 @@ theorem Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L : M.Domain}
   have top : Ic_at_d H o X A π z Z α := ⟨r, (hs o r).mpr ⟨hm.predecessor_mem, rfl⟩, cell⟩
   have index {i Y B σ u U β} (hi : Ic_at_d H i Y B σ u U β) : i = o := by
     obtain_dep ⟨t, ht, _⟩ := hi
-    exact one i (hf.input_mem_of_pairMember ht)
+    balance [one, hf.input_mem_of_pairMember]
   have order i j : Rd_entry_d i j S ↔ Rd_entry_d i j T ∧ M.mem j m := by
     constructor
     · intro hij

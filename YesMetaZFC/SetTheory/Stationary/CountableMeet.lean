@@ -53,7 +53,7 @@ theorem fs_function_extend_l (hZF : M.Models ZF) {ω X Y S T F : M.Domain}
       · exact ⟨u,(sat s u).mpr (Or.inr ⟨hs,rfl⟩)⟩)
     (fun s _ x y hx hy => by
       rcases (sat s x).mp hx with sx | ⟨nx,ex⟩ <;> rcases (sat s y).mp hy with sy | ⟨ny,ey⟩
-      · exact fn.1.2 s x y sx sy
+      · balance [fn.1.2]
       · exact (ny (fn.input_mem_of_pairMember sx)).elim
       · exact (nx (fn.input_mem_of_pairMember sy)).elim
       · exact ex.trans ey.symm)

@@ -106,7 +106,7 @@ theorem Dj_prefix_d.rel_diagram_l (k : M.Models KP) {α β L Q G K U l q g a u :
   let I := kp_pair_l k
   have later i j (hi : M.mem i α) (hj : M.mem j α) (ij : i = j ∨ M.mem i j) : Rd_entry_d i j L := by
     rcases ij with rfl | ij
-    · exact h.order.refl i hi
+    · balance [h.order.refl]
     · rcases linear i j hi hj with f | g
       · exact f
       · rcases h.order.forward j i g with rfl | ji
@@ -115,7 +115,7 @@ theorem Dj_prefix_d.rel_diagram_l (k : M.Models KP) {α β L Q G K U l q g a u :
   obtain_dep ⟨l₀, order, lin, _⟩ := it_linear_order_l k ob
   have eq : l₀ = l := Structure.IsSetRelation.eq_of_pairMember_iff (𝕀 := I) k.1 order.relation p.1 fun i j =>
     (lin i j).trans ((p.2.1 i j).trans (and_congr_right fun hi => and_congr_right fun hj =>
-      ⟨h.order.forward i j, later i j (sub i hi) (sub j hj)⟩)).symm
+      ⟨h.order.forward i j, by balance [later, sub]⟩)).symm
   subst l₀
   have maps i j f := p.map_l k h.map_domain (i := i) (j := j) (f := f)
   have oldQ i c (ic : Rd_entry_d i c q) := ((p.2.2.1.2 i c).mp ic).2

@@ -49,7 +49,7 @@ theorem Co_prepared_q_d.absorb_name_family_l
   have cover y (hc : Hmem_d I (e k) y) : ∃ a, e a = y := ((HC y).mp hc).imp fun _ h => h.1
   have empty t (tz : M.mem t (e z)) : False := by
     obtain_dep ⟨b,bz,_⟩ := (ef z t).mp tz
-    exact zero b bz
+    balance [zero]
   obtain_dep ⟨pD,pc,_,pk,pJ,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'
   have source r (hr : M.mem r (e T₀)) : Kh_counted_in_d Q.D w.val r ∧
       Rd_entry_d r r R.val := by

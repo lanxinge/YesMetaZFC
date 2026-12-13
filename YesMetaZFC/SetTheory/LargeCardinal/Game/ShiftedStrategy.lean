@@ -29,7 +29,7 @@ theorem Tg_sequence_d.branch_fixed_l {ω c o C γ Z A D f X R b d N W P : M.Doma
     ∀ r, Rd_entry_d o r P → ∀ x, M.mem x Z → Rd_entry_d x x r := by
   have hw := tree.tree.omega
   have root := tree.tree.root o ho
-  apply cone.fixed_l hZF hw tree.tree.diagram branch root mx.1 mn nt
+  refine_balance [cone.fixed_l hZF, tree.tree.diagram, mx.1]
   intro i hi
   obtain_dep ⟨k, hk, ik, m, r, t, hr, pair⟩ := odd i (branch.subset i hi)
   obtain_dep ⟨p, pp, hp⟩ := hr
@@ -125,7 +125,7 @@ theorem Tg_sequence_d.branch_limit_l {ω c o C γ Z A D f b d N W P : M.Domain} 
     have image : ∀ a : Fin 5, Rd_entry_d ([w 22,w 19,w 40,w 41,w 42].get a) ([w 22,S,s,t,g].get a) j :=
       Fin.cases nat (Fin.cases iS (Fin.cases is (Fin.cases it (Fin.cases ig (fun a => Fin.elim0 a)))))
     exact_pack ⟨w 22, S, s, t, g, hn, hS, hs, ht, hg,
-      (leg.tg_node_l hZF hw yt nt my mn image).mp node,
+      by balance [Iff.mp, leg.tg_node_l] ,
       Y, R', μ, K', η, C', L, V, q, w, row, cq, rfl,
       w 19, w 40, w 41, w 42, j, fixed 19, fixed 40, fixed 41, fixed 42, hj, iS, is, it, ig⟩
   refine ⟨π, fun x y h => ((values x y).mp h).2,
@@ -307,7 +307,7 @@ theorem Tg_run_code_d.shifted_strategy_l {ω c o C γ Z A r S X R w Y F a : M.Do
   refine ⟨K, σ, finite, strategy, fun x input follows => ?_⟩
   obtain_dep ⟨H, sequence, names, played⟩ := machine.sequence_l hZF hw ho ha finite strategy values input follows
   obtain_dep ⟨U, tree, archive, columns⟩ := sequence.union_l hZF hw
-  exact_pack ⟨U 0, U 1, U 2, U 3, U 4, tree, sequence.critical_bound_l hZF (columns 1) (columns 3),
+  exact_pack ⟨U 0, U 1, U 2, U 3, U 4, tree, by balance [sequence.critical_bound_l, columns] ,
     fun b wf => sequence.wf_projection_l hZF tree archive columns
     ho model names played input natural space closed (b := b) wf⟩
 

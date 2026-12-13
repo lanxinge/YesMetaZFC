@@ -229,8 +229,8 @@ theorem natural_add_left_successor
     ⟨candidatePrevious, hCandidatePrevious, hCandidateSuccessor⟩
   rcases ZF.ordinalAddition_existsUnique hZF 𝕀 predecessor hRightOrdinal with
     ⟨selectedPrevious, hSelectedPrevious, hPreviousUnique⟩
-  have hCandidatePreviousEq : candidatePrevious = previous := (hPreviousUnique candidatePrevious hCandidatePrevious).trans
-      (hPreviousUnique previous hPrevious).symm
+  have hCandidatePreviousEq : candidatePrevious = previous := by
+    balance [Eq.trans, hPreviousUnique, (hPreviousUnique previous hPrevious).symm]
   subst candidatePrevious
   exact hCandidateSuccessor
 /-- 作为后续整除证明的公共接口：自然数加法在模型内部交换。 -/
@@ -273,9 +273,8 @@ theorem natural_add_comm
       · rintro ⟨hCurrent, hNot⟩
         refine ⟨hCurrent, ?_⟩
         intro firstValue secondValue hFirstValue hSecondValue
-        exact hNot firstValue secondValue ((ZF.naturalAdditionLeft_denote_iff hZF 𝕀 env
-            current firstValue).mp hFirstValue) ((ZF.naturalAdditionRight_denote_iff hZF 𝕀 env
-            current secondValue).mp hSecondValue)
+        balance [hNot firstValue, Iff.mp, ZF.naturalAdditionLeft_denote_iff,
+          ZF.naturalAdditionRight_denote_iff]
     · intro empty hEmpty firstValue secondValue hFirstValue hSecondValue
       have hFirstEq := (ZF.ordinalAddition_zero_iff hZF 𝕀 hEmpty).mp hFirstValue
       have hSecondEq :=
@@ -328,8 +327,8 @@ theorem natural_add_successor_swap
     ⟨_, _, hFirstUnique⟩
   rcases ZF.ordinalAddition_existsUnique hZF 𝕀 right hLeftOrdinal with
     ⟨_, _, hSecondUnique⟩
-  have hFirstPreviousEq : firstPrevious = baseFirst := (hFirstUnique firstPrevious hFirstPrevious).trans (hFirstUnique baseFirst hBaseFirst).symm
-  have hSecondPreviousEq : secondPrevious = baseSecond := (hSecondUnique secondPrevious hSecondPrevious).trans (hSecondUnique baseSecond hBaseSecond).symm
+  have hFirstPreviousEq : firstPrevious = baseFirst := by balance [Eq.trans, hFirstUnique, (hFirstUnique baseFirst hBaseFirst).symm]
+  have hSecondPreviousEq : secondPrevious = baseSecond := by balance [Eq.trans, hSecondUnique, (hSecondUnique baseSecond hBaseSecond).symm]
   subst firstPrevious
   subst secondPrevious
   have hBaseEq' : baseFirst = baseSecond :=
@@ -383,15 +382,13 @@ theorem natural_mul_left_successor_add
       · rintro ⟨hCurrent, hAgree⟩
         refine ⟨hCurrent, ?_⟩
         intro first second hFirst hSecond
-        exact hAgree first second ((ZF.naturalMultiplicationAtSuccessor_denote_iff
-            hZF 𝕀 env current first).mpr hFirst) ((ZF.naturalMultiplicationSuccessorAdd_denote_iff
-            hZF 𝕀 env current second).mpr hSecond)
+        balance [hAgree, Iff.mpr, ZF.naturalMultiplicationAtSuccessor_denote_iff,
+          ZF.naturalMultiplicationSuccessorAdd_denote_iff]
       · rintro ⟨hCurrent, hProperty⟩
         refine ⟨hCurrent, ?_⟩
         intro first second hFirst hSecond
-        exact hProperty first second ((ZF.naturalMultiplicationAtSuccessor_denote_iff
-            hZF 𝕀 env current first).mp hFirst) ((ZF.naturalMultiplicationSuccessorAdd_denote_iff
-            hZF 𝕀 env current second).mp hSecond)
+        balance [hProperty first, Iff.mp, ZF.naturalMultiplicationAtSuccessor_denote_iff,
+          ZF.naturalMultiplicationSuccessorAdd_denote_iff]
     · intro empty hEmpty first second hFirst hSecond
       have hFirstEmpty := (ZF.ordinalMultiplication_zero_iff
           hZF 𝕀 hSuccessorOrdinal hEmpty).mp hFirst
@@ -485,9 +482,9 @@ theorem natural_mul_left_successor_add
           basePrevious hInnerFirstOrdinal with
         ⟨selectedAssociated, hSelectedAssociated,
           hAssociatedUnique⟩
-      have hAssociatedEq : leftAssociated = rightAssociated := (hAssociatedUnique leftAssociated hLeftAssociated).trans
-          (hAssociatedUnique rightAssociated hRightAssociated').symm
-      exact hFirstAssocEq.symm.trans (hAssociatedEq.trans hSecondAssocEq)
+      have hAssociatedEq : leftAssociated = rightAssociated := by
+        balance [Eq.trans, hAssociatedUnique, (hAssociatedUnique rightAssociated hRightAssociated').symm]
+      balance [hFirstAssocEq.symm.trans, hAssociatedEq.trans]
   exact hProperty right hRight value sum hValue
     ⟨previous, hPrevious, hSum⟩
 /-- 两个自然数的模型内部乘法交换。 -/
@@ -535,9 +532,8 @@ theorem natural_mul_comm
       · rintro ⟨hCurrent, hProperty⟩
         refine ⟨hCurrent, ?_⟩
         intro firstValue secondValue hFirstValue hSecondValue
-        exact hProperty firstValue secondValue ((ZF.naturalMultiplicationLeft_denote_iff
-            hZF 𝕀 env current firstValue).mp hFirstValue) ((ZF.naturalMultiplicationRight_denote_iff
-            hZF 𝕀 env current secondValue).mp hSecondValue)
+        balance [hProperty firstValue, Iff.mp, ZF.naturalMultiplicationLeft_denote_iff,
+          ZF.naturalMultiplicationRight_denote_iff]
     · intro empty hEmpty firstValue secondValue
         hFirstValue hSecondValue
       have hFirstEmpty := (ZF.ordinalMultiplication_zero_iff
@@ -579,7 +575,7 @@ theorem natural_mul_comm
       rcases ZF.ordinalAddition_existsUnique hZF 𝕀
           secondPrevious hLeftOrdinal with
         ⟨selected, hSelected, hSelectedUnique⟩
-      have hFirstEq : firstValue = secondSum := (hSelectedUnique firstValue hFirstAddition').trans (hSelectedUnique secondSum hSecondSum).symm
+      have hFirstEq : firstValue = secondSum := by balance [Eq.trans, hSelectedUnique, (hSelectedUnique secondSum hSecondSum).symm]
       exact hFirstEq.trans hSecondEq.symm
   balance [hProperty right hRight first]
 /-- 自然数的非零序数除法所产生的商仍属于 `ω`。 -/
@@ -716,7 +712,7 @@ theorem nat_dvd_add_right_cancel
       rcases ZF.ordinalMultiplication_existsUnique
           hZF 𝕀 divisor hLeftQuotientOrdinal with
         ⟨selected, _, hUnique⟩
-      exact (hUnique sum hSumProduct).trans (hUnique left hLeftProduct).symm
+      balance [Eq.trans, hUnique, (hUnique left hLeftProduct).symm]
     subst sum
     have hRightEq : right = zero := by
       balance [ZF.ordinalAddition_right_injective, Structure.IsOrdinal.of_no_members]
@@ -837,12 +833,7 @@ theorem nat_dvd_mul_remainder
         total factorBlockQuotient remainderProduct := by
     simpa [hDistribution] using hDistributed
   exact ⟨remainderProduct, hRemainderProduct,
-    nat_dvd_add_right_cancel hZF 𝕀 hω
-      hDivisorNonempty (ZF.ordinalMultiplication_mem_omega
-        hZF 𝕀 hω hFactor hBlockOmega
-        hFactorBlockQuotient)
-      hRemainderProductOmega hTotalOmega
-      hTotalAddition hDividesFactorBlockQuotient hDividesTotal⟩
+    by balance [nat_dvd_add_right_cancel, ZF.ordinalMultiplication_mem_omega]⟩
 namespace IsPrimeInOmega
 /--
 Euclid 引理：模型内部素数若整除两个自然数的乘积，则整除其中一个因子。
@@ -928,10 +919,7 @@ theorem nat_prime_dvd_mul
         hEq | hLeastEarlier
       · subst earlier
         balance [hLeastOrdinal.wellOrder.linear.irrefl]
-      · have hSelf :=
-          hLeastOrdinal.transitive
-            earlier hEarlier leastMultiplier hLeastEarlier
-        balance [hLeastOrdinal.wellOrder.linear.irrefl]
+      · balance [hLeastOrdinal.wellOrder.linear.irrefl, hLeastOrdinal.transitive]
     have hLeastDivides :
         ∀ multiplier candidateProduct,
           ℳ.mem multiplier ω →
@@ -975,8 +963,7 @@ theorem nat_prime_dvd_mul
               remainderProduct, hRemainderProduct,
               hPrimeDividesRemainderProduct⟩
         balance [hNoEarlierCandidate]
-      have hMultiplierEq : multiplier = block := (ZF.ordinalAddition_zero_iff
-          hZF 𝕀 hRemainderEmpty).mp hDecomposition
+      have hMultiplierEq : multiplier = block := by balance [Iff.mp, ZF.ordinalAddition_zero_iff]
       exact ⟨hLeastOmega, quotient, hQuotientOmega, by
         simpa [hMultiplierEq] using hBlock⟩
     have hLeastDividesPrime :

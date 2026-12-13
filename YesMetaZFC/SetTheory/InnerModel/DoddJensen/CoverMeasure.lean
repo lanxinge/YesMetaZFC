@@ -48,7 +48,7 @@ theorem Dj_hull_map_d.tails_l (u : Ed_filter_d I j κ κ U) (x : M.Domain) (xk :
   let φ : Delta0UnarySchema 1 := { code := closedₛ .mem (.bound 1) .newest, delta0 := deltaₛ .mem .. }
   have read i : φ.toUnarySchema.denote η i ↔ M.mem x i := readₛ Formula.satisfies_mem_iff ..
   obtain_dep ⟨A, _, cut, big⟩ := h.toLr_map_d.derived_l Z hw h.move h.upper u φ η η (fun _ => h.fixed x xk)
-  exact ⟨A, big.mpr ((read κ).mpr xk), fun i hi => (read i).mp ((cut i).mp hi).2⟩
+  exact ⟨A, by balance [big.mpr] , fun i hi => (read i).mp ((cut i).mp hi).2⟩
 
 theorem Dj_hull_map_d.measure_l :
     ∃ U, Ed_filter_d I j κ κ U ∧ Sf_ultra_d B κ U := by

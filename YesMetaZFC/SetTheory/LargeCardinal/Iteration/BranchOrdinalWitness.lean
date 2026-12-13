@@ -70,7 +70,7 @@ private theorem it_tail_run_rank_l {ω η W z a : M.Domain} (hw : M.IsOmega ω)
   have fW := v_relation_mem_l I rank reg.isLimitOrdinal dW (fun p hp => by
     obtain_dep ⟨n,x,hp'⟩ := ff.1.1 p hp
     exact ⟨n,wD _ (ff.input_mem_of_pairMember ⟨p,hp',hp⟩),x,uD _ (ff.output_mem_of_pairMember ⟨p,hp',hp⟩),hp'⟩)
-  refine_pack ⟨U,f,uW,fW,fn0_of_function_l (ZF.modelsKP Z) ff,
+  refine_pack ⟨U,f,uW,fW,by balance [fn0_of_function_l] ,
     (fs z a).mpr ⟨zw,(sat z a).mpr ((ZF.ordinalAddition_zero_iff Z I zero).mpr rfl)⟩,?_⟩
   intro n hn m _ x _ y _ su nx my
   have add₁ := (sat n x).mp ((fs n x).mp nx).2
@@ -150,7 +150,7 @@ theorem It_tail_run_d.add_image_l {ω z a b U f c X R d Y S g : M.Domain}
     ((it_tail_run_sat_l Z ρ ..).mpr run)
   have hRun : It_tail_run_d ω b z V h := (it_tail_run_sat_l Z τ ..).mp moved
   have ky := (map.entry_l Z hw tr tr' m n (map.natural_l Z hw tr tr' m n wX k kw) xy fh).mp kx₀
-  exact ⟨y,xy,hRun.read_l Z hw zero k y ky⟩
+  exact ⟨y,xy,by balance [hRun.read_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_BranchOrdinalTail
@@ -246,7 +246,7 @@ theorem It_bad_progress_d.descending_l {ω z B T Q G q D F N : M.Domain}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ms.1.1 cp
     obtain_dep ⟨U,h,uY,hY,run⟩ := run a ax av.2.1
     exact_pack ⟨c,Y,S,U,h,hc,ms,tr,wY,ax,uY,hY,run⟩
-  refine ⟨f,⟨A,fn0_of_function_l (ZF.modelsKP Z) gf⟩,?_,?_⟩
+  refine ⟨f,⟨A,by balance [fn0_of_function_l]⟩,?_,?_⟩
   · intro i x ix
     obtain_dep ⟨a,_,n,ia,_,nw,_,sum⟩ := read ix
     obtain_dep ⟨c,X,R,U,h,hc,m,tr,_,_,uX,_,run⟩ := model ia
@@ -315,7 +315,7 @@ theorem It_ordinal_table_d.normalize_l (CM : M.Models ZFC) {ω z T Q G : M.Domai
   have hf := (sat b f).mp (read b f bf)
   refine ⟨hf,fun i a ia => ?_⟩
   have fV := tr A hA f (fn.output_mem_of_pairMember bf)
-  exact ZF.v_ordinal_height_l Z rank (hf.2.1 i a ia).1 (rd_entry_transitive_l tr fV ia).2
+  balance [ZF.v_ordinal_height_l, (hf.2.1 i a ia).1, (rd_entry_transitive_l tr fV ia).2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_BranchOrdinalWitness

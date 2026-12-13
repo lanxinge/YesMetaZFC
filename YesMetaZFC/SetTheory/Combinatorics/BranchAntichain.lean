@@ -67,7 +67,7 @@ theorem tr_branch_antichain_l (Z : M.Models ZFC) {ω P κ D E S B T J} (hω : M.
       obtain ⟨t, _, tr, hv⟩ := (read n v).mp hv
       have e := sr.eq z.1 tr
       subst t
-      exact hJ.1.2 s u v hu hv) (by
+      balance [hJ.1.2]) (by
       intro n u hn hu
       obtain ⟨s, sf, sr, hu⟩ := (read n u).mp hu
       exact (mem u).mpr ⟨s, (hS s).mpr ⟨n, hn, sf⟩, (ds_restrict_iff_l I sf bf.1).mp sr, hu⟩)
@@ -154,7 +154,7 @@ theorem tr_binary_fresh_l (Z : M.Models ZFC) {ω P κ D E S B T J U μ Q H} (hω
   have hPA := (ZF.equinumerous_powerSet_functionSpace z I hP h hab hB).trans z I eq
   have hsize : ¬ M.CardinalLessOrEqual I A μ := fun ⟨g, hg⟩ => by
     obtain ⟨f, hf⟩ := hPA
-    exact small (ZF.exists_compositionInjection z I hf.1 hg)
+    balance [small, ZF.exists_compositionInjection, hf.1]
   obtain ⟨s, hs, hu⟩ := tr_fresh_l I z hμ hH hA hsize hc cover
   exact ⟨s, hAT s hs, hu⟩
 

@@ -60,18 +60,18 @@ theorem fb_code_closed_l {n} (C : Formula 1 n) (h : C.FreeClosed) : (fb_code_m C
   case mem s t => exact fb_atom_mem_m_freeClosed s t h.1 h.2
   case atom k _ ts =>
     cases k
-    · exact fb_atom_eq_m_freeClosed _ _ (h 0) (h 1)
+    · balance [fb_atom_eq_m_freeClosed, h]
     · exact fb_all_m_freeClosed _ (fb_imp_m_freeClosed _ _
         (fb_atom_mem_m_freeClosed _ _ rfl (by simpa using h 0))
         (fb_atom_mem_m_freeClosed _ _ rfl (by simpa using h 1)))
-  case neg C ih => exact fb_neg_m_freeClosed _ (ih h)
+  case neg C ih => balance [fb_neg_m_freeClosed, ih]
   case conj C D ih jh => exact ⟨ih h.1,jh h.2⟩
   case disj C D ih jh =>
     exact fb_neg_m_freeClosed _ ⟨fb_neg_m_freeClosed _ (ih h.1),fb_neg_m_freeClosed _ (jh h.2)⟩
   case imp C D ih jh => exact fb_imp_m_freeClosed _ _ (ih h.1) (jh h.2)
   case iff C D ih jh => exact ⟨fb_imp_m_freeClosed _ _ (ih h.1) (jh h.2),
     fb_imp_m_freeClosed _ _ (jh h.2) (ih h.1)⟩
-  case forallE C ih => exact fb_all_m_freeClosed _ (ih h)
+  case forallE C ih => balance [fb_all_m_freeClosed, ih]
   case existsE C ih => balance [fb_neg_m_freeClosed, fb_all_m_freeClosed, ih]
 
 theorem fb_neg_delta_l {n} {C : Formula 1 (n+6)} (h : C.IsDelta0) : (fb_neg_m C).IsDelta0 :=
@@ -92,7 +92,7 @@ theorem fb_code_delta_l {n} (C : Formula 1 n) : (fb_code_m C).IsDelta0 := by
   case neg _ ih => exact fb_neg_delta_l ih
   case conj _ _ ih jh => exact .conj ih jh
   case disj _ _ ih jh => exact fb_neg_delta_l (.conj (fb_neg_delta_l ih) (fb_neg_delta_l jh))
-  case imp _ _ ih jh => exact imp ih jh
+  case imp _ _ ih jh => balance [imp]
   case iff _ _ ih jh => exact .conj (imp ih jh) (imp jh ih)
   case forallE _ ih => exact .forallMem _ (ih.rename_l _)
   case existsE _ ih => exact fb_neg_delta_l (.forallMem _ ((fb_neg_delta_l ih).rename_l _))
@@ -153,7 +153,7 @@ theorem fb_at_delta_l {n m} (C : Formula 1 n) (e : Fin n → Term m) (B R z S F 
     (hR : R.freeSupport = []) (hz : z.freeSupport = []) (hS : S.freeSupport = [])
     (hF : F.freeSupport = []) (hp : p.freeSupport = []) : (fb_at_m C e B R z S F p).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr (fb_code_closed_l C c)
-  exact Fin.cases hp (Fin.cases hz (Fin.cases hR (Fin.cases hB (Fin.cases hF (Fin.cases hS he)))))
+  balance [Fin.cases]
 
 theorem fb_at_sat_l {n m} (C : Formula 1 n) (ρ : Env M m)
     (e : Fin n → Term m) (B R z S F p : Term m) :

@@ -65,7 +65,7 @@ theorem cr_tree_sound_l {s : Bool}
   subst x'
   have contains {a : M.Domain} (h : ∃ i, Rd_entry_d i a C) : ∃ a', Rd_entry_d a a' π ∧ Rd_entry_d a' a j := by
     obtain_dep ⟨i,ia⟩ := h
-    exact constants i a ia
+    balance [constants]
   obtain_dep ⟨κ,χπ,κj⟩ := contains χC
   obtain_dep ⟨V',vπ,vj⟩ := contains vC
   obtain_dep ⟨_,_,wπ,_⟩ := collapse.numbers_l Z hw src tr
@@ -345,7 +345,7 @@ theorem cr_collapse_trees_l {ω η o κ δ ζ m : M.Domain}
   have disj x (hp : Tp_projection_d I ω ω Y F U x) (hn : Tp_projection_d I ω ω Y F V' x) : False := by
     have real : Fn0_d ω ω x := by
       obtain_dep ⟨_,_,_,fx⟩ := hp
-      exact fn0_of_function_l (ZF.modelsKP Z) fx.1
+      balance [fn0_of_function_l, fx.1]
     exact ((exactness x real).2.mp hn) ((exactness x real).1.mp hp)
   have source {β} (wdζ : Woodin_d I ζ) (wβ : M.mem ω β) (βζ : M.mem β ζ) :=
     Cr_rank_cover_d.hull_l CM ranked hw regκ.isLimitOrdinal
@@ -370,7 +370,7 @@ theorem cr_collapse_trees_limit_l {ω Λ ζ m : M.Domain}
   obtain_dep ⟨δ,δΛ,ζδ,wd⟩ := cof ζ ζΛ
   obtain_dep ⟨η,o,κ,seq,empty,row,δκ,upper⟩ := wd_bounded_sequence_l I Z hw hΛ δΛ cof
   have under i a (h : Rd_entry_d i a η) := meas.1.1.transitive Λ Λm a (upper i a h)
-  exact_pack ⟨δ,η,o,κ,wd,ζδ,δΛ,seq,empty,row,δκ,upper,cr_collapse_trees_l CM hw seq empty row under meas acc δκ wd ζδ⟩
+  exact_pack ⟨δ,η,o,κ,wd,ζδ,δΛ,seq,empty,row,δκ,upper,by balance [cr_collapse_trees_l]⟩
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_CountableSharpInitialTrees

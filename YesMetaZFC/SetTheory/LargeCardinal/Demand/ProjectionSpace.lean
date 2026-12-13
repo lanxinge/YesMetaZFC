@@ -37,7 +37,7 @@ theorem td_projection_of_nodes_l {ω X U₁ U₂ Y F S x a b : M.Domain}
     obtain_dep ⟨t,pair',ht⟩ := ((rest.2 i z).mp ⟨p,pair,hp⟩).2
     exact kpair_unique_l M hZF.1 pair' pair ▸ ht
   have cofinal : Tg_cofinal_branch_d hZF ω Z S q := by
-    refine ⟨fn0_of_function_l (ZF.modelsKP hZF) fq,?_⟩
+    refine ⟨by balance [fn0_of_function_l] ,?_⟩
     intro n hn
     obtain_dep ⟨l,s,u,v,nl,hl,rs,ru,rv,_,_,_,t,ht,joined⟩ := nodes n hn
     exact_pack ⟨l,t,nl,hl,ht,joined.1,

@@ -84,6 +84,6 @@ theorem satisfies_m {𝒩 : Structure.{0,0,0,x} signature} (h𝒩 : Theory.Model
     rw [h]
     have hv := (positive_m S R f hp hn n).sound h𝒩 (Env.empty : Env 𝒩 [] [])
       (by intro φ hφ; cases hφ)
-    exact (binary_satisfies G _ _ _).mp hv
+    balance [Iff.mp, binary_satisfies]
 
 end YesMetaZFC.Automation.ObjectMinimumSemantics

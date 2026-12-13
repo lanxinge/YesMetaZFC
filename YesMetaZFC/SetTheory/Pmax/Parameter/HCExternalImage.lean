@@ -17,7 +17,7 @@ theorem Kc_index_d.image_l {ω f g : M.Domain} (hw : M.IsOmega ω) (h : Kc_index
     Kc_index_d J (e ω) (e f) (e g) := by
   have ent := image_entry_iff_l e ei ef (KP.exists_pair K) ZE.1
   have mem {a b : M.Domain} := image_member_l e ei ef (a := a) (b := b)
-  refine ⟨(rq_fn_image_l Z ZE e ei ef ω ω f).mp h.fst,(rq_fn_image_l Z ZE e ei ef ω ω g).mp h.snd,?_⟩
+  refine ⟨by balance [Iff.mp, rq_fn_image_l, h.fst] ,by balance [Iff.mp, rq_fn_image_l, h.snd] ,?_⟩
   intro k i j
   constructor
   · rintro ⟨ki,kj⟩
@@ -26,7 +26,7 @@ theorem Kc_index_d.image_l {ω f g : M.Domain} (hw : M.IsOmega ω) (h : Kc_index
     have eq := ei hk
     subst k₁
     obtain_dep ⟨iw,jw,c⟩ := (h.read k₀ i₀ j₀).mp ⟨ki₀,kj₀⟩
-    exact ⟨mem.mpr iw,mem.mpr jw,oc_pair_image_l Z ZE e ei ef c⟩
+    exact ⟨mem.mpr iw,mem.mpr jw,by balance [oc_pair_image_l]⟩
   · rintro ⟨iw,jw,c⟩
     obtain ⟨i₀,iw₀,rfl⟩ := (ef ω i).mp iw
     obtain ⟨j₀,jw₀,rfl⟩ := (ef ω j).mp jw

@@ -71,7 +71,7 @@ theorem curry_eq_match_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d 
         ⟨l, hl, ih a₀ f₀ haf₀ haN d₀ v₀ l t₀ u₀ v₁ ⟨hdN, hvl, had, hau, hdv⟩⟩
     · exact (iter_eq_truth_l O hZF hU hA hT htr' hvd' hua').mp
         ⟨l, hl, ih d₀ e₀ hde hdN a₀ v₀ l t₀ v₁ u₀
-          ⟨haN, hvl, eq_force_symm_l hZF haN hdN had, hdv, hau⟩⟩
+          ⟨haN, hvl, by balance [eq_force_symm_l] , hdv, hau⟩⟩
 
 /-- 内部条目归纳的一步：两侧匹配只使用同一个源名称的子名称归纳假设。 -/
 theorem curry_eq_step_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M C S C)
@@ -84,7 +84,7 @@ theorem curry_eq_step_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d M
   apply (eq_force_unfold_l E (preserves_zf_l O hZF hU)
     (curry_second_name_l O hZF hU h hx hu hA hua) (curry_second_name_l O hZF hU h hy hv hA hvd)).mpr
   exact ⟨(qval_mem_forcing_l O hZF hU hsq hA).mp ⟨p, hp, ((two_step_mem_l h hcp).mp he.1).2.2⟩,
-    curry_eq_match_l O hZF hU h L false hA hT hx hy he hcp hp hu hv hsq hua hvd ih,
-    curry_eq_match_l O hZF hU h L true hA hT hy hx (eq_force_symm_l hZF hx hy he) hcp hp hv hu hsq hvd hua ih⟩
+    by balance [curry_eq_match_l] ,
+    by balance [curry_eq_match_l, eq_force_symm_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

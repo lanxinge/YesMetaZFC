@@ -91,7 +91,7 @@ theorem rr_native_graph_l (hE : Extensional M) {X R Y S D g : M.Domain}
     have bounds := rd_entry_transitive_l ty hf' val
     obtain_dep ⟨i,ii⟩ := pull i' bounds.1
     obtain_dep ⟨x,xx⟩ := pull x' bounds.2
-    exact ⟨i,x,ii,xx,(entry i x i' x' ii xx).mpr val⟩
+    exact ⟨i,x,ii,xx,by balance [Iff.mpr, entry]⟩
   refine ⟨⟨?_,?_⟩,?_⟩
   · intro p' hp'
     obtain_dep ⟨p,hp,ip⟩ := (pred f.val f'.val ifn p'.val).mp hp'
@@ -291,7 +291,7 @@ theorem Er_rank_cut_at_d.copy_history_l
   have lim : N₀.IsLimitOrdinal ℓ := (Formula.satisfies_isLimitOrdinal_iff ..).mp
     ((rr_truth_native_l I mh.2.1 (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs)
       (fun _ : Fin 1 => ℓ)).mp common.limit)
-  have tau : N₀.mem (ρ.bound 8).val U₁ := KP.v_ordinal_subset_l hN rankU _ high
+  have tau : N₀.mem (ρ.bound 8).val U₁ := by balance [KP.v_ordinal_subset_l]
   obtain_dep ⟨finiteCurrent, _, _, typeLow⟩ := tc_current_scope_l ground
     (numbers.omega_l I (ZF.modelsKP hZF) tree.omega hN.1) rankC fs nc ρ hw rankU lim tau seed
   let aq : N₀.Domain := ⟨aγ, baseHeight.member⟩
@@ -350,7 +350,7 @@ theorem Er_rank_cut_at_d.copy_history_l
   subst Rp
   have rootC : Rd_entry_d Cᵣ C₁ q' :=
     (rootGraph Cᵣ C₁).mpr ⟨fromRoot.1.1.input_mem_of_pairMember rootCurrent, Cₚ, rootOld, iC⟩
-  have ew₀ : w₀ = wₚ := agreement.injection.1.1.2 w.val w₀ wₚ hww₀ omegaPoint
+  have ew₀ : w₀ = wₚ := by balance [agreement.injection.1.1.2]
   have ew₁ : w₁ = w₂ := embed.1.1.1.2 wₚ w₁ w₂ iw (ew₀ ▸ omegaEdge)
   have targetNumbers : Rr_layer_d I ω P Rₚ w₁ z₁ := ew₁.symm ▸ newNumbers
   obtain_dep ⟨nd, ε, points, ew, truth⟩ := common.candidate_native_l hZF tree.omega
@@ -371,7 +371,7 @@ theorem Er_rank_cut_at_d.copy_history_l
   have hξℓ := ZF.v_ordinal_height_l ground rankU (v_ordinal_l (kp_pair_l hN) rankP) hξU
   have haℓ : N₀.mem aq ℓ := ordinal_down_l hN baseLimit.1 (v_ordinal_l (kp_pair_l hN) rankU)
     (fun x hx => baseLower x.val hx) hξℓ
-  have hVU : N₀.mem Vq U₁ := ZF.v_mem_l (kp_pair_l hN) ground rq rankU haℓ
+  have hVU : N₀.mem Vq U₁ := by balance [ZF.v_mem_l]
   obtain_dep ⟨ζ, queryImages, queryTruth⟩ := common.anchor_peer_l hZF tree.omega root.model mh mp
     fromRoot rootMap ex (certificate root).ext baseCurrent nextAnchor baseLayer
     (v_transitive_l (kp_pair_l hN) rankU) hVU ⟨CN, context.member⟩ Cn fs.transitive fs'.transitive nc nd
@@ -758,8 +758,8 @@ theorem Er_rank_cut_at_d.copy_history_l
   have rankV₃ := (rr_rank_native_l I mp₃.2.1 targetKP₃ ln₃ Vn₃).mp common₃.right_rank
   have candidateBound₃ : P₀₃.MemberSubset ln₃ (ι₃.bound 24).val :=
     fun x hx => Eq.mp (congrArg (fun y => Rd_entry_d x.val y R₃) eqκ) (belowκ₃ x.val hx)
-  have lowδ₃ : P₀₃.mem ln₃ (ι₃.bound 5).val := ordinal_down_l targetKP₃
-    (v_ordinal_l (kp_pair_l targetKP₃) rankV₃) regularδ₃.isCardinal.1 candidateBound₃ boundδ₃
+  have lowδ₃ : P₀₃.mem ln₃ (ι₃.bound 5).val := by
+    balance [ordinal_down_l targetKP₃, v_ordinal_l, regularδ₃.isCardinal.1]
   have iwN : (ι.bound 0).val.val = w.val := congrArg (fun x => x.val.val) (links 0).symm |>.trans (congrArg Subtype.val hw)
   have eqω₃ := embed₃.1.1.1.2 w.val (ι₃.bound 0).val.val w₃ (iwN ▸ issuedPoints₃ 0) iw₃
   have ground₃ := ZFC.models_zf_l ((cert₃ root).native_l I hZF tree.omega)
@@ -798,8 +798,8 @@ theorem Er_rank_cut_at_d.copy_history_l
   let fields₂ : Fin 11 → Term 54 := fun i => [.bound 16,.bound 17,.bound 23,.bound 24,.bound 15,
     .bound 14,.bound 13,.bound 12,.bound 2,.bound 1,.bound 0].get i
   let languageEnv₂ := Definitional.Env.substitute ρ₂ fields₂
-  have languageTruth₂ : Formula.satisfies languageEnv₂ tg_reply_language0_m :=
-    (Formula.satisfies_bind ρ₂ fields₂ tg_reply_language0_m).mp language₂
+  have languageTruth₂ : Formula.satisfies languageEnv₂ tg_reply_language0_m := by
+    balance [Iff.mp, Formula.satisfies_bind]
   obtain_dep ⟨finiteN₂, limitτ₂, rankA₂, constantsA₂, poolA₂⟩ :=
     tg_reply_domain_read_l targetZF rc fs' nd languageEnv₂ oldω languageTruth₂
   -- 新回答域严格高于重启的旧域，故已实现的 γ 下界随同一原码存入档案。
@@ -900,9 +900,9 @@ theorem Er_rank_cut_at_d.copy_history_l
       rq₃,mq₃,bq₃,hq₃,qq₃].get i,ι₃.free⟩
   let baseFields : Fin 7 → Term 12 := fun i => [.bound 0,.bound 1,.bound 2,.bound 3,.bound 7,.bound 9,.bound 10].get i
   let baseEnv₃ := Definitional.Env.substitute queriesEnv₃ baseFields
-  have baseTruth₃ : Formula.satisfies baseEnv₃ tg_reply_base0_m :=
-    (Formula.satisfies_bind queriesEnv₃ baseFields tg_reply_base0_m).mp
-      ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queries₃).1).2
+  have baseTruth₃ : Formula.satisfies baseEnv₃ tg_reply_base0_m := by
+    balance [Iff.mp, Formula.satisfies_bind,
+      ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queries₃).1).2]
   have langFacts₃ := language₃
   simp only [tg_reply_language0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at langFacts₃
   have insideg₃ x (hx : P₀₃.mem x ⟨w₃,context₃.omega_mem⟩) :=
@@ -1082,7 +1082,7 @@ theorem Er_rank_cut_at_d.copy_history_l
     · intro i hi
       exact (extension.1 i).mpr (Or.inl ((hm i).mpr (Or.inl hi)))
     · intro i c hc
-      exact extension₂.2.2.1 i c (extension.2.2.1 i c hc)
+      balance [extension₂.2.2.1, extension.2.2.1]
     · intro i p hi hp
       have him := (hm i).mpr (Or.inl hi)
       have hiθ := (extension.1 i).mpr (Or.inl him)

@@ -1,5 +1,4 @@
-import Init.Classical
-
+import YesMetaZFC.Tactic.Balance
 /-!
 # 宿主层滤子
 
@@ -110,7 +109,7 @@ noncomputable def map {α : Type u} {β : Type v} (f : α → β) (F : Filter α
     exact hst hx
   inter_mem := by
     intro s t hs ht
-    exact F.inter_mem hs ht
+    balance [F.inter_mem]
 
 /-- 映射保持真滤子，因为空集的原像仍为空集。 -/
 theorem map_proper_of_proper_l {α : Type u} {β : Type v} {f : α → β} {F : Filter α}
@@ -220,8 +219,8 @@ noncomputable def generated {α : Type u} (base : Filter.SetFamily α) : Filter 
     refine ⟨xs ++ ys, ?_, ?_⟩
     · intro v hv
       rcases List.mem_append.mp hv with hv | hv
-      · exact hxs v hv
-      · exact hys v hv
+      · balance [hxs]
+      · balance [hys]
     · intro x hx
       have hxy := (finiteInter_append_l xs ys x).mp hx
       change finiteInter xs x ∧ finiteInter ys x at hxy
@@ -246,8 +245,8 @@ theorem finiteInter_mem_l {α : Type u} {base : Filter.SetFamily α} (F : Filter
   | cons s ss ih =>
       have hss : ∀ t, t ∈ ss → base t := by
         intro t ht
-        exact hxs t (List.mem_cons_of_mem s ht)
-      exact F.inter_mem (hbase s (hxs s List.mem_cons_self)) (ih hss)
+        balance [hxs, List.mem_cons_of_mem]
+      balance [F.inter_mem, hbase, hxs, List.mem_cons_self, ih]
 
 /-- 生成滤子包含于每个包含该基的滤子。 -/
 theorem generated_le_of_base_l {α : Type u} {base : Filter.SetFamily α} (F : Filter α)
@@ -255,7 +254,7 @@ theorem generated_le_of_base_l {α : Type u} {base : Filter.SetFamily α} (F : F
     ∀ s, (generated base).sets s → F.sets s := by
   intro s hs
   rcases hs with ⟨xs, hxs, hsub⟩
-  exact F.upward (finiteInter_mem_l F hbase xs hxs) hsub
+  balance [F.upward, finiteInter_mem_l]
 
 /-- 具有有限交性质的子集族生成真滤子。 -/
 theorem generated_proper_of_fip_l {α : Type u} {base : Filter.SetFamily α}

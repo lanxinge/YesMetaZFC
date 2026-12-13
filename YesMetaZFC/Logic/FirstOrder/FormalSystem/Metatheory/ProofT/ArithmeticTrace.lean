@@ -48,7 +48,7 @@ theorem standard_numeral_trace_mapping
         (elements := (List.range (length + 1)).map (fun i => numₘ(values i))))
   · intro element hElement
     rcases List.mem_map.mp hElement with ⟨index, _, rfl⟩
-    exact S.finite_numeral_mem_omega (values index)
+    balance [S.finite_numeral_mem_omega]
 
 /-- 递推验证只需当前值、下一值及算子的 numeral 方程；图求值和同余统一处理。 -/
 theorem standard_numeral_trace_step
@@ -175,7 +175,7 @@ theorem standard_sequence_finite_numeral_addition
         (numₘ(left) : SetOpenTerm [])
         (numₘ(right) : SetOpenTerm []) result := by
     unfold natural_addition_spec natural_addition_bound_graph_condition
-    apply FirstOrder.Derives.conj_intro hResultOmega
+    refine_balance [FirstOrder.Derives.conj_intro]
     apply FirstOrder.Derives.existsFreePrefix_intro (.cons trace .nil)
     simpa [Arguments.substitutionWith, Formula.substituteFree,
       Substitution.free_map, Formula.substitute, Formula.substituteMapped,

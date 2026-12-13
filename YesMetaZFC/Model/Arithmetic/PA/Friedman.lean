@@ -106,8 +106,7 @@ theorem friedman_m (h : Theory.Models A Logic.Arithmetic.PA.theory_m)
     let l := (seq k).val
     obtain_dep ⟨i,ai,xi⟩ := slot_m l _ (mono (Nat.le_max_left n m) _ hn)
     obtain_dep ⟨j,bj,yj⟩ := slot_m l _ (mono (Nat.le_max_right n m) _ hm)
-    exact eq_iff_m h (seq k).property.1 ((Expr.var_val i _ _).mpr ai) ((Expr.var_val j _ _).mpr bj)
-      ((Expr.var_val i _ _).mpr xi) ((Expr.var_val j _ _).mpr yj)
+    balance [eq_iff_m, (seq k).property.1, Iff.mpr, Expr.var_val]
   have frame (l : List (num_l A)) : ∃ n, ∀ a ∈ l, (a,f a) ∈ (seq n).val := by
     induction l with
     | nil => exact ⟨0,by simp⟩

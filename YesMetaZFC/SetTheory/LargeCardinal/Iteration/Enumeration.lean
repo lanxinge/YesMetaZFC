@@ -104,7 +104,7 @@ theorem ja_enum_bound_l {ω ν α T Q G Z ι : M.Domain} (ord : M.IsOrdinal ν)
       (fun n x _ hx => ((cs n x).mp hx).elim fun p hp => typed p i n c X R x hp.1 hc mx.1 hp.2)
     have project : It_project_d r i e := ⟨fe.1.1, fun n x => (es n x).trans
       ⟨fun h => (cs n x).mp h.2, fun ⟨p, hp, hpx⟩ => ⟨(coordinates p i n hp ⟨x, hpx⟩).2, (cs n x).mpr ⟨p, hp, hpx⟩⟩⟩⟩
-    refine ⟨e, fn0_of_function_l (ZF.modelsKP hZF) fe, project, fun x hx => ?_⟩
+    refine ⟨e, by balance [fn0_of_function_l] , project, fun x hx => ?_⟩
     obtain_dep ⟨n, hn, hxn⟩ := inj.1.2.2 x (cover i c X R hc mx.1 x hx)
     obtain_dep ⟨p, hp⟩ := (I).total i n
     exact ⟨n, hn, (project.2 n x).mpr ⟨p, hp, onto p i n c X R x hp hc mx.1 hx hxn⟩⟩

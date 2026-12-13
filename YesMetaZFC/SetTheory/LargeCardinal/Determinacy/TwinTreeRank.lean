@@ -57,8 +57,8 @@ theorem Tp_certificate_d.image_l {b : Bool} {ω A Y F T H J σ : M.Domain}
   exact_pack ⟨fn0_of_function_l (ZF.modelsKP hN)
     (image_function_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he
       (fn0_function_l (ZF.modelsKP hZF) strategy)),
-    e d, e K, e C, e α, e R, left.image_l hZF hN e hi he,
-    image_hg_strategy_l hZF hN e hi he hist control, filter.image_l hZF hN e hi he left space,
-    image_tree_rank_l hZF hN e hi he rank⟩
+    e d, e K, e C, e α, e R, by balance [left.image_l] ,
+    by balance [image_hg_strategy_l] , by balance [filter.image_l] ,
+    by balance [image_tree_rank_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

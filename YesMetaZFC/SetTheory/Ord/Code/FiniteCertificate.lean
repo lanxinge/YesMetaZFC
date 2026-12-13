@@ -187,6 +187,6 @@ theorem Oc_seq_d.finite_certificate_l {ω n s c : M.Domain} (hw : M.IsOmega ω)
   have eq := oc_fold_unique_l I Z hf.1 hu' (hist.recursionValue_of_pairMember ((hm i).mpr (.inl hi)) iu)
   subst u'
   exact ⟨j, jm, sj, a, vT i a ia, u, wT i u iu, v, wT j v jv, ia, iu, jv,
-    (sq.entry_l Z (wT i u iu) (vT i a ia)).mpr code⟩
+    by balance [Iff.mpr, sq.entry_l, wT, vT]⟩
 
 end YesMetaZFC.SetTheory

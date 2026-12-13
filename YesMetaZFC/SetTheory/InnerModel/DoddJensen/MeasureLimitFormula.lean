@@ -69,8 +69,7 @@ theorem dj_lim_access_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P : M.
   obtain_dep ⟨D, hq⟩ := it_model_family_l k h.model_function h.model_domain
   have proj (s : Dj_lim_node_m I Q P) := cone.projection s.index s.map s.code s.carrier s.rel s.map_in s.code_in s.stage.1
   refine ⟨fun s => (proj s).1, fun s x y u v xu yv => ?_, ?_⟩
-  · exact dj_lim_atom_l k sys lim mem iso mark hq s.code_in s.stage
-      (((proj s).2 x u).mp xu).2 (((proj s).2 y v).mp yv).2
+  · balance [dj_lim_atom_l, (((proj s).2 x u).mp xu).2, (((proj s).2 y v).mp yv).2, s.code_in, s.stage]
   · intro s y hy
     obtain_dep ⟨j, c, X, W, sj, jc, stage, x, rx⟩ := dj_lim_common_l k sys lim iso hq
       ((cone.domain s.index).mpr ⟨s.map, s.map_in⟩) h.models (fun _ : Fin 1 => y) (fun _ => hy)
@@ -155,9 +154,9 @@ theorem dj_lim_forall_l {n} {p : Formula 1 (n+1)} (dp : Dj_lim_read_d (Q := Q) (
   · intro sat y
     obtain_dep ⟨t, g, x, σ, edge, rσ, sη, xy⟩ := dj_lim_env_l dst h s ρ η rep y
     have ht := (move s t g edge ρ σ rσ).mp ((Formula.satisfies_forall_iff ..).mpr sat)
-    exact (dp t (σ.push x) (η.push y) (Fin.cases xy sη)).mp ((Formula.satisfies_forall_iff ..).mp ht x)
+    balance [Iff.mp, dp, η.push, Fin.cases, ((Formula.satisfies_forall_iff ..).mp ht x)]
   · intro sat x
     obtain_dep ⟨y, hy, xy⟩ := (h.inject s).1.2.2 x.val x.property
-    exact (dp s (ρ.push x) (η.push ⟨y, hy⟩) (Fin.cases xy rep)).mpr (sat ⟨y, hy⟩)
+    balance [Iff.mpr, dp, η.push, Fin.cases, (sat ⟨y, hy⟩)]
 
 end YesMetaZFC.SetTheory.InnerModel

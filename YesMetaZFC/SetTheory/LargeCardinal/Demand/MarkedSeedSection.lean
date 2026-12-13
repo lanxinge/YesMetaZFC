@@ -122,7 +122,7 @@ theorem Td_seed_section_d.image_l
     simp only [schema_read, φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,td_seed_test_sat_l Z]
     rfl
   have cl : φ.FreeClosed :=
-    ⟨⟨rfl,rfl⟩,td_seed_test_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩
+    ⟨⟨rfl,rfl⟩,by balance [td_seed_test_m_freeClosed, Eq.refl]⟩
   have same := map.forall_delta_l Z hw h₀ h₁ m₀ m₁ φ cl (.iff (.mem ..) (td_seed_test_delta_l ..))
     ρ ξ (Fin.cases tt (Fin.cases gg (Fin.cases kk (Fin.cases cc (Fin.cases uu (Fin.cases ll (fun i => Fin.elim0 i)))))))
   exact fun a ha => (sat' a).mp (same.mp (fun b _ => (sat b).mpr (sec.members b)) a ha)
@@ -182,9 +182,7 @@ theorem Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
       (rh : M.MemberSubset r h) : M.MemberSubset r s := by
     have kl : M.MemberSubset k l := fun x hx => ((ns x).mp hx).elim
       (fun xn => ol.transitive n hn x xn) (fun eq => (Z.1.eq_of_same_members x n eq).symm ▸ hn)
-    have rf := fn0_function_l kp fr
-    exact ds_prefix_mono_l I rf fs.1 ((ds_restrict_iff_l I rf fh).mpr rh)
-      ((ds_restrict_iff_l I fs fh).mpr sh) kl
+    balance [ds_prefix_mono_l, Iff.mpr, ds_restrict_iff_l, fs.1, fn0_function_l]
   obtain_dep ⟨_,_,oz,rr⟩ := hist.row_l Z root
   obtain_dep ⟨_,_,S₀,_,_,_,_,_,mW,_,model,_,_,_,_⟩ := rr
   obtain_dep ⟨_,_,jz,rr₁⟩ := hist.row_l Z last

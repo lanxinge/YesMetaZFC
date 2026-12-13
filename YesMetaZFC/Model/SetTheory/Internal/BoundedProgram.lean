@@ -44,7 +44,7 @@ theorem Sb_at_d.refs_l (K : M.Models KP) {k ω n F r i j}
 theorem Sb_bex_d.vars_l (K : M.Models KP) {ω n F r i j q}
     (h : Sb_bex_d I F r i j q) (hF : Sfm_d I ω n F) : M.mem i ω ∧ M.mem j ω := by
   obtain_dep ⟨_, _, _, _, _, _, ⟨_, _, _, a, _, _, _⟩⟩ := h
-  exact a.refs_l I K hF
+  balance [a.refs_l]
 
 theorem sb_at_rel_l (Z : M.Models ZF) {ω X R E F n H r i j f x y}
     (hF : Sfm_d I ω n F) (hH : Seval_d I X R E F n H) (h : Sb_at_d I 0 F r i j)

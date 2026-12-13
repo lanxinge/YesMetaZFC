@@ -63,12 +63,12 @@ theorem dj_copy_record_prefix_iff_l (k : M.Models KP)
     · refine forall_congr' fun i => forall_congr' fun f => forall_congr' fun c => forall_congr' fun X =>
         forall_congr' fun A => forall_congr' fun R => forall_congr' fun d => forall_congr' fun Y =>
         forall_congr' fun B => forall_congr' fun S => forall_congr' fun hf => ?_
-      exact imp_congr (val p₀.2.2.1 (inside hf)) (imp_congr (val p.2.2.1 (inside hf)) Iff.rfl)
+      balance [imp_congr, val, p₀.2.2.1, inside, p.2.2.1, Iff.rfl]
     · refine forall_congr' fun i => forall_congr' fun j => forall_congr' fun f => forall_congr' fun g' =>
         forall_congr' fun p' => forall_congr' fun q' => forall_congr' fun hf => forall_congr' fun hg => ?_
       exact imp_congr (edge p₀ m₀ (inside hf) (inside hg)) (imp_congr (edge p m (inside hf) (inside hg)) Iff.rfl)
     · refine forall_congr' fun i => forall_congr' fun f => forall_congr' fun x => forall_congr' fun y => forall_congr' fun hf => ?_
-      exact imp_congr (val p₀.2.2.2.2.1 (inside hf)) (imp_congr (val p.2.2.2.2.1 (inside hf)) Iff.rfl)
+      balance [imp_congr, val, p₀.2.2.2.2.1, inside, p.2.2.2.2.1, Iff.rfl]
   refine ⟨?_,?_⟩
   · intro h
     have inside {i f} (hf : Rd_entry_d i f J) := (h.1.2.1 i).mpr ⟨f,hf⟩
@@ -110,7 +110,7 @@ theorem Dj_copy_record_d.unique_l (Z : M.Models ZF)
     obtain_dep ⟨g,jg⟩ := (r'.1.2.1 j).mp hjβ
     have eq : f = g := by
       rcases (ob.mem hjβ).classify k.1 with zero | ⟨i,_,pre⟩ | lim
-      · exact (r.2.1 j f jf zero).trans (r'.2.1 j g jg zero).symm
+      · balance [Eq.trans, r.2.1, (r'.2.1 j g jg zero).symm]
       · obtain_dep ⟨p,ip⟩ := (r.1.2.1 i).mp (ob.transitive j hjβ i pre.predecessor_mem)
         exact Dj_copy_step_d.unique_l Z s t (r.2.2.1 i j p f ip jf pre)
           (r'.2.2.1 i j p g ((old i pre.predecessor_mem p).mp ip) jg pre)

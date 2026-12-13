@@ -37,6 +37,6 @@ theorem not_derives_iff_countermodel_l {T : Project.Theory}
     intro hn
     exact h (complete_l hExt fun M hM => Classical.byContradiction fun hs => hn ⟨M, hM, hs⟩)
   · rintro ⟨M, hM, hn⟩ h
-    exact hn (sound_l hM h)
+    balance [hn, sound_l]
 
 end YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics

@@ -23,8 +23,7 @@ set_predicate Ex_local_fields_d / ex_local_m (ω κ L X F) in M satisfies ex_loc
     (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (hl : L.freeSupport = [])
     (hx : X.freeSupport = []) (hf : F.freeSupport = []) : (ex_local_m ω κ L X F).FreeClosed := by
   simp only [ex_local_m, Definitional.Formula.FreeClosed, hw, hk, hl, hx, hf, true_and]
-  exact lr_rel_closed_l _ (ex_short_m_freeClosed _ _ _ _ rfl rfl rfl rfl) X _ hx
-    (Fin.cases hf (Fin.cases hl (Fin.cases hk (fun _ => hw))))
+  balance [lr_rel_closed_l, ex_short_m_freeClosed, Eq.refl, Fin.cases]
 
 theorem ex_local_delta_l {d} (ω κ L X F : Term d) : (ex_local_m ω κ L X F).IsDelta0 :=
   .conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..) (.conj (.mem ..) (lr_rel_delta_l ..))))

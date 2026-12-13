@@ -72,13 +72,13 @@ theorem Ra_sw_run_d.minimal_l {ω A C L T H : M.Domain}
     exact (KP.succ0_sat_l k.1 ρ (.bound 1) .newest).mp
       ((delta0_image_l e ei full (KP.succ0_delta_l (.bound 1) .newest) ρ).mpr
         ((KP.succ0_sat_l l.1 (image_env_l e ρ) (.bound 1) .newest).mpr hij))
-  refine un'.subset_of_step_l J W hw' (KP.kp_function_from_to_image_l k l e ei full hQ) zero' hTB ?_
+  refine_balance [un'.subset_of_step_l J W, KP.kp_function_from_to_image_l]
   intro i j X Y hij hi hj hXB x hx
   obtain_dep ⟨i₀, X₀, hi₀, rfl, rfl⟩ := down hi
   obtain_dep ⟨j₀, Y₀, hj₀, rfl, rfl⟩ := down hj
   obtain_dep ⟨y, hy, rfl⟩ := (full Y₀ x).mp hx
   rcases step i₀ j₀ X₀ Y₀ (succ hij) hi₀ hj₀ y hy with hyX | v
-  · exact hXB _ (mem.mpr hyX)
+  · balance [hXB, mem.mpr]
   · obtain_dep ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hy, val⟩ := v
     exact hB.2 (e u) (hXB _ (mem.mpr hu)) (e a) (e n) (e F) (e r)
       (image_ss1_formula_l k l e ei full hw hw' hF) (e i) (mem.mpr hi) (e b) (mem.mpr hb) (e s)
@@ -112,8 +112,8 @@ theorem ra_sw_value_image_l {ω A C L H : M.Domain} (hw : M.IsOmega ω) (hw' : N
     obtain_dep ⟨y, hy, rfl⟩ := (full C x).mp hx
     exact ⟨y, ⟨u₀, uH, a₀, n₀, F₀, r₀, hF₀, i₀, iw, j, jw, s₀, fs₀, hy, val.mpr hₓ⟩, rfl⟩
   · rintro ⟨y, ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hy, hₓ⟩, rfl⟩
-    exact ⟨e u, mem.mpr hu, e a, e n, e F, e r, image_ss1_formula_l k l e ei full hw hw' hF,
-      e i, mem.mpr hi, e b, mem.mpr hb, e s, KP.kp_function_from_to_image_l k l e ei full fs, mem.mpr hy, val.mp hₓ⟩
+    exact ⟨e u, mem.mpr hu, e a, e n, e F, e r, by balance [image_ss1_formula_l] ,
+      e i, mem.mpr hi, e b, mem.mpr hb, e s, by balance [KP.kp_function_from_to_image_l] , mem.mpr hy, val.mp hₓ⟩
 
 theorem Ra_sw_hull_d.transitive_image_l {ω A β C L T H : M.Domain}
     (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω)) (ob : M.IsOrdinal β) (ord : Ra_order_value_d A β C L)
@@ -123,7 +123,7 @@ theorem Ra_sw_hull_d.transitive_image_l {ω A β C L T H : M.Domain}
   · intro u hu a n F r hF i hi b hb s fs x hx hₓ
     obtain_dep ⟨y, ⟨v, hv, a₀, n₀, F₀, r₀, hF₀, i₀, hi₀, j, hj, s₀, fs₀, hy, hᵧ⟩, rfl⟩ :=
       (ra_sw_value_image_l Z W e ei full hw hw' x).mp ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, fs, hx, hₓ⟩
-    exact mem.mpr (h.2.1.2 v hv a₀ n₀ F₀ r₀ hF₀ i₀ hi₀ j hj s₀ fs₀ y hy hᵧ)
+    balance [mem.mpr, h.2.1.2]
   · exact (h.run_l Z hw ob ord).minimal_l k W e ei full hw hw'
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -133,7 +133,7 @@ theorem ma_task_space_inhabited_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvent
   refine ⟨τ₀, (hT τ₀).mpr ⟨hFn.1, hFn.2.1, fun u S huS => ?_⟩⟩
   have hSe : S = e₀ := (hφ u S).mp ((hSpec u S).mp huS).2
   subst hSe
-  exact ⟨fun x hx => False.elim (he₀ x hx), ZF.finite_countable_l I hZF hω (ZF.finite_empty_l I hZF hω he₀)⟩
+  exact ⟨fun x hx => False.elim (he₀ x hx), by balance [ZF.finite_countable_l, ZF.finite_empty_l]⟩
 
 /-- 当 `2^κ = η` 且 `|K_sq| ≤ κ`、`B_dec ≤ η` 时，任务空间 `TaskSpace` 的基数不超过 `η`。 -/
 theorem ma_task_space_card_l (hZFC : M.Models ZFC) {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -406,11 +406,11 @@ theorem ma_cofinal_schedule_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention}
     (fun α _ τ₁ τ₂ h1 h2 => by
       obtain_dep ⟨p₁, β₁, δ₁, hp₁, hc₁, hτ₁⟩ := (hΦ_denote α τ₁).mp h1
       obtain_dep ⟨p₂, β₂, δ₂, hp₂, hc₂, hτ₂⟩ := (hΦ_denote α τ₂).mp h2
-      have hp : p₁ = p₂ := hH.1.1.1.2 α p₁ p₂ hp₁ hp₂
+      have hp : p₁ = p₂ := by balance [hH.1.1.1.2]
       subst p₂
       have hβ : β₁ = β₂ := (I.injective hc₁ hc₂).1
       subst β₂
-      exact hR_fn.1.2 β₁ τ₁ τ₂ hτ₁ hτ₂)
+      balance [hR_fn.1.2])
     (fun _ τ _ h => by
       obtain_dep ⟨_, _, _, _, _, hβτ⟩ := (hΦ_denote _ τ).mp h
       exact hR_fn.output_mem_of_pairMember hβτ)
@@ -436,7 +436,7 @@ theorem ma_cofinal_schedule_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention}
         obtain_dep ⟨p₂, hc₂, hα₂⟩ := (hF_denote _ α₂).mp h2
         have hp := I.unique hc₁ hc₂
         subst p₂
-        exact hH.1.2 α₁ α₂ p₁ hα₁ hα₂)
+        balance [hH.1.2])
       (fun _ α _ h => by
         obtain_dep ⟨_, _, hαp⟩ := (hF_denote _ α).mp h
         exact hH.1.1.input_mem_of_pairMember hαp)
@@ -446,7 +446,7 @@ theorem ma_cofinal_schedule_l (hZF : M.Models ZF) {𝒞 : OrderedPairConvention}
       obtain_dep ⟨_, h2'⟩ := (hFτ_spec δ₂ α).mp h2
       obtain_dep ⟨p₁, hc₁, hα₁⟩ := (hF_denote δ₁ α).mp h1'
       obtain_dep ⟨p₂, hc₂, hα₂⟩ := (hF_denote δ₂ α).mp h2'
-      have hp : p₁ = p₂ := hH.1.1.1.2 α p₁ p₂ hα₁ hα₂
+      have hp : p₁ = p₂ := by balance [hH.1.1.1.2]
       subst p₂
       exact (I.injective hc₁ hc₂).2
     refine ⟨F_τ, hFτ_inj, fun δ α hδα => ?_⟩
@@ -566,7 +566,7 @@ theorem ma_iter_rule_l (hZF : M.Models ZF) {ω κ K_sq P_chk G_pair A_κ T_triv 
   subst B'; subst R'
   have hτeq : τ' = τ := by
     rcases hτ_spec with hτΦ | ⟨hno, rfl⟩ <;> rcases hτ' with hτ'Φ | ⟨hno', rfl⟩
-    · exact hΦ.2 α τ' τ hτ'Φ hτΦ
+    · balance [hΦ.2 α]
     · exact False.elim (hno' ⟨τ, hτΦ⟩)
     · exact False.elim (hno ⟨τ', hτ'Φ⟩)
     · rfl
@@ -683,13 +683,13 @@ theorem ma_decided_dense_l (hZFC : M.Models ZFC)
     intro α hαδ
     apply Classical.byContradiction
     intro hNotα
-    have hα_sη : M.mem α sη := hsη_ord.transitive δ hδ_sη α hαδ
+    have hα_sη : M.mem α sη := by balance [hsη_ord.transitive]
     rcases hmin α ((specBad α).mpr ⟨hα_sη, hNotα⟩) with hEq | hδα
     · have hEq := hZF.1.eq_of_same_members δ α hEq
       exact hsη_ord.wellOrder.linear.irrefl α hα_sη (hEq ▸ hαδ)
     · balance [hsη_ord.wellOrder.linear.irrefl, hsη_ord.wellOrder.linear.trans]
   have hδ_ord : M.IsOrdinal δ := hsη_ord.mem hδ_sη
-  have he_Bdec : M.mem e₀ B_dec := (hBdec e₀).mpr (ZF.fn_empty_l I_k hZF hω he₀)
+  have he_Bdec : M.mem e₀ B_dec := by balance [Iff.mpr, hBdec, ZF.fn_empty_l]
   refine hNotQ (fun D_δ V_δ p hDδ hVδ hp => ?_)
   have hStageδ := hIter.1.stages δ D_δ V_δ hDδ hVδ
   by_cases hZero : ¬ ∃ α, M.mem α δ
@@ -717,14 +717,14 @@ theorem ma_decided_dense_l (hZFC : M.Models ZFC)
         rintro rfl
         obtain_dep ⟨larger, hLarger_η, hα_larger⟩ := hηLim.2.2 α hα_δ
         rcases (hδα larger).mp hLarger_η with hLα | hSame
-        · exact KP.mem_irrefl_d hKP larger ((hη.1.1.mem hLarger_η).transitive α hα_larger larger hLα)
+        · balance [KP.mem_irrefl_d, ((hη.1.1.mem hLarger_η).transitive α hα_larger larger hLα)]
         · have heq := hZF.1.eq_of_same_members larger α hSame
           exact KP.mem_irrefl_d hKP α (heq ▸ hα_larger)
       have hδ_η : M.mem δ η := by
         rcases (hsη δ).mp hδ_sη with h | hSame
         · exact h
         · exact False.elim (hδ_ne_η (hZF.1.eq_of_same_members δ η hSame))
-      have hα_η : M.mem α η := hη.1.1.transitive δ hδ_η α hα_δ
+      have hα_η : M.mem α η := by balance [hη.1.1.transitive]
       obtain_dep ⟨A, C, hAF, hCH, hIter', hAct⟩ := row_iteration_step_l hZF hω hRule hIter hDδ hVδ
       obtain_dep ⟨D₁, V₁, hDen₁, _, _⟩ := hRule δ A C e₀ hIter'.1 hIter'.2.1 ⟨α, hδα⟩
       obtain_dep ⟨D_act, V_act, _, _, hActUniq⟩ := row_action_l hZF hω hRule hIter'.1 hIter'.2.1
@@ -736,7 +736,7 @@ theorem ma_decided_dense_l (hZFC : M.Models ZFC)
         (hDeq.trans hD1eq.symm) ▸ (hVeq.trans hV1eq.symm) ▸ hDen₁
       obtain_dep ⟨α', B_α, R_α, τ, T, hδα', hBα_A, hRα_C, hτ_spec, hStep, W, C_two, S_two, hW, hTwo, hRepr⟩ :=
         (ma_iter_rule_denote_l I_k hZF.1 Φ A_κ G_pair T_triv δ A C e₀ D_δ V_δ).mp hDenδ
-      have hαeq : α' = α := successor_predecessor_unique_l (hE := hZF.1) hδ_ord hδα' hδα
+      have hαeq : α' = α := by balance [successor_predecessor_unique_l (hE := hZF.1)]
       subst α'
       have hBα_F : Entry_d M α B_α F := ((hAF.2 α B_α).mp hBα_A).2
       have hRα_H : Entry_d M α R_α H := ((hCH.2 α R_α).mp hRα_C).2
@@ -794,13 +794,13 @@ theorem ma_decided_dense_l (hZFC : M.Models ZFC)
         · have hp₂_Fn : Fn_d I_k ω η C_chk p₂ := (hBdec p₂).mp hp₂_Bdec
           have hNoα : ¬ ∃ z, M.PairMember I_k α z p₂ := by
             rintro ⟨z, hz⟩
-            exact KP.mem_irrefl_d hKP α ((hStage_α.rows p₂ hp₂_B).domain α z hz)
+            balance [KP.mem_irrefl_d, ((hStage_α.rows p₂ hp₂_B).domain α z hz)]
           obtain_dep ⟨q', a, ha_kp, hq', hPfn', _⟩ := ZF.pfn_insert_l I_k hZF hp₂_Fn.1 hα_η hs_chk_C hNoα
           have hav : a = v := kpair_unique_l M hZF.1 ha_kp hv_kp
           subst hav
           have hqq' : q = q' := hZF.1.eq_of_same_members q q' (fun w => (hqv w).trans (hq' w).symm)
           subst hqq'
-          exact (hBdec q).mpr ⟨hPfn', ZF.finite_insert_l I_k hZF hω hp₂_Fn.2 hq'⟩
+          exact (hBdec q).mpr ⟨hPfn', by balance [ZF.finite_insert_l, hp₂_Fn.2]⟩
       exact ⟨q, hq_Dδ, hq_Bdec, hqp_Vδ⟩
     · -- 极限阶段 `δ`
       have hδLim := limit_of_non_zero_non_succ_l hZF hδ_ord hZeroNe hSucc
@@ -856,7 +856,7 @@ theorem ma_decided_equinumerous_l (hZFC : M.Models ZFC)
   have hB_eq : M.Equinumerous I_k B_dec η := by balance [b_dec_equinumerous_l]
   obtain_dep ⟨f_B, hf_B⟩ := hB_eq
   obtain_dep ⟨inc_D, hinc_D⟩ := ZF.exists_inclusionInjection hZF I_k (fun p hp => ((hDdec p).mp hp).2)
-  have hUpper : M.CardinalLessOrEqual I_k D_dec η := ZF.exists_compositionInjection hZF I_k hinc_D hf_B.1
+  have hUpper : M.CardinalLessOrEqual I_k D_dec η := by balance [ZF.exists_compositionInjection, hf_B.1]
   -- 下界：送 `α ∈ η` 至 `q_α = {⟨α, s₁⟩} ∈ D_{succ α} ∩ B_dec ⊆ D_dec`
   obtain_dep ⟨one, hone_s, hone_ω⟩ := hω.1.2 e₀ he₀ω
   have hone_κ : M.mem one κ := hωκ one hone_ω
@@ -892,14 +892,14 @@ theorem ma_decided_equinumerous_l (hZFC : M.Models ZFC)
       exact hZF.1.eq_of_same_members q₁ q₂ (fun w => (hq₁ w).trans (hq₂ w).symm))
     (fun α q hαη h => by
       obtain_dep ⟨v, hv, hq⟩ := (hF_denote α q).mp h
-      have he_fn : Fn_d I_k ω η C_chk e₀ := ZF.fn_empty_l I_k hZF hω he₀
+      have he_fn : Fn_d I_k ω η C_chk e₀ := by balance [ZF.fn_empty_l]
       have hNoα : ¬ ∃ z, M.PairMember I_k α z e₀ := fun ⟨_, _, _, hz⟩ => he₀ _ hz
       obtain_dep ⟨q', a, ha, hq', hPfn', _⟩ := ZF.pfn_insert_l I_k hZF he_fn.1 hαη hs₁_C hNoα
       have hav : a = v := kpair_unique_l M hZF.1 ha hv
       subst hav
       have hqq' : q = q' := hZF.1.eq_of_same_members q q' (fun w => (hq w).trans ⟨fun he => (hq' w).mpr (Or.inr he),
         fun hw => ((hq' w).mp hw).elim (fun hx => False.elim (he₀ w hx)) id⟩)
-      have hq_Bdec : M.mem q B_dec := hqq' ▸ (hBdec q').mpr ⟨hPfn', ZF.finite_insert_l I_k hZF hω he_fn.2 hq'⟩
+      have hq_Bdec : M.mem q B_dec := hqq' ▸ (hBdec q').mpr ⟨hPfn', by balance [ZF.finite_insert_l, he_fn.2]⟩
       obtain ⟨s_α, hs_α⟩ := KP.exists_successor hKP α
       have hsα_η : M.mem s_α η := by balance [infinite_cardinal_succ_mem_l]
       have hsα_sη : M.mem s_α sη := (hsη s_α).mpr (Or.inl hsα_η)
@@ -916,8 +916,8 @@ theorem ma_decided_equinumerous_l (hZFC : M.Models ZFC)
         (hDeq.trans hD1eq.symm) ▸ (hVeq.trans hV1eq.symm) ▸ hDen₁
       obtain_dep ⟨α', B_α, R_α, _, _, hsα', hBα_A, hRα_C, _, _, W, C_two, _, hW, hTwo, hRepr⟩ :=
         (ma_iter_rule_denote_l I_k hZF.1 Φ A_κ G_pair T_triv s_α A C e₀ D_s R_s).mp hDen_s
-      have hαeq : α' = α := successor_predecessor_unique_l (hE := hZF.1)
-        (KP.successor_isOrdinal hKP (hη.1.1.mem hαη) hs_α) hsα' hs_α
+      have hαeq : α' = α := by
+        balance [successor_predecessor_unique_l (hE := hZF.1), KP.successor_isOrdinal, hη.1.1.mem]
       subst α'
       have hBα_F : Entry_d M α B_α F := ((hAF.2 α B_α).mp hBα_A).2
       have hRα_H : Entry_d M α R_α H := ((hCH.2 α R_α).mp hRα_C).2
@@ -936,7 +936,7 @@ theorem ma_decided_equinumerous_l (hZFC : M.Models ZFC)
       have hq_Ds : M.mem q D_s := (hRepr.conditions q).mpr ⟨c, hc_C, e₀, s₁, hc_kp, hApp⟩
       have hSub_sα : M.MemberSubset s_α η := fun z hz => by
         rcases (hs_α z).mp hz with hzα | hSame
-        · exact hη.1.1.transitive α hαη z hzα
+        · balance [hη.1.1.transitive]
         · exact (hZF.1.eq_of_same_members z α hSame) ▸ hαη
       have hq_Dη : M.mem q D_η := (hIter.1.links s_α η D_s R_s D_η V_η hD_s hR_s hDη hVη hSub_sα).mem q hq_Ds
       exact (hDdec q).mpr ⟨hq_Dη, hq_Bdec⟩)

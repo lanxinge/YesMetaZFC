@@ -132,7 +132,7 @@ theorem id_generic_meets_part_l (hZF : M.Models ZF) {D J Q R S W : M.Domain}
   refine ⟨A, hAW, hUA, fun B hBW hUB => ?_⟩
   obtain_dep ⟨r, hrU, hrA, hrB⟩ := hU.directed A B hUA hUB
   have hrQ := (hU.proper r hrU).1
-  exact hW.unique_parent_l ((hQ r).mp hrQ) hBW hAW ((hR r B).mp hrB).2.2 ((hR r A).mp hrA).2.2
+  balance [hW.unique_parent_l, Iff.mp, hQ, ((hR r B).mp hrB).2.2, ((hR r A).mp hrA).2.2]
 
 theorem id_generic_decides_l (hKP : M.Models KP) {D J Q R A B : M.Domain}
     {U : M.Domain → Prop} (hId : Id_ideal_d D J) (hQ : Id_pos_carrier_d D J Q)

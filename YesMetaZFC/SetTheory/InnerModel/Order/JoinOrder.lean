@@ -39,7 +39,7 @@ theorem rw_join_end_l {X U R : M.Domain} (hu : Rp_union_d false X U) (hr : Rp_un
   constructor
   · rintro ⟨B, T, hbt, hxy⟩
     rcases hc A S B T ha hbt with h | h
-    · exact (h.2 x y hy).mp hxy
+    · balance [Iff.mp, h.2]
     · have hxyB := hb B T hbt x y hxy
       exact ⟨h.1 x hxyB.1, (h.2 x y hxyB.2).mpr ⟨hxyB.1, hxy⟩⟩
   · exact fun h => ⟨A, S, ha, h.2⟩

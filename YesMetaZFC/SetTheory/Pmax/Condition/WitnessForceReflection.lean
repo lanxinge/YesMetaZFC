@@ -55,7 +55,7 @@ theorem co_w2_forces_l (Z : M.Models ZF) {B R b ω Q F T : M.Domain}
   have closed : φ.FreeClosed := by balance [co_w2_m_freeClosed, Eq.refl]
   have vals i : Qval_d M B R B G (t i) (η.bound i) := ec _ _ (names i)
   have sat := (forcing_closed_truth_l Z O gen φ closed ⟨t,fun _ => B⟩ η vals).mp ⟨b,gb,forces⟩
-  exact (co_w2_sat_l K ψ η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp sat
+  balance [Iff.mp _ sat, co_w2_sat_l]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_WitnessForceTruth
@@ -191,7 +191,7 @@ theorem co_witness_root_pull_l (e : N.Domain → M.Domain)
       (Fin.cases ik (Fin.cases ij (Fin.cases ic fun i => i.elim0)))))))
   have it := (co_base_iter_hc_l CM (A := e A) wf hw hΩ zero (co_condition_base_of_l Z wf hw S) pr ops codes).mpr S.iterable
   have it' := (kh_hmem_elem_l Z W e elem (hΩ'.isCardinal W J) A co_iterable_hc_m v').mpr (align'.symm ▸ it)
-  exact co_condition_base_make_l W wf' hw' base ((co_base_iter_hc_l CN wf' hw' hΩ' zero' base pr' ops' codes').mp it')
+  balance [co_condition_base_make_l, Iff.mp, co_base_iter_hc_l]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_WitnessElementary

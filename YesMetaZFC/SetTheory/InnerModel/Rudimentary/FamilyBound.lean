@@ -127,7 +127,7 @@ theorem rd_family_bound_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d
     rt_pair_to_opair_l p₁ p₂ ha hb hp
   have triple {a b c t} (ha : M.mem a U) (hb : M.mem b U) (hc : M.mem c U) (ht : Rd_triple_d t a b c) : M.mem t T := by
     obtain_dep ⟨q, hq, ht⟩ := ht
-    exact incl t (rt_pair_to_opair_l p₃ p₄ (u₂ a (u₁ a ha)) (pair hb hc hq) ht)
+    balance [incl, rt_pair_to_opair_l, u₂, u₁, pair]
   have entry {a x y} (ha : M.mem a U) (h : Rd_entry_d x y a) := rd_entry_transitive_l hu ha h
   refine ⟨T, hTC, ?_, old, ?_⟩
   · intro t ht x hx
@@ -138,10 +138,10 @@ theorem rd_family_bound_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d
   · intro k a b c t ha hb hc ht
     cases k with
     | pair => exact ht.elim (fun h => h ▸ old a ha) (fun h => h ▸ old b hb)
-    | diff => exact old t (hu a ha t ht.1)
+    | diff => balance [old, hu, ht.1]
     | prod =>
       obtain_dep ⟨x, y, hx, hy, hp⟩ := ht
-      exact incl t (u₄ t (u₃ t (pair (hu a ha x hx) (hu b hb y hy) hp)))
+      balance [incl, u₄, u₃, pair, hu]
     | mid =>
       obtain_dep ⟨x, y, z, hy, he, hp⟩ := ht
       balance [triple, (entry hb he).1, hu, (entry hb he).2]
@@ -152,7 +152,7 @@ theorem rd_family_bound_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d
     | range => obtain_dep ⟨x, he⟩ := ht; exact old t (entry ha he).2
     | mem =>
       obtain_dep ⟨x, y, hx, hy, _, hp⟩ := ht
-      exact incl t (u₄ t (u₃ t (pair (hu a ha x hx) (hu a ha y hy) hp)))
+      balance [incl, u₄, u₃, pair, hu]
     | fibers =>
       obtain_dep ⟨y, hy, hf⟩ := ht
       exact (hT t).mpr (Or.inr ((hF t).mpr ⟨a, y, ha, hu b hb y hy, hf⟩))
@@ -163,7 +163,7 @@ theorem rd_family_bound_l (hKP : M.Models KP) {C U : M.Domain} (hC : Rd_closed_d
     | triple =>
       rcases ht with hs | ⟨q, hq, ht⟩
       · exact incl t (u₄ t (u₃ t (u₂ t (p₁ a a t ha ha (fun z => (hs z).trans ⟨Or.inl, fun h => h.elim id id⟩)))))
-      · exact incl t (u₄ t (p₃ a q t (u₂ a (u₁ a ha)) (pair hb hc hq) ht))
+      · balance [incl, u₄, p₃, u₂, u₁, pair]
     | adj => exact ht.elim (fun h => h ▸ old a ha) (fun hp => incl t (u₄ t (u₃ t (pair hb hc hp))))
     | fiber => exact old t (entry ha ht).1
 

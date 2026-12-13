@@ -143,7 +143,7 @@ theorem js_successor_in_l (hM : M.Models KPi) {C a b p q : M.Domain} (hC : Rd_cl
   have hRes : M.IsRestrictionOf (kp_pair_l hKP) H F a := by
     refine ⟨fun z hz => ?_, fun x y => (rd_entry_insert_l hH hr x y).trans ?_⟩
     · rcases (hH z).mp hz with hz | he
-      · exact old.1 z hz
+      · balance [old.1]
       · exact he.symm ▸ ⟨b, p, hr⟩
     · constructor
       · rintro (h | ⟨he, he'⟩)
@@ -154,8 +154,8 @@ theorem js_successor_in_l (hM : M.Models KPi) {C a b p q : M.Domain} (hC : Rd_cl
         rcases (hs x).mp hxa with hxb | hxb
         · exact Or.inl ((old.2 x y).mpr ⟨hxb, hxy⟩)
         · have he := hKP.1.eq_of_same_members x b hxb; subst x
-          exact Or.inr ⟨rfl, cert.function.2.2 b hbA y (cert.function.bound_l hxy).2 p
-            (cert.function.bound_l root).2 hxy root⟩
+          exact Or.inr ⟨rfl, by
+            balance [cert.function.2.2, (cert.function.bound_l hxy).2, (cert.function.bound_l root).2]⟩
   have eq := gRes.eq hKP.1 hRes
   subst G
   have op := rw_op_insert_in_l hKP hC hc hTC cert.trans ρ (rw_op_read_l hKP ρ cert.trans hwT hw)

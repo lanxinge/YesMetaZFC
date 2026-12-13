@@ -150,7 +150,7 @@ theorem Smap_d.finite_sat_l {ω c d A R B S j b E D F n r s t : M.Domain}
   obtain ⟨E₀, hE₀⟩ := ZF.exists_functionSpace hZF I ω A
   obtain ⟨D₀, hD₀⟩ := ZF.exists_functionSpace hZF I ω B
   have agree : Senv_agree_d I b f s := fun i x hi => (fill.2 i x).trans
-    ⟨fun h => h.2.elim And.right (fun h => (h.1 hi).elim), fun h => ⟨hω.transitive (ZF.modelsKP hZF) b hb i hi, Or.inl ⟨hi, h⟩⟩⟩
+    ⟨fun h => h.2.elim And.right (fun h => (h.1 hi).elim), fun h => ⟨by balance [hω.transitive, ZF.modelsKP] , Or.inl ⟨hi, h⟩⟩⟩
   have agree' : Senv_agree_d I b g t := by
     intro i y hi
     obtain_dep ⟨x, hx, hix⟩ := hs.2.1 i hi
@@ -265,8 +265,8 @@ theorem Fb_program_d.read_l (hZF : M.Models ZF) {ω b n L F : M.Domain} (hω : M
       obtain ⟨rfl, rfl⟩ := I.injective ha (e.symm ▸ ha')
       exact ⟨hi, hj⟩
     obtain_dep ⟨i', hi, j', hj, hs | hs | hs | hs⟩ := row r c hc
-    · exact finish hi hj hs
-    · exact finish hi hj hs
+    · balance [finish]
+    · balance [finish]
     · exact finish hi hj hs.1
     · exact finish hi hj hs.1
 
@@ -299,7 +299,7 @@ theorem se_update0_l (hKP : M.Models KP) {b A f i x g : M.Domain}
   · intro hy
     have bound : M.mem j b ∧ M.mem y A := hy.elim (fun ⟨rfl, rfl⟩ => ⟨hi, hx⟩) (fun h => hf.bound_l h.2)
     exact (h j bound.1 y bound.2).mpr hy
-  · exact ⟨fn0_of_function_l hKP (h.function_l _ (fn0_function_l hKP hf) hi hx), fun j _ y _ => h.2 j y⟩
+  · exact ⟨by balance [fn0_of_function_l, h.function_l, fn0_function_l] , fun j _ y _ => h.2 j y⟩
 
 variable (hE : Extensional M) (k : Nat) in
 set_predicate Fv_arg_d / fv_arg_m (b A R E C H f i j) in M using hE, k :=
@@ -387,18 +387,18 @@ theorem fv_arg_l (hKP : M.Models KP) {b A R E n C H f i j : M.Domain}
   · exact ⟨fun ⟨Y, _, Z, _, hY, hZ, h⟩ => ⟨Y, Z, hY, hZ, h⟩,
       fun ⟨Y, Z, hY, hZ, h⟩ => ⟨Y, (hH.bound_l hY).2, Z, (hH.bound_l hZ).2, hY, hZ, h⟩⟩
   · exact ⟨fun ⟨Y, _, hY, x, hx, g, _, hg, h⟩ =>
-      ⟨Y, hY, x, g, hx, (se_update0_l hKP (fn0_of_function_l hKP fn) hi hx).mp hg, h⟩,
+      ⟨Y, hY, x, g, hx, by balance [Iff.mp, se_update0_l, fn0_of_function_l] , h⟩,
       fun ⟨Y, hY, x, g, hx, hg, h⟩ => ⟨Y, (hH.bound_l hY).2, hY, x, hx, g, rows j Y hY g h,
-        (se_update0_l hKP (fn0_of_function_l hKP fn) hi hx).mpr hg, h⟩⟩
+        by balance [Iff.mpr, se_update0_l, fn0_of_function_l] , h⟩⟩
 
 theorem fv_node_l (hKP : M.Models KP) {b A R E n C H c f r : M.Domain}
     (hE : M.IsFunctionSpace (kp_pair_l hKP) E b A) (hf : M.mem f E) (hc : Fb_node_d hKP b r c)
     (hH : Fn0_d n C H) (rows : ∀ r Y, Rd_entry_d r Y H → M.MemberSubset Y E) :
     Fv_node_d hKP b A R E C H c f ↔ Snode_d (kp_pair_l hKP) A R H c f := by
-  refine ⟨fun ⟨k, i, hi, j, _, hs, h⟩ => ⟨k, i, j, hs, (fv_arg_l hKP hE hf hi hH rows k.val).mp h⟩, ?_⟩
+  refine ⟨fun ⟨k, i, hi, j, _, hs, h⟩ => ⟨k, i, j, hs, by balance [Iff.mp, fv_arg_l, k.val]⟩, ?_⟩
   rintro ⟨k, i, j, hs, h⟩
   obtain_dep ⟨hi, hj⟩ := hc.operands_l hKP hs
-  exact_pack ⟨k, i, hi, j, hj, hs, (fv_arg_l hKP hE hf hi hH rows k.val).mpr h⟩
+  exact_pack ⟨k, i, hi, j, hj, hs, by balance [Iff.mpr, fv_arg_l, k.val]⟩
 
 theorem fv_eval_of_l (hZF : M.Models ZF) {ω b A R E n L F C H : M.Domain}
     (hω : M.IsOmega ω) (program : Fb_program_d (ZF.modelsKP hZF) ω b n L F)
@@ -432,8 +432,7 @@ theorem Fv_eval_d.seval_l (hZF : M.Models ZF) {ω b A R E n L F C H : M.Domain}
   have node := h.2 r hr c hc Y (h.1.bound_l hrY).2 hrc hrY
   refine ⟨P, hP, fun f => ?_⟩
   have read : M.mem f Y ↔ M.mem f E ∧ Snode_d I A R H c f :=
-    ⟨fun hf => ⟨node.1 f hf, (fv_node_l (ZF.modelsKP hZF) hE (node.1 f hf)
-      (program.2.2.2 r hr c hc hrc) h.1 rows).mp ((node.2 f (node.1 f hf)).mp hf)⟩,
+    ⟨fun hf => ⟨node.1 f hf, by balance [Iff.mp, fv_node_l, node.1, program.2.2.2, h.1, node.2]⟩,
       fun ⟨hf, ht⟩ => (node.2 f hf).mpr ((fv_node_l (ZF.modelsKP hZF) hE hf
         (program.2.2.2 r hr c hc hrc) h.1 rows).mpr ht)⟩
   apply read.trans
@@ -527,7 +526,7 @@ theorem Fw_cert_d.witness_l (hZF : M.Models ZF) {ω c A R J u a i s x n b l L F 
   have same := ssat_spaces_l I hZF (R := R) hF bound hE₀ hE (hω.transitive (ZF.modelsKP hZF) b program.1) (fun _ h => h) hr
     ((hE₀ g).mpr gn) ((hE t).mpr (fn0_function_l (ZF.modelsKP hZF) env.1))
     ((fw_env_read_l (ZF.modelsKP hZF) (hω.transitive (ZF.modelsKP hZF) b program.1) hf hg gn env.1).mp env)
-  exact_pack ⟨n, f, g, hn, fn0_function_l (ZF.modelsKP hZF) hs, hf, hg,
+  exact_pack ⟨n, f, g, hn, by balance [fn0_function_l] , hf, hg,
     (satisfies_decode_l I hZF.1 hm ⟨code, hF, hr⟩ hE₀).mpr (same.mpr ((ev.truth_l hZF hω program hE hr).mp ht))⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -64,7 +64,7 @@ theorem Smap_d.countable_factor_l {ω a c d D X R Y S j σ k ι T : M.Domain}
   have comm x y z (hxy : Rd_entry_d x y k) (hyz : Rd_entry_d y z j) : Rd_entry_d x z σ :=
     (hj.entry_l hZF hω hX hY hm hn (dx x (fn.bound_l hxy).1) hyz hk).mp hxy
   -- 交换三角形恢复全部内部公式的初等性，传递种子给出指定值的一致性。
-  refine_pack ⟨hkX, hDX, hTX, smap_factor_l I hZF hσ hj (fn0_function_l (ZF.modelsKP hZF) fn) comm,
+  refine_pack ⟨hkX, hDX, hTX, by balance [smap_factor_l, fn0_function_l, ZF.modelsKP] ,
     ⟨η, hη, bound⟩, fun x y hxy hy => ?_⟩
   obtain_dep ⟨z, hz, hxz⟩ := fn.2.1 x (hσ.1.1.input_mem_of_pairMember hxy)
   obtain_dep ⟨v, _, hzv⟩ := hj.1.1.2.2 z hz

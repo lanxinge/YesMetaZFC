@@ -124,7 +124,7 @@ theorem ep_ordinal_height_l (z : M.Models ZF) {ω κ δ O e : M.Domain}
       obtain_dep ⟨hi,fd⟩ := (rf.2 i d).mp id
       exact (lim.1.mem (ff.output_mem_of_pairMember βc)).transitive d
         (fi.2 i (ff.input_mem_of_pairMember fd) β hβ hi d c fd βc) a ad⟩
-  exact_pack ⟨R,g,f,C,relation,⟨g,coll,range⟩,bg,fun _ _ _ _ => read,comp,bij,normal,oc_enum_club_l z lim subC bij normal⟩
+  exact_pack ⟨R,g,f,C,relation,⟨g,coll,range⟩,bg,fun _ _ _ _ => read,comp,bij,normal,by balance [oc_enum_club_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_0_OrdinalHeight
@@ -307,7 +307,7 @@ theorem Et_flat_d.ordinal_height_l (z : M.Models ZF)
     obtain_dep ⟨x,hx,xy⟩ := bg.2 y (reg.1.1.transitive a (bg.1.1.output_mem_of_pairMember ba) y hy)
     have px := (ps x).mpr ⟨hx,(iso x b y a xy ba).mpr hy⟩
     exact ⟨x,px,(vr.2 x y).mpr ⟨px,xy⟩⟩
-  exact ZF.ordinal_image_bound_l I z inf.1.1 sz vfa onto
+  balance [ZF.ordinal_image_bound_l, inf.1.1]
 
 /-- 在原相对层的序数截口上，连续性和高度适用于实际取值商的全部序数值。 -/
 theorem ep_height_l (z : M.Models ZF)

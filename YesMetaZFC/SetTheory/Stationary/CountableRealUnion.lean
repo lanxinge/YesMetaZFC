@@ -252,8 +252,8 @@ theorem cr_rank_stage_real_l (hE : E.Models ZF)
     exact (h.carrier a).mpr ⟨ZF.v_mono_l I Z s.rank h.rank (lim.1.transitive s.height δm) a aV,data⟩
   obtain_dep ⟨cover,H,hH,readH⟩ := cr_rank_ground_generic_l hZFC h hE e inj full lim quot ib rank nb model td rel
     t hT tc.1 QT incl
-  let B₀ : (rt_model_l D nd).Domain := ⟨e B,cover _ ((image_member_l e inj full).mpr BT)⟩
-  let F₁ : (rt_model_l D nd).Domain := ⟨e F₀,cover _ ((image_member_l e inj full).mpr FT)⟩
+  let B₀ : (rt_model_l D nd).Domain := ⟨e B,by balance [cover, Iff.mpr, image_member_l]⟩
+  let F₁ : (rt_model_l D nd).Domain := ⟨e F₀,by balance [cover, Iff.mpr, image_member_l]⟩
   let H₁ : (rt_model_l D nd).Domain := ⟨H,hH⟩
   let σ : Env (rt_model_l D nd) 2 := ⟨Fin.cases H₁ (fun _ => F₁),fun _ => H₁⟩
   let χ : UnarySchema 2 := { code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3)) }

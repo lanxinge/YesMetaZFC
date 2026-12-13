@@ -51,7 +51,7 @@ theorem Spred_s0map_d.low_relation_l {A B Q : M.Domain} (cl : Rd_closed_d X)
     have wb := (g.mem_l k sx sy zw ab).mp za
     exact (g.inject.2 z w w zw (pair w (sub w wb))).symm ▸ wb
   · intro zb
-    exact (g.mem_l k sx sy (pair z (sub z zb)) ab).mpr zb
+    balance [Iff.mpr, g.mem_l, pair, sub]
 
 end Low
 

@@ -54,7 +54,7 @@ theorem Senv_update_d.function_l {V X f i x g} (h : Senv_update_d I f i x g)
   · rfl
   · exact (he' he).elim
   · exact (he he').elim
-  · exact hf.1.2 j a b ha hb
+  · balance [hf.1.2]
 
 /-- 更新模型内赋值并核验函数域和值域；变量域不必是外部可数集。 -/
 theorem senv_update_exists_l (hZF : M.Models ZF) {V X f i x}
@@ -85,7 +85,7 @@ theorem senv_update_exists_l (hZF : M.Models ZF) {V X f i x}
       · rfl
       · exact (hji' hji).elim
       · exact (hji hji').elim
-      · exact hf.1.2 j y z hy hz)
+      · balance [hf.1.2])
     (fun j y _ hy => ((hφ j y).mp hy).elim (fun h => h.2.symm ▸ hx) (fun h => hf.output_mem_of_pairMember h.2))
   refine ⟨g, ⟨hg.1.1, fun j y => (he j y).trans ?_⟩, hg⟩
   rw [hφ j y]
@@ -150,7 +150,7 @@ theorem sfm_append_l (hZF : M.Models ZF) {ω n F c} (hω : M.IsOmega ω)
   obtain_dep ⟨G, hG, he⟩ := hF.2.1.exists_append (ZF.modelsKP hZF) I (hω.members_areOrdinals (ZF.modelsKP hZF) l hlω) hl (value := c)
   refine ⟨l, G, hl, ⟨hlω, hG, fun i a ha => ?_⟩, he⟩
   rcases (he i a).mp ha with ha | ⟨rfl, rfl⟩
-  · exact hF.2.2 i a ha
+  · balance [hF.2.2]
   · exact hc
 
 end YesMetaZFC.SetTheory.Internal
@@ -219,7 +219,7 @@ theorem seval_op_l (hE : Extensional M) (ρ : Env M 4) :
   funext H Y
   exact propext (by
     simp only [schema_read, seval_s]
-    exact seval_step_sat_l I hE ((ρ.push H).push Y) _ _ _ _ _ _)
+    balance [seval_step_sat_l])
 
 noncomputable def Seval_d (X R E F n H : M.Domain) : Prop :=
   M.IsRecursiveSequence I (Seval_step_d I X R E F) H n
@@ -266,8 +266,7 @@ theorem seval_step_of_sep_l (ext : Extensional M) (sep : Sep_schema_d M) (X R E 
   exact ⟨Y, fun f => (hY f).trans (and_congr_right fun _ => readₛ seval_at_sat_l I ext (ρ.push f) _ _ _ _ _)⟩
 
 theorem seval_step_exists_l (hZF : M.Models ZF) (X R E F H : M.Domain) :
-    ∃ Y, Seval_step_d I X R E F H Y :=
-  seval_step_of_sep_l I hZF.1 (ZF.separates_l hZF) X R E F H
+    ∃ Y, Seval_step_d I X R E F H Y := by balance [seval_step_of_sep_l, ZF.separates_l, hZF.1]
 
 theorem seval_step_unique_l (hE : Extensional M) {X R E F H Y Z}
     (h : Seval_step_d I X R E F H Y) (k : Seval_step_d I X R E F H Z) : Y = Z :=
@@ -282,8 +281,8 @@ theorem seval_class_l (hZF : M.Models ZF) (X R E F : M.Domain) :
 /-- 每个内部序数长度的真值表实际存在；算子的全定义性已由分离证明。 -/
 theorem seval_exists_l (hZF : M.Models ZF) (X R E F : M.Domain) {n} (hn : M.IsOrdinal n) :
     ∃ H, Seval_d I X R E F n H := by
-  have ho : (seval_s (𝒞 := 𝒞)).denote (seval_env_l X R E F) = Seval_step_d I X R E F :=
-    seval_op_l I hZF.1 (seval_env_l X R E F)
+  have ho : (seval_s (𝒞 := 𝒞)).denote (seval_env_l X R E F) = Seval_step_d I X R E F := by
+    balance [seval_op_l, hZF.1]
   have hc : M.IsClassFunctionOnTransfiniteSequences I
       ((seval_s (𝒞 := 𝒞)).denote (seval_env_l X R E F)) := by
     rw [ho]
@@ -293,8 +292,8 @@ theorem seval_exists_l (hZF : M.Models ZF) (X R E F : M.Domain) {n} (hn : M.IsOr
 
 theorem seval_unique_l (hZF : M.Models ZF) {X R E F n H J}
     (hH : Seval_d I X R E F n H) (hJ : Seval_d I X R E F n J) : H = J := by
-  have ho : (seval_s (𝒞 := 𝒞)).denote (seval_env_l X R E F) = Seval_step_d I X R E F :=
-    seval_op_l I hZF.1 (seval_env_l X R E F)
+  have ho : (seval_s (𝒞 := 𝒞)).denote (seval_env_l X R E F) = Seval_step_d I X R E F := by
+    balance [seval_op_l, hZF.1]
   have hc : M.IsClassFunctionOnTransfiniteSequences I
       ((seval_s (𝒞 := 𝒞)).denote (seval_env_l X R E F)) := by
     rw [ho]
@@ -457,7 +456,7 @@ theorem ssat_exists_l (hZF : M.Models ZF) {ω X R E F n H r c i j f}
     have he := hH.1.2.1.2 j A' A hA' hA
     exact ⟨x, g, hx, hg, (ssat_value_l I hZF hH hA g).mpr (he ▸ hh)⟩
   · rintro ⟨x, g, hx, hg, hh⟩
-    exact_pack ⟨hf, A, hA, x, g, hx, hg, (ssat_value_l I hZF hH hA g).mp hh⟩
+    exact_pack ⟨hf, A, hA, x, g, hx, hg, by balance [Iff.mp, ssat_value_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -492,10 +491,10 @@ theorem sfm_node_kp_l (kp : M.Models KP) {ω P Q r c} (hω : M.IsOmega ω)
     obtain_dep ⟨a, o, ho, ha, hc⟩ := h
     exact (hQ c).mpr ⟨o, num_mem_l kp.1 hω ho, a, (hP a).mpr ⟨i, hi, j, hj, ha⟩, hc⟩
   rcases hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
-  · exact op hs hi hj
-  · exact op hs hi hj
-  · exact op hs (hω.transitive kp r hr i hi) (hω.transitive kp r hr j hj)
-  · exact op hs hi (hω.transitive kp r hr j hj)
+  · balance [op]
+  · balance [op]
+  · balance [op, hω.transitive]
+  · balance [op, hω.transitive]
 
 theorem sfm_node_mem_l (hZF : M.Models ZF) {ω P Q r c} (hω : M.IsOmega ω)
     (hP : M.IsCartesianProduct I P ω ω) (hQ : M.IsCartesianProduct I Q ω P)
@@ -687,7 +686,7 @@ theorem Senv_fill_d.function_l {ω X u n s f} (hf : Senv_fill_d I ω u n s f)
   intro i x y hx hy
   rcases ((hf.2 i x).mp hx).2 with ⟨hn, hx⟩ | ⟨hn, rfl⟩ <;>
     rcases ((hf.2 i y).mp hy).2 with ⟨hn', hy⟩ | ⟨hn', rfl⟩
-  · exact hs.1.2 i x y hx hy
+  · balance [hs.1.2]
   · exact (hn' hn).elim
   · exact (hn hn').elim
   · rfl
@@ -714,7 +713,7 @@ theorem senv_fill_exists_l (hZF : M.Models ZF) {ω X u n s}
     intro i _ x y hx hy
     rcases (hφ i x).mp hx with ⟨hi, hx⟩ | ⟨hi, rfl⟩ <;>
       rcases (hφ i y).mp hy with ⟨hi', hy⟩ | ⟨hi', rfl⟩
-    · exact hs.1.2 i x y hx hy
+    · balance [hs.1.2]
     · exact (hi' hi).elim
     · exact (hi hi').elim
     · rfl) (by

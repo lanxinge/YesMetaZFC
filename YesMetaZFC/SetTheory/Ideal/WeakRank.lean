@@ -204,9 +204,9 @@ theorem id_weak_precipitous_rel_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)
       refine .intro f fun g gf => ?_
       obtain_dep ⟨j,_,gj⟩ := rank.2.1 (e g.val) (inC g)
       have sgf := (read g.val f.val).mpr ⟨g.property,f.property,gf⟩
-      exact ih j (down j i (e g.val) (e f.val) gj fi sgf) g gj
+      balance [ih j, down, e, g.val, f.val]
   refine ⟨fun f => ?_⟩
   obtain_dep ⟨i,_,fi⟩ := rank.2.1 (e f.val) (inC f)
-  exact acc i f fi
+  balance [acc]
 
 end YesMetaZFC.SetTheory.Ideal

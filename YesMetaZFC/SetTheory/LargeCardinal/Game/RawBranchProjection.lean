@@ -35,7 +35,7 @@ theorem Tg_raw_request_d.play_value_l (hKP : M.Models KP)
   obtain_dep ⟨nc,ρ,eq,issued,_⟩ := request.read_l I hKP en
   obtain_dep ⟨fn,t,played,graph⟩ := prior
   obtain_dep ⟨n',x',point',image,val⟩ := (graph i y (fn.bound_l actual).1 (fn.bound_l actual).2).mp actual
-  have same : n' = n := request.numbers.injection.1.1.2 i n' n point' point
+  have same : n' = n := by balance [request.numbers.injection.1.1.2]
   subst n'
   have fs := request.context.finite_l nx en
   let J := rt_pair_l fs.transitive nc en fs.pair
@@ -187,7 +187,7 @@ theorem Tg_raw_iteration_d.archive_transport_l
   have graph := (common.layer_image_l (ZF.modelsKP hZF) model.2.1 target.ext
     numbers state.request.numbers trans omegaU).2
   exact_pack ⟨ni'.val,xi'.val,(graph i ni'.val).mpr ⟨n,point,in'⟩,in',ix',
-    (rf_val_native_l I state.model.2.1 ey ni' xi' sn').mpr moved⟩
+    by balance [Iff.mpr, rf_val_native_l, state.model.2.1]⟩
 
 /-- 任一真实有限档案像的取值，都来自原对局同指标字母在同一根腿下的像。 -/
 theorem Tg_raw_iteration_run_d.archive_real_l

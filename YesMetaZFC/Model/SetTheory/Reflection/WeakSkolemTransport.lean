@@ -92,7 +92,7 @@ theorem sfm_atmost_l (hZF : M.Models ZF) {ω n F i r} (hω : M.IsOmega ω)
     exact (read hz hv hw).mp (h z w hz hw) hvT
   · intro h z v hz hv
     obtain_dep ⟨w, hw, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hi hz
-    exact (read hz hw hv).mpr (h z w hz hw)
+    balance [Iff.mpr, read, h]
 
 /-- 唯一见证沿任意内部初等图保持；正向使用全称程序，逆向只用单射性。 -/
 theorem Smap_d.wsk_unique_l (hZF : M.Models ZF) {ω c d X R Y S j a i n F r l s t u v x y}
@@ -143,7 +143,7 @@ theorem Smap_d.wsk_unique_exists_l (hZF : M.Models ZF) {ω c d X R Y S j a i n F
   constructor
   · rintro ⟨x, hx⟩
     obtain_dep ⟨y, _, hxy⟩ := h.1.1.2.2 x hx.1
-    exact ⟨y, (h.wsk_unique_l I hZF hω hX hY ha hi hn hs ht hst hu hxy).mp hx⟩
+    exact ⟨y, by balance [Iff.mp, h.wsk_unique_l]⟩
   · rintro ⟨y, hy⟩
     obtain_dep ⟨E, hE⟩ := ZF.exists_functionSpace hZF I ω X
     obtain_dep ⟨K, hK⟩ := ZF.exists_functionSpace hZF I ω Y

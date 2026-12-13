@@ -37,6 +37,6 @@ theorem transform_positive_derives : Derives intrinsic_zfc_theory []
   rw [forallNatural_satisfies]
   intro root hr
   rw [implication_satisfies, horn_satisfies, hornAt_satisfies]
-  exact transform_positive h𝒩 hr
+  balance [transform_positive]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

@@ -85,7 +85,7 @@ theorem nm_quotient_l {ω κ ℓ U S G X A R : M.Domain} (hw : M.IsOmega ω)
       have term := (terms t).mp ht
       have ⟨f,s,_,ts,_⟩ := term
       refine (eqv t t).mpr ⟨ht,ht,κ,measure.ultra.1.2.1,f,s,f,s,ts,ts,fun p _ _ _ x y ex ey => ?_⟩
-      exact (ids x y).mpr ⟨nm_eval_mem_l Z funs term ex,nm_eval_unique_l Z space funs term ex ey⟩
+      exact (ids x y).mpr ⟨nm_eval_mem_l Z funs term ex,by balance [nm_eval_unique_l]⟩
     · intro s t st
       obtain_dep ⟨hs,ht,H,hH,f,v,g,w,sv,tw,read⟩ := (eqv s t).mp st
       refine (eqv t s).mpr ⟨ht,hs,H,hH,g,w,f,v,tw,sv,fun p pl ct cs x y ex ey => ?_⟩
@@ -102,7 +102,7 @@ theorem nm_quotient_l {ω κ ℓ U S G X A R : M.Domain} (hw : M.IsOmega ω)
     · rintro ⟨f,v,g,w,sv,tw,read⟩
       exact_pack ⟨f,v,g,w,sv,tw,fun p pl cs ct x y ex ey => (mem x y).mpr
         ⟨nm_eval_mem_l Z funs ((terms s).mp hs) ex,nm_eval_mem_l Z funs ((terms t).mp ht) ey,
-          read p pl cs ct x y ex ey⟩⟩
+          by balance [read]⟩⟩
     · rintro ⟨f,v,g,w,sv,tw,read⟩
       exact_pack ⟨f,v,g,w,sv,tw,fun p pl cs ct x y ex ey => ((mem x y).mp (read p pl cs ct x y ex ey)).2.2⟩
   have changeEdge {s t u v : M.Domain} (su : Rd_entry_d s u E) (tv : Rd_entry_d t v E)

@@ -101,7 +101,7 @@ theorem Tg_archive_trace_d.columns_l (I : kpair_convention_l.Interpretation M) (
     · exact eq.symm ▸ below
   obtain_dep ⟨l',V',g',next,_,carry⟩ := move s.X s.R s.A s.π s.L l φ s.U V Γ g same low
   exact_pack ⟨s,code,model,saved,numbers,roots,l',φ,V',Γ,g',next,
-    carry s.w s.q γ m view h₁ member keep⟩
+    by balance [carry]⟩
 
 variable (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)

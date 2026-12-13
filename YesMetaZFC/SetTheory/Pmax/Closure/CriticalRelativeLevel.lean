@@ -188,7 +188,7 @@ theorem cl_relative_source_l {ω x c S α D : M.Domain} (hw : M.IsOmega ω)
   let b : N.Domain := ⟨x,xD⟩
   have rc : Rc_read_d I (e w) (e b) c := ew.symm ▸ code
   obtain_dep ⟨y,_,ey⟩ := rc_read_pull_l W Z e ei ef (b := b) ow rc
-  exact_pack ⟨tr,ja_countable_l CM hw trS oa smallS smallα lev,ey ▸ y.property,d,R,src,nZ⟩
+  exact_pack ⟨tr,by balance [ja_countable_l] ,ey ▸ y.property,d,R,src,nZ⟩
 
 /-- 用相对层的实码恢复原根，再对同一历史应用实际小坍缩及解析秩。 -/
 theorem cl_relative_critical_l {ω Ω z c X R κ J P α T Q G H γ x S η D : M.Domain}

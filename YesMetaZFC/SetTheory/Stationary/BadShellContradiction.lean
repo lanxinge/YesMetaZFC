@@ -47,7 +47,7 @@ theorem bh_bad_image_l {ω δ κ L V R A V₀ N S B i κ' K U E Z K' U' E' Z' : 
   let φ : Formula 1 6 := bh_bad_m (𝒞 := kpair_convention_l)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
   let ρ : Env 𝒱 6 := ⟨Fin.cases z (Fin.cases e (Fin.cases u (Fin.cases v (Fin.cases k (fun _ => w))))),fun _ => z⟩
-  have truth : Formula.satisfies ρ φ := (bh_bad_sat_l J source.1 ρ _ _ _ _ _ _).mpr inside
+  have truth : Formula.satisfies ρ φ := by balance [Iff.mpr, bh_bad_sat_l, source.1]
   have rr := (rr_truth_native_l I mv.1.2.1 φ (by simp -implicitDefEqProofs [φ]) ρ.bound).mpr
     ((smem_formula_l I mv nv φ ρ).mp truth)
   have values : (fun j => (ρ.bound j).val) =

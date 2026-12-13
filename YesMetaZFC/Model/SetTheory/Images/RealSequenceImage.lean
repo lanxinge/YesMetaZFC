@@ -30,7 +30,7 @@ theorem Rs_pack_d.image_l (z : M.Models ZF) (z' : N.Models ZF)
     exact (ei (oc_pair_unique_l J z' (oc_pair_image_l z z' e ei ef p) h)) ▸ p
   have cell (i k : M.Domain) : Rs_cell_d I s i k ↔ Rs_cell_d J (e s) (e i) (e k) := by
     refine ⟨fun ⟨r,j,y,ir,jy,jyk⟩ => ⟨e r,e j,e y,(ed i r s).mp ir,(ed j y r).mp jy,
-      oc_pair_image_l z z' e ei ef jyk⟩,?_⟩
+      by balance [oc_pair_image_l]⟩,?_⟩
     rintro ⟨r,j,y,ir,jy,jyk⟩
     obtain_dep ⟨i₀,r₀,ir₀,eq,rfl⟩ := pull ir
     have ei₀ := ei eq

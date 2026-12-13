@@ -41,9 +41,9 @@ theorem models (hℳ : Theory.Models ℳ theory) :
 /-- 原理论全部公理的实际纯翻译，在任意裸 ZFC 模型中成立。 -/
 theorem translated_models (hℳ : Theory.Models ℳ theory) :
     Theory.Models ℳ (_root_.YesMetaZFC.Automation.RelationalTranslation.theory
-      PureCompletedStage.interpretation intrinsic_zfc_theory) :=
-  (_root_.YesMetaZFC.Automation.RelationalTranslation.models_iff
-    (PureCompletedStage.functional hℳ) intrinsic_zfc_theory).mpr (models hℳ)
+      PureCompletedStage.interpretation intrinsic_zfc_theory) := by
+  balance [Iff.mpr, _root_.YesMetaZFC.Automation.RelationalTranslation.models_iff,
+    PureCompletedStage.functional, models]
 
 /-- 任意原理论模型中的子集符号都满足其原定义。 -/
 theorem source_subset {𝒩 : Structure.{0,0,0,x} signature}
@@ -58,7 +58,7 @@ theorem source_subset {𝒩 : Structure.{0,0,0,x} signature}
   change (𝒩.relInterp .subset (.cons left (.cons right .nil)) ↔
     (subset_condition (.fvar (.there .here)) (.fvar .here)).satisfies
       (templateEnv (.cons right (.cons left .nil)) : Env 𝒩 [] [SetSort.set,SetSort.set])) at hOpen
-  exact hOpen.trans (PureFinalBasic.subset_semantics 𝒩 left right)
+  balance [hOpen.trans, PureFinalBasic.subset_semantics]
 
 /-- 原理论的任意模型约化后满足裸 ZFC，不要求它是规范扩张。 -/
 theorem reduct_models {𝒩 : Structure.{0,0,0,x} signature}

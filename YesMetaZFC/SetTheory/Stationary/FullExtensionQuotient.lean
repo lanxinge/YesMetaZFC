@@ -82,11 +82,11 @@ theorem fe_quotient_exists_l (hE : E.Models ZF)
     constructor
     · intro x hx
       obtain ⟨r,hr,rfl⟩ := (reps x).mp hx
-      exact (eqread r r hr hr).mpr (ft_eq_refl_l hZF r)
+      balance [Iff.mpr, eqread, ft_eq_refl_l]
     · intro x y xy
       obtain ⟨r,hr,rfl⟩ := (reps x).mp ((sread x y).mp xy).1
       obtain ⟨s,hs,rfl⟩ := (reps y).mp ((sread _ y).mp xy).2.1
-      exact (eqread s r hs hr).mpr (((eqread r s hr hs).mp xy).symm_l hZF)
+      balance [Iff.mpr, eqread, (((eqread r s hr hs).mp xy).symm_l hZF)]
     · intro x y z xy yz
       obtain ⟨r,hr,rfl⟩ := (reps x).mp ((sread x y).mp xy).1
       obtain ⟨s,hs,rfl⟩ := (reps y).mp ((sread _ y).mp xy).2.1

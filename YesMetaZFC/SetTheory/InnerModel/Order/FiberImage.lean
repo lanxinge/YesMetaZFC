@@ -118,7 +118,7 @@ theorem rw_fiber_order_l (K : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ :
     obtain_dep ⟨k, _, l, hl, hky, hlz, hkl⟩ := g
     have e := rw_fiber_min_unique_l K wo hjy hky
     subst k
-    exact ⟨i, hi, l, hl, hix, hlz, tr hi hj hl hij hkl⟩
+    exact ⟨i, hi, l, hl, hix, hlz, by balance [tr]⟩
   · intro x hx y hy
     obtain_dep ⟨i, hi⟩ := minFor hx
     obtain_dep ⟨j, hj⟩ := minFor hy

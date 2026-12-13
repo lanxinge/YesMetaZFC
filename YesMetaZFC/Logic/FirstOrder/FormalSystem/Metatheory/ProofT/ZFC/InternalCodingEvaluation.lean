@@ -21,7 +21,7 @@ theorem fields_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     TermEvaluates env values (structural_list_code_term fields) := by
   induction fields with
   | nil =>
-    balance [successor_term_evaluation, pairing_term_evaluation, numeral_term_evaluation, zero_evaluation]
+    balance [successor_term_evaluation, pairing_term_evaluation, zero_evaluation]
   | cons head tail ih =>
     exact successor_term_evaluation h𝒩 env values hv
       (pairing_term_evaluation h𝒩 env values hv (numeral_term_evaluation h𝒩 env values hv 1)
@@ -51,20 +51,20 @@ theorem parameterized_term_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_
     (inputs : Nat → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
     {sb sf : SetContext} {sort : SetSort} (input : Term signature sb sf sort) :
     TermEvaluates env values (ObjectCodeInstantiation.term IntrinsicQuotation.node inputs input) := by
-  balance [ObjectCodeInstantiation.term_property, TermEvaluates, node_term_evaluation]
+  balance [ObjectCodeInstantiation.term_property, node_term_evaluation]
 
 theorem parameterized_arguments_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (inputs : Nat → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
     {sb sf sorts : SetContext} (input : Arguments signature sb sf sorts) :
     ∀ field ∈ ObjectCodeInstantiation.arguments IntrinsicQuotation.node inputs input, TermEvaluates env values field := by
-  balance [ObjectCodeInstantiation.arguments_property, TermEvaluates, node_term_evaluation]
+  balance [ObjectCodeInstantiation.arguments_property, node_term_evaluation]
 
 theorem parameterized_formula_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     {free : SetContext} (env : Env 𝒩 [] free) (values : Nat → 𝒩.Carrier .set) (hv : NumeralValues 𝒩 values)
     (inputs : Nat → SetOpenTerm free) (hInputs : ∀ i, TermEvaluates env values (inputs i))
     {sb sf : SetContext} (input : SetFormula sb sf) :
     TermEvaluates env values (ObjectCodeInstantiation.formula IntrinsicQuotation.node inputs input) := by
-  balance [ObjectCodeInstantiation.formula_property, TermEvaluates, node_term_evaluation]
+  balance [ObjectCodeInstantiation.formula_property, node_term_evaluation]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

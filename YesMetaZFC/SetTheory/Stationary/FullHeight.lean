@@ -125,7 +125,7 @@ theorem ft_height_exact_l (above : M.mem ω m) (regular : M.IsRegularCardinal I 
       intro q copy
       refine Acc.intro q (fun p hp => ?_)
       obtain_dep ⟨α, hα, copyα⟩ := (ft_ordinal_pred_l hZFC hω rank carrier order generic copy p).mp hp
-      exact ih α hα p copyα
+      balance [ih]
   refine ⟨ordinal, pred, fun accessible => Acc.intro jm (fun p hp => ?_)⟩
   obtain_dep ⟨β, hβ, copy⟩ := (pred p).mp hp
   balance [transfer, accessible.inv]

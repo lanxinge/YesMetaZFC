@@ -95,7 +95,7 @@ termination_by sizeOf input
 theorem forest_evaluate {T : SetTheory} (C : CertificateCore T) (input : List Tree) :
     Derives T [] (structural_list_code_term (forest input) ≐ₘ numₘ(forestValue input)) := by
   cases input with
-  | nil => exact node_evaluate C 0 _ 0 (Metatheory.Derives.equality_refl _)
+  | nil => balance [node_evaluate, Metatheory.Derives.equality_refl]
   | cons head tail =>
       balance [node_evaluate, pair_evaluate, tree_evaluate, forest_evaluate]
 termination_by sizeOf input
@@ -103,8 +103,7 @@ end
 
 theorem quote_evaluate {T : SetTheory} (C : CertificateCore T)
     {bound free : SetContext} (formula : SetFormula bound free) :
-    Derives T [] (quote formula ≐ₘ numₘ(value formula)) :=
-  tree_evaluate C (SyntaxEncode.formula formula)
+    Derives T [] (quote formula ≐ₘ numₘ(value formula)) := by balance [tree_evaluate]
 
 /-- 不同公式的 quotation 在对象理论中可证明不等。 -/
 theorem quote_ne {T : SetTheory} (C : CertificateCore T)
@@ -119,7 +118,6 @@ theorem quote_ne {T : SetTheory} (C : CertificateCore T)
   have hNumeric := Metatheory.Derives.equality_trans
     (Metatheory.Derives.equality_symm hLeft)
     (Metatheory.Derives.equality_trans hCode hRight)
-  exact FirstOrder.Derives.neg_elim hNumeric
-    (FirstOrder.Derives.context_weaken_cons (C.numeral_ne hValues))
+  balance [FirstOrder.Derives.neg_elim, (FirstOrder.Derives.context_weaken_cons (C.numeral_ne hValues))]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.IntrinsicQuotation

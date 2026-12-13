@@ -152,7 +152,7 @@ theorem exists_append {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
     intro pair hPairAppended
     rcases (hAppended pair).mp hPairAppended with
       hPairSequence | hPairEq
-    · exact hSequence.2.1.1 pair hPairSequence
+    · balance [hSequence.2.1.1]
     · subst pair
       exact ⟨length, value, hLastPair⟩
   have hFunction : ℳ.IsSetFunction 𝕀 appended := by
@@ -162,7 +162,7 @@ theorem exists_append {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP)
       hFirstOld | ⟨hInputLength, hFirstValue⟩ <;>
       rcases (hPairMember input second).mp hSecond with
         hSecondOld | ⟨hInputLength', hSecondValue⟩
-    · exact hSequence.2.1.2 input first second hFirstOld hSecondOld
+    · balance [hSequence.2.1.2]
     · subst input
       have hSelf : ℳ.mem length length := (hSequence.2.2 length).mpr ⟨first, hFirstOld⟩
       exact False.elim <|
@@ -299,7 +299,7 @@ theorem restriction {ℳ : Structure.{u}}
     have hPredecessorSubset :
         ∀ member, ℳ.mem member predecessor → ℳ.mem member index :=
       hIndexOrdinal.transitive predecessor hPredecessor
-    exact ⟨prior, hRestriction.trans hPrior hPredecessorSubset,
+    exact ⟨prior, by balance [hRestriction.trans] ,
       hOperator⟩
   exact
     ⟨⟨hIndexOrdinal, hRestrictedFunction, hRestrictedDomain⟩,
@@ -316,7 +316,7 @@ theorem recursionValue_of_pairMember {ℳ : Structure.{u}}
   rcases hSequence.2 index hIndex value hValue with
     ⟨restricted, hRestriction, hOperator⟩
   exact
-    ⟨restricted, hSequence.restriction hIndex hRestriction,
+    ⟨restricted, by balance [hSequence.restriction] ,
       hOperator⟩
 /--
 若当前长度以下的递归序列都唯一，则当前长度的递归序列也唯一。
@@ -430,7 +430,7 @@ theorem recursionValue_of_pairMember {ℳ : Structure.{u}}
   subst selected
   exact
     ⟨restricted,
-      hSequence.restriction hIndex hRestriction,
+      by balance [hSequence.restriction] ,
       hOperator, hSelectedTarget⟩
 /--
 在固定上界与目标集内，若所有真前段递归序列唯一，则当前长度的递归序列也唯一。
@@ -942,8 +942,7 @@ theorem recursiveSequenceIn_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Mod
       ℳ.mem index bound := by
     rcases hCurrentWithin with hEq | hCurrentBound
     · simpa [hEq] using hIndex
-    · exact
-        hBound.transitive current hCurrentBound index hIndex
+    · balance [hBound.transitive]
   have hGraphTotal : ∀ index, ℳ.mem index current →
       ∃ pair, (operator.recursionGraphPairIn 𝒞).denote (env.push target) index pair := by
     intro index hIndex
@@ -981,7 +980,7 @@ theorem recursiveSequenceIn_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Mod
         hBound (hIndexBound hIndex) hOperator
         hFirstValue hSecondValue
     subst secondValue
-    exact 𝕀.unique hFirstCode hSecondCode
+    balance [𝕀.unique]
   rcases exists_functionalImageOn hZF (operator.recursionGraphPairIn 𝒞) (env.push target) current hGraphTotal hGraphUnique with
     ⟨sequence, hSequenceMembers⟩
   have hPairMember (index value : ℳ.Domain) :
@@ -1025,9 +1024,7 @@ theorem recursiveSequenceIn_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Mod
     refine ⟨hRelation, ?_⟩
     intro index first second hFirst hSecond
     have hIndex := ((hPairMember index first).mp hFirst).1
-    exact
-      recursionValueIn_unique hZF 𝕀 env operator
-        hBound (hIndexBound hIndex) hOperator ((hPairMember index first).mp hFirst).2 ((hPairMember index second).mp hSecond).2
+    balance [recursionValueIn_unique, hIndexBound, And.right, Iff.mp, hPairMember]
   have hDomain :
       ℳ.IsDomainOf 𝕀 current sequence := by
     intro index
@@ -1200,7 +1197,7 @@ theorem recursiveSequence_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Model
       recursionValue_unique hZF 𝕀 env operator
         hOperator hFirstValue hSecondValue
     subst secondValue
-    exact 𝕀.unique hFirstCode hSecondCode
+    balance [𝕀.unique]
   rcases exists_functionalImage hZF (operator.recursionGraphPair 𝒞) env α
       hGraphTotal hGraphUnique with
     ⟨sequence, hSequenceMembers⟩
@@ -1243,9 +1240,7 @@ theorem recursiveSequence_of_predecessors {ℳ : Structure.{u}} (hZF : ℳ.Model
       ℳ.IsSetFunction 𝕀 sequence := by
     refine ⟨hRelation, ?_⟩
     intro index first second hFirst hSecond
-    exact
-      recursionValue_unique hZF 𝕀 env operator
-        hOperator ((hPairMember index first).mp hFirst).2 ((hPairMember index second).mp hSecond).2
+    balance [recursionValue_unique, And.right, Iff.mp, hPairMember]
   have hDomain :
       ℳ.IsDomainOf 𝕀 α sequence := by
     intro index

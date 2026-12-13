@@ -79,7 +79,7 @@ theorem rd_real_exhaust_l (Z : M.Models ZF) {ω z o Q R σ} (hω : M.IsOmega ω)
     have uu := (rd_dy_lt_read_l I li.2 lj.2).mpr (Or.inl (Or.inr ⟨rfl,Or.inl ⟨rfl,ij⟩⟩))
     obtain ⟨yr,yl,yu⟩ := (s y).mp ys
     have cut := (d.cuts y).mp yr
-    exact (t y).mpr ⟨yr,fun ⟨p,pq,pl,py⟩ => yl ⟨p,pq,rd_dy_trans_l I w Z.1 d.dyadic pq lQ lq pl ll,py⟩,
+    exact (t y).mpr ⟨yr,fun ⟨p,pq,pl,py⟩ => yl ⟨p,pq,by balance [rd_dy_trans_l, Z.1, d.dyadic] ,py⟩,
       fun hy => yu (cut.2.2.2.1 u uq U hy uu)⟩
   · intro y yr
     obtain ⟨l,u,lq,uq,ly,yu⟩ := rd_cut_interval_l I Z hω d.dyadic ((d.cuts y).mp yr)
@@ -93,7 +93,7 @@ theorem rd_real_exhaust_l (Z : M.Models ZF) {ω z o Q R σ} (hω : M.IsOmega ω)
     obtain ⟨N,inter,op⟩ := d.topology.2.2.2.1 V W vo wo
     obtain ⟨p,pq,pu,py⟩ := yu
     refine ⟨n,S,N,ns,op,(inter y).mpr ⟨(lower y).mpr ⟨yr,((d.cuts y).mp yr).2.2.2.1 L lQ l ly ll⟩,
-      (upper y).mpr ⟨yr,p,pq,rd_dy_trans_l I w Z.1 d.dyadic pq uq uQ pu uu,py⟩⟩,?_⟩
+      (upper y).mpr ⟨yr,p,pq,by balance [rd_dy_trans_l, Z.1, d.dyadic] ,py⟩⟩,?_⟩
     intro x hx
     obtain ⟨xv,xw⟩ := (inter x).mp hx
     obtain ⟨xr,lx⟩ := (lower x).mp xv

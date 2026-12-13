@@ -53,7 +53,7 @@ theorem cl_native_next_legs_l (Z : M.Models ZF) (K : W.Models KP) (e : W.Domain 
     obtain_dep ⟨Q,space'⟩ := cl_countable_space_l K pair index (co_injection_restrict_l K sa ((co_inj0_iff_l K).mp gi')) sub power
     obtain_dep ⟨f,map,edge⟩ := ambient i Y A c R d S iy ia left right
     exact ⟨f,(sat i f).mpr ⟨Y,A,c,R,d,S,iy,ia,left,right,
-      cl_smap_pull_l K Z e ei full wf sep lim branch sub hw nw codes left.1 right.1 space space' map,edge⟩⟩)
+      by balance [cl_smap_pull_l, left.1, right.1] ,edge⟩⟩)
   have hf := fn0_function_l K fn
   refine ⟨H,hf.1,hf.2.1,?_⟩
   intro i Y A f c R d S iy ia if₀ left right

@@ -106,6 +106,6 @@ theorem ZFC.lr_small_model_l (C : M.Models ZFC) {ω μ A : M.Domain} (hw : M.IsO
       ((Structure.satisfiesSentence_iff _ s).mp (mdl.2 s hs) f)
   obtain_dep ⟨g, gi⟩ := low
   exact ⟨B, j, ⟨tr, wb, rt_model_kpi_l Z tr ne kp, ⟨c, R, d, V, S, tv, src, dst, graph, refl⟩⟩, ZF.exists_compositionInjection Z I bij.1 gi,
-    ZF.lr_trace_l Z hw tr bij rel trace, lift⟩
+    by balance [ZF.lr_trace_l] , lift⟩
 
 end YesMetaZFC.SetTheory

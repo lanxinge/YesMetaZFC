@@ -36,7 +36,7 @@ theorem il_ns_image_l {E F : Structure.{u}}
   have sub {X} : F.MemberSubset (k X) (k a) ↔ E.MemberSubset X a := by
     refine ⟨fun h y hy => mem.mp (h (k y) (mem.mpr hy)),fun h z hz => ?_⟩
     obtain ⟨y,hy,rfl⟩ := (kf X z).mp hz
-    exact mem.mpr (h y hy)
+    balance [mem.mpr, h]
   have isNS {L : Structure.{u}} {a J : L.Domain} (ns : Ns_ideal_d a J) (X : L.Domain) :
       L.mem X J ↔ L.MemberSubset X a ∧ ¬ Oc_stationary_d a X :=
     ⟨fun h => ⟨((ns X).mp h).1,fun st => ((ns_pos_iff_stationary_l ns X).mpr st).2 h⟩,

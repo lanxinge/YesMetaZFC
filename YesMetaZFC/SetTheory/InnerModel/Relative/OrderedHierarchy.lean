@@ -75,7 +75,7 @@ private theorem ja_order_op_unique_l (K : M.Models KP) (ρ : Env M 1) (F p q : M
   cases rd_fun_unique_l K.1 hX hX'
   cases K.1.eq_of_same_members Y Y' (fun x => (hY x).trans (hY' x).symm)
   cases K.1.eq_of_same_members B B' (fun x => (hB x).trans (hB' x).symm)
-  exact rw_join_unique_l K.1 hp hq
+  balance [rw_join_unique_l K.1]
 
 set_predicate Ja_order_state_d / ja_order_state_m (s a p) in M :=
   ⟪binary_pred_anchor_l[(rc_value_s ja_order_op_s).schema] (constₛ(1,s),a,p,s)⟫
@@ -196,7 +196,7 @@ theorem ja_order_end_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O a b U 
   obtain_dep ⟨A,T,step⟩ := rw_successor_exists_l h U R
   have old := ja_order_coherence_l K wf seed tr wo hb a (ob.mem ab) u
   have new := ja_order_coherence_l K wf seed tr wo hb b ob v
-  exact rw_end_trans_l (rw_successor_correct_l h old.2.1 step).2.2 (new.2.2.2.2 a ab U R A T u step)
+  balance [rw_end_trans_l, (rw_successor_correct_l h old.2.1 step).2.2, new.2.2.2.2]
 
 theorem ja_order_mem_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O a b U R V S : M.Domain}
     (seed : KPair_d M s C O) (tr : M.TransitiveSet C)
@@ -238,9 +238,9 @@ theorem ja_order_successor_l (K : M.Models KPi) (wf : WellFounded M.mem) {s C O 
     · exact rw_successor_bounded_l p
   have top D L (e : Rd_entry_d D L B) : Rw_end_d D L A T := by
     rcases (read D L).mp e with ⟨rfl,rfl⟩ | ⟨c,cb,E,Q,w,d⟩
-    · exact rw_end_trans_l old.2.2.2.1 next
+    · balance [rw_end_trans_l old.2.2.2.1]
     rcases (ab c).mp cb with ca | eq
-    · exact rw_end_trans_l (old.2.2.2.2 c ca E Q D L w d) next
+    · balance [rw_end_trans_l, old.2.2.2.2]
     · have eq := h.1.eq_of_same_members c a eq
       subst c
       obtain ⟨rfl,rfl⟩ := ja_order_value_unique_l K w u

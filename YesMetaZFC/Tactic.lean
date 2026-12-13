@@ -4,7 +4,6 @@ import YesMetaZFC.Tactic.DeriveFreeClosed
 import YesMetaZFC.Tactic.TheoryInclusion
 import YesMetaZFC.Tactic.FiniteBasisModels
 import YesMetaZFC.Tactic.ObtainDep
-import YesMetaZFC.Tactic.Balance
 
 /-!
 # 轻量证明派生入口

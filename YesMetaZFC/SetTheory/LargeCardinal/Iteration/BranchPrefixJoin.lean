@@ -138,7 +138,7 @@ theorem It_prefix_tests_d.projection_l {ω o c T Q G E B d N W P e A₀ S₀ A F
       obtain_dep ⟨s,hs,sp⟩ := (un p).mp hp
       obtain_dep ⟨n,ns⟩ := (ran s).mp hs
       obtain_dep ⟨_,_,fs,_⟩ := shape ns
-      exact fs.1.1 p sp
+      balance [fs.1.1]
     · intro i a b ia ib
       obtain_dep ⟨n,s,ns,sa⟩ := (value i a).mp ia
       obtain_dep ⟨m,t,mt,tb⟩ := (value i b).mp ib

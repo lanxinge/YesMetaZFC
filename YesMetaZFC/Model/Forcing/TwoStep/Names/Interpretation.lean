@@ -55,7 +55,7 @@ private theorem curry_image_l (hZF : M.Models ZF) (B C H x : M.Domain)
       subst u'
       have he := nkpair_unique_l M hZF.1 hk hk'
       subst k'
-      exact kpair_unique_l M hZF.1 hw hw')
+      balance [kpair_unique_l, hZF.1])
   refine ⟨t, fun v => (ht v).trans ?_⟩
   constructor
   · rintro ⟨w, hwD, hv⟩
@@ -178,7 +178,7 @@ theorem curry_val_mem_l (h : Two_step_d M B R z b A T W C S)
       (curry_entry_l M hZF.1 (check_ind_l M hZF) (KP.exists_pair (ZF.modelsKP hZF)) ht k p).mp hkp
     obtain_dep ⟨u, hyu⟩ := name_value_l (R := R) (z := z) (U := U) (curry_name_l M hZF coeff hay)
     obtain_dep ⟨q, hsq⟩ := name_value_l (R := R) (z := z) (U := U) (coeff c p s hc hcp).2
-    exact_pack ⟨a, c, y, p, s, u, q, hac, hc, hcp, hp, hay, hyu, hsq, nkpair_val_l O hZF hU hk hyu hsq hkr⟩
+    exact_pack ⟨a, c, y, p, s, u, q, hac, hc, hcp, hp, hay, hyu, hsq, by balance [nkpair_val_l]⟩
   · rintro ⟨a, c, y, p, s, u, q, hac, hc, hcp, hp, hay, hyu, hsq, hr⟩
     obtain_dep ⟨k, hk⟩ := nkpair_l M hZF B y s
     obtain_dep ⟨r', hkr⟩ := name_value_l (R := R) (z := z) (U := U)

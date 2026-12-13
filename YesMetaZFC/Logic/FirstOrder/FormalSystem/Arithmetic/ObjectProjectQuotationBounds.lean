@@ -40,7 +40,7 @@ theorem list_mono {left right : List Nat} (h : CoordinateLe left right) :
     listValue left ≤ listValue right := by
   induction h with
   | nil => exact Nat.le_refl _
-  | cons hHead _ ih => exact Nat.add_le_add_right (pair_mono (Nat.le_refl 1) (pair_mono hHead ih)) 1
+  | cons hHead _ ih => balance [Nat.add_le_add_right, pair_mono, Nat.le_refl]
 
 theorem node_mono (tag : Nat) {left right : List Nat} (h : CoordinateLe left right) :
     nodeValue tag left ≤ nodeValue tag right :=
@@ -67,8 +67,7 @@ private theorem atom_le (tag : Nat) (children : List Tree) :
   by_cases h2 : tag = 2
   · subst tag
     simp only [atom, ite_true, treeValue_node, List.map_cons]
-    exact Nat.add_le_add_right (pair_mono (Nat.le_refl 2)
-      (Nat.le_of_lt (cons_tail _ _))) 1
+    balance [Nat.add_le_add_right, pair_mono, Nat.le_refl, Nat.le_of_lt, cons_tail]
   · by_cases h11 : tag = 11
     · subst tag
       simp only [atom, h2, ite_false, ite_true, treeValue_node, List.map_cons]

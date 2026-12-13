@@ -62,9 +62,9 @@ theorem mh_candidate_root_l {ω θ K c R N d S j χ X κ e T : M.Domain}
   have trY := ZF.h_transitive_l I Z hY
   obtain_dep ⟨f,sub,fread⟩ := map.transitive_restrict_l Z wf hw trN trK src dst xy trX trY root target
   have point := (fread κ κ').mpr ⟨kX,κj⟩
-  exact ⟨mh_collapse_kp_l CM hw regular.isLimitOrdinal wχ' hY target root trX sub,
+  exact ⟨by balance [mh_collapse_kp_l, regular.isLimitOrdinal] ,
     (mh_h_coded_theory_l CM hw regular.isLimitOrdinal wχ' hY target).pull_l I Z hw root.1 target.1 sub,
-    mh_collapse_coded_uniform_l CM hw regular wχ' kχ' kχ' hY target root trX sub point⟩
+    by balance [mh_collapse_coded_uniform_l]⟩
 
 /-- 较早大行完成坍塌后，同一原箭头送出遗传根及其闭性。
     源内 H 的定义与外部完整闭性分别由大行初等性和根限制的初等性保持。 -/
@@ -94,8 +94,8 @@ theorem mh_candidate_root_image_l (Z₀ : M.Models ZF) {ω B b R N d S j χ X χ
   let target : Smem_d I₀ e Y U := ⟨model,mem⟩
   obtain_dep ⟨f,sub,read⟩ := map.transitive_restrict_l Z₀ wf hw bt nt src dst Xj trX trY root target
   have point := (read κ κ').mpr ⟨kX,κj⟩
-  exact_pack ⟨mh_hereditary_image_l Z₀ hw src dst map χj Xj hX,trY,kY,e,U,f,target,sub,point,
-    sub.native_models_l Z₀ hw root.1 model kpX,th.map_l I₀ Z₀ hw root.1 model sub,
+  exact_pack ⟨by balance [mh_hereditary_image_l] ,trY,kY,e,U,f,target,sub,point,
+    by balance [sub.native_models_l, root.1] ,by balance [th.map_l, root.1] ,
     il_uniform_image_l Z₀ hw root.1 model (rf_ext_mem_l I₀ Z₀.1 trX root) (rf_ext_mem_l I₀ Z₀.1 trY target) sub point un⟩
 
 end YesMetaZFC.SetTheory.Pmax

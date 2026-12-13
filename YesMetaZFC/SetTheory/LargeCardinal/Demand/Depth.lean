@@ -116,7 +116,7 @@ theorem Td_depth_d.step_l {Ω X R Y S U V d F E j : M.Domain}
     have hi : M.mem i d' := (succ i).mpr (value.elim
       (fun h => Or.inl h.1) (fun h => Or.inr (h.1 ▸ fun _ => Iff.rfl)))
     exact (product' p).mpr ⟨i,hi,e,he,pair⟩
-  refine ⟨d',F',succ,⟨hd',⟨D',product',fn0_of_function_l (ZF.modelsKP hZF) fn'⟩,?_⟩,law⟩
+  refine ⟨d',F',succ,⟨hd',⟨D',product',by balance [fn0_of_function_l]⟩,?_⟩,law⟩
   intro p y py
   obtain_dep ⟨i,e,x,_,_,value,xy⟩ := (law p y).mp py
   exact image x y xy
@@ -140,9 +140,8 @@ theorem Td_depth_d.pick_l {Ω X R U d F z₀ : M.Domain}
     refine ⟨z,hz,table.letters p z pz,?_⟩
     intro n' i' e' p' succ' _ _ code' pair'
     have en : n' = n := by
-      have on' := hΩ.members_areOrdinals (ZF.modelsKP hZF) n'
-        (hΩ.transitive (ZF.modelsKP hZF) d table.natural n' succ'.predecessor_mem)
-      balance [succ'.predecessor_eq hZF.1]
+      balance [succ'.predecessor_eq hZF.1, hΩ.members_areOrdinals, ZF.modelsKP, hΩ.transitive,
+        table.natural, succ'.predecessor_mem]
     obtain_dep ⟨ei,ee⟩ := oc_pair_injective_l I hZF (en ▸ code') code
     subst i' e'
     exact (I).unique pair pair' ▸ pz

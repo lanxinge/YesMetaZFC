@@ -205,7 +205,7 @@ private theorem pr_template_read_l (Z : M.Models ZF) {ω K D n s N F r m G q V W
       · rcases (show i = j ∨ i = u from by
           have h := i.isLt
           have eq : i.val = d ∨ i.val = d+1 := by omega
-          exact eq.imp Fin.ext Fin.ext) with rfl | rfl
+          balance [eq.imp, Fin.ext]) with rfl | rfl
         · rw [(slots w).1]
           exact jf
         · rw [(slots w).2]
@@ -363,7 +363,7 @@ theorem Ra_r1_d.fixed_query_l (Z : M.Models ZF) {ω A α c C ρ p β B Q d R A' 
       ⟨N,nat N hF.1⟩,⟨F,low.1⟩,⟨r,low.2⟩].get i
   have lim := ja_pr1_limit_l Z hw oa hC ρC hρ
   refine ⟨v₀,⟨iw,iD,ji,ui,hF,T,hT,rT⟩,
-    fun {P} pB fin small => ⟨ja_fq_matrix_l Z hw h.index.1 h.level lim nat ρB iD iw ji ui hF hT rT fin small,?_⟩⟩
+    fun {P} pB fin small => ⟨by balance [ja_fq_matrix_l, h.index.1, h.level] ,?_⟩⟩
   let η : Env (smdl_structure_l I (R := S) hs.1.2.1) 2 :=
     ⟨Fin.cases ⟨P,h.initial P pB⟩ (fun _ => ⟨p,pc⟩),fun _ => ⟨p,pc⟩⟩
   obtain_dep ⟨ω',hw',ng⟩ := KPi.exists_omega_l K
@@ -411,7 +411,7 @@ theorem Ra_r1_d.fixed_formula_l (Z : M.Models ZF) {ω A α c C ρ p β B Q d R A
   obtain_dep ⟨⟨w,mat⟩,truth⟩ := read pB fin small
   refine (pr_fq_read_l k h.model tr ξ o).trans ⟨?_,?_⟩
   · rintro ⟨a,mark,cert⟩
-    exact (ra_fq_sign_congr_l o (truth a cert)).mp mark
+    balance [Iff.mp, ra_fq_sign_congr_l, truth]
   · intro ht
     exact ⟨w,(ra_fq_sign_congr_l o (truth w mat)).mpr ht,mat⟩
 

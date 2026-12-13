@@ -65,7 +65,7 @@ theorem rw_adjoin_correct_l (hKP : M.Models KP) {U R V S : M.Domain}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (h : Rw_adjoin_d U R V S) :
     M.IsSetCodedWellOrder (kp_pair_l hKP) S V ∧ Rw_end_d U R V S := by
   obtain_dep ⟨Y, E, hy, he, hv, hs⟩ := h
-  exact ⟨rw_append_wellorder_l hKP hr (rw_singleton_order_l hKP hy he) hv hs, rw_append_end_l hKP hv hs⟩
+  exact ⟨by balance [rw_append_wellorder_l, rw_singleton_order_l] , rw_append_end_l hKP hv hs⟩
 
 noncomputable def Rw_successor_d (U R V S : M.Domain) : Prop := ∃ A Q, Rw_adjoin_d U R A Q ∧ Rw_step_d A Q V S
 theorem rw_successor_exists_l (hKP : M.Models KP) (U R : M.Domain) : ∃ V S, Rw_successor_d U R V S := by
@@ -77,7 +77,7 @@ theorem rw_successor_unique_l (hE : Extensional M) {U R V S V' S'} (h : Rw_succe
   obtain_dep ⟨A, Q, ha, h⟩ := h
   obtain_dep ⟨A', Q', ha', g⟩ := g
   obtain ⟨rfl, rfl⟩ := rw_adjoin_unique_l hE ha ha'
-  exact rw_step_unique_l hE h g
+  balance [rw_step_unique_l]
 
 theorem rw_successor_correct_l (hKP : M.Models KP) {U R V S : M.Domain}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (h : Rw_successor_d U R V S) :

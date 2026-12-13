@@ -270,9 +270,7 @@ theorem cr_small_shell_read_l {c X R d W S ω m α χ V : M.Domain}
   have jV : E.mem J V' := by
     obtain_dep ⟨C,Q₀,T₀,codes,params,labels,full⟩ := tasks
     have hc := scode_rank_mem_l ZE ba.1 regE.isLimitOrdinal rV' hwV codes
-    have hq := ZF.v_fseq_mem_l K₀ ZE rV' regE.isLimitOrdinal ba.1 hwV hAV params
-    exact ZF.v_product_mem_l K₀ ZE rV' regE.isLimitOrdinal
-      (ZF.v_product_mem_l K₀ ZE rV' regE.isLimitOrdinal hc hwV labels) hq full
+    balance [ZF.v_product_mem_l, regE.isLimitOrdinal, ZF.v_fseq_mem_l, ba.1]
   have low {z : E.Domain} (zJ : E.mem z J) : ∃ y, i y = z ∧ j (f y) = z := by
     obtain_dep ⟨u,uV,uval⟩ := rank_name_cover_l CM hw wχ regχ strχ rV qV OM g gb k ki kf kc rV'
       z (v_transitive_l K₀ rV' J jV _ zJ)

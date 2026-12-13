@@ -40,9 +40,9 @@ theorem gm_least_l {W : Gm_world_m.{u}} {C : Gm_world_m.{u} → Prop} (w : C W)
     (down : ∀ {U V}, C U → Gm_step_d V U → C V) {V} (h : Gm_reach_d W V) : C V := by
   induction h with
   | root => exact w
-  | copy _ e ih => exact copy ih e
-  | up _ e ih => exact up ih e
-  | down _ e ih => exact down ih e
+  | copy _ e ih => balance [copy]
+  | up _ e ih => balance [up]
+  | down _ e ih => balance [down]
 
 /-- 给定泛型即可形成扩张，对地模型的外部基数没有要求。 -/
 theorem gm_extension_l (W : Gm_world_m.{u}) {B R z G}

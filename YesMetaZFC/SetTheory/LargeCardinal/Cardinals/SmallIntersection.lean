@@ -69,7 +69,7 @@ theorem nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F : M.Doma
     balance [hx ξ, (family.bound_l ha).2]
   · intro hx ξ hξ A _ hξA
     rcases (sat ξ A).mp ((read ξ A).mp hξA).2 with ⟨a, _, ha⟩ | ⟨_, rfl⟩
-    · exact hx a A ha
+    · balance [hx]
     · exact hxκ
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -35,7 +35,7 @@ theorem Mf_value_d.unique_l {κ U A f c d : M.Domain} (hU : FilterZF.IsFilter_d 
   obtain_dep ⟨x, hx⟩ := proper E hEU
   have hxc := ((hc x).mp (hEC x hx)).2
   have hxd := ((hd x).mp (hED x hx)).2
-  exact hf.2.2 x (hf.bound_l hxc).1 c (hf.bound_l hxc).2 d (hf.bound_l hxd).2 hxc hxd
+  balance [hf.2.2, (hf.bound_l hxc).1, (hf.bound_l hxc).2, (hf.bound_l hxd).2]
 
 /-- 小值域的每个实际函数都有唯一的测度一常值纤维。 -/
 theorem nm_small_fiber_l (hZF : M.Models ZF) {κ σ U A ν e f : M.Domain}

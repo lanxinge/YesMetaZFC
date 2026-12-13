@@ -93,9 +93,9 @@ theorem Er_rank_cut_at_d.subtype_native_l
   have moved := smap_delta_l (kp_pair_l hN) ground source.omega source.transitive nt mx my hj
     (tn_names0_m (.bound 0) (.bound 1) (.bound 2)) (by simp -implicitDefEqProofs) (tn_names0_delta_l ..) a b
     (Fin.cases (natural _ hn) (Fin.cases iU (Fin.cases iA (fun i => Fin.elim0 i))))
-  have names' : Tn_names_d (ρ.bound 1) (ρ.bound 5) A' :=
-    (tn_names0_sat_l hN b (.bound 0) (.bound 1) (.bound 2)).mp
-      (moved.mp ((tn_names0_sat_l hN a (.bound 0) (.bound 1) (.bound 2)).mpr names))
+  have names' : Tn_names_d (ρ.bound 1) (ρ.bound 5) A' := by
+    balance [Iff.mp, tn_names0_sat_l,
+      (moved.mp ((tn_names0_sat_l hN a (.bound 0) (.bound 1) (.bound 2)).mpr names))]
   let slots : Fin 7 → Term 17 := Fin.cases (.bound 10) (Fin.cases (.bound 11) (Fin.cases (.bound 12)
     (Fin.cases (.bound 13) (Fin.cases (.bound 14) (Fin.cases (.bound 15) (fun _ => .bound 16))))))
   have subtype := (ts_subtype_sat_l hN ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)

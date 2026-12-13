@@ -72,8 +72,8 @@ theorem Ab_limit_d.extension_height_l {ω cY Y S θ F C U d X V J σ A Q T H : M
   have li : Function.Injective (Subtype.val : L.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have ordinal :=
     (image_ordinal_kp_iff_l (M := L) (N := M) Subtype.val li (smem_full_l I lim.model lim.transitive) (ZF.modelsKP hL) (ZF.modelsKP hZF)).mp hα
-  exact ⟨α,hα,eq,lim.returns.ordinal_mem_l hZF lim.omega lim.transitive yt lim.model target α.property ordinal,
-    lim.height_l hZF target yt bound α.val α.property ordinal⟩
+  exact ⟨α,hα,eq,by balance [lim.returns.ordinal_mem_l, lim.omega, lim.transitive, lim.model, α.property] ,
+    by balance [lim.height_l, α.val, α.property]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -120,10 +120,10 @@ theorem Ab_run_d.birth_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).
     obtain_dep ⟨v,vr,_,ret,_⟩ := run.columns_l hZF.1 model trans jr
     have eB : v 17 = B := by
       obtain_dep ⟨w,wr,eq⟩ := cB
-      exact (congrFun (rt_tuple_inj_l vr wr) 17).trans eq
+      balance [Eq.trans, congrFun, rt_tuple_inj_l]
     have eσ : v 3 = σ := by
       obtain_dep ⟨w,wr,eq⟩ := cσ
-      exact (congrFun (rt_tuple_inj_l vr wr) 3).trans eq
+      balance [Eq.trans, congrFun, rt_tuple_inj_l]
     obtain_dep ⟨i,hi,succ⟩ := hΩ.exists_predecessor_of_mem_of_nonempty hZF (run.function.bound_l jr).1 ⟨b,bj⟩
     obtain_dep ⟨s,_,is⟩ := run.function.2.1 i hi
     obtain_dep ⟨w,ws,_,oldReturn,_⟩ := run.columns_l hZF.1 model trans is
@@ -333,7 +333,7 @@ theorem Ab_run_d.generic_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1
   obtain_dep ⟨θ,hθ,bound⟩ := run.height
   exact_pack ⟨C.val,U.val,H₀,d,X,V,J,σ,A,Q,T,H,ctx,filter,lim,generic,values,B,Z,θ,trans Y.val Y.property B hB,trans Y.val Y.property Z hZ,hB,hZ,space,seed,hθ,bound,
     lim.height_l hZF run.target run.transitive bound,
-    lim.extension_height_l hZF run.target run.transitive bound generic⟩
+    by balance [lim.extension_height_l, run.target, run.transitive]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -612,7 +612,7 @@ theorem Ab_limit_d.real_inside_l {ω cY Y S C U : (smdl_structure_l I (R := R) m
     let φ := fp_prefix_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
     exact (fp_prefix_sat_l hD ρ _ _ _ _ _).mp ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mpr
       ((fp_prefix_sat_l hL (image_env_l e ρ) _ _ _ _ _).mpr movedStage))
-  have hn₀ : D.mem n₀ ω₀ := (image_member_l (M := D) (N := M) Subtype.val di df).mp hnM
+  have hn₀ : D.mem n₀ ω₀ := by balance [Iff.mp _ hnM, image_member_l, Subtype.val]
   have nm : M.mem n.val (v 7).val := above.elim (fun eq => eq.symm ▸ successor.predecessor_mem)
     (fun lt => (successor n.val).mpr (Or.inl lt))
   have hm : M.mem (v 7).val ω.val := data.index
@@ -661,10 +661,9 @@ theorem Ab_limit_d.reals_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1
   intro x
   constructor
   · intro real
-    exact (space x).mpr ⟨lim.real_inside_l hZF model trans run ctx filter generic members real,real.1⟩
+    exact (space x).mpr ⟨by balance [lim.real_inside_l] ,real.1⟩
   · intro hx
-    exact lim.stage_real_l hZF run ctx filter generic members
-      ((run.stage_reals_l hZF model trans space x).mpr hx)
+    balance [lim.stage_real_l, Iff.mpr, run.stage_reals_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -833,7 +832,7 @@ theorem Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
   have tcTest := Relative.real_tc_image_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf
     (space.1.transitive (ZF.modelsKP native))
     (fun x hx => fn0_of_function_l (ZF.modelsKP native) ((space.2 x).mp hx)) ⟨b,hb⟩ tc₀
-  have seedEq : e S = S₀.val := tc_unique_l hZF.1 tcImage tcTest
+  have seedEq : e S = S₀.val := by balance [tc_unique_l hZF.1]
   have layers ξ (ordinal : E.IsOrdinal ξ) : ∃ α : N.Domain, ∃ W : E.Domain, ∃ W₀ : N.Domain,
       N.IsOrdinal α ∧ M.mem α.val θ ∧ e ξ = α.val ∧
       Relative.Ja_d S ξ W ∧ Relative.Ja_d S₀ α W₀ ∧ e W = W₀.val := by
@@ -842,8 +841,7 @@ theorem Ab_limit_d.jensen_l (trans : M.TransitiveSet K)
     have index : e ξ = α.val := kα ▸ fixed α (k α) (base α)
     let α₀ : N.Domain := ⟨α.val,inside α.val owned⟩
     have ordM : M.IsOrdinal α.val := index ▸ (image_ordinal_kp_iff_l e ei ef (ZF.modelsKP hE) (ZF.modelsKP hZF)).mp ordinal
-    have ordN : N.IsOrdinal α₀ :=
-      (image_ordinal_kp_iff_l (M := N) (N := M) Subtype.val ni nf (ZF.modelsKP native) (ZF.modelsKP hZF)).mpr ordM
+    have ordN : N.IsOrdinal α₀ := by balance [Iff.mpr, image_ordinal_kp_iff_l, ZF.modelsKP]
     obtain_dep ⟨W,W₀,layer,layer₀,common⟩ := Relative.ja_common_layer_l
       (ZF.models_kpi_l hE) (ZF.models_kpi_l native) (ZF.models_kpi_l hZF)
       e ei ef (Subtype.val : N.Domain → M.Domain) ni nf seedEq index ordinal ordN
@@ -1017,7 +1015,7 @@ theorem Ab_run_d.common_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : M
     let ρ : Env (rt_model_l Y.val nx) 1 := ⟨fun _ => ⟨ω.val,hwY⟩,fun _ => ⟨ω.val,hwY⟩⟩
     have old := (Formula.satisfies_isOmega_iff ρ .newest).mpr
       (rt_omega_l run.transitive nx hZF.1 ⟨ω.val,hwY⟩ hΩ)
-    exact (Formula.satisfies_isOmega_iff _ .newest).mp ((smem_formula_l I run.target nx _ ρ).mp old)
+    balance [Iff.mp, smem_formula_l, run.target]
   have nativeSpace : Baire_d (kp_pair_l (ZF.modelsKP native)) Ω b := by
     refine ⟨clock,fun x => ?_⟩
     have hx := trans Y.val Y.property x.val x.property
@@ -1084,7 +1082,7 @@ theorem Ab_common_d.upload_l {c P R : M.Domain} (model : Smem_d I c P R) (trans 
       let z : N.Domain := ⟨y.val,yt a.val a.property y.val old⟩
       exact ⟨z,(smem_member_l I target.1 target.2 z a).mpr old,Subtype.ext rfl⟩
     · rintro ⟨z,hz,rfl⟩
-      exact (smem_member_l I model.1 model.2 (e z) (e a)).mpr ((smem_member_l I target.1 target.2 z a).mp hz)
+      balance [Iff.mpr, smem_member_l, model.1, model.2, e, ((smem_member_l I target.1 target.2 z a).mp hz)]
   have ext := smem_ext_l I model.1 model.2 trans hZF.1
   have output : Ab_upload_d hZF model (e Ω) lim.omega F := by
     refine ⟨e B,(show Rb_reals_d P Ω.val B.val from eω.symm ▸ space),?_⟩
@@ -1133,7 +1131,7 @@ theorem Ab_run_d.finish_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : M
   obtain_dep ⟨D,H,T,Q,G,U,hist,diagram,trace,keep,cert⟩ := ab_outer_history_l hZF model trans hΩ run
   have common := run.common_l hZF model trans hΩ diagram
     (fun i r v ir vr => keep i (v 22) (v 23) (v 24) (v 25) (trace i r v ir vr))
-  exact_pack ⟨D,H,T,Q,G,U,hist,diagram,trace,keep,cert,run.fair_l hZF model trans hΩ,
-    common,common.upload_l hZF model trans run.target run.transitive hΩ⟩
+  exact_pack ⟨D,H,T,Q,G,U,hist,diagram,trace,keep,cert,by balance [run.fair_l hZF] ,
+    common,by balance [common.upload_l, run.target, run.transitive]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

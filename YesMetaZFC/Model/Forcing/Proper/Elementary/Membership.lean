@@ -28,8 +28,8 @@ theorem smem_pair_l (p a b : (L).Domain) : Pair_d L p a b ↔ Pair_d M p.val a.v
       exact ((h y).mp ((smem_member_l I hM hR y p).mpr hx)).elim
         (fun he => Or.inl (congrArg Subtype.val he)) (fun he => Or.inr (congrArg Subtype.val he))
     · rintro (rfl | rfl)
-      · exact (smem_member_l I hM hR a p).mp ((h a).mpr (Or.inl rfl))
-      · exact (smem_member_l I hM hR b p).mp ((h b).mpr (Or.inr rfl))
+      · balance [Iff.mp, smem_member_l, ((h a).mpr (Or.inl rfl))]
+      · balance [Iff.mp, smem_member_l, ((h b).mpr (Or.inr rfl))]
   · intro h x
     exact (smem_member_l I hM hR x p).trans ((h x.val).trans
       (or_congr ⟨Subtype.ext, congrArg Subtype.val⟩ ⟨Subtype.ext, congrArg Subtype.val⟩))
@@ -44,22 +44,22 @@ include hX in
 theorem smem_kpair_l (p a b : (L).Domain) : KPair_d L p a b ↔ KPair_d M p.val a.val b.val := by
   constructor
   · rintro ⟨s, t, hs, ht, hp⟩
-    exact ⟨s.val, t.val, (smem_single_l I hM hR hX s a).mp hs,
-      (smem_pair_l I hM hR hX t a b).mp ht, (smem_pair_l I hM hR hX p s t).mp hp⟩
+    exact ⟨s.val, t.val, by balance [Iff.mp, smem_single_l] ,
+      by balance [Iff.mp, smem_pair_l] , by balance [Iff.mp, smem_pair_l]⟩
   · rintro ⟨s, t, hs, ht, hp⟩
     let s' : (L).Domain := ⟨s, hX p.val p.property s ((hp s).mpr (Or.inl rfl))⟩
     let t' : (L).Domain := ⟨t, hX p.val p.property t ((hp t).mpr (Or.inr rfl))⟩
-    exact ⟨s', t', (smem_single_l I hM hR hX s' a).mpr hs,
-      (smem_pair_l I hM hR hX t' a b).mpr ht, (smem_pair_l I hM hR hX p s' t').mpr hp⟩
+    exact ⟨s', t', by balance [Iff.mpr, smem_single_l] ,
+      by balance [Iff.mpr, smem_pair_l] , by balance [Iff.mpr, smem_pair_l]⟩
 
 include hX in
 theorem smem_entry_l (a b F : (L).Domain) : Entry_d L a b F ↔ Entry_d M a.val b.val F.val := by
   constructor
   · rintro ⟨p, hp, hpF⟩
-    exact ⟨p.val, (smem_kpair_l I hM hR hX p a b).mp hp, (smem_member_l I hM hR p F).mp hpF⟩
+    exact ⟨p.val, by balance [Iff.mp, smem_kpair_l] , (smem_member_l I hM hR p F).mp hpF⟩
   · rintro ⟨p, hp, hpF⟩
     let p' : (L).Domain := ⟨p, hX F.val F.property p hpF⟩
-    exact ⟨p', (smem_kpair_l I hM hR hX p' a b).mpr hp, (smem_member_l I hM hR p' F).mpr hpF⟩
+    exact ⟨p', by balance [Iff.mpr, smem_kpair_l] , by balance [Iff.mpr, smem_member_l]⟩
 
 include hX in
 omit hM in

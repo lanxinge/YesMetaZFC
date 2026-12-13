@@ -28,7 +28,7 @@ theorem proper_cf_omega_l {ω b α} (hω : M.IsOmega ω) (hPr : Proper_d I ω B 
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a)) :
     (E).IsCofinality J (e ω) (e α) ↔ M.IsCofinality I ω α := by
   have hE := preserves_zf_l O hZF hU
-  have hw : (E).IsOmega (e ω) := image_omega_kp_l e hi he hZF (ZF.modelsKP hE) hω
+  have hw : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP, hZF]
   have mem {a b} := image_member_l e hi he (a := a) (b := b)
   rw [ZF.cf_omega_countable_l J hE hw, ZF.cf_omega_countable_l I hZF hω]
   constructor
@@ -154,7 +154,7 @@ theorem proper_countable_l {ω b} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R 
       ∀ X Y, (E).MemberSubset Y (e X) → (E).CardinalLessOrEqual J Y (e ω) →
         ∃ A, M.MemberSubset A X ∧ M.CardinalLessOrEqual I A ω ∧ (E).MemberSubset Y (e A) := by
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
-  refine_pack ⟨e, hv, he, hi, (fun X => ⟨proper_countable_reflect_l O hZFC hU hω hPr hb e hv, ?_⟩),
+  refine_pack ⟨e, hv, he, hi, (fun X => ⟨by balance [proper_countable_reflect_l] , ?_⟩),
     fun X Y hY hc => proper_set_cover_l O hZFC hU hω hPr hb e hv hY hc⟩
   rintro ⟨F, hF⟩
   exact ⟨e F, image_injection_l (hEN := extension_ext_l O hZF hU) (hPN := internal_pair_l O hZF hU) e hi he hF⟩
@@ -189,7 +189,7 @@ theorem proper_extension_l {ω b κ} (hω : M.IsOmega ω) (hPr : Proper_d I ω B
   have hE := preserves_zfc_l O hZFC hU
   obtain_dep ⟨e, hv, he, hi, hc, hcover⟩ := proper_countable_l O hZFC hU hω hPr hb
   have hw : (E).IsOmega (e ω) := by balance [image_omega_kp_l, ZF.modelsKP, ZFC.models_zf_l]
-  exact_pack ⟨hE, e, hv, he, hi, hw, proper_omega_one_l O hZFC hU hω hPr hb e hi he hv hκ, hc, hcover,
+  exact_pack ⟨hE, e, hv, he, hi, hw, by balance [proper_omega_one_l] , hc, hcover,
     fun _ => proper_cf_omega_l O hZFC hU hω hPr hb e hi he hv,
     fun _ _ hcf hωcf _ hY hc => proper_countable_bounded_l O hZFC hU hω hPr hb e he hv hcf hωcf hY hc⟩
 

@@ -22,7 +22,7 @@ private theorem co_small_force_data_closed_l {d} (v : Fin 10 → Term d) (h : �
     (co_small_force_data_m v).FreeClosed := by
   exact_pack ⟨Formula.isOmega_freeClosed _ (h 0),⟨h 0,h 1⟩,Formula.isRegularCardinal_freeClosed _ _ (h 1),
     Formula.isTransitive_freeClosed _ (h 2),h_m_freeClosed _ _ (h 1) (h 3),⟨h 4,h 3⟩,
-    ng_name_m_freeClosed _ _ _ (h 4) (h 2) (h 8),ng_name_m_freeClosed _ _ _ (h 4) (h 3) (h 9),h 9,h 2⟩
+    by balance [ng_name_m_freeClosed, h] ,by balance [ng_name_m_freeClosed, h] ,h 9,h 2⟩
 
 private theorem co_small_force_data_sat_l (I₀ : kpair_convention_l.Interpretation M) (ext : Extensional M)
     {d} (η : Env M d) (u : Fin 10 → Term d) :

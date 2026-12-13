@@ -67,9 +67,9 @@ theorem td_reply_endpoints_l
     · exact notOrdinal (old.2 e β S (ie ▸ value) oldRoot ▸ ordinal)
     · rcases (labels β).mpr ⟨i,hi,ie,value⟩ with ha | hb
       · obtain_dep ⟨u,v,pair⟩ := fa.1.1 β ha
-        exact pair.not_transitive_l M hirr ordinal.transitive
+        balance [pair.not_transitive_l, ordinal.transitive]
       · obtain_dep ⟨u,v,pair⟩ := fb.1.1 β hb
-        exact pair.not_transitive_l M hirr ordinal.transitive
+        balance [pair.not_transitive_l, ordinal.transitive]
   have qm : M.mem q m := (sm q).mpr (Or.inl sl.predecessor_mem)
   obtain_dep ⟨i,hi,qi⟩ := bij.1.1.2.2 q qm
   obtain_dep ⟨j,hj,lj⟩ := bij.1.1.2.2 l sm.predecessor_mem
@@ -225,8 +225,7 @@ theorem td_reply_restore_l
     (KP.exists_pair (ZF.modelsKP hZF)) hirr empty ((old.2 e).mpr ⟨S,root⟩)
     sl sm old.1 root groups.cover_l fa fb rootS rootT (letter.not_ordinal_l hirr)
     newRoot newPending newHeight cp ordinal perm moved
-  exact ⟨eq,td_reply_record_l hZF hw empty hm add sq sl sm old root groups actual
-    newPending newHeight perm moved keep⟩
+  exact ⟨eq,by balance [td_reply_record_l]⟩
 
 /-- 原 dcp、任意原回答和原三查询直接给出同一 w 的可继续记录。 -/
 theorem td_reply_descend_l

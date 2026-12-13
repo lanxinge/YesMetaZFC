@@ -71,7 +71,7 @@ theorem proof_sound (R : Sem_rules ℳ) {T : Theory σ} (hT : ℳ.models T)
     {f} {φ : OpenFormula σ f} (d : HilbertDerivation T f φ) : ℳ.holds φ := by
   induction d with
   | logical_axiom h => exact R.axiom_valid h
-  | theory_axiom h => exact R.sentence_lift (hT _ h)
+  | theory_axiom h => balance [R.sentence_lift, hT]
   | modus_ponens _ _ h k => exact R.mp h k
   | forall_generalization _ h => exact R.generalize h
   | free_strengthening _ h => exact R.strengthen h
@@ -82,7 +82,7 @@ theorem derives_sound (R : Sem_rules ℳ) {T : Theory σ} (hT : ℳ.models T)
     {f} {Γ : Context σ f} {φ : OpenFormula σ f} (h : Derives T Γ φ) :
     ℳ.entails Γ φ := by
   rcases h with ⟨d⟩
-  exact R.proof_sound hT d
+  balance [R.proof_sound]
 
 /-- 背景不认可矛盾且认可理论公理，就排除该理论的外部标准矛盾证明。 -/
 theorem consistent_of_models (R : Sem_rules ℳ)
@@ -118,7 +118,7 @@ theorem models_iff (T : Theory σ) : (model ℳ).models T ↔ Theory.Models ℳ 
     apply (holds_iff ℳ φ).mpr
     intro ρ
     rw [Env.empty_unique ρ]
-    exact h φ hφ
+    balance [h]
 
 /-- 原生六规则证书；非空性只在删除未使用的自由变量时使用。 -/
 theorem rules : Sem_rules (model ℳ) where

@@ -33,8 +33,7 @@ theorem le_rename_m {Γ Δ Θ : SortContext signature_m}
 
 theorem le_weaken_m {Γ Δ : SortContext signature_m} (s t : Term signature_m Γ Δ .num) :
     (le_m s t).weakenFree sort_m.num =
-      le_m (s.weakenFree sort_m.num) (t.weakenFree sort_m.num) :=
-  le_rename_m (VariableRenaming.weaken sort_m.num) s t
+      le_m (s.weakenFree sort_m.num) (t.weakenFree sort_m.num) := by balance [le_rename_m]
 
 theorem le_intro_m {T : Theory signature_m} {Δ : SortContext signature_m}
     {Γ : Context signature_m Δ} {s t : Term signature_m [] Δ .num}

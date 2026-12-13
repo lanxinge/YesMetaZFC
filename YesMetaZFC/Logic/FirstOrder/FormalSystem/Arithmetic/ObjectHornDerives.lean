@@ -240,7 +240,7 @@ theorem Rule.negative {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSup
           · exact Or.inl (fun candidate hCandidate => by
               rcases List.mem_cons.mp hCandidate with rfl | hCandidate
               · exact hGuard
-              · exact hAll candidate hCandidate)
+              · balance [hAll])
           · exact Or.inr ⟨failed, List.mem_cons_of_mem guard hFailed, hNotLt⟩
         · exact Or.inr ⟨guard, List.mem_cons_self, hGuard⟩
     rcases guardCases rule.guards with hGuards | ⟨guard, hGuard, hNotLt⟩

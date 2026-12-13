@@ -40,7 +40,7 @@ theorem pair_correct (hℳ : Theory.Models ℳ theory) {function : Carrier ℳ} 
   constructor
   · intro hPair
     have hInput := (domain_correct hℳ function input).mpr ⟨output,hPair⟩
-    exact ⟨hInput,hFunction.2 input output _ hPair (application_member hℳ (mapping_self hℳ hFunction) hInput)⟩
+    exact ⟨hInput,by balance [hFunction.2, application_member, mapping_self]⟩
   · rintro ⟨hInput,hEqual⟩
     exact hEqual.symm ▸ application_member hℳ (mapping_self hℳ hFunction) hInput
 
@@ -54,7 +54,7 @@ theorem function_ext (hℳ : Theory.Models ℳ theory) {first second : Carrier �
   rw [pair_correct hℳ hFirst,pair_correct hℳ hSecond]
   constructor
   · rintro ⟨hInput,hOutput⟩
-    exact ⟨hDomain ▸ hInput,hOutput.trans (hValues input hInput)⟩
+    exact ⟨hDomain ▸ hInput,by balance [hOutput.trans, hValues]⟩
   · rintro ⟨hInput,hOutput⟩
     have hIn := hDomain.symm ▸ hInput
     exact ⟨hIn,hOutput.trans (hValues input hIn).symm⟩

@@ -82,7 +82,7 @@ theorem oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R z}
     intro x xd acc
     have ax : Oc_acc_d W x := ⟨acc.1.imp fun y h => ⟨h.1,((cutW y).mp h.2).1⟩,
       fun y yx => (acc.2 y yx).imp fun z h => ⟨h.1,h.2.1,((cutW z).mp h.2.2).1⟩⟩
-    exact (cutW x).mpr ⟨wc.1.2 x (bo.transitive d db x xd) ax,xd⟩
+    exact (cutW x).mpr ⟨by balance [wc.1.2, bo.transitive] ,xd⟩
   have stems {γ} (gv : M.mem γ V) :
       ∃ B, M.PairMember I γ B H ∧ Oc_shelah_good_d I H γ B ∧
         ∀ x, M.mem x B ↔ M.mem x C ∧ M.mem x γ := by
@@ -94,8 +94,7 @@ theorem oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R z}
     obtain ⟨D',id'⟩ := ((gd γ S' gS).1.2.1 i).mp ik
     obtain ⟨ag,good⟩ := diagonal i j γ ie ji jg
     obtain ⟨g,direct⟩ := good χ wχ ci H hc B gB
-    exact ⟨B,gB,g,oc_shelah_direct_restrict_l ao gα (ag S S' D D' aS gS id id').2 dir
-      (direct S' D' gS id')⟩
+    exact ⟨B,gB,g,by balance [oc_shelah_direct_restrict_l, (ag S S' D D' aS gS id id').2, direct]⟩
   have dχ : M.IsCofinality I χ d := by
     obtain ⟨g,gc⟩ := ci.hasCofinalSequence
     obtain ⟨u,uc⟩ := pc.exists_composition h I gc
@@ -131,7 +130,7 @@ theorem oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R z}
     · intro x xd acc
       have ax : Oc_acc_d C x := ⟨acc.1.imp fun y h => ⟨h.1,((cut y).mp h.2).1⟩,
         fun y yx => (acc.2 y yx).imp fun z h => ⟨h.1,h.2.1,((cut z).mp h.2.2).1⟩⟩
-      exact (cut x).mpr ⟨club.1.2 x (ao.transitive d dα x xd) ax,xd⟩
+      exact (cut x).mpr ⟨by balance [club.1.2, ao.transitive] ,xd⟩
     · intro x xd
       obtain ⟨y,yV,xy⟩ := vclub.2 x xd
       obtain ⟨j,jy⟩ := (vr y).mp yV

@@ -15,7 +15,7 @@ private theorem td_zip_split_l {n A B P t : M.Domain} (pair : M.IsCartesianProdu
   obtain_dep ⟨d,e,fd,fe,read⟩ := cl_pair_maps_l Z pair
   obtain_dep ⟨x,fx,tx⟩ := ZF.fseq_compose_l I Z fd ft
   obtain_dep ⟨y,fy,ty⟩ := ZF.fseq_compose_l I Z fe ft
-  exact ⟨x,y,fn0_of_function_l K fx,fn0_of_function_l K fy,td_zip_of_recode_l Z pair fd fe read ft tx ty⟩
+  exact ⟨x,y,fn0_of_function_l K fx,fn0_of_function_l K fy,by balance [td_zip_of_recode_l]⟩
 
 private theorem td_zip_left_l {n A B x y t : M.Domain} (fx : Fn0_d n A x) (fy : Fn0_d n B y)
     (zip : Td_zip_d x y t) : M.IsLeftFunctionProjection I x t n A := by
@@ -49,7 +49,7 @@ theorem Rq_proj_letters_d.projection_l {ω P Q J C R V f F H T S x : M.Domain}
     have moved := h.zip_l Z fu fx' fy fc rp old tag rec
     have eq := fv'.1.1.eq_of_pairMember_iff Z.1 fv.1.1 fun i a => (moved i a).trans (zip i a).symm
     have uT := (pull.branch_l I Z hw h.bij.1.1 words words' (fn0_function_l K fu) rec).mpr (eq.symm ▸ vS)
-    exact_pack ⟨y,r,fy,rp,u,fn0_function_l K fu,uT,td_zip_left_l Z (fn0_of_function_l K fr) fc old⟩
+    exact_pack ⟨y,r,fy,rp,u,fn0_function_l K fu,uT,by balance [td_zip_left_l, fn0_of_function_l]⟩
   · rintro ⟨y,r,fy,rp,u,fu,uT,left⟩
     obtain_dep ⟨r',c,fr,fc,old⟩ := td_zip_split_l Z h.old fu
     have l' := td_zip_left_l Z fr fc old

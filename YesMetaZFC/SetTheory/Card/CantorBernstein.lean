@@ -235,7 +235,7 @@ theorem equinumerous_of_injections
         constructor
         · intro current hCurrent hNoReverse
           apply (hReduced current).mpr
-          refine ⟨hClosedIs.1 current hCurrent hNoReverse, ?_⟩
+          refine ⟨by balance [hClosedIs.1] , ?_⟩
           intro hCurrentSingleton
           have hCurrentEq := (hSingleton current).mp hCurrentSingleton
           subst current
@@ -244,8 +244,7 @@ theorem equinumerous_of_injections
           have hCurrentClosed := ((hReduced current).mp hCurrent).1
           apply (hReduced next).mpr
           refine
-            ⟨hClosedIs.2 current middle next
-                hCurrentClosed hForwardPair hNext, ?_⟩
+            ⟨by balance [hClosedIs.2] , ?_⟩
           intro hNextSingleton
           have hNextEq := (hSingleton next).mp hNextSingleton
           have hMiddleEq :=
@@ -303,15 +302,13 @@ theorem equinumerous_of_injections
     · rcases hSecond with
           ⟨_, hSecondPair⟩ |
           ⟨hInputNotClosed, _⟩
-      · exact
-          hForwardFunction.1.2 input first second
-            hFirstPair hSecondPair
+      · balance [hForwardFunction.1.2]
       · exact False.elim <| hInputNotClosed hInputClosed
     · rcases hSecond with
           ⟨hInputClosed, _⟩ |
           ⟨_, hSecondPair⟩
       · exact False.elim <| hInputNotClosed hInputClosed
-      · balance [hReverseInjective first]
+      · balance [hReverseInjective]
   have hGraphTotal :
       ∀ input, ℳ.mem input source →
         ∃ pair, (Definitional.Project.BinarySchema.cantorBernsteinGraph 𝒞).denote
@@ -342,7 +339,7 @@ theorem equinumerous_of_injections
       hValueUnique input firstOutput secondOutput
         hFirstValue hSecondValue
     subst secondOutput
-    exact 𝕀.unique hFirstCode hSecondCode
+    balance [𝕀.unique]
   -- Replacement 把分片值关系收集为模型内部函数图。
   rcases exists_functionalImageOn hZF (Definitional.Project.BinarySchema.cantorBernsteinGraph 𝒞)
       graphEnv source hGraphTotal hGraphUnique with
@@ -384,8 +381,7 @@ theorem equinumerous_of_injections
   have hSetFunction : ℳ.IsSetFunction 𝕀 bijection := by
     refine ⟨hRelation, ?_⟩
     intro input first second hFirst hSecond
-    exact
-      hValueUnique input first second ((hPairMember input first).mp hFirst).2 ((hPairMember input second).mp hSecond).2
+    balance [hValueUnique, And.right, Iff.mp, hPairMember]
   have hDomain : ℳ.IsDomainOf 𝕀 source bijection := by
     intro input
     constructor
@@ -408,10 +404,8 @@ theorem equinumerous_of_injections
       rcases hValue with
           ⟨_, hForwardPair⟩ |
           ⟨_, hReversePair⟩
-      · exact output_mem_of_pairMember
-          hForwardFunction hForwardPair
-      · exact input_mem_of_pairMember
-          hReverseFunction hReversePair
+      · balance [output_mem_of_pairMember]
+      · balance [input_mem_of_pairMember]
     exact
       ⟨output, hOutput, (hPairMember input output).mpr
           ⟨hInput, hValue⟩⟩
@@ -425,7 +419,7 @@ theorem equinumerous_of_injections
     · rcases hSecondValue with
           ⟨_, hSecondPair⟩ |
           ⟨hSecondNotClosed, hSecondPair⟩
-      · balance [hForwardInjective first]
+      · balance [hForwardInjective]
       · exact False.elim <| hSecondNotClosed <|
           hClosedIs.2 first output second
             hFirstClosed hFirstPair hSecondPair
@@ -435,8 +429,7 @@ theorem equinumerous_of_injections
       · exact False.elim <| hFirstNotClosed <|
           hClosedIs.2 second output first
             hSecondClosed hSecondPair hFirstPair
-      · exact hReverseFunction.1.2 output first second
-          hFirstPair hSecondPair
+      · balance [hReverseFunction.1.2]
   have hSurjective :
       ℳ.IsSetSurjectiveOnto 𝕀 bijection source target := by
     intro output hOutput

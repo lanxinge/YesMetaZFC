@@ -54,11 +54,11 @@ theorem Bi_d.boolean_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z) 
   refine_pack ⟨order,hz,(fun a ha => source.bot_le a (sub a ha)),?_,?_,?_⟩
   · intro a b ha hb
     obtain ⟨m,hm⟩ := source.meet a b (sub a ha) (sub b hb)
-    exact ⟨m,(interval.meet_l I source ha hb).mpr hm⟩
+    exact ⟨m,by balance [Iff.mpr, interval.meet_l]⟩
   · intro a b ha hb
     obtain ⟨i,hi⟩ := source.imp a b (sub a ha) (sub b hb)
     obtain ⟨c,hc⟩ := source.meet u i interval.bound hi.1
-    exact ⟨c,interval.imp_l I source ha hi hc⟩
+    exact ⟨c,by balance [interval.imp_l]⟩
   · intro a b c ha neg double
     have abot : M.PairMember I a c R := (double.2 a ha).mpr (fun m hm =>
       ((neg.2 b neg.1).mp (order.refl b neg.1)) m (meet_comm_d I hm))
@@ -72,14 +72,13 @@ theorem Bi_d.boolean_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z) 
       have lifted := (interval.meet_l I source hmA ha).mp hl
       have lb := meet_bounds_d I source.order lifted
       have ln := source.order.trans l m n lifted.1 hm.1 hn.1 lb.1 bounds.2
-      exact (hn.adjoint_l I source.order lifted.1
-        (meet_of_le_l I source.order lifted.1 (sub a ha) lb.2)).mp ln)
+      balance [Iff.mp, hn.adjoint_l, source.order, lifted.1, meet_of_le_l, sub, lb.2])
     obtain ⟨l,hl⟩ := source.meet c b (sub c double.1) (sub b neg.1)
     have lz := ((double.2 c double.1).mp (order.refl c double.1)) l
       ((interval.meet_l I source double.1 neg.1).mpr hl)
     have mz := source.order.trans m l z hm.1 hl.1 source.bot_mem ((hl.2 m hm.1).mpr ⟨bounds.1,mb⟩) lz
     have eq := source.order.antisymm m z hm.1 source.bot_mem mz (source.bot_le m hm.1)
-    exact order.antisymm c a double.1 ha ((source.neg_test_l I (sub c double.1) (sub a ha) hn hm).mpr eq) abot
+    balance [order.antisymm, Iff.mpr, source.neg_test_l, sub, double.1]
 
 theorem Bi_d.sup_l (interval : Bi_d I B R u A) (source : Boolean_d I B R z)
     {D a : M.Domain} (sub : M.MemberSubset D A) : Bsup_d I A R D a ↔ Bsup_d I B R D a := by

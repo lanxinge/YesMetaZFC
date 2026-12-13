@@ -57,9 +57,8 @@ theorem translate_satisfies_m {ℳ : Structure.{0,0,0,x} ℒ}
 
 theorem embed_satisfies_m (𝒩 : Structure.{0,0,0,x} signature) {parameters : SetContext}
     (env : Env 𝒩 [] parameters) (φ : OpenFormula ℒ (pureContext_m parameters)) :
-    (embed_m φ).satisfies env ↔ φ.satisfies (reductEnv_m env) :=
-  formula_correct (PureSentenceTransfer.reductExpansion_m 𝒩)
-    (PureSentenceTransfer.reduct_realizes_m 𝒩) env _ _ φ
+    (embed_m φ).satisfies env ↔ φ.satisfies (reductEnv_m env) := by
+  balance [formula_correct, PureSentenceTransfer.reduct_realizes_m]
 
 theorem translate_derives_m {parameters : SetContext} {φ : SetOpenFormula parameters}
     (h : Derives intrinsic_zfc_theory [] φ) : Derives PureModel.theory [] (translate_m φ) := by

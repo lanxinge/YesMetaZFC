@@ -17,7 +17,7 @@ theorem selem_of_skolem_l (hZF : M.Models ZF) {ω c X R u C N} (hω : M.IsOmega 
     (hM : Smdl_d I c X R) (hC : Scode_d I ω C) (hN : M.MemberSubset N X) (hu : M.mem u N)
     (hs : Ssk_closed_d I ω c X u C N) : ∃ d S, Ssub_d I c d X R N S ∧ Selem_d I ω c d := by
   obtain_dep ⟨d, S, hS⟩ := smdl_substructure_l I hZF hM hN ⟨u, hu⟩
-  exact ⟨d, S, hS, selem_of_tv_l I hZF hS hC (ssk_full_l I hZF hω hM hC hN hu hs)⟩
+  exact ⟨d, S, hS, by balance [selem_of_tv_l, ssk_full_l]⟩
 
 theorem selem_refl_l {ω c X R C} (hM : Smdl_d I c X R) (hC : Scode_d I ω C) : Selem_d I ω c c := by
   refine_pack ⟨X, R, X, R, C, ⟨hM, hM, fun _ h => h, fun x y => ?_⟩, hC, fun _ _ _ _ => Iff.rfl⟩
@@ -44,6 +44,6 @@ theorem Selem_d.models_l (hZF : M.Models ZF) {ω c d T} (he : Selem_d I ω c d)
   have hc : M.MemberSubset T C := fun a ha => (hC a).mpr ((hD a).mp (hTD a ha))
   refine_pack ⟨N, S, F, C, hS.target, hF, hC, hc, fun a ha f hf => ?_⟩
   have hn := (hF f).mp hf
-  exact (he a f (hc a ha) hn).mp (hT a ha f ((hE f).mpr (hn.mono_target_l I hS.subset)))
+  balance [Iff.mp, he, hc, (hT a ha f ((hE f).mpr (hn.mono_target_l I hS.subset)))]
 
 end YesMetaZFC.SetTheory.Internal

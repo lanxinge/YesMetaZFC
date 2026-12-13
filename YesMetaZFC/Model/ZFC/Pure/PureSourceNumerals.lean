@@ -82,7 +82,6 @@ theorem proof_numeral_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (number : Nat) (formula : SetSentence) :
     (ReducedNaturalProofPresentation.presentation.code number formula).TrueIn 𝒩 ↔
       (ReducedNaturalProofPresentation.presentation.code number formula).TrueIn (canonical h𝒩) := by
-  balance [_root_.YesMetaZFC.Automation.NaturalProofPresentation.models_agree, PureZFCModels.models,
-    PureZFCModels.reduct_models]
+  balance [_root_.YesMetaZFC.Automation.NaturalProofPresentation.models_agree, PureZFCModels.models]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceNumerals

@@ -38,7 +38,7 @@ theorem full_induction_iff_m (M : Structure.{0,0,0,u} σ) :
   obtain ⟨k, rfl⟩ := std a
   induction k with
   | zero => exact step.1
-  | succ k ih => exact step.2 _ ih
+  | succ k ih => balance [step.2]
 
 /-- 给定 Robinson 的数公理，全谓词结构满足 Z₂ 恰好需要外部数码穷尽数域。 -/
 theorem full_z2_iff_m (hQ : Theory.Models M Logic.Arithmetic.Q.theory_m) :

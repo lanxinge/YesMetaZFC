@@ -54,7 +54,7 @@ theorem Ic_row_d.inaccessible_l {ω c X A π z Z α R w s L φ : M.Domain}
   have closed : ψ.FreeClosed := by simp -implicitDefEqProofs [ψ]
   let ε : Env (smdl_structure_l I (R := S) ma.1.2.1) 2 := ⟨η.bound,η.free⟩
   let ε₀ : Env (smdl_structure_l I (R := S) ma.1.2.1) 2 := ⟨η.bound,fun _ => η.bound 0⟩
-  have native : Formula.satisfies ε ψ := (smem_formula_l I ma _ ψ η).mp truth
+  have native : Formula.satisfies ε ψ := by balance [Iff.mp, smem_formula_l]
   have coords : (fun i => (η.bound i).val) = Fin.cases φ (fun _ : Fin 1 => ω) :=
     funext (Fin.cases rfl (fun _ => rfl))
   have fact : Rr_truth_d I A S ψ (Fin.cases φ (fun _ : Fin 1 => ω)) :=
@@ -150,7 +150,7 @@ theorem Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀ α
   have unique i p q (hp : Ic_operation_d H E i p) (hq : Ic_operation_d H E i q) : p = q := by
     rcases hp with ⟨hp, empty⟩ | hp
     · rcases hq with ⟨hq, _⟩ | ⟨_, _, _, _, _, _, r, κ, ρ, F, _, _, _, _, hr, pay, _⟩
-      · exact original.move_function.2 i p q hp hq
+      · balance [original.move_function.2]
       · have eq := original.move_function.2 i r p hr hp
         obtain_dep ⟨t, ⟨u, v, _, _, pair⟩, _⟩ := eq ▸ pay
         exact (empty u ((pair u).mpr (Or.inl rfl))).elim
@@ -184,7 +184,7 @@ theorem Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀ α
     have eq := hist.diagram.model_function.2 i a z ha hz
     subst a
     obtain_dep ⟨_, _, V, _, _, _, _, _, mz, _, full, _⟩ := row
-    exact it_source_mem_l hZF mz full.source
+    balance [it_source_mem_l, full.source]
   have tree : It_tree_d hZF ω c' ω T Q' G' E' := by
     refine {
       omega := hω

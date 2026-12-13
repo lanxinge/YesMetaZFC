@@ -167,6 +167,6 @@ theorem il_numeric_bad_l {ω α T Q G z c X R κ J H i d Y S j a b f ν V : M.Do
     exact ⟨n,ww n (fn.input_mem_of_pairMember entry),x,
       cw x (cap i d' Y' S' row.new_entry row.new_model x (fn.output_mem_of_pairMember entry)),px⟩)
   exact_pack ⟨N,K,H',d',Y',S',j',b',f',new,root',steps',limits',row.new_entry,row.new_model,ij',ab',descent,
-    TV,NV,KV,HV,v_transitive_l I rank C CV b' (cap i d' Y' S' row.new_entry row.new_model b' bY),fV⟩
+    TV,NV,KV,HV,by balance [v_transitive_l, cap, row.new_entry, row.new_model] ,fV⟩
 
 end YesMetaZFC.SetTheory.Pmax

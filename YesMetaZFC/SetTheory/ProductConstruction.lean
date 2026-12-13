@@ -83,22 +83,21 @@ theorem exists_cartesianRow
   rcases exists_functionalImageOn hZF (Definitional.Project.BinarySchema.orderedPairWithLeft 𝒞) env right (by
         intro rightValue _
         rcases 𝕀.total left rightValue with ⟨pair, hCode⟩
-        exact ⟨pair, (Definitional.Project.Formula.denote_orderedPairWithLeft_iff
-            𝕀 env rightValue pair).mpr hCode⟩) (by
+        exact ⟨pair, by balance [Iff.mpr, Definitional.Project.Formula.denote_orderedPairWithLeft_iff]⟩) (by
         intro rightValue _ first second hFirst hSecond
         rw [Definitional.Project.Formula.denote_orderedPairWithLeft_iff 𝕀]
           at hFirst hSecond
-        exact 𝕀.unique hFirst hSecond) with
+        balance [𝕀.unique]) with
     ⟨row, hRow⟩
   refine ⟨row, fun pair => ?_⟩
   rw [hRow pair]
   constructor
   · rintro ⟨rightValue, hRightValue, hPair⟩
-    exact ⟨rightValue, hRightValue, (Definitional.Project.Formula.denote_orderedPairWithLeft_iff
-        𝕀 env rightValue pair).mp hPair⟩
+    exact ⟨rightValue, hRightValue, by
+      balance [Iff.mp, Definitional.Project.Formula.denote_orderedPairWithLeft_iff]⟩
   · rintro ⟨rightValue, hRightValue, hCode⟩
-    exact ⟨rightValue, hRightValue, (Definitional.Project.Formula.denote_orderedPairWithLeft_iff
-        𝕀 env rightValue pair).mpr hCode⟩
+    exact ⟨rightValue, hRightValue, by
+      balance [Iff.mpr, Definitional.Project.Formula.denote_orderedPairWithLeft_iff]⟩
 /-- ZF 模型中任意两个集合都有按给定合同编码的笛卡尔积。 -/
 theorem exists_cartesianProduct
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -115,8 +114,7 @@ theorem exists_cartesianProduct
     intro leftValue _
     rcases exists_cartesianRow hZF 𝕀 leftValue right with
       ⟨row, hRow⟩
-    exact ⟨row, (Definitional.Project.Formula.denote_cartesianRow_iff
-        𝕀 env leftValue row).mpr hRow⟩
+    exact ⟨row, by balance [Iff.mpr, Definitional.Project.Formula.denote_cartesianRow_iff]⟩
   have hUnique :
       ∀ leftValue, ℳ.mem leftValue left → ∀ first second, (Definitional.Project.BinarySchema.cartesianRow 𝒞).denote
           env leftValue first → (Definitional.Project.BinarySchema.cartesianRow 𝒞).denote

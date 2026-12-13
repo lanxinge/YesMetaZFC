@@ -136,14 +136,14 @@ theorem co_ad_count_cofinal_l (K : M.Models KP) (wf : WellFounded M.mem) {ω F c
   have nz a : s a ≠ z₀ := by
     intro e
     have h : M.mem a.val z₀.val := congrArg Subtype.val e ▸ (succ a).predecessor_mem
-    exact zero a.val h
+    balance [zero]
   have no_bound (b : M.Domain) : M.mem b ω →
       ∀ f : W → M.Domain, Function.Injective f → (∀ i, M.mem (f i) b) → False := by
     induction b using wf.induction with
     | h b ih =>
       intro bw f fi fb
       rcases (ow.mem bw).classify K.1 with empty | ⟨a,_,ab⟩ | lim
-      · exact empty (f z₀) (fb z₀)
+      · balance [empty, f, fb]
       · have ab₀ := ab.predecessor_mem
         have aw := ow.transitive b bw a ab₀
         have lower (g : W → M.Domain) (gi : Function.Injective g) (gb : ∀ i, M.mem (g i) b)

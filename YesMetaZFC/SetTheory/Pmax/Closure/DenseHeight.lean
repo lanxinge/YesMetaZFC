@@ -86,7 +86,7 @@ theorem co_prepared_height_l {ω Ω Λ m B₀ K₀ z p α : M.Domain}
   obtain_dep ⟨H,hH⟩ := ZF.h_exists_l I Z reg.isCardinal
   have small := (hH α).mp (ZF.h_ordinal_l I Z reg.isLimitOrdinal hH aΩ)
   obtain_dep ⟨q,Q,count,pq⟩ := co_prepared_counted_in_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc P small
-  exact ⟨q,Q,co_counted_below_height_l CM Q (hΩ.1.mem aΩ) count,pq⟩
+  exact ⟨q,Q,by balance [co_counted_below_height_l, hΩ.1.mem] ,pq⟩
 
 variable (k : M.Models KP) in
 private set_predicate Co_above_height_d / co_above_height_m (ω α p) in M using k, k.1 :=

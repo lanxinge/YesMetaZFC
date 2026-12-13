@@ -55,13 +55,13 @@ theorem Ep_source_d.fiber_branch_l {ω κ K X R L F H f : M.Domain}
       ((ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) ha) fn.1).mpr (fun p hp => sub p (has p hp)))
     exact_pack ⟨A, (hp n A hnA).2, U, (hq b U hbU).2, hnA, eq ▸ hbU, hAU⟩
   obtain_dep ⟨g, hg, gf, gb⟩ := source.tree_branch_l hZF branches hL hT seq tree fn branch
-  refine ⟨g, hg, fn0_of_function_l (ZF.modelsKP hZF) gf, fun n hn => ?_⟩
+  refine ⟨g, hg, by balance [fn0_of_function_l] , fun n hn => ?_⟩
   obtain_dep ⟨a, af, ag, _⟩ := ds_prefix_l I hZF source.omega gf hn
   have ha := (seq a).mpr ⟨n, hn, af⟩
   have sub := (ds_restrict_iff_l I af gf.1).mp ag
   obtain_dep ⟨A, _, U, _, hnA, haU, hAU⟩ := (read a).mp ((ts a).mp (gb a ha sub)).2 n hn a ha
     (fn0_of_function_l (ZF.modelsKP hZF) af) (fun _ h => h)
-  exact_pack ⟨A, a, U, hnA, fn0_of_function_l (ZF.modelsKP hZF) af, sub, haU, hAU⟩
+  exact_pack ⟨A, a, U, hnA, by balance [fn0_of_function_l] , sub, haU, hAU⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -311,7 +311,7 @@ theorem It_local_d.rank_absolute_l {ω κ X R δ L F : M.Domain}
     · let a' : N.Domain := ⟨a, (ends a U hu).1⟩
       let u : N.Domain := ⟨U, (ends a U hu).2⟩
       obtain_dep ⟨n, D, hn, ha, ds, maximal⟩ := small.measures.measure a' u ((entry a' u e).mpr hu)
-      exact_pack ⟨n.val, D.val, hn, (fn n l a').mp ha, space n D hn ds, ex_maximal_up_l hKP rank limit nx D u maximal⟩
+      exact_pack ⟨n.val, D.val, hn, (fn n l a').mp ha, space n D hn ds, by balance [ex_maximal_up_l]⟩
   · intro m n q a b U V A hm hn hq ha hb hav hbu all
     let m' : N.Domain := ⟨m, ht ω hw m hm⟩
     let n' : N.Domain := ⟨n, ht ω hw n hn⟩
@@ -395,7 +395,7 @@ theorem It_local_d.rank_absolute_l {ω κ X R δ L F : M.Domain}
     constructor
     · intro hA
       obtain_dep ⟨all, haA⟩ := (read ⟨A, ht U u.property A hA⟩).mp hA
-      exact ⟨fun s hs => (fn n' k ⟨s, ht A (ht U u.property A hA) s hs⟩).mp (all _ hs), haA⟩
+      exact ⟨fun s hs => (fn n' k ⟨s, by balance [ht, u.property]⟩).mp (all _ hs), haA⟩
     · rintro ⟨all, haA⟩
       exact (read ⟨A, family n A hn all⟩).mpr ⟨fun s hs => (fn n' k s).mpr (all s.val hs), haA⟩
   · intro a U i β hu hi hβ x s single hs
@@ -414,7 +414,7 @@ theorem It_local_d.rank_absolute_l {ω κ X R δ L F : M.Domain}
     have hB := v_subset_mem_l I rank (v_power_mem_l I rank limit hG power) (fun A hA => (power A).mpr (fun s hs => by
       obtain_dep ⟨n, hn⟩ := (range A).mp hA
       obtain_dep ⟨_, fn⟩ := levels.1
-      exact bounded n s (fn.bound_l hn).1 (levels.2 n A hn s hs)))
+      balance [bounded, (fn.bound_l hn).1, levels.2]))
     obtain_dep ⟨_, fh⟩ := levels.1
     have hH := own hw hB (fh.retarget_l (fun n A hn => (range A).mpr ⟨n, hn⟩))
     have hf' := own hw hl fiber.1
@@ -530,7 +530,7 @@ theorem Ex_short_d.local_l {ω κ L F δ X R : M.Domain} (h : Ex_short_d (kp_pai
         let n' : N.Domain := ⟨n, ht ω hω n hn⟩
         let D' : N.Domain := ⟨D, ht U.val U.property D maximal.1.2.1⟩
         exact_pack ⟨n', D', hn, (fn n' z a).mpr ha, fun s => (hd s.val).trans (fn n' k s).symm,
-          ei_maximal_l hZF hX nx D' U maximal⟩
+          by balance [ei_maximal_l]⟩
     · intro m n q a b U V A hm hn hq ha hb hav hbu all
       obtain_dep ⟨Z, pull, decide⟩ := h.coherent m.val n.val q.val a.val b.val U.val V.val A.val hm hn
         ((fn ..).mp hq) ((fn ..).mp ha) ((cp ..).mp hb) ((entry ..).mp hav) ((entry ..).mp hbu)
@@ -597,7 +597,7 @@ theorem Ex_short_d.local_l {ω κ L F δ X R : M.Domain} (h : Ex_short_d (kp_pai
       exact (fn ..).mp (all ⟨n, na.1⟩ ⟨A, na.2⟩ ((entry ..).mpr hn) ⟨s, ht A na.2 s hs⟩ hs)
     have fiber := (es_fiber_relative_l (ZF.modelsKP hZF) ht nx _ _ _ _ _ _).mp fiber
     obtain_dep ⟨g, hg⟩ := h.countable H.val f.val levels' fiber
-    exact ⟨⟨g, owned hω hκ hg.1⟩, (ef_fiber_relative_l hZF.1 ht nx _ _ _ _ _).mpr hg⟩
+    exact ⟨⟨g, owned hω hκ hg.1⟩, by balance [Iff.mpr, ef_fiber_relative_l, hZF.1]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -699,7 +699,7 @@ theorem Ea_subset_d.levels_l {ω κ K X R K' Y S H : M.Domain}
     constructor
     · intro hs
       have fs := levels.2 n A hnA s hs
-      exact ⟨(ts s).mpr ⟨((target.finite_l (ZF.modelsKP hZF)) s).mpr ⟨n, (fn.bound_l hnA).1, fn0_function_l (ZF.modelsKP hZF) fs⟩,
+      exact ⟨(ts s).mpr ⟨((target.finite_l (ZF.modelsKP hZF)) s).mpr ⟨n, (fn.bound_l hnA).1, by balance [fn0_function_l]⟩,
         (read s).mpr ⟨n, (fn.bound_l hnA).1, A, (bound n A hnA).2, hnA, hs⟩⟩, fs⟩
     · rintro ⟨hs, fs⟩
       obtain_dep ⟨m, _, C, _, hmC, hsC⟩ := (read s).mp ((ts s).mp hs).2

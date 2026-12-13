@@ -44,7 +44,7 @@ private theorem dj_lower_cut_or_top_l {r V κ F b B W : M.Domain}
   · refine .inr ⟨ob, lb, cb, ib, fun a ha => ?_⟩
     rcases KP.ordinal_trichotomy_l k ha.1 ob with rfl | ab | ba
     · exact fun _ h => h
-    · exact ob.transitive a ab
+    · balance [ob.transitive]
     · exact (ext ⟨a, ha, ba⟩).elim
 
 private theorem dj_lower_pure_cut_l {r V : M.Domain} (rank : V_d I r V)

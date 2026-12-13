@@ -81,7 +81,7 @@ theorem Formula.instantiateFreeTop_substituteFree_liftFree
     cases entry with
     | here => rfl
     | there previous =>
-        exact Term.substituteMapped_weakenFree_instantiateFreeTop _ _ _
+        balance [Term.substituteMapped_weakenFree_instantiateFreeTop]
 
 /-- 任意长度、任意排序的存在见证一次性装配；外部自由参数保持原值。 -/
 theorem Derives.existsFreePrefix_intro

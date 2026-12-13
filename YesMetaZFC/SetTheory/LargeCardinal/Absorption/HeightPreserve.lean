@@ -42,7 +42,7 @@ theorem Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOme
   obtain_dep ⟨_,_,_,_,_,_,K,_,_,generic,τ,C,_,_,j,_,_,checks,y,_,fn,read,_⟩ := real
   obtain_dep ⟨_,O,hbase,top,_⟩ := r.product_data_l hZF hw source native s
   let E := extension_l N r.native (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K)
-  have hE : E.Models ZF := preserves_zf_l O r.native generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nf := smem_full_l I r.target r.transitive
   -- 积滤子取条件域与 H×K 的实际交集。
@@ -85,7 +85,7 @@ theorem Ag_real_d.background_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOme
     obtain_dep ⟨α,hα,eq⟩ := (ordinals ξ).mp ordinal
     have old := (gval_check_map_l O r.native generic hq k checked α (k α)).mpr rfl
     have same : e ξ = α.val := (congrArg e eq).symm.trans (fixed α (k α) old)
-    exact same.symm ▸ ⟨(image_ordinal_kp_iff_l Subtype.val ni nf (ZF.modelsKP r.native) (ZF.modelsKP hZF)).mp hα,α.property⟩
+    exact same.symm ▸ ⟨by balance [Iff.mp, image_ordinal_kp_iff_l, ZF.modelsKP, r.native] ,α.property⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -112,7 +112,7 @@ theorem Ag_real_d.code_height_l {Ω c X R z Q G b f H x β : M.Domain} (hw : M.I
   let N := smdl_structure_l I (R := r.W) r.target.1.2.1
   let E := extension_l N r.native (r.w 5) (r.w 6) (r.w 5) (Ag_prod_d hZF r H K)
   obtain_dep ⟨w,hwE⟩ := ZF.exists_omega hE
-  have moved : M.IsOmega (e w) := image_omega_kp_l e inj full hE (ZF.modelsKP hZF) hwE
+  have moved : M.IsOmega (e w) := by balance [image_omega_kp_l, ZF.modelsKP]
   have ew : e w = Ω := moved.eq_l hZF.1 hw
   have code' : Wo_code_d I (e w) (e y) β := by simpa only [ew,ey] using code
   obtain_dep ⟨α,hα,eq,_⟩ := code'.pull_type_l hE hZF e inj full hwE

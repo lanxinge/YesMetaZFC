@@ -59,7 +59,7 @@ theorem rd_iter_op_unique_l (hKP : M.Models KP) (U F Y Z : M.Domain)
   have er := rd_fun_unique_l hKP.1 hr hr'; subst R'
   have ev := rd_fun_unique_l hKP.1 hv hv'; subst V'
   have eh := hKP.1.eq_of_same_members H H' (fun t => (hh t).trans (hh' t).symm); subst H'
-  exact rd_step_unique_l hKP.1 hy hz
+  balance [rd_step_unique_l hKP.1]
 
 noncomputable def Rd_iter_d (U a Y : M.Domain) : Prop := Rc_value_d rd_iter_op_s (rd_seed_env_l U) a Y
 

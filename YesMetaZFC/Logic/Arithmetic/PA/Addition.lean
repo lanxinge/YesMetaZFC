@@ -18,7 +18,7 @@ theorem next_weaken_m {Δ : SortContext signature_m}
     (t.weakenFree sort_m.num).substituteMapped VariableSubstitution.boundId next_m =
       t.weakenFree sort_m.num := by
   rw [Term.substituteMapped_weakenFree_tail]
-  exact Term.substituteMapped_of_renaming (VariableRenaming.weaken sort_m.num) t
+  balance [Term.substituteMapped_of_renaming]
 
 /-- 对公式归纳后在任意项处实例化；不限制该项为外部数码。 -/
 theorem induction_term_m {T : Theory signature_m} (hPA : Theory.Extends T theory_m)
@@ -41,8 +41,7 @@ theorem zero_add_m {T : Theory signature_m} (hO : Theory.Extends T Fragment.qf_m
     apply Fragment.rule_m hO (φ := φ) rfl
     · exact Q.add_zero_m hQ zero_m
     · apply Derives.imp_intro
-      exact Derives.eq_trans (Q.add_succ_m hQ zero_m (.fvar .here))
-        (succ_congr_m (Derives.assumption List.mem_cons_self))
+      balance [Derives.eq_trans, Q.add_succ_m, succ_congr_m, Derives.assumption, List.mem_cons_self]
   change Derives T Γ (φ.instantiateFreeTop t)
   simpa only [Formula.forallFreeTop, Formula.instantiateTop_abstractFreeTop] using
     Derives.forall_elim t h
@@ -74,8 +73,7 @@ theorem succ_add_m (s t : Term signature_m [] Δ .num) :
     simp only [φ, u, Formula.instantiateFreeTop_equal, add_m, succ_m,
       Term.instantiateFreeTop_app, Arguments.instantiateFreeTop_cons,
       Arguments.instantiateFreeTop_nil, Term.instantiateFreeTop_weakenFree]
-    exact Derives.eq_trans (Q.add_zero_m hQ (succ_m s))
-        (Derives.eq_symm (succ_congr_m (Q.add_zero_m hQ s)))
+    balance [Derives.eq_trans, Q.add_zero_m, Derives.eq_symm, succ_congr_m]
   have h₁ : Derives T (FreshVariable.extendContext sort_m.num Γ)
       (.imp φ (φ.substituteFree next_m)) := by
     apply Derives.imp_intro
@@ -152,10 +150,8 @@ theorem add_assoc_m (s t u : Term signature_m [] Δ .num) :
 
 /-- 交换末尾两项；只组合已有加法规律，不再进行公式归纳。 -/
 theorem add_right_comm_m (s t u : Term signature_m [] Δ .num) :
-    Derives T Γ (.equal (add_m (add_m s t) u) (add_m (add_m s u) t)) :=
-  Derives.eq_trans (add_assoc_m hO s t u)
-    (Derives.eq_trans (add_right_congr_m s (add_comm_m hO t u))
-      (Derives.eq_symm (add_assoc_m hO s u t)))
+    Derives T Γ (.equal (add_m (add_m s t) u) (add_m (add_m s u) t)) := by
+  balance [Derives.eq_trans, add_assoc_m, add_right_congr_m, add_comm_m, Derives.eq_symm]
 
 end YesMetaZFC.Logic.Arithmetic.PA
 end _merged_1_Addition

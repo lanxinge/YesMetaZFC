@@ -27,7 +27,7 @@ private theorem ol_valid_extension_countable_l (Z : M.Models ZF) (d : Nat → M.
     Ol_valid_d (kp_pair_l (ZF.modelsKP (preserves_zf_l O Z g))) (j ω) (j T) (j a) := by
   let ZE := preserves_zf_l O Z g
   obtain ⟨dE, ontoE⟩ := extension_countable_l Z (B := B) (R := R) (z := z) (G := G) d onto
-  apply ol_generic_valid_l ZE dE ontoE
+  refine_balance [ol_generic_valid_l]
   intro P D w L H h c hc N J k kc β ord rank
   obtain_dep ⟨α, oa, eq⟩ := no_new_ordinals_l O Z g (g.proper b gb).1 j checks full inj ord
   subst β

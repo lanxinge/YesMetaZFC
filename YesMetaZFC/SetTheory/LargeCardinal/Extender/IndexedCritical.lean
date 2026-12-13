@@ -159,8 +159,7 @@ theorem It_ultra_d.continuum_closed_l (CM : M.Models ZFC)
       exact (large (ZF.exists_compositionInjection Z I gg ff)).elim
   obtain_dep ⟨f,ff⟩ := ZF.exists_identityBijection Z I τ
   have τκ := lower τ card.1.1 ⟨f,ff.1⟩
-  exact ⟨ultra.indexed_closed_l Z CM source owner agree τκ closed owner_closed branches hierarchy xp
-    op oc regular sizes hL loc strength hm hn, fun x ox small => crit.fixed x (lower x ox small)⟩
+  exact ⟨by balance [ultra.indexed_closed_l Z CM] , fun x ox small => crit.fixed x (lower x ox small)⟩
 
 /-- 小基数序数进入闭源。若有遗漏，最小遗漏的全部前驱已在源中，
     对该实际前驱集应用闭性即得矛盾。 -/
@@ -193,7 +192,7 @@ theorem Ec_closed_d.small_ordinal_mem_l {ω τ κ K c X R a : M.Domain}
       (fun xy => KP.mem_irrefl_d kp x (ox.transitive y yx x xy))
   obtain_dep ⟨e,ee⟩ := ZF.exists_inclusionInjection Z I sub
   obtain_dep ⟨f,ff⟩ := size
-  exact nx (closed.small_set_l Z source.omega source.omega_mem source.transitive model source.theory
-    (ZF.exists_compositionInjection Z I ee ff) low)
+  balance [nx, closed.small_set_l, source.omega, source.omega_mem, source.transitive, source.theory,
+    ZF.exists_compositionInjection]
 
 end YesMetaZFC.SetTheory.LargeCardinal

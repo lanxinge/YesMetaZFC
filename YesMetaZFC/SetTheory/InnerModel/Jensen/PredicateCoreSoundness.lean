@@ -105,7 +105,7 @@ theorem Ra_c1_d.empty_sound_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b : 
   have pp := h.empty_p1_fixed_l Z hw oa hC hs empty hp
   subst B
   subst D
-  exact ⟨be, rfl, rfl, h.self_sound_l Z hw oa hC hs hp.1 pp⟩
+  exact ⟨be, rfl, rfl, by balance [h.self_sound_l, hp.1]⟩
 
 /-- 非空 (J_α) 的第一核、标准参数和恒等逆图一并取到。 -/
 theorem ja_empty_sound_l (Z : M.Models ZF) {ω A α c C R : M.Domain}

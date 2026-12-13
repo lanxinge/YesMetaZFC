@@ -51,7 +51,7 @@ theorem restrict_m (h : Theory.Models A ParamInd.theory_m) (inc : ∀ X, C X →
   | number k =>
     have hk := h _ (.number k)
     rw [←Logic.Arithmetic.PA.Translation.number_image_m] at hk ⊢
-    exact (Z2.set_image_true_m M _).mpr ((Z2.set_image_true_m M _).mp hk)
+    balance [Iff.mpr, Z2.set_image_true_m, Iff.mp]
   | induction φ hφ =>
     apply (Automation.ModelClosure.forall_close_iff _).mpr
     intro η
@@ -76,6 +76,6 @@ theorem models_iff_m : Theory.Models B theory_m ↔ Theory.Models B ParamInd.the
       Theory.Models (Z2.set_structure_l M F hF) theory_m := by
     subst F
     exact models_m h
-  exact lift hC same
+  balance [lift]
 
 end YesMetaZFC.Model.Arithmetic.RCA0.Delta

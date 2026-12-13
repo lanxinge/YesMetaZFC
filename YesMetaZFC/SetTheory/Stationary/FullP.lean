@@ -70,7 +70,7 @@ private theorem fe_collapse_identity_l {X K : E.Domain} {S : M.Domain} (transS :
     · rintro ⟨b,bz,by'⟩
       obtain ⟨w,wz,rfl⟩ := (full z b).mp bz
       obtain_dep ⟨r,wr,ry⟩ := (read w (transS z hz w wz) y).mp by'
-      exact (ry.member_l Z order generic quot iso px).mp ((pred z hz p zp r).mpr ⟨w,wz,wr⟩)
+      balance [Iff.mp, ry.member_l, ((pred z hz p zp r).mpr ⟨w,wz,wr⟩)]
   have transE : E.TransitiveSet (e S) := by
     intro a ha b hb
     obtain ⟨x,hx,rfl⟩ := (full S a).mp ha
@@ -198,7 +198,7 @@ theorem fe_extension_p_l (measurable : Measurable_d I m) :
       (ft_jonsson_measurable_l hZFC hω measurable) O
   have hE := preserves_zf_l O Z generic
   refine_pack ⟨e,inj,full,ground,U,iso.transitive,?_,
-    fe_p_height_l hZFC hω rank carrier order generic hE e inj full quot iso measurable,
+    by balance [fe_p_height_l] ,
     nU,model,A,q,C,L,f,quot,iso⟩
   intro y hy
   obtain ⟨x,hx,rfl⟩ := (full V y).mp hy

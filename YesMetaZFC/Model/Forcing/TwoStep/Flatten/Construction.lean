@@ -139,11 +139,11 @@ theorem flat_adjoin_l (hE : Extensional M) (hI : Mem_ind_d M)
   refine ⟨J, ⟨?_, ?_⟩, (hj x t).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro v hv
     rcases (hJ v).mp hv with hv | rfl
-    · exact hH.1 v hv
+    · balance [hH.1]
     · exact ⟨x, t, hp⟩
   · intro y s hs
     rcases (hj y s).mp hs with hs | ⟨rfl, rfl⟩
-    · exact step (hH.2 y s hs)
+    · balance [step, hH.2]
     · exact step ht
 
 theorem flat_entry_l (hE : Extensional M) (hI : Mem_ind_d M) (hP : ∀ a b, ∃ p, Pair_d M p a b)

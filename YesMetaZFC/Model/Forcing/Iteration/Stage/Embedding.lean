@@ -44,7 +44,7 @@ theorem row_link_embed_l (hZF : M.Models ZF) {α B R D V}
     obtain ⟨hq, hy⟩ := (hG q y).mp hqy
     subst x
     subst y
-    exact h.order p q hp hq
+    balance [h.order]
   · intro p q x y hpx hqy
     obtain ⟨hp, hx⟩ := (hG p x).mp hpx
     obtain ⟨hq, hy⟩ := (hG q y).mp hqy

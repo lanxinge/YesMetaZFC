@@ -29,7 +29,7 @@ theorem cc_heights_mono_l
     exact (sat x z).mpr ⟨hyz.2.transitive y hyz.1 x ((sat x y).mp xy).1,hyz.2⟩) (by
       intro i j δ ε sj ie je
       obtain_dep ⟨_,_,_,_,reg,_,_,_⟩ := h.woodin j ε je
-      exact (sat δ ε).mpr ⟨inc i j δ ε sj ie je,reg.1.1⟩)
+      exact (sat δ ε).mpr ⟨by balance [inc] ,reg.1.1⟩)
   exact fun i j δ ε ij ie je => ((sat δ ε).mp (all i j δ ε ij ie je)).1
 
 /-- 在同一个实际低塔中，保留旧前缀并加入给定更长条件。 -/

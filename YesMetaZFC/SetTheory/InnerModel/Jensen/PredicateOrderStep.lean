@@ -69,7 +69,7 @@ theorem ra_order_step_correct_l (K : M.Models KP) {A U R W T : M.Domain}
     (hq.congr_l fun x y => rw_fiber_cmp_congr_l fun i _ v => (ra_cut_schema_l ρ i v).symm)
   exact ⟨⟨D, V, rw_adjoin_carrier_l K.1 ha, rw_step_carrier_l K hv,
     (ra_extend_iff_l K).mpr fun y => (hw y).trans (or_congr Iff.rfl (hy y))⟩,
-    rw_append_wellorder_l K woV woY hw ht, ht.bounded_l,
-    rw_end_trans_l endUV (rw_append_end_l K hw ht)⟩
+    by balance [rw_append_wellorder_l] , ht.bounded_l,
+    by balance [rw_end_trans_l, rw_append_end_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

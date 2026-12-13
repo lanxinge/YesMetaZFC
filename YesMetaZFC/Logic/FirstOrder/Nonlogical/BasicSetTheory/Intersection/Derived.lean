@@ -70,9 +70,8 @@ theorem intersection_membership_transport_of_equality
     (hEquality : Γ ⊢ₘ[T] left ≐ₘ right)
     (hMembership : Γ ⊢ₘ[T] element ∈ₘ ⋂ₘ left) :
     Γ ⊢ₘ[T] element ∈ₘ ⋂ₘ right := by
-  have hIntersectionEquality :=
-    intersection_term_congr_of_equality left right hEquality
-  balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality]
+  balance [FirstOrder.Derives.iff_elim_left, membership_right_iff_of_equality,
+    intersection_term_congr_of_equality]
 
 /-- 源集合等式运输一元交成员关系的蕴含形式。 -/
 theorem intersection_membership_transport
@@ -149,7 +148,7 @@ theorem unordered_pair_term_nonempty
           set_nonempty_condition {left, right}ₘ :=
     FirstOrder.Derives.theory_weaken hEmptySubset
       (member_implies_set_nonempty (Γ := Γ) left {left, right}ₘ)
-  exact FirstOrder.Derives.imp_elim hNonempty hMember
+  balance [FirstOrder.Derives.imp_elim]
 
 /-- 二元交函数项按定义等于对应无序对的一元交。 -/
 theorem binary_intersection_term_eq_intersection_pair_derives
@@ -352,8 +351,7 @@ theorem binary_intersection_term_spec_derives
         binary_intersection_spec left right binary ↔ₘ
           binary_intersection_spec left right intersection := by
     simpa [binary, intersection, pair] using hTransport
-  exact FirstOrder.Derives.iff_elim_right hTransport'
-    (by simpa [intersection, pair] using hBinarySpecAtIntersection)
+  balance [FirstOrder.Derives.iff_elim_right hTransport']
 
 /-- 同一二元交规格的两个候选必相等。 -/
 theorem binary_intersection_unique
@@ -403,7 +401,7 @@ theorem binary_intersection_eq_iff_spec
           binary_intersection_spec left right candidate ↔ₘ
             binary_intersection_spec left right (left ∩ₘ right) := by
       exact hTransport
-    exact FirstOrder.Derives.iff_elim_right hTransport' hTermSpec
+    balance [FirstOrder.Derives.iff_elim_right hTransport']
   · let Δ : Context signature free :=
       binary_intersection_spec left right candidate :: Γ
     have hCandidate : Δ ⊢ₘ[binary_intersection_operator_theory]

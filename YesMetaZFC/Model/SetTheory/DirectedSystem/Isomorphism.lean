@@ -32,7 +32,7 @@ theorem di_factor_embedding_l (hZF : M.Models ZF) {J L A p T R q C S Y f : M.Dom
     have d := (limit.kernel y b D H hy hbH).mpr ⟨b, hyb, h.identity b (h.bound y b hyb).2⟩
     exact_pack ⟨a, b, i, e.symm ▸ haE, d.symm ▸ hbH, hai, hbi,
       push a B u (e.symm ▸ haE) hB, push b D v (d.symm ▸ hbH) hD⟩
-  refine ⟨g, ⟨fn0_function_l (ZF.modelsKP hZF) hg, ?_⟩, law, ?_, unique⟩
+  refine ⟨g, ⟨by balance [fn0_function_l] , ?_⟩, law, ?_, unique⟩
   · intro B D u hB hD
     obtain_dep ⟨x, y, i, hx, hy, hxi, hyi, hxu, hyu⟩ := future B D u u hB hD
     exact (fn0_function_l (ZF.modelsKP hZF) limit.projection).1.2 x B D hx

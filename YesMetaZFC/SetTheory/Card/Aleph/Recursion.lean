@@ -97,11 +97,9 @@ theorem cardinalSuccessor_existsUnique
     rw [hCandidates candidate]
     constructor
     · rintro ⟨hCandidateBound, hCandidate⟩
-      exact ⟨hCandidateBound, (satisfies_cardinalAboveMembership_iff
-          𝕀 hZF.1 env candidate).mp hCandidate⟩
+      exact ⟨hCandidateBound, by balance [Iff.mp, satisfies_cardinalAboveMembership_iff, hZF.1]⟩
     · rintro ⟨hCandidateBound, hCandidate⟩
-      exact ⟨hCandidateBound, (satisfies_cardinalAboveMembership_iff
-          𝕀 hZF.1 env candidate).mpr hCandidate⟩
+      exact ⟨hCandidateBound, by balance [Iff.mpr, satisfies_cardinalAboveMembership_iff, hZF.1]⟩
   have hCandidatesSubset : ℳ.MemberSubset candidates bound := by
     intro candidate hCandidate
     exact (hCandidatesSemantic candidate).mp hCandidate |>.1
@@ -158,7 +156,7 @@ theorem alephSuccessorOperation_existsUnique
     refine ⟨output, Or.inl ⟨hPrevious, hOutput⟩, ?_⟩
     intro other hOther
     rcases hOther with hOther | hOther
-    · exact hUnique other hOther.2
+    · balance [hUnique, hOther.2]
     · exact False.elim <| hOther.1 hPrevious
   · rcases KP.exists_empty (ZF.modelsKP hZF) with
       ⟨output, hOutput⟩
@@ -191,8 +189,7 @@ theorem alephOperator_isClassFunctionOnTransfiniteSequences
   refine ⟨output, ?_, ?_⟩
   · balance [Iff.mpr, Definitional.Project.BinarySchema.denote_alephOperator_iff, hZF.1]
   · intro other hOther
-    apply hUnique other
-    balance [Iff.mp, Definitional.Project.BinarySchema.denote_alephOperator_iff, hZF.1]
+    balance [hUnique, Iff.mp, Definitional.Project.BinarySchema.denote_alephOperator_iff, hZF.1]
 /-- Aleph 关系在所有序数指标上全定义且单值。 -/
 theorem aleph_isClassFunctionOnOrdinals
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -312,11 +309,11 @@ theorem aleph_successor_iff
       ⟨selectedPrevious, hSelectedPrevious, hSelectedValue⟩
     rcases aleph_existsUnique hZF 𝕀 ω hPredecessor with
       ⟨_, _, hPreviousUnique⟩
-    have hPreviousEq : selectedPrevious = previous := (hPreviousUnique selectedPrevious hSelectedPrevious).trans (hPreviousUnique previous hPrevious).symm
+    have hPreviousEq : selectedPrevious = previous := by balance [Eq.trans, hPreviousUnique, (hPreviousUnique previous hPrevious).symm]
     subst selectedPrevious
     rcases alephSuccessorOperation_existsUnique hZF 𝕀 previous with
       ⟨_, _, hValueUnique⟩
-    have hSelectedEq : selected = value := (hValueUnique selected hSelectedValue).trans (hValueUnique value hValue).symm
+    have hSelectedEq : selected = value := by balance [Eq.trans, hValueUnique, (hValueUnique value hValue).symm]
     simpa [hSelectedEq] using hSelected
 /-- Aleph 的极限步方程：极限指标处的值是此前全部 Aleph 值组成之集合的并。 -/
 theorem aleph_limit_iff
@@ -351,7 +348,7 @@ theorem aleph_limit_iff
     · intro index hIndex first second hFirst hSecond
       rcases aleph_existsUnique hZF 𝕀 ω (hLimit.1.mem hIndex) with
         ⟨_, _, hUnique⟩
-      exact (hUnique first hFirst).trans (hUnique second hSecond).symm
+      balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
   constructor
   · exact characterize
   · rintro ⟨range, hRange, hUnion⟩
@@ -417,7 +414,7 @@ theorem aleph_isCardinal
               ⟨predecessor, hPredecessor, hPredecessorValue⟩
             exact hPrevious predecessor hPredecessor
               cardinal hPredecessorValue
-  exact hProperty value hValue
+  balance [hProperty value]
 /--
 在基数首项假设下，Aleph 的后继步就是通常的基数后继，而非总化定义的域外分支。
 -/
@@ -501,7 +498,7 @@ theorem aleph_isIncreasingOnOrdinals
         subst predecessor
         rcases aleph_existsUnique hZF 𝕀 ω hImmediateOrdinal with
           ⟨_, _, hUnique⟩
-        have hValueEq : predecessorValue = immediateValue := (hUnique predecessorValue hPredecessorValue).trans (hUnique immediateValue hImmediateValue).symm
+        have hValueEq : predecessorValue = immediateValue := by balance [Eq.trans, hUnique, (hUnique immediateValue hImmediateValue).symm]
         simpa [hValueEq] using hImmediateValueMem
     · rcases (aleph_limit_iff hZF 𝕀 hLimit).mp hαValue with
         ⟨range, hRange, hUnion⟩
@@ -548,7 +545,7 @@ theorem aleph_isInfiniteCardinal
     {𝒞 : Definitional.Project.OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ)
     {ω index value : ℳ.Domain} (hωCardinal : ℳ.IsCardinal 𝕀 ω) (hIndex : ℳ.IsOrdinal index) (hValue : ℳ.IsAlephNumber 𝕀 ω index value) :
     ℳ.IsInfiniteCardinal 𝕀 ω value := by
-  refine ⟨aleph_isCardinal hZF 𝕀 hωCardinal hIndex hValue, ?_⟩
+  refine ⟨by balance [aleph_isCardinal] , ?_⟩
   rcases KP.exists_empty (ZF.modelsKP hZF) with
     ⟨zero, hZero⟩
   have hZeroOrdinal : ℳ.IsOrdinal zero :=

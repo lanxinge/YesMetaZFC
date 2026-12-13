@@ -43,7 +43,7 @@ theorem bound_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     (hφ : ∀ i, lt_l i N → ∃ a, φ.satisfies ((η.pushFree i).pushFree a) ∧
       ∀ c, φ.satisfies ((η.pushFree i).pushFree c) → c = a) :
     ∃ b, ∀ i a, lt_l i N → φ.satisfies ((η.pushFree i).pushFree a) → lt_l a b := by
-  apply bound_rule_m hPA (fun i a => φ.satisfies ((η.pushFree i).pushFree a)) N ?_ hφ
+  refine_balance [bound_rule_m]
   intro h₀ h₁
   let ψ : OpenFormula signature_m (.num :: .num :: Δ) :=
     .imp (le_m (.fvar .here) (.fvar (.there .here)))

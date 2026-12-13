@@ -38,7 +38,7 @@ theorem KP.v_ordinal_height_l {δ U κ : M.Domain}
     obtain_dep ⟨η,hη,Z,hZ,value,sub⟩ := ((cert γ).2.2.1 β hβ W hW edge).mp mem
     have bound : M.MemberSubset γ η := fun x hx =>
       (read η).mp (ih η hη) Z hZ x (trans γ hγ x hx) value (ord.mem hx) (sub x hx)
-    exact ordinal_down_l hKP ord (height.mem hβ) bound hη)
+    balance [ordinal_down_l, height.mem])
   obtain_dep ⟨β,hβ,W,hW,edge,sub⟩ := (cert κ).2.2.2.mp member
   have bound : M.MemberSubset κ β := fun x hx =>
     (read β).mp (all β hβ) W hW x (trans κ member x hx) edge (ordinal.mem hx) (sub x hx)

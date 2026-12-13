@@ -181,7 +181,7 @@ theorem dj_real_cofinal_l (Z : M.Models ZF) {U a X D R c G p C T Y F : M.Domain}
   have tw : M.TransitiveSet W := (Formula.satisfies_isTransitive_iff ..).mp (tr.mp
     ((Formula.satisfies_isTransitive_iff ..).mpr tb))
   refine ⟨B, W, hB, tb, hDB, hW, tw, mark, fun i => ?_⟩
-  apply (dj_real_mem_const_l Z oa hX hD hU hG h hr hF (data i).2 mark).mpr
+  refine_balance [Iff.mpr, dj_real_mem_const_l, (data i).2]
   refine ⟨D, hU.base.top, fun j hj => ?_⟩
   obtain_dep ⟨v, _, hv⟩ := ((hG (f i)).mp (data i).1).2.2.1 j hj
   exact ⟨v, inside j v i hv, hv⟩

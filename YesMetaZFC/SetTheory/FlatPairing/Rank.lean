@@ -92,7 +92,7 @@ theorem Fp_pair_d.injective_l (hKP : M.Models KP) {ω x y u v p : M.Domain}
       M.MemberSubset (if b then y else x) (if b then v else u) := by
     intro a ha
     obtain_dep ⟨z, tag⟩ := fp_tag_exists_l hKP hω b a
-    apply recover b a z tag pair'
+    refine_balance [recover]
     apply (pair z).mpr
     cases b
     · exact Or.inl ⟨a, ha, tag⟩
@@ -170,9 +170,7 @@ theorem Fp_tag_d.subset_rank_l {b : Bool} {ω ν V x y : M.Domain} (hω : M.IsOm
       have haα := ZF.v_ordinal_height_l hZF hW oa (bound a ha)
       have sub : M.MemberSubset z α := fun t ht => ((succ t).mp ht).elim
         ((v_ordinal_l I hW).transitive a haα t) (fun eq => (hZF.1.eq_of_same_members t a eq).symm ▸ haα)
-      have hzν := ordinal_down_l (ZF.modelsKP hZF) (KP.successor_isOrdinal (ZF.modelsKP hZF) oa succ)
-        (v_ordinal_l I hV) sub hα
-      balance [ZF.v_ordinal_mem_l]
+      balance [ZF.v_ordinal_mem_l, ordinal_down_l, ZF.modelsKP, KP.successor_isOrdinal, v_ordinal_l]
     · exact ZF.v_mono_l I hZF hW hV ((v_ordinal_l I hV).transitive α hα) _ (bound _ ha)
 
 /-- 任意无限秩层都对两类标签封闭，包括 Vω 和后继秩层。 -/
@@ -191,11 +189,11 @@ theorem Fp_tag_d.rank_mem_l {b : Bool} {ω ν V x y : M.Domain} (hω : M.IsOmega
     rcases (h z).mp hz with ⟨_, empty⟩ | ⟨a, ha, shift⟩
     · obtain_dep ⟨e, he, heω⟩ := hω.1.1
       have hzω := hZF.1.eq_of_same_members e z (fun t => iff_of_false (he t) (empty t)) ▸ heω
-      balance [ZF.v_ordinal_mem_l, (hωα z hzω)]
+      balance [ZF.v_ordinal_mem_l, hωα]
     · have natural := shift.natural_l hZF.1 hω.1
       rcases shift with ⟨haω, _⟩ | ⟨_, rfl⟩
       · balance [ZF.v_ordinal_mem_l, (hωα z (natural.mpr haω))]
-      · exact bound _ ha
+      · balance [bound]
 
 /-- ν≥ω 时，平坦有序对保持 Vν；两个坐标可以有任意高的相对秩。 -/
 theorem Fp_pair_d.rank_mem_l {ω ν V x y p : M.Domain} (hω : M.IsOmega ω)
@@ -225,7 +223,7 @@ theorem fp_rank_pair_l {ω ν V x y : M.Domain} (hω : M.IsOmega ω)
     (hV : V_d I ν V) (hων : M.MemberSubset ω ν) (hx : M.mem x V) (hy : M.mem y V) :
     ∃ p, M.mem p V ∧ (fp_interpretation_l (ZF.models_kpi_l hZF)).Codes p x y := by
   obtain_dep ⟨p, hp⟩ := fp_pair_exists_l (ZF.modelsKP hZF) hω.1 x y
-  exact ⟨p, hp.rank_mem_l I hZF hω hV hων hx hy, ω, hω, hp⟩
+  exact ⟨p, by balance [hp.rank_mem_l] , ω, hω, hp⟩
 
 /-- 标签的反解不提高秩，亦适用于有限秩层。 -/
 theorem Fp_tag_d.inverse_rank_l {b : Bool} {ω ν V x y : M.Domain} (hω : M.IsInductive ω)

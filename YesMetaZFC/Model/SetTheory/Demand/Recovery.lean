@@ -87,7 +87,7 @@ theorem td_two_graph_recovery_l
       he hk hn (fn0_function_l (ZF.modelsKP hZF) newType.tuple) newRoot newLast labels node
       fa fb fa' fb' disjoint hz pending hα rootS ne firstSeen lastSeen allSeen
   exact_pack ⟨A,c,H,r',a',b',z',π,hA,newModel,newType,bij,moved,
-    (maxQuery.2 ν A c H r' δ u α hA newModel newType newLast).mp qm,newRoot,newLast,labels,node,groups,
+    by balance [Iff.mp, maxQuery.2] ,newRoot,newLast,labels,node,groups,
     fa',fb',suba,subb,point,first,hz',last,second⟩
 
 end YesMetaZFC.SetTheory.Internal

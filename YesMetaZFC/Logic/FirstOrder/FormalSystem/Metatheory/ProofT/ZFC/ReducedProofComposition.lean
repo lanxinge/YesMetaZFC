@@ -116,13 +116,12 @@ theorem branch_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       mem 𝒩 (exprValue 𝒩 values premise) trace)
     (hLocal : Holds ReducedProofPresentation.rowTest.condition row) : Row 𝒩 row trace := by
   refine ⟨(step_satisfies ObjectProofTree.rules row trace).mpr
-    ⟨_, ObjectProofTree.branch_mem shape hShape isRoot,
+    ⟨_, by balance [ObjectProofTree.branch_mem] ,
       (rule_satisfies _ row trace).mpr ⟨values, ?_, hHead, hGuards, hPremises⟩⟩, ?_⟩
   · intro i
     rw [hHead]
     balance [expr_bound, branch_variables]
-  · exact (unary_satisfies ReducedProofPresentation.rowTest.condition
-      (templateEnv (.cons row (.cons trace .nil))) (.fvar .here)).mpr hLocal
+  · balance [Iff.mpr _ hLocal, unary_satisfies, templateEnv]
 
 /-- 六类节点共用的内部证明装配：收集子节点轨迹，验证局部条件，再连接根行。 -/
 theorem codeProof_of_node (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -135,13 +134,12 @@ theorem codeProof_of_node (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       CodeProof 𝒩 (exprValue 𝒩 values (ObjectProofTree.payload shape)) (values 1) := by
   let code := exprValue 𝒩 values (ObjectProofTree.payload shape)
   have hCode := expr_natural h𝒩 hValues (ObjectProofTree.payload shape)
-  have hMono : Monotone (𝒩 := 𝒩) step :=
-    checked_monotone ObjectProofTree.rules ReducedProofPresentation.rowTest.condition
+  have hMono : Monotone (𝒩 := 𝒩) step := by balance [checked_monotone]
   obtain_dep ⟨trace, hTrace, hMembers, hClosed⟩ := collect h𝒩 step hMono
     (shape.children.map (fun i => node 𝒩 0 [values i])) (by
       intro row hr
       obtain ⟨index, hi, rfl⟩ := List.mem_map.mp hr
-      exact hChildren index hi)
+      balance [hChildren])
   have hNodeNatural := node_natural h𝒩 0 (fields := [code]) (by simp [code, hCode])
   have hNodeStep : Row 𝒩 (node 𝒩 0 [code]) trace := by
     apply branch_step h𝒩 shape hShape false values hValues

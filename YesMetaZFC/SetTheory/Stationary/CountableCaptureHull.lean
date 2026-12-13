@@ -150,7 +150,7 @@ theorem ch_target_hull_l {ω χ H c R X d S κ ℓ V R₀ A₀ V₀ N S₀ B₀ 
     hω strong.omega_mem hUN hYN target sy ey
   let φ : Formula 1 3 := selem_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest
   let ρ : Env 𝒩 3 := ⟨Fin.cases b' (Fin.cases e' (fun _ => ⟨ω,strong.omega_mem⟩)),fun _ => b'⟩
-  have truth : Formula.satisfies ρ φ := (selem_sat_l J native.1 ρ (.bound 2) (.bound 1) .newest).mpr inside
+  have truth : Formula.satisfies ρ φ := by balance [Iff.mpr, selem_sat_l, native.1]
   have transported := (smem_formula_l I mn nn φ ρ).mp truth
   have rr := (rr_truth_native_l I mn.1.2.1 φ (selem_m_freeClosed _ _ _ rfl rfl rfl) ρ.bound).mpr transported
   have values : (fun k => (ρ.bound k).val) = Fin.cases b'.val (Fin.cases e'.val (fun _ => ω)) :=

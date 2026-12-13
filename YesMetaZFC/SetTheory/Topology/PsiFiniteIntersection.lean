@@ -67,7 +67,7 @@ private theorem psi_combine_l (Z : M.Models ZF) {ω C L G} (hω : M.IsOmega ω)
         obtain ⟨V, hv, h⟩ := hold a ha
         obtain ⟨V', hv', h'⟩ := hX a ha
         obtain ⟨D, hD⟩ := KP.exists_unionOfTwo K V V'
-        refine ⟨D, ZF.finite_union_l I Z hω hv hv' hD, fun x hx => ?_⟩
+        refine ⟨D, by balance [ZF.finite_union_l] , fun x hx => ?_⟩
         rcases h x hx with h | h <;> rcases h' x hx with h' | h'
         · exact Or.inl ((hW x).mpr ⟨h, h'⟩)
         · exact Or.inr ((hD x).mpr (Or.inr h'))
@@ -110,7 +110,7 @@ theorem psi_constraints_iff_l (Z : M.Models ZF) {ω C P L F} (hω : M.IsOmega ω
   · intro h G hg hG k hk
     obtain ⟨S, Y, hs, hSL, hY, hL', verify⟩ := psi_combine_l I Z hω hL hg (fun T ht => (hF T).mp (hG T ht))
     obtain ⟨i, hi, hki, B, hiB, hBY, hit⟩ := h S hs hSL Y hY hL' k hk
-    exact ⟨i, hi, hki, verify i hi B hiB hBY hit⟩
+    exact ⟨i, hi, hki, by balance [verify]⟩
 
 /-- 论文引理 2.1，使用实际的迹约束集合族。 -/
 theorem psi_sfip_acc_iff_l (Z : M.Models ZF) {ω A X τ H σ P C L F} (hω : M.IsOmega ω)

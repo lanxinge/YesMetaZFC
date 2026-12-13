@@ -84,7 +84,7 @@ theorem row_pr_move_l {ω χ H c J d N S α B R b β C T D V E x}
   obtain_dep ⟨y, hy⟩ := (I).total q σ
   exact_pack ⟨y, ⟨q, σ, K'', hy, hqm, hσ', hK'', hσK'⟩,
     p, τ, q, σ, K, ν, η, hx, hy, hpq, hσ, hK, hν, hη, hσK, hση, hστ,
-    row_cut_project_l hZF hω hχ hH hJ hSub hElem hβN hαβ h hf happ hl⟩
+    by balance [row_cut_project_l hZF]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Step

@@ -173,7 +173,7 @@ theorem natural_cons {params : SetContext} {head : SetTerm bound free}
   intro entry
   cases entry with
   | here => exact hHead
-  | there entry => exact hTail entry
+  | there entry => balance [hTail]
 
 theorem unary (template : FormulaTemplate.Unary) (h : Stable h𝒩 template.body)
     {input : SetTerm bound free} (hInput : Natural h𝒩 input) : Stable h𝒩 (template input) :=

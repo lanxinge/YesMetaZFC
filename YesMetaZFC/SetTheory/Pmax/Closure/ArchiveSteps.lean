@@ -163,10 +163,10 @@ theorem Cl_prefix_scope_d.first_l {ω W R B D Y e c X S κ J P : M.Domain} {ne :
     have ol := lim.1.mem lt
     rcases oj.trichotomy kp.1 ol (KP.difference_exists_d kp) (KP.intersection_exists_d kp j l) with e | jl | lj
     · exact (kp.1.eq_of_same_members j l e).symm ▸ lt
-    · exact lim.1.transitive l lt j jl
+    · balance [lim.1.transitive]
     · rcases (sj l).mp lj with lz | eq
       · exact (KP.mem_irrefl_d kp l (ol.transitive (w 6) zl l lz)).elim
       · exact (KP.mem_irrefl_d kp (w 6) (kp.1.eq_of_same_members l (w 6) eq ▸ zl)).elim
-  exact ⟨j,hj,sj,scope.first_succ_l Z kp hw cert start root chart ce ke je hj sj⟩
+  exact ⟨j,hj,sj,by balance [scope.first_succ_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -88,7 +88,7 @@ theorem wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satisfie
   -- 每个测试壳序数先成为高源中的实际地对象，再成为派生模型中的同一序数。
   have lift {α : M.Domain} (hα : M.mem α P) (oα : M.IsOrdinal α) :
       ∃ t : D.Domain, D.IsOrdinal t ∧ e t = α := by
-    let u : N.Domain := ⟨α,trans β high α (height.bound α hα oα)⟩
+    let u : N.Domain := ⟨α,by balance [trans, height.bound]⟩
     have fu : f (k u) = α := fixed u (k u) (ground u)
     have ofu : M.IsOrdinal (f (k u)) := fu.symm ▸ oα
     have ou : E.IsOrdinal (k u) :=
@@ -111,6 +111,6 @@ theorem wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satisfie
   obtain_dep ⟨c',A',present,ec,eA⟩ := jp_pull_l hD hZF e ei ef lr_payoff_closed_l oγ oq code' layer'
     (eb.symm ▸ hB) (ep.symm ▸ hparam) (eq.symm ▸ hindex) (by simpa only [eb,ep,eq] using define)
   exact_pack ⟨Ω,hw,T₀,α₀,V₀,d₀,W₀,P,b₀,R₀,π₀,z,test,hωP,y,owned,eyω,reals,seed₀,finite,data,number,no,
-    D,hD,e,ei,ef,w',b,s,T,a',c',A',eω,eb,es,ep,ec,eA,seed,finite',present,determined c' A' present⟩
+    D,hD,e,ei,ef,w',b,s,T,a',c',A',eω,eb,es,ep,ec,eA,seed,finite',present,by balance [determined]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

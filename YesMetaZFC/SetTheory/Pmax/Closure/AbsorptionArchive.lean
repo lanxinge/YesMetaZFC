@@ -84,7 +84,7 @@ theorem cl_saved_family_move_l {ω c X R d Y S f z δ a J A z' δ' a' J' A' : M.
   let φ : Formula 1 6 := .forallE (.imp (.mem .newest (.bound 6))
     (.conj (kh_counted_m (.bound 1) .newest) ψ))
   have closed : φ.FreeClosed := ⟨⟨rfl,rfl⟩,kh_counted_closed_l _ _ rfl rfl,
-    cl_saved_native_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩
+    by balance [cl_saved_native_m_freeClosed, Eq.refl]⟩
   have read {D e U : M.Domain} (sm : Smem_d I e D U) (tr : M.TransitiveSet D)
       (k : (smdl_structure_l I (R := U) sm.1.2.1).Models KP)
       (ξ : Env (smdl_structure_l I (R := U) sm.1.2.1) 6) :

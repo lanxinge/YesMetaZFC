@@ -84,7 +84,7 @@ private theorem dj_low_high_l {b B : M.Domain} (lim : M.IsLimitOrdinal b) (lb : 
       obtain_dep ⟨Y, ly, xy⟩ := (sat c x).mp test
       exact into x ((power x).mp xp).1 (ja_value_unique_l K ly lt ▸ xy)
     obtain_dep ⟨_, f⟩ := ZF.exists_inclusionInjection Z I la
-    exact ZF.exists_compositionInjection Z I f g
+    balance [ZF.exists_compositionInjection Z]
   have cover x (xp : M.mem x P) : ∃ c, M.mem c S ∧ φ.denote ρ c x := by
     obtain_dep ⟨d, db, T, lt, xt⟩ := (ja_limit_l K lim lb x).mp (pb x xp)
     obtain_dep ⟨c, cs, dc⟩ := (cof.2.2 d).mp db
@@ -164,7 +164,7 @@ theorem dj_low_level_l {D X U : M.Domain} (it : Dj_iterable_d k D X U) :
     obtain_dep ⟨d, A, _, db, ly, la, _⟩ := early κ ((power κ).mpr
       ⟨fun _ h => h, dj_lower_ordinal_l Z inf.1.1⟩)
     exact ja_value_mono_l K (ob.transitive d db) ly lb θ la
-  exact ⟨b, B, V, lim, dj_low_high_l C hw inf power big lim lb pb sm, lb, cut,
+  exact ⟨b, B, V, lim, by balance [dj_low_high_l] , lb, cut,
     it'.initial_l Z (dj_initial_of_cut_l Z ob oa ba lb lt cut tw) ll, power, all, sm⟩
 
 end YesMetaZFC.SetTheory.InnerModel

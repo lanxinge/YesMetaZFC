@@ -139,11 +139,11 @@ theorem il_trace_filter_iso_l {ω c X R d Y S π E D t u b H H' U V : M.Domain}
     obtain_dep ⟨x,hx,trace⟩ := (us A).mp hA
     obtain_dep ⟨y,_,xy⟩ := bij.1.1.2.2 x (left x hx)
     obtain_dep ⟨B,trace'⟩ := rt_trace_exists_l I Z D u S y
-    exact ⟨B,(vs B).mpr ⟨y,(paired x y xy).mp hx,trace'⟩,compare xy trace trace'⟩
+    exact ⟨B,(vs B).mpr ⟨y,(paired x y xy).mp hx,trace'⟩,by balance [compare]⟩
   · intro B hB
     obtain_dep ⟨y,hy,trace'⟩ := (vs B).mp hB
     obtain_dep ⟨x,_,xy⟩ := bij.2 y (right y hy)
     obtain_dep ⟨A,trace⟩ := rt_trace_exists_l I Z E t R x
-    exact ⟨A,(us A).mpr ⟨x,(paired x y xy).mpr hy,trace⟩,compare xy trace trace'⟩
+    exact ⟨A,(us A).mpr ⟨x,(paired x y xy).mpr hy,trace⟩,by balance [compare]⟩
 
 end YesMetaZFC.SetTheory.Pmax

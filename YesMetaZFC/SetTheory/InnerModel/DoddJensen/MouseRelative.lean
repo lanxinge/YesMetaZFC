@@ -21,7 +21,7 @@ theorem Ra_cut_d.image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain �
     exact ⟨mem.mpr (cut.1 y hy).1, mem.mpr (cut.1 y hy).2⟩
   · intro x hx hu
     obtain_dep ⟨y, hy, rfl⟩ := (full X x).mp hx
-    exact mem.mpr (cut.2 y hy (mem.mp hu))
+    balance [mem.mpr, cut.2, mem.mp]
 
 theorem Dj_gen1_d.image_l {M : Structure.{u}} {N : Structure.{v}} (Z : M.Models ZF) (W : N.Models ZF)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
@@ -33,12 +33,12 @@ theorem Dj_gen1_d.image_l {M : Structure.{u}} {N : Structure.{v}} (Z : M.Models 
   let l := ZF.modelsKP W
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   obtain_dep ⟨hr, fin, op, A, β, R, T, cut, ob, ord, seed, hull⟩ := h
-  refine ⟨mem.mpr hr, (image_finite_set_iff_l Z W e ei full hw hw').mp fin, ?_, e A, e β, e R, e T,
+  refine ⟨mem.mpr hr, by balance [Iff.mp, image_finite_set_iff_l] , ?_, e A, e β, e R, e T,
     cut.image_l e ei full, (KP.kp_ord_image_l k l e ei full).mp ob, ord.image_l e ei full, ?_,
-    hull.transitive_image_l Z W e ei full hw hw' ob ord⟩
+    by balance [hull.transitive_image_l]⟩
   · intro x hx
     obtain_dep ⟨y, hy, rfl⟩ := (full p x).mp hx
-    exact (KP.kp_ord_image_l k l e ei full).mp (op y hy)
+    balance [Iff.mp, KP.kp_ord_image_l, op]
   · intro x
     constructor
     · intro hx
@@ -99,7 +99,7 @@ theorem dj_mouse1_l {o d x u : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o
     have base := dj_stage0_iff_l.mp stage
     obtain_dep ⟨β, ob, hβ⟩ := base.level
     refine ⟨dj_stage0_iff_l.mpr ((dj_stage_image_iff_l l k e ei full ob hβ).mp base), ?_,
-      KP.kp_sub_image_l e full sub, e r, e p, gen.image_l W Z e ei full ho hw⟩
+      KP.kp_sub_image_l e full sub, e r, e p, by balance [gen.image_l]⟩
     intro a oa
     obtain_dep ⟨a₀, rfl⟩ := inner.ord a oa
     have o₀ := (KP.kp_ord_image_l l k e ei full).mpr oa
@@ -109,8 +109,8 @@ theorem dj_mouse1_l {o d x u : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o
     have base := inner.dj_stage_l K₁ K₀ (dj_stage0_iff_l.mp stage)
     obtain_dep ⟨r₀, rfl⟩ := inner.under_l gen.1
     obtain_dep ⟨p₀, rfl⟩ := inner.under_l gen.parameter_mem_l
-    exact ⟨dj_stage0_iff_l.mpr base, Dj_iterable_d.reflect_l e ei full W Z base it,
-      fun y hy => inner.mem_l.mp (sub (e y) (inner.mem_l.mpr hy)), r₀, p₀, inner.dj_gen_l W Z ho hw gen⟩
+    exact ⟨dj_stage0_iff_l.mpr base, by balance [Dj_iterable_d.reflect_l] ,
+      fun y hy => inner.mem_l.mp (sub (e y) (inner.mem_l.mpr hy)), r₀, p₀, by balance [inner.dj_gen_l]⟩
 
 theorem dj_mouse_l {o s : N.Domain} (ho : N.IsOmega o) (hw : M.IsOmega (e o)) :
     Dj_mouse_code_d l o s ↔ Dj_mouse_code_d k (e o) (e s) := by

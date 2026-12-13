@@ -79,7 +79,7 @@ theorem it_cofinal_branch_l {ω α T F a : M.Domain} (hω : M.IsOmega ω) (h : I
       subst m
       have eq := hg.1.2 n x y hx hy
       exact h.chain i j y (eq ▸ hix) hjy
-    · exact h.chain i j y (h.trans i x y hix (chain n m x y hnm hx hy)) hjy
+    · balance [h.chain, h.trans, chain]
     · balance [h.chain, h.trans, chain]
   have cofinal i (hi : M.mem i α) : ∃ j, M.mem j B ∧ (i = j ∨ M.mem i j) := by
     obtain_dep ⟨D, hd⟩ := ZF.exists_range_of_setFunction hZF I ff.1 ff.2.1
@@ -96,7 +96,7 @@ theorem it_cofinal_branch_l {ω α T F a : M.Domain} (hω : M.IsOmega ω) (h : I
   obtain_dep ⟨z, hz, _⟩ := hω.1.1
   exact ⟨B, ⟨fun i hi => ((read i).mp hi).1, comparable, fun i j hij hj => by
     obtain_dep ⟨_, n, x, hx, hjx⟩ := (read j).mp hj
-    exact (read i).mpr ⟨(h.bound i j hij).1, n, x, hx, h.trans i j x hij hjx⟩, cofinal⟩,
+    exact (read i).mpr ⟨(h.bound i j hij).1, n, x, hx, by balance [h.trans]⟩, cofinal⟩,
     points z a (start z hz)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -180,7 +180,7 @@ theorem It_realizer_d.map_l {ω α T Q G B L A p H R Y V P : M.Domain}
     obtain_dep ⟨k, hk, hxy⟩ := ((s.arrows a b i j x y hp hp').mp hab).2.2
     obtain_dep ⟨_, _, _, _, _, ff⟩ := map i f hf
     exact (fn0_function_l (ZF.modelsKP hZF) ff).1.2 x u v hxu (realizer.commute i j k f g hk hf hg x y v hxy hyv)
-  exact ⟨r, fn0_of_function_l (ZF.modelsKP hZF) hr,
+  exact ⟨r, by balance [fn0_of_function_l] ,
     fun a y => (rs a y).trans (and_congr_right fun _ => sat a y), compatible⟩
 
 theorem it_realizer_wf_l {ω α T Q G B L A p H R q C S Y V P : M.Domain}
@@ -208,7 +208,7 @@ theorem it_realized_branch_l {ω α T Q G B Y V P : M.Domain} (hω : M.IsOmega �
     (realizer : It_realizer_d hZF B Q G Y V P) (wf : Wf_rel_d Y V) : It_wf_branch_d hZF ω α T Q G B := by
   obtain_dep ⟨L, A, p, H, R, q, c, C, S, ls, s, elem, limit, model⟩ := it_branch_data_l hZF hω h b ne
   exact_pack ⟨b, L, A, p, H, R, q, c, C, S, ls, s, elem, limit, model,
-    it_realizer_wf_l hZF h b.subset s limit realizer wf⟩
+    by balance [it_realizer_wf_l, b.subset]⟩
 
 /-- 共尾枝由最小后继递归构造，良基性由实际相容腿证明；两步都只用 ZF。 -/
 theorem it_pruned_wf_branch_l {ω α T Q G F a Y V P : M.Domain} (hω : M.IsOmega ω)
@@ -379,7 +379,7 @@ theorem It_return_at_d.factor_l {ω o T Q G d Y π b c N R P j : M.Domain}
     have right := cone.elementary i f a X W hf ha mx
     obtain_dep ⟨v,hv,xv⟩ := left.1.1.2.2 x (right.1.1.input_mem_of_pairMember xy)
     obtain_dep ⟨t,pair,tv⟩ := (((projects i g).mp hg).2.2 x v).mp xv
-    exact ⟨v,hv,law t i x f v y pair hf tv xy⟩
+    exact ⟨v,hv,by balance [law]⟩
   obtain_dep ⟨inv,bij,inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I ⟨map.1,onto⟩
   have backMap : Smap_d I ω c c₀ N N₀ inv := smap_of_iso_l I hZF hω cone.model model.1 bij
     (fun x y a b xa yb => (map.relation_l I hZF hω model.1 cone.model

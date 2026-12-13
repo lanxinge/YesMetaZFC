@@ -130,7 +130,7 @@ theorem cr_prefix_reals_l {ω η P R W o one : M.Domain} (hw : M.IsOmega ω)
   · intro real
     have empty' y (hy : N.mem y (i o)) : False := by
       obtain_dep ⟨x,hx,_⟩ := (ifull o y).mp hy
-      exact empty x hx
+      balance [empty]
     obtain_dep ⟨n',C',S',b',hn',ne',stage',tail⟩ := rp_positive_l z' hiω empty'
       ((image_member_l i ii ifull).mpr h₁) (fun eq => ne (ii eq)) fn p' k real
     obtain ⟨n,hn,rfl⟩ := (ifull ω n').mp hn'
@@ -143,7 +143,7 @@ theorem cr_prefix_reals_l {ω η P R W o one : M.Domain} (hw : M.IsOmega ω)
     subst x'
     obtain_dep ⟨n,C,S,b,hn,ne',stage,tail⟩ := rp_positive_l z hw empty h₁ ne fa p g real
     exact_pack ⟨i n,i C,i S,i b,(image_member_l i ii ifull).mpr hn,
-      stage.ground_image_l z z' i ii ifull hw hiω fa hn,(stageMove n hn ne' C S b stage x).mp tail⟩
+      by balance [stage.ground_image_l] ,by balance [Iff.mp, stageMove]⟩
 
 /-! ## SH8 与 SH9 的实际联合扩张 -/
 variable (zC : M.Models ZFC)
@@ -202,6 +202,6 @@ theorem cr_small_common_l {ω η P R W o one κ Q T b : M.Domain}
       exact (ev a u).trans (lv (e a) (j u))
   have ne : one ≠ o := fun eq => empty o (eq ▸ succ.predecessor_mem)
   exact_pack ⟨G,h,f ∘ j,fi.comp ji,fo.comp jo,full,fun a x => (jg a x).trans (fg a (j x)),
-    cr_prefix_reals_l Z ZE hw empty h₁ ne fa p i ii ifull hw' h k (f ∘ j) (fi.comp ji) (fo.comp jo) coherent⟩
+    by balance [cr_prefix_reals_l, f, fi.comp, fo.comp]⟩
 
 end YesMetaZFC.SetTheory.Stationary

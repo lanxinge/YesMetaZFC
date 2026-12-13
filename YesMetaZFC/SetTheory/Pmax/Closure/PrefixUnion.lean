@@ -116,7 +116,7 @@ theorem cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀ : M.Domain}
     exact ⟨a,((stage s i ia).model a).mp ir⟩,fun ⟨_,ia⟩ => column ia⟩
   have models i a (ia : Rd_entry_d i a Q) : ∃ Y S, M.TransitiveSet Y ∧ Smem_d I a Y S := by
     obtain_dep ⟨n,α,T',Q',G',H',s,ia'⟩ := oq ia
-    exact s.history.model_l Z ia'
+    balance [s.history.model_l]
   have graph : M.IsSetFunction I G := by
     refine ⟨fun p hp => ?_,fun r f g rf rg => ?_⟩
     · obtain_dep ⟨n,A,nA,hA⟩ := (Gmem p).mp hp
@@ -131,7 +131,7 @@ theorem cl_history_prefix_union_l {ω z c κ J δ D Q₀ G₀ H₀ : M.Domain}
       have ij := (tread i j).mp (edge ef)
       obtain_dep ⟨_,β,V,N,F,P,t,jb⟩ := cover j ij.2.1
       have take := (stage t j jb).arrows i ij.2.2
-      exact t.history.diagram.map_unique_l Z ((take f).mpr ef) ((take g).mpr eg)
+      balance [t.history.diagram.map_unique_l, Iff.mpr, take]
   have mapDom : M.IsDomainOf I T G := by
     intro r
     constructor

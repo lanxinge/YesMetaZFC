@@ -28,7 +28,7 @@ theorem logical_unique (hℳ : Theory.Models ℳ theory) {first second : Carrier
     (hFirst : logicalGraph.satisfies (templateEnv (.cons first .nil)))
     (hSecond : logicalGraph.satisfies (templateEnv (.cons second .nil))) : first = second := by
   obtain_dep ⟨output,_,hUnique⟩ := logical_functional hℳ
-  exact (hUnique first hFirst).trans (hUnique second hSecond).symm
+  balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
 
 theorem code_graph_correct (hℳ : Theory.Models ℳ theory) {output : Carrier ℳ}
     (hOutput : logicalGraph.satisfies (templateEnv (.cons output .nil))) (code : Carrier ℳ) :
@@ -36,7 +36,7 @@ theorem code_graph_correct (hℳ : Theory.Models ℳ theory) {output : Carrier �
   change (∃ candidate, _ ∧ membership ℳ code candidate) ↔ _
   constructor
   · rintro ⟨candidate,hCandidate,hMember⟩
-    have hGraph : logicalGraph.satisfies (templateEnv (.cons candidate .nil)) := (applyTemplate_satisfies _ _ _).mp hCandidate
+    have hGraph : logicalGraph.satisfies (templateEnv (.cons candidate .nil)) := by balance [Iff.mp, applyTemplate_satisfies]
     exact logical_unique hℳ hGraph hOutput ▸ hMember
   · intro hMember
     exact ⟨output,(applyTemplate_satisfies _ _ _).mpr hOutput,hMember⟩
@@ -72,7 +72,7 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
     · exact logical_functional hℳ
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
+theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 noncomputable def baseValue (hℳ : Theory.Models ℳ theory) : Carrier ℳ := (expansion hℳ).function .baseLogicalAxiomSet .nil
 noncomputable def logicalValue (hℳ : Theory.Models ℳ theory) : Carrier ℳ := (expansion hℳ).function .logicalAxiomSet .nil
@@ -83,8 +83,8 @@ theorem logical_graph (hℳ : Theory.Models ℳ theory) : logicalGraph.satisfies
 
 theorem prior_translation {parameters : SortContext S} (body : Formula S [] parameters)
     (hCovered : formulaCovered PureAllSchemaStage.functionCovered PureAllSchemaStage.relationCovered body = true) :
-    openFormula interpretation body = openFormula PureAllSchemaStage.interpretation body :=
-  prior_extension.translation body hCovered
+    openFormula interpretation body = openFormula PureAllSchemaStage.interpretation body := by
+  balance [prior_extension.translation]
 
 theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureAllSchemaStage.interpretation body)

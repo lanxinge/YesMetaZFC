@@ -65,8 +65,7 @@ theorem mem {ℳ : SetTheory.Structure.{u}} {α β : ℳ.Domain} (hα : IsOrdina
     hα.transitive β hβ
   apply of_transitive_subset hα hSubset
   intro middle hMiddle value hValue
-  exact hα.wellOrder.linear.trans value (hα.transitive middle (hSubset middle hMiddle) value hValue)
-    middle (hSubset middle hMiddle) β hβ hValue hMiddle
+  balance [hα.wellOrder.linear.trans, hα.transitive, hSubset]
 /-- 两个序数之间的真包含可由差集的最小元识别为隶属。 -/
 theorem mem_of_properSubset {ℳ : SetTheory.Structure.{u}}
     {α β : ℳ.Domain} (hExt : Extensional ℳ) (hα : IsOrdinal ℳ α) (hβ : IsOrdinal ℳ β) (hProper : ℳ.MemberSubset α β ∧
@@ -82,7 +81,7 @@ theorem mem_of_properSubset {ℳ : SetTheory.Structure.{u}}
     apply hProper.2
     intro value
     constructor
-    · exact hProper.1 value
+    · balance [hProper.1]
     · intro hValueβ
       apply Classical.byContradiction
       intro hValueα
@@ -115,10 +114,7 @@ theorem mem_of_properSubset {ℳ : SetTheory.Structure.{u}}
       · have hEq := hExt.eq_of_same_members γ value hSame
         subst value
         balance [hβ.wellOrder.linear.irrefl]
-      · have hγγ :=
-          hβ.wellOrder.linear.trans γ hγβ
-            value hValueβ γ hγβ hγValue hValueγ
-        exact hβ.wellOrder.linear.irrefl γ hγβ hγγ
+      · balance [hβ.wellOrder.linear.irrefl, hβ.wellOrder.linear.trans]
   have hEq := hExt.eq_of_same_members α γ hSameMembers
   simpa [hEq] using hγβ
 /-- 任意两个序数相等，或其中一个属于另一个。 -/
@@ -141,8 +137,8 @@ theorem trichotomy {ℳ : SetTheory.Structure.{u}} {α β : ℳ.Domain} (hExt : 
     intro middle hMiddle value hValue
     have hMiddleBoth := (hIntersection middle).1 hMiddle
     exact (hIntersection value).2
-      ⟨hα.transitive middle hMiddleBoth.1 value hValue,
-        hβ.transitive middle hMiddleBoth.2 value hValue⟩
+      ⟨by balance [hα.transitive, hMiddleBoth.1] ,
+        by balance [hβ.transitive, hMiddleBoth.2]⟩
   have hIntersectionOrdinal :=
     of_transitive_subset hα hIntersectionα
       hIntersectionTransitive
@@ -360,7 +356,7 @@ theorem emptyOrd :
     Definitional.Project.Formula.satisfies_mem_iff,
     Definitional.Term.eval_newest, Definitional.Term.eval_weaken] at hEmpty
   rw [Definitional.Project.Formula.satisfies_isOrdinal_iff]
-  exact Structure.IsOrdinal.of_no_members hEmpty
+  balance [Structure.IsOrdinal.of_no_members]
 /-- 序数的任意成员仍然是序数。 -/
 
 noncomputable def memOrdSentence : Definitional.Project.Sentence :=

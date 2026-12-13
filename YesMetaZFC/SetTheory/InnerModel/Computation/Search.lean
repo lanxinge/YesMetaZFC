@@ -242,7 +242,7 @@ theorem cs_scan_unique_l (hM : M.Models KPi) {n} {p : Cp_code (n + 1)} {ρ : Env
   obtain_dep ⟨b, f, hbo, hf, hz, tz, hc⟩ := hz
   rcases KP.ordinal_trichotomy_l hKP ha hbo with h | h | h
   · subst b
-    exact cs_stage_unique_l hM hy hz
+    balance [cs_stage_unique_l]
   · have h := cs_stage_unique_l hM hy (hc a h)
     exact (ty.elim (fun t ht => hf t (h ▸ ht))).elim
   · have h := cs_stage_unique_l hM hz (hb b h)

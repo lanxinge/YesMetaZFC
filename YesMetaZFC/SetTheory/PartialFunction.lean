@@ -82,17 +82,17 @@ theorem pfn_insert_l {X Y p x y} (hp : Pfn_d I X Y p) (hx : M.mem x X) (hy : M.m
   refine_pack ⟨q, a, ha, hq, ⟨⟨?_, ?_⟩, ?_⟩, (he x y).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro v hv
     rcases (hq v).mp hv with hv | rfl
-    · exact hp.1.1 v hv
+    · balance [hp.1.1]
     · exact ⟨x, y, ha⟩
   · intro i j k hj hk
     rcases (he i j).mp hj with hj | ⟨hix, hjy⟩ <;> rcases (he i k).mp hk with hk | ⟨hix', hky⟩
-    · exact hp.1.2 i j k hj hk
+    · balance [hp.1.2]
     · exact False.elim (hn ⟨j, hix' ▸ hj⟩)
     · exact False.elim (hn ⟨k, hix ▸ hk⟩)
     · exact hjy.trans hky.symm
   · intro i j hij
     rcases (he i j).mp hij with hij | ⟨rfl, rfl⟩
-    · exact hp.2 i j hij
+    · balance [hp.2]
     · exact ⟨hx, hy⟩
 
 theorem fn_insert_l {ω X Y p x y} (hω : M.IsOmega ω) (hp : Fn_d I ω X Y p)
@@ -117,10 +117,10 @@ theorem fn_union_l {ω X Y p q} (hω : M.IsOmega ω) (hp : Fn_d I ω X Y p) (hq 
     exact ((hr v).mp hv).elim (hp.1.1.1 v) (hq.1.1.1 v)
   · intro x y z hy hz
     rcases (he x y).mp hy with hy | hy <;> rcases (he x z).mp hz with hz | hz
-    · exact hp.1.1.2 x y z hy hz
+    · balance [hp.1.1.2]
     · balance [ha]
-    · exact (ha x z y hz hy).symm
-    · exact hq.1.1.2 x y z hy hz
+    · balance [Eq.symm, ha]
+    · balance [hq.1.1.2]
   · intro x y hxy
     exact ((he x y).mp hxy).elim (hp.1.2 x y) (hq.1.2 x y)
 

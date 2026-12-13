@@ -69,7 +69,7 @@ theorem quotient_iteration_l {Q T w τ ν : M.Domain} (O : Cond_order_d M Q T w)
   have congruence : ∀ x y, E.mem x D → E.mem y D → (Entry_d E x y V ↔ Entry_d E x y J) :=
     fun x y hx hy => ⟨fun xy => (graph x y).mpr ⟨hx,hy,xy⟩,fun xy => ((graph x y).mp xy).2.2⟩
   exact_pack ⟨b,W,C,S,J,hb,⟨pos.1,pos.2,bc⟩,step,OC,graph,OJ,hJ,compose.1,compose.2.1,
-    two_step_iso_l O hZF small step OC value relation congruence OJ hJ hb⟩
+    by balance [two_step_iso_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_QuotientIteration
@@ -136,7 +136,7 @@ theorem Nh_d.quotient_l {B R z b p Q T w 𝒟 τ K S e C L V d F : M.Domain}
     (ropen_hit_neg_l hZF h.small h.family h.order small h.source.toBoolean_d h.empty
       (h.function.input_mem_of_pairMember zero) neg).mpr (fun hit => by
         obtain_dep ⟨q,_,qd⟩ := (read k d zero).mpr hit
-        exact h.localEmpty q qd)
+        balance [h.localEmpty])
   have hu := (carrier u).mpr ⟨neg.1,h.source.order.refl u neg.1⟩
   have interval : BooleanZF.Bi_d I K S u A := ⟨neg.1,carrier⟩
   obtain_dep ⟨P,projection,adjoint⟩ := hom.adjoint_l I hZF algebra h.target.toBoolean_d
@@ -214,7 +214,7 @@ theorem Nh_d.quotient_l {B R z b p Q T w 𝒟 τ K S e C L V d F : M.Domain}
     c,hc,j,ji,full,checks,D,quotient,order,criterion,quotientGeneric,Γ,basis,basisGraph,trace,ξ,ν,name,value,checks V ν relation,
     b',W,C',S',J',hb',step,OC,edges,OJ,genericJ,compose,recover,f,fval,fmem,fi,fs,?_⟩
   exact (first.trans_l second).trans_l ⟨f,fmem,fi,fs,
-    curry_ground_l h.small hZF small step OJ genericJ compose f fval fi hc j checks⟩
+    by balance [curry_ground_l h.small]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_NameQuotient

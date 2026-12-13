@@ -22,7 +22,7 @@ theorem co_decision_rename_sat_l (A : M.Domain) (P : M.Domain → Prop)
     Kh_truth_d A P (co_decision_rename_m φ t) v ↔ Kh_truth_d A P φ (fun i => v (t i)) := by
   induction φ generalizing m with
   | falsum | equal | member | holds => rfl
-  | neg _ ih => exact not_congr (ih t v)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih jh => exact and_congr (ih t v) (jh t v)
   | existsE ψ ih =>
     exact exists_congr fun a => and_congr_right fun _ =>

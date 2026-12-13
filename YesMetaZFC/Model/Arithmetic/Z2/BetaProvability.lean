@@ -23,6 +23,6 @@ theorem sequence_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term
   simp only [Formula.satisfies, Arithmetic.FiniteRange.segment_sat_m _ _ _ lt_m lt_l lt_sat_m,
     Arithmetic.Sequence.code_sat_m _ _ _ lt_m Logic.Arithmetic.Z2.Beta.graph_m
       lt_l (Arithmetic.PA.Beta.graph_l (ℳ := reduct_m ℳ)) lt_sat_m graph_sat_m]
-  balance [Beta.sequence_m, n.eval]
+  balance [Beta.sequence_m]
 
 end YesMetaZFC.Model.Arithmetic.Z2.Beta.Provability

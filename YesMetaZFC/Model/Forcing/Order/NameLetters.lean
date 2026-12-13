@@ -157,7 +157,7 @@ theorem jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg : M.Domain} (hw : M
     change (M.mem q F ∧ φ.denote ρ q) ↔ _
     rw [sat q]
     exact ⟨And.right,fun ⟨n,t,z,s,p,v,w,e,g,f,hn,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩ =>
-      ⟨(space q).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fq⟩,n,t,z,s,p,v,w,e,g,f,hn,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩⟩
+      ⟨(space q).mpr ⟨n,hn,by balance [fn0_function_l]⟩,n,t,z,s,p,v,w,e,g,f,hn,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩⟩
   refine_pack ⟨Z,W,Y,a,b,c,d,l,r,F,A,letters,dS,dG,hG,lG,sS,sG,tS,tG,space,⟨fun q hq => ((sep q).mp hq).1,?_⟩,nodes⟩
   intro q hq q' hq' sub
   obtain_dep ⟨m,t,z,s,p,v,w,e,g,f,_,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩ := (nodes q).mp hq
@@ -177,9 +177,9 @@ theorem jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg : M.Domain} (hw : M
   obtain_dep ⟨g',fg',pg'⟩ := ZF.fseq_compose_l I hZF hG fp'
   obtain_dep ⟨f',_,gf'⟩ := ZF.fseq_compose_l I hZF lG fg'
   have ff := gf'.mono_l I gf (pg'.mono_l I pg pp)
-  exact (nodes q').mpr ⟨n,t',z',s',p',v',w',e',g',f',hn,fn0_of_function_l (ZF.modelsKP hZF) fq',cols',
+  exact (nodes q').mpr ⟨n,t',z',s',p',v',w',e',g',f',hn,by balance [fn0_of_function_l] ,cols',
     tS.2 s hs s' ((sS s').mpr ⟨n,hn,fs'⟩) ss,tG.2 p hp p' ((sG p').mpr ⟨n,hn,fp'⟩) pp,se',pe',pg',gf',
-    reg.prefix_l (fn0_of_function_l (ZF.modelsKP hZF) fe) (fn0_of_function_l (ZF.modelsKP hZF) fe') ee ff vv,
+    by balance [reg.prefix_l, fn0_of_function_l, ZF.modelsKP] ,
     params.prefix_l (fn0_of_function_l (ZF.modelsKP hZF) fe) (fn0_of_function_l (ZF.modelsKP hZF) fe') ee (fun _ h => h) ww⟩
 
 end YesMetaZFC.Model.Forcing.Internal

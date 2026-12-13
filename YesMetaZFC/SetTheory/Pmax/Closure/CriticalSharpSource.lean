@@ -96,7 +96,7 @@ theorem cl_real_measured_l {ω x B S κ : M.Domain} (hw : M.IsOmega ω)
   have long : Cr_long_d CM ω B (fun a => M.mem a Δ) :=
     ⟨Cw,T,weak.codes,weak.labels,fun α oa =>
       ⟨bl_types_l Z hw oκ oa src tr weak seed hx cap family bp ind wκ en.1.1 inc,
-        bl_blueprint_rank_l CM hw reg.isCardinal wκ oa en.1.1 inc src tr weak seed hx cap family bp ind⟩⟩
+        by balance [bl_blueprint_rank_l, reg.isCardinal, en.1.1]⟩⟩
   exact_pack ⟨X,lev,cut,c,R,U,H,e,Cw,Sw,T,Dw,K,Cf,Q,S₀,P,Tf,J,A,F,Δ,src,weak,family,bp,ind,tr,below,seed,nx,s,
     sS,all,ja_ob_zfc_l zX ⟨B,bx⟩ cover,small,measure,large,en,inc,levels,ready,long,fun L sub =>
       bq_singleton_elementary_l Z hw oκ src tr below seed weak family bp ind sub single zX cover⟩

@@ -121,7 +121,7 @@ theorem ssk_hull_bound_l (hZFC : M.Models ZFC) {ω κ c X R A} (hω : M.IsOmega 
     exact ⟨B, (hY B).mpr ⟨i, hb⟩, hb⟩⟩
   have hn := ZFC.cc_union_bound_l I hZFC hω hκ hQY hu (fun B hB => by
     obtain_dep ⟨i, hi⟩ := (hY B).mp hB
-    exact count i (hQ.input_mem_of_pairMember hi) B hi)
+    balance [count, hQ.input_mem_of_pairMember])
   exact_pack ⟨u, C, S, T, D, K, N, hK, hN, hn, hK.point_mem_l I hZF hω hM hN.2.2.1,
     hK.closed_l I hN.2.1 hN.2.2.1⟩
 
@@ -187,10 +187,10 @@ theorem scode_rank_mem_l (hZF : M.Models ZF) {ω δ Z C : M.Domain} (hω : M.IsO
     refine ⟨c, ?_, hc⟩
     rcases hF.2.2 r c hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ |
       ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
-    · exact op hs hi hj
-    · exact op hs hi hj
-    · exact op hs (hω.transitive (ZF.modelsKP hZF) r hrω i hi) (hω.transitive (ZF.modelsKP hZF) r hrω j hj)
-    · exact op hs hi (hω.transitive (ZF.modelsKP hZF) r hrω j hj)
+    · balance [op]
+    · balance [op]
+    · balance [op, hω.transitive, ZF.modelsKP]
+    · balance [op, hω.transitive, ZF.modelsKP]
   obtain_dep ⟨Y, hY, hJY, hωY⟩ := v_joint_bound_l I hZ hJZ hωZ
   apply v_relation_mem_l I hZ hδ hY
   intro a ha

@@ -169,8 +169,8 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
   obtain_dep ⟨k,kc,kf,ki⟩ := check_map_l O hZF small hb₂
   have base a := (gval_check_map_l O hZF small hb₂ k kc a (k a)).mpr rfl
   have commute a : ι (k a) = j a := (over a (k a) (base a)).unique_l O' hZF g (ground a)
-  have hwC : C₀.IsOmega (k ω.val) := image_omega_kp_l k ki kf hZF (ZF.modelsKP hC) hw
-  have hwB : B.IsOmega (j ω.val) := image_omega_kp_l j ji jf hZF (ZF.modelsKP hB) hw
+  have hwC : C₀.IsOmega (k ω.val) := by balance [image_omega_kp_l, ZF.modelsKP, hZF]
+  have hwB : B.IsOmega (j ω.val) := by balance [image_omega_kp_l, ZF.modelsKP, hZF]
   have hwι : B.IsOmega (ι (k ω.val)) := (commute ω.val).symm ▸ hwB
   have letters := image_product_l (hEN := hC.1) (hPN := KP.exists_pair (ZF.modelsKP hC)) k ki kf link.tree.letters.product
   have space := image_fseq_l hZF hC k ki kf hw hwC link.tree.sequences
@@ -190,10 +190,10 @@ theorem qs_collapse_cover_l {φ : Formula 1 4} (hc : φ.FreeClosed) {θ : M.Doma
     obtain_dep ⟨z,fz,branch,projection⟩ := tree.extension_complete_l hZFC (dq_signed_closed_l hc sign) source trans ω P V σ a₀ p o τ hw certificate
       (product.order_l native) g j ji jf ground sh gn joint link params hp go target named name.name force
     have project : Tp_projection_d (kp_pair_l (ZF.modelsKP hB)) (j ω.val) (j ω.val) (j Yn) (j Fn) (j Aq) (ι x) :=
-      ⟨z,fn0_function_l (ZF.modelsKP hB) fz,branch,fn0_function_l (ZF.modelsKP hB) target,projection⟩
+      ⟨z,by balance [fn0_function_l] ,branch,by balance [fn0_function_l] ,projection⟩
     have project' : Tp_projection_d (kp_pair_l (ZF.modelsKP hB)) (ι (k ω.val)) (ι (k ω.val))
         (ι (k Yn)) (ι (k Fn)) (ι (k Aq)) (ι x) := by simpa only [commute] using project
-    balance [tp_projection_reflect_l, ZFC.dc_l, kp_pair_l, image_tree_l, tree.tree]
+    balance [tp_projection_reflect_l, ZFC.dc_l, image_tree_l, tree.tree]
   rcases side with ⟨p,hp,force⟩ | ⟨p,hp,force⟩
   · exact Or.inl (reflect true positive pos p hp force)
   · exact Or.inr (reflect false negative neg p hp force)

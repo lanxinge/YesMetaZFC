@@ -178,7 +178,7 @@ theorem Csurj_d.image_l (zN : N.Models ZF)
     have eq₀ := ei ei₀
     have eq₁ := ei ei₁
     subst i₀ i₁
-    exact (image_subset_iff_l e ei ef).mpr (c.order x y xy s t xs yt)
+    balance [Iff.mpr, image_subset_iff_l, c.order]
   · intro x hx p hp ne
     obtain ⟨x,xX,rfl⟩ := (ef X x).mp hx
     obtain ⟨p,pB,rfl⟩ := (ef B p).mp hp

@@ -94,6 +94,6 @@ theorem cl_last_fan_kp_l {ω α T Q G k c Y R d A S e : M.Domain}
     obtain_dep ⟨p,tp,pc⟩ := (read t f).mp tf
     obtain_dep ⟨q,sq,qc⟩ := (read s h).mp sh
     obtain_dep ⟨m,ym,mz⟩ := (qc.2 y z).mp yz
-    exact (pc.2 x z).mpr ⟨m,diag.comp t s k g q p tg sq tp x y m xy ym,mz⟩
+    exact (pc.2 x z).mpr ⟨m,by balance [diag.comp] ,mz⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -53,7 +53,7 @@ theorem cr_good_club_exists_l {ω η o κ δ ν m : M.Domain}
   -- 内部 ω 上的实际函数值域由 m 的正则性界住。
   have lowL : M.MemberSubset L m := fun a ha => by
     obtain_dep ⟨i,edge⟩ := (range a).mp ha
-    exact under i a edge
+    balance [under i]
   obtain_dep ⟨β,βm,ub⟩ := (regm.range_bounded_of_domain_mem Z I wm (fn.mono_target_l I lowL) range).exists_bound
   obtain ⟨ρ,un⟩ := KP.exists_union kp L
   have oρ : M.IsOrdinal ρ := Structure.IsOrdinal.of_union kp un (fun a ha => meas.1.1.mem (lowL a ha))
@@ -74,7 +74,7 @@ theorem cr_good_club_exists_l {ω η o κ δ ν m : M.Domain}
   have ρW := ZF.v_ordinal_mem_l I Z rankm below
   have lW := v_subset_mem_l I rankm ρW (fun a ha => by
     obtain_dep ⟨i,edge⟩ := (range a).mp ha
-    exact bound i a edge)
+    balance [bound i])
   have ηW := v_relation_mem_l I rankm regm.isLimitOrdinal ρW (fun p hp => by
     obtain_dep ⟨a,b,hp'⟩ := fn.1.1 p hp
     have ab : Rd_entry_d a b η := ⟨p,hp',hp⟩
@@ -99,8 +99,8 @@ theorem cr_good_club_exists_l {ω η o κ δ ν m : M.Domain}
   have fN : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZN)) a w l := by
     let ξ : Env N 3 := ⟨Fin.cases w (Fin.cases l (fun _ => a)),fun _ => w⟩
     let ξ' := @image_env_l N M Subtype.val 3 ξ
-    have sat : Formula.satisfies ξ' (fn0_m (.bound 0) (.bound 1) (.bound 2)) :=
-      (fn0_sat_l Z.1 ξ' (.bound 0) (.bound 1) (.bound 2)).mpr (fn0_of_function_l (ZF.modelsKP Z) fn)
+    have sat : Formula.satisfies ξ' (fn0_m (.bound 0) (.bound 1) (.bound 2)) := by
+      balance [Iff.mpr, fn0_sat_l, Z.1, fn0_of_function_l]
     exact fn0_function_l (ZF.modelsKP ZN) ((fn0_sat_l ZN.1 ξ (.bound 0) (.bound 1) (.bound 2)).mp
       ((smem_delta_image_l I mU (v_transitive_l I rU) (fn0_delta_l ..) ξ).mpr sat))
   obtain_dep ⟨B,S,product⟩ := fp_product_l ZN wN fN
@@ -201,7 +201,7 @@ theorem cr_good_club_exists_l {ω η o κ δ ν m : M.Domain}
     have c₀V := scode_rank_mem_l Z hw regδ.isLimitOrdinal rankδ wV code
     have q₀V := ZF.v_fseq_mem_l I Z rankδ regδ.isLimitOrdinal hw wV aV params
     have l₀V := ZF.v_product_mem_l I Z rankδ regδ.isLimitOrdinal c₀V wV labels
-    exact ZF.v_product_mem_l I Z rankδ regδ.isLimitOrdinal l₀V q₀V all
+    balance [ZF.v_product_mem_l, Z, regδ.isLimitOrdinal]
   have dV := v_subset_mem_l I rankδ jV (fun r hr => ((cr_decision_top_l Z dec).mp hr).1)
   exact_pack ⟨χ,V,X,c,RX,α₀,α,Vδ,A,D,T,f,C,νχ,χδ,αm,κa,regα,rankδ,wχ,regχ,strχ,rV,xv,Vx,relX,xV,tr,src,zj,
     wx,χx,αx,ba,sharp,long,⟨B.val,S.val,σ,J,prod,name,tasks,dec,aV,jV,dV,law⟩,space,ff,club,tV,fV,cV,avoid,good⟩

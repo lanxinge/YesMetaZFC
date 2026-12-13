@@ -155,7 +155,7 @@ theorem ccc_family_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A K}
   obtain_dep ⟨a, _, hqa⟩ := hK.2.2 q hq
   have haB := hK.output_mem_of_pairMember hqa
   obtain_dep ⟨b, hbD, hab⟩ := hcover a haB ⟨a, (hX a).mpr ⟨q, hqa⟩,
-    a, below_refl_l O haB (hz q a hqa), O.refl a haB⟩
+    a, by balance [below_refl_l, hz] , O.refl a haB⟩
   obtain_dep ⟨p, _, hbp⟩ := hG.2.2 b hbD
   exact_pack ⟨p, a, b, (hJ p).mpr ⟨b, hbp⟩, hqa, (hφ b p).mp (hg b p hbp), hab⟩
 

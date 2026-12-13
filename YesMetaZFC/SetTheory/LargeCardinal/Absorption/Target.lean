@@ -69,7 +69,7 @@ theorem ab_kernel_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretat
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))))
   have bounded := lr_rel_anchor_sat_l ⟨ab_native_m, ab_native_closed_l⟩ η (.bound 0) (fun k => .bound k.succ)
   rw [slots] at bounded
-  exact bounded.symm.trans (read.trans (ab_native_sat_l native ρ))
+  balance [bounded.symm.trans, read.trans, ab_native_sat_l]
 
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 
@@ -162,7 +162,7 @@ theorem ab_block_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretati
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))
   have bounded := lr_rel_anchor_sat_l ⟨φ, by simp -implicitDefEqProofs [φ]⟩ η (.bound 0) (fun k => .bound k.succ)
   rw [slots] at bounded
-  exact bounded.symm.trans (read.trans (fp_at_sat_l (kp_pair_l native) native.1 ρ ..))
+  balance [bounded.symm.trans, read.trans, fp_at_sat_l, native.1]
 
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)
 

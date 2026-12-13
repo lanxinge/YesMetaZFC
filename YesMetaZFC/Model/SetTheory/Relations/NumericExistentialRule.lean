@@ -99,7 +99,7 @@ theorem nr_unpack_l (ext : Extensional M) (sep : Sep0_schema_d M)
     exact ⟨x,xw,(read i c x cC ic).mpr ix⟩
   · intro c cC x xw y yw cx cy
     obtain_dep ⟨i,iE,ic⟩ := ref.onto c (sub c cC)
-    exact fn.2.2 i (ew i iE) x xw y yw ((read i c x cC ic).mp cx) ((read i c y cC ic).mp cy)
+    balance [fn.2.2, ew, Iff.mp, read]
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_0_NumericPacking

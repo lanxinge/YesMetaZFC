@@ -27,7 +27,7 @@ private theorem dj_finite_cover_l (Z : M.Models ZF) {X μ : M.Domain} (oμ : M.I
     obtain_dep ⟨Y, ν, oν, small, read⟩ := ih
     obtain_dep ⟨T, ins⟩ := KP.exists_insert k Y a
     obtain_dep ⟨β, ob, suc⟩ := KP.ordinal_successor_l k oν
-    refine ⟨T, β, ob, ZF.insert_bound_l (kp_pair_l k) Z suc small ins, fun x => ?_⟩
+    refine ⟨T, β, ob, by balance [ZF.insert_bound_l] , fun x => ?_⟩
     rw [ins, read, List.mem_cons]
     exact ⟨fun h => h.elim (Or.imp_right Or.inr) (fun eq => .inr (.inl eq)),
       fun h => h.elim (fun h => .inl (.inl h)) (fun h => h.elim Or.inr (fun h => .inl (.inr h)))⟩
@@ -53,11 +53,11 @@ private theorem dj_stage_seed_bound_l (Z : M.Models ZF) {s T D X U : M.Domain}
   have trY : M.TransitiveSet Y := by
     intro y hy z hz
     rcases (read y).mp hy with yX | hy
-    · exact take (trX y yX z hz)
+    · balance [take, trX]
     · simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
       rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
       · exact take hz
-      · exact take (uX z hz)
+      · balance [take, uX]
       · exact ((ha z).mp hz).symm ▸ extra (by simp)
       · exact ((hb z).mp hz).elim (fun eq => eq.symm ▸ extra (by simp)) (fun eq => eq.symm ▸ extra (by simp))
       · exact ((hp z).mp hz).elim (fun eq => eq.symm ▸ extra (by simp)) (fun eq => eq.symm ▸ extra (by simp))
@@ -90,7 +90,7 @@ theorem Dj_stage_d.la_zfc_l (Z : M.Models ZF) {s T D X U : M.Domain}
   have st₀ : Dj_stage_d d x u := (la_inner_l Z tc.1).dj_stage_l L K stage
   have sub₀ : N.MemberSubset u x := fun y hy => sub (e y) hy
   obtain_dep ⟨B, hB⟩ := ZF.tc_exists_l (kp_pair_l l) W s₀
-  have bt : B = t := ei (tc_unique_l Z.1 (hB.image_l L K e ei full) tc)
+  have bt : B = t := by balance [ei, tc_unique_l, Z.1, hB.image_l]
   obtain_dep ⟨μ, f, oμ, inj⟩ := dj_stage_seed_bound_l W st₀ sub₀ ⟨p, hp₀, hs₀⟩ hB
   have ac := la_wellordered_seed_choice_l W (S := t) (bt ▸ hB.1) oμ (bt ▸ inj) (la_model_all_l Z tc.1)
   exact ⟨W.1, fun _ ax => by cases ax with | zf h => exact W.2 _ h | choice => exact ac⟩

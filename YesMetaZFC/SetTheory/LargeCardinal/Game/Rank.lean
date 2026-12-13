@@ -144,7 +144,7 @@ theorem Tg_rules_d.digit_strategy_l {p : Tg_params_d M.Domain} {X F L G J σ R i
   have ei := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   have succ : M.SuccessorOf j i := ej ▸ ei ▸ d.length_successor
   obtain_dep ⟨m, next, hm⟩ := rules.omega.1.2 n hn
-  exact_pack ⟨v, hv, value, t, j, m, ⟨a, b, d⟩, hj, hm, succ, next, fn0_of_function_l (ZF.modelsKP hZF) ft, position,
+  exact_pack ⟨v, hv, value, t, j, m, ⟨a, b, d⟩, hj, hm, succ, next, by balance [fn0_of_function_l] , position,
     tg_division_cycle_l hZF oc div rules.three next succ rules.empty, i, div, ei ▸ d.last_value⟩
 
 set_predicate Tg_digit_end_fields_d / tg_digit_end_m (ω e b c X R i n h v) in M using I, hZF.1 :=
@@ -336,7 +336,7 @@ noncomputable def tg_reset_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 
 
 theorem tg_reset_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
     (tg_reset_control_m p).FreeClosed := by
-  exact tg_reset_control_fields_m_freeClosed _ (p.values_closed_l hp)
+  balance [tg_reset_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem tg_reset_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d) (p : Tg_params_d (Term d)) {X : M.Domain}
     (setup : Tg_setup_d hZFC (p.map_l (fun t => t.eval ρ)) X)
@@ -398,7 +398,7 @@ theorem Tg_rules_d.aux_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L G
   have ei := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   have succ : M.SuccessorOf j i := ej ▸ ei ▸ d.length_successor
   exact_pack ⟨a, t, j, ha, value, ⟨m, k, d⟩, hj, succ,
-    fn0_of_function_l (ZF.modelsKP hZF) ft, next,
+    by balance [fn0_of_function_l] , next,
     tg_division_next_l hZF oc div rules.one succ (oc.transitive p.b rules.three.predecessor_mem p.a rules.two.predecessor_mem),
     aux, i, div, ei ▸ d.last_value⟩
 
@@ -450,7 +450,7 @@ theorem Tg_rules_d.start_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L
     ((oc.mem rules.three.predecessor_mem).transitive p.a rules.two.predecessor_mem p.e rules.one.predecessor_mem)
   have div : M.IsOrdinalDivision I p.e p.c p.e p.e :=
     ⟨rules.omega.members_areOrdinals (ZF.modelsKP hZF) p.e he, ec, p.e,
-      (ZF.ordinalMultiplication_zero_iff hZF I oc rules.empty).mpr rules.empty,
+      by balance [Iff.mpr, ZF.ordinalMultiplication_zero_iff, rules.empty] ,
       (ZF.ordinalAddition_zero_iff hZF I rules.empty).mpr rfl⟩
   have fe : Fn0_d p.e X p.e := ⟨fun x hx => (rules.empty x hx).elim,
     fun x hx => (rules.empty x hx).elim, fun x hx => (rules.empty x hx).elim⟩
@@ -572,14 +572,14 @@ theorem Tg_game_d.control_l (hZFC : M.Models ZFC)
     refine ⟨game.setup.tables_l hZFC ρ (.bound 0) (.bound 1) (.bound 5) (.bound 9) (.bound 10) (.bound 11)
       rfl rfl rfl rfl rfl rfl, ?_⟩
     apply (Formula.satisfies_conj_iff ..).mpr
-    refine ⟨(cg_control_sat_l I hZF.1 false ..).mpr control, ?_⟩
+    refine ⟨by balance [Iff.mpr, cg_control_sat_l, hZF.1] , ?_⟩
     have rules : Tg_rules_d hZF p X F L J :=
       ⟨game.setup.omega, game.setup.empty, game.setup.one, game.setup.two, game.setup.three,
         woodin, game.setup.rank, game.setup.letters, root, game.setup.low, game.histories.2, game.owner⟩
     exact (Formula.satisfies_conj_iff ..).mpr ⟨(tg_rules_sat_l hZF ρ a (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mpr rules,
       (Formula.satisfies_conj_iff ..).mpr
         ⟨tg_aux_control_l hZF ρ a (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) _ _ rules control,
-          (Formula.satisfies_conj_iff ..).mpr ⟨tg_reset_control_l hZFC ρ a game.setup woodin root,
+          (Formula.satisfies_conj_iff ..).mpr ⟨by balance [tg_reset_control_l, game.setup] ,
             (Formula.satisfies_conj_iff ..).mpr
               ⟨tg_start_control_l hZFC ρ a (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) _ _ game.setup rules control,
                 (Formula.satisfies_conj_iff ..).mpr

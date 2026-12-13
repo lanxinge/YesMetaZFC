@@ -133,7 +133,7 @@ private theorem ft_seed_member_image_l {X : M.Domain} {r s : Ft_rep_m I G} (seed
   have rY := (ft_le_read_l Z.1 hY r.union qr).1
   have all z (hz : M.mem z T) : Ft_eval_d I r z x := by
     obtain_dep ⟨a, _, cap, hax⟩ := constant z hz
-    exact (r.eval_trace_l I rY cap).mpr ((graph a x).mp hax).2
+    balance [Iff.mpr, r.eval_trace_l, ((graph a x).mp hax).2]
   obtain_dep ⟨_, YT, _, unionT, stationary⟩ := admissible.valid T (generic.proper T hT).1
   obtain_dep ⟨z, hz⟩ := stationary.2.2.1
   obtain_dep ⟨a, _, _, hax⟩ := constant z hz
@@ -155,7 +155,7 @@ theorem ft_seed_refine_exact_l {X : M.Domain} {s : Ft_rep_m I G} (seed : Ft_seed
   · balance [ft_seed_member_image_l]
   · rintro ⟨x, hx, c, hc, eq⟩
     have member := ft_seed_image_member_l Z hω hV admissible order generic seed hx hc
-    exact member.left_l Z order generic ((ft_class_eq_l Z order generic c r).mp eq)
+    balance [member.left_l, Iff.mp, ft_class_eq_l]
 
 end Refine
 

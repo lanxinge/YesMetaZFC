@@ -19,7 +19,7 @@ theorem cl_slice_hartogs_l (K : M.Models KP) {ω κ i β p A R θ F : M.Domain}
   have iso := s.2.2.2
   have tsmall := co_relation_image_bound_l K (R := F) ow small iso.onto
     (fun x y z _ _ _ xy xz => (fn0_function_l K iso.function).1.2 x y z xy xz)
-  exact (hk.2 θ (cl_slice_ordinal_l K ob s)).mpr tsmall
+  balance [Iff.mpr, hk.2, cl_slice_ordinal_l]
 
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)

@@ -35,7 +35,7 @@ theorem parameters_accept {free sorts : SetContext} (args : Arguments signature 
   | nil => exact parameter_nil_accept _
   | @cons sort sorts head tail =>
     cases sort
-    exact parameter_cons_accept _ _ _ _ (term_accept head) (parameters_accept tail)
+    balance [parameter_cons_accept, (term_accept head), (parameters_accept tail)]
 
 theorem envelope_accept {count : Nat} (parameters : SyntaxParameters.Parameters count) :
     Acceptance rules (envelopeRow count (SyntaxParameters.encode parameters)) := by
@@ -53,7 +53,7 @@ theorem envelope_accept {count : Nat} (parameters : SyntaxParameters.Parameters 
 theorem parameters_reject (free sorts : SetContext) (input : Tree)
     (hBad : SyntaxParameters.terms free sorts input = none) :
     Rejection rules (parameterRow free.length sorts.length input) := by
-  apply Rejection.of_tagged heads_tagged 2 [free.length, sorts.length, treeValue input]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_two] at hRule
   rcases List.mem_cons.mp hRule with rfl | hRule
@@ -99,7 +99,7 @@ termination_by sizeOf input
 
 theorem envelope_reject (count : Nat) (input : Tree) (hBad : SyntaxParameters.decode count input = none) :
     Rejection rules (envelopeRow count input) := by
-  apply Rejection.of_tagged heads_tagged 3 [count, treeValue input]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_three] at hRule
   have hRule := List.mem_singleton.mp hRule

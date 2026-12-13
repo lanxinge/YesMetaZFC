@@ -49,8 +49,8 @@ theorem ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdin
     have hjκ := hj.elim fun a ha => hG.1.output_mem_of_pairMember ha.1
     rcases hmin j ((hd j).mpr ⟨hjκ, hj⟩) with he | hmj
     · subst j
-      exact hκ.wellOrder.linear.irrefl m hmκ hjm
-    · exact hκ.wellOrder.linear.irrefl m hmκ (hκ.wellOrder.linear.trans m hmκ j hjκ m hmκ hmj hjm)
+      balance [hκ.wellOrder.linear.irrefl]
+    · balance [hκ.wellOrder.linear.irrefl m, hκ.wellOrder.linear.trans]
   · intro x _ n m hn hm
     obtain_dep ⟨hnκ, hnx, hn⟩ := (hφ x n).mp hn
     obtain_dep ⟨hmκ, hmx, hm⟩ := (hφ x m).mp hm
@@ -64,6 +64,6 @@ theorem ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOrdin
     obtain_dep ⟨b, hb, hby⟩ := ((hφ y n).mp hy).2.1
     have he := hG.2 a b n ha hb
     subst b
-    exact hF.1.2 a x y hax hby
+    balance [hF.1.2]
 
 end YesMetaZFC.SetTheory

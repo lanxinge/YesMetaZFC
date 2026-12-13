@@ -131,8 +131,8 @@ theorem Cl_limit_row_table_d.successor_archive_l
     (Fin.cases (images 0).2.1 (Fin.cases (images 3).2.1 (Fin.cases g₀W (Fin.cases (images 10).2.1 (fun i => i.elim0)))))
     (Fin.cases (images 0).2.2.1 (Fin.cases (images 3).2.2.1 (Fin.cases g₀w (Fin.cases (images 10).2.2.1 (fun i => i.elim0)))))
     readAt).mp ((co_history_counted0_sat_l work.kp.1 ρc (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr nativeCount)
-  have counted : Co_history_counted0_d (w 0) (w 3) wω (w 10) :=
-    (co_history_counted0_sat_l kp'.1 ηc (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp movedCount
+  have counted : Co_history_counted0_d (w 0) (w 3) wω (w 10) := by
+    balance [Iff.mp, co_history_counted0_sat_l, kp'.1]
   have scope := cl_prefix_scope_l Z ne w kp' wω core checked counted bInit
     (cl_wf_rel_of_well_l well) (fun t => ⟨fun ht => (bRead t.val).mpr ⟨t.property,wδ ▸ ht⟩,
       fun ht => show Rd_entry_d t.val (w 10).val T from wδ.symm ▸ ((bRead t.val).mp ht).2⟩)
@@ -160,8 +160,8 @@ theorem Cl_limit_row_table_d.successor_archive_l
     let φ := co_member0_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
     have cert₀ : Co_member0_d (v 9) root.D root.R :=
       (co_member0_iff_l K).mpr ⟨root.transitive,eq9.symm ▸ root.src⟩
-    have ambient : Formula.satisfies (image_env_l (Subtype.val : M₀.Domain → M.Domain) ρr) φ :=
-      (co_member0_sat_l K.1 _ (.bound 0) (.bound 1) (.bound 2)).mpr cert₀
+    have ambient : Formula.satisfies (image_env_l (Subtype.val : M₀.Domain → M.Domain) ρr) φ := by
+      balance [Iff.mpr, co_member0_sat_l, K.1]
     have native := (smem_delta_image_l I work.model work.transitive (co_member0_delta_l ..) ρr).mpr ambient
     have ct l s (sd : M.mem s δ) : Rd_entry_d s (ρr.bound l).val (m l) := Fin.cases
       (((images 9).2.2.2 s _).mpr ⟨sd,rfl⟩) (Fin.cases ((gxc s _).mpr ⟨sd,rfl⟩)
@@ -184,7 +184,7 @@ theorem Cl_limit_row_table_d.successor_archive_l
         ⟨δ,u.base.top,fun n nd =>
           ⟨y,sub y (work.transitive root.D xW y hy),((images l).2.2.2 n y).mpr ⟨nd,eq.symm⟩,constant n nd⟩⟩
       exact (show Rd_entry_d (t l) y E₀ from s.symm ▸ py)
-    refine_pack ⟨X₀,R₀,(co_member0_sat_l kp'.1 ηr (.bound 0) (.bound 1) (.bound 2)).mp moved,D₀,E₀,?_,iso,
+    refine_pack ⟨X₀,R₀,by balance [Iff.mp, co_member0_sat_l, kp'.1] ,D₀,E₀,?_,iso,
       values hk root.k.property,values hJ root.J.property,ce⟩
     intro y
     apply (rd y).trans
@@ -214,12 +214,12 @@ theorem Cl_limit_row_table_d.successor_archive_l
     obtain_dep ⟨z',_,ze⟩ := scope.iso.function.2.1 (w 6).val (scope.critical _ zB)
     have eqz : z' = z := Z.1.eq_of_same_members z' z (fun y => iff_of_false (fun hy => by
       obtain_dep ⟨t,ht,_⟩ := (cl_collapse_members_l Z ne scope.initial scope.iso ze y).mp hy
-      exact empty t ht) (zero y))
+      balance [empty]) (zero y))
     obtain_dep ⟨_,oldRow⟩ := root.row_l Z wf hw
     have ce : Rd_entry_d (w 9).val root.c e := ec ▸ de
     have ke' := keep _ _ ke
     have je' := keep _ _ Je
-    exact_pack ⟨F,V,e,scope,eqz ▸ ze,ce,ke',je',scope.first_l Z kp' hw checked start lim oldRow chart ce ke' je',
+    exact_pack ⟨F,V,e,scope,eqz ▸ ze,ce,ke',je',by balance [scope.first_l] ,
       scope.terminal_cover_l Z kp' checked lim (wt.symm ▸ carrier)⟩
   refine_pack ⟨p,r,root,v,w,ip,hc,rW,tuple,cert,fun l => ⟨f l,(images l).1,(images l).2.2.1,(images l).2.2.2⟩,
     kp',checked,wδ,start,lim,wt.symm ▸ carrier,rootSection,wω,nω,counted,H,H₀,ε,core,decoded,?_⟩
@@ -235,6 +235,6 @@ theorem Cl_limit_row_table_d.successor_archive_l
   have sub : M.MemberSubset D₀ H := fun x hx => by
     obtain_dep ⟨xW',xa⟩ := (rd x).mp hx
     exact (core.read x).mpr ⟨xW',A,xa,tr,f,hf⟩
-  exact_pack ⟨q,A,Q,tq,chart,D₀,Z₀,e,rd,initial,iso,core.keeps D₀ Z₀ e initial sub iso⟩
+  exact_pack ⟨q,A,Q,tq,chart,D₀,Z₀,e,rd,initial,iso,by balance [core.keeps]⟩
 
 end YesMetaZFC.SetTheory.Pmax

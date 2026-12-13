@@ -79,7 +79,7 @@ theorem formula_condition_of_equality
       FormulaTemplate.apply_one_instantiateTop_bvar
         verifier.formula_condition right
     simpa only [body, hLeftEq, hRightEq] using hIffRaw
-  exact FirstOrder.Derives.iff_elim_left hIff hLeft
+  balance [FirstOrder.Derives.iff_elim_left]
 
 /-- 规范逐行公式以 numeral 实例化后直接恢复外部行实例。 -/
 @[simp] theorem row_body_instantiateTop
@@ -227,7 +227,7 @@ private theorem omega_nonempty_of_numeral_member
         (Γ := Γ)
         (numₘ(number) : SetOpenTerm free)
         (ωₘ : SetOpenTerm free))
-  exact FirstOrder.Derives.imp_elim hImp hNumber
+  balance [FirstOrder.Derives.imp_elim]
 
 /-- 两列外部标准元素直接生产 checked verifier 的完整序列条件。 -/
 theorem intro_of_standard_sequences
@@ -302,7 +302,7 @@ theorem intro_of_standard_sequences
     cases elements with
     | nil => exact (hElementsNonempty rfl).elim
     | cons head tail => simp
-  balance [intro_of_positive_numeral_domain, S.toArithmeticSupport, elements.length]
+  balance [intro_of_positive_numeral_domain, S.toArithmeticSupport]
 
 /-- 同一行列表生成两列；取值对应、长度及成员装配只证明一次。 -/
 theorem intro_of_mapped_rows
@@ -332,10 +332,10 @@ theorem intro_of_mapped_rows
   · simpa using hLengthOmega
   · intro element hElement
     obtain ⟨row, hMember, rfl⟩ := List.mem_map.mp hElement
-    exact hFormula row hMember
+    balance [hFormula]
   · intro certificate hCertificateMember
     obtain ⟨row, hMember, rfl⟩ := List.mem_map.mp hCertificateMember
-    exact hCertificate row hMember
+    balance [hCertificate]
   · simpa using hNonempty
   · intro index hIndex
     have hIndexRows : index < rows.length := by simpa using hIndex

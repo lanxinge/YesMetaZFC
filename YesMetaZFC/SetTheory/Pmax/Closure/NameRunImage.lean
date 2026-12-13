@@ -58,7 +58,7 @@ theorem cl_name_hit_image_l {ω z δ D J a κ p b : W.Domain} (tr : M.Transitive
   have rd := image_entry_iff_l e ei full (KP.exists_pair k) K.1
   constructor
   · rintro ⟨w,own,record,eq,y,by',dy⟩
-    exact_pack ⟨fun i => e (w i),fun i => mem.mpr (own i),(cl_limit_record_image_l K k e ei full).mp record,
+    exact_pack ⟨fun i => e (w i),fun i => mem.mpr (own i),by balance [Iff.mp, cl_limit_record_image_l] ,
       congrArg e eq,e y,(rd b y (w 14)).mp by',mem.mpr dy⟩
   · classical
     rintro ⟨v,own,record,eq,y,by',dy⟩

@@ -21,7 +21,7 @@ private theorem co_condition_algebra_l {D c R : M.Domain} (src : Smem_d I c D R)
   have close := il_kp_rudimentary_l Z src tr kD
   have op k a b (aD : M.mem a D) (bD : M.mem b D) : ∃ d, M.mem d D ∧ Rd_fun_d k a b a d := by
     obtain_dep ⟨d,hd⟩ := rd_fun_exists_l kp k a b a
-    exact ⟨d,close k a b a aD bD aD d hd,hd⟩
+    exact ⟨d,by balance [close] ,hd⟩
   refine ⟨fun a b => op .pair a b,fun a aD => op .union a a aD aD,?_,?_,fun a b => op .fibers a b⟩
   · intro a b aD bD
     obtain_dep ⟨d,dD,pr⟩ := op .prod a b aD bD

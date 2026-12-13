@@ -32,9 +32,9 @@ theorem Tg_low_d.demand_reply_members_l
     ⟨tree,z,pair,(alphabet.1 z).mp chosen⟩
   obtain_dep ⟨hδν,Z,hZ,hS⟩ := low.read_l hZF hδ
   have bound : Tg_bound_d I δ S ν := ⟨v_ordinal_l I hZ,hδν,Z,hZ,hS⟩
-  exact ⟨(pendingQuery.2 η Y c R r δ w S pending rank model type record.root record.pending).mpr fullPending,
-    (boundQuery.2 η Y c R r δ w S ν rank model type record.root record.height).mpr bound,
-    (heightQuery.2 η Y c R r δ w ν rank model type record.height).mpr height⟩
+  exact ⟨by balance [Iff.mpr, pendingQuery.2, record.root, record.pending] ,
+    by balance [Iff.mpr, boundQuery.2, record.root, record.height] ,
+    by balance [Iff.mpr, heightQuery.2, record.height]⟩
 
 /-- 所需常量只有 ω、A、k 的实际成员性；弹性语言和一步证书由调用端保留。 -/
 theorem Tg_low_d.demand_reply_queries_l

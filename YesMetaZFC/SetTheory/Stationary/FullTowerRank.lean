@@ -16,7 +16,7 @@ theorem ft_power_condition_l (hZF : M.Models ZF) {ω δ V X}
     (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ) (hV : V_d I δ V) (hX : M.mem X V) :
     ∃ A, M.IsPowerSetOf A X ∧ Ft_cond_d I ω V A := by
   obtain_dep ⟨S, A, power, stationary⟩ := fs_all_exists_l I hZF hω X
-  exact_pack ⟨A, power, v_power_mem_l I hV hδ hX power,
+  exact_pack ⟨A, power, by balance [v_power_mem_l] ,
     X, S, stationary.union_l I hZF hω, stationary⟩
 
 /-- 平稳子集以同一并支撑成为加强；无额外投影或正规性假设。 -/

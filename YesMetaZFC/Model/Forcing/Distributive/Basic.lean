@@ -31,7 +31,7 @@ theorem distributive_intersection_l (hZF : M.Models ZF) {B R z ω} (hD : Distrib
     obtain_dep ⟨q, hq, hφ⟩ := hd i hi p hp
     exact ⟨q, hq, (he i q).mpr ⟨hw i hi, hb q hq.1, hφ⟩⟩)
     (fun i hi p q hp hq h => (he i q).mpr
-      ⟨hw i hi, hb q hq.1, hl i hi p q hp hq ((he i p).mp h).2.2⟩) hp hn
+      ⟨hw i hi, hb q hq.1, by balance [hl, ((he i p).mp h).2.2]⟩) hp hn
   exact ⟨q, hq, fun i h => ((he i q).mp (hi i h)).2.2⟩
 
 end YesMetaZFC.Model.Forcing.Internal

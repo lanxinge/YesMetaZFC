@@ -291,7 +291,7 @@ theorem decode_exists_l (hM : _root_.WellFounded M.mem) (hL : Setlike_d.{u, v} M
   obtain_dep ⟨S, ht, hS⟩ := h
   obtain_dep ⟨I, s, hs⟩ := hL S
   obtain_dep ⟨J, b, hb⟩ := hL B
-  exact ⟨decode_graph_l M hM t s b, decode_rep_l M hM s b hs hb ht hS⟩
+  exact ⟨decode_graph_l M hM t s b, by balance [decode_rep_l]⟩
 
 theorem rep_child_l {B t : M.Domain} {G : BV_graph.{v, u} M.Domain}
     (h : Rep_d M B t G) (a : G.Child G.root) :

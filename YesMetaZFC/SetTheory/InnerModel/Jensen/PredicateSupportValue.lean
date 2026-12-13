@@ -21,7 +21,7 @@ theorem Ra_nv_val_d.unique_l (Z : M.Models ZF) {ω A C L p P x y : M.Domain} (hw
   obtain_dep ⟨W,_,a,i,s,src,hx⟩ := h
   obtain_dep ⟨V,_,b,j,t,dst,hy⟩ := g
   obtain ⟨rfl,rfl,rfl⟩ := src.unique_l Z hw dst
-  exact hx.unique_l hy wo
+  balance [hx.unique_l]
 
 theorem Ra_nv_val_d.mem_l {k : M.Models KP} {A C L p P x : M.Domain}
     (tr : M.TransitiveSet C) (h : Ra_nv_val_d k A C L p P x) : M.mem x C := by

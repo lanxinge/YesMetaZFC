@@ -251,7 +251,7 @@ theorem formula_encode_injective
     cases coding.relation.injective hCode.1
     cases arguments_encode_eq coding hCode.2
     rfl
-  case equal.equal => exact equality_formula_eq_of_codes coding hCode.1 hCode.2
+  case equal.equal => balance [equality_formula_eq_of_codes, hCode.1, hCode.2]
   case neg.neg =>
     rename_i body ih target
     exact congrArg Formula.neg (ih hCode)

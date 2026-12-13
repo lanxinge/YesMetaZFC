@@ -59,7 +59,7 @@ theorem cl_limit_critical_cut_l {ω α T Q G H d X R P : M.Domain}
   have leg {i f} (if₀ : Rd_entry_d i f P) :
       ∃ c W S, Rd_entry_d i c Q ∧ M.TransitiveSet W ∧ ∃ sm : Smem_d I c W S, Smap_d I ω c d W X f := by
     obtain_dep ⟨c,W,S,ic,tr,sm⟩ := row i ((cone.domain i).mpr ⟨f,if₀⟩)
-    exact_pack ⟨c,W,S,ic,tr,sm,cone.elementary i f c W S if₀ ic sm.1⟩
+    exact_pack ⟨c,W,S,ic,tr,sm,by balance [cone.elementary, sm.1]⟩
   have forward {i l f g k x y} (il : Rd_entry_d i l T) (if₀ : Rd_entry_d i f P)
       (lg : Rd_entry_d l g P) (ik : Rd_entry_d i k H) (xk : M.mem x k) (xy : Rd_entry_d x y f) :
       Rd_entry_d x y g := by
@@ -128,7 +128,7 @@ theorem cl_limit_critical_cut_l {ω α T Q G H d X R P : M.Domain}
   have comp {i f h x y} (if₀ : Rd_entry_d i f P) (hx : Rd_entry_d h x f) (hy : Rd_entry_d h y f) :
       x = y := by
     obtain_dep ⟨_,_,_,_,_,_,em⟩ := leg if₀
-    exact em.1.1.1.2 h x y hx hy
+    balance [em.1.1.1.2 h]
   have point {i f s t x y} (if₀ : Rd_entry_d i f P) (sx : Rd_entry_d s x f) (ty : Rd_entry_d t y f) :
       (x = y ↔ s = t) ∧ (Rd_entry_d x y R ↔ M.mem s t) := by
     obtain_dep ⟨c,W,S,_,_,sm,em⟩ := leg if₀
@@ -246,7 +246,7 @@ theorem cl_limit_height_bounds_l {ω Ω α H Θ : M.Domain}
         exact ⟨i,k,ik,tk⟩⟩
     exact (hΩ.2 Θ ord).mpr (ZFC.countable_union_l I₀ CM hw count union (fun k kw => by
       obtain_dep ⟨i,ik⟩ := (range k).mp kw
-      exact (hΩ.2 k (hΩ.1.mem (small i k ik))).mp (small i k ik)))
+      balance [Iff.mp, hΩ.2, hΩ.1.mem, small]))
   · have into : M.MemberSubset Θ Ω := fun t ht => by
       obtain_dep ⟨i,k,ik,tk⟩ := (read t).mp ht
       balance [hΩ.1.transitive, small]
@@ -255,7 +255,7 @@ theorem cl_limit_height_bounds_l {ω Ω α H Θ : M.Domain}
       · obtain_dep ⟨l,hl,il⟩ := lim.2.2 i hi
         obtain_dep ⟨k,ik⟩ := (dom i).mp hi
         obtain_dep ⟨h,lh⟩ := (dom l).mp hl
-        exact ⟨k,(read k).mpr ⟨l,h,lh,strict i l k h il ik lh⟩,ik⟩
+        exact ⟨k,(read k).mpr ⟨l,h,lh,by balance [strict i]⟩,ik⟩
       · rcases lim.1.wellOrder.linear.compare i ((dom i).mpr ⟨k,ik⟩) l ((dom l).mpr ⟨k,lk⟩) with eq | il | li
         · exact Z₀.1.eq_of_same_members i l eq
         · exact (KP.mem_irrefl_d K₀ k (strict i l k k il ik lk)).elim

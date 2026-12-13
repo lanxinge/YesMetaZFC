@@ -93,7 +93,7 @@ theorem Td_history_table_d.stage_l {g : Fin 10 → M.Domain} {X K r a A F S L f 
   have h := table.prefix_l Z hw kf ff run.recursion ns cut
   have entry {i a} (k : Fin 6) (e : Rd_entry_d i a (v (td_frame_idx_d ⟨8+k.val,by omega⟩))) :=
     u.entry_l Z ns tuple k e
-  refine_pack ⟨p,s,v,cut,h,tuple,run.span_l Z ns ⟨v,tuple,rfl⟩,⟨u.restriction n s v ns tuple,?_,?_,?_⟩⟩
+  refine_pack ⟨p,s,v,cut,h,tuple,run.span_l Z ns ⟨v,tuple,rfl⟩,⟨by balance [u.restriction] ,?_,?_,?_⟩⟩
   · intro i c hi
     refine ⟨fun ic => ?_,fun ic => entry 1 ic⟩
     obtain_dep ⟨b,ib⟩ := (st.tree.diagram.model_domain i).mp hi
@@ -120,7 +120,7 @@ private theorem td_tuple_member_l {V p : M.Domain} (tr : M.TransitiveSet V) (hp 
     obtain_dep ⟨q,pair,tail⟩ := h
     have inside x (hx : x = a 0 ∨ x = q) : M.mem x V := by
       obtain_dep ⟨u,up,xu⟩ := (kpair_union_l M pair x).mpr hx
-      exact tr u (tr p hp u up) x xu
+      balance [tr u, tr]
     exact Fin.cases (inside _ (.inl rfl)) (ih (inside _ (.inr rfl)) tail)
 
 set_predicate Td_state_model_d / td_state_model_m (s i x) in M using Z.1 :=

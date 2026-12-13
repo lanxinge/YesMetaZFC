@@ -30,7 +30,7 @@ theorem function_regraph (source : Expansion I ℳ) (hSource : Realizes source)
   change (functions symbol).satisfies
     (templateEnv (.cons (target.function symbol args) (mapValues (regraph I functions relations) args))) at hNew
   rw [hGraph, regraph_mapValues] at hNew
-  exact (hSource.function symbol args _).mp hNew
+  balance [Iff.mp, hSource.function]
 
 /-- 任意开放正文的纯翻译相同即可直接跨阶段传输，无须逐层比较模型。 -/
 theorem transfer_regraph (source : Expansion I ℳ) (hSource : Realizes source)
@@ -53,7 +53,7 @@ theorem relation_regraph (source : Expansion I ℳ) (hSource : Realizes source)
   have hNew := (hTarget.relation symbol args).symm
   change target.relation symbol args ↔ (relations symbol).satisfies (templateEnv (mapValues I args)) at hNew
   rw [hGraph] at hNew
-  exact hNew.trans (hSource.relation symbol args)
+  balance [hNew.trans, hSource.relation]
 
 theorem transfer_covered (source : Expansion I ℳ) (hSource : Realizes source)
     (target : Expansion (regraph I functions relations) ℳ) (hTarget : Realizes target)

@@ -45,6 +45,6 @@ theorem wc_delta_denote_l {D R B F : M.Domain} {n : Nat} (u : M.Domain)
   have move := (formula_image_l e onto mem φ ρ).trans (Formula.closed_env_l φ hc eη)
   have actual : Formula.satisfies η φ ↔ Formula.satisfies (⟨w,fun _ => u⟩ : Env M n) φ :=
     (rt_model_delta_l iso.transitive ne₁ hd η).trans (Formula.closed_env_l φ hc rfl)
-  exact num.trans (move.trans actual)
+  balance [num.trans, move.trans]
 
 end YesMetaZFC.SetTheory.Internal

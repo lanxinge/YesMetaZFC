@@ -235,7 +235,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
           obtain_dep ⟨i, hiM'⟩ := (hA M').mp hM'A
           exact ⟨(hK.members M' (hAK M' hM'A)).1 x hxM', Or.inl ⟨i, M', hiM', hxM'⟩⟩
         · obtain_dep ⟨M', hxM'⟩ := (hf_dom x).mp hxβ₀
-          exact ⟨hκX x (hκ.1.transitive β₀ hβ₀κ x hxβ₀), Or.inr ⟨M', hxM'⟩⟩
+          exact ⟨by balance [hκX, hκ.1.transitive] , Or.inr ⟨M', hxM'⟩⟩
       have hWc := ZF.countable_union_two_l I hZF hω hU₀c ((hκ.2 β₀ (hκ.1.mem hβ₀κ)).mp hβ₀κ) hWUnion
       obtain_dep ⟨Mub, hMubK, hWMub⟩ := hK.unbounded W (fun x hx => ((specW x).mp hx).1) hWc
       have hNK : M.mem N K ∧ M.MemberSubset W N := by
@@ -286,7 +286,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
       obtain ⟨α, hαM'⟩ := (hA M').mp hM'
       exact ⟨α, ((hf.2 α M').mp hαM').1, hαM'⟩)
     obtain ⟨gδ, hgδ⟩ := (hκ.2 δ (hκ.1.mem hδκ)).mp hδκ
-    have hAc : M.CardinalLessOrEqual I A ω := ZF.exists_compositionInjection hZF I hgA hgδ
+    have hAc : M.CardinalLessOrEqual I A ω := by balance [ZF.exists_compositionInjection]
     obtain ⟨α₀, hα₀⟩ := hδLim.2.1
     obtain ⟨M₀, hα₀M₀⟩ := (hf_dom α₀).mp hα₀
     have hAne : ∃ M', M.mem M' A := ⟨M₀, (hA M₀).mpr ⟨α₀, hα₀M₀⟩⟩
@@ -351,7 +351,7 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
     obtain_dep ⟨gB, hgB⟩ := ZF.exists_inclusionInjection hZF I
       (show M.MemberSubset B N from fun ξ hξ => ((specB ξ).mp hξ).1)
     obtain_dep ⟨gN, hgN⟩ := (hK.members N hNK).2
-    have hBc : M.CardinalLessOrEqual I B ω := ZF.exists_compositionInjection hZF I hgB hgN
+    have hBc : M.CardinalLessOrEqual I B ω := by balance [ZF.exists_compositionInjection]
     obtain_dep ⟨b, hbκ, hb⟩ := (ZF.small_subset_bounded_l I hZF hκReg
       (fun ξ hξ => ((specB ξ).mp hξ).2) hωκ hBc).exists_bound
     obtain_dep ⟨γ, hγκ, hbγ⟩ := hκReg.isLimitOrdinal.2.2 b hbκ
@@ -367,13 +367,13 @@ theorem cc_trace_club_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
     have hξκ := hκ.1.transitive δ hδκ ξ hξδ
     obtain_dep ⟨γ, _, hξγ⟩ := hG.2.1 ξ hξκ
     obtain_dep ⟨N', hξN', hbound⟩ := (hφB ξ γ).mp (readG ξ γ hξγ).2.2
-    have hMN : M' = N' := hF.1.2.1.2 ξ M' N' hξM' hξN'
+    have hMN : M' = N' := by balance [hF.1.2.1.2]
     have hαγ : M.mem α γ := hbound α (hMN ▸ hαM') hακ
     have hγδ := hδcl ξ γ hξδ hξγ
     exact (hκ.1.mem hδκ).transitive γ hγδ α hαγ
   · intro hαδ
     obtain_dep ⟨N', hδN', _, hsub⟩ := hGood δ hδκ
-    have heq : N = N' := hF.1.2.1.2 δ N N' hδN hδN'
+    have heq : N = N' := by balance [hF.1.2.1.2]
     exact heq ▸ hsub α (hκX α hακ) (Or.inr hαδ)
 
 end ZFC

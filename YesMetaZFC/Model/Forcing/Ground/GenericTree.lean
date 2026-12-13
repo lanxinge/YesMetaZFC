@@ -108,15 +108,15 @@ theorem image_cl_tree_l {ω X T C K Y d h F A : M.Domain}
     (fd : M.IsSetFunctionFromTo I d Y X) (fh : M.IsSetFunctionFromTo I h Y ω)
     (tree : Tree_d F A) (nodes : ∀ p, M.mem p A ↔ Cl_word_d hM ω X T C K Y d h p) :
     Tree_d (j F) (j A) ∧ ∀ p, N.mem p (j A) ↔ Cl_word_d hN (j ω) (j X) (j T) (j C) (j K) (j Y) (j d) (j h) p := by
-  refine ⟨image_tree_l j inj full tree,fun p => ?_⟩
+  refine ⟨by balance [image_tree_l] ,fun p => ?_⟩
   constructor
   · intro hp
     obtain ⟨s,hs,rfl⟩ := (full A p).mp hp
     obtain_dep ⟨n,e,u,fs,de,hu,node⟩ := (nodes s).mp hs
     have fs := fn0_function_l (ZF.modelsKP hM) fs
     exact_pack ⟨j n,j e,j u,fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fs),
-      image_fseq_recode_l hM hN j inj full fd fs de,image_fseq_recode_l hM hN j inj full fh fs hu,
-      (image_cl_node_l (ZF.modelsKP hM) hN.1 j inj full).mp node⟩
+      by balance [image_fseq_recode_l] ,by balance [image_fseq_recode_l] ,
+      by balance [Iff.mp, image_cl_node_l, ZF.modelsKP, hN.1]⟩
   · rintro ⟨n,e,u,fp,de,hu,node⟩
     obtain_dep ⟨k,s,_,fs,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' node.natural
       (fn0_function_l (ZF.modelsKP hN) fp)
@@ -151,12 +151,12 @@ theorem image_sh_tree_l {ω c X R u C L T E K Q D H Y d h F A : M.Domain}
     Sh_tree_d hN (j ω) (j c) (j X) (j R) (j u) (j C) (j L) (j T) (j E) (j K)
       (j Q) (j D) (j H) (j Y) (j d) (j h) (j F) (j A) := by
   obtain_dep ⟨tree',nodes⟩ := image_cl_tree_l hM hN j inj full hw hw' tree.left tree.right tree.tree tree.nodes
-  refine_pack ⟨image_smdl_l j inj full (ZF.modelsKP hM) (ZF.modelsKP hN) tree.model,
-    image_ssk_l j inj full hM hN hw hw' tree.model tree.skolem,
-    image_fseq_l hM hN j inj full hw hw' tree.positions,image_product_l j inj full tree.tasks,
+  refine_pack ⟨by balance [image_smdl_l, tree.model] ,
+    by balance [image_ssk_l, tree.model, tree.skolem] ,
+    by balance [image_fseq_l, tree.positions] ,image_product_l j inj full tree.tasks,
     image_injection_l j inj full tree.index,image_product_l j inj full tree.letters,
     image_function_l j inj full tree.left,image_function_l j inj full tree.right,?_,
-    image_fseq_l hM hN j inj full hw hw' tree.sequences,tree',nodes⟩
+    by balance [image_fseq_l, tree.sequences] ,tree',nodes⟩
   intro v x l hv pair
   obtain ⟨v₀,hv₀,rfl⟩ := (full Y v).mp hv
   obtain_dep ⟨x₀,l₀,pair₀,rfl,rfl⟩ := image_kpair_pull_l (ZF.modelsKP hM) hN.1 j inj full pair
@@ -262,7 +262,7 @@ theorem image_gn_tree_l (hM : M.Models ZF) (hN : N.Models ZF)
   refine_pack ⟨image_product_l j inj full tree.inner,image_product_l j inj full tree.outer,
     image_function_l j inj full tree.left,image_function_l j inj full tree.right,
     image_function_l j inj full tree.condition,image_function_l j inj full tree.witness,reads tree.inner_read,reads tree.outer_read,
-    image_fseq_l hM hN j inj full hw hw' tree.sequences,image_tree_l j inj full tree.tree,fun p => ?_⟩
+    by balance [image_fseq_l, tree.sequences] ,image_tree_l j inj full tree.tree,fun p => ?_⟩
   constructor
   · intro hp
     obtain ⟨p₀,hp₀,rfl⟩ := (full A p).mp hp
@@ -270,9 +270,9 @@ theorem image_gn_tree_l (hM : M.Models ZF) (hN : N.Models ZF)
     have fp := fn0_function_l (ZF.modelsKP hM) fp
     have fb := hb.function_l I₀ hM tree.right fp
     exact_pack ⟨j n,j e,j b,j f,j u,fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fp),
-      image_fseq_recode_l hM hN j inj full tree.left fp de,image_fseq_recode_l hM hN j inj full tree.right fp hb,
-      image_fseq_recode_l hM hN j inj full tree.condition fb lf,image_fseq_recode_l hM hN j inj full tree.witness fb ru,
-      (image_gn_node_l (ZF.modelsKP hM) hN.1 j inj full).mp node⟩
+      by balance [image_fseq_recode_l, tree.left] ,by balance [image_fseq_recode_l, tree.right] ,
+      by balance [image_fseq_recode_l, tree.condition] ,by balance [image_fseq_recode_l, tree.witness] ,
+      by balance [Iff.mp, image_gn_node_l, ZF.modelsKP, hN.1]⟩
   · rintro ⟨n,e,b,f,u,fp,de,hb,lf,ru,node⟩
     obtain_dep ⟨k,p₀,_,fp₀,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' node.natural
       (fn0_function_l (ZF.modelsKP hN) fp)

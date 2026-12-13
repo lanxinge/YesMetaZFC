@@ -18,7 +18,7 @@ theorem submodel_extensional_l (A : Substructure_m ℳ) (h : A.Elementary_m)
   have ht : (fo_sentence SetTheory.Axioms.extensionality).TrueIn A.structure_m ↔
       (fo_sentence SetTheory.Axioms.extensionality).TrueIn ℳ := by
     simpa only [Formula.TrueIn, Env.map_empty] using h (fo_sentence SetTheory.Axioms.extensionality) Env.empty
-  exact extensional_iff_l.mp (ht.mpr (extensional_iff_l.mpr hE))
+  balance [extensional_iff_l.mp, ht.mpr, extensional_iff_l.mpr]
 
 /-- 原 Project 理论整体反射，只依赖初等性与源外延性。 -/
 theorem submodel_models_l (A : Substructure_m ℳ) (h : A.Elementary_m)

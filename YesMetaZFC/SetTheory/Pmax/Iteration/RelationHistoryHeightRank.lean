@@ -221,8 +221,7 @@ theorem Il_height_cols_d.wf_l {P Ω X R : M.Domain} {v : Fin 22 → M.Domain}
     (iterable : Co_iterable_d Z (v 1) Ω (v 8) (v 21) (v 9) (v 10)) : Wf_rel_d (v 1) (v 20) := by
   obtain_dep ⟨_,_,zc,_,hist,last,Y,_,S,_,m,edges⟩ := h
   obtain_dep ⟨diag,lin,steps,limits⟩ := hist.read_l Z hw zc root kx prod ops codes
-  have dst := (smdl0_iff_l K).mp m
-  exact edges.wf_l K dst (iterable _ _ _ _ _ bound diag lin zc steps limits _ _ _ _ last dst)
+  balance [edges.wf_l, iterable, Iff.mp, smdl0_iff_l]
 
 /-- 固定的地面根、语法表及阶段长足以把任何接受档案送进同一个普通可迭代性定理。 -/
 theorem Il_height_cols_d.fixed_wf_l {ω L C α z κ J i c P Ω X R : M.Domain} {v : Fin 22 → M.Domain}
@@ -289,7 +288,7 @@ theorem il_height_cols_rank_l {ω L C P α T Q G z c X R κ J H i d Y S ν μ θ
   have gV := v_relation_mem_l I' rank lim C₀V (fun q hq => by
     obtain_dep ⟨a,b,tag⟩ := inj.1.1.1 q hq
     have ab : Rd_entry_d a b g := ⟨q,tag,hq⟩
-    exact ⟨a,cc a (cap i d' Y' S' row.new_entry row.new_model a (inj.1.input_mem_of_pairMember ab)),
+    exact ⟨a,by balance [cc, cap, row.new_entry, row.new_model, inj.1.input_mem_of_pairMember] ,
       b,ww b (inj.1.output_mem_of_pairMember ab),tag⟩)
   have OV := v_relation_mem_l I' rank lim wV edges.2.1
   obtain_dep ⟨D,W,A,U,B,hist,dU,wU,aU,uU,bU⟩ := il_history0_rank_l ZC hw new lin zα empty root' src

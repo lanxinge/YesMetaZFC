@@ -22,7 +22,7 @@ theorem minimum_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
   intro ℳ hℳ η
   simp only [Formula.satisfies, Formula.satisfies_existsFreeTop,
     Arithmetic.Minimum.candidate_sat_m, lt_sat_m]
-  exact Z2.minimum_m hℳ φ η
+  balance [Z2.minimum_m]
 
 theorem bound_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
     {Δ : SortContext signature_m} {Γ : Context signature_m Δ}
@@ -35,6 +35,6 @@ theorem bound_m {T : Theory signature_m} (hZ₂ : Theory.Extends T theory_m)
   rw [Formula.satisfies_instantiateFreeTop]
   simp only [Formula.satisfies, Arithmetic.FiniteRange.segment_sat_m _ _ _ lt_m lt_l lt_sat_m,
     Arithmetic.FiniteRange.bound_sat_m _ _ _ lt_m lt_l lt_sat_m]
-  balance [Z2.bound_m, n.eval]
+  balance [Z2.bound_m]
 
 end YesMetaZFC.Model.Arithmetic.Z2.Provability

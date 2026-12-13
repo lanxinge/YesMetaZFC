@@ -158,7 +158,7 @@ theorem nm_range_diagram_l
     have es := pf.1.2 i s' s is' is
     have et := pf.1.2 j t' t jt' jt
     subst s' t'
-    exact same fs gs
+    balance [same]
   obtain_dep ⟨Zs,zs⟩ := ZF.exists_functionalImageOn Z χ θ T gtotal gu
   obtain_dep ⟨G,gf,gs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I χ θ gtotal gu
     (fun p f hp hf => (zs f).mpr ⟨p,hp,hf⟩)

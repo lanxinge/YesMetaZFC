@@ -23,7 +23,7 @@ theorem Im_d.dj_short_l {e : N.Domain → M.Domain} (h : Im_d (M := M) (N := N) 
   · rintro ⟨d, x, u, γ, ρ, p, ⟨v, xu, dv⟩, m, rt, step, gen⟩
     exact ⟨e d, e x, e u, e γ, e ρ, e p, ⟨e v, image_kpair_l e full xu, image_kpair_l e full dv⟩,
       (h.dj_mouse1_l W Z ho hw).mp m, h.mem_l.mpr rt, (image_successor_iff_l l k.1 e ei full).mp step,
-      gen.image_l W Z e ei full ho hw⟩
+      by balance [gen.image_l]⟩
   · rintro ⟨D, X, U, γ, ρ, p, ⟨v, xu, dv⟩, m, rt, step, gen⟩
     obtain_dep ⟨d, t, dt, rfl, rfl⟩ := image_kpair_pull_l l k.1 e ei full dv
     obtain_dep ⟨x, u, xx, rfl, rfl⟩ := image_kpair_pull_l l k.1 e ei full xu
@@ -31,7 +31,7 @@ theorem Im_d.dj_short_l {e : N.Domain → M.Domain} (h : Im_d (M := M) (N := N) 
     obtain_dep ⟨g, rfl⟩ := h.under_l step.predecessor_mem
     obtain_dep ⟨q, rfl⟩ := h.under_l gen.parameter_mem_l
     exact ⟨d, x, u, g, r, q, ⟨t, xx, dt⟩, (h.dj_mouse1_l W Z ho hw).mpr m, h.mem_l.mp rt,
-      (image_successor_iff_l l k.1 e ei full).mpr step, h.dj_gen_l W Z ho hw gen⟩
+      (image_successor_iff_l l k.1 e ei full).mpr step, by balance [h.dj_gen_l]⟩
 
 variable (k : M.Models KP) in
 private set_predicate Dj_before_d / dj_before_m (ω U r t s) in M using k, k.1 :=
@@ -79,7 +79,7 @@ theorem Dj_front_d.core_l (hw : M.IsOmega ω) (hr : M.IsOrdinal r) (h : Dj_front
   obtain_dep ⟨V', hv', read⟩ := slice
   obtain rfl := ZF.v_unique_l I Z hv hv'
   have sub : M.MemberSubset A U := fun s sa =>
-    (read s).mpr ⟨v_transitive_l I hv A av s sa, (h s sa).1.mouse_l⟩
+    (read s).mpr ⟨by balance [v_transitive_l] , (h s sa).1.mouse_l⟩
   obtain_dep ⟨t, tu, cut⟩ := h.index_l C hw sub (fun s su => ((read s).mp su).2)
   let W := dj_core_zf_l Z hw
   let u : D.Domain := ⟨U, hu⟩

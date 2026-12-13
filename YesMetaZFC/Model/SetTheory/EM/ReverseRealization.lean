@@ -53,8 +53,8 @@ theorem bq_flat_def_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T₀ P
     (fun i => by rw [psl]; exact av i)
     (fun j => by rw [psr]; exact support j) i
   have old : Wt_eval_d I K bp_seed_l (St_realize_m I (wt_parameters_expand_l b r t)) x := et.symm ▸ value
-  have prev : Wt_eval_d I K a (St_realize_m I t) x :=
-    (st_eval_rename_l I z.1 weak.graph.1 (wt_parameter_gen_l b r) bp_seed_l t x).mp old
+  have prev : Wt_eval_d I K a (St_realize_m I t) x := by
+    balance [Iff.mp, st_eval_rename_l, z.1, weak.graph.1]
   have xX := wt_eval_bound_l I weak.graph a aX prev
   let x₀ : N.Domain := ⟨x,xX⟩
   let v (i : Fin d) : Term (m+1+1) := .bound (i.castAdd n).castSucc.succ
@@ -73,7 +73,7 @@ theorem bq_flat_def_l (z : M.Models ZF) {ω κ c X R B L V C S T D K C₀ T₀ P
   have hP := (flat.params p₀).mpr ⟨k,num_mem_l z.1 hw nk,fs⟩
   have iω : M.mem i ω := by
     obtain_dep ⟨_,_,_,_,_,_,iN,_⟩ := code
-    exact num_mem_l z.1 hw iN
+    balance [num_mem_l z.1]
   have fC : M.mem f C₀ := (flat.codes f).mpr (by
     obtain_dep ⟨l,G,k,_,hf,_,_,_⟩ := code
     exact ⟨l,G,k,hf⟩)

@@ -72,11 +72,11 @@ theorem evaluate_correct {M : Structure.{0,0,0,x} σ} (relations : Relations M)
     change (left.eval (withEnv relations env) = right.eval (withEnv relations env)) ↔ (left.eval env = right.eval env)
     rw [term_withRelations relations env left,term_withRelations relations env right]
     rfl
-  | neg body ih => exact not_congr (ih env)
+  | neg body ih => balance [not_congr, ih]
   | conj left right ihLeft ihRight => exact and_congr (ihLeft env) (ihRight env)
-  | disj left right ihLeft ihRight => exact or_congr (ihLeft env) (ihRight env)
-  | imp left right ihLeft ihRight => exact imp_congr (ihLeft env) (ihRight env)
-  | iff left right ihLeft ihRight => exact iff_congr (ihLeft env) (ihRight env)
+  | disj left right ihLeft ihRight => balance [or_congr, ihLeft, ihRight]
+  | imp left right ihLeft ihRight => balance [imp_congr, ihLeft, ihRight]
+  | iff left right ihLeft ihRight => balance [iff_congr, ihLeft, ihRight]
   | forallE sort body ih => exact forall_congr' (fun value => ih (env.pushBound value))
   | existsE sort body ih => exact exists_congr (fun value => ih (env.pushBound value))
 
@@ -106,7 +106,7 @@ theorem evaluate_applyTemplate {M : Structure.{0,0,0,x} σ} (relations : Relatio
   apply (evaluate_correct relations env _).symm.trans
   rw [RelationalTranslation.applyTemplate_satisfies,arguments_withRelations]
   rw [with_templateEnv]
-  balance [evaluate_correct, RelationalTranslation.templateEnv, args.eval]
+  balance [evaluate_correct]
 
 noncomputable abbrev Replacements (σ : Signature.{0,0,0}) (parameterSort : σ.SortSymbol) :=
   {bound free : SortContext σ} → Term σ bound free parameterSort →
@@ -139,11 +139,11 @@ theorem expand_correct {M : Structure.{0,0,0,x} σ} {parameterSort : σ.SortSymb
   | truth => rfl
   | rel symbol args => balance [hAtom]
   | equal left right => rfl
-  | neg body ih => exact not_congr (ih env parameter)
+  | neg body ih => balance [not_congr, ih]
   | conj left right ihLeft ihRight => exact and_congr (ihLeft env parameter) (ihRight env parameter)
-  | disj left right ihLeft ihRight => exact or_congr (ihLeft env parameter) (ihRight env parameter)
-  | imp left right ihLeft ihRight => exact imp_congr (ihLeft env parameter) (ihRight env parameter)
-  | iff left right ihLeft ihRight => exact iff_congr (ihLeft env parameter) (ihRight env parameter)
+  | disj left right ihLeft ihRight => balance [or_congr, ihLeft, ihRight]
+  | imp left right ihLeft ihRight => balance [imp_congr, ihLeft, ihRight]
+  | iff left right ihLeft ihRight => balance [iff_congr, ihLeft, ihRight]
   | forallE sort body ih =>
     apply forall_congr'; intro value
     simpa only [Term.eval_weakenBound] using ih (env.pushBound value) (parameter.weakenBound sort)
@@ -176,19 +176,19 @@ theorem independent_correct {M : Structure.{0,0,0,x} σ} (selected : σ.RelSymbo
   | truth => rfl
   | rel symbol args => exact hSame symbol (by cases h : selected symbol <;> simp_all [independent]) _
   | equal left right => rfl
-  | neg body ih => exact not_congr (ih env hIndependent)
+  | neg body ih => balance [not_congr, ih]
   | conj left right ihLeft ihRight =>
     have h := Bool.and_eq_true_iff.mp hIndependent
     exact and_congr (ihLeft env h.1) (ihRight env h.2)
   | disj left right ihLeft ihRight =>
     have h := Bool.and_eq_true_iff.mp hIndependent
-    exact or_congr (ihLeft env h.1) (ihRight env h.2)
+    balance [or_congr, ihLeft, h.1, ihRight, h.2]
   | imp left right ihLeft ihRight =>
     have h := Bool.and_eq_true_iff.mp hIndependent
-    exact imp_congr (ihLeft env h.1) (ihRight env h.2)
+    balance [imp_congr, ihLeft, h.1, ihRight, h.2]
   | iff left right ihLeft ihRight =>
     have h := Bool.and_eq_true_iff.mp hIndependent
-    exact iff_congr (ihLeft env h.1) (ihRight env h.2)
+    balance [iff_congr, ihLeft, h.1, ihRight, h.2]
   | forallE sort body ih => exact forall_congr' (fun value => ih (env.pushBound value) hIndependent)
   | existsE sort body ih => exact exists_congr (fun value => ih (env.pushBound value) hIndependent)
 
@@ -200,9 +200,9 @@ theorem monotone {M : Structure.{0,0,0,x} σ} (selected : σ.RelSymbol → Bool)
   induction body with
   | falsum => exact id
   | truth => exact id
-  | rel symbol args => exact hIncrease symbol _
+  | rel symbol args => balance [hIncrease]
   | equal left right => exact id
-  | neg body => exact (not_congr (independent_correct selected first second hSame env body hPositive)).mp
+  | neg body => balance [Iff.mp, not_congr, independent_correct]
   | conj left right ihLeft ihRight =>
     have h := Bool.and_eq_true_iff.mp hPositive
     exact fun hBody => ⟨ihLeft env h.1 hBody.1,ihRight env h.2 hBody.2⟩
@@ -214,9 +214,8 @@ theorem monotone {M : Structure.{0,0,0,x} σ} (selected : σ.RelSymbol → Bool)
     exact fun hBody hLeft => ihRight env h.2 (hBody ((independent_correct selected first second hSame env left h.1).mpr hLeft))
   | iff left right =>
     have h := Bool.and_eq_true_iff.mp hPositive
-    exact (iff_congr (independent_correct selected first second hSame env left h.1)
-      (independent_correct selected first second hSame env right h.2)).mp
+    balance [Iff.mp, iff_congr, independent_correct, h.1, h.2]
   | forallE sort body ih => exact fun hBody value => ih (env.pushBound value) hPositive (hBody value)
-  | existsE sort body ih => exact fun ⟨value,hBody⟩ => ⟨value,ih (env.pushBound value) hPositive hBody⟩
+  | existsE sort body ih => exact fun ⟨value,hBody⟩ => ⟨value,by balance [ih]⟩
 
 end YesMetaZFC.Automation.PredicateExpansion

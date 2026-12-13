@@ -191,7 +191,7 @@ theorem co_generic_root_compare_l (CM : M.Models ZFC)
   let K := ZF.modelsKP W
   have empty x (hx : M.mem x (e z)) : False := by
     obtain_dep ⟨a,ha,_⟩ := (ef z x).mp hx
-    exact zero a ha
+    balance [zero]
   have nwf : WellFounded N.mem := Subrelation.wf (fun h => (image_member_l e ei ef).mpr h) (InvImage.wf e wf)
   have lift {a : N.Domain} (S : Co_pmax_condition_d W ω Ω z a) :
       Nonempty (Co_pmax_condition_d Z (e ω) (e Ω) (e z) (e a)) :=
@@ -261,7 +261,7 @@ theorem co_generic_root_compare_l (CM : M.Models ZFC)
     have coords {f : N.Domain} (h : Rd_entry_d x y (j f)) : (∃ a, j a = x) ∧ (∃ b, j b = y) := by
       obtain_dep ⟨b,tag,bf⟩ := h
       obtain ⟨b₀,_,rfl⟩ := (jf f b).mp bf
-      exact cl_pair_coordinates_l j jf tag
+      balance [cl_pair_coordinates_l]
     have read (a b : N.Domain) : Rd_entry_d (j a) (j b) (j t₀) ↔
         E.mem (j a) (j (v 12)) ∧ Rd_entry_d (j a) (j b) (j (u 14)) :=
       (entry ..).symm.trans ((entry' ..).trans ((restrict (e a) (e b)).trans
@@ -285,7 +285,7 @@ theorem co_generic_root_compare_l (CM : M.Models ZFC)
     obtain_dep ⟨_,_,_,_,hh,last,tip,tr,sm,zj,_,_⟩ := cl_chain_archive_read_l W hw S V srow aw
     have read := Sg.prefixes b gb V sv w aw (j V.k.val) ((image_member_l j ji jf).mpr last.predecessor_mem)
     have order := hh.diagram.order.forward _ _ (hh.diagram.map_bound_l W zj)
-    exact ⟨image_transitive_l j jf tr,image_smem_l j ji jf K (ZF.modelsKP ZE) sm,
+    exact ⟨image_transitive_l j jf tr,by balance [image_smem_l] ,
       (read.model _).mp ((entry ..).mp tip),
       (read.arrows _ (order.imp (congrArg j) (image_member_l j ji jf).mpr) _).mp
         ((co_history_leg_iff_l W ZE j ji jf).mp zj),read⟩
@@ -370,7 +370,7 @@ theorem co_generic_root_compare_l (CM : M.Models ZFC)
     have cm := qcone.elementary _ _ _ _ _ ig id sv.1
     obtain_dep ⟨B',_,DB⟩ := cm.1.1.2.2 D Dv
     have same := fq.1.1.1.2 _ _ _ (qcone.commute _ _ _ _ _ zh zq ig _ _ _ dh DB) β
-    exact_pack ⟨c,D,d,V,S,sv,pcone.elementary _ _ _ _ _ if₀ ic sd.1,cm,tr D Dv,same ▸ DB⟩
+    exact_pack ⟨c,D,d,V,S,sv,by balance [pcone.elementary, sd.1] ,cm,tr D Dv,same ▸ DB⟩
   have carrier : B₀ = X := ZE.1.eq_of_same_members _ _ fun x => by
     constructor
     · intro hx
@@ -457,7 +457,7 @@ theorem co_generic_root_compare_l (CM : M.Models ZFC)
   have img := smap_delta_l I ZE ow trQ tY qsrc sY fq φ
     (co_ns_trace0_m_freeClosed _ _ _ rfl rfl rfl) (co_ns_trace0_delta_l ..) η σ
     (Fin.cases jJ (Fin.cases oldB (Fin.cases oldJ (fun i => Fin.elim0 i))))
-  exact (co_ns_trace0_sat_l σ (.bound 0) (.bound 1) (.bound 2)).mp (img.mp trE)
+  balance [Iff.mp, co_ns_trace0_sat_l, img.mp]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_GenericRootCompare

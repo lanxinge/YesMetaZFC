@@ -47,8 +47,8 @@ theorem ee_represent_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z
   have hgD := model.map.representative_l I ultra.1.base_l hgD₀
   have value := any D₀ y g hD₀y hgD
   have eq := ee_pull_l hZF source hV hδ h hY hc hL hn hl ht
-    (hSY a ((hS a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ha⟩))
-    (hSY b ((hS b).mpr ⟨l, hl, fn0_function_l (ZF.modelsKP hZF) hb⟩)) hb hba hfX pull hx value
+    (hSY a ((hS a).mpr ⟨n, hn, by balance [fn0_function_l]⟩))
+    (hSY b ((hS b).mpr ⟨l, hl, by balance [fn0_function_l]⟩)) hb hba hfX pull hx value
   obtain ⟨u, hu⟩ := I.total b D₀
   have huD := (system.nodes u).mpr ⟨b, D₀, hu, c, Q, S₀, hbc, model.code.1, hD₀⟩
   obtain_dep ⟨E₀, hE₀, huE₀⟩ := limit.projection.2.1 u huD

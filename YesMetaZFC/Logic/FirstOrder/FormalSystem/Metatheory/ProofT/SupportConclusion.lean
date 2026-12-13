@@ -48,8 +48,8 @@ theorem sentence_sound (kind : Kind) (parameters : SyntaxParameters.Parameters k
 
 /-- 装配所得闭句在原族理论中有普通 Hilbert 推导。 -/
 theorem sentence_derives (kind : Kind) (parameters : SyntaxParameters.Parameters kind.arity) :
-    Derives (theory kind) [] (sentence kind parameters) :=
-  FirstOrder.Derives.theory_axiom (sentence_sound kind parameters)
+    Derives (theory kind) [] (sentence kind parameters) := by
+  balance [FirstOrder.Derives.theory_axiom, sentence_sound]
 
 end SupportConclusion
 

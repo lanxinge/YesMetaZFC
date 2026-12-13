@@ -38,8 +38,8 @@ theorem prefix_sat_m (φ : OpenFormula σ (s :: s :: Δ)) (η : Env ℳ [] Δ)
   apply and_congr Iff.rfl
   constructor
   · intro h i hi a
-    exact h i a hi
+    balance [h]
   · intro h i a hi
-    exact h i hi a
+    balance [h]
 
 end YesMetaZFC.Model.Arithmetic.Beta

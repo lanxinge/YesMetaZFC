@@ -98,7 +98,7 @@ theorem sat_m {M : Structure.{0,0,0,u} (sig_m e)} {Γ Δ : SortContext (sig_m d)
 theorem true_m (M : Structure.{0,0,0,u} (sig_m e)) (p : Sentence (sig_m d)) :
     (a.fm p).TrueIn M ↔ p.TrueIn (a.red M) := by
   rw [Formula.TrueIn,Formula.TrueIn,← a.env_empty_m M]
-  exact a.sat_m Env.empty p
+  balance [a.sat_m]
 
 variable (C : Symbols F) (D : Symbols J)
 

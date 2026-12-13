@@ -80,7 +80,7 @@ theorem Td_pull_d.tree_l {ω A F₀ R π Y F S T : M.Domain}
   have rt := (ds_restrict_iff_l I ft' ft.1).mpr (retract.monotone s' s t' t st' st
     ((ds_restrict_iff_l I fs' (fn0_function_l (ZF.modelsKP hZF) fs).1).mp rs))
   have node' := node.restrict_l hZF space tree hm mn rt ra rb
-  refine (pull q').mpr ⟨hq',m,s',t',a',b',hm,fn0_of_function_l (ZF.modelsKP hZF) fs',st',node',
+  refine (pull q').mpr ⟨hq',m,s',t',a',b',hm,by balance [fn0_of_function_l] ,st',node',
     ⟨fq'.1,fq'.2.1⟩,?_⟩
   intro i hi
   obtain_dep ⟨x,y,z,v,p,ix,iy,iz,pair,triple,ip⟩ := join.2 i (mn i hi)
@@ -133,7 +133,7 @@ theorem Td_pull_d.projection_l {ω A π Y F S T U V P x y : M.Domain}
   obtain_dep ⟨_,t',st',node⟩ := (pull.node_l hZF space alphabet pair triple hm).mp node
   have st := path m hm s t rs rt
   -- 两个目标实数前缀使用同一收缩图，须由它的函数性识别。
-  have same : t' = t := function.2 s t' t st' st
+  have same : t' = t := by balance [function.2]
   exact_pack ⟨m,t,u,v,succ.predecessor_mem,hm,rt,ru,rv,same ▸ node⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -170,7 +170,7 @@ theorem td_retraction_tree_l {ω A F₀ R π S U V e one a₀ : M.Domain}
   obtain_dep ⟨_,eb⟩ := (I).injective (et ▸ tab) ab
   have letters := td_first_alphabet_l hZF hw space pair triple empty succ (ex.symm ▸ hx) chosen (eb.symm ▸ hb) fill
   exact_pack ⟨P,Y,F,T,W,pair,triple,space,tree,pull,treeT,fill,treeW,
-    td_tree_of_l I space treeW pair triple,letters,
+    by balance [td_tree_of_l] ,letters,
     fun z hz hz' => separated.alphabet_l alphabet z ((letters.1 z).mpr hz) ((letters.2 z).mpr hz')⟩
 
 theorem Td_pull_d.filled_projection_l {ω A π S T W U V P Y F e one x y : M.Domain}
@@ -182,7 +182,7 @@ theorem Td_pull_d.filled_projection_l {ω A π S T W U V P Y F e one x y : M.Dom
     (projection : Td_projection_d hZF ω U V Y F W x) : Td_projection_d hZF ω U V Y F S y := by
   obtain_dep ⟨q,a,b,fa,onto,fb,fq,branch,join⟩ := projection
   exact pull.projection_l hZF hw function space tree alphabet pair triple fx fy path
-    ⟨q,a,b,fa,onto,fb,fq,(fill.branch_l hZF hw space treeT empty succ fq).mp branch,join⟩
+    ⟨q,a,b,fa,onto,fb,fq,by balance [Iff.mp, fill.branch_l] ,join⟩
 
 theorem Td_pull_d.filled_counter_l {ω A π S T W U V P Y F one x y : M.Domain}
     (pull : Td_pull_d hZF ω A F π S T) (fill : Tr_first_d hZF F one T W)
@@ -194,7 +194,7 @@ theorem Td_pull_d.filled_counter_l {ω A π S T W U V P Y F one x y : M.Domain}
   intro n t a b hn rt node
   obtain_dep ⟨s,fs,rs,_⟩ := ds_prefix_l I hZF hw (fn0_function_l (ZF.modelsKP hZF) fx) hn
   have joined := (pull.node_l hZF space alphabet pair triple hn).mpr
-    ⟨fn0_of_function_l (ZF.modelsKP hZF) fs,t,path n hn s t rs rt,node⟩
+    ⟨by balance [fn0_of_function_l] ,t,by balance [path] ,node⟩
   obtain_dep ⟨gs,ga,gb,q,hq,join⟩ := joined
   exact_pack ⟨s,rs,gs,ga,gb,q,(fill q).mpr ⟨((pull q).mp hq).1,Or.inl hq⟩,join⟩
 

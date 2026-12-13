@@ -44,7 +44,7 @@ theorem mh_finitary_bound_l (hZFC : M.Models ZFC) {ω μ H S T D K A N : M.Domai
     (hQ.2.2 i hi).imp fun B hb => ⟨(hy B).mpr ⟨i, hb.2⟩, hb.2⟩⟩
   have smallL := ZFC.cc_union_bound_l I hZFC hω hμ fn union (fun B hb => by
     obtain ⟨i, hiB⟩ := (hy B).mp hb
-    exact bound i (hQ.input_mem_of_pairMember hiB) B hiB)
+    balance [bound, hQ.input_mem_of_pairMember])
   exact fc_hull_unique_l I hZF.1 hull hN ▸ smallL
 
 /-- 给定真实全平稳点集，实际构造保持该迹的 μ 小完整初等壳。 -/

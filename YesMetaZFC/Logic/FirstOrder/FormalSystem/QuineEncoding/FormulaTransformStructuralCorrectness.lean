@@ -93,9 +93,8 @@ theorem formula_transform_binary_shape
   apply FirstOrder.Derives.conj_intro
   · balance [Metatheory.Derives.equality_refl]
   · rcases hTag with rfl | rfl
-    · exact FirstOrder.Derives.disj_intro_left hBranch
-    · exact FirstOrder.Derives.disj_intro_right
-        (FirstOrder.Derives.disj_intro_left hBranch)
+    · balance [FirstOrder.Derives.disj_intro_left]
+    · balance [FirstOrder.Derives.disj_intro_right, FirstOrder.Derives.disj_intro_left]
 
 theorem formula_transform_predicate_shape
     (operation : SyntaxTransformOperation)
@@ -303,14 +302,8 @@ theorem formula_transform_universal_preserve_shape
   dsimp [syntax_transform_shape_condition, formula_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_right
   apply FirstOrder.Derives.disj_intro_right
-  exact FirstOrder.Derives.conj_intro
-    (Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .formula : SetOpenTerm []))
-        (FirstOrder.Derives.disj_intro_right
-          (FirstOrder.Derives.disj_intro_right
-            (FirstOrder.Derives.disj_intro_right
-              (FirstOrder.Derives.disj_intro_right
-                (FirstOrder.Derives.disj_intro_right hBranch)))))
+  balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl,
+    FirstOrder.Derives.disj_intro_right]
 
 theorem formula_transform_universal_weaken_shape
     (variableIndex replacement : SetOpenTerm [])
@@ -356,14 +349,8 @@ theorem formula_transform_universal_weaken_shape
   dsimp [syntax_transform_shape_condition, formula_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_right
   apply FirstOrder.Derives.disj_intro_right
-  exact FirstOrder.Derives.conj_intro
-    (Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .formula : SetOpenTerm []))
-    (FirstOrder.Derives.disj_intro_right
-      (FirstOrder.Derives.disj_intro_right
-        (FirstOrder.Derives.disj_intro_right
-          (FirstOrder.Derives.disj_intro_right
-            (FirstOrder.Derives.disj_intro_right hBranch)))))
+  balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl,
+    FirstOrder.Derives.disj_intro_right]
 
 theorem formula_transform_universal_swap_shape
     (variableIndex replacement : SetOpenTerm [])
@@ -409,14 +396,8 @@ theorem formula_transform_universal_swap_shape
   dsimp [syntax_transform_shape_condition, formula_transform_shape_condition]
   apply FirstOrder.Derives.disj_intro_right
   apply FirstOrder.Derives.disj_intro_right
-  exact FirstOrder.Derives.conj_intro
-    (Metatheory.Derives.equality_refl
-      (syntax_code_kind_term .formula : SetOpenTerm []))
-    (FirstOrder.Derives.disj_intro_right
-      (FirstOrder.Derives.disj_intro_right
-        (FirstOrder.Derives.disj_intro_right
-          (FirstOrder.Derives.disj_intro_right
-            (FirstOrder.Derives.disj_intro_right hBranch)))))
+  balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl,
+    FirstOrder.Derives.disj_intro_right]
 
 end QuineEncoding
 end FormalSystem

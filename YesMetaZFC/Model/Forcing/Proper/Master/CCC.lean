@@ -60,7 +60,7 @@ theorem ccc_mstr_hull_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : 
   refine ⟨N, haN, hNX, hn, fun p hp hz => ⟨hp, hz, fun D hDN hd r hr => ?_⟩⟩
   obtain_dep ⟨Y, _, hDY⟩ := hF.2.2 D (hNX D hDN)
   obtain_dep ⟨s, hs, hrs⟩ := (((hφ D Y).mp (hf D Y hDY)).2 hd).2 r hr.1 hr.2.1
-  exact ⟨s, (((hφ D Y).mp (hf D Y hDY)).2 hd).1 s hs, hclosed D Y hDN hDY s hs, hrs⟩
+  exact ⟨s, (((hφ D Y).mp (hf D Y hDY)).2 hd).1 s hs, by balance [hclosed D] , hrs⟩
 
 /-- 一键闭包允许种子包含任意对象；环境自动加入全部条件及其子集。 -/
 theorem ccc_mstr_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : M.IsOmega ω)

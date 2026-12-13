@@ -25,7 +25,7 @@ theorem co_sft_hchi_l {ω χ K L C X R Y S j A B T U : M.Domain}
   obtain_dep ⟨a,b,_,t,u,_,_⟩ := check
   have aK := space xK a
   have bK := space yK b
-  exact ⟨aK,bK,ZFC.h_relation_l CM hw reg wχ layer cK aK t,ZFC.h_relation_l CM hw reg wχ layer cK bK u⟩
+  exact ⟨aK,bK,by balance [ZFC.h_relation_l] ,by balance [ZFC.h_relation_l]⟩
 
 /-- 容许子集族是原对象族的实际迹像，所用大小界来自原族本身。 -/
 private theorem co_traces_hchi_l {ω χ K X D t R A : M.Domain}
@@ -78,7 +78,7 @@ theorem co_succ_record_hchi_l {ω χ K L C X R κ J H a₀ B₀ T₀ j₀ p S : 
   have codeK := ZFC.h_kpair_l CM hw reg wχ layer m.code.1 yK rK
   obtain_dep ⟨jK,kK,tK,u₀K⟩ := co_sft_hchi_l CM hw reg wχ layer cK xK yK chart
   obtain_dep ⟨j'K,k'K,t'K,u'K⟩ := co_sft_hchi_l CM hw reg wχ layer cK yK bK rename
-  apply co_hchi_tuple_l CM hw reg wχ layer tuple
+  refine_balance [co_hchi_tuple_l]
   refine Fin.cases (closed X xK _ gen.1) ?_
   refine Fin.cases dK (Fin.cases (graph dK xK ft) ?_)
   refine Fin.cases aK (Fin.cases uK (Fin.cases codeK ?_))
@@ -143,7 +143,7 @@ theorem co_history_hchi_certificate_l {ω χ K L C P α T Q G H z c X R κ J : M
   have test := arrows V tc.1 (tc.1 U tc.2.1)
   have codeU p (pU : M.mem p U) : M.mem p K := by
     obtain_dep ⟨r,rp⟩ := (rB p).mp pU
-    exact co_history_arrow_hchi_l CM hw reg wχ layer cK aK qK gK (test.2.2 r (fnB.input_mem_of_pairMember rp) p pU rp)
+    balance [co_history_arrow_hchi_l, (test.2.2 r (fnB.input_mem_of_pairMember rp) p pU rp)]
   have codeW p (pW : M.mem p W) : M.mem p K := by
     obtain_dep ⟨i,ip⟩ := (rA p).mp pW
     obtain_dep ⟨k,g,j,d,J',a,X',R',b,Y,T',f,sk,_,_,_,_,ka,ma,ib,_,rec⟩ := records i p ip
@@ -156,8 +156,8 @@ theorem co_history_hchi_certificate_l {ω χ K L C P α T Q G H z c X R κ J : M
     obtain_dep ⟨μ,μχ,small⟩ := ZF.hmem_size_l I Z ((layer D).mp dK)
     have bound := ZF.ordinal_image_bound_l I Z (reg.isCardinal.1.mem μχ) small fn (fun x xA =>
       ((range x).mp xA).imp fun y yx => ⟨fn.input_mem_of_pairMember yx,yx⟩)
-    exact ⟨ZFC.h_small_closed_l I CM hw reg wχ layer inside μχ bound,
-      ZFC.h_function_l CM hw reg wχ layer dK (fn.mono_target_l I inside)⟩
+    exact ⟨by balance [ZFC.h_small_closed_l] ,
+      by balance [ZFC.h_function_l, fn.mono_target_l]⟩
   have dK := ZF.h_subsets_l I Z kl layer aK D (fun i hi => ((dom i).mp hi).1)
   obtain_dep ⟨wK,AK⟩ := image dK fnA rA codeW
   obtain_dep ⟨uK,BK⟩ := image tK fnB rB codeU

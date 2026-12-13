@@ -35,7 +35,7 @@ theorem nm_range_factor_l {ω c d e X Y W r j H : M.Domain}
   have commute x y z (xy : Rd_entry_d x y p) (yz : Rd_entry_d y z j) : Rd_entry_d x z r := by
     obtain_dep ⟨_,w,xw,yw⟩ := (table x y).mp xy
     exact into.1.1.1.2 y w z yw yz ▸ xw
-  refine ⟨p,smap_factor_l I Z ret into fp commute,commute,fun z => (range z).trans ⟨?_,?_⟩⟩
+  refine ⟨p,by balance [smap_factor_l] ,commute,fun z => (range z).trans ⟨?_,?_⟩⟩
   · rintro ⟨x,xz⟩
     obtain_dep ⟨y,yz⟩ := sub z ((range z).mpr ⟨x,xz⟩)
     exact ⟨x,y,(table x y).mpr ⟨ret.1.1.input_mem_of_pairMember xz,z,xz,yz⟩,yz⟩
@@ -166,7 +166,7 @@ theorem nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M₀ 
     obtain_dep ⟨t,tt,_⟩ := nm_ground_term_l Z (ℓ := a) hw funs κY
     obtain_dep ⟨x,_,tx⟩ := quot.projection.function.2.1 t ((terms t).mpr (nm_term_mono_l Z tt (ol.transitive a ha)))
     obtain_dep ⟨b,ba,_⟩ := (row a x).mpr ⟨ha,t,tt,tx⟩
-    exact di_stage_exists_l Z sys ba
+    balance [di_stage_exists_l]
   obtain_dep ⟨c₀,B₀,T₀,s₀⟩ := node i hi
   obtain_dep ⟨c₁,B₁,T₁,s₁⟩ := node j hj
   obtain_dep ⟨d₀,Y₀,R₀,d₁,Y₁,R₁,h₀,h₁,k,J₀,a,m₀,D,u,eJ,κD,Uu,native,m₁,t₀,t₁,bh₀,bh₁,eh₀,eh₁,ek,nm,ar,seed,root⟩ :=
@@ -214,8 +214,8 @@ theorem nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M₀ 
     obtain_dep ⟨_,b,ab,bz⟩ := (ls₁ a z).mp az
     exact target.seeds.1.2 i z v (seed b z ab ((rs₁ b z).mp bz).2) av ▸ az
   refine_pack ⟨d₀,Y₀,R₀,d₁,Y₁,R₁,k,l₀,l₁,D.val,u.val,a,m₀,t₀,m₁,t₁,ek,el₀,el₁,
-    eJ.ordinal_l Z hw ty t₀ src m₀ κD oκ,leg κD kJ,leg Uu uJ,av',nm,?_,
-    compare s₀ bh₀ ls₀ rs₀,compare s₁ bh₁ ls₁ rs₁,⟨J₀,eJ,κD,Uu,fun _ _ _ => leg⟩⟩
+    by balance [eJ.ordinal_l] ,leg κD kJ,leg Uu uJ,av',nm,?_,
+    by balance [compare] ,by balance [compare] ,⟨J₀,eJ,κD,Uu,fun _ _ _ => leg⟩⟩
   intro x y z xy yz
   obtain_dep ⟨_,b,yb,bz⟩ := (ls₁ y z).mp yz
   obtain_dep ⟨u,hu,xu⟩ := eh₀.1.1.2.2 x (ek.1.1.input_mem_of_pairMember xy)

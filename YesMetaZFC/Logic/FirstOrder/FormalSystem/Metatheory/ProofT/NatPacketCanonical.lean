@@ -39,7 +39,7 @@ theorem readBytes_inverse (code : Nat) (acc result : List Nat)
       · intro b hb
         rcases List.mem_cons.mp hb with rfl | hb
         · exact Nat.mod_lt _ (by decide)
-        · exact hBytes b hb
+        · balance [hBytes]
 
 /-- 成功的非空字节流必先消费一个规范 varint；累加器可处于任意合法正比例状态。 -/
 theorem readTokens_prefix (bytes : List Nat) (hBytes : ∀ b ∈ bytes, b < 256)

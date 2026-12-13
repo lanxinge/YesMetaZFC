@@ -60,7 +60,7 @@ theorem ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W cU
           Fin.cases ⟨j,nat j jp⟩ (Fin.cases hp (fun l => by
             have e : l = 0 := Subsingleton.elim _ _
             subst l
-            exact ⟨x,test.real_fixed_l Z hw hω px fx⟩)) k
+            exact ⟨x,by balance [test.real_fixed_l]⟩)) k
         simpa only [η,Fin.cases_succ,Fin.addCases_right] using h
     obtain_dep ⟨y,hy⟩ := h k
     exact ⟨⟨y,test.map.1.1.input_mem_of_pairMember hy⟩,hy⟩

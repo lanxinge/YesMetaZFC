@@ -93,14 +93,14 @@ private theorem bounded_m {φ : Formula τ Γ Δ} (h : Logic.Arithmetic.RCA0.Bou
   | all t _ ih =>
     obtain_dep ⟨p, hp, ep⟩ := ih
     refine ⟨Logic.Arithmetic.ISigma1.all_lt_m (term_m t) p, ?_, fun η ν e => ?_⟩
-    · exact Logic.Arithmetic.ISigma1.all_bounded_m _ hp
+    · balance [Logic.Arithmetic.ISigma1.all_bounded_m]
     · simp only [ISigma1.all_sat_m,
         RCA0.Internal.all_m, show (term_m t).eval ν = t.eval η from term_eval_m e t]
       exact forall_congr' (fun n => imp_congr Iff.rfl (ep _ _ (bound_m e n)))
   | ex t _ ih =>
     obtain_dep ⟨p, hp, ep⟩ := ih
     refine ⟨Logic.Arithmetic.ISigma1.ex_lt_m (term_m t) p, ?_, fun η ν e => ?_⟩
-    · exact Logic.Arithmetic.ISigma1.ex_bounded_m _ hp
+    · balance [Logic.Arithmetic.ISigma1.ex_bounded_m]
     · simp only [ISigma1.ex_sat_m,
         RCA0.Internal.ex_m, show (term_m t).eval ν = t.eval η from term_eval_m e t]
       exact exists_congr (fun n => and_congr Iff.rfl (ep _ _ (bound_m e n)))

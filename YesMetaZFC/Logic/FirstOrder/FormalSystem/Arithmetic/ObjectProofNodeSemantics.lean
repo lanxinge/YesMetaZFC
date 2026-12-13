@@ -61,7 +61,7 @@ theorem localTest_satisfies (C : CertificateCore T) (S : FiniteSequenceGraphSupp
       (local_rule_satisfies _ _).mpr ⟨values,hBound,hHead,?_⟩⟩
     intro query hq
     obtain ⟨original, hOriginal, rfl⟩ := List.mem_map.mp hq
-    exact hQueries original hOriginal
+    balance [hQueries]
 
 end YesMetaZFC.Automation.ObjectProofNode
 end _merged_1_ObjectProofNodeSemantics

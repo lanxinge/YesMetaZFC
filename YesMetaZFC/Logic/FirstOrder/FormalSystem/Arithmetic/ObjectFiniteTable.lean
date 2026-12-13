@@ -43,7 +43,7 @@ noncomputable def template (entries : List Entry) : FormulaTemplate.Binary where
 
 @[simp] theorem template_apply (entries : List Entry) {bound free : SetContext}
     (input output : SetTerm bound free) : template entries input output = condition entries input output := by
-  balance [condition_substituteMapped, VariableSubstitution.cons, VariableSubstitution.empty]
+  balance [condition_substituteMapped]
 
 theorem condition_delta0 (entries : List Entry) {bound free : SetContext}
     (input output : SetTerm bound free) : Formula.IsDelta0 set_levy_bound (condition entries input output) := by
@@ -68,7 +68,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (entries : List Entry) 
   apply anyOf_intro (List.mem_map.mpr ⟨entry, hEntry, rfl⟩)
   unfold branch
   rw [FixedAxiomTable.row_term_empty]
-  exact FirstOrder.Derives.conj_intro (Metatheory.Derives.equality_refl _) (tree_evaluate C entry.2)
+  balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl, tree_evaluate]
 
 /-- 候选输出是任意自然数，无须预先证明它表示树。 -/
 theorem negative {T : SetTheory} (C : CertificateCore T) (entries : List Entry) (input output : Nat)
@@ -87,8 +87,8 @@ theorem negative {T : SetTheory} (C : CertificateCore T) (entries : List Entry) 
   · have hNumeric := Metatheory.Derives.equality_trans
       (FirstOrder.Derives.eq_symm (FirstOrder.Derives.context_weaken_cons (tree_evaluate C entry.2)))
       (FirstOrder.Derives.conj_elim_right hBoth)
-    exact FirstOrder.Derives.neg_elim hNumeric
-      (FirstOrder.Derives.context_weaken_cons (C.numeral_ne (h entry hEntry hKey)))
+    balance [FirstOrder.Derives.neg_elim,
+      (FirstOrder.Derives.context_weaken_cons (C.numeral_ne (h entry hEntry hKey)))]
   · exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.conj_elim_left hBoth)
       (FirstOrder.Derives.context_weaken_cons (C.numeral_ne hKey))
 

@@ -152,7 +152,7 @@ theorem Td_game_d.raw_start_l
   have ee : e = p.e.val := congrArg Subtype.val (native.1.eq_of_same_members (⟨e,he⟩ : N.Domain) p.e
     (fun x => iff_of_false (fun hx => by
       obtain_dep ⟨i,hi,_⟩ := (numbers.predecessors o e point x.val).mp hx
-      exact empty i hi) (game.setup.empty x)))
+      balance [empty]) (game.setup.empty x)))
   obtain_dep ⟨sequence,archive⟩ := td_archive_empty_l I (Ar := p.A.val) (Sr := p.S.val)
     (Ω := Ω) (c₀ := c) (X₀ := X) (N := X) (R := R) (χ := p.e.val)
     (c := (ι.bound 4).val) (e := (ι.bound 1).val) (a := (ι.bound 2).val)

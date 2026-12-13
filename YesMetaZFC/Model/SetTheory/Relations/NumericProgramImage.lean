@@ -55,7 +55,7 @@ private theorem nr_atom_image_l (j : M.Domain → N.Domain) (ω A k one X t s : 
   · funext i
     balance [nr_list_arg_image_l]
   · funext i
-    exact nr_list_arg_image_l j [ω,X] i
+    balance [nr_list_arg_image_l]
 
 private theorem nr_exists_image_l (j : M.Domain → N.Domain) (ω A X Y k t w s one : M.Domain) :
     (nr_exists_rule_m ω A X Y k t w s one).image_m j =

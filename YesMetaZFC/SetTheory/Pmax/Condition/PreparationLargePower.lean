@@ -34,8 +34,8 @@ theorem co_large_slice_generic_l {ω μ σ θ H c S Q R z b : M.Domain}
   have below {a} (aσ : M.mem a σ) : M.mem a θ :=
     (cf.minimal (lim.hasCofinalOrdinalSequence_self Z I)).elim (fun eq => eq ▸ aσ)
       (fun lt => lim.1.transitive σ lt a aσ)
-  refine ⟨small_strong_limit_l O CM g hw (below wσ) (below μσ) size bg e ei ef ev strong,
-    small_cofinality_l O CM g hw wσ μσ size bg e ei ef ev cf,fun x => (get x).trans ⟨?_,?_⟩⟩
+  refine ⟨by balance [small_strong_limit_l, below] ,
+    by balance [small_cofinality_l] ,fun x => (get x).trans ⟨?_,?_⟩⟩
   · rintro ⟨t,tH,tx⟩
     balance [hmem_value_l, ((layer t).mp tH), lim.1]
   · rintro ⟨A,τ,tA,τθ,F,hF⟩
@@ -184,8 +184,7 @@ theorem co_large_slice_formula_force_l {ω μ σ θ H c S : M.Domain}
       change E.mem (ξ.bound i.succ) (e σ₀)
       exact (zz i).symm ▸ (image_member_l e ei ef).mpr (rows i).1
     have tr := ZF.h_transitive_l J ZE layer'
-    have sat := valid_s E (preserves_zfc_l O' CN g) ow wθ lim cf' strong' layer' ny ζ bound
-    exact (sc_relative_sat_l tr ny ψ ψc ζ ξ (.bound 0) (fun i => .bound i.succ) rfl (fun _ => rfl)).mpr sat
+    balance [Iff.mpr, sc_relative_sat_l, Eq.refl, valid_s, preserves_zfc_l]
   have input : Formula.satisfies ρ α := (Formula.satisfies_conj_iff ρ _ _).mpr ⟨
     (co_large_slice_data_sat_l I Z.1 ρ u).mpr (by simpa only [pre] using
       (show Co_large_slice_data_d I head from ⟨hw,wσ,μσ,cf,strong,layer,Q.property,size,ht⟩)),

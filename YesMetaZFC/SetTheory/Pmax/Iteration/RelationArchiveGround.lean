@@ -14,7 +14,7 @@ noncomputable def il_archive_test_m {n} (ω P θ A : Fin n) (want : List (Fin 22
 
 theorem il_archive_test_closed_l {n} (ω P θ A : Fin n) (want : List (Fin 22 × Fin n)) :
     (il_archive_test_m ω P θ A want).FreeClosed := by
-  apply il_param_archive_closed_l _ _ _ _ _ rfl rfl rfl rfl
+  refine_balance [il_param_archive_closed_l, Eq.refl]
   intro q hq
   obtain ⟨_,_,rfl⟩ := List.mem_map.mp hq
   rfl

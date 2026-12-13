@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 theorem lookup_reject (table : List Nat) (index output : Nat) (hBad : table[index]? ≠ some output) :
     Rejection rules (lookupRow table index output) := by
-  apply Rejection.of_tagged heads_tagged 0 [listValue table, index, output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_zero] at hRule
   rcases List.mem_cons.mp hRule with rfl | hRule
@@ -53,7 +53,7 @@ termination_by table.length
 theorem index_reject (table : List Nat) (cutoff index output : Nat)
     (hBad : (lifted cutoff table)[index]? ≠ some output) :
     Rejection rules (indexRow table cutoff index output) := by
-  apply Rejection.of_tagged heads_tagged 1 [listValue table, cutoff, index, output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_one] at hRule
   rcases List.mem_cons.mp hRule with rfl | hRule
@@ -92,7 +92,7 @@ decreasing_by omega
 
 theorem valid_reject (target : Nat) (table : List Nat) (hBad : SchemaRename.valid target table = false) :
     Rejection rules (validRow target table) := by
-  apply Rejection.of_tagged heads_tagged 4 [target, listValue table]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead hGuards
   rw [rulesFor_four] at hRule
   rcases List.mem_cons.mp hRule with rfl | hRule
@@ -116,14 +116,14 @@ theorem valid_reject (target : Nat) (table : List Nat) (hBad : SchemaRename.vali
     refine ⟨SchemaObjectGraph.node (n := 3) 4 [.var 0, .var 2] , List.mem_cons_self, ?_⟩
     change Rejection rules (nodeValue 4 [values 0, values 2])
     rw [← hFields.1, ← hTail]
-    apply valid_reject target tail
+    refine_balance [valid_reject]
     simpa only [SchemaRename.valid, List.all_cons, decide_eq_true hLt, Bool.true_and] using hBad
 termination_by table.length
 
 theorem term_reject (table : List Nat) (cutoff : Nat) (input output : Tree)
     (hBad : SchemaRename.term (lifted cutoff table) input ≠ some output) :
     Rejection rules (termRow table cutoff input output) := by
-  apply Rejection.of_tagged heads_tagged 3 [listValue table, cutoff, treeValue input, treeValue output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_three] at hRule
   have hRule := List.mem_singleton.mp hRule
@@ -273,7 +273,7 @@ private theorem reject_unary_matched (tag : Nat) (binder : Bool) (table : List N
 theorem formula_reject (table : List Nat) (cutoff : Nat) (input output : Tree)
     (hBad : SchemaRename.formula (lifted cutoff table) input ≠ some output) :
     Rejection rules (formulaRow table cutoff input output) := by
-  apply Rejection.of_tagged heads_tagged 2 [listValue table, cutoff, treeValue input, treeValue output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   have ih : ∀ nextCutoff child childOut, sizeOf child < sizeOf input →
       SchemaRename.formula (lifted nextCutoff table) child ≠ some childOut →
@@ -316,7 +316,7 @@ termination_by sizeOf input
 
 theorem run_reject (target : Nat) (table : List Nat) (input output : Tree)
     (hBad : SchemaRename.run target table input ≠ some output) : Rejection rules (runRow target table input output) := by
-  apply Rejection.of_tagged heads_tagged 5 [target, listValue table, treeValue input, treeValue output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_five] at hRule
   have hRule := List.mem_singleton.mp hRule

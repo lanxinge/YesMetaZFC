@@ -35,7 +35,7 @@ theorem distribution (φ ψ : SetSentence) :
   obtain_dep ⟨implication, hi, hImplication⟩ := (provable_satisfies _).mp hImplication
   obtain_dep ⟨premise, hp, hPremise⟩ := (provable_satisfies _).mp hPremise
   exact (provable_satisfies ψ).mpr ⟨ReducedProofLocalConstruction.mpCode 𝒩 premise implication ψ,
-    ReducedProofComposition.modus_ponens h𝒩 φ ψ hp hi hPremise hImplication⟩
+    by balance [ReducedProofComposition.modus_ponens]⟩
 
 /-- 联合 D1、D2，把已有蕴涵推导提升为可证明性之间的蕴涵。 -/
 theorem preserves_implication {φ ψ : SetSentence}

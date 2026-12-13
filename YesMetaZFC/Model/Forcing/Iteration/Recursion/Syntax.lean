@@ -74,7 +74,7 @@ theorem row_part_exists_l (hZF : M.Models ZF) {S}
       subst i'; subst c'
       obtain_dep ⟨ha, hb⟩ := kpair_injective_l M hc hc'
       subst a'; subst b'
-      exact kpair_unique_l M hZF.1 hv hv')
+      balance [kpair_unique_l, hZF.1])
   have graph v (hv : M.mem v F) : ∃ i x, KPair_d M v i x := by
     obtain_dep ⟨w, _, hw⟩ := (hF v).mp hv
     obtain_dep ⟨i, _, a, b, _, _, hv⟩ := (hφ w v).mp hw
@@ -118,8 +118,8 @@ theorem row_history_exists_l (hZF : M.Models ZF) {δ S}
       M.IsSequenceOfLength (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) H δ := by
   obtain_dep ⟨F, hF⟩ := row_part_exists_l hZF hS.2.1.1 hPair false
   obtain_dep ⟨H, hH⟩ := row_part_exists_l hZF hS.2.1.1 hPair true
-  exact ⟨F, H, ⟨hF, hH⟩, row_part_sequence_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hS hF hPair,
-    row_part_sequence_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hS hH hPair⟩
+  exact ⟨F, H, ⟨hF, hH⟩, by balance [row_part_sequence_l] ,
+    by balance [row_part_sequence_l]⟩
 
 theorem row_part_restrict_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p a b) {α S S' F F' k}
     (hs : M.IsRestrictionOf (kpair_interpretation_l M hE hP) S' S α) (h : Row_part_d k S F) (h' : Row_part_d k S' F') :
@@ -174,7 +174,7 @@ end
 noncomputable def row_op_s {n} (φ : BinarySchema (n+4)) (k : Bool) : BinarySchema (n+2) := {
   code := closedₛ[by
     simp only [Definitional.Formula.FreeClosed]
-    exact ⟨⟨row_good_m_freeClosed _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl,
+    exact ⟨⟨by balance [row_good_m_freeClosed, Eq.refl] ,
       row_action_m_freeClosed _ _ _ _ _ _ _ _ _ _ (fun _ => rfl) rfl rfl rfl rfl rfl rfl rfl,
       kpair_m_freeClosed _ _ _ rfl rfl rfl⟩,
       row_domain_m_freeClosed _ _ _ _ rfl rfl rfl, Formula.isEmpty_freeClosed _ rfl⟩] .disj

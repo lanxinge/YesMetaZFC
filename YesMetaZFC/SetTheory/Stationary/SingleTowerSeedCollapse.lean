@@ -99,7 +99,7 @@ theorem ct_seed_collapse_l
     intro a ha b hb
     obtain ⟨c,hc,rfl⟩ := (ef T a).mp ha
     obtain ⟨d,hd,rfl⟩ := (ef c b).mp hb
-    exact (image_member_l e ei ef).mpr (trans c hc d hd)
+    balance [Iff.mpr, image_member_l, trans]
   have fixed x (hx : M.mem x T) r (xr : Ft_copy_d zC order generic F x r) : π r = e x :=
     fe_recursion_identity_l ZE trE k.1 eqn _ _ ((row x hx _).mpr ⟨r,xr,rfl⟩)
   obtain_dep ⟨g,inv⟩ := ZF.exists_inverseBijection ZN (kp_pair_l (ZF.modelsKP ZN))

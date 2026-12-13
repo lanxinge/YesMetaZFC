@@ -29,7 +29,7 @@ theorem std_num_iff_m (hM : Theory.Models M theory) (k : Nat) {a : Carrier M} :
       refine ⟨numeral N j, ih, ?_⟩
       change R.SuccessorOf (suc N (numeral N j)) (numeral N j)
       rw [succ_final hM]
-      exact PureNaturalInduction.succ_project hM _
+      balance [PureNaturalInduction.succ_project]
   exact ⟨fun h => num_unique_l (project_modelsZF hM).1 h (num k), fun h => h.symm ▸ num k⟩
 
 theorem std_acc_iff_m (hM : Theory.Models M theory) {a : Carrier M}

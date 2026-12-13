@@ -43,7 +43,7 @@ theorem nm_seed_term_l {ω κ ℓ S G X a : M.Domain} (hw : M.IsOmega ω)
     exact ((first b y).mp by₀).2.elim (fun oy => fb.1.2 o y x oy ox) (fun h => (h.1 ⟨x,ox⟩).elim)
 
 theorem Nm_point_term_d.support_l {a t f s : M.Domain} (h : Nm_point_term_d a t)
-    (ts : KPair_d M t f s) {i b : M.Domain} (ib : Rd_entry_d i b s) : b = a := h.2.1 f s i b ts ib
+    (ts : KPair_d M t f s) {i b : M.Domain} (ib : Rd_entry_d i b s) : b = a := by balance [h.2.1]
 
 /-- 同一坐标的两个投影项在原正规测度商中相等。 -/
 theorem nm_point_compare_l {ω κ ℓ S G X U D a t u : M.Domain}
@@ -93,7 +93,7 @@ theorem nm_empty_ground_l {ω κ S G X o t : M.Domain}
   have no i (hi : M.mem i n) : False := (fs.2.1 i hi).elim fun b hb => none i b hb.2
   have nEq : n = o := Z.1.eq_of_same_members n o (fun i => iff_of_false (no i) (empty i))
   have fn : Fn0_d o κ o := ⟨fun p hp => (empty p hp).elim,fun i hi => (empty i hi).elim,fun i hi => (empty i hi).elim⟩
-  have oS := (space o).mpr ⟨o,nEq ▸ hn,fn0_function_l (ZF.modelsKP Z) fn⟩
+  have oS := (space o).mpr ⟨o,nEq ▸ hn,by balance [fn0_function_l]⟩
   obtain_dep ⟨x,hx,ox⟩ := ((funs f).mp hf).2.2 o oS
   exact ⟨x,hx,fun p => ⟨f,s,o,ts,ox,fun i y => iff_of_false (fun h => empty _ h.choose_spec.2)
     (fun ⟨a,ia,_⟩ => none i a ia)⟩⟩

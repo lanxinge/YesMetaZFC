@@ -21,7 +21,7 @@ theorem allOf_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (hp : ∀ body ∈ bodies, ProvableCode 𝒩 (formula 𝒩 values body)) :
     ProvableCode 𝒩 (formula 𝒩 values (ObjectHorn.allOf bodies)) := by
   induction bodies with
-  | nil => exact specialize_values h𝒩 .truth Derives.truth_intro hv
+  | nil => balance [specialize_values, Derives.truth_intro]
   | cons body bodies ih =>
     have ht := ih (fun φ hφ => hp φ (List.mem_cons_of_mem body hφ))
     exact values_modus_ponens (values := values) h𝒩 (ObjectHorn.allOf bodies) _ hv ht
@@ -51,7 +51,7 @@ theorem natural_term_proof (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have h := values_modus_ponens (values := ObjectCodeInstantiation.prepend named values) h𝒩 namedNatural result he hNatural
     (reflection_rule h𝒩 _ he hRule (hEq.symm ▸ hi.2 named hn hg))
   have hc : formula 𝒩 (ObjectCodeInstantiation.prepend named values) result = formula 𝒩 values (input ∈ₘ ωₘ) := by
-    balance [ObjectCodeInstantiation.formula_weakenFree, node, input]
+    balance [ObjectCodeInstantiation.formula_weakenFree]
   rwa [hc] at h
 
 theorem finite_trace_derives (step : FormulaTemplate.Binary) (root : SetOpenTerm free)
@@ -62,7 +62,7 @@ theorem finite_trace_derives (step : FormulaTemplate.Binary) (root : SetOpenTerm
           (ObjectTrace.condition step ωₘ root))) := by
   apply Derives.imp_intro
   apply Derives.imp_intro
-  apply ObjectTrace.positive intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport intrinsic_zfc_contains_power step ωₘ root rows hRoot
+  refine_balance [ObjectTrace.positive intrinsic_zfc_arithmetic_support.toFiniteSequenceGraphSupport intrinsic_zfc_contains_power]
   · intro row hr
     exact ObjectHorn.allOf_elim (formulas := rows.map (fun row => row ∈ₘ ωₘ)) (Derives.assumption (by simp)) (List.mem_map.mpr ⟨row, hr, rfl⟩)
   · intro row hr
@@ -79,11 +79,11 @@ theorem finite_trace_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have hBound := allOf_values h𝒩 values hv (rows.map (fun row => row ∈ₘ ωₘ)) (by
     intro body hb
     obtain ⟨row, hr, rfl⟩ := List.mem_map.mp hb
-    exact natural_term_proof h𝒩 env values hv (hRows row hr))
+    balance [natural_term_proof, hRows])
   have hStep := allOf_values h𝒩 values hv (rows.map (fun row => step row (ObjectFiniteSet.term rows))) (by
     intro body hb
     obtain ⟨row, hr, rfl⟩ := List.mem_map.mp hb
-    exact hSteps row hr)
+    balance [hSteps])
   balance [values_modus_ponens, reflection_rule, finite_trace_derives]
 
 theorem checked_trace_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)

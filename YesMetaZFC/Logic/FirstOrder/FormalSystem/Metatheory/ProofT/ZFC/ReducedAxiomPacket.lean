@@ -42,7 +42,7 @@ theorem tree_canonical {input : Tree} {certificate : Certificate}
     · cases h
   · obtain_dep ⟨source, hSource, hCertificate⟩ := Option.map_eq_some_iff.mp h
     subst certificate
-    exact zfc_base_axiom_encode_of_decode hSource
+    balance [zfc_base_axiom_encode_of_decode]
 
 noncomputable def encode (certificate : Certificate) : Nat := NatPacket.encode (encodeTree certificate)
 noncomputable def decode (packet : Nat) : Option Certificate := (NatPacket.decode packet).bind decodeTree
@@ -57,10 +57,10 @@ theorem decode_eq_some_iff (packet : Nat) (certificate : Certificate) :
     obtain_dep ⟨input, hPacket, hCertificate⟩ := Option.bind_eq_some_iff.mp h
     unfold encode
     rw [tree_canonical hCertificate]
-    exact NatPacket.encode_of_decode hPacket
+    balance [NatPacket.encode_of_decode]
   · intro h
     rw [← h]
-    exact decode_encode certificate
+    balance [decode_encode]
 
 /-- 实际解码后使用原有精确语法比较，不以对象公式的真假定义检查器。 -/
 noncomputable def checked (packet : Nat) (φ : SetSentence) : Bool :=
@@ -80,7 +80,7 @@ theorem checked_eq_true_iff (packet : Nat) (φ : SetSentence) :
       simp only [Option.some.injEq]
       constructor
       · intro hChecked
-        exact ⟨certificate, rfl, (axiomPresentation.check_eq_true_iff certificate φ).mp hChecked⟩
+        exact ⟨certificate, rfl, by balance [Iff.mp, axiomPresentation.check_eq_true_iff]⟩
       · rintro ⟨other, hOther, hFormula⟩
         subst other
         balance [Iff.mpr, axiomPresentation.check_eq_true_iff]
@@ -98,7 +98,7 @@ theorem checked_agrees (packet : Nat) (φ : SetSentence) :
   · rintro ⟨certificate, hPacket, hFormula⟩
     cases certificate with
     | inl certificate =>
-      exact Or.inl ⟨certificate, (BaseAxiomPacket.decode_eq_some_iff packet certificate).mpr hPacket, hFormula⟩
+      exact Or.inl ⟨certificate, by balance [Iff.mpr, BaseAxiomPacket.decode_eq_some_iff] , hFormula⟩
     | inr index => exact Or.inr ⟨index, hPacket.symm, hFormula⟩
   · rintro (⟨certificate, hPacket, hFormula⟩ | ⟨index, hPacket, hFormula⟩)
     · exact ⟨.inl certificate, (BaseAxiomPacket.decode_eq_some_iff packet certificate).mp hPacket, hFormula⟩

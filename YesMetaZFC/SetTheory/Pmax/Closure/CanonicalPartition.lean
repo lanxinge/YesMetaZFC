@@ -75,8 +75,8 @@ theorem cl_generic_ulam_l {ω Ω z p : M.Domain} {G : M.Domain → Prop} {j : M.
   obtain_dep ⟨grid,fn,positive,disjoint⟩ := new
   obtain_dep ⟨o,empty,ow₀⟩ := ow.1.1
   obtain_dep ⟨n,one,iw⟩ := ow.1.2 o ow₀
-  have ωn : E.mem n (j Ω) := root.history.diagram.order.ordinal.transitive (j ω) wΩ n iw
-  have ωo : E.mem o (j Ω) := root.history.diagram.order.ordinal.transitive (j ω) wΩ o ow₀
+  have ωn : E.mem n (j Ω) := by balance [root.history.diagram.order.ordinal.transitive]
+  have ωo : E.mem o (j Ω) := by balance [root.history.diagram.order.ordinal.transitive]
   have distinct : o ≠ n := fun eq => KP.mem_irrefl_d K n (eq ▸ one.predecessor_mem)
   let σ : Env E 2 := ⟨Fin.cases o (fun _ => F'),fun _ => F'⟩
   let ψ : BinarySchema 2 := {code := closedₛ cl_ulam_column_m (.bound 1) (.bound 2) .newest (.bound 3)}
@@ -105,7 +105,7 @@ theorem cl_generic_ulam_l {ω Ω z p : M.Domain} {G : M.Domain → Prop} {j : M.
     exact disjoint p pL q qL S sP T tP ⟨pS,qT,fun eq => ne (kpair_injective_l E pi (eq.symm ▸ ql)).1⟩
   obtain_dep ⟨B,_,oB⟩ := ff.2.2 o ωo
   obtain_dep ⟨C,_,nC⟩ := ff.2.2 n ωn
-  refine_pack ⟨f,B,C,?_,?_,separated oB nC distinct,fun i hi => (ff.2.2 i hi).imp fun _ h => h.2,?_,fun _ _ _ _ => separated⟩
+  refine_pack ⟨f,B,C,?_,?_,by balance [separated] ,fun i hi => (ff.2.2 i hi).imp fun _ h => h.2,?_,fun _ _ _ _ => separated⟩
   · obtain_dep ⟨_,_,h⟩ := recover oB
     exact real h
   · obtain_dep ⟨_,_,h⟩ := recover nC

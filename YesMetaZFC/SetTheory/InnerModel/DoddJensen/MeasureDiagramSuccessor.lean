@@ -81,11 +81,11 @@ theorem dj_successor_column_l (Z : M.Models ZF) {α L Q G K ξ a X U c A R b Y V
     obtain_dep ⟨r, hr, ru⟩ := link i u iu
     obtain_dep ⟨t, ht, tv⟩ := link j v jv
     obtain_dep ⟨w, yw, wz⟩ := (tv.2 y z).mp yz
-    exact (ru.2 x z).mpr ⟨w, h.comp i j ξ f t r hf ht hr x y w xy yw, wz⟩
+    exact (ru.2 x z).mpr ⟨w, by balance [h.comp] , wz⟩
   · intro i x f ix ip
     obtain_dep ⟨g, hg, cmp⟩ := link i f ip
     have s := succ
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, ab, _⟩ := s
-    exact (cmp.2 x b).mpr ⟨a, old.critical i ξ g x a hg ix ia, ab⟩
+    exact (cmp.2 x b).mpr ⟨a, by balance [old.critical] , ab⟩
 
 end YesMetaZFC.SetTheory.InnerModel

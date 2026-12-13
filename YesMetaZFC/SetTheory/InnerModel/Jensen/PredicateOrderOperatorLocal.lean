@@ -59,11 +59,11 @@ theorem ra_order_op_images_l (k : M.Models KP) (ρ : Env M 1) {C F p B : M.Domai
   obtain_dep ⟨X, _, N, _, D, hD, hx, h⟩ := (S1_binary.comp_matrix_l _ _ ρ F p B).mp h
   obtain_dep ⟨Y, hY, H, hH, _, _, h, _⟩ := (S1_binary.comp_matrix_l _ _ ρ X p D).mp h
   have range := (rd_unary_sat_l k .range ξ F X).mp ((rd_unary_s .range).sat_l ξ F X |>.mpr
-    ⟨N, (ra_order_lift_matrix_l (rd_unary_s .range) ρ ξ F X N).mp hx⟩)
+    ⟨N, by balance [Iff.mp, ra_order_lift_matrix_l, rd_unary_s]⟩)
   exact ⟨X, range, fun x hx => by
     obtain_dep ⟨q, hq, w, hw, h⟩ := ((ra_order_state_s.image_matrix_l ρ X Y H).mp h).1 x hx
     have hDC := tc B hB D hD
-    exact ⟨q, w, tc Y (tc D hDC Y hY) q hq, tc H (tc D hDC H hH) w hw, h⟩⟩
+    exact ⟨q, w, by balance [tc] , by balance [tc] , h⟩⟩
 
 private theorem ra_order_join_in_l (k : M.Models KP) {C B Y p : M.Domain}
     (cl : Rd_closed_d C) (tc : M.TransitiveSet C) (hB : M.mem B C) (tb : M.TransitiveSet B)
@@ -80,7 +80,7 @@ private theorem ra_order_join_in_l (k : M.Models KP) {C B Y p : M.Domain}
     obtain_dep ⟨D, hD, _, hd⟩ := rp_image_bounded_l k cl tc hB tb hY sub i ξ (projection i)
     obtain_dep ⟨P, hP, tp, _, hDP⟩ := rd_bounded_enclosed_l k cl hB tb hD (fun v hv => by
       obtain_dep ⟨q, hq, hv⟩ := (hd v).mp hv
-      exact projection i q hq v hv)
+      balance [projection])
     have im : Si_cert_d C (S1_binary.of_delta0 (rp_proj_s i)).image ξ Y D := by
       apply si_image_l k cl hB tb ⟨P, hP, tp, hDP⟩ _ ξ
       · intro q hq
@@ -95,11 +95,11 @@ private theorem ra_order_join_in_l (k : M.Models KP) {C B Y p : M.Domain}
     obtain_dep ⟨T, hT, tt, _, hWT⟩ := rd_bounded_enclosed_l k cl hB tb hWC (fun v hv => by
       obtain_dep ⟨w, hw, hv⟩ := (un v).mp hv
       obtain_dep ⟨q, hq, tag⟩ := (hd w).mp hw
-      exact tb w (projection i q hq w tag) v hv)
+      balance [tb, projection])
     exact si_comp_l k cl im ⟨T, hT, tt, hWT, (S1_binary.of_delta0_matrix_l ..).mpr
       ((S1_binary.of_delta0_sat_l ..).mp ((rd_unary_sat_l k .union ξ D W).mpr un))⟩
   obtain_dep ⟨D, hD, td, hpD, hw⟩ := si_pair_l k cl (coordinate false U hU) (coordinate true R hR) hp
-  exact ⟨D, hD, td, hpD, (ra_order_lift_matrix_l rw_join_s ρ ξ Y p D).mpr hw⟩
+  exact ⟨D, hD, td, hpD, by balance [Iff.mpr, ra_order_lift_matrix_l]⟩
 
 /-- 用已有传递界内的全部微后继见证装配算子证书。 -/
 theorem ra_order_op_in_l (k : M.Models KP) (ρ : Env M 1) {C B F p : M.Domain}

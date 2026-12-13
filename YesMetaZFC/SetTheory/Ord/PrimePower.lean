@@ -98,7 +98,7 @@ theorem exists_unique_power
     ⟨power, hPower, hUnique⟩
   refine ⟨power, ⟨hPrime, hExponent, hPower⟩, ?_⟩
   intro other hOther
-  exact hUnique other hOther.power_spec
+  balance [hUnique, hOther.power_spec]
 /-- 固定素数和指数时，素数幂的模型内部值唯一。 -/
 theorem power_unique
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -139,7 +139,7 @@ theorem exists_unique_exponent
   rcases hExists with ⟨exponent, hExponent⟩
   refine ⟨exponent, hExponent, ?_⟩
   intro other hOther
-  exact (hExponent.exponent_eq_of_power_eq hZF hω hOther rfl).symm
+  balance [Eq.symm, hExponent.exponent_eq_of_power_eq, Eq.refl]
 /-- 固定素数底数后，幂值相等当且仅当指数相等。 -/
 theorem power_eq_iff_exponent_eq
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)

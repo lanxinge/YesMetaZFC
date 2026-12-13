@@ -136,8 +136,8 @@ theorem co_parameter_seed_transitive_l {κ a x S : M.Domain} (o : M.IsOrdinal κ
   rcases s.2.2.2.2 y yS with yκ | rfl | rfl | rfl
   · balance [o.transitive]
   · exact zy
-  · exact aκ z zy
-  · exact xκ z zy
+  · balance [aκ]
+  · balance [xκ]
 
 theorem co_seed_order_image_l {N : Structure.{v}} (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (ef : ∀ y v, N.mem v (e y) ↔ ∃ w, M.mem w y ∧ e w = v)

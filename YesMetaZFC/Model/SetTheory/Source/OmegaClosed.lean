@@ -48,7 +48,7 @@ theorem sc_v_cover_l (hZF : M.Models ZF) {δ X : M.Domain}
     (hx : V_d (kp_pair_l (ZF.modelsKP hZF)) δ X) : Sc_cover_d X := by
   intro A hA
   obtain_dep ⟨β, T, hβ, ht, sub⟩ := (ZF.v_unfold_l _ hZF hx A).mp hA
-  exact ⟨T, ZF.v_mem_l _ hZF ht hx hβ, v_transitive_l _ ht, sub⟩
+  exact ⟨T, by balance [ZF.v_mem_l] , v_transitive_l _ ht, sub⟩
 
 theorem sc_h_cover_l (hZF : M.Models ZF) {χ X : M.Domain} (hχ : M.IsLimitOrdinal χ)
     (hx : H_d (kp_pair_l (ZF.modelsKP hZF)) χ X) : Sc_cover_d X := by
@@ -271,12 +271,12 @@ theorem sb_bad_branch_l {ω X Q : M.Domain} (hω : M.IsOmega ω) (hX : M.Transit
       obtain_dep ⟨x, hix, hx⟩ := (val i u).mp hu
       obtain_dep ⟨v, hv, ht⟩ := tag x (hf.bound_l hix).2
       exact pn_triple_unique_l hZF.1 ht hx ▸ hv)
-  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i m u v hmi hiu hmv
   obtain_dep ⟨x, hix, htx⟩ := (val i u).mp ((gs i u).mp hiu).2
   obtain_dep ⟨y, hmy, hty⟩ := (val m v).mp ((gs m v).mp hmv).2
   exact (rel v u (hg.output_mem_of_pairMember hmv) (hg.output_mem_of_pairMember hiu)).mpr
-    ⟨A, R, hA, hR, ⟨y, (hf.bound_l hmy).2, x, (hf.bound_l hix).2, hty, htx, hd i m x y hmi hix hmy⟩, absent⟩
+    ⟨A, R, hA, hR, ⟨y, (hf.bound_l hmy).2, x, (hf.bound_l hix).2, hty, htx, by balance [hd]⟩, absent⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -397,7 +397,7 @@ theorem Sc_branch_d.pull_l {ω c d X R Y S j : M.Domain}
     intro i m x y hmi hix hmy
     obtain_dep ⟨_, a, hia, hax⟩ := (comp i x).mp hix
     obtain_dep ⟨_, b, hmb, hby⟩ := (comp m y).mp hmy
-    exact (hj.entry_l hZF hω hX hY hm hn hby hax hPQ).mp (hd i m a b hmi hia hmb)
+    balance [Iff.mp, hj.entry_l, (hd i m a b hmi hia hmb)]
   obtain_dep ⟨g', hg', gg⟩ := branches B Q hB hQ ⟨g, gf, gd⟩
   have tr := hj.exists_delta_l hZF hω hX hY hm hn (n := 3)
     (sb_chain_m (.bound 3) (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs) (sb_chain_delta_l ..)
@@ -497,7 +497,7 @@ private theorem sc_omega_identity_l {ω c X R : M.Domain} (hω : M.IsOmega ω)
     obtain ⟨hn, rfl⟩ := (graph n x).mp hnx
     apply (model.2 y n).trans
     exact ⟨fun h => ⟨y, h.2.2, (graph y y).mpr ⟨trans n hn y h.2.2, rfl⟩⟩,
-      fun ⟨m, hm, hmy⟩ => ((graph m y).mp hmy).2 ▸ ⟨hX ω hw m (trans n hn m hm), hX ω hw n hn, hm⟩⟩
+      fun ⟨m, hm, hmy⟩ => ((graph m y).mp hmy).2 ▸ ⟨by balance [hX, trans] , hX ω hw n hn, hm⟩⟩
 
 /-- 隶属实例回收同一函数及其源内值域，不增加源模型公理。 -/
 theorem sc_omega_closed_mem_l {ω c X R : M.Domain} (hω : M.IsOmega ω)
@@ -511,7 +511,7 @@ theorem sc_omega_closed_mem_l {ω c X R : M.Domain} (hω : M.IsOmega ω)
   · intro closed
     refine ⟨ω, z, numbers, fun f ff => ?_⟩
     have own := closed f ff
-    refine ⟨f, (rf_fun_mem_l Kp hKP.1 hX model hw).mpr own, ?_⟩
+    refine ⟨f, by balance [Iff.mpr, rf_fun_mem_l, hKP.1] , ?_⟩
     intro n x y hnx
     obtain ⟨_, rfl⟩ := (id n x).mp hnx
     exact (rf_val_mem_l Kp hKP.1 hX model own.1).symm
@@ -545,7 +545,7 @@ theorem Sc_bounded_omega_closed_d.rank_l {ω c X R α V d S : M.Domain} (hω : M
     (hX : M.TransitiveSet X) (mx : Smem_d Kp c X R) (hV : M.mem V X) (rank : Vr_d X α V)
     (hα : M.IsLimitOrdinal α) (hw : M.mem ω V) (mv : Smem_d Kp d V S)
     (closed : Sc_bounded_omega_closed_d Kp ω X R) : Sc_bounded_omega_closed_d Kp ω V S := by
-  apply (sc_bounded_omega_closed_mem_l hKP hω (rank.transitive_l hX hV) mv hw).mpr
+  refine_balance [Iff.mpr, sc_bounded_omega_closed_mem_l, rank.transitive_l]
   intro A hA f hf
   have own := (sc_bounded_omega_closed_mem_l hKP hω hX mx (hX V hV ω hw)).mp closed A (hX V hV A hA) f hf
   balance [rank.relation_mem_l, hf.1]
@@ -570,6 +570,6 @@ theorem sc_v_omega_closed_l (hZF : M.Models ZF) {ω δ ν V c R : M.Domain} (hω
   obtain_dep ⟨i, hi⟩ := ZF.exists_identityBijection hZF J ω
   intro f hf
   obtain_dep ⟨B, hB, fn, own⟩ := ZF.v_small_function_l hZF cf hw ⟨i, hi.1⟩ hωV hV (fn0_function_l (ZF.modelsKP hZF) hf)
-  exact ⟨own, B, hB, fn0_of_function_l (ZF.modelsKP hZF) fn⟩
+  exact ⟨own, B, hB, by balance [fn0_of_function_l]⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -1,5 +1,4 @@
 import YesMetaZFC.Model.Boolean.Order
-import YesMetaZFC.Tactic.Balance
 
 /-! # 布尔代数及其完备扩展
 

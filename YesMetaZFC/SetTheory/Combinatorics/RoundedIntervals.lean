@@ -93,8 +93,8 @@ theorem ev_adjacent_rounds_l (Z : M.Models ZFC) {ω h} (hw : M.IsOmega ω)
   obtain ⟨s, sf, fs, ss⟩ := ev_round_l I z hw one
   obtain ⟨p, pf, pr⟩ := ZF.exists_compositionFunction z I bf rf
   obtain ⟨q, qf, qr⟩ := ZF.exists_compositionFunction z I bf sf
-  refine ⟨p, q, pf, ev_finite_to_one_comp_l I z hw bf rf finite fr pr,
-    qf, ev_finite_to_one_comp_l I z hw bf sf finite fs qr, ?_⟩
+  refine ⟨p, q, pf, by balance [ev_finite_to_one_comp_l] ,
+    qf, by balance [ev_finite_to_one_comp_l] , ?_⟩
   intro x y v yw xy xv yv
   obtain ⟨n, nw, xn⟩ := bf.2.2 x (hf.input_mem_of_pairMember xv)
   obtain ⟨m, mw, ym⟩ := bf.2.2 y yw

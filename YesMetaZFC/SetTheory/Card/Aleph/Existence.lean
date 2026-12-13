@@ -38,10 +38,9 @@ theorem isCardinal_of_members
     ⟨κToβ, hκToβRestriction⟩
   have hκToβInjection :
       ℳ.IsSetInjectionFromTo 𝕀 κToβ κ β := by
-    refine ⟨hκToβRestriction.isSetFunctionFromTo
-      hSupremumToβ.1.1 hκSubsetSupremum, ?_⟩
+    refine ⟨by balance [hκToβRestriction.isSetFunctionFromTo hSupremumToβ.1.1] , ?_⟩
     intro first second output hFirst hSecond
-    exact hSupremumToβ.1.2 first second output ((hκToβRestriction.2 first output).mp hFirst).2 ((hκToβRestriction.2 second output).mp hSecond).2
+    balance [hSupremumToβ.1.2, ((hκToβRestriction.2 first output).mp hFirst).2, ((hκToβRestriction.2 second output).mp hSecond).2]
   rcases ZF.exists_identityBijection hZF 𝕀 β with
     ⟨identity, hIdentity⟩
   have hβSubsetκ : ℳ.MemberSubset β κ :=
@@ -53,7 +52,7 @@ theorem isCardinal_of_members
     intro input hInput
     rcases hIdentity.1.1.2.2 input hInput with
       ⟨output, hOutput, hPair⟩
-    exact ⟨output, hβSubsetκ output hOutput, hPair⟩
+    exact ⟨output, by balance [hβSubsetκ] , hPair⟩
   exact hκCardinal.2 β hβκ <|
     ZF.equinumerous_of_injections hZF 𝕀
       hβToκInjection hκToβInjection

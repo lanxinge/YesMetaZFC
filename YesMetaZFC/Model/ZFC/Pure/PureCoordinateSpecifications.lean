@@ -62,8 +62,8 @@ theorem coordinate_spec (coordinate : RelationCoordinate) (output relation union
   have hCondition (element : Carrier ℳ) : Member ℳ coordinate relation element ↔
       membership ℳ element doubleUnion ∧ ∃ pair, membership ℳ pair relation ∧
         (projectionGraph coordinate).satisfies (templateEnv (.cons element (.cons pair .nil))) :=
-    ⟨fun h => ⟨member_mem_double_union coordinate relation union doubleUnion element hUnion hDoubleUnion h,
-      (member_iff_projection coordinate relation element hRelation).mp h⟩,
+    ⟨fun h => ⟨by balance [member_mem_double_union] ,
+      by balance [Iff.mp, member_iff_projection]⟩,
       fun h => (member_iff_projection coordinate relation element hRelation).mpr h.2⟩
   exact ⟨fun h element => (h element).trans (hCondition element),
     fun h element => (h element).trans (hCondition element).symm⟩
@@ -98,7 +98,7 @@ theorem mapping_definition (hℳ : Theory.Models ℳ theory) (function source ta
     have hDomainSpec := (domain_correct domain function).mp hDomain
     have hRangeSpec := (range_correct range function).mp hRange
     exact ⟨domain, range, hDomainSpec, hRangeSpec,
-      (PureMappingDefinitions.mapping_spec hℳ function source target domain range hDomainSpec hRangeSpec).mp hMapping⟩
+      by balance [Iff.mp, PureMappingDefinitions.mapping_spec]⟩
   · rintro ⟨domain, range, hDomain, hRange, hFunction⟩
     balance [Iff.mpr _ hFunction, PureMappingDefinitions.mapping_spec]
 
@@ -109,8 +109,8 @@ theorem application_spec (function domain input output : Carrier ℳ)
     (hInput : membership ℳ input domain) :
     (PureRelationFunctions.graph .application).satisfies
         (templateEnv (.cons output (.cons function (.cons input .nil)))) ↔
-      PureKuratowski.PairMember ℳ input output function :=
-  PureRelationFunctions.application_spec hFunction
-    (((domain_correct domain function).mp hDomain input).mp hInput) output
+      PureKuratowski.PairMember ℳ input output function := by
+  balance [PureRelationFunctions.application_spec,
+    (((domain_correct domain function).mp hDomain input).mp hInput)]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureCoordinateSpecifications

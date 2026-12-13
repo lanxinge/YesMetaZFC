@@ -100,8 +100,8 @@ theorem ed_critical_normal_measure_l (hZF : M.Models ZF) {ω δ X C Y E j κ k P
       Ed_nonprincipal_d U ∧ Ed_complete_d κ κ U ∧ Nm_normal_d κ U := by
   obtain_dep ⟨U, hU, hu, hn⟩ := ed_critical_measure_l I hZF hω h (v_transitive_l I hV) hY hc hκk hP
     (v_power_mem_l I hV hδ hc.source hP)
-  exact_pack ⟨U, hU, hu, hn, ed_complete_l I hZF hω h hY hV hδ hc hc.image hκk hU,
-    ed_critical_normal_l I hZF hω hV hδ h hY hc hU⟩
+  exact_pack ⟨U, hU, hu, hn, by balance [ed_complete_l, hc.image] ,
+    by balance [ed_critical_normal_l]⟩
 
 /-- 武丁性提供任意指定界以上的实际正规非主完备测度，所有性质属于同一个 U。 -/
 theorem wd_normal_ultrafilter_l (hZF : M.Models ZF) {δ α : M.Domain}
@@ -138,7 +138,7 @@ theorem wd_normal_ultrafilter_l (hZF : M.Models ZF) {δ α : M.Domain}
   obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF κ
   obtain_dep ⟨U, hU, hu, hp, complete, normal⟩ :=
     ed_critical_normal_measure_l I hZF hω hV hl hj hN hc hκk hP
-  exact_pack ⟨ω, κ, U, hω, ed_critical_omega_l I hZF hω hj (v_transitive_l I hV) hN hc,
-    hακ, hκδ, ed_cardinal_l I hZF hc.ordinal hu hp complete, hu, hp, complete, normal⟩
+  exact_pack ⟨ω, κ, U, hω, by balance [ed_critical_omega_l, v_transitive_l] ,
+    hακ, hκδ, by balance [ed_cardinal_l, hc.ordinal] , hu, hp, complete, normal⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

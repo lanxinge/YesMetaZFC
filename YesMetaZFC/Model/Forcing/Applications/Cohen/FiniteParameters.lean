@@ -140,12 +140,12 @@ private theorem cr_seq_sat_l (Z : M.Models ZF) {d k} (ρ : Env M d)
     fn0_sat_l Z.1, Definitional.Term.eval_newest, Definitional.Term.eval_weaken, cr_conj_sat_l]
   constructor
   · rintro ⟨⟨a, na, f⟩, rows⟩
-    refine ⟨⟨a, na, fn0_function_l (ZF.modelsKP Z) f⟩, fun i => ?_⟩
+    refine ⟨⟨a, na, by balance [fn0_function_l]⟩, fun i => ?_⟩
     have row := rows _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
     simpa only [Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, num_sat_l, entry_sat_l M Z.1,
       Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using row
   · rintro ⟨⟨a, na, f⟩, rows⟩
-    refine ⟨⟨a, na, fn0_of_function_l (ZF.modelsKP Z) f⟩, fun φ hφ => ?_⟩
+    refine ⟨⟨a, na, by balance [fn0_of_function_l]⟩, fun φ hφ => ?_⟩
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hφ
     simpa only [Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, num_sat_l, entry_sat_l M Z.1,
       Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using rows i

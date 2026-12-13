@@ -19,15 +19,15 @@ variable {ℳ : Structure.{0, 0, 0, x} ℒ}
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion PureNaturalRelations.interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (PureNaturalRelations.functional hℳ)
 
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) :=
-  expansion_realizes (PureNaturalRelations.functional hℳ)
+theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+  balance [expansion_realizes]
 
 /-- 第二轮新增关系不会改变第一轮关系的原正文。 -/
 theorem inherited_definition_correct (hℳ : Theory.Models ℳ theory)
     {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureRoundOneRelations.Primitive symbol)
     (args : Values (expansion hℳ).model.Carrier (Nonlogical.BasicSetTheory.signature.relDomain symbol)) :
     (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) := by
-  balance [realizes_definition, expansion, realizes, PureNaturalRelations.inherited_graph_equation]
+  balance [realizes_definition, realizes, PureNaturalRelations.inherited_graph_equation]
 
 theorem minimum_of_wellOrder (hℳ : Theory.Models ℳ theory)
     (relation carrier subset output : Carrier ℳ)

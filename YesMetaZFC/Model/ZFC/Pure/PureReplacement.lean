@@ -42,7 +42,7 @@ theorem mapping_exists (hℳ : Theory.Models ℳ theory) {parameters : SortConte
     (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (schema body) (parameterEnv args source)
     (fun input hInput => by
       obtain ⟨output,hOutput⟩ := hTotal input hInput
-      exact ⟨output,(schema_correct hℳ body args input output source).mpr hOutput⟩)
+      exact ⟨output,by balance [Iff.mpr, schema_correct]⟩)
     (fun input hInput first second hFirst hSecond => hUnique input hInput first second
       ((schema_correct hℳ body args input first source).mp hFirst) ((schema_correct hℳ body args input second source).mp hSecond))
     (fun input output hInput hOutput => hTarget input hInput output ((schema_correct hℳ body args input output source).mp hOutput))

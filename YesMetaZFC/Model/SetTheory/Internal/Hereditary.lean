@@ -30,10 +30,10 @@ theorem smem_ext_l (hX : M.TransitiveSet X) (hE : Extensional M) : Extensional L
   constructor
   · intro hx
     let y : (L).Domain := ⟨x, hX a.val a.property x hx⟩
-    exact (smem_member_l I hM hR y b).mp ((h y).mp ((smem_member_l I hM hR y a).mpr hx))
+    balance [Iff.mp, smem_member_l, ((h y).mp ((smem_member_l I hM hR y a).mpr hx))]
   · intro hx
     let y : (L).Domain := ⟨x, hX b.val b.property x hx⟩
-    exact (smem_member_l I hM hR y a).mp ((h y).mpr ((smem_member_l I hM hR y b).mpr hx))
+    balance [Iff.mp, smem_member_l, ((h y).mpr ((smem_member_l I hM hR y b).mpr hx))]
 
 end YesMetaZFC.SetTheory.Internal
 

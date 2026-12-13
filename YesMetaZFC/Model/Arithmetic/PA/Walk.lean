@@ -27,7 +27,7 @@ theorem prefix_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
 theorem zero_end_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     {E : D → D → D → Prop} {x y : D} (h : walk_l E x (zero_l ℳ) y) : y = x := by
   obtain_dep ⟨b, c, ⟨_, rfl, h₀⟩, hy, _⟩ := h
-  exact Beta.unique_m hPA hy h₀
+  balance [Beta.unique_m]
 
 theorem last_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
     {E : D → D → D → Prop} {x n y : D} (h : walk_l E x (succ_l n) y) :

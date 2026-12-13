@@ -45,7 +45,7 @@ theorem il_rel_data0_iff_l {ω c X R κ H E t A U a F p B T j : M.Domain}
     have orig := (rp_model0_iff_l kp).mp model
     refine_pack ⟨ft,bnd,fun x xκ => (onto x (src.2.2.2 x κ xκ).1 xκ).imp fun _ h => h.2,
       (rt_traces0_iff_l Z ft).mp sets,rul0_iff_l.mp measure,(rt_traces0_iff_l Z ft).mp trace,
-      (rc_family0_iff_l Z src.2.1 ext ft bnd).mp family,orig,elem,fun x y => ⟨?_,?_⟩⟩
+      by balance [Iff.mp, rc_family0_iff_l, src.2.1] ,orig,elem,fun x y => ⟨?_,?_⟩⟩
     · intro xy
       have h := fj.bound_l xy
       exact ⟨h.1,(rows x h.1 y h.2).mp xy⟩
@@ -54,7 +54,7 @@ theorem il_rel_data0_iff_l {ω c X R κ H E t A U a F p B T j : M.Domain}
   · rintro ⟨ft,dom,onto,sets,measure,trace,family,model,elem,rows⟩
     refine ⟨⟨ft,fun s _ x _ => dom s x,fun x _ h => (onto x h).imp fun s sx => ⟨(ft.bound_l sx).1,sx⟩,
       (rt_traces0_iff_l Z ft).mpr sets,rul0_iff_l.mpr measure,(rt_traces0_iff_l Z ft).mpr trace,
-      (rc_family0_iff_l Z src.2.1 ext ft dom).mpr family,(rp_model0_iff_l kp).mpr model,
+      by balance [Iff.mpr, rc_family0_iff_l, src.2.1] ,(rp_model0_iff_l kp).mpr model,
       fn0_of_function_l kp elem.1.1,fun x hx y _ => (rows x y).trans (and_iff_right hx)⟩,elem⟩
 
 /-- 原后继的商载体是可数代表族的实际满射像。 -/
@@ -96,7 +96,7 @@ private theorem il_comp0_read_l {X B Y j i k : M.Domain} (j₀ : Fn0_d X B j) (i
     obtain_dep ⟨y,_,xy⟩ := j₀.2.1 x (h.1.bound_l xz).1
     exact ⟨y,xy,(h.value_l j₀ i₀ xy).mp xz⟩
   · rintro ⟨y,xy,yz⟩
-    exact (h.value_l j₀ i₀ xy).mpr yz
+    balance [Iff.mpr, h.value_l]
 
 end
 
@@ -124,7 +124,7 @@ theorem il_succ0_archive_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain
   obtain_dep ⟨data,map⟩ := (il_rel_data0_iff_l Z src ext).mpr power
   have ht : Rp_model_d I (u 1) X (u 4) R (u 5) (u 6) (u 7) (u 8) (u 9) := by
     obtain_dep ⟨_,_,_,_,_,_,_,model,_,_⟩ := data
-    exact (rp_model0_iff_l kp).mp model
+    balance [Iff.mp, rp_model0_iff_l]
   have sizeB := data.countable_l Z hw sizeX
   have sizeY := ZF.ordinal_image_bound_l I Z (hw.isOrdinal kp) sizeB bij.1.1 bij.2
   obtain_dep ⟨J₁,K₁,T₁,U₁,j₁,k₁,t₁,u₁,chart⟩ := (smap_chart_iff_l Z hw prod ops codes src ht.code sizeX sizeB).mp map
@@ -164,8 +164,7 @@ theorem il_succ0_iff_l {ω L C P c X R κ J H a₀ B₀ T₀ j₀ : M.Domain} (h
   constructor
   · rintro ⟨q,E,t,A,U,a,F,p,B,T,j,ν,gen,power,target,bij,rename,comp⟩
     let u : Fin 12 → M.Domain := fun i => [q,E,t,A,U,a,F,p,B,T,j,ν].get i
-    exact ⟨u,il_succ0_archive_l Z hw src ext prod ops codes sizeX
-      gen power target bij rename comp⟩
+    exact ⟨u,by balance [il_succ0_archive_l]⟩
   · rintro ⟨u,v,_,h⟩
     balance [h.read_l]
 

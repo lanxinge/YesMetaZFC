@@ -223,7 +223,7 @@ theorem Cl_stage_run_d.tape_stage_l {ω Ω z E S F α T Q G H As L i r s : M.Dom
     ∀ l q, Rd_entry_d l q Q → ∃ c Y R, Rd_entry_d l Y (w 3) ∧ Rd_entry_d i c q ∧ Smem_d I c Y R := by
   obtain_dep ⟨_,valid⟩ := h.native_l CM wf hw roots
   obtain_dep ⟨rows,δ,a,en,onto,charts⟩ := cl_tape_stage_native_l K valid run ir slots pre
-  exact_pack ⟨(cl_countable_rows_iff_l CM wf hw roots).mp rows,δ,a,fn0_function_l K en,
+  exact_pack ⟨by balance [Iff.mp, cl_countable_rows_iff_l] ,δ,a,fn0_function_l K en,
     (fun x => ⟨fun hx => (onto x hx).imp fun _ hn => hn.2,fun ⟨_,entry⟩ => (en.bound_l entry).2⟩),charts⟩
 
 /-- 背景运行与传递条件使用同一个到期任务判据。 -/

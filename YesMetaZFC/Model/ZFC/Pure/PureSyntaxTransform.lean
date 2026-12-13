@@ -44,7 +44,7 @@ theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortCont
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ relations hℳ (state.eval env) symbol (args.eval env) := by
   revert symbol
-  refine atom_m selected env (replace state) (relations hℳ (state.eval env)) ?_ ?_ ?_
+  refine_balance [atom_m selected]
   · rfl
   · rfl
   · intro args
@@ -92,14 +92,14 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (state output : Carrier �
     rw [PureNaturalTuple.eval hℳ]
     rfl
   · apply (PredicateExpansion.expand_correct replace (relations hℳ) (replace_correct hℳ) _ _ _).trans
-    exact PredicateExpansion.evaluate_applyTemplate (relations hℳ state) _ _ _
+    balance [PredicateExpansion.evaluate_applyTemplate]
 
 theorem body_mono (hℳ : Theory.Models ℳ theory) (first second : Carrier ℳ)
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second) (output : Carrier ℳ) :
     PureLeastFixedPoint.Holds body .nil first output → PureLeastFixedPoint.Holds body .nil second output := by
   intro h
   obtain_dep ⟨a0,a1,a2,a3,a4,a5,a6,hEq,h⟩ := (body_correct hℳ first output).mp h
-  exact (body_correct hℳ second output).mpr ⟨a0,a1,a2,a3,a4,a5,a6,hEq,condition_mono hℳ hSubset a0 a1 a2 a3 a4 a5 a6 h⟩
+  exact (body_correct hℳ second output).mpr ⟨a0,a1,a2,a3,a4,a5,a6,hEq,by balance [condition_mono]⟩
 
 theorem condition_bounded (hℳ : Theory.Models ℳ theory) (state a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ)
     (h : Condition hℳ state a0 a1 a2 a3 a4 a5 a6) : ∀ field, field ∈ [a0,a1,a2,a3,a4,a5,a6] → membership ℳ field (omega hℳ) := by
@@ -165,13 +165,13 @@ theorem graph_correct (hℳ : Theory.Models ℳ theory) (a0 a1 a2 a3 a4 a5 a6 : 
   change (∃ candidate, _ ∧ _) ↔ _
   constructor
   · rintro ⟨candidate,hCandidate,h⟩
-    have hCandidate' : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons candidate .nil)) := (applyTemplate_satisfies _ _ _).mp hCandidate
+    have hCandidate' : (PureLeastFixedPoint.graph body).satisfies (templateEnv (.cons candidate .nil)) := by balance [Iff.mp, applyTemplate_satisfies]
     have h' : query.satisfies (templateEnv (.cons candidate (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))))) := (applyTemplate_satisfies _ _ _).mp h
     exact state_unique hℳ hCandidate' ▸ (query_correct hℳ candidate a0 a1 a2 a3 a4 a5 a6).mp h'
   · intro h
     refine ⟨state hℳ,?_,?_⟩
-    · exact (applyTemplate_satisfies _ _ _).mpr (state_graph hℳ)
-    · exact (applyTemplate_satisfies _ _ _).mpr ((query_correct hℳ _ a0 a1 a2 a3 a4 a5 a6).mpr h)
+    · balance [Iff.mpr, applyTemplate_satisfies, state_graph]
+    · balance [Iff.mpr, applyTemplate_satisfies, query_correct]
 
 theorem dependencies_covered : formulaCovered PureSyntaxStage.functionCovered PureSyntaxStage.relationCovered step = true := by
   -- 交给内核计算有限布尔检查，避免 elaborator 重复展开整张变换语法。

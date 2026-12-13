@@ -88,7 +88,7 @@ theorem image_gset_l {B R z 𝒟 : M.Domain} {H : N.Domain} {G : M.Domain → Pr
   · intro x y hx hy xy
     obtain ⟨p,hp,rfl⟩ := (values x).mp hx
     obtain ⟨q,hq,rfl⟩ := (full B y).mp hy
-    exact (values (j q)).mpr ⟨q,generic.upward p q hp hq ((entry p q R).mpr xy),rfl⟩
+    exact (values (j q)).mpr ⟨q,by balance [generic.upward, Iff.mpr, entry] ,rfl⟩
   · intro x y hx hy
     obtain ⟨p,hp,rfl⟩ := (values x).mp hx
     obtain ⟨q,hq,rfl⟩ := (values y).mp hy

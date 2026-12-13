@@ -25,7 +25,7 @@ theorem image_cofinal_sequence_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE : M.
   have foundation := fun (X : M.Domain) => KP.mem_minimal_exists_d t (set := X)
   have cofinal := image_cofinal_subset_l e ei ef ZN.1 foundation (cf.range_isCofinalSubset ZN.1 rR)
   have vals : M.IsOrdinalValuedSequence J (e f) (e ν) :=
-    ⟨⟨image_ordinal_l e ei ef ZN.1 foundation cf.isIncreasing.1.1.1,fE.1,fE.2.1⟩,
+    ⟨⟨by balance [image_ordinal_l, ZN.1, cf.isIncreasing.1.1.1] ,fE.1,fE.2.1⟩,
       fun _ _ _ hx => cofinal.1.1.mem (fE.output_mem_of_pairMember hx)⟩
   have inc : M.IsIncreasingOrdinalSequence J (e f) (e ν) := by
     refine ⟨vals,fun i hi j hj ij x y ix jy => ?_⟩
@@ -64,6 +64,6 @@ theorem image_regular_down_l {N : Structure.{v}} (ZN : N.Models ZF) (ZE : M.Mode
     have bi' := image_injection_l (hEN := ZE.1) (hPN := KP.exists_pair t) e ei ef bi.1
     exact reg.isCardinal.2 _ (em.mpr νκ)
       (ZF.equinumerous_of_cardinalLessOrEqual ZE J ⟨_,ai'⟩ ⟨_,bi'⟩)
-  · exact (reg.2.2 (e ν) ⟨e f,image_cofinal_sequence_l ZN ZE e ei ef cf⟩).imp (fun h => ei h) (fun h => em.mp h)
+  · exact (reg.2.2 (e ν) ⟨e f,by balance [image_cofinal_sequence_l]⟩).imp (fun h => ei h) (fun h => em.mp h)
 
 end YesMetaZFC.Model.Forcing.Internal

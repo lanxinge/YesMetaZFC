@@ -92,7 +92,7 @@ theorem tg_rigid_assemble_l (kernel : Tg_kernel_d M)
     · let f : Fin 12 → Term 29 := fun i => [.bound 0,.bound 1,.bound 13,.bound 14,.bound 21,.bound 22,
         .bound 23,.bound 24,.bound 25,.bound 26,.bound 27,.bound 28].get i
       change Formula.satisfies ξ (tg_query_base0_m.bind f)
-      apply (Formula.satisfies_bind ξ f tg_query_base0_m).mpr
+      refine_balance [Iff.mpr, Formula.satisfies_bind]
       apply (Formula.closed_env_l tg_query_base0_m tg_query_base0_closed_l ?_).mp
         ((tg_query_row_iff_l _).mp queries).1
       funext i

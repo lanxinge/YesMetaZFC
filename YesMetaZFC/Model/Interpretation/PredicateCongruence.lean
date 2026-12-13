@@ -16,13 +16,13 @@ theorem evaluate_congr (first second : Relations 𝒩)
   induction body with
   | falsum => rfl
   | truth => rfl
-  | rel symbol args => exact hSame symbol _
+  | rel symbol args => balance [hSame]
   | equal left right => rfl
-  | neg body ih => exact not_congr (ih env)
+  | neg body ih => balance [not_congr, ih]
   | conj left right ihLeft ihRight => exact and_congr (ihLeft env) (ihRight env)
-  | disj left right ihLeft ihRight => exact or_congr (ihLeft env) (ihRight env)
-  | imp left right ihLeft ihRight => exact imp_congr (ihLeft env) (ihRight env)
-  | iff left right ihLeft ihRight => exact iff_congr (ihLeft env) (ihRight env)
+  | disj left right ihLeft ihRight => balance [or_congr, ihLeft, ihRight]
+  | imp left right ihLeft ihRight => balance [imp_congr, ihLeft, ihRight]
+  | iff left right ihLeft ihRight => balance [iff_congr, ihLeft, ihRight]
   | forallE sort body ih => exact forall_congr' (fun value => ih (env.pushBound value))
   | existsE sort body ih => exact exists_congr (fun value => ih (env.pushBound value))
 end YesMetaZFC.Automation.PredicateExpansion

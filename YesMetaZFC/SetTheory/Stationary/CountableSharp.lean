@@ -148,7 +148,7 @@ theorem Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
       ((delta0_image_l e ei ef (oc_club_delta_l (.bound 0 : Term 2) (.bound 1)) ρ).mp
         ((oc_club_sat_l ρ (.bound 0) (.bound 1)).mpr club))
   have tasksN : Cr_task_domain_d K (e ω) (e A) (e J) :=
-    ⟨e C,e Q,e T,image_scode_l e ei ef z zN hw hwN family.codes,image_fseq_l z zN e ei ef hw hwN family.params,
+    ⟨e C,e Q,e T,image_scode_l e ei ef z zN hw hwN family.codes,by balance [image_fseq_l, family.params] ,
       image_product_l e ei ef family.labels,image_product_l e ei ef family.domain⟩
   have rN x (hx : N.mem x (e A)) : Fn0_d (e ω) (e ω) x := by
     obtain ⟨y,hy,rfl⟩ := (ef A x).mp hx
@@ -158,14 +158,14 @@ theorem Cr_sharp_at_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
         ((fn0_sat_l z.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr (funA y hy)))
   exact_pack ⟨e S,e X,e c,e R,e J,hwN,em.mpr above,
     real_tc_image_l kp zN.1 e ei ef (hw.transitive kp) funA neA tc,rN,
-    neA.elim (fun x hx => ⟨e x,em.mpr hx⟩),ja_value_image_l e ei ef lev,image_smem_l e ei ef kp kN src,tasksN,clubN,
+    neA.elim (fun x hx => ⟨e x,em.mpr hx⟩),ja_value_image_l e ei ef lev,by balance [image_smem_l] ,tasksN,clubN,
     image_function_l e ei ef en,(bp_inc_image_l z zN e ei ef en od (fun x hx => od.mem (club.1.1 x hx))).mp inc,bpN,indN⟩
 
 theorem Cr_sharp_club_d.image_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
     (ei : Function.Injective e) (ef : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
     {ω A δ D : M.Domain} (h : Cr_sharp_club_d z ω A δ D) : Cr_sharp_club_d zN (e ω) (e A) (e δ) (e D) := by
   obtain_dep ⟨H,g,h⟩ := h
-  exact ⟨e H,e g,Cr_sharp_at_d.image_l z zN e ei ef h⟩
+  exact ⟨e H,e g,by balance [Cr_sharp_at_d.image_l]⟩
 
 /-- 反向只需要短层的种子与 club 枚举属于原模型。层、任务域和蓝图都在原模型内重新构造，
     随后由原真值运输识别其像。 -/
@@ -202,7 +202,7 @@ theorem cr_sharp_reflect_l (zN : N.Models ZF) (e : M.Domain → N.Domain)
   subst c' R'
   obtain_dep ⟨C,Q,S₀,P,T,J,L,F,family⟩ := mc_family_exists_l z hw δ c X A A
   have tN : Cr_task_domain_d K (e ω) (e A) (e J) :=
-    ⟨e C,e Q,e T,image_scode_l e ei ef z zN hw hw' family.codes,image_fseq_l z zN e ei ef hw hw' family.params,
+    ⟨e C,e Q,e T,image_scode_l e ei ef z zN hw hw' family.codes,by balance [image_fseq_l, family.params] ,
       image_product_l e ei ef family.labels,image_product_l e ei ef family.domain⟩
   have eq := tN.unique_l zN.1 tasks'
   subst J'

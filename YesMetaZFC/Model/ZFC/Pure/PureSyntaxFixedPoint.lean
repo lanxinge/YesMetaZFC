@@ -67,7 +67,7 @@ theorem tuple_injective (hℳ : Theory.Models ℳ theory) {first second : Kind} 
   have hOuter := pair_injective hℳ hEqual
   have hDepth := pair_injective hℳ hOuter.2
   have hTail := pair_injective hℳ hDepth.2
-  exact ⟨tag_injective hℳ (first := first) (second := second) hOuter.1, hDepth.1, hTail⟩
+  exact ⟨by balance [tag_injective, hOuter.1] , hDepth.1, hTail⟩
 
 theorem equation (hℳ : Theory.Models ℳ theory) (kind : Kind) (depth length code : Carrier ℳ) :
     membership ℳ (tuple hℳ kind depth length code) (state hℳ) ↔ Condition hℳ (state hℳ) kind depth length code := by
@@ -132,7 +132,7 @@ theorem graph2_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (depth co
     have h := (query2_correct hℳ kind candidate depth code).mp hMember
     exact state_unique hℳ hCandidate ▸ h
   · intro hMember
-    exact ⟨state hℳ,state_graph hℳ,(query2_correct hℳ kind _ depth code).mpr hMember⟩
+    exact ⟨state hℳ,state_graph hℳ,by balance [Iff.mpr, query2_correct]⟩
 
 theorem graph3_correct (hℳ : Theory.Models ℳ theory) (depth length code : Carrier ℳ) :
     graph3.satisfies (templateEnv (.cons depth (.cons length (.cons code .nil)))) ↔
@@ -145,6 +145,6 @@ theorem graph3_correct (hℳ : Theory.Models ℳ theory) (depth length code : Ca
     have h := (query3_correct hℳ candidate depth length code).mp hMember
     exact state_unique hℳ hCandidate ▸ h
   · intro hMember
-    exact ⟨state hℳ,state_graph hℳ,(query3_correct hℳ _ depth length code).mpr hMember⟩
+    exact ⟨state hℳ,state_graph hℳ,by balance [Iff.mpr, query3_correct]⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSyntaxFixedPoint

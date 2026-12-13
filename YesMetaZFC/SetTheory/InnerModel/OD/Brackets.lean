@@ -47,8 +47,8 @@ noncomputable def Ob_ext_d (A x : M.Domain) : Prop := ∃ n, ∃ φ : BinarySche
 
 theorem ob_source_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
     (hρ : ∀ i, M.IsOrdinal (ρ.bound i)) {A x} (h : ∀ y, φ.denote ρ A y ↔ y = x) : Ob_d A x := by
-  let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  exact (ob_decode_l I hZF.1).mpr (od_graph_exists_l hZF I φ ρ hρ h)
+  balance [Iff.mpr, ob_decode_l, hZF.1, od_graph_exists_l, kpair_interpretation_l, KP.exists_pair,
+    ZF.modelsKP]
 
 /-- 包括非标准模型在内，固定 A 的内部定义仍对应标准原公式。 -/
 theorem ob_iff_external_l (hZF : M.Models ZF) {A x : M.Domain} : Ob_d A x ↔ Ob_ext_d A x := by

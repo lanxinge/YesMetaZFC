@@ -154,22 +154,21 @@ theorem intrinsic_zfc_graph_condition_delta0
     {bound free : SetContext}
     (proofCode conclusion : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (intrinsic_zfc_graph.condition proofCode conclusion) :=
-  intrinsic_zfc_graph.delta0 proofCode conclusion
+      (intrinsic_zfc_graph.condition proofCode conclusion) := by balance [intrinsic_zfc_graph.delta0]
 
 theorem intrinsic_zfc_graph_condition_sigma1
     {bound free : SetContext}
     (proofCode conclusion : SetTerm bound free) :
     Formula.IsSigma1 set_levy_bound
-      (intrinsic_zfc_graph.condition proofCode conclusion) :=
-  intrinsic_zfc_graph.condition_sigma1 proofCode conclusion
+      (intrinsic_zfc_graph.condition proofCode conclusion) := by
+  balance [intrinsic_zfc_graph.condition_sigma1]
 
 theorem intrinsic_zfc_graph_condition_pi1
     {bound free : SetContext}
     (proofCode conclusion : SetTerm bound free) :
     Formula.IsPi1 set_levy_bound
-      (intrinsic_zfc_graph.condition proofCode conclusion) :=
-  intrinsic_zfc_graph.condition_pi1 proofCode conclusion
+      (intrinsic_zfc_graph.condition proofCode conclusion) := by
+  balance [intrinsic_zfc_graph.condition_pi1]
 
 /-! ## 固定表实例 -/
 
@@ -192,8 +191,8 @@ theorem intrinsic_zfc_graph_logical_transcript_condition
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       IntrinsicVerifier.checked_verifier.sequence_condition
         (standard_sequence (rows.map logical_transcript_row_formula_code))
-        (standard_sequence (rows.map logical_transcript_row_certificate_code)) :=
-  intrinsic_zfc_logical_transcript_condition rows hNonempty
+        (standard_sequence (rows.map logical_transcript_row_certificate_code)) := by
+  balance [intrinsic_zfc_logical_transcript_condition]
 
 /-- 对象句子的普通内在可证性谓词。 -/
 noncomputable def intrinsic_zfc_provability (formula : SetSentence) : SetSentence :=

@@ -57,7 +57,7 @@ theorem exists_closure (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) 
       have hInput := (hIteration.2.1 input).mpr ⟨member,hPair⟩
       have hValue := (PureRelationFunctions.application_spec hIteration.1 ((hIteration.2.1 input).mp hInput) _).mp
         (((PureDifferenceStage.realizes hℳ).function .application (.cons sequence (.cons input .nil)) _).mpr rfl)
-      have hEqual : member = value hℳ sequence input := hIteration.1.2 input member _ hPair hValue
+      have hEqual : member = value hℳ sequence input := by balance [hIteration.1.2]
       exact ⟨input,hInput,hEqual ▸ hElement⟩
     · rintro ⟨input,hInput,hElement⟩
       have hValue := (PureRelationFunctions.application_spec hIteration.1 ((hIteration.2.1 input).mp hInput) _).mp
@@ -110,7 +110,7 @@ theorem functional (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) :
     ∃ output, graph.satisfies (templateEnv (.cons output (.cons source .nil))) ∧
       ∀ other, graph.satisfies (templateEnv (.cons other (.cons source .nil))) → other = output := by
   obtain_dep ⟨output,hOutput⟩ := exists_closure hℳ source
-  exact ⟨output,(graph_correct hℳ source output).mpr hOutput,
+  exact ⟨output,by balance [Iff.mpr, graph_correct] ,
     fun other hOther => unique hℳ ((graph_correct hℳ source other).mp hOther) hOutput⟩
 
 theorem dependencies_covered : formulaCovered PureArithmeticStage.functionCovered

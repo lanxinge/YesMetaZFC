@@ -357,9 +357,9 @@ theorem arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
         | bound i =>
           obtain_dep ⟨k, _⟩ := i
           match k with
-          | 0 => exact hv _ _ hcα
-          | 1 => exact hv _ _ hcξ
-          | 2 => exact hv _ _ hcn
+          | 0 => balance [hv]
+          | 1 => balance [hv]
+          | 2 => balance [hv]
           | _ + 3 => exact hAFVal
       have hFrc' : Forces_d K B_η R_η B_η arr_mem_m σM q :=
         (forces_env_l (B := B_η) (R := R_η) (z := B_η) hK.1 arr_mem_m arr_mem_m_freeClosed
@@ -382,9 +382,9 @@ theorem arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
         | bound i =>
           obtain_dep ⟨k, _⟩ := i
           match k with
-          | 0 => exact hv _ _ hcα
-          | 1 => exact hv _ _ hcξ
-          | 2 => exact hv _ _ hcn
+          | 0 => balance [hv]
+          | 1 => balance [hv]
+          | 2 => balance [hv]
           | _ + 3 => exact hAFVal
       have hMemM : Formula.satisfies ξM arr_mem_m :=
         (arr_mem_sat_l hEKext J ξM).mpr ⟨f', B_f, hAFMem, hf'ξ, hx⟩
@@ -406,7 +406,7 @@ theorem arr_row_eval_eq_l {K : Structure.{u}} (hK : K.Models ZF)
         ⟨hrP.1, hrP.2, hrr₀⟩ hr₀F
       let ηD : Env K 4 := (((⟨Fin.elim0, fun _ => B_η⟩ : Env K 0).push B_η).push R_η).push c_α |>.push τ
       let ψDense : UnarySchema 4 := {
-        code := closedₛ[⟨entry_m_freeClosed _ _ _ rfl rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩] .existsE (.conj (entry_m (.bound 3) .newest (.bound 2))
+        code := closedₛ[⟨entry_m_freeClosed _ _ _ rfl rfl rfl, by balance [below_m_freeClosed, Eq.refl]⟩] .existsE (.conj (entry_m (.bound 3) .newest (.bound 2))
           (below_m (.bound 5) (.bound 4) (.bound 5) (.bound 1) .newest)) }
       have hψDense u : ψDense.denote ηD u ↔ ∃ q, Entry_d K c_α q τ ∧ Below_d K B_η R_η B_η u q := by
         simp only [schema_eval, ψDense, ηD, Formula.satisfies_exists_iff,
@@ -587,9 +587,9 @@ theorem arr_row_force_predense_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           | bound i =>
             obtain_dep ⟨k, _⟩ := i
             match k with
-            | 0 => exact hv _ _ hcωK
-            | 1 => exact hv _ _ hcκK
-            | 2 => exact hv _ _ hcηK
+            | 0 => balance [hv]
+            | 1 => balance [hv]
+            | 2 => balance [hv]
             | 3 => exact hAAVal
             | _ + 4 => exact hAFVal
         have hForceK' : Forces_d K (δ.bound 16) (δ.bound 15) (δ.bound 16)
@@ -649,8 +649,8 @@ theorem arr_row_force_predense_l {M : Structure.{u}} (hZFC : M.Models ZFC)
             (δ.bound 2) |>.push (δ.bound 3)
         let ψP : UnarySchema 4 := {
           code := closedₛ[⟨(Formula.extensionalEq_freeClosed_iff _ _).mpr ⟨rfl, rfl⟩,
-            below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-            (Formula.existsMem_freeClosed _ _).mpr ⟨rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩⟩] .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
+            by balance [below_m_freeClosed, Eq.refl] ,
+            (Formula.existsMem_freeClosed _ _).mpr ⟨rfl, by balance [below_m_freeClosed, Eq.refl]⟩⟩] .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
             (.disj (below_m (.bound 4) (.bound 3) (.bound 4) .newest (.bound 1))
               (Formula.existsMem (.bound 2) (below_m (.bound 5) (.bound 4) (.bound 5) (.bound 1) .newest))) }
         have hψP v : ψP.denote ηP v ↔ v ≠ δ.bound 16 ∧
@@ -685,7 +685,7 @@ theorem arr_row_force_predense_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           refine ⟨fun hx => hV₀Sub x hx, fun hx => ?_⟩
           obtain ⟨α, hακ, rfl⟩ := (he (δ.bound 11) x).mp hx
           obtain_dep ⟨c_α, hcα, _, _⟩ := zf_check_l K hK he₀K α
-          exact (hV₀Pt α hακ).mpr ⟨c_α, a, hcα, hτ₀Cov α hακ c_α hcα a haAp, haU⟩
+          exact (hV₀Pt α hακ).mpr ⟨c_α, a, hcα, by balance [hτ₀Cov] , haU⟩
         have heκMem : EK.mem (e (δ.bound 11)) (ζ.bound 1) :=
           (ns_nice_fam_name_val_l L hK hU he₀U hFamK hAnVal (e (δ.bound 11))).mpr
             ⟨δ.bound 12, τ₀, he₀η', hτ₀F, hV₀Eq ▸ hV₀Val⟩

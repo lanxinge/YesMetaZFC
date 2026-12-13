@@ -58,11 +58,11 @@ theorem rule_ranked (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
       ∀ premise ∈ rule.premises, ∃ child : Row (𝒩.Carrier .set), Natural 𝒩 child ∧
         Value 𝒩 child = exprValue 𝒩 values premise ∧ mem 𝒩 child.input head.input := by
   obtain_dep ⟨head, he, hChildren⟩ := ranked rule hRule
-  refine ⟨head.map (exprValue 𝒩 values), map_natural h𝒩 values hv head, ?_, ?_⟩
+  refine ⟨head.map (exprValue 𝒩 values), by balance [map_natural] , ?_, ?_⟩
   · rw [value_map, he]
   · intro premise hp
     obtain_dep ⟨child, hc, hd⟩ := hChildren premise hp
-    refine ⟨child.map (exprValue 𝒩 values), map_natural h𝒩 values hv child, ?_, ?_⟩
+    refine ⟨child.map (exprValue 𝒩 values), by balance [map_natural] , ?_, ?_⟩
     · rw [value_map, hc]
     · simpa only [Row.map_input] using below_value h𝒩 values hv hd
 

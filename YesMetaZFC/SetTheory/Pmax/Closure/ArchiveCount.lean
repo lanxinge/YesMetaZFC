@@ -34,8 +34,8 @@ theorem cl_archive_early_count_l {ω Ω z δ a p d W S κ J Q : M.Domain}
     obtain_dep ⟨f,fw,ff⟩ := (ord.2.2.2 k (work.transitive δ δW k hk) (ord.2.2.1.mem hk)).mp hk
     exact ⟨f,fw,(co_inj0_iff_l K).mp ff⟩
   obtain_dep ⟨A,C,square,packing⟩ := co_ad_nat_index_l Z work.kp sep e ei full nw hw
-  have prod : M.IsCartesianProduct I A.val ω ω :=
-    image_product_l e ei full ((oc_grid_read_l work.kp.1 (KP.exists_pair work.kp)).mp square)
+  have prod : M.IsCartesianProduct I A.val ω ω := by
+    balance [image_product_l, Iff.mp, oc_grid_read_l, work.kp.1, KP.exists_pair, work.kp]
   have num : M.IsSetInjectionFromTo I C.val A.val ω := image_injection_l e ei full packing
   obtain_dep ⟨g,gw,gf⟩ := co_hc_root_count_l Z P work.model work.transitive work.kp ωW hc
   have count := co_history_rows_counted_l Z wf hw zero work.model work.transitive work.kp

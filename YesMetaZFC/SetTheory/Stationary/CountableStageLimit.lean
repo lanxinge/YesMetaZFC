@@ -38,8 +38,8 @@ theorem fe_stage_family_l (hE : E.Models ZF) {A C q J D F : E.Domain}
       exact hE.1.eq_of_same_members X Y (fun x => (stage x).trans (stage' x).symm)) (by
         intro i X _ hx
         obtain_dep ⟨_,_,stage⟩ := (read i X).mp hx
-        exact (power X).mpr (stage.subset_l quot))
-  refine ⟨B,T,power,fn0_of_function_l (ZF.modelsKP hE) table,fun i X => (graph i X).trans ?_⟩
+        balance [Iff.mpr, power, stage.subset_l])
+  refine ⟨B,T,power,by balance [fn0_of_function_l] ,fun i X => (graph i X).trans ?_⟩
   rw [read]
   exact ⟨And.right,fun h => ⟨h.elim (fun _ h => (fn.bound_l h.1).1),h⟩⟩
 
@@ -97,7 +97,7 @@ theorem ct_stage_limit_l (hZF : M.Models ZF) (hE : E.Models ZF)
     have imageSub {Q Q' : M.Domain} (sub : M.MemberSubset Q Q') : E.MemberSubset (e Q) (e Q') := by
       intro x hx
       obtain ⟨a,ha,rfl⟩ := (full Q x).mp hx
-      exact (image_member_l e inj full).mpr (sub a ha)
+      balance [Iff.mpr, image_member_l, sub]
     have compare (he : M.MemberSubset δ ε) : E.MemberSubset Y Z := by
       balance [sy.mono_l, imageSub, small.mono_l, ZF.v_mono_l]
     rcases (v_ordinal_l I rank).wellOrder.linear.compare δ (bound i δ eδ) ε (bound j ε eε) with eq | lt | gt

@@ -105,16 +105,14 @@ private theorem delay_m (c : code_m) (x a : Nat)
 private theorem stable_m (c : code_m) (x : Nat) :
     Stable_d (fun k => sim_l k (index_l c) x) (eval_l c x) := by
   induction c generalizing x with
-  | zero | succ | left | right => exact delay_m _ _ _ (pure_m _)
+  | zero | succ | left | right => balance [delay_m, pure_m]
   | pair p q hp hq =>
     apply delay_m
     unfold layer_l
     apply bind_m (hp x)
-    apply bind_m (hq x)
-    exact pure_m _
+    balance [bind_m, hq, pure_m]
   | comp p q hp hq =>
-    apply delay_m
-    exact bind_m (hq x) (hp _)
+    balance [delay_m, bind_m, hq, hp]
   | prec p q hp hq =>
     let a := fst_l x
     have step (n : Nat) : Stable_d (fun k => sim_l k (index_l (.prec p q)) (pair_l a n))

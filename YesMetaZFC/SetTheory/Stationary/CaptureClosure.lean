@@ -96,7 +96,7 @@ theorem cs_sequence_l
     refine (member r).trans ?_
     change M.mem r H ∧ φ.denote ρ r ↔ _
     rw [read]
-    exact ⟨And.right,fun ⟨v,t,s⟩ => ⟨cs_code_mem_l hZFC hω regular above hH s t,v,t,s⟩⟩
+    exact ⟨And.right,fun ⟨v,t,s⟩ => ⟨by balance [cs_code_mem_l] ,v,t,s⟩⟩
   let ψ : BinarySchema 2 := { code := closedₛ cs_edge_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 1) .newest }
   let η : Env M 2 := ⟨fun i => [ω,V].get i,fun _ => ω⟩
   have edge r s : ψ.denote η r s ↔ ∃ v w : Fin 4 → M.Domain,

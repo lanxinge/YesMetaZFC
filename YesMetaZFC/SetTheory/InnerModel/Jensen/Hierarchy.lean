@@ -91,7 +91,7 @@ theorem jh_zero_l (hM : M.Models KPi) {a Y : M.Domain}
     (ha : ∀ b, ¬ M.mem b a) (hy : Jh_value_d a Y) : ∀ t, ¬ M.mem t Y := by
   intro t ht
   obtain_dep ⟨b, hb, _⟩ := (jh_value_equation_l hM hy t).mp ht
-  exact ha b hb
+  balance [ha]
 
 theorem jh_step_le_l (hM : M.Models KPi) {X A Z C : M.Domain} (hXA : M.MemberSubset X A)
     (hX : M.mem X A) (hz : Jh_step_d X Z) (hc : Jh_step_d A C) : M.MemberSubset Z C := by
@@ -112,8 +112,8 @@ theorem jh_successor_l (hM : M.Models KPi) {a s A B : M.Domain} (ha : M.IsOrdina
     · intro ht
       obtain_dep ⟨b, hb, X, hx, Z, hz, ht⟩ := (jh_value_equation_l hM hB t).mp ht
       rcases (hs b).mp hb with hb | he
-      · exact jh_step_le_l hM (jh_value_mono_l hM (ha.transitive b hb) hx hA)
-          (jh_value_mem_l hM hb hx hA) hz hc t ht
+      · balance [jh_step_le_l, (jh_value_mono_l hM (ha.transitive b hb) hx hA),
+        (jh_value_mem_l hM hb hx hA)]
       · have he := hKP.1.eq_of_same_members b a he; subst b
         have he := jh_value_unique_l hM hx hA; subst X
         exact jh_step_unique_l hM hz hc ▸ ht

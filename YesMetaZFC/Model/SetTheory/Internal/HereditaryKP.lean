@@ -86,7 +86,7 @@ theorem mh_h_sigma1_collection_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
       let x : L₀.Domain := ⟨y.val,trB a.val a.property y.val ya⟩
       exact ⟨x,(smem_member_l I dst.1 dst.2 x a).mpr ya,rfl⟩
     · rintro ⟨x,h,rfl⟩
-      exact (smem_member_l I src.1 src.2 (i x) (i a)).mpr ((smem_member_l I dst.1 dst.2 x a).mp h)
+      balance [Iff.mpr, smem_member_l, src.1, src.2, i, ((smem_member_l I dst.1 dst.2 x a).mp h)]
   refine ⟨B₀,fun x xa => ?_⟩
   have xT := trT a.val pa x.val ((smem_member_l I src.1 src.2 x a).mp xa)
   let x₀ : L₀.Domain := ⟨x.val,tB _ xT⟩
@@ -172,7 +172,7 @@ theorem mh_h_kp_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨U,un⟩ := KP.exists_union kp a.val
     have sub : M.MemberSubset U T := fun x hx => by
       obtain_dep ⟨y,ya,xy⟩ := (un x).mp hx
-      exact tc.1 y (tc.1 a.val tc.2.1 y ya) x xy
+      balance [tc.1 y, tc.1, a.val, tc.2.1]
     let v : L.Domain := ⟨U,(hK U).mpr (ZF.hmem_of_subset_l I Z lim tc.1 sub μθ size)⟩
     refine ⟨v,fun x => (mem x v).trans ((un x.val).trans ⟨?_,?_⟩)⟩
     · rintro ⟨y,ya,xy⟩
@@ -205,8 +205,7 @@ theorem mh_h_kp_l {ω θ K c R : M.Domain} (hw : M.IsOmega ω)
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff ρ (Axioms.Schema.separationCore φ.toUnarySchema)).mpr
     intro b
-    exact (Axioms.Schema.separation_sat_iff_d ⟨b,ρ⟩ φ.toUnarySchema).mpr
-      (mh_h_separation_l CM lim hK src φ.toUnarySchema ⟨b,ρ⟩)
+    balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, mh_h_separation_l]
   | collection φ =>
     apply (Formula.satisfies_forallClosure_iff ρ (Axioms.Schema.collectionCore φ.toBinarySchema)).mpr
     intro b

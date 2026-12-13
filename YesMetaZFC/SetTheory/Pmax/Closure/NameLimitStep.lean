@@ -167,7 +167,7 @@ theorem Co_prepared_q_d.name_limit_step_l
     obtain_dep ⟨r',_,jr',cnt,saved⟩ := archives j ((dom j).mpr ⟨r,jr⟩)
     have eq := chain.2 j r' r jr' jr
     subst r'
-    exact ⟨cl_saved_exact_strength_l Z₀ wf hw U P' cnt saved,saved⟩
+    exact ⟨by balance [cl_saved_exact_strength_l] ,saved⟩
   · obtain_dep ⟨s,sk,succ,w,wD,record,ideal,U,_,sU,SU,_,zf,kf⟩ := seed
     obtain_dep ⟨p',Root,_,_,ip',_⟩ := h.row i Y L iy iL
     have eq := chain.2 i p' p ip' ⟨r,tag,rE⟩

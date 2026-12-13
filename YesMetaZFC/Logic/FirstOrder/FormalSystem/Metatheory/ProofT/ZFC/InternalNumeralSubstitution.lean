@@ -22,7 +22,7 @@ theorem exists_substitution (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   obtain_dep ⟨named, hNamed, hGraph, hTerm, _⟩ := PureSourceNumeralSyntax.quotation_exists_unique h𝒩 hInput
   exact_pack ⟨named, PureSourceInstantiation.formula 𝒩 (fun _ => named) body, hNamed,
     PureSourceInstantiation.formula_natural h𝒩 (fun _ => hNamed) body,
-    hGraph, hTerm, PureSourceInstantiation.unary_substitution h𝒩 body hNamed⟩
+    hGraph, hTerm, by balance [PureSourceInstantiation.unary_substitution]⟩
 
 theorem total_satisfies (body : SetOpenFormula [.set]) :
     (ObjectNumeralSyntax.substitutionTotal body).TrueIn 𝒩 ↔

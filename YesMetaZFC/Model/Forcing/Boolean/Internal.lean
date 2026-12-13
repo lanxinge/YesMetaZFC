@@ -50,7 +50,7 @@ theorem meet_spec_l (a b : B) (m : SG_set.{u}) :
     intro z hz
     obtain ⟨x, rfl⟩ := (SG_set.mem_sum c z).mp hz
     rw [order_mem_l 𝔹.le c hc, order_mem_l 𝔹.le c hc, order_mem_l 𝔹.le c hc]
-    exact 𝔹.le_meet_iff x a b
+    balance [𝔹.le_meet_iff]
 
 theorem imp_spec_l (a b : B) (m : SG_set.{u}) :
     BooleanZF.Imp_d sg_kpair_l (condition_set_l c) (order_set_l 𝔹.le c)
@@ -66,7 +66,7 @@ theorem imp_spec_l (a b : B) (m : SG_set.{u}) :
       exact (order_mem_l 𝔹.le c hc _ _).mp (h _ ((meet_spec_l 𝔹 c hc x a _).mpr rfl))
     · intro h z hz
       rw [(meet_spec_l 𝔹 c hc x a z).mp hz]
-      exact (order_mem_l 𝔹.le c hc _ _).mpr h
+      balance [Iff.mpr, order_mem_l, 𝔹.le]
   constructor
   · rintro ⟨hm, h⟩
     obtain ⟨x, rfl⟩ := (SG_set.mem_sum c m).mp hm
@@ -88,7 +88,7 @@ theorem boolean_model_l : BooleanZF.Boolean_d sg_kpair_l (condition_set_l c)
     refl := by
       intro a ha
       obtain ⟨a, rfl⟩ := (SG_set.mem_sum c _).mp ha
-      exact (order_mem_l 𝔹.le c hc _ _).mpr (𝔹.le_refl a)
+      balance [Iff.mpr, order_mem_l, 𝔹.le, 𝔹.le_refl]
     trans := by
       intro a b d ha hb hd h k
       obtain ⟨a, rfl⟩ := (SG_set.mem_sum c _).mp ha
@@ -106,7 +106,7 @@ theorem boolean_model_l : BooleanZF.Boolean_d sg_kpair_l (condition_set_l c)
   bot_le := by
     intro a ha
     obtain ⟨a, rfl⟩ := (SG_set.mem_sum c _).mp ha
-    exact (order_mem_l 𝔹.le c hc _ _).mpr (𝔹.bot_le a)
+    balance [Iff.mpr, order_mem_l, 𝔹.le, 𝔹.bot_le]
   meet := by
     intro a b ha hb
     obtain ⟨a, rfl⟩ := (SG_set.mem_sum c _).mp ha
@@ -135,7 +135,7 @@ theorem sup_exists_l (C : Sup_order B) (S : SG_set.{u})
   refine ⟨SG_set.mk (c a), (SG_set.mem_sum c _).mpr ⟨a, rfl⟩, ?_, ?_⟩
   · intro b hb
     obtain ⟨x, rfl⟩ := (SG_set.mem_sum c b).mp (hS b hb)
-    exact (order_mem_l C.le c hc x a).mpr (C.le_sup hb)
+    balance [Iff.mpr, order_mem_l, C.le, C.le_sup]
   · intro d hd h
     obtain ⟨x, rfl⟩ := (SG_set.mem_sum c d).mp hd
     apply (order_mem_l C.le c hc a x).mpr

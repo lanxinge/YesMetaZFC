@@ -37,7 +37,7 @@ theorem nm_labeled_wf_l (Z : M.Models ZFC) {ω κ ℓ F X C E : M.Domain}
     (fun t ht => ((ran t).mp ht).elim fun x xt => arity x t (pick x t xt))
     (fun t u tu => ((edge t u).mp tu).2.2) sample
   exact wf_of_map_l z wf fa fun x y t u xy xt yu => (edge t u).mpr
-    ⟨(fa.bound_l xt).2, (fa.bound_l yu).2, move x y t u xy (pick x t xt) (pick y u yu)⟩
+    ⟨(fa.bound_l xt).2, (fa.bound_l yu).2, by balance [move, pick]⟩
 
 /-- 在同一 club 上逐点成立的支撑边构成良基关系，函数族可以只取背景函数空间的一部分。 -/
 theorem nm_club_support_wf_l (Z : M.Models ZFC) {ω κ ℓ F S G X : M.Domain}

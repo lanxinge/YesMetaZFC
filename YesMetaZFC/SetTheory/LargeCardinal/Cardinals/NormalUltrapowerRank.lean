@@ -137,7 +137,7 @@ theorem nu_identity_limit_l (hκ : M.IsLimitOrdinal κ) (hn : Ed_nonprincipal_d 
     obtain_dep ⟨α, hα, image⟩ := (seed a).mp ha
     obtain_dep ⟨β, hβ, hαβ⟩ := hκ.2.2 α hα
     obtain_dep ⟨b, image'⟩ := nu_image_total_l I hU.1 Z β
-    exact ⟨b, (seed b).mpr ⟨β, hβ, image'⟩, (nu_image_member_l I hU.1 hU.2.1 image image').mpr hαβ⟩
+    exact ⟨b, (seed b).mpr ⟨β, hβ, image'⟩, by balance [Iff.mpr, nu_image_member_l, hU.1, hU.2.1]⟩
 
 theorem nu_identity_omega_above_l {ω : M.Domain} (hω : M.IsOmega ω) (hωκ : M.mem ω κ)
     (hκ : M.IsOrdinal κ) (hn : Ed_nonprincipal_d U) (complete : Ed_complete_d κ κ U)

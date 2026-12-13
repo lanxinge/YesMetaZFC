@@ -59,8 +59,8 @@ theorem ft_rank_graph_exists_l {m V A f : M.Domain} (rank : V_d I m V) (fn : Fn0
       exact rk_unique_l I hZF.1 rankx (eq ▸ ranky))
     (fun z α _ hα => by
       obtain_dep ⟨x, hzx, rankx⟩ := (read z α).mp hα
-      exact (ZF.rk_mem_l I hZF rankx rank).mp (fn.bound_l hzx).2)
-  exact ⟨g, fn0_of_function_l (ZF.modelsKP hZF) hg, hg.1.1,
+      balance [Iff.mp, ZF.rk_mem_l, (fn.bound_l hzx).2])
+  exact ⟨g, by balance [fn0_of_function_l] , hg.1.1,
     fun z α => (graph z α).trans (and_congr_right fun _ => read z α)⟩
 
 /-- 精确秩图规格本身恢复同定义域的实际 m 值函数性。 -/
@@ -143,7 +143,7 @@ theorem ft_rank_table_exists_l {ω m V P : M.Domain} (hω : M.IsOmega ω) (above
     (fun f _ => unique f) (fun f g _ hg => by
       obtain_dep ⟨h, hh, hhv⟩ := total f
       exact unique f h g hh hg ▸ hhv)
-  exact ⟨T, fn0_of_function_l (ZF.modelsKP Z) table,
+  exact ⟨T, by balance [fn0_of_function_l] ,
     fun f g => (graph f g).trans (and_congr_right fun _ => read f g)⟩
 
 end YesMetaZFC.SetTheory.Stationary
@@ -187,13 +187,13 @@ theorem ft_rank_graph_los_l {r s : Ft_rep_m I G} (same : s.condition = r.conditi
     have hrk : Rk_d I x α := r.function.2 z y x hzy hzx ▸ rk
     let values : Fin 2 → M.Domain := Fin.cases x (Fin.cases α Fin.elim0)
     let ρ : Env M 2 := ⟨values, fun _ => m⟩
-    have truth : Formula.satisfies ρ φ := (rk_sat_l I Z.1 ρ (.bound 0) (.bound 1)).mpr hrk
+    have truth : Formula.satisfies ρ φ := by balance [Iff.mpr, rk_sat_l, Z.1]
     refine ⟨values, ?_, (source_core_sat_l φ ρ).mpr truth⟩
     exact Fin.cases ((r.eval_at_l I Z.1 hz).mpr hzx)
       (Fin.cases ((s.eval_at_l I Z.1 (same.symm ▸ hz)).mpr hzα) (fun i => Fin.elim0 i))
   have moved := (ft_los_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic ψ
     (source_core_closed_l φ closed) reps η (fun _ => rfl) m).mpr holds
-  exact (rk_sat_l NI NZ.1 η (.bound 0) (.bound 1)).mp ((source_core_sat_l φ η).mp moved)
+  balance [Iff.mp, rk_sat_l, NZ.1, ((source_core_sat_l φ η).mp moved)]
 
 /-- 合法泛型代表直接读取实际地面表，产出同支撑的真实内部秩代表。 -/
 theorem ft_rank_table_rep_l {T : M.Domain} (table : Fn0_d V V T)
@@ -208,6 +208,6 @@ theorem ft_rank_table_rep_l {T : M.Domain} (table : Fn0_d V V T)
   have fg := graph.function_l Z rank fn
   have funG := fn0_function_l (ZF.modelsKP Z) fg
   let s : Ft_rep_m I G := ⟨r.condition, r.support, r.union, g, funG.1, funG.2.1, r.generic⟩
-  exact_pack ⟨s, rfl, rfl, hgV, edge, fg, ft_rank_graph_los_l hZFC hω rank carrier order generic rfl graph⟩
+  exact_pack ⟨s, rfl, rfl, hgV, edge, fg, by balance [ft_rank_graph_los_l, Eq.refl]⟩
 
 end YesMetaZFC.SetTheory.Stationary

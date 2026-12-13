@@ -106,9 +106,9 @@ theorem nr_program_check_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d
       have right := (nr_stores_root_l ψ store.2.2 p hp).symm
       cases b
       · exact and_congr left right
-      · exact or_congr left right
-      · exact imp_congr left right
-      · exact iff_congr left right
+      · balance [or_congr]
+      · balance [imp_congr]
+      · balance [iff_congr]
   | @ex n φ ih =>
     obtain_dep ⟨⟨s,l⟩,w⟩ := l
     obtain_dep ⟨⟨U,c⟩,W⟩ := c

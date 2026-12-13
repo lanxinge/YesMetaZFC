@@ -47,7 +47,7 @@ private theorem psi_finite_refine_l (Z : M.Models ZF) {ω A X τ L G} (hω : M.I
     obtain ⟨S', hS'⟩ := KP.exists_insert K S a
     obtain ⟨E', hE'⟩ := KP.exists_unionOfTwo K E D'
     refine ⟨S', E', ZF.finite_insert_l I Z hω hs hS', fun x hx => ((hS' x).mp hx).elim (hSL x) (fun e => e.symm ▸ ha),
-      ZF.finite_union_l I Z hω he hd hE', fun U hU => ?_⟩
+      by balance [ZF.finite_union_l] , fun U hU => ?_⟩
     rcases (hD U).mp hU with hU | rfl
     · obtain ⟨b, hb, hbU, hu⟩ := hold U hU
       exact ⟨b, (hS' b).mpr (Or.inl hb), hbU, fun x hx h => hu x hx (fun he => h ((hE' x).mpr (Or.inl he)))⟩
@@ -59,7 +59,7 @@ theorem psi_block_mem_l (Z : M.Models ZF) {ω A X τ H P C} (hA : Fe_ad_d I ω A
     ∀ i B, M.PairMember I i B C → M.mem B H := by
   intro i B hB
   obtain ⟨h, hf, hne⟩ := hC.2.1 i B hB
-  exact (hH B).mpr ⟨psi_closed_finite_l I Z hA hΨ h hf, hne⟩
+  exact (hH B).mpr ⟨by balance [psi_closed_finite_l] , hne⟩
 
 /-- 论文引理 2.1 的合并上方条件形式。 -/
 theorem psi_trace_acc_iff_l (Z : M.Models ZF) {ω A X τ H σ P C L} (hω : M.IsOmega ω)
@@ -67,7 +67,7 @@ theorem psi_trace_acc_iff_l (Z : M.Models ZF) {ω A X τ H σ P C L} (hω : M.Is
     (hσ : ∀ U, M.mem U σ ↔ Vt_open_d I ω H τ U) (hC : Bl_seq_d I ω P C)
     (hL : M.MemberSubset L A) (hne : ∃ a, M.mem a L) : Tp_acc_d I ω σ C L ↔ Psi_trace_acc_d I ω C L := by
   let K := ZF.modelsKP Z
-  have hLH := (hH L).mpr ⟨psi_closed_ad_l I Z hω hA hΨ hL, hne.imp (fun _ h => ⟨h, h⟩)⟩
+  have hLH := (hH L).mpr ⟨by balance [psi_closed_ad_l] , hne.imp (fun _ h => ⟨h, h⟩)⟩
   rw [vt_acc_iff_basic_l I Z hσ (psi_block_mem_l I Z hA hΨ hH hC) hLH]
   constructor
   · intro h G hg hG Y hY hy k hk

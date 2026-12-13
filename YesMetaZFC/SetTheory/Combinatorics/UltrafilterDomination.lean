@@ -65,7 +65,7 @@ theorem ev_mod_le_of_eventual_l (h : M.Models ZF) {ω P p f g} (hw : M.IsOmega �
   obtain ⟨iw, hin⟩ := (hD i).mp hi
   obtain ⟨a, _, ia⟩ := ff.2.2 i iw
   obtain ⟨b, _, ib⟩ := gf.2.2 i iw
-  exact (hT i).mpr ⟨iw, a, b, ia, ib, le i iw hin a b ia ib⟩
+  exact (hT i).mpr ⟨iw, a, b, ia, ib, by balance [le]⟩
 
 /-- 若 π 基和模滤子共尾族同被 μ < d 控制，则两个小族不能同时存在。 -/
 theorem ev_small_pi_obstruction_l (Z : M.Models ZFC) {ω N d μ p Bases H} (hw : M.IsOmega ω)

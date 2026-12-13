@@ -209,6 +209,6 @@ theorem Cl_prefix_scope_d.terminal_join_l {W R B D V e A C Y p q : M.Domain} {ne
   have yv' := scope.terminal_comp_l Z kp cert jd dst kc sm jg jt kf yb e₁ right term yb₁ bv' yY
   have au := left.fn.1.2 x u' u xu' xu ▸ au'
   have bv := right.fn.1.2 y v' v yv' yv ▸ bv'
-  exact_pack ⟨k,cₖ,Xₖ,Sₖ,g₀,g₁,f,hk,kc,sm,ig,jg,kf,E,j₀,j₁,jₜ,a,b,xe,e₀,e₁,term,xa₀,yb₁,au,bv,term.atoms a b u v au bv⟩
+  exact_pack ⟨k,cₖ,Xₖ,Sₖ,g₀,g₁,f,hk,kc,sm,ig,jg,kf,E,j₀,j₁,jₜ,a,b,xe,e₀,e₁,term,xa₀,yb₁,au,bv,by balance [term.atoms]⟩
 
 end YesMetaZFC.SetTheory.Pmax

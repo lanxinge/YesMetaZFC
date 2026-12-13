@@ -52,7 +52,7 @@ private theorem co_trace_row0_unique_l {W A i C B Y V d h f C' B' Y' V' d' h' f'
   apply fn.ext_l Z.1 fn'
   intro y yY
   obtain_dep ⟨x,xC,yx⟩ := fn.2.1 y yY
-  exact ⟨x,yx,(inv' y yY x xC).mp ((inv y yY x xC).mpr yx)⟩
+  exact ⟨x,yx,by balance [Iff.mp, inv', Iff.mpr, inv]⟩
 
 /-- 有限个已在源内的参数可在源内用一个集合共同收集。 -/
 private theorem co_row_box_inside_l {c E R : M.Domain} (src : Smem_d I c E R)
@@ -92,7 +92,7 @@ theorem co_strength_joint_rows_l {ω α T N G l b W S A c E R : M.Domain}
   have close := il_kp_rudimentary_l Z src trE k
   have arrow i (iα : M.mem i α) : ∃ f, It_map_d G i l f := by
     rcases (hα i).mp iα with il | eq
-    · exact diag.map_l Z (linear i l hα.predecessor_mem il)
+    · balance [diag.map_l, linear, hα.predecessor_mem]
     · exact diag.map_l Z ((Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l hα.predecessor_mem)
   have make i (iα : M.mem i α) :
       ∃ t p d f, M.mem t E ∧ Co_trace_box0_d W A i t p ∧
@@ -261,12 +261,12 @@ theorem co_strength_edge_inside_l {ω α T N G l b W S J c E R : M.Domain}
     ∀ i j g, It_map_d G i j g → M.mem g E := by
   have arrow i (iα : M.mem i α) : ∃ f, It_map_d G i l f := by
     rcases (hα i).mp iα with il | eq
-    · exact diag.map_l Z (linear i l hα.predecessor_mem il)
+    · balance [diag.map_l, linear, hα.predecessor_mem]
     · exact diag.map_l Z ((Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l hα.predecessor_mem)
   have owned {i d f} (iα : M.mem i α) (id : Rd_entry_d i d N) (hf : It_map_d G i l f) :
       M.mem d E ∧ M.mem f E := by
     obtain_dep ⟨p,ip,pack⟩ := (read i d f).mpr ⟨iα,id,hf⟩
-    exact pack.mem_l M trE (rd_entry_transitive_l trE jE ip).2
+    balance [pack.mem_l, (rd_entry_transitive_l trE jE ip).2]
   intro i j g ig
   obtain ⟨iα,jα⟩ := diag.order.bound i j (diag.map_bound_l Z ig)
   obtain_dep ⟨a,X,U,ia,old⟩ := diag.model_l Z iα
@@ -354,7 +354,7 @@ theorem co_strength_model_table_inside_l {ω α T N G l J c E R : M.Domain}
     have iα := (diag.model_domain i).mpr ⟨d,id⟩
     have il : Rd_entry_d i l T := by
       rcases (hα i).mp iα with lt | eq
-      · exact linear i l hα.predecessor_mem lt
+      · balance [linear, hα.predecessor_mem]
       · exact (Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l hα.predecessor_mem
     obtain ⟨f,if₀⟩ := diag.map_l Z il
     obtain_dep ⟨u,iu,uf⟩ := (read i d f).mpr ⟨iα,id,if₀⟩

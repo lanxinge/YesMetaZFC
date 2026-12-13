@@ -27,7 +27,7 @@ theorem nm_woodin_tail_l {ω A κ : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨F,fF,rf⟩ := ZF.exists_compositionFunction Z I fs fn
   have wc i x (ix : Rd_entry_d i x F) : Woodin_d I x := by
     obtain_dep ⟨_,j,ij,jx⟩ := (rf i x).mp ix
-    exact seq.woodin j x jx
+    balance [seq.woodin]
   have inc i j x y (ij : M.mem i j) (ix : Rd_entry_d i x F) (jy : Rd_entry_d j y F) : M.mem x y := by
     obtain_dep ⟨ih,k,ik,kx⟩ := (rf i x).mp ix
     obtain_dep ⟨jh,l,jl,ly⟩ := (rf j y).mp jy
@@ -39,7 +39,7 @@ theorem nm_woodin_tail_l {ω A κ : M.Domain} (hw : M.IsOmega ω)
       (fun z hz => ((sk z).mp hz).elim
         (fun h => (hw.members_areOrdinals kp j jh).transitive i ij z h)
         (fun h => (Z.1.eq_of_same_members z i h).symm ▸ ij)) sl.predecessor_mem
-    exact seq.increasing k l x y kl kx ly
+    balance [seq.increasing]
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
   obtain_dep ⟨n,hn,on⟩ := fs.2.2 o ho
   have sc := (sat o n).mp ((read o n).mp on).2

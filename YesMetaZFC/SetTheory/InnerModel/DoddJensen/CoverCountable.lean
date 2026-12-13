@@ -45,8 +45,8 @@ theorem dj_core_enum_l {d t : D.Domain} (no : ¬ Im_measurable_d Z) (wk : M.mem 
   obtain_dep ⟨f, bij⟩ := dj_core_gch_l C hw no w d P t wo inf pow next
   have reg := ZFC.hartogs_regular_l J (dj_core_zfc_l C hw) wo inf next
   have ff := KP.kp_function_from_to_image_l l k e im.inj im.full bij.1.1
-  have edge (x i : D.Domain) : Rd_entry_d x i f ↔ Rd_entry_d x.val i.val f.val :=
-    image_entry_iff_l (M := D) (N := M) Subtype.val im.inj im.full (KP.exists_pair l) Z.1 x i f
+  have edge (x i : D.Domain) : Rd_entry_d x i f ↔ Rd_entry_d x.val i.val f.val := by
+    balance [image_entry_iff_l, (KP.exists_pair l), im.inj, im.full, Z.1]
   refine ⟨P.val, f.val, (KP.kp_ord_image_l l k e im.inj im.full).mp next.1, ?_, fn0_of_function_l k ff, ?_, ?_⟩
   · intro x
     constructor
@@ -64,11 +64,11 @@ theorem dj_core_enum_l {d t : D.Domain} (no : ¬ Im_measurable_d Z) (wk : M.mem 
     have fr := res.isSetFunctionFromTo qb.1.1 sub
     obtain_dep ⟨T, ran⟩ := ZF.exists_range_of_setFunction W J fr.1 fr.2.1
     have size := ZF.range_size_l J W card.1 ⟨_, ab⟩ fr ran
-    refine ⟨T.val, dj_core_small_l Z hw (a := T) (d := d) size, ?_⟩
+    refine ⟨T.val, by balance [dj_core_small_l] , ?_⟩
     intro x i xi ib
     let y : D.Domain := ⟨x, P.property.transitive_l Z (ff.input_mem_of_pairMember xi)⟩
     let v : D.Domain := ⟨i, a.property.transitive_l Z ib⟩
-    exact (ran y).mpr ⟨v, (res.2 v y).mpr ⟨ib, (inv v y).mpr ((edge y v).mpr xi)⟩⟩
+    exact (ran y).mpr ⟨v, (res.2 v y).mpr ⟨ib, by balance [Iff.mpr, inv, edge]⟩⟩
   · intro T sm
     let u : D.Domain := ⟨T, sm.1⟩
     obtain_dep ⟨L, cut⟩ := KP.intersection_exists_d l u P

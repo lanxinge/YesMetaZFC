@@ -158,7 +158,7 @@ theorem Co_prepared_q_d.name_prefix_step_l
     have lt := co_pmax_lt_trans_l CM wf hw zero T V U tv (lower k b kb V).1
     obtain_dep ⟨v,archive,_⟩ := cl_strength_archive_l CM wf hw zero T U lt
     obtain_dep ⟨_,root⟩ := T.row_l Z wf hw
-    exact ⟨lt,v,cl_chain_archive_limit_record_l Z hw T U root archive⟩
+    exact ⟨lt,v,by balance [cl_chain_archive_limit_record_l]⟩
   · obtain_dep ⟨_,root⟩ := P.row_l Z wf hw
     obtain_dep ⟨h,_,_,_,_,leg,_,_,_,_⟩ := cl_limit_record_read_l Z hw P root record
     balance [h.diagram.comp]

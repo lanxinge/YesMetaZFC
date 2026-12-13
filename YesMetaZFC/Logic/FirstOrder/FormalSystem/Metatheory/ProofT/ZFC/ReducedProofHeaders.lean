@@ -88,7 +88,7 @@ theorem root_header_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · refine ⟨shape.tag, List.ofFn (fun i : Fin shape.extra => values i.succ.succ), ?_, ?_⟩
       · intro value hv
         obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hv
-        exact hNatural i.succ.succ
+        balance [hNatural]
       · rw [hParts.1, payload_value]
         simp only [List.ofFn_succ]
         rw [hZero, hParts.2]

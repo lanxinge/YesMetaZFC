@@ -35,10 +35,10 @@ theorem smem_fst_pull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation 
       ∃ p s, KPair_d M x.val p s ∧ M.mem p D.val := by
     constructor
     · rintro ⟨p, s, hps, hpD⟩
-      exact ⟨p.val, s.val, (smem_kpair_l I hM hT hH x p s).mp hps, (smem_member_l I hM hT p D).mp hpD⟩
+      exact ⟨p.val, s.val, by balance [Iff.mp, smem_kpair_l] , (smem_member_l I hM hT p D).mp hpD⟩
     · rintro ⟨p, s, hps, hpD⟩
       have hc := trans_kpair_l hH x.property hps
-      exact ⟨⟨p, hc.1⟩, ⟨s, hc.2⟩, (smem_kpair_l I hM hT hH x _ _).mpr hps, (smem_member_l I hM hT _ D).mpr hpD⟩
+      exact ⟨⟨p, hc.1⟩, ⟨s, hc.2⟩, by balance [Iff.mpr, smem_kpair_l] , (smem_member_l I hM hT _ D).mpr hpD⟩
   constructor
   · rintro ⟨hF, h⟩
     refine ⟨(smem_subset_l I hM hT hH F C).mp hF, fun x hx => ?_⟩

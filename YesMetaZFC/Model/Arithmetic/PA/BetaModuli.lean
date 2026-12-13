@@ -163,7 +163,7 @@ theorem inverse_m {n c i j : num_l ℳ} (hc : common_l n c)
     simpa only [h₁, modulus_l] using h
   apply Modular.of_bezout_m hPA hcore
   · rw [Q.add_succ_m hQ, Q.add_zero_m hQ]
-    exact (lt_succ_m (PA.qf_models_m hPA)).mpr (zero_le_m (PA.qf_models_m hPA) _)
+    balance [Iff.mpr, lt_succ_m, PA.qf_models_m, zero_le_m]
   · apply (lt_succ_m (PA.qf_models_m hPA)).mpr
     have h := mul_le_mul_right_m (PA.qf_models_m hPA) c ((succ_le_succ_m (PA.qf_models_m hPA)).mpr (zero_le_m (PA.qf_models_m hPA) j))
     rw [one_mul_m (PA.qf_models_m hPA)] at h

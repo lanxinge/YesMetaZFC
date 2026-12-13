@@ -14,7 +14,7 @@ theorem fe_orth_almost_left_l (h : M.Models ZF) {ω X Y A} (hw : M.IsOmega ω)
   obtain ⟨F, ff, sub⟩ := xy
   obtain ⟨G, gg, orth⟩ := ya
   obtain ⟨U, un⟩ := KP.exists_unionOfTwo (ZF.modelsKP h) F G
-  exact ⟨U, ZF.finite_union_l I h hw ff gg un, fun x hx ha =>
+  exact ⟨U, by balance [ZF.finite_union_l] , fun x hx ha =>
     (un x).mpr ((sub x hx).elim (fun hy => Or.inr (orth x hy ha)) Or.inl)⟩
 
 /-- 每个容许无限集都与极大族中的某一成员有无限交。 -/
@@ -59,8 +59,8 @@ theorem fe_ad_max_in_l (Z : M.Models ZFC) {ω X}
     intro B bt C ct ne
     rcases (tt B).mp bt with br | rfl <;> rcases (tt C).mp ct with cr | rfl
     · balance [ra.2]
-    · exact fe_orth_symm_l I (orth B br)
-    · exact orth C cr
+    · balance [fe_orth_symm_l, orth]
+    · balance [orth]
     · exact (ne rfl).elim
   have ar := max T tq (fun x hx => (tt x).mpr (Or.inl hx)) A ((tt A).mpr (Or.inr rfl))
   obtain ⟨V, vf, av⟩ := orth A ar

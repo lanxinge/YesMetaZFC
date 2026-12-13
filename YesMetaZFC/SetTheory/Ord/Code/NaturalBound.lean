@@ -55,9 +55,8 @@ theorem oc_pair_first_lt_l (Z : M.Models ZF) {ω a b c i j : M.Domain}
     rcases hm with ⟨e,_⟩ | ⟨e,_⟩
     · exact Or.inl (e.symm ▸ an)
     · exact hn.right_mem_or_eq.imp (fun h => e.symm ▸ h) (fun eq => ⟨e.trans eq,Or.inl ac⟩)
-  exact (fn.relation_iff_mem Z I wo (oc_at_function_l I Z ow rel fn pX pi)
-    (oc_at_function_l I Z ow rel fn qX qj)).mp
-    ((rel.2.2 p q).mpr ⟨pX,qX,a,b,c,b,m,n,hp,hq,hm,hn,order⟩)
+  balance [Iff.mp, fn.relation_iff_mem, oc_at_function_l,
+    ((rel.2.2 p q).mpr ⟨pX,qX,a,b,c,b,m,n,hp,hq,hm,hn,order⟩)]
 
 /-- 内部自然数配对的第一坐标不超过代码；归纳性质由实际公式分离。 -/
 theorem oc_pair_left_bound_l (hZF : M.Models ZF) {ω a b c : M.Domain}
@@ -73,7 +72,7 @@ theorem oc_pair_left_bound_l (hZF : M.Models ZF) {ω a b c : M.Domain}
       Definitional.Term.eval_weaken]
     rfl
   have all : ∀ x, M.mem x ω → φ.denote ρ x := by
-    apply hw.induction _ (ZF.separation_exists_d hZF φ ρ ω)
+    refine_balance [hw.induction, ZF.separation_exists_d]
     · intro e he
       exact (sat e).mpr (fun _ _ _ _ x hx => (he x hx).elim)
     · intro n hn ih m sm

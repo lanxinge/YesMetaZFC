@@ -117,7 +117,7 @@ theorem Ex_strength_d.rank_l (hZF : M.Models ZF) {ω κ K X α V R L F W : M.Dom
       fun ⟨hx, sub⟩ => (power x).mpr ⟨hX V hV x hx, sub⟩⟩
   · exact fun β hβ x hx => strength.1 β hβ x (hX V hV x hx)
   · obtain_dep ⟨x, hx, sub, missing⟩ := strength.2
-    exact ⟨x, rank.subset_mem_l hX hV hL hx sub, sub, missing⟩
+    exact ⟨x, by balance [rank.subset_mem_l] , sub, missing⟩
 
 /-- 大源已有的 L 以下子集及有界代表全部属于截断，所以最大强度反向保持。 -/
 theorem Ex_strength_d.of_rank_l (hZF : M.Models ZF) {ω κ X α V L F : M.Domain}
@@ -128,9 +128,9 @@ theorem Ex_strength_d.of_rank_l (hZF : M.Models ZF) {ω κ X α V L F : M.Domain
   have inside := hX V hV
   refine_pack ⟨inside ω hw, inside κ hk, inside L hl, inside F hf, ho, K, P, A, Q, Y, e,
     inside K hK, inside P hP, inside Y hY, seq, fun x => ?_,
-    collapse.of_rank_l hX hV rank hα hK hP, ?_, ?_⟩
+    by balance [collapse.of_rank_l] , ?_, ?_⟩
   · exact ⟨fun hx => ⟨inside x ((power x).mp hx).1, ((power x).mp hx).2⟩,
-      fun ⟨hx, sub⟩ => (power x).mpr ⟨rank.subset_mem_l hX hV hk hx sub, sub⟩⟩
+      fun ⟨hx, sub⟩ => (power x).mpr ⟨by balance [rank.subset_mem_l] , sub⟩⟩
   · exact fun β hβ x hx sub => strength.1 β hβ x (rank.subset_mem_l hX hV (ht L hl β hβ) hx sub) sub
   · obtain_dep ⟨x, hx, sub, missing⟩ := strength.2
     exact ⟨x, inside x hx, sub, missing⟩

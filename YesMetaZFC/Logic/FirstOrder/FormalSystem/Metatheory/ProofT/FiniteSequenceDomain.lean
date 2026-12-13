@@ -65,7 +65,7 @@ theorem weaken_relation_domain
     (hSentence : relation_domain_operator_theory sentence) :
     T sentence := by
   exact S.contains_function_predicate <| by
-    exact relation_domain_operator_theory_subset_function_predicate_theory hSentence
+    balance [relation_domain_operator_theory_subset_function_predicate_theory]
 
 end FiniteSequenceGraphSupport
 

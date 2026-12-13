@@ -95,7 +95,7 @@ theorem tc_reals_bound_l {ω B S μ : M.Domain}
     · subst x
       exact (ins B).mpr (.inr rfl)
     · subst x
-      exact intoB r rb
+      balance [intoB]
     · subst x
       exact intoV p ((u₀ p).mpr (.inl (pd rb pr)))
     · subst x
@@ -106,7 +106,7 @@ theorem tc_reals_bound_l {ω B S μ : M.Domain}
       exact intoW y ((u₁ y).mpr (.inl yw))
   obtain_dep ⟨i,ii⟩ := ZF.exists_inclusionInjection Z I sx
   obtain_dep ⟨j,jj⟩ := xμ
-  exact ZF.exists_compositionInjection Z I ii jj
+  balance [ZF.exists_compositionInjection Z]
 
 /-- 任意相对可构造的实数集都已进入高于实数大小的基数层。 -/
 theorem la_real_set_capture_l {ω μ δ B S A X : M.Domain}
@@ -123,12 +123,12 @@ theorem la_real_set_capture_l {ω μ δ B S A X : M.Domain}
     intro x hx y hy
     rcases (ins' x).mp hx with h | rfl
     · exact ((ins x).mp h).elim (fun h => ts y (tc.1 x h y hy)) (fun e => ts y (e ▸ hy))
-    · exact ts y (tc.1 B tc.2.1 y (sub y hy))
+    · balance [ts, tc.1, tc.2.1, sub]
   have sp := (ins' S).mpr (.inl ((ins S).mpr (.inr rfl)))
   have ap := (ins' A).mpr (.inr rfl)
   have sb := tc_reals_bound_l CM hw inf reals small tc
   have pb := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf sb ins) ins'
   obtain_dep ⟨a,Y,aδ,hy,ay⟩ := la_capture_l CM hw inf card μδ tp sp ap pb con
-  exact ja_mono_l S (ZF.models_kpi_l Z) (card.1.transitive.memberSubset aδ) hy lev A ay
+  balance [ja_mono_l, (ZF.models_kpi_l Z), card.1.transitive.memberSubset]
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

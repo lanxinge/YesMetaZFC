@@ -72,7 +72,7 @@ theorem Nh_d.read_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C L V d F)
     constructor
     · intro hq
       obtain_dep ⟨a,check,_,_⟩ := zf_check_l M hZF h.base q
-      exact ⟨a,check,(qval_mem_forcing_l h.big hZF generic (checks q a check) value).mpr hq⟩
+      exact ⟨a,check,by balance [Iff.mpr _ hq, qval_mem_forcing_l, h.big, checks]⟩
     · rintro ⟨a,check,hit⟩
       balance [Iff.mp _ hit, qval_mem_forcing_l, h.big, (checks q a check)]
   · obtain_dep ⟨W,truth,inter⟩ := h.graph U X ux
@@ -155,7 +155,7 @@ theorem Nh_d.countable_complete_l (h : Nh_d hZF B R z b p Q T w 𝒟 τ K S e C 
       intro hitX
       obtain_dep ⟨q,_,qd⟩ := (test meet.1 h.target.bot_mem).mp (all Z meet) G generic hp
         ((hitMeet hw (out ax) meet generic).mpr ⟨hitW,hitX⟩)
-      exact h.localEmpty q qd
+      balance [h.localEmpty]
   · intro D A X sub sup ax
     constructor
     · intro U Y hu uy
@@ -195,11 +195,11 @@ theorem Nh_d.complete_l {B R z b p Q T w 𝒟 τ K S e C L V d F : M.Domain}
   have hα : α.FreeClosed := by unfold α; apply nh_m_freeClosed <;> rfl
   have hβ : β.FreeClosed := by unfold β; apply BooleanZF.cbh_m_freeClosed <;> rfl
   let ρ : Env M 18 := ⟨fun i => [B,R,z,b,p,Q,T,w,𝒟,τ,K,S,e,C,L,V,d,F].get i,fun _ => B⟩
-  have raw : Formula.satisfies ρ α := (nh_sat_l hZF ρ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).mpr h
+  have raw : Formula.satisfies ρ α := by balance [Iff.mpr, nh_sat_l]
   have result := FirstOrderSemantics.countable_consequence_l (Γ := ZF) α β hα hβ (fun N hN f onto η raw => by
     have data := (nh_sat_l hN η _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).mp raw
-    exact (BooleanZF.cbh_sat_l (kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN)))
-      hN.1 η _ _ _ _ _ _ _).mpr (data.countable_complete_l hN f onto)) hZF ρ raw
+    balance [Iff.mpr, BooleanZF.cbh_sat_l, hN.1, KP.exists_pair, ZF.modelsKP,
+      data.countable_complete_l]) hZF ρ raw
   balance [Iff.mp _ result, BooleanZF.cbh_sat_l, hZF.1]
 
 /-- 从原名字的实际小泛型值出发，自动取得局部条件和完全同态；旧幂集在内部构造。 -/

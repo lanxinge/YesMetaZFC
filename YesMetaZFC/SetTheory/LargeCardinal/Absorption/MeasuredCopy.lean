@@ -205,7 +205,7 @@ theorem nm_copy_step_l {ω c d X R Y S π k κ u U : M.Domain}
     have eD := ei₁.1.1.1.2 y D E yD yE
     exact (sπ₁ x₁ y₁).mpr ⟨hi.1.1.output_mem_of_pairMember xx,B,
       (inv₀ B x₁).mpr Bx,
-      (sq₁ B y₁).mpr ⟨ei₀.1.1.output_mem_of_pairMember xB,D,lift f f' B D kf fB fD,eD.symm ▸ Ey⟩⟩
+      (sq₁ B y₁).mpr ⟨ei₀.1.1.output_mem_of_pairMember xB,D,by balance [lift] ,eD.symm ▸ Ey⟩⟩
   · have tail x (xk : M.mem x k) : ∃ A, M.mem A u ∧ ∀ v, M.mem v A ↔ M.mem v k ∧ M.mem x v := by
       let ψ : UnarySchema 1 := { code := .mem 1 0 }
       let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
@@ -256,9 +256,8 @@ theorem nm_copy_step_l {ω c d X R Y S π k κ u U : M.Domain}
     let η : Env (rt_model_l Y y₀) 2 :=
       ⟨Fin.cases ⟨U,UY⟩ (fun _ => ⟨κ,κY⟩),fun _ => ⟨κ,κY⟩⟩
     let φ := nm_measure_m (.bound (1 : Fin 2)) .newest
-    have sat : Formula.satisfies η φ :=
-      (nm_measure_sat_l (rt_model_ext_l Z.1 yt y₀) η _ _).mpr
-        (nm_measure_transitive_l Z.1 yt κY UY subsets measure)
+    have sat : Formula.satisfies η φ := by
+      balance [Iff.mpr, nm_measure_sat_l, rt_model_ext_l, Z.1, nm_measure_transitive_l]
     have internalU := (nm_measure_sat_l (smem_ext_l I my.1 my.2 yt Z.1)
       ⟨η.bound,η.free⟩ (.bound 1) .newest).mp ((smem_formula_l I my y₀ φ η).mp sat)
     have internalu := (nm_measure_map_l Z hw xt yt mx my j
@@ -268,7 +267,7 @@ theorem nm_copy_step_l {ω c d X R Y S π k κ u U : M.Domain}
     let u' : (smdl_structure_l I (R := R₁) ex.1.2.1).Domain := ⟨u₁,hi.1.1.output_mem_of_pairMember iu⟩
     have m' := (nm_measure_map_l Z hw xt tx mx ex hi
       (k := ⟨k,kX⟩) (u := ⟨u,uX⟩) (k' := k') (u' := u') ik iu).mp internalu
-    exact_pack ⟨k',u',ik,iu,ordinal_down_l kp hk ordK sub vk,m'⟩
+    exact_pack ⟨k',u',ik,iu,by balance [ordinal_down_l] ,m'⟩
 
   · intro V rank
     -- 目标中的低秩前驱是常值。回拉“某纤维为大集”这一有界断言，

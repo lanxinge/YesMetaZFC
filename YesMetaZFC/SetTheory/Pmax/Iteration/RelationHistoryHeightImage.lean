@@ -108,7 +108,7 @@ theorem il_height_rank_l
   have sub : M.MemberSubset (e U) (e ω) := by
     intro x hx
     obtain ⟨y,hy,rfl⟩ := (full U x).mp hx
-    exact mem.mpr (small y hy)
+    balance [mem.mpr, small]
   obtain_dep ⟨x,hx⟩ := neU
   obtain_dep ⟨y,hy,min⟩ := wf (e U) sub ⟨e x,mem.mpr hx⟩
   obtain ⟨a,ha,rfl⟩ := (full U y).mp hy
@@ -141,7 +141,7 @@ theorem il_height_outer_archive_l
   have sub {a b : N.Domain} (h : N.MemberSubset a b) : M.MemberSubset (e a) (e b) := by
     intro x hx
     obtain ⟨y,hy,rfl⟩ := (full a x).mp hx
-    exact mem.mpr (h y hy)
+    balance [mem.mpr, h]
   have words' := image_fseq_l W Z e inj full hw ow words
   have space u : M.mem u (e L) ↔ ∃ n, M.mem n (e ω) ∧ Fn0_d n (e ω) u :=
     (words' u).trans (exists_congr fun _ => and_congr_right fun _ =>
@@ -157,7 +157,7 @@ theorem il_height_outer_archive_l
   have tags s (hs : s ∈ ((b.image_m e).tags_m ++ [e t])) : M.mem s (e ω) := by
     rw [tagsEq] at hs
     obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hs
-    exact mem.mpr (tagω a ha)
+    balance [mem.mpr, tagω]
   have keys' n (nd : n ≤ d) t p r (tω : M.mem t (e ω)) (pX : M.mem p (e (X n))) (tag : KPair_d M r t p) :
       M.mem r (e A) := by
     obtain ⟨a,aω,rfl⟩ := (full ω t).mp tω
@@ -176,7 +176,7 @@ theorem il_height_outer_archive_l
   have aw := (num.bound_l ya).2
   have bw := (num.bound_l xb).2
   obtain_dep ⟨i,ai,ig⟩ := (bits a b aw bw).mp ((read y x a b ya xb).mpr yx)
-  exact ⟨i,(il_height_address_match_l W Z e inj full addr addr' aw bw (gg.bound_l ig).1).mp ai,ig⟩
+  exact ⟨i,by balance [Iff.mp, il_height_address_match_l, (gg.bound_l ig).1] ,ig⟩
 
 end Image
 end YesMetaZFC.SetTheory.Pmax

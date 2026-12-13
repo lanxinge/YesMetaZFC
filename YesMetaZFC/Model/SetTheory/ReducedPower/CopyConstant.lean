@@ -45,11 +45,11 @@ theorem Rc_copy_d.constant_l {ω c a X R Y S π D E d e t u x x' g g' : M.Domain
   obtain_dep ⟨f, f', _, graph, hff, graph'⟩ := copy
   have values v (_ : M.mem v X) (hv : Rd_entry_d v d R) : Rf_val_d I X R v x f := by
     obtain_dep ⟨s, hsv⟩ := onto v hv
-    exact (graph s v x hsv).mp (constant s (ft.bound_l hsv).1)
+    balance [Iff.mp, graph, constant, (ft.bound_l hsv).1]
   have next := rf_constant_image_l hZF hω mx my map ext hd hx hff values
   intro s hs
   obtain_dep ⟨v, hv, hsv⟩ := fu.2.1 s hs
-  exact (graph' s v x' hsv).mpr (next v hv (domain s v hsv))
+  balance [Iff.mpr, graph', next, domain]
 
 theorem rs_constant_image_l {ω c d X R Y S π D D' x x' f f' : M.Domain}
     (hω : M.IsOmega ω) (hX : M.TransitiveSet X) (hY : M.TransitiveSet Y)

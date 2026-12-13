@@ -214,9 +214,7 @@ theorem co_lcoll_bad_proj_ground_l {ω κ δ θ γ V Vγ B R C S b w k A p : M.D
       have data := (co_bad_proj_input_sat_l (kp_pair_l (ZF.modelsKP ZN)) ZN.1 η
         (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
         (.bound 8) (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15)).mp h
-      exact (co_bad_proj_ground_sat_l ZN.1 η (.bound 1) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
-        (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 13) (.bound 14) (.bound 15)).mpr
-        (co_bad_proj_from_generic_l CN data g pg))
+      balance [Iff.mpr, co_bad_proj_ground_sat_l, ZN.1, co_bad_proj_from_generic_l])
     Z CM ρ (lcoll_on_order_l Z middle).1 pC pne input
   balance [Iff.mp _ out, co_bad_proj_ground_sat_l, Z.1]
 

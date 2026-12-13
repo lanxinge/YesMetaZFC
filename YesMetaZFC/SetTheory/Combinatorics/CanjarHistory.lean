@@ -117,7 +117,7 @@ theorem ev_cof_filter_union_l (h : M.Models ZF) {ω N e Seed F γ} (init : IsFil
   refine ⟨p, ⟨?_, (read ω).mpr (Or.inl init.2.1), ?_, ?_⟩, ?_, ?_, read⟩
   · intro T tp
     obtain ⟨q, hq, _, _, _, ht⟩ := one T tp
-    exact hq.1 T ht
+    balance [hq.1]
   · intro T V tp tv vw
     obtain ⟨q, hq, _, _, sub, ht⟩ := one T tp
     balance [sub, hq.2.2.1]
@@ -126,7 +126,7 @@ theorem ev_cof_filter_union_l (h : M.Models ZF) {ω N e Seed F γ} (init : IsFil
     exact (hq.2.2.2 X Y hx hy).imp fun T ⟨ht, rest⟩ => ⟨sub T ht, rest⟩
   · intro T tp
     obtain ⟨_, _, hq, _, _, ht⟩ := one T tp
-    exact hq T ht
+    balance [hq]
   · intro T tf tp
     obtain ⟨_, _, _, hq, _, ht⟩ := one T tp
     exact hq T tf ht

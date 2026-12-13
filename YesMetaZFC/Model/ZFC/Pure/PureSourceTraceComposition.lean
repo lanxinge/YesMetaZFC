@@ -75,7 +75,7 @@ theorem merge (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   refine ⟨joined, (power_spec h𝒩 _ _).mpr ?_,
     (fun row h => (hJoined row).mpr (Or.inl h)),
     (fun row h => (hJoined row).mpr (Or.inr h)),
-    closed_union step hMono hJoined hLeft hRight⟩
+    by balance [closed_union]⟩
   intro row hRow
   exact ((hJoined row).mp hRow).elim
     (trace_row_natural h𝒩 hLeftBound) (trace_row_natural h𝒩 hRightBound)
@@ -92,7 +92,7 @@ theorem insert (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   obtain ⟨extended, hExtended⟩ := insert_exists h𝒩 row trace
   refine ⟨extended, (power_spec h𝒩 _ _).mpr ?_,
     (fun point h => (hExtended point).mpr (Or.inr h)),
-    (hExtended row).mpr (Or.inl rfl), closed_insert step hMono hExtended hClosed hRow⟩
+    (hExtended row).mpr (Or.inl rfl), by balance [closed_insert]⟩
   intro point hp
   rcases (hExtended point).mp hp with rfl | h
   · exact hNatural
@@ -122,7 +122,7 @@ theorem collect (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     refine ⟨joined, hBound, ?_, hJoined⟩
     intro point hp
     rcases List.mem_cons.mp hp with rfl | hp
-    · exact hLeftSub _ hRoot
+    · balance [hLeftSub]
     · exact hRightSub _ (hRootsMem point hp)
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceTraceComposition

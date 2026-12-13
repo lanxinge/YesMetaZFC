@@ -134,7 +134,7 @@ theorem standard_sequence_finite_numeral_multiplication
         (numₘ(left) : SetOpenTerm [])
         (numₘ(right) : SetOpenTerm []) result := by
     unfold natural_multiplication_spec natural_multiplication_bound_graph_condition
-    apply FirstOrder.Derives.conj_intro hResultOmega
+    refine_balance [FirstOrder.Derives.conj_intro]
     apply FirstOrder.Derives.existsFreePrefix_intro (.cons trace .nil)
     simpa [Arguments.substitutionWith, Formula.substituteFree,
       Substitution.free_map, Formula.substitute, Formula.substituteMapped,

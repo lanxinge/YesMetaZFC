@@ -162,7 +162,7 @@ theorem ja_is_exists_l (Z : M.Models ZF) {ω A α B ρ n F : M.Domain} (hw : M.I
     obtain_dep ⟨a,ar,ia⟩ := fn.2.2 i hi
     obtain_dep ⟨b,V,br,vB,_,cert⟩ := ja_index0_exists_l Z hw oa hB lim nat sub ((hw.isOrdinal k).transitive n nw i hi) ar
     obtain_dep ⟨w,pair⟩ := I.total V b
-    exact ⟨w,cl .opair V b V vB (sub b br) vB w (rd_opair_value_l Z.1 pair),
+    exact ⟨w,by balance [cl, sub, rd_opair_value_l, Z.1] ,
       (sat i w).mpr ⟨a,b,V,ia,br,pair,cert⟩⟩)
   let f := fn0_of_function_l k fn
   have fB := rd_finite_seq_mem_l Z hw cl (nat n nw) nw (fn0_function_l k (f.mono_target_l sub))

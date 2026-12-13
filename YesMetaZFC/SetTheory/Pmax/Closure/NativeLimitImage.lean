@@ -230,7 +230,7 @@ theorem cl_it_system_image_l {B L Q G A p H R : W.Domain} (h : It_system_d B L Q
     · intro ha
       obtain ⟨a,ha₀,rfl⟩ := (full A a).mp ha
       obtain_dep ⟨i,x,tag₀,rfl,rfl⟩ := pair tag
-      exact (rd a i p).mp ((h.tags.index a i x tag₀).mpr ha₀)
+      balance [Iff.mp, rd, Iff.mpr, h.tags.index]
   · intro a b
     constructor
     · intro ab

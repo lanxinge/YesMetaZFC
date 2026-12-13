@@ -173,14 +173,14 @@ theorem Il_history_record_d.bounded_l (kp : M.Models KP) {S U ω L C Q G z κ J 
     have pull x (hx : x = a ∨ x = b) := (kpair_union_l M h x).mpr hx
     obtain_dep ⟨u,up,au⟩ := pull a (.inl rfl)
     obtain_dep ⟨v,vp,bv⟩ := pull b (.inr rfl)
-    exact ⟨tr u (tr p hp u up) a au,tr v (tr p hp v vp) b bv⟩
+    exact ⟨by balance [tr] ,by balance [tr]⟩
   obtain_dep ⟨xS,rS⟩ := fields aS ma.1
   obtain_dep ⟨yS,tS⟩ := fields bS record.target_l.1
   obtain_dep ⟨w,_,row⟩ := record
   exact_pack ⟨k,sk.predecessor_mem,g,(rd_entry_transitive_l tr HS ig).2,j,jS,
     d,(rd_entry_transitive_l tr jS κd).2,J',(rd_entry_transitive_l tr jS JJ).2,
     a,aS,X,xS,R,rS,b,bS,Y,yS,T,tS,f,arr kf,sk,ig,it_map0_iff_l.mpr zj,κd,JJ,ka,ma,ib,
-    it_map0_iff_l.mpr kf,w,Rt_tuple_d.members_l (k := 19) (v := w) row.1 tr pS,row⟩
+    it_map0_iff_l.mpr kf,w,by balance [Rt_tuple_d.members_l, row.1] ,row⟩
 
 variable (ZC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l ZC
@@ -249,7 +249,7 @@ theorem Il_history_successors0_d.read_l {S ω L C P α T Q G z κ J H D W A c X 
   have ed := mp.1.1.1.2 κ d₀ d κd₀ κd
   have eJ := mp.1.1.1.2 J J₀ J' JJ₀ JJ
   subst d₀ J₀
-  balance [row.read_l Z₀ hw ma', kA.1]
+  balance [row.read_l, kA.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryRecordCheck

@@ -19,7 +19,7 @@ set_predicate Pr_name_body_formula_d / pr_name_body_m (x0 x1 x2 x3 x4) bound in 
 
 @[simp] theorem pr_name_body_closed_l : pr_name_body_m.FreeClosed := by
   simp only [pr_name_body_m, Definitional.Formula.FreeClosed]
-  exact ⟨Formula.isOmega_freeClosed _ rfl, pr_base_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩
+  exact ⟨Formula.isOmega_freeClosed _ rfl, by balance [pr_base_m_freeClosed, Eq.refl]⟩
 
 noncomputable def pr_name_env_l {M : SetTheory.Structure.{u}} (A T w X C : M.Domain) : Env M 5 :=
   (((ord_env_l M A T).push w).push X).push C
@@ -75,7 +75,7 @@ theorem pr_name_exists_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {b A T
     simp only [ψ, Formula.satisfies_exists_iff]
     refine ⟨ω, X, C, ?_⟩
     exact (Formula.satisfies_conj_iff _ _ _).mpr ⟨(Formula.satisfies_isOmega_iff _ _).mpr hω,
-      (pr_base_sat_l I hN.1 _ _ _ _ _ _ _).mpr hC⟩
+      by balance [Iff.mpr, pr_base_sat_l, hN.1]⟩
   let ρ := ord_env_l M A T
   have hρ : ∀ a : Term 2, Name_d M B (a.eval ρ) := by
     intro a

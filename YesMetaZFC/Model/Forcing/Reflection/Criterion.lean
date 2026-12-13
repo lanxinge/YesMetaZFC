@@ -122,7 +122,7 @@ theorem forces_zf_valid_l (hZF : M.Models ZF) {n} (φ : Formula 1 n) (hφ : φ.F
   apply Classical.byContradiction
   intro hn
   obtain_dep ⟨N, hN, η, hη⟩ := forcing_zf_countermodel_l O hZF φ hφ ρ hρ hp hz hn
-  exact hη (h N hN η)
+  balance [hη, h]
 
 /-- 全部原 ZF 公理和模式在每个正条件上被迫使，不消费原选择公理。 -/
 theorem forces_zf_l (hZF : M.Models ZF) (s : Sentence) (hs : ZF s) (ρ : Env M 0)
@@ -145,7 +145,7 @@ theorem forcing_countermodel_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     ∃ N : SetTheory.Structure.{u}, N.Models ZFC ∧ ∃ η : Env N n, ¬ Formula.satisfies η φ := by
   obtain_dep ⟨N, C, S, w, U, hN, L, hU, hTheory, η, hη⟩ :=
     generic_counterexample_l O (ZFC.models_zf_l hZFC) φ hφ ρ hρ hp hz hn
-  exact ⟨extension_l N hN C S w U, preserves_zfc_l L (hTheory ZFC hZFC) hU, η, hη⟩
+  exact ⟨extension_l N hN C S w U, by balance [preserves_zfc_l, hTheory] , η, hη⟩
 
 /-- 原 ZFC 的任何实际语义后果在任意地模型的每个正条件上被力迫。 -/
 theorem forces_valid_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
@@ -155,7 +155,7 @@ theorem forces_valid_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
   apply Classical.byContradiction
   intro hn
   obtain_dep ⟨N, hN, η, hη⟩ := forcing_countermodel_l O hZFC φ hφ ρ hρ hp hz hn
-  exact hη (h N hN η)
+  balance [hη, h]
 
 /-- 原 ZFC 的全部公理与模式具有统一的全局力迫证书。 -/
 theorem forces_zfc_l (s : Sentence) (hs : ZFC s) (ρ : Env M 0) {p} (hp : M.mem p B) (hz : p ≠ z) :

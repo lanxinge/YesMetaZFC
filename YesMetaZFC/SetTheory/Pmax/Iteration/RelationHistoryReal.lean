@@ -55,7 +55,7 @@ theorem Il_history0_d.bad_code_l {S ω L C α T Q G z κ J H D W A U B i a b f j
     have cS := (rd_entry_transitive_l tr qS ic).2
     obtain_dep ⟨p,pc,xp⟩ := (kpair_union_l M m.1 X).mpr (.inl rfl)
     obtain_dep ⟨q,qc,rq⟩ := (kpair_union_l M m.1 R).mpr (.inr rfl)
-    exact_pack ⟨hist,iα,j,jS,c,cS,X,tr p (tr c cS p pc) X xp,R,tr q (tr c cS q qc) R rq,
+    exact_pack ⟨hist,iα,j,jS,c,cS,X,by balance [tr] ,R,by balance [tr] ,
       it_map0_iff_l.mpr ji,ab,ic,(smdl0_iff_l kp).mpr m,descent⟩
 
 /-- 对原编码窗口，实际坏子集与同一整条历史上接受的下降档案等价。 -/

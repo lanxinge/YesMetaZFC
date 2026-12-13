@@ -63,7 +63,7 @@ theorem js_value_unique_l (hM : M.Models KPi) {a U R V S : M.Domain} (h : Js_val
   obtain_dep ⟨p, hp, h⟩ := h
   obtain_dep ⟨q, hq, g⟩ := g
   have he := js_state_unique_l hM hp hq; subst q
-  exact kpair_injective_l M h g
+  balance [kpair_injective_l]
 
 theorem js_value_equation_l (hM : M.Models KPi) {a U R : M.Domain} (h : Js_value_d a U R) :
     ∃ Y, Rp_union_d false Y U ∧ Rp_union_d true Y R ∧ ∀ A S,

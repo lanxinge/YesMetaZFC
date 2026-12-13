@@ -146,7 +146,7 @@ private theorem wd_budget_unique_l (hZF : M.Models ZF) {ω X A N B i z : M.Domai
     eq hX hx, eq hN hy] at tr
   have read {a b : M.Domain} (hab : Wd_budget_d B z a b) : M.mem a N ∧ M.mem b N := by
     obtain_dep ⟨p, q, hp, hpq, hq⟩ := hab
-    exact KPair_d.mem_l M hq hN (KPair_d.mem_l M hpq hN (hy.2.1 p hp)).2
+    balance [KPair_d.mem_l, (KPair_d.mem_l M hpq hN (hy.2.1 p hp)).2]
   intro a b c hab hac
   exact tr.mp (fun a b c h => hA a.val b.val c.val h.1 h.2)
     ⟨a, (read hab).1⟩ ⟨b, (read hab).2⟩ ⟨c, (read hac).2⟩ ⟨hab, hac⟩
@@ -263,8 +263,7 @@ theorem woodin_budget_l (hZFC : M.Models ZFC) {δ f : M.Domain}
     have ho := hL.isLimitOrdinal.1
     have hωκ := ed_critical_omega_l I hZF hω h.embedding (v_transitive_l I hX) h.transitive h.critical
     have hzL := ho.transitive κ hκL z (h.critical.ordinal.transitive ω hωκ z hzω)
-    exact (wd_budget_agree_l hZF hV hL.isLimitOrdinal h (ZF.v_ordinal_mem_l I hZF hV hzL) ha hb).mp
-      ((graph a b).mpr e)
+    balance [Iff.mp, wd_budget_agree_l, hL.isLimitOrdinal, ZF.v_ordinal_mem_l, Iff.mpr, graph]
   refine_pack ⟨ω, X, z, A, κ, β, hω, hX, hz, hA, graph, other, hκ, ?_, ?_, ?_⟩
   · exact hκβ
   · -- 在覆盖原值的窗口中，原值与其像同时是同一固定输入的目标值。

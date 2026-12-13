@@ -82,6 +82,6 @@ theorem functional (hℳ : Theory.Models ℳ theory) (source : Carrier ℳ) :
   have hCondition := (openFormula_correct (PureStageTwoSemantics.expansion hℳ)
     (PureStageTwoSemantics.realizes hℳ) condition (.cons sequence (.cons source .nil))).mp hSequence
   obtain_dep ⟨length, hLength, hMapping⟩ := (condition_correct hℳ sequence source).mp hCondition
-  exact (hPower sequence).mpr (mapping_bounded hℳ sequence length source product hLength hMapping hProduct)
+  balance [Iff.mpr, hPower, (mapping_bounded hℳ sequence length source product hLength hMapping hProduct)]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureFiniteSequenceSpace

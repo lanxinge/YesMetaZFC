@@ -133,7 +133,7 @@ theorem evaluation_induction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (
     (fun _ h => evaluationAll_agrees h𝒩 operation hClosed hAgree h) (by
       apply (evaluationAll_satisfies _ _ _).mpr
       intro left hl first hf hFirst second hs hSecond result ho hResult
-      exact hZero left first second result hl hf hFirst hs hSecond ho hResult) (by
+      balance [hZero]) (by
       intro right hr hProperty
       apply (evaluationAll_satisfies _ _ _).mpr
       intro left hl first hf hFirst second hs hSecond result ho hResult
@@ -212,7 +212,7 @@ theorem successor_evaluation_derives (operation : ArithmeticOperation) : Derives
   intro 𝒩 h𝒩 env hl hr hp hn
   have h := PureSourceArithmetic.at_successor h𝒩 operation hl hr
   cases operation <;> change _ = _ at hp hn ⊢
-  · exact h.trans ((congrArg (suc 𝒩) hp).trans hn)
+  · balance [h.trans, Eq.trans, congrArg, suc]
   · exact h.trans ((congrArg (fun v => sum 𝒩 v _) hp).trans hn)
   · exact h.trans ((congrArg (fun v => product 𝒩 v _) hp).trans hn)
 

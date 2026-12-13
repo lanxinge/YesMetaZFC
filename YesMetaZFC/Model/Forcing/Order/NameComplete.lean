@@ -60,10 +60,10 @@ theorem Jt_tree_d.prefixes_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a 
   have fe₀ := se₀.function_l I hZF tree.sh_enum fs₀
   have fg₀ := pg₀.function_l I hZF tree.gn_pair fp₀
   have ff₀ := gf₀.function_l I hZF tree.gn_cond fg₀
-  exact_pack ⟨s₀,p₀,e₀,f₀,v₀,w₀,fn0_of_function_l (ZF.modelsKP hZF) fe₀,hs,hp,
+  exact_pack ⟨s₀,p₀,e₀,f₀,v₀,w₀,by balance [fn0_of_function_l] ,hs,hp,
     (ds_restrict_iff_l I fs₀ fs.1).mpr ss,(ds_restrict_iff_l I fp₀ fp.1).mpr pp,
     (ds_restrict_iff_l I fe₀ fe.1).mpr (se₀.mono_l I se ss),(ds_restrict_iff_l I fe₀ fe'.1).mpr (pe₀.mono_l I pe pp),
-    (ds_restrict_iff_l I ff₀ ff.1).mpr (gf₀.mono_l I gf (pg₀.mono_l I pg pp)),
+    by balance [Iff.mpr, ds_restrict_iff_l, ff.1, gf₀.mono_l, pg₀.mono_l] ,
     (ds_restrict_iff_l I fv₀ fv.1).mpr vv,(ds_restrict_iff_l I fw₀ fw.1).mpr ww,reg,params⟩
 
 theorem Jt_tree_d.decode_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A q : M.Domain}
@@ -90,8 +90,8 @@ theorem Jt_tree_d.decode_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b 
     obtain_dep ⟨x,_,ix⟩ := node.enumeration.2.1 i hin
     exact ⟨x,((node.left_cut.2 i x).mp ix).2,((node.right_cut.2 i x).mp ix).2⟩
   subst e'
-  refine_pack ⟨t,z,s,p,v,w,e,g,f,cols,fs,fp,fn0_of_function_l (ZF.modelsKP hZF) fe,
-    fn0_of_function_l (ZF.modelsKP hZF) ff,fn0_of_function_l (ZF.modelsKP hZF) fv,fn0_of_function_l (ZF.modelsKP hZF) fw,
+  refine_pack ⟨t,z,s,p,v,w,e,g,f,cols,fs,fp,by balance [fn0_of_function_l] ,
+    by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
     ?_,?_,se,pe,pg,gf,?_,?_⟩
   · apply (tree_branch_l I hZF hw tree.sh_space fs).mpr
     intro n hn
@@ -101,12 +101,12 @@ theorem Jt_tree_d.decode_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b 
     intro n hn
     obtain_dep ⟨_,p₀,_,_,_,_,node⟩ := prefixes n hn
     exact ⟨p₀,node.gn_member,node.gn_cut⟩
-  · refine_balance [rg_branch_l, fn0_of_function_l, ZF.modelsKP]
+  · refine_balance [rg_branch_l, fn0_of_function_l]
     intro n hn
     obtain_dep ⟨_,_,e₀,_,v₀,_,node⟩ := prefixes n hn
     exact ⟨e₀,v₀,fun i k x hi hk ik ix => node.conditions i k x hi hk ik ((node.condition_cut.2 i x).mpr ⟨hi,ix⟩),
       node.left_cut,node.register_cut⟩
-  · refine_balance [rg_branch_l, fn0_of_function_l, ZF.modelsKP]
+  · refine_balance [rg_branch_l, fn0_of_function_l]
     intro n hn
     obtain_dep ⟨_,_,e₀,_,_,w₀,node⟩ := prefixes n hn
     exact ⟨e₀,w₀,node.parameters,node.left_cut,node.parameter_cut⟩
@@ -140,9 +140,9 @@ theorem Jt_tree_d.of_data_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b
   have ff := gf₀.mono_l I gf (pg₀.mono_l I pg pp)
   have reg' : Rg_at_d ω e f v := fun i k x _ _ ik ix => reg i k x ik ix
   have params' : Rg_at_d ω e C w := fun i k x _ _ ik ix => params i k x ik ix
-  exact (tree.nodes q₀).mpr ⟨n,t₀,z₀,s₀,p₀,v₀,w₀,e₀,g₀,f₀,hn,fn0_of_function_l (ZF.modelsKP hZF) fq₀,cols₀,
+  exact (tree.nodes q₀).mpr ⟨n,t₀,z₀,s₀,p₀,v₀,w₀,e₀,g₀,f₀,hn,by balance [fn0_of_function_l] ,cols₀,
     bs s₀ ((tree.sh_space s₀).mpr ⟨n,hn,fs₀⟩) ss,bp p₀ ((tree.gn_space p₀).mpr ⟨n,hn,fp₀⟩) pp,se₀,pe₀,pg₀,gf₀,
-    reg'.prefix_l (fn0_of_function_l (ZF.modelsKP hZF) fe) (fn0_of_function_l (ZF.modelsKP hZF) fe₀) ee ff vv,
+    by balance [reg'.prefix_l, fn0_of_function_l, ZF.modelsKP] ,
     params'.prefix_l (fn0_of_function_l (ZF.modelsKP hZF) fe) (fn0_of_function_l (ZF.modelsKP hZF) fe₀) ee (fun _ h => h) ww⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -318,7 +318,7 @@ theorem gr_model_l {ω c X R N d S e f u : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨i,hi,iD⟩ := onto D hD
     obtain_dep ⟨k,hk,ik⟩ := fu.2.1 i hi
     obtain_dep ⟨q,hq,kq⟩ := fn.2.1 k hk
-    exact ⟨q,hq,includes k q kq,run.hits i k D q hi hk iD ik kq dense⟩
+    exact ⟨q,hq,includes k q kq,by balance [run.hits i k]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -456,7 +456,7 @@ theorem jt_complete_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg 
       exact (members x).mpr ⟨(image_member_l Subtype.val inj full).mpr (generic.proper x₀ h).1,i,y,iy,yx⟩
   obtain_dep ⟨o,empty,_⟩ := hw.1.1
   exact_pack ⟨N,cN,RN,H',q,t,z,s,p,v,w,e,g,f,model,small,fun x hx => inside x ((union x).mpr (Or.inl hx)),fe,onto,fn,ff,
-    fq,branch,cols,se,pe,pg,gf,members,includes o p₀.val (zero o empty),zero,agree,fun i x ix => (fcN.bound_l ix).2⟩
+    fq,branch,cols,se,pe,pg,gf,members,by balance [includes, zero] ,zero,agree,fun i x ix => (fcN.bound_l ix).2⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -517,7 +517,7 @@ theorem nr_deadline_l {ω X Q T b τ x f : M.Domain} (hw : M.IsOmega ω)
       · exact (ml k kl ak).elim
       · exact (mk l lk al).elim)
     (fun i k _ hk => ((sat i k).mp hk).1)
-  exact ⟨u,fn0_of_function_l (ZF.modelsKP hZF) fu,fun i k ik => ((sat i k).mp ((entries i k).mp ik).2).2.1⟩
+  exact ⟨u,by balance [fn0_of_function_l] ,fun i k ik => ((sat i k).mp ((entries i k).mp ik).2).2.1⟩
 
 theorem nr_run_l {ω X Q T N e f x b τ p : M.Domain} (hw : M.IsOmega ω)
     (fe : Fn0_d ω N e) (onto : M.IsSetSurjectiveOnto I e ω N) (ff : Fn0_d ω Q f) (fx : Fn0_d ω ω x)
@@ -540,7 +540,7 @@ theorem nr_run_l {ω X Q T N e f x b τ p : M.Domain} (hw : M.IsOmega ω)
     ef.1.2 a z b (((cv i k).mp ik).2 ▸ kz) ab
   have selectT i k z (ik : Rd_entry_d i k w) (kz : Rd_entry_d k z e) : z = τ :=
     ef.1.2 c z τ (((cw i k).mp ik).2 ▸ kz) cτ
-  refine_pack ⟨u,v,w,fu,fn0_of_function_l (ZF.modelsKP hZF) fv,fn0_of_function_l (ZF.modelsKP hZF) fw,
+  refine_pack ⟨u,v,w,fu,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
     ⟨?_,?_,?_,?_⟩,selectB,selectT⟩
   · exact fun i j a b _ _ ia jb => ((cv i a).mp ia).2.trans ((cv j b).mp jb).2.symm
   · exact fun i j a b _ _ ia jb => ((cw i a).mp ia).2.trans ((cw j b).mp jb).2.symm
@@ -614,7 +614,7 @@ theorem Gh_collapse_d.real_pull_l {N d H B F j e V P U G H₀ x : M.Domain}
       a.val ((smem_member_l I h.model.1 h.model.2 a w).mp ha))
   have keep (a : C.Domain) (ha : M.mem a.val G) : M.mem (f a).val H₀ := by
     have old := (h.inverse_entries (f a).val a.val).mp (values a)
-    exact accepted (f a).val (h.collapse.function.bound_l old).1 ((h.accepted_l hZF old).mpr ha)
+    balance [accepted, (h.collapse.function.bound_l old).1, Iff.mpr, h.accepted_l]
   have order : Cond_order_d C p t p := by
     let ρ : Env C 3 := ⟨fun i => [p,t,p].get i,fun _ => p⟩
     apply (cond_order_sat_l small.1 ρ (.bound 0) (.bound 1) (.bound 2)).mp

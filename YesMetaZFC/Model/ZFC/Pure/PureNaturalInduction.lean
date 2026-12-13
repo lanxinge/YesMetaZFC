@@ -56,7 +56,7 @@ theorem pure_induction (hℳ : Theory.Models ℳ theory)
         body.satisfies (templateEnv (.cons (succ hℳ input) args))) :
     ∀ input, membership ℳ input (omega hℳ) → body.satisfies (templateEnv (.cons input args)) := by
   apply (omega_project hℳ).induction (fun input => body.satisfies (templateEnv (.cons input args)))
-  · balance [PureSeparation.exists_subset, omega]
+  · balance [PureSeparation.exists_subset]
   · intro empty hEmpty
     have hEqual : empty = zero hℳ := extensionality hℳ empty (zero hℳ)
       (fun element => ⟨fun h => False.elim (hEmpty element h), fun h => False.elim (zero_spec hℳ element h)⟩)
@@ -106,7 +106,7 @@ theorem omega_recurrence_ext (hℳ : Theory.Models ℳ theory)
   have hValues : ∀ input, membership ℳ input (omega hℳ) → value hℳ first input = value hℳ second input :=
     source_induction hℳ equalValues (.cons first (.cons second .nil)) hZero hStep
   exact PureMappingSpecifications.mapping_ext hℳ hFirst hSecond (fun input hInput =>
-    ⟨_, application_member hℳ hFirst hInput, (hValues input hInput).symm ▸ application_member hℳ hSecond hInput⟩)
+    ⟨_, by balance [application_member] , (hValues input hInput).symm ▸ application_member hℳ hSecond hInput⟩)
 
 noncomputable def equalValuesWithin : Formula S [] [s,s,s,s] :=
   .imp (Nonlogical.BasicSetTheory.membership_formula (.fvar .here) (.fvar (.there (.there (.there .here)))))
@@ -145,7 +145,7 @@ theorem finite_recurrence_ext (hℳ : Theory.Models ℳ theory)
     rcases (succ_spec hℳ length input).mp hInput with hLess | rfl
     · exact (omega_project hℳ).transitive (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) length hLength input hLess
     · exact hLength
-  exact ⟨_, application_member hℳ hFirst hInput,
+  exact ⟨_, by balance [application_member] ,
     (hValues input hInputOmega hInput).symm ▸ application_member hℳ hSecond hInput⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureNaturalInduction

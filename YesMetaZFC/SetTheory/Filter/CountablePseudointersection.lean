@@ -72,7 +72,7 @@ theorem fi_countable_pseudointersection_l (h : M.Models ZF) {ω P p S} (hw : M.I
   obtain ⟨X, xw, xi, lower⟩ := fe_pseudointersection_l I h hw pow cc
     (fun n T nt => by
       obtain ⟨R, rs, rf, meet⟩ := fi_prefix_base_l I h hw ff (cc.input_mem_of_pairMember nt) (row n T nt)
-      exact free T (fi_filter_finite_meet_l I h hw filter' rf rs meet))
+      balance [free, fi_filter_finite_meet_l])
     (fun i n A B in' ia nb =>
       fi_prefix_desc_l I (wo.mem (cc.input_mem_of_pairMember nb)) in' (row i A ia) (row n B nb))
   refine ⟨X, xw, xi, fun A ha => ?_⟩

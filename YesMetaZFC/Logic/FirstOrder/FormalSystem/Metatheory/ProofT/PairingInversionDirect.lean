@@ -150,7 +150,7 @@ theorem pair_congr_of_equalities
       Arguments.instantiateTop_nil,
       Term.instantiateTop_weakenBound,
       Term.instantiateTop_bvar_here] using! hRight
-  exact Metatheory.Derives.equality_trans hLeft' hRight'
+  balance [Metatheory.Derives.equality_trans]
 
 /-- 无效的标准配对值直接给出对象层矛盾。 -/
 theorem falsum_of_tagged_code

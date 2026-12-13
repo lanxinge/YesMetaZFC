@@ -95,7 +95,7 @@ theorem nm_root_l {ω κ U Y : M.Domain} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
     ⟨η.bound,η.free⟩ (Fin.cases uu (fun _ => kk))).mpr ((smem_formula_l I top nv mφ η).mp ht)
   have pext := smem_ext_l I high.1 high.2 pt Z.1
   have topExt := smem_ext_l I top.1 top.2 vt Z.1
-  have m : Nm_measure_d k₀ u₀ := (nm_measure_sat_l pext ξ _ _).mp moved
+  have m : Nm_measure_d k₀ u₀ := by balance [Iff.mp, nm_measure_sat_l]
   obtain_dep ⟨F₀,F₁,hF₀,hF₁,vrV,_⟩ := vr_source_l Z rankV regular.isLimitOrdinal
     (ZF.v_ordinal_height_l Z rankV reg.isCardinal.1 κV) rank
   have vr := (map.hierarchy_l Z hw pt vt high top kk xy).mpr

@@ -111,7 +111,7 @@ theorem row_pr_tail_l {ω δ F G b D V N A γ E X Q j}
   · intro α β p q hp hq hαβ
     obtain_dep ⟨i, x, τ, _, hiα, hx, hxp⟩ := (edge α p).mp hp
     obtain_dep ⟨k, y, σ, _, hkβ, hy, hyq⟩ := (edge β q).mp hq
-    balance [coh i]
+    balance [coh]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Tail

@@ -52,7 +52,7 @@ theorem il_tail_input_l {ω α T Q G z k κ₀ J₀ κ J H f β F Q' G' : M.Doma
     have after (lower : k = i ∨ M.mem k i) :
         ∃ u, M.mem u v ∧ ∃ l x, It_map_d G' u v l ∧ Rd_entry_d x y l := by
       obtain_dep ⟨u,_,ui⟩ := tail.cover i iα lower
-      exact_pack ⟨u,(tail.order u v i j ui vj).mpr ij,l,x,(maps u v i j l ui vj).mpr edge,xy⟩
+      exact_pack ⟨u,(tail.order u v i j ui vj).mpr ij,l,x,by balance [Iff.mpr, maps] ,xy⟩
     rcases diag.order.ordinal.wellOrder.linear.compare i iα k kα with eq | ik | ki
     · exact after (.inl (Z.1.eq_of_same_members i k eq).symm)
     · have kj : M.mem k j := by
@@ -132,7 +132,7 @@ theorem il_bad_tail_l {ω α γ T Q G z κ₀ J₀ H c X R b Y S f η η' d : M.
   have mf := hist.elementary z γ f c X R b Y S root zc γb src dst
   let K := smdl_structure_l I (R := S) dst.2.1
   let η₁ : K.Domain := ⟨η',mf.1.1.output_mem_of_pairMember ηf⟩
-  have oη₁ : K.IsOrdinal η₁ := (il_ord_arrow_l Z hw src dst mf kp ηf).mp ord
+  have oη₁ : K.IsOrdinal η₁ := by balance [Iff.mp, il_ord_arrow_l]
   have trans x y w (hx : M.mem x Y) (hy : M.mem y Y) (hw' : M.mem w Y)
       (xη : Rd_entry_d x η' S) (yη : Rd_entry_d y η' S) (wη : Rd_entry_d w η' S)
       (xy : Rd_entry_d x y S) (yw : Rd_entry_d y w S) : Rd_entry_d x w S :=
@@ -220,7 +220,7 @@ theorem il_bad_tail_collapse_l {ω c X R b Y S q γ γ' δ w v : M.Domain}
         intro aE
         by_cases h : ∃ c : K.Domain, M.mem c.val E ∧ K.mem c a
         · obtain_dep ⟨c,cE,ca⟩ := h
-          exact ih c ca cE
+          balance [ih]
         · exact ⟨a,aE,fun c cE ca => h ⟨c,cE,ca⟩⟩
     let x₀ : K.Domain := ⟨x,EY x hx⟩
     obtain_dep ⟨a,aE,min⟩ := find x₀ (wf.apply x₀) hx
@@ -346,15 +346,14 @@ theorem il_pair_descent_reflect_l {ω B Q G Q' G' A F i c X R b Y S c₀ X₀ R�
   have value n x : Rd_entry_d n x g ↔ M.mem n ω ∧ ∃ y, Rd_entry_d n y d ∧ Rd_entry_d x y f :=
     (read n x).trans (and_congr_right fun _ => (spec n x).trans ⟨
       fun ⟨y,_,ny,xy⟩ => ⟨y,ny,xy⟩,fun ⟨y,ny,xy⟩ => ⟨y,(bad.1.bound_l ny).2,ny,xy⟩⟩)
-  refine ⟨g,⟨fn0_of_function_l (ZF.modelsKP Z) gg,?_,?_⟩,value⟩
+  refine ⟨g,⟨by balance [fn0_of_function_l] ,?_,?_⟩,value⟩
   · intro n nw x _ nx
     obtain_dep ⟨_,y,ny,xy⟩ := (value n x).mp nx
-    exact (rel x η y v xy ηf).mpr (bad.2.1 n nw y (bad.1.bound_l ny).2 ny)
+    balance [Iff.mpr, rel, bad.2.1, (bad.1.bound_l ny).2]
   · intro n nw j jw succ x _ x' _ nx jx
     obtain_dep ⟨_,y,ny,xy⟩ := (value n x).mp nx
     obtain_dep ⟨_,y',jy,xy'⟩ := (value j x').mp jx
-    exact (rel x' x y' y xy' xy).mpr
-      (bad.2.2 n nw j jw succ y (bad.1.bound_l ny).2 y' (bad.1.bound_l jy).2 ny jy)
+    balance [Iff.mpr, rel, bad.2.2, (bad.1.bound_l ny).2, (bad.1.bound_l jy).2]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_2_RelationBadTailPair

@@ -68,8 +68,7 @@ noncomputable def ordinalAddition_strictOrderIsomorphism
     fun point =>
       match point with
       | .inl member =>
-          ⟨member.1, (ordinalAddition_mem_iff
-              hZF 𝕀 hRight hSum).mpr (Or.inl member.2)⟩
+          ⟨member.1, by balance [Iff.mpr, ordinalAddition_mem_iff, (Or.inl member.2)]⟩
       | .inr index =>
           ⟨tailValue index, (ordinalAddition_mem_iff
               hZF 𝕀 hRight hSum).mpr (Or.inr ⟨index.1, index.2, hTailValue index⟩)⟩
@@ -126,9 +125,8 @@ noncomputable def ordinalAddition_strictOrderIsomorphism
       have hSecondAtFirst :
           ℳ.IsOrdinalAddition 𝕀 (tailValue first) left second.1 := by
         simpa [hValueEq] using hTailValue second
-      have hIndexEq : first.1 = second.1 :=
-        ordinalAddition_right_injective
-          hZF 𝕀 hLeft (hRight.mem first.2) (hRight.mem second.2) (hTailValue first) hSecondAtFirst
+      have hIndexEq : first.1 = second.1 := by
+        balance [ordinalAddition_right_injective, hRight.mem, first.2, second.2, hTailValue]
       exact congrArg Sum.inr (Subtype.ext hIndexEq)
   have hForwardRelation :
       ∀ first second,

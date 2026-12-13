@@ -193,8 +193,7 @@ theorem Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Dom
         let W₁ := smdl_structure_l I (R := S₀.val) endSm.1.2.1
         have m := smem_member_l I endSm.1 endSm.2
         let t₁ : W₁.Domain := ⟨t,trY V vY t tv⟩
-        exact (m t₁ ⟨Q.k.val,row.kappa_mem⟩).mp
-          (row.ideal.1.1 ⟨V,vY⟩ ((m ⟨V,vY⟩ ⟨J,jY⟩).mpr VJ) t₁ ((m t₁ ⟨V,vY⟩).mpr tv))
+        balance [Iff.mp, m, (row.ideal.1.1 ⟨V,vY⟩ ((m ⟨V,vY⟩ ⟨J,jY⟩).mpr VJ) t₁ ((m t₁ ⟨V,vY⟩).mpr tv))]
       apply mem.mpr ((Q.ns V₀).mpr ⟨fun t ht => mem.mp (subV _ (mem.mpr ht)),cut,cutClub,?_⟩)
       intro β βV βcut
       obtain ⟨βcut₀,γβ⟩ := (cut_read β).mp βcut
@@ -243,7 +242,7 @@ theorem Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Dom
     have subV : M.MemberSubset V Q.k.val := by
       intro t ht
       obtain ⟨s,hs,rfl⟩ := (full V₀ t).mp ht
-      exact mem.mpr (vs s hs)
+      balance [mem.mpr, vs]
     have j₁ : Rd_entry_d P.J.val J j := ef ▸ jJ
     have endMap := h.diagram.elementary _ _ _ _ _ _ _ _ _ zj h.first tip P.src.1 sm.1
     obtain_dep ⟨γ,γk,g,U,γg,UV⟩ := h.limits Q.k.val d Y S len.predecessor_mem limK tip sm.1 V (eY ▸ vY)
@@ -300,7 +299,7 @@ theorem Co_prepared_q_d.name_run_native_endpoint_l {ω Ω A z X p₀ u x : M.Dom
     have eV := mR.1.1.1.2 A V'' V (h.diagram.comp _ _ _ _ _ _ mRT ft fr _ _ _ aB BV) av
     have bV : Rd_entry_d B V fT := eV ▸ BV
     have βV := (Smap_d.member_l I Z hw st sm mt (fixT β.val βT) bV).mp βB
-    exact avoid β (mem.mp βV) βD
+    balance [avoid, mem.mp]
   · intro l q il lq R v vR
     obtain_dep ⟨row,zv,f,rf,fb,fix⟩ := tail l q il lq R v vR
     have rk := Q.name_counted_height_l CM R (view.counted l q lq)

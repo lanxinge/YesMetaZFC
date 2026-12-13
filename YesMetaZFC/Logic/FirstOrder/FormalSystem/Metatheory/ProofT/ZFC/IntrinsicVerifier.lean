@@ -134,18 +134,17 @@ noncomputable def checked_verifier : CheckedVerifier :=
 
 theorem checked_verifier_formula_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
-      checked_verifier.formula_condition.body :=
-  checked_verifier_for_formula_condition_body_delta0 schema_branches
+      checked_verifier.formula_condition.body := by
+  balance [checked_verifier_for_formula_condition_body_delta0]
 
 theorem checked_verifier_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
-      checked_verifier.condition.body :=
-  checked_verifier_for_condition_body_delta0 schema_branches
+      checked_verifier.condition.body := by balance [checked_verifier_for_condition_body_delta0]
 
 theorem checked_verifier_logical_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
-      checked_verifier.logical_condition.body :=
-  checked_verifier_for_logical_condition_body_delta0 schema_branches
+      checked_verifier.logical_condition.body := by
+  balance [checked_verifier_for_logical_condition_body_delta0]
 
 noncomputable def delta0_checked_verifier : Delta0CheckedVerifier :=
   delta0_checked_verifier_for schema_branches
@@ -155,20 +154,18 @@ noncomputable def replacement_checked_verifier : CheckedVerifier :=
 
 theorem replacement_checked_verifier_formula_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
-      replacement_checked_verifier.formula_condition.body :=
-  checked_verifier_for_formula_condition_body_delta0
-    replacement_schema_branches
+      replacement_checked_verifier.formula_condition.body := by
+  balance [checked_verifier_for_formula_condition_body_delta0]
 
 theorem replacement_checked_verifier_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
-      replacement_checked_verifier.condition.body :=
-  checked_verifier_for_condition_body_delta0 replacement_schema_branches
+      replacement_checked_verifier.condition.body := by
+  balance [checked_verifier_for_condition_body_delta0]
 
 theorem replacement_checked_verifier_logical_condition_body_delta0 :
     Formula.IsDelta0 set_levy_bound
-      replacement_checked_verifier.logical_condition.body :=
-  checked_verifier_for_logical_condition_body_delta0
-    replacement_schema_branches
+      replacement_checked_verifier.logical_condition.body := by
+  balance [checked_verifier_for_logical_condition_body_delta0]
 
 noncomputable def replacement_delta0_checked_verifier : Delta0CheckedVerifier :=
   delta0_checked_verifier_for replacement_schema_branches

@@ -31,15 +31,14 @@ theorem witnesses_bound (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (b
   have ht : ∀ j : Fin 3, witnesses kind n bodies (tableSlot j) < limitValue n (treeValue (SchemaClosure.close n (SchemaTemplate.build kind bodies))) := by
     intro j
     rw [witnesses_table]
-    exact Nat.lt_succ_of_le (Nat.le_trans (table_bound _ n) (ProofCode.left_le_godel_pair_value _ _))
+    balance [Nat.lt_succ_of_le, Nat.le_trans, table_bound, ProofCode.left_le_godel_pair_value]
   have hc : treeValue (SchemaTemplate.build kind bodies) ≤ treeValue (SchemaClosure.close n (SchemaTemplate.build kind bodies)) := by
     rw [SchemaClosure.close, ObjectUnaryIteration.tree_value]
     exact core_le_close _ _
   have hb : ∀ j : Fin 3, witnesses kind n bodies (bodySlot j) < limitValue n (treeValue (SchemaClosure.close n (SchemaTemplate.build kind bodies))) := by
     intro j
     rw [witnesses_body]
-    exact Nat.lt_succ_of_le (Nat.le_trans (body_le_core kind n input bodies h j)
-      (Nat.le_trans hc (ProofCode.right_le_godel_pair_value _ _)))
+    balance [Nat.lt_succ_of_le, Nat.le_trans, body_le_core, ProofCode.right_le_godel_pair_value]
   have hi : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 := by omega
   rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact ht 0
@@ -48,7 +47,7 @@ theorem witnesses_bound (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (b
   · exact hb 0
   · exact hb 1
   · exact hb 2
-  · exact Nat.lt_succ_of_le (Nat.le_trans hc (ProofCode.right_le_godel_pair_value _ _))
+  · balance [Nat.lt_succ_of_le, Nat.le_trans, ProofCode.right_le_godel_pair_value]
 
 theorem matrix_positive (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (bodies : Fin 3 → Tree)
     (h : CorrectInputs kind n input bodies) :
@@ -65,7 +64,7 @@ theorem matrix_positive (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (b
   · simp only [witnesses_body, witnesses_core]
     exact SchemaTemplate.positive kind _ _ (ObjectTreeTemplate.Template.value_plug _ _).symm
   · rw [witnesses_core]
-    exact SchemaClosure.positive n _ _ (ObjectUnaryIteration.tree_value 9 n _).symm
+    balance [SchemaClosure.positive, (ObjectUnaryIteration.tree_value 9 n _).symm]
 
 private theorem table_mem (kind : SchemaTemplate.Kind) (env : Fin 7 → Code) (n input output : Code) (i : Fin 3) :
     SchemaTable.condition (numₘ((SchemaTable.entry (site kind i)).tag)) n (env (tableSlot i)) ∈ checks kind env n input output :=
@@ -103,7 +102,7 @@ theorem matrix_negative (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (o
         intro i
         exact Fin.cases hValue0 (Fin.cases hValue1 (Fin.cases hValue2 (fun j => Fin.elim0 j))) i
       by_cases hCore : kind.shape.expr.eval (fun i => values (bodySlot i)) = values 6
-      · apply allOf_negative_of_member (close_mem kind _ _ _ _)
+      · refine_balance [allOf_negative_of_member, close_mem]
         apply SchemaClosure.negative
         intro hClosed
         apply hBad
@@ -115,7 +114,7 @@ theorem matrix_negative (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (o
         exact hCore ▸ hClosed
       · balance [allOf_negative_of_member, core_mem, SchemaTemplate.negative]
     · obtain ⟨i, hi⟩ : ∃ i, (rename kind n input i).map treeValue ≠ some (values (bodySlot i)) := Decidable.not_forall.mp hRenames
-      apply allOf_negative_of_member (rename_mem kind _ _ _ _ i)
+      refine_balance [allOf_negative_of_member, rename_mem]
       rw [target_numeral, ← hTables i]
       balance [SchemaObjectGraph.Rename.negative_number]
   · obtain ⟨i, hi⟩ : ∃ i, listValue ((site kind i).table n) ≠ values (tableSlot i) := Decidable.not_forall.mp hTables
@@ -204,7 +203,7 @@ theorem positive (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (output :
     (h : (SchemaClosure.run kind n input).map treeValue = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(kind.tag)) (numₘ(n)) (numₘ(treeValue input)) (numₘ(output) : Code)) := by
   apply anyOf_intro (List.mem_map.mpr ⟨kind, by cases kind <;> simp [kinds] , rfl⟩)
-  exact FirstOrder.Derives.conj_intro (Metatheory.Derives.equality_refl _) (branch_positive kind n input output h)
+  balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl, branch_positive]
 
 /-- 原始输入可为任意树，输出为任意自然数；七个对象见证均被消去。 -/
 theorem negative (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (output : Nat)

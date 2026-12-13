@@ -51,7 +51,7 @@ private theorem ra_row_intro_l (Z : M.Models ZF) {A i B F U : M.Domain} (oi : M.
   · obtain_dep ⟨V, hVB, hv⟩ := find j hs.predecessor_mem
     have hV := prev j hs.predecessor_mem V hv
     exact Or.inl ⟨j, hs.predecessor_mem, hs, V, hVB, hv,
-      (ra_macro_iff_l Z).mpr ⟨ja_value_trans_l K hV, ja_successor_l K oj hs hV hu⟩⟩
+      (ra_macro_iff_l Z).mpr ⟨ja_value_trans_l K hV, by balance [ja_successor_l]⟩⟩
   · refine Or.inr ⟨fun j hj hs => ?_, fun t ht => ?_, fun j hj V _ hv t ht => ?_⟩
     · obtain_dep ⟨k, hk, hjk⟩ := hl.2.2 j hj
       rcases (hs k).mp hk with hkj | eq
@@ -77,10 +77,10 @@ private theorem ra_row_unique_l (Z : M.Models ZF) {A i B F U V : M.Domain} (oi :
     · exact (hn j hj hs).elim
     · exact h.1.eq_of_same_members U V (fun t => ⟨fun ht => by
         obtain_dep ⟨j, hj, W, hW, he, ht⟩ := hU t ht
-        exact iv j hj W hW he t ht,
+        balance [iv] ,
         fun ht => by
           obtain_dep ⟨j, hj, W, hW, he, ht⟩ := hV t ht
-          exact iu j hj W hW he t ht⟩)
+          balance [iu]⟩)
 
 theorem ra_history_intro_l (Z : M.Models ZF) {A a Y F : M.Domain} (oa : M.IsOrdinal a)
     (hf : Fn0_d a Y F) (prev : ∀ i U, Rd_entry_d i U F → Ja_value_d A i U)

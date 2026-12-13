@@ -60,7 +60,7 @@ theorem Ic_history_d.continuum_l (CM : M.Models ZFC)
       · exact refl aj cl (eq ▸ hf) x ox small
       · have lk := ((pred.2 l).mp (diag.map_bound_l Z hf)).resolve_left eq
         obtain_dep ⟨a,ha⟩ := diag.map_l Z lk
-        exact diag.comp l k j a g f ha hg hf x x x (parentData.2 l a ha x ox small) (fix x ox small)
+        balance [diag.comp, parentData.2, fix]
     rcases step with ⟨pad,ki,_,_⟩ | ⟨κ,r,F,_,_,_,_,payload,_⟩
     · obtain_dep ⟨same,fixed⟩ := hist.pads i j p succ hj hp pad
       obtain_dep ⟨e,ie,row⟩ := ai
@@ -98,7 +98,7 @@ theorem Ic_history_d.continuum_l (CM : M.Models ZFC)
       have branches := (sU.closed.bounded_l I).branch_l hKP tree.omega sU.source.transitive mU hwU
       obtain_dep ⟨cl,fix⟩ := ultra.continuum_closed_l Z CM aW aU ag pow card parentData.1 ownerClosed.1
         branches hierarchy xp op oc regular sizes limit loc strength mW mV
-      exact finish cl fix
+      balance [finish]
   · have jo := Z.1.eq_of_same_members j o (fun x =>
       ⟨fun h => (nonempty ⟨x,h⟩).elim,fun h => (empty x h).elim⟩)
     subst j

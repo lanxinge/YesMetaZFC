@@ -55,7 +55,7 @@ theorem two_step_generic_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_
     obtain_dep ⟨p, s, hxp, _, hp, _⟩ := coords hx
     exact_pack ⟨p, hp.1, x, p, s, hx, hxp, O.refl p hp.1⟩
   · rintro q r ⟨hq, x, p, s, hx, hxp, hpq⟩ hr hqr
-    exact_pack ⟨hr, x, p, s, hx, hxp, O.trans p q r (mem hx hxp).2.1.1 hq hr hpq hqr⟩
+    exact_pack ⟨hr, x, p, s, hx, hxp, by balance [O.trans, (mem hx hxp).2.1.1]⟩
   · rintro q r ⟨hq, x, p, s, hx, hxp, hpq⟩ ⟨hr, y, t, v, hy, hyt, htr⟩
     obtain_dep ⟨w, hw, hwx, hwy⟩ := hV.directed x y hx hy
     obtain_dep ⟨d, a, hwd, _, hd, _⟩ := coords hw
@@ -137,7 +137,7 @@ theorem two_step_local_l (Q D : (E).Domain) (hQ : Preord_d E Q D) (hne : ∃ q, 
   obtain ⟨ρ, hρ⟩ := lift_env_l hZF η
   have hA := hρ (.bound 0)
   have hT := hρ (.bound 1)
-  have hh : Formula.satisfies η φ := (preord_sat_l (extension_ext_l O hZF hU) η _ _).mpr hQ
+  have hh : Formula.satisfies η φ := by balance [Iff.mpr, preord_sat_l, extension_ext_l]
   obtain_dep ⟨b, hb, hp⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr hh
   have hp : Forces_d M B R z φ (ord_env_l M (ρ.bound 0) (ρ.bound 1)) b :=
     (forces_env_l hZF.1 φ hφ ρ _ (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))) b).mp hp

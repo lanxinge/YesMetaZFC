@@ -50,7 +50,7 @@ theorem order_transport_l (hZF : M.Models ZF) (O : Cond_order_d M P R P)
       obtain_dep ⟨q', r, hq'y, hrz, hq'r⟩ := (hs y z).mp hyz
       have he := hF.1.2 q' q y hq'y hqy
       subst q'
-      exact (ord hpx hrz).mpr (O.trans p q r (src hpx) (src hqy) (src hrz) hpq hq'r)
+      balance [Iff.mpr, ord, O.trans, src]
     · intro x _ hx
       obtain_dep ⟨p, q, _, hq, _⟩ := (hs x Q).mp hx
       exact False.elim (KP.mem_irrefl_d (ZF.modelsKP hZF) Q (tgt hq))

@@ -41,7 +41,7 @@ theorem rw_fun_unique_l (hE : Extensional M) {k U p x y} (hx : Rw_fun_d (M := M)
   obtain_dep ⟨a, _, b, _, c, _, hp, hx⟩ := hx
   obtain_dep ⟨a', _, b', _, c', _, hq, hy⟩ := hy
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hq hp
-  exact rd_fun_unique_l hE hx hy
+  balance [rd_fun_unique_l]
 
 noncomputable def Rw_image_d (k : Rd_sym) (U P Y : M.Domain) : Prop := ∀ x, M.mem x Y ↔ ∃ p, M.mem p P ∧ Rw_fun_d k U p x
 theorem rw_image_exists_l (hKP : M.Models KP) (k : Rd_sym) {U P : M.Domain} (hp : Rw_domain_d U P) : ∃ Y, Rw_image_d k U P Y := by
@@ -109,7 +109,7 @@ theorem rw_cmp_irrefl_l (hKP : M.Models KP) {k U R P x}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hp : Rw_domain_d U P) : ¬ Rw_cmp_d k U R P x x := by
   rintro ⟨p, _, q, _, hx, hy, h⟩
   have he := rw_min_unique_l hKP hr hp hx hy; subst q
-  exact rw_lex_irrefl_l hKP hr h
+  balance [rw_lex_irrefl_l]
 theorem rw_cmp_trans_l (hKP : M.Models KP) {k U R P x y z}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) (hp : Rw_domain_d U P)
     (h : Rw_cmp_d k U R P x y) (g : Rw_cmp_d k U R P y z) : Rw_cmp_d k U R P x z := by

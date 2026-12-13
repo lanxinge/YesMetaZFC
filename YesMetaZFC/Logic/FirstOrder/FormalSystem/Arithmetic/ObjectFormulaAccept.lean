@@ -43,7 +43,7 @@ theorem application_accept (symbol : FunctionSymbol) (bound free : Nat) (input :
     (by
       have hMem : applicationRule symbol ∈ termRules :=
         List.mem_append_right _ (List.mem_map.mpr ⟨symbol, symbol_mem symbol, rfl⟩)
-      exact List.mem_append_left _ (List.mem_append_left _ hMem))
+      balance [List.mem_append_left])
     (fun i : Fin 3 => [bound, free, listValue (input.map treeValue)][i])
     (by intro guard h; cases h)
     (by
@@ -166,8 +166,8 @@ theorem binary_accept (tag : Nat) (hRule : binaryRule tag ∈ formulaRules)
 theorem formula_accept {bound free : SetContext} (input : SetFormula bound free) :
     Acceptance rules (formulaRow bound.length free.length (SyntaxEncode.formula input)) := by
   induction input with
-  | falsum => exact constant_accept 0 (Or.inl rfl) _ _
-  | truth => exact constant_accept 1 (Or.inr rfl) _ _
+  | falsum => balance [constant_accept, (Or.inl rfl)]
+  | truth => balance [constant_accept, (Or.inr rfl)]
   | rel symbol args => balance [relation_accept, arguments_accept]
   | equal left right =>
     cases ‹SetSort›

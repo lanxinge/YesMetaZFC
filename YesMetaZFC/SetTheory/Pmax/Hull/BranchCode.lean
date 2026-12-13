@@ -82,7 +82,7 @@ theorem mb_branch_typed_iff_l {ω X R κ E : M.Domain}
   refine ⟨B,bX,fun x xb => ?_,fun x xb y yb => ?_,fun x hx xt all => ?_⟩
   · obtain_dep ⟨hx,xt⟩ := hB.1 x xb
     exact ⟨hx,(et x hx x hx).mp xt⟩
-  · exact (comp x (hB.1 x xb).1 y (hB.1 y yb).1).mp (hB.2.1 x xb y yb)
+  · balance [Iff.mp, comp, And.left, hB.1, hB.2.1]
   · exact hB.2.2 x hx ((et x hx x hx).mpr xt)
       (fun y yb => (comp x hx y (hB.1 y yb).1).mpr (all y yb))
 
@@ -125,8 +125,8 @@ private theorem mb_rel_read_l {c X R κ T S H : M.Domain} (src : Smem_d I c X R)
   let k : L.Domain := ⟨κ,kX⟩
   have mem (x y : L.Domain) := smem_member_l I src.1 src.2 x y
   have eq (x y : L.Domain) : x.val = y.val ↔ x = y := ⟨Subtype.ext,congrArg Subtype.val⟩
-  have comp (x y : L.Domain) : Mb_rel_comp_d S x.val y.val ↔ Mb_class_comp_d s ρ x y :=
-    or_congr (eq x y) (or_congr (rel x y) (rel y x))
+  have comp (x y : L.Domain) : Mb_rel_comp_d S x.val y.val ↔ Mb_class_comp_d s ρ x y := by
+    balance [or_congr, (eq x y), rel]
   constructor
   · constructor
     · rintro ⟨hit,single⟩
@@ -178,7 +178,7 @@ theorem mb_branch_code_iff_l (wf : WellFounded M.mem) {ω c X R κ : M.Domain}
     have node (x : L.Domain) : Rd_entry_d x.val x.val T ↔ t.denote ρ x := by
       rw [nt, BinarySchema.denote_iff, UnarySchema.denote_iff]
       simp only [t₂, Definitional.ClosedFormula.erase_reindex]
-      exact Formula.satisfies_rename ((ρ.push x).push x) Fin.succ t.code.erase
+      balance [Formula.satisfies_rename]
     obtain_dep ⟨read,chain⟩ := mb_rel_read_l Z src tr kX t s h ρ node ns nh
     obtain_dep ⟨B,bX,hB⟩ := test T S H dt ds dh (read.mpr levels)
     exact ⟨⟨B,bX⟩,(chain ⟨B,bX⟩).mp hB⟩

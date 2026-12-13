@@ -59,7 +59,7 @@ theorem cohen_bit_false_l (p : List Bool) :
   have hfalse : q[p.length]? = some false :=
     bit_lower_l _ _ hq (by simp)
   exact hb q (R.le_refl _) (fun r hr ht => by
-    have hf : r[p.length]? = some false := bit_lower_l _ _ hr hfalse
+    have hf : r[p.length]? = some false := by balance [bit_lower_l]
     rw [ht] at hf
     cases hf)
 

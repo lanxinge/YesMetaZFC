@@ -28,7 +28,7 @@ theorem tb_step_l (hZF : M.Models ZF) {ω A J s t : M.Domain} (hω : M.IsOmega �
   obtain_dep ⟨m, hm, htm⟩ := (hJ t).mp ht
   refine ⟨fun ⟨l, hl, k, hk, hf, hg, h⟩ =>
     (tree_step_iff_l _ hZF hω hl hk (fn0_function_l (ZF.modelsKP hZF) hf) (fn0_function_l (ZF.modelsKP hZF) hg)).mpr h,
-    fun h => ⟨n, hn, m, hm, fn0_of_function_l (ZF.modelsKP hZF) hsn, fn0_of_function_l (ZF.modelsKP hZF) htm,
+    fun h => ⟨n, hn, m, hm, by balance [fn0_of_function_l] , by balance [fn0_of_function_l] ,
       (tree_step_iff_l _ hZF hω hn hm hsn htm).mp h⟩⟩
 
 /-- 实际无限枝的全部有限前缀组成真实 ω 下降链。 -/
@@ -47,7 +47,7 @@ theorem tree_branch_desc_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretati
       have res := (sat n s).mp hs
       have fn := res.isSetFunctionFromTo hf (hω.transitive (ZF.modelsKP hZF) n hn)
       exact hb s ((hJ s).mpr ⟨n, hn, fn⟩) ((ds_restrict_iff_l I fn hf.1).mp res))
-  refine ⟨G, fn0_of_function_l (ZF.modelsKP hZF) fn, fun i j s t hs hi hj => ?_⟩
+  refine ⟨G, by balance [fn0_of_function_l] , fun i j s t hs hi hj => ?_⟩
   have si := (sat i s).mp ((select i s).mp hi).2
   have tj := (sat j t).mp ((select j t).mp hj).2
   have hiω := fn.input_mem_of_pairMember hi
@@ -204,7 +204,7 @@ theorem tb_rank_prefix_l {ω X F R α H : M.Domain} (hw : M.IsOmega ω)
     have hpR := tree.2 t htR p ((space p).mpr ⟨n, hn, fp⟩) pt
     obtain_dep ⟨r, _, hr⟩ := rank.2.1 p hpR
     have sp := ds_prefix_mono_l I fs fp.1 ((ds_restrict_iff_l I fs ft'.1).mpr sub) res kn
-    have br := decrease p t r b hr ht ⟨n, hn, m, hm, fn0_of_function_l (ZF.modelsKP hZF) fp, ft, succ, pt⟩
+    have br := decrease p t r b hr ht ⟨n, hn, m, hm, by balance [fn0_of_function_l] , ft, succ, pt⟩
     exact Or.inr ((ih p r (fn0_of_function_l (ZF.modelsKP hZF) fp) hr s a hs sp).elim
       (fun e => ((fn0_function_l (ZF.modelsKP hZF) rank).1.2 s r a (e.symm ▸ hr) hs) ▸ br)
       (fun ra => (ordinal.mem (rank.bound_l hs).2).transitive r ra b br)))
@@ -267,7 +267,7 @@ theorem Cg_rank_d.no_chain_l {ω X R α F H : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨G, gf, read⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E, wf, edges⟩ := wf_membership_l hZF α
-  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i j a b succ ha hb
   obtain_dep ⟨_, s, hs, sa⟩ := (read i a).mp ha
   obtain_dep ⟨_, t, ht, tb⟩ := (read j b).mp hb
@@ -287,9 +287,9 @@ theorem tree_rank_onto_l {ω X F T : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I 
     have hsT := fn.input_mem_of_pairMember hs
     have htT := fn.input_mem_of_pairMember ht
     exact ((rank.2.2 s a hs).2 b).mpr ⟨t, b, htT, (edges.2 s t).mpr
-      ⟨hsT, htT, (tb_step_l hZF hw space (tree.1 s hsT) (tree.1 t htT)).mp step⟩, ht, Or.inl rfl⟩
-  exact ⟨α, H, ⟨ha, fn0_of_function_l (ZF.modelsKP hZF) fn, decrease,
-    tb_rank_prefix_l hZF hw space tree ha (fn0_of_function_l (ZF.modelsKP hZF) fn) decrease⟩, onto⟩
+      ⟨hsT, htT, by balance [Iff.mp, tb_step_l, tree.1]⟩, ht, Or.inl rfl⟩
+  exact ⟨α, H, ⟨ha, by balance [fn0_of_function_l] , decrease,
+    by balance [tb_rank_prefix_l, fn0_of_function_l, ZF.modelsKP]⟩, onto⟩
 
 theorem tree_rank_l {ω X F T : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d I ω)
     (space : Fseq_space_d I ω X F) (tree : Tree_d F T)
@@ -305,8 +305,8 @@ theorem Cg_rank_d.no_branch_l {ω X F T α H f : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨G, fn, chain⟩ := tree_branch_desc_l I hZF hw space ff branch edges
   apply rank.no_chain_l hZF hw fn
   intro i j s t succ hs ht
-  exact (tb_step_l hZF hw space (tree.1 s (fn.bound_l hs).2)
-    (tree.1 t (fn.bound_l ht).2)).mpr (((edges.2 s t).mp (chain i j s t succ hs ht)).2.2)
+  balance [Iff.mpr, tb_step_l, tree.1, And.right, fn.bound_l,
+    (((edges.2 s t).mp (chain i j s t succ hs ht)).2.2)]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -445,7 +445,7 @@ theorem tree_wf_of_no_branch_l (hZF : M.Models ZF) {ω A B T R} (hB : Baire_d I 
 theorem tree_wf_iff_l (hZF : M.Models ZF) {ω A B T R} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (ht : Tree_d A T) (hr : Edge_d I ω T R) :
     Wf_rel_d T R ↔ ∀ f, M.mem f B → ¬ Branch_d A T f := by
-  refine ⟨fun hw f hf hb => ?_, tree_wf_of_no_branch_l I hZF hB hA ha ht hr⟩
+  refine ⟨fun hw f hf hb => ?_, by balance [tree_wf_of_no_branch_l]⟩
   obtain_dep ⟨G, hg, desc⟩ := tree_branch_desc_l I hZF hB.1 hA ((hB.2 f).mp hf) hb hr
   balance [wf_no_desc_l, hB.1]
 

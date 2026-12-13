@@ -39,7 +39,7 @@ theorem rt_nat_out_l (w z c s : (rt_model_l Q hn).Domain) (hw : M.IsOmega w.val)
       exact ⟨nb,congrArg Subtype.val ((h.constant_entry a b).mp ((rt_entry_l ht hn hE a b c).mpr ny)).2⟩
     · rintro ⟨nb,rfl⟩
       let a : (rt_model_l Q hn).Domain := ⟨n,ht w.val w.property n nb⟩
-      exact (rt_entry_l ht hn hE a z c).mp ((h.constant_entry a z).mpr ⟨nb,rfl⟩)
+      balance [Iff.mp, rt_entry_l, ((h.constant_entry a z).mpr ⟨nb,rfl⟩)]
   · intro n y
     constructor
     · intro ny
@@ -54,7 +54,7 @@ theorem rt_nat_out_l (w z c s : (rt_model_l Q hn).Domain) (hw : M.IsOmega w.val)
       have yb : M.mem y w.val := Structure.SuccessorOf.eq hE hv succ ▸ vb
       let a : (rt_model_l Q hn).Domain := ⟨n,ht w.val w.property n nb⟩
       let b : (rt_model_l Q hn).Domain := ⟨y,ht w.val w.property y yb⟩
-      exact (rt_entry_l ht hn hE a b s).mp
-        ((h.successor_entry a b).mpr ⟨nb,(rt_successor_l ht hn hE b a).mpr succ⟩)
+      balance [Iff.mp, rt_entry_l,
+        ((h.successor_entry a b).mpr ⟨nb,(rt_successor_l ht hn hE b a).mpr succ⟩)]
 
 end YesMetaZFC.SetTheory.Internal

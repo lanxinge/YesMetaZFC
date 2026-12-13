@@ -82,7 +82,7 @@ private theorem ra_fs_next_iff_l (Z : M.Models ZF) {i j X E D : M.Domain} (oi : 
     constructor
     · intro hg
       obtain_dep ⟨f, hf, x, hx, app⟩ := next.1 g hg
-      exact add ((hE f).mp hf) hx app
+      balance [add, Iff.mp, hE]
     · intro hg
       obtain_dep ⟨f, x, hf, hx, app⟩ := ra_fs_append_decomp_l Z hs hg
       obtain_dep ⟨G, hG, app'⟩ := next.2 f ((hE f).mpr hf) x hx
@@ -116,7 +116,7 @@ theorem Ra_fs_cert_d.space_l (Z : M.Models ZF) {ω X b E m D H : M.Domain} (hw :
   let ρ : Env M 3 := ⟨Fin.cases X (Fin.cases H (fun _ => m)), fun _ => X⟩
   have sat i : φ.denote ρ i ↔ Ra_fs_stage_d k m H X i := by
     simp only [φ, schema_read]
-    exact ra_fs_stage_sat_l k ..
+    balance [ra_fs_stage_sat_l]
   apply (sat b).mp (hw.induction (fun i => φ.denote ρ i) (ZF.separation_exists_d Z φ ρ ω) ?_ ?_ b bw)
     hs.predecessor_mem E edge
   · intro z hz

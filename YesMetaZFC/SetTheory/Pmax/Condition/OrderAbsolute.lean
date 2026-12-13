@@ -78,14 +78,14 @@ theorem co_strength_absolute_l {ω Ω z p q : N.Domain}
         (e Q.D) (e Q.J.val) (e Q.a.val) :=
       ⟨e α,e T,e A,e G,e H,e i,e d,e Y,e S,e j,e U,image_successor_l (hEN := Z.1) e ei ef W.1 last,
       dg,ln,(entry z P.c A).mp init,st,lm,(entry i d A).mp id,image_transitive_l e ef tr,
-      image_smem_l e ei ef L K md,⟨e r,image_kpair_l e ef rij,(entry r j G).mp rj⟩,
+      by balance [image_smem_l] ,⟨e r,image_kpair_l e ef rij,(entry r j G).mp rj⟩,
       mem.mpr jD,mem.mpr YD,(entry P.a.val Q.a.val j).mp ab,(entry P.J.val U j).mp jJ,trace'⟩
     simpa only [pc,pk,pJ,pa,qD,qJ,qa] using h
   · rintro ⟨counted,hist⟩
     refine ⟨count.mpr (qD.symm ▸ counted),?_⟩
     have zero' a (az : M.mem a (e z)) : False := by
       obtain_dep ⟨b,bz,_⟩ := (ef z a).mp az
-      exact zero b bz
+      balance [zero]
     obtain_dep ⟨v,archive,_⟩ := cl_strength_archive_l CM wf hw' zero' P' Q' ⟨counted,hist⟩
     obtain_dep ⟨D,qd,inside,cert,hz,hk,hJ,hc,ha,_,_⟩ := archive
     have columns := rt_tuple_inj_l qd Q'.code

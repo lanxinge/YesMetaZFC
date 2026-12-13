@@ -32,7 +32,7 @@ theorem row_pick_dense_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ p}
   obtain_dep ⟨x, hx, c', s, hxc, hcsr⟩ := (k.conditions r).mp hr
   have hc' := ((two_step_mem_l hStep hxc).mp hx).2.1.1
   have hec := hcr.eq hZF.1 ⟨(h.rows c' hc').graph,
-    row_append_prefix_l (KP.mem_irrefl_d (ZF.modelsKP hZF) α) (h.rows c' hc') hcsr⟩
+    by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩
   subst c'
   exact_pack ⟨a, haq, s, r, c, v, hr, hrN, hc, hcsr, hrv, hac, he⟩
 
@@ -101,7 +101,7 @@ theorem row_select_value_l (hZF : M.Models ZF) {α B R b A T t W C S D V N K τ 
   obtain_dep ⟨w, hw, a', s, hwa, har⟩ := (k.conditions r).mp hr
   have ha' := ((two_step_mem_l hStep hwa).mp hw).2.1.1
   have heq := har'.eq hZF.1 ⟨(h.rows a' ha').graph,
-    row_append_prefix_l (KP.mem_irrefl_d (ZF.modelsKP hZF) α) (h.rows a' ha') har⟩
+    by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩
   subst a'
   obtain_dep ⟨v, hv, hvN, _⟩ := zf_check_l M hZF h.base r
   have hvx : Qval_d M B R B U v x := hrx ▸ he r v hv

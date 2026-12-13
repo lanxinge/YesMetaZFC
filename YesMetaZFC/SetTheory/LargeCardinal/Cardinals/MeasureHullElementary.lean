@@ -30,7 +30,7 @@ theorem mh_representatives_l {κ H X α Y D f : M.Domain} (eval : Mh_eval_d κ H
     obtain_dep ⟨y, hy, hiy⟩ := params.2.1 i hi
     obtain_dep ⟨a, ha, fn, value⟩ := (eval y).mp hy
     exact ⟨a, ha, (read i a).mpr ⟨fn, y, hiy, value⟩⟩)
-  refine ⟨g, fn0_of_function_l (ZF.modelsKP hZF) fn, fun i a hia => ?_⟩
+  refine ⟨g, by balance [fn0_of_function_l] , fun i a hia => ?_⟩
   obtain_dep ⟨fa, y, hiy, hay⟩ := (read i a).mp (select i a hia)
   exact ⟨fa, fun z hiz => (fn0_function_l (ZF.modelsKP hZF) params).1.2 i y z hiy hiz ▸ hay⟩
 
@@ -95,7 +95,7 @@ theorem mh_eval_elementary_l {ω χ c d H R X S κ α Y : M.Domain}
     exact (sbin_value_l I hZF.1 up₁ up₂).trans
       (read H R E c p₂ q κ α trans model space ((space p₂).mpr fp₂) ((space q).mpr fq) input columns)
   have witness : ∃ z, M.mem z H ∧ Sbin_d I H R E G m k b i p α z :=
-    ⟨y, hy, (transform y hy g update).mpr ((satisfies_decode_l I hZF.1 model.1 code space).mp truth)⟩
+    ⟨y, hy, by balance [Iff.mpr, transform, Iff.mp, satisfies_decode_l, hZF.1, model.1]⟩
   obtain_dep ⟨B, hBX, fn, select⟩ := mh_partial_uniform_mem_l hZFC hω hχ hωχ hH model sub elem space
     build.program build.root hb hi hbi pX hκ
   obtain_dep ⟨z, hzH, edge⟩ := fn.2.1 α hα

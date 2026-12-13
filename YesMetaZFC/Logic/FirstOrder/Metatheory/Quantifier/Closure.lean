@@ -107,7 +107,7 @@ theorem forall_close_theorem {σ : Signature.{u, v, w}}
             (VariableRenaming.empty :
               VariableRenaming [] (sort :: free))
             hClosed)
-  exact FirstOrder.Derives.of_empty hEmbedded
+  balance [FirstOrder.Derives.of_empty]
 
 /--
 闭句形式的全称闭包可规范地重新打开为原开放公式。每一步都使用 free 上下文头部的
@@ -126,7 +126,7 @@ theorem forall_close_open {σ : Signature.{u, v, w}}
   | cons sort free ih =>
       have hUniversal : Derives T ([] : Context σ free)
           (body.forallFreeTop sort) := by
-        apply ih (body := body.forallFreeTop sort)
+        refine_balance [ih]
         simpa only [Formula.forall_close_cons] using hClosed
       have hBody := FirstOrder.Derives.forall_elim_newest hUniversal
       simpa [FreshVariable.extendContext] using hBody

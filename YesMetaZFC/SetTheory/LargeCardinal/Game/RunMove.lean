@@ -179,7 +179,7 @@ theorem Tg_context_d.answer_table_l {Y S μ' K' η' D B T r c d π σ C₀ γ Z 
   let f : Fin 11 → Term 54 := fun i => [.bound 16, .bound 17, .bound 23, .bound 24, .bound 15,
     .bound 14, .bound 13, .bound 12, .bound 2, .bound 1, .bound 0].get i
   let ε := Definitional.Env.substitute ρ f
-  have language : Formula.satisfies ε tg_reply_language0_m := (Formula.satisfies_bind ρ f tg_reply_language0_m).mp language
+  have language : Formula.satisfies ε tg_reply_language0_m := by balance [Iff.mp, Formula.satisfies_bind]
   have facts := language
   simp only [tg_reply_language0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at facts
   have hn : M.mem (p 24) ω := hw ▸ facts.1
@@ -358,7 +358,7 @@ theorem Tg_context_d.answer_history_l {Y S μ' K' η' D B T r c d π σ C₀ γ 
   obtain_dep ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux,
     growth, keep, proper, trace⟩ := advance x hx
   exact_pack ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux,
-    growth, keep, proper, record (ε.bound 20) trace⟩
+    growth, keep, proper, by balance [record]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -741,7 +741,7 @@ theorem Tg_run_real_d.read_l {A n r s : M.Domain} {q : Fin 64 → M.Domain}
   obtain_dep ⟨X,R,C,c,b,h,hX,hR,hC,hc,hb,hh,real⟩ := h
   have coord {i x} (h : Rt_coord_d i r x) : q i = x := by
     obtain_dep ⟨v,p,e⟩ := h
-    exact (congrFun (rt_tuple_inj_l code p) i).trans e
+    balance [Eq.trans, congrFun, rt_tuple_inj_l]
   exact (coord hX).symm ▸ (coord hR).symm ▸ (coord hC).symm ▸
     (coord hc).symm ▸ (coord hb).symm ▸ (coord hh).symm ▸ real
 

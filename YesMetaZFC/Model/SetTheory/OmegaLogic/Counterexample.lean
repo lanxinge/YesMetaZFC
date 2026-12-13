@@ -62,7 +62,7 @@ theorem ol_counterexample_read_l (Z : M.Models ZF) {ω T a α B R z : M.Domain}
   let I := kp_pair_l (ZF.modelsKP E)
   have hT := (ol_force_truth_l O Z g gb j c ol_rank_body_m ol_rank_body_closed_l ω α T).mp ⟨p,gp,fp⟩
   have ha := (ol_force_truth_l O Z g gb j c (.neg ol_sentence_body_m) ol_failure_body_closed_l ω α a).mp ⟨q,gq,fq⟩
-  exact ⟨(ol_rank_sat_l I E.1 _ (.bound 2) (.bound 1) .newest).mp hT,
+  exact ⟨by balance [Iff.mp, ol_rank_sat_l, E.1] ,
     fun h => (Formula.satisfies_neg_iff _ _).mp ha ((ol_sentence_sat_l I E.1 _ (.bound 2) (.bound 1) .newest).mpr h)⟩
 
 theorem ol_invalid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Function.Surjective d)

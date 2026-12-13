@@ -60,7 +60,7 @@ theorem Td_tag_push_row_d.measure_l {ω χ o L A B P J γ S F U₀ Uₚ L' k V :
   obtain_dep ⟨V',push',ultra'⟩ := ed_push_measure_l Z ultra map.2
   have eq := Z.1.eq_of_same_members V' V fun x => (push' x).trans (push x).symm
   exact_pack ⟨n,s,t,X,Y,U,f,index,word₀,word₁,src,map,push,ultra,eq ▸ ultra',
-    complete,ed_push_complete_l Z ultra.1 map.2 push complete⟩
+    complete,by balance [ed_push_complete_l, ultra.1, map.2]⟩
 
 /-- 所有合法标记与同长标签组成实际可数索引集。零维使用原主超滤，
     正长度使用本次固定复制所得的前缀测度。 -/
@@ -127,7 +127,7 @@ theorem td_tag_measure_pool_l (CM : M.Models ZFC)
   have sur : M.IsSetSurjectiveOnto I G K U_t := fun V hV =>
     ((range V).mp hV).imp fun k h => ⟨f.input_mem_of_pairMember h,h⟩
   obtain_dep ⟨j',ji'⟩ := ZFC.surjection_bound_l I CM f sur
-  exact_pack ⟨K,G,U_t,domain,f,range,ZF.exists_compositionInjection Z I ji' ksmall,
+  exact_pack ⟨K,G,U_t,domain,f,range,by balance [ZF.exists_compositionInjection] ,
     fun k V h => (read k V).mp (graph k V h)⟩
 
 /-- 池中每个元素都是在其真实有限维数上的实际超滤子，并继承原完备界。 -/

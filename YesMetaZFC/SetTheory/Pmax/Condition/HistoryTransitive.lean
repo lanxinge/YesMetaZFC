@@ -29,7 +29,7 @@ theorem Co_trans_history_d.model_l {i b : M.Domain} (ib : Rd_entry_d i b Q) :
 theorem Co_trans_history_d.leg_l {i j : M.Domain} (hj : M.mem j α) (ij : i = j ∨ M.mem i j) :
     ∃ f, It_map_d G i j f := by
   rcases ij with rfl | r
-  · exact a.diagram.map_l Z (a.diagram.order.refl i hj)
+  · balance [a.diagram.map_l, a.diagram.order.refl]
   · balance [a.diagram.map_l, a.linear]
 
 theorem Co_trans_history_d.root_leg_l (zero : ∀ x, ¬ M.mem x z) {i : M.Domain} (hi : M.mem i α) :

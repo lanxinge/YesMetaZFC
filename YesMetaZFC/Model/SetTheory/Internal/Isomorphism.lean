@@ -51,7 +51,7 @@ theorem smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
     code := closedₛ smap_row_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat s : φ.denote ρ s ↔ Smap_row_d I ω X R E Y S K F n j s := readₛ smap_row_sat_l I hZF.1 ..
-  apply (sat r).mp (sfm_induction_l I hZF hF φ ρ ?_ hr)
+  refine_balance [Iff.mp, sat, sfm_induction_l]
   intro r hr ih
   apply (sat r).mpr
   intro f g hf hg hfg
@@ -59,7 +59,7 @@ theorem smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
       M.PairMember I i x f ∧ M.PairMember I x y j ∧ M.PairMember I i y g := by
     obtain_dep ⟨x, hx, hix⟩ := ((hE f).mp hf).2.2 i hi
     obtain_dep ⟨y, _, hxy⟩ := hj.1.1.2.2 x hx
-    exact ⟨x, y, hix, hxy, hfg i hi x y hix hxy⟩
+    exact ⟨x, y, hix, hxy, by balance [hfg]⟩
   obtain_dep ⟨o, ho⟩ := (hF.2.1.2.2 r).mp hr
   rcases hF.2.2 r o ho with ⟨a, b, hs, ha, hb⟩ | ⟨a, b, hs, ha, hb⟩ |
     ⟨a, b, hs, ha, hb⟩ | ⟨a, b, hs, ha, hb⟩
@@ -114,7 +114,7 @@ theorem Smap_d.target_sub_l (hE : Extensional M) {ω c d e X Y R N S j}
   have hgN : M.IsSetFunctionFromTo I g ω N := ⟨hg.1, hg.2.1, fun i hi => by
     obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
     obtain_dep ⟨y, hy, hxy⟩ := hj.1.2.2 x hx
-    exact ⟨y, hy, hfg i hi x y hix hxy⟩⟩
+    exact ⟨y, hy, by balance [hfg]⟩⟩
   exact (hh a f g ha hf hgN hfg).trans ((selem_decode_l I hE hs hC).mp he a g ha hgN).symm
 
 /-- 同一内部理论的全部赋值真值沿初等嵌入回拉；赋值复合由实际集合图构造。 -/

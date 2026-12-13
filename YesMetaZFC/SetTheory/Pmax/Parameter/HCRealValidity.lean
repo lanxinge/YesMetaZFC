@@ -117,7 +117,7 @@ theorem kc_shape_closed_l {n} (f g b : Term n) (hf : f.freeSupport = [])
   exact ⟨kc_bit_closed_l _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb) rfl rfl,
     kc_bit_closed_l _ _ _ _ _ (by simpa using hf) (by simpa using hg) (by simpa using hb) rfl rfl,
     kc_all_closed_l _ _ (by simpa using hf)
-      ⟨kc_edge_closed_l _ _ _ _ _ F G B rfl rfl,kc_edge_closed_l _ _ _ _ _ F G B rfl rfl⟩,
+      ⟨by balance [kc_edge_closed_l, Eq.refl] ,by balance [kc_edge_closed_l, Eq.refl]⟩,
     Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))⟩
 
 theorem kc_desc_closed_l {n} (f g b c : Term n) (hf : f.freeSupport = [])
@@ -171,9 +171,7 @@ private theorem kc_valid_test_l (E : Extensional M) {ω z A B f g b D R : M.Doma
   · rintro ⟨root,ext,no⟩
     refine ⟨⟨root,ext⟩,?_⟩
     rintro ⟨c,cB,h⟩
-    have cr := (Breal c).mp cB
-    have d := (desc c cr).mp h
-    exact no c (kc_desc_target_l hw cr read d) d
+    balance [no, kc_desc_target_l, Iff.mp, desc, Breal]
 
 include Z in
 /-- 已有实际良基性时，经实数模板验证合法性不需要 DC。 -/
@@ -223,8 +221,7 @@ theorem kc_collapse_alternative_l {ω z f g b : M.Domain} (hw : M.IsOmega ω) (d
   classical
   obtain_dep ⟨D,R,_,sub,read⟩ := kc_relation_decode_l Z hw index real
   let ρ : Env M 3 := ⟨fun i => [f,g,b].get i,fun _ => ω⟩
-  have sh : M.mem z D ∧ Wc_ext_d D R :=
-    (kc_shape_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2) index.fst read sub hz zw).mp shape
+  have sh : M.mem z D ∧ Wc_ext_d D R := by balance [Iff.mp, kc_shape_sat_l, Z.1, index.fst]
   by_cases wf : Wf_rel_d D R
   · obtain_dep ⟨Y,F,trans,_,bij,edges⟩ := wc_iso_l kp (ZF.separates_l Z) wf sh.2
     obtain_dep ⟨x,_,root⟩ := bij.1.1.2.2 z sh.1
@@ -236,6 +233,6 @@ theorem kc_collapse_alternative_l {ω z f g b : M.Domain} (hw : M.IsOmega ω) (d
     apply wf (wf_of_no_desc_l Z dc fun c cf d => no ?_)
     let ξ : Env M 4 := ⟨Fin.cases c (fun i => [f,g,b].get i),fun _ => ω⟩
     have cr := cf.mono_target_l sub
-    exact ⟨c,cr,(kc_desc_sat_l Z.1 ξ (.bound 1) (.bound 2) (.bound 3) (.bound 0) index.fst cr read).mpr d⟩
+    exact ⟨c,cr,by balance [Iff.mpr, kc_desc_sat_l, Z.1, index.fst]⟩
 
 end YesMetaZFC.SetTheory.Pmax

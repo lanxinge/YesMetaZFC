@@ -105,7 +105,7 @@ theorem mh_synchronized_collapse_l {ω H c R B d S Y e V C a T K b U : M.Domain}
       exact (fn0_function_l kp giso.function).1.2 a b t (same a b ab) ag ▸ bA
     · intro tA
       obtain_dep ⟨a,af⟩ := fiso.onto t tA
-      exact (giso.member a C t D (same a t af) cd).mp ((x a).mp (fiso.function.bound_l af).1).2
+      balance [Iff.mp, giso.member, same, ((x a).mp (fiso.function.bound_l af).1).2]
   obtain_dep ⟨i,ii⟩ := ZF.exists_inclusionInjection Z I (fun a ha => ((x a).mp ha).1)
   obtain_dep ⟨h,hi⟩ := bc
   obtain_dep ⟨k,ki⟩ := ZF.exists_compositionInjection Z I ii hi

@@ -26,7 +26,7 @@ theorem smem_coord_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) 
     · intro hi
       let i' : L.Domain := ⟨i, hH D.val D.property i hi⟩
       obtain_dep ⟨s, hs⟩ := (h i').mp ((smem_member_l I hM hT i' D).mpr hi)
-      exact ⟨s.val, (smem_entry_l I hM hT hH i' s p).mp hs⟩
+      exact ⟨s.val, by balance [Iff.mp, smem_entry_l]⟩
     · rintro ⟨s, hs⟩
       have ht := trans_entry_l hH p.property hs
       let i' : L.Domain := ⟨i, ht.1⟩
@@ -36,9 +36,9 @@ theorem smem_coord_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) 
     rw [smem_member_l I hM hT i D, h i.val]
     constructor
     · rintro ⟨s, hs⟩
-      exact ⟨⟨s, (trans_entry_l hH p.property hs).2⟩, (smem_entry_l I hM hT hH i _ p).mpr hs⟩
+      exact ⟨⟨s, (trans_entry_l hH p.property hs).2⟩, by balance [Iff.mpr, smem_entry_l]⟩
     · rintro ⟨s, hs⟩
-      exact ⟨s.val, (smem_entry_l I hM hT hH i s p).mp hs⟩
+      exact ⟨s.val, by balance [Iff.mp, smem_entry_l]⟩
 
 /-- 实际坐标集属于 N；不要求原图单值、支撑可数或 χ 正则。 -/
 theorem selem_coord_l (hZF : M.Models ZF) {ω χ H c T d N S p D}
@@ -152,7 +152,7 @@ theorem row_model_sequence_l {ω χ H c T d N S β α D V}
   obtain_dep ⟨E, hE, hd, he⟩ := mstr_dense_sequence_l hZF hN hD L
   refine_pack ⟨A, γ, F, E, hA, hγ, hγβ, hF, hc, hα, hE, hd, he, fun p hp hr hs => ?_⟩
   exact ⟨hr.graph, hr.functional, fun i s his => hγ.2.1 i ((hA i).mpr
-    ⟨row_supp_subset_model_l hZFC hω hχ hωχ hH hT hSub hElem hωN hp hs i s his, hr.domain i s his⟩)⟩
+    ⟨by balance [row_supp_subset_model_l] , hr.domain i s his⟩)⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Sequence

@@ -39,18 +39,18 @@ include hT hX
 theorem smem_triple_l (q p s t : (L).Domain) : Triple_d L q p s t ↔ Triple_d M q.val p.val s.val t.val := by
   constructor
   · rintro ⟨a, ha, hq⟩
-    exact ⟨a.val, (smem_kpair_l I hM hT hX a s t).mp ha, (smem_kpair_l I hM hT hX q p a).mp hq⟩
+    exact ⟨a.val, by balance [Iff.mp, smem_kpair_l] , by balance [Iff.mp, smem_kpair_l]⟩
   · rintro ⟨a, ha, hq⟩
     let a' : (L).Domain := ⟨a, (trans_kpair_l hX q.property hq).2⟩
-    exact ⟨a', (smem_kpair_l I hM hT hX a' s t).mpr ha, (smem_kpair_l I hM hT hX q p a').mpr hq⟩
+    exact ⟨a', by balance [Iff.mpr, smem_kpair_l] , by balance [Iff.mpr, smem_kpair_l]⟩
 
 theorem smem_rel_l (F p s t : (L).Domain) : Rel_d L F p s t ↔ Rel_d M F.val p.val s.val t.val := by
   constructor
   · rintro ⟨q, hq, hqF⟩
-    exact ⟨q.val, (smem_triple_l I hM hT hX q p s t).mp hq, (smem_member_l I hM hT q F).mp hqF⟩
+    exact ⟨q.val, by balance [Iff.mp, smem_triple_l] , (smem_member_l I hM hT q F).mp hqF⟩
   · rintro ⟨q, hq, hqF⟩
     let q' : (L).Domain := ⟨q, hX F.val F.property q hqF⟩
-    exact ⟨q', (smem_triple_l I hM hT hX q' p s t).mpr hq, (smem_member_l I hM hT q' F).mpr hqF⟩
+    exact ⟨q', by balance [Iff.mpr, smem_triple_l] , by balance [Iff.mpr, smem_member_l]⟩
 
 theorem smem_below_l (B R z q p : (L).Domain) : Below_d L B R z q p ↔ Below_d M B.val R.val z.val q.val p.val :=
   and_congr (smem_member_l I hM hT q B) (and_congr
@@ -66,14 +66,14 @@ theorem smem_match_wit_l (k : Bool) (B R z F q a t : (L).Domain) :
     · balance [smem_rel_l]
   constructor
   · rintro ⟨r, d, c, hr, hd, hrc, hrel'⟩
-    exact_pack ⟨r.val, d.val, c.val, (smem_below_l I hM hT hX B R z r q).mp hr,
-      (smem_entry_l I hM hT hX d c t).mp hd, (smem_entry_l I hM hT hX r c R).mp hrc, (hrel r d).mp hrel'⟩
+    exact_pack ⟨r.val, d.val, c.val, by balance [Iff.mp, smem_below_l] ,
+      by balance [Iff.mp, smem_entry_l] , by balance [Iff.mp, smem_entry_l] , (hrel r d).mp hrel'⟩
   · rintro ⟨r, d, c, hr, hd, hrc, hrel'⟩
     let r' : (L).Domain := ⟨r, hX B.val B.property r hr.1⟩
     let d' : (L).Domain := ⟨d, (trans_entry_l hX t.property hd).1⟩
     let c' : (L).Domain := ⟨c, (trans_entry_l hX t.property hd).2⟩
-    exact_pack ⟨r', d', c', (smem_below_l I hM hT hX B R z r' q).mpr hr,
-      (smem_entry_l I hM hT hX d' c' t).mpr hd, (smem_entry_l I hM hT hX r' c' R).mpr hrc, (hrel r' d').mpr hrel'⟩
+    exact_pack ⟨r', d', c', by balance [Iff.mpr, smem_below_l] ,
+      by balance [Iff.mpr, smem_entry_l] , by balance [Iff.mpr, smem_entry_l] , (hrel r' d').mpr hrel'⟩
 
 theorem smem_match_l (k : Bool) (B R z F p s t : (L).Domain) :
     Match_d L k B R z F p s t ↔ Match_d M k B.val R.val z.val F.val p.val s.val t.val := by
@@ -98,12 +98,12 @@ theorem smem_bisim_l (B R z F : (L).Domain) : Bisim_d L B R z F ↔ Bisim_d M B.
     let s' : (L).Domain := ⟨s, hc.2.1⟩
     let t' : (L).Domain := ⟨t, hc.2.2⟩
     have hh := h p' s' t' ((smem_rel_l I hM hT hX F p' s' t').mpr hpst)
-    exact ⟨(smem_match_l I hM hT hX false B R z F p' s' t').mp hh.1,
-      (smem_match_l I hM hT hX true B R z F p' t' s').mp hh.2⟩
+    exact ⟨by balance [Iff.mp, smem_match_l, hh.1] ,
+      by balance [Iff.mp, smem_match_l, hh.2]⟩
   · intro h p s t hpst
     have hh := h p.val s.val t.val ((smem_rel_l I hM hT hX F p s t).mp hpst)
-    exact ⟨(smem_match_l I hM hT hX false B R z F p s t).mpr hh.1,
-      (smem_match_l I hM hT hX true B R z F p t s).mpr hh.2⟩
+    exact ⟨by balance [Iff.mpr, smem_match_l, hh.1] ,
+      by balance [Iff.mpr, smem_match_l, hh.2]⟩
 
 theorem smem_supp_l (B S : (L).Domain) : Supp_d L B S ↔ Supp_d M B.val S.val := by
   constructor
@@ -111,13 +111,13 @@ theorem smem_supp_l (B S : (L).Domain) : Supp_d L B S ↔ Supp_d M B.val S.val :
     let t' : (L).Domain := ⟨t, hX S.val S.property t ht⟩
     let p' : (L).Domain := ⟨p, hX t t'.property p hp⟩
     obtain_dep ⟨a, b, hab, ha, hb⟩ := h t' ((smem_member_l I hM hT t' S).mpr ht) p' ((smem_member_l I hM hT p' t').mpr hp)
-    exact ⟨a.val, b.val, (smem_kpair_l I hM hT hX p' a b).mp hab,
+    exact ⟨a.val, b.val, by balance [Iff.mp, smem_kpair_l] ,
       (smem_member_l I hM hT a S).mp ha, (smem_member_l I hM hT b B).mp hb⟩
   · intro h t ht p hp
     obtain_dep ⟨a, b, hab, ha, hb⟩ := h t.val ((smem_member_l I hM hT t S).mp ht) p.val ((smem_member_l I hM hT p t).mp hp)
     let a' : (L).Domain := ⟨a, hX S.val S.property a ha⟩
     let b' : (L).Domain := ⟨b, hX B.val B.property b hb⟩
-    exact ⟨a', b', (smem_kpair_l I hM hT hX p a' b').mpr hab,
+    exact ⟨a', b', by balance [Iff.mpr, smem_kpair_l] ,
       (smem_member_l I hM hT a' S).mpr ha, (smem_member_l I hM hT b' B).mpr hb⟩
 
 end YesMetaZFC.Model.Forcing.Internal

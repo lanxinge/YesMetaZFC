@@ -47,7 +47,7 @@ theorem lr_ad_sat_l (ρ : Env M 0) : Formula.satisfies ρ lr_ad_m ↔
   · rintro ⟨ω, B, S, hB, hS, ht⟩
     have h : Lr_seed_d hZF ω B S := ⟨hB, hS⟩
     rw [lr_model_eq_l hZF h]
-    exact (la_ad_sat_l hZF S hS.1 _ .newest rfl).mp ht
+    balance [Iff.mp, la_ad_sat_l, hS.1, Eq.refl]
   · intro ht
     obtain_dep ⟨ω, B, S, h⟩ := lr_seed_exists_l hZF
     rw [lr_model_eq_l hZF h] at ht
@@ -89,8 +89,7 @@ theorem lr_ad_of_seed_AD_d {M : Structure.{u}} (hZF : M.Models ZF)
       (InnerModel.kp_pair_l (ZF.modelsKP (la_model_zf_l S hZF seed.2.1)))) :
     M.SatisfiesSentence Axioms.lr_ad := by
   apply lr_ad_axiom_of_seed_l hZF seed
-  exact (ad_axiom_sat_l
-    (ZF.modelsKP (la_model_zf_l S hZF seed.2.1))).mpr had
+  balance [Iff.mpr, ad_axiom_sat_l, ZF.modelsKP, seed.2.1]
 
 theorem lr_ad_of_seed_det_l {M : Structure.{u}} (hZF : M.Models ZF)
     {ω B S : M.Domain} (seed : Lr_seed_d hZF ω B S)
@@ -237,7 +236,7 @@ theorem Jp_min_d.check_l (hZF : M.Models ZF) {φ : Formula 1 4} (hcφ : φ.FreeC
     ⟨table.1,fun h => no ((gs_det_iff_l hZF space finite index parity).mpr h),
       fun _ _ _ _ edge => (gs_det_iff_l hZF space finite index parity).mp (all _ _ edge)⟩
   exact_pack ⟨E,V,P,F,t,X,η,K,D,H,W,(gs_base_iff_l hZF space).mpr ⟨finite,index,parity⟩,number,
-    square,cert,ht,hc,(jp_local_iff_l hZF square cert ht hc).mp present,table,games⟩
+    square,cert,ht,hc,by balance [Iff.mp, jp_local_iff_l] ,table,games⟩
 
 /-- 基础数据与有界代码矩阵共同恢复原收益、全局最小性及原非决定性。 -/
 theorem Jp_check_d.sound_l (hZF : M.Models ZF) {φ : Formula 1 4} {ω S B T a c A E V P F t X η K D H W : M.Domain}
@@ -307,7 +306,7 @@ theorem jp_witness_read_l {φ : Formula 1 4} (hc : φ.FreeClosed)
         (.conj (gs_base_m (.bound 6) (.bound 8) (.bound 9) (.bound 13) (.bound 14))
           ((jp_check0_m φ).rename (fun i => i.succ.succ.succ.succ.succ.succ))))) : Formula 1 24).FreeClosed :=
     ⟨sr_space_m_freeClosed _ _ rfl rfl,rf_seed0_m_freeClosed _ _ _ rfl rfl rfl,
-      gs_base_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
+      by balance [gs_base_m_freeClosed, Eq.refl] ,
       (Definitional.Formula.freeClosed_rename ..).mpr (jp_check0_closed_l φ hc)⟩
   obtain_dep ⟨U,g,y,ht,hg,ew,ez,ec,es,numbers,reals,binary,edges,truth,entry⟩ := st_reals_collapse_l hZF closed basis cover hs
   obtain_dep ⟨hn,ν,values,truth⟩ := truth
@@ -322,7 +321,7 @@ theorem jp_witness_read_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     have spec := rawSpace r
     change M.mem r (ν.bound 8).val ↔ Fn0_d (ν.bound 6).val (ν.bound 6).val r at spec
     rw [values 8,values 6,ew] at spec
-    exact spec.trans ⟨fn0_function_l (ZF.modelsKP hZF),fn0_of_function_l (ZF.modelsKP hZF)⟩
+    exact spec.trans ⟨by balance [fn0_function_l] ,by balance [fn0_of_function_l]⟩
   have shape := (rf_seed0_sat_l hZF.1 _ _ _ _).mp
     ((rt_model_delta_l ht hn (rf_seed0_delta_l ..) ν).mp nativeSeed)
   change Rf_seed0_d (ν.bound 6).val (ν.bound 8).val (ν.bound 7).val at shape
@@ -379,7 +378,7 @@ theorem Jp_min_d.game_witness_l {φ : Formula 1 4} (hcφ : φ.FreeClosed) {ω S 
     tc.1 B (inside B (by simp)) r ((space.2 r).mpr (fn0_function_l (ZF.modelsKP hZF) fr))
   refine_pack ⟨z,c₀,s₀,basis,X₀,η₀,E₀,E,V,P,F,t,X,η,K,D,H,W,Q,tc.1,inside,
     (st_reals_transitive_l (ZF.modelsKP hZF) tc.1 basis numbers reals).mpr ⟨hn,δ,?_,?_⟩⟩
-  · exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl values)))))
+  · balance [Fin.cases, Eq.refl]
   · apply (Formula.satisfies_conj_iff ..).mpr
     have dw : (δ.bound 6).val = ω := values 0
     have db : (δ.bound 8).val = B := values 2
@@ -411,7 +410,7 @@ theorem Jp_min_d.game_witness_l {φ : Formula 1 4} (hcφ : φ.FreeClosed) {ω S 
       (fun r fr => reals r (by simpa only [dw] using fr))).mpr
     intro r
     rw [dw,db]
-    exact (space.2 r).trans ⟨fn0_of_function_l (ZF.modelsKP hZF),fn0_function_l (ZF.modelsKP hZF)⟩
+    exact (space.2 r).trans ⟨by balance [fn0_of_function_l] ,by balance [fn0_function_l]⟩
 end YesMetaZFC.SetTheory.InnerModel.Relative
 
 /-! ## 最小坏收益的仅实数参数见证
@@ -638,7 +637,7 @@ theorem jp_signed_sound_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω B z c₀ s
   have eE : v 4 = y 2 := same 2
   have eA : v 14 = y 12 := same 12
   rw [eω,eX,eE,ew,fixedB] at graph
-  have decoded : v 0 = r := bc_read_unique_l (ZF.modelsKP hZF) ((bc_graph_read_l hZF square).mp graph) read
+  have decoded : v 0 = r := by balance [bc_read_unique_l, ZF.modelsKP, Iff.mp, bc_graph_read_l]
   rw [decoded,eA] at sign
   have realSpace : y 8 = B := hZF.1.eq_of_same_members _ _ (fun t => (seed.1.2 t).trans (space.2 t).symm)
   have fixedA : y 10 = a := (binary (x 12) (y 10) (by simpa only [ea] using ba) (edges 10)).symm.trans ea
@@ -652,7 +651,7 @@ theorem Jp_game_witness_d.signed_l {φ : Formula 1 4} {ω S B T a c A : M.Domain
     ∃ z c₀ s₀, Mc_nat_d ω z c₀ s₀ ∧ ∀ b r, Bc_binary_d ω b → Bc_read_d I ω b r →
       ∀ p, Jp_sign_d p r A → Sr_truth_d B (jp_signed_m φ p) (fun i => [c₀,s₀,a,b].get i) := by
   obtain_dep ⟨z,c₀,s₀,basis,X₀,η₀,E₀,E,V,P,F,t,X,η,K,D,H,W,Q,trans,inside,truth⟩ := witness
-  have square : Oc_square_d ω X₀ η₀ E₀ := st_reals_square_l (ZF.modelsKP hZF) trans truth
+  have square : Oc_square_d ω X₀ η₀ E₀ := by balance [st_reals_square_l, ZF.modelsKP]
   have rc := (space.2 c₀).mpr (fn0_function_l (ZF.modelsKP hZF) basis.constant)
   have rs := (space.2 s₀).mpr (fn0_function_l (ZF.modelsKP hZF) basis.successor)
   have cover : M.MemberSubset B Q := fun r hr => trans B (inside B (by simp)) r hr
@@ -683,7 +682,7 @@ theorem Jp_min_d.signed_real_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω S B T
       Sr_truth_d B (jp_signed_m φ p) (fun i => [c₀,s₀,a,b].get i) ↔ Jp_sign_d p r A := by
   obtain_dep ⟨z,c₀,s₀,basis,complete⟩ := (least.game_witness_l hZF hc space finite seed present).signed_l hZF space
     ((space.2 a).mpr (fn0_function_l (ZF.modelsKP hZF) ba.1))
-  refine ⟨z,c₀,s₀,basis,fun b r bb read p => ⟨fun truth => ?_,complete b r bb read p⟩⟩
+  refine ⟨z,c₀,s₀,basis,fun b r bb read p => ⟨fun truth => ?_,by balance [complete]⟩⟩
   obtain_dep ⟨S',T',d,D,seed',finite',present',least',_,sign⟩ := jp_signed_sound_l hZF hc space basis ba bb read p truth
   exact (least'.same_payoff_l hZF seed'.2 seed finite' finite least present' present).2 ▸ sign
 
@@ -813,7 +812,7 @@ set_predicate Dq_signed_fields_d / dq_signed_m (B ω a x) bound in M
     dr_sat_l(B, rowₛ[c,s,a,b])⟫
 
 theorem dq_signed_closed_l {φ : Formula 1 4} (hc : φ.FreeClosed) (p : Bool) : (dq_signed_m φ p).FreeClosed := by
-  exact dq_signed_m_freeClosed φ p hc
+  balance [dq_signed_m_freeClosed]
 
 theorem dq_signed_sat_l (hKP : M.Models KP) {φ : Formula 1 4} (hc : φ.FreeClosed) (p : Bool) (ρ : Env M 4) :
     Formula.satisfies ρ (dq_signed_m φ p) ↔ Dq_signed_d I φ p (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) := by

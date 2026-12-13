@@ -88,7 +88,7 @@ theorem cr_ground_copy_l (s : Cr_stage_m Z ω η) {T : M.Domain}
       (e.trans (cr_to_high_member_l Z h.order h.generic ω η w y.val).symm))
   obtain_dep ⟨B,F,tB,mc,_⟩ := mc_collapse_l (ZF.models_kpi_l (ZFC.models_zf_l model)) ext
   have tB' : (N).TransitiveSet B.val := fun x hx y hy =>
-    tB ⟨x,trans B.val B.property x hx⟩ hx ⟨y,trans x (trans B.val B.property x hx) y hy⟩ hy
+    tB ⟨x,trans B.val B.property x hx⟩ hx ⟨y,by balance [trans, B.val, B.property]⟩ hy
   have mc' := gc_iso_up_l NZ.1 trans nb A B F mc
   let σ : Env (N) 3 := ⟨fun i => [p,B.val,F.val].get i,fun _ => p⟩
   let τ : Env (N₁) 3 := ⟨fun i => (k) (σ.bound i),fun _ => (k) p⟩
@@ -122,7 +122,7 @@ theorem cr_ground_generic_l (s : Cr_stage_m Z ω η) {T D : M.Domain}
     let σ : Env (N) 3 := ⟨fun i => [jD,F,B].get i,fun _ => jD⟩
     let τ : Env (N₁) 3 := ⟨fun i => (k) (σ.bound i),fun _ => (k) jD⟩
     have truth : Formula.satisfies τ φ :=
-      (Formula.satisfies_exists_iff τ _).mpr ⟨d,(rd_entry0_sat_l hK.1 (τ.push d) (.bound 1) .newest (.bound 2)).mpr entry⟩
+      (Formula.satisfies_exists_iff τ _).mpr ⟨d,by balance [Iff.mpr, rd_entry0_sat_l, hK.1, τ.push]⟩
     obtain ⟨d₀,hd₀⟩ := (Formula.satisfies_exists_iff σ _).mp ((cr_project_elementary_l hZFC h φ
       (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]) σ τ (fun _ => rfl)).mp truth)
     have moved := (cr_project_elementary_l hZFC h (rd_entry0_m (.bound 1) .newest (.bound 2))

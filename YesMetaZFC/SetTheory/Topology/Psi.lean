@@ -47,7 +47,7 @@ theorem psi_space_l (Z : M.Models ZF) {ω A} (hω : M.IsOmega ω) (hA : Fe_ad_d 
     obtain ⟨F, hF, hf⟩ := hu a ha ((hW a).mp h).1
     obtain ⟨G, hG, hg⟩ := hv a ha ((hW a).mp h).2
     obtain ⟨D, hD⟩ := KP.exists_unionOfTwo K F G
-    refine ⟨D, ZF.finite_union_l I Z hω hF hG hD, fun x hx => ?_⟩
+    refine ⟨D, by balance [ZF.finite_union_l] , fun x hx => ?_⟩
     rcases hf x hx with h₁ | h₁ <;> rcases hg x hx with h₂ | h₂
     · exact Or.inl ((hW x).mpr ⟨h₁, h₂⟩)
     · exact Or.inr ((hD x).mpr (Or.inr h₂))

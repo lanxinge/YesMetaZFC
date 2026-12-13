@@ -48,7 +48,7 @@ theorem Miso_over_d.realize_l {A : Sort k} {M : Structure.{u}} (hZF : M.Models Z
     apply (gname_value_l hZF O generic name value i checks a).trans
     exact exists_congr fun p => and_congr_right fun _ => inj.eq_iff.symm
   exact_pack ⟨e,inj.comp ii,covers,fixed,𝒟,power,f G,filter,
-    image_gset_l hZF hN e (inj.comp ii) covers generic filter,f,mem,inj,onto,ground,
+    by balance [image_gset_l, inj.comp] ,f,mem,inj,onto,ground,
     fun y => by
       obtain ⟨a,eq⟩ := onto y
       obtain_dep ⟨t,nt,ta⟩ := value_name_l a

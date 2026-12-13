@@ -148,8 +148,8 @@ theorem v_omega_countable_l (CM : M.Models ZFC) {ω V : M.Domain} (hw : M.IsOmeg
       exact ⟨i,W,iw,rec.recursionValue_of_pairMember iw edge,xW⟩
   exact countable_union_l I CM hw count union fun W WA => by
     obtain ⟨i,edge⟩ := (range W).mp WA
-    have iw := fn.input_mem_of_pairMember edge
-    exact ZF.finite_countable_l I z hw (ZF.v_finite_stage_l z hw iw (rec.recursionValue_of_pairMember iw edge))
+    balance [ZF.finite_countable_l, ZF.v_finite_stage_l, rec.recursionValue_of_pairMember,
+      fn.input_mem_of_pairMember]
 
 end ZFC
 end YesMetaZFC.SetTheory

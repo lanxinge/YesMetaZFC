@@ -42,21 +42,20 @@ private theorem ol_event_valid_countable_l (enumerate : Nat → M.Domain) (onto 
       have hw := image_omega_kp_l j inj full hZF L hω
       have ground := (ol_force_truth_l O hZF gen hit j checks ol_rank_body_m ol_rank_body_closed_l ω α T).mp
         ⟨p, hit, h⟩
-      have rank : Ol_rank_d J (j ω) (j α) (j T) :=
-        (ol_rank_sat_l J hN.1 _ (.bound 2) (.bound 1) .newest).mp ground
+      have rank : Ol_rank_d J (j ω) (j α) (j T) := by balance [Iff.mp, ol_rank_sat_l, hN.1]
       have rank' := rank
       obtain_dep ⟨X, c, S, hV, hX, _⟩ := rank'
       obtain_dep ⟨E, hE, f, hf⟩ := senv_space_l J hN (j ω) hX.1.2.1
       have model := (ol_rank_codes_l J hN hw hV hX hE).mp rank
       have lim := ol_tail_limit_l J hN hw hV (fun n hn => by
         obtain_dep ⟨s, hs, read⟩ := ol_event_tail_l hZF hN j inj full (fun b => (ords b).mp) hω hw hδ hC hT hn
-        exact (read X c S E f hX (v_transitive_l J hV) hE hf).mp ((model s hs).2 f hf))
+        balance [Iff.mp, read, v_transitive_l, ((model s hs).2 f hf)])
       have code' := ol_limit_code_image_l hZF hN j inj full hω hw code
       have value (i : Fin 3) : η.bound i = j (v i) := qval_unique_l (vals i) (checks _ _ (hρ i))
       apply (ol_sentence_sat_l J hN.1 η (.bound 2) (.bound 1) .newest).mpr
       change Ol_sentence_d J (η.bound 2) (η.bound 1) (η.bound 0)
       rw [value 2, value 1, value 0]
-      exact (ol_limit_sentence_l J hN hw code').mpr lim)
+      balance [Iff.mpr, ol_limit_sentence_l])
   balance [Iff.mpr _ forced, ol_force_env_l, ol_sentence_body_closed_l]
 
 private theorem ol_event_fragment_refute_l {ω T S a : M.Domain} (hω : M.IsOmega ω)
@@ -105,7 +104,7 @@ private theorem ol_noncompact_countable_l (enumerate : Nat → M.Domain) (onto :
     obtain_dep ⟨m, F, _, _, _, _, r, _, _, hc, _⟩ := code
     exact (hC a).mpr ⟨m, F, r, hc⟩
   exact_pack ⟨T, a, C, δ, hC, fun x hx => ((hT x).mp hx).1, aC, hδ, limitModel,
-    ol_event_valid_countable_l hZF enumerate onto hω hδ hC hT code,
+    by balance [ol_event_valid_countable_l] ,
     fun S sub fin => ol_event_fragment_refute_l hZF hω
       (fun x hx => ⟨(hC x).mp ((hT x).mp hx).1, ((hT x).mp hx).2.1⟩) code sub fin⟩
 

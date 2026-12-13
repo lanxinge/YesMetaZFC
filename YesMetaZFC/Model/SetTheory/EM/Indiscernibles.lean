@@ -45,7 +45,7 @@ theorem mc_indiscernibles_l {ω κ U μ : M.Domain}
   refine ⟨H, hH, ?_⟩
   intro a l G r n m p s t ha hn hm hp hs ht his hit
   obtain_dep ⟨j, hj, task, arity⟩ := family.index_l hZF ((family.codes a).mpr ⟨l, G, r, ha⟩)
-    hn ((family.params p).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) hp⟩)
+    hn ((family.params p).mpr ⟨m, hm, by balance [fn0_function_l]⟩)
   obtain_dep ⟨R, _, color⟩ := family.colors.2.1 j hj
   have hHκ := hU.1.1 H hH
   have read_s := family.read_l hZF task color (fn0_function_l (ZF.modelsKP hZF) (hs.mono_target_l hHκ))
@@ -77,7 +77,7 @@ theorem mc_indiscernibles_env_l {ω κ U μ c X B u : M.Domain}
     (fn0_function_l (ZF.modelsKP hZF) (hs.mono_target_l hHκ)) (fn0_function_l (ZF.modelsKP hZF) hp)
   obtain_dep ⟨g, hg, rg⟩ := mc_truth_env_l I hZF (c := c) hω hκX hBX hu hn hm
     (fn0_function_l (ZF.modelsKP hZF) (ht.mono_target_l hHκ)) (fn0_function_l (ZF.modelsKP hZF) hp)
-  refine_pack ⟨f, g, fn0_of_function_l (ZF.modelsKP hZF) hf, fn0_of_function_l (ZF.modelsKP hZF) hg, rf, rg, ?_⟩
+  refine_pack ⟨f, g, by balance [fn0_of_function_l] , by balance [fn0_of_function_l] , rf, rg, ?_⟩
   intro a l F r ha
   exact (rf a).symm.trans ((indiscernible a l F r n m p s t ha hn hm hp hs ht his hit).trans (rg a))
 

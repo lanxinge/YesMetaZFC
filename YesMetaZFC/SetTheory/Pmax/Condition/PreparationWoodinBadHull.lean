@@ -32,7 +32,7 @@ private theorem co_woodin_ng_name_l {ω δ L X R A V N S F i δ' : M.Domain}
   let ρ : Env D 3 := ⟨Fin.cases B (Fin.cases H (fun _ => p)),fun _ => B⟩
   let η : Env E 3 := ⟨Fin.cases C (Fin.cases K (fun _ => q)),fun _ => C⟩
   let φ : Formula 1 3 := ng_name_m (.bound 0) (.bound 1) (.bound 2)
-  have sat : Formula.satisfies ρ φ := (ng_name_sat_l D ZX.1 ρ (.bound 0) (.bound 1) (.bound 2)).mpr src
+  have sat : Formula.satisfies ρ φ := by balance [Iff.mpr, ng_name_sat_l, ZX.1]
   exact (ng_name_sat_l E ZN.1 η (.bound 0) (.bound 1) (.bound 2)).mp
     ((spred_source_l I Z hw strong.embedding nx ny φ (ng_name_m_freeClosed _ _ _ rfl rfl rfl)
       ρ η (Fin.cases bc (Fin.cases hk (fun _ => pq)))).mp sat)
@@ -140,8 +140,7 @@ theorem co_lcoll_woodin_bad_catalog_l
   let φ : Formula 1 2 := .mem (.bound 0) (.bound 1)
   have srcHit : Mem_force_d D B₀ R₀ B₀ p m (σ.bound 0) :=
     (rt_mem_force_iff_l Z (v_transitive_l I rank) nx ZX nμ₀.1 ns).mp hit
-  have srcMem : Forces_d D B₀ R₀ B₀ φ τ p :=
-    (forces_mem_l ZX.1 (.bound 0) (.bound 1) τ p).mpr srcHit
+  have srcMem : Forces_d D B₀ R₀ B₀ φ τ p := by balance [Iff.mpr, forces_mem_l, ZX.1]
   have dstMem : Forces_d E C₀ U₀ C₀ φ η q :=
     (co_woodin_force_l Z hw strong nx ny (P := B₀) (T := R₀) (z := B₀) (p := p)
       (Q := C₀) (U := U₀) (w := C₀) (q := q) eC eU eC ep φ ⟨rfl,rfl⟩ τ η
@@ -192,7 +191,7 @@ theorem co_lcoll_woodin_bad_catalog_l
       ((spred_source_l I Z hw strong.embedding nx ny φ (check_m_freeClosed _ _ _ rfl rfl rfl)
         ε ε' (Fin.cases eb (Fin.cases e (fun _ => (ef n).2)))).mp sat)
   exact_pack ⟨C₀,U₀,t,q,h₀,HE,XE,w',k',ξ,eC,eU,rfl,rfl,eh,fun j => (ef j).2,eH,eX,points,carrier,shell,move,
-    (forces_mem_l ZN.1 (.bound 0) (.bound 1) η q).mp dstMem,tC,top,targetNames,collapse,
+    by balance [Iff.mp, forces_mem_l, ZN.1] ,tC,top,targetNames,collapse,
     rfl,rfl,checked 1 w' ew cw,checked 2 k' ek ck⟩
 
 /-- 任一接受固定首段条件的目标泛型中，两个规范名称的值是实际名称池，
@@ -229,7 +228,7 @@ theorem co_woodin_bad_value_l {E : Structure.{u}} (ZE : E.Models ZF)
   simp only [co_bad_catalog_s, schema_read] at sat
   have accurate := (co_bad_catalog_sat_l (kp_pair_l (ZF.modelsKP T)) T.1 η
     (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 0)).mp sat
-  exact_pack ⟨η,Y,vals,vY,ng_value_l O ZE g carrier (vals 3),ng_value_l O ZE g shell vY,
+  exact_pack ⟨η,Y,vals,vY,by balance [ng_value_l, vals] ,by balance [ng_value_l] ,
     (accurate Y).mp ((qval_mem_forcing_l O ZE g vY (vals 0)).mp ⟨q,qg,hit⟩)⟩
 
 /-- 在接受外层主条件的同一泛型中，目标内的小壳是坏壳，原行的指定成员同时命中所选迹。 -/
@@ -253,8 +252,8 @@ theorem co_woodin_bad_hit_l (ZM : M.Models ZF) {N : M.Domain} (tr : M.Transitive
     let E := rt_model_l N ny
     let G₀ : E.Domain → Prop := fun x => G x.val
     let F := extension_l E ZE C U C G₀
-    let O₀ : Cond_order_d E C U C := rt_cond_order_l tr ny (B := C) (R := U) (z := C) O
-    let g₀ : Generic_d E C U C G₀ := rt_generic_l tr ny (B := C) (R := U) (z := C) g
+    let O₀ : Cond_order_d E C U C := by balance [rt_cond_order_l]
+    let g₀ : Generic_d E C U C G₀ := by balance [rt_generic_l]
     ∃ η : Env F 5, ∃ Y T : F.Domain, ∃ e : E.Domain → F.Domain,
       Function.Injective e ∧
       (∀ x y, F.mem y (e x) ↔ ∃ z, E.mem z x ∧ e z = y) ∧
@@ -278,8 +277,7 @@ theorem co_woodin_bad_hit_l (ZM : M.Models ZF) {N : M.Domain} (tr : M.Transitive
   have ca₀ : Check_d E t a c := (rt_check_iff_l ZM tr ny ZE).mp ca
   have nc := check_name_l M (check_range_l M ZM) tC ca
   let r : E.Domain := ⟨p,tr _ C.property p pq.1⟩
-  have hit₀ : Mem_force_d E C U C r c τ :=
-    (rt_mem_force_iff_l ZM tr ny ZE nc nτ).mp pτ
+  have hit₀ : Mem_force_d E C U C r c τ := by balance [Iff.mp, rt_mem_force_iff_l]
   have nτ₀ : Name_d E C τ := (rt_name_iff_l ZM tr ny ZE).mp nτ
   obtain_dep ⟨T,vT⟩ := name_value_l (R := U) (z := C) (U := G₀) nτ₀
   have trace : F.mem (e a) T :=

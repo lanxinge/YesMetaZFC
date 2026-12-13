@@ -282,8 +282,7 @@ theorem Formula.lift_lower
     Formula.witnessSupport (liftFormula formula) = [] := by
   apply List.eq_nil_iff_forall_not_mem.mpr
   rintro ⟨sort, index⟩ hMem
-  exact liftFormula_not_usesWitness sort index formula
-    ((Formula.mem_witnessSupport_iff sort index (liftFormula formula)).mp hMem)
+  balance [liftFormula_not_usesWitness, Iff.mp, Formula.mem_witnessSupport_iff]
 
 /-! ## 变量替换降签名 -/
 
@@ -384,12 +383,9 @@ noncomputable def lower
       let antecedent' := Formula.lower (σ := σ) antecedent hHead.1
       let middle' := Formula.lower (σ := σ) middle hHead.2
       let consequent' := Formula.lower (σ := σ) consequent hParts.2
-      have hLiftAntecedent : liftFormula antecedent' = antecedent :=
-        Formula.lift_lower (σ := σ) antecedent hHead.1
-      have hLiftMiddle : liftFormula middle' = middle :=
-        Formula.lift_lower (σ := σ) middle hHead.2
-      have hLiftConsequent : liftFormula consequent' = consequent :=
-        Formula.lift_lower (σ := σ) consequent hParts.2
+      have hLiftAntecedent : liftFormula antecedent' = antecedent := by balance [Formula.lift_lower]
+      have hLiftMiddle : liftFormula middle' = middle := by balance [Formula.lift_lower]
+      have hLiftConsequent : liftFormula consequent' = consequent := by balance [Formula.lift_lower]
       refine ⟨_, .implication_distribution antecedent' middle' consequent', ?_⟩
       simp only [liftFormula_imp]
       exact eq_map₃
@@ -399,8 +395,7 @@ noncomputable def lower
         hLiftAntecedent hLiftMiddle hLiftConsequent
   | self_implication formula =>
       let formula' := Formula.lower (σ := σ) formula hSupport
-      have hLiftFormula : liftFormula formula' = formula :=
-        Formula.lift_lower (σ := σ) formula hSupport
+      have hLiftFormula : liftFormula formula' = formula := by balance [Formula.lift_lower]
       refine ⟨_, .self_implication formula', ?_⟩
       simp only [liftFormula_imp]
       exact congrArg (fun p => Formula.imp p (Formula.imp p p)) hLiftFormula
@@ -419,8 +414,8 @@ noncomputable def lower
       have hParts := List.append_eq_nil_iff.mp hSupport
       let left' := Formula.lower (σ := σ) left hParts.1
       let right' := Formula.lower (σ := σ) right hParts.2
-      have hLiftLeft : liftFormula left' = left := Formula.lift_lower left hParts.1
-      have hLiftRight : liftFormula right' = right := Formula.lift_lower right hParts.2
+      have hLiftLeft : liftFormula left' = left := by balance [Formula.lift_lower]
+      have hLiftRight : liftFormula right' = right := by balance [Formula.lift_lower]
       first
       | refine ⟨_, .weakening left' right', ?_⟩
         solve | simp only [liftFormula_imp, hLiftLeft, hLiftRight]
@@ -451,7 +446,7 @@ noncomputable def lower
   | negation_intro formula
   | negation_elimination formula =>
       let formula' := Formula.lower (σ := σ) formula hSupport
-      have hLiftFormula : liftFormula formula' = formula := Formula.lift_lower formula hSupport
+      have hLiftFormula : liftFormula formula' = formula := by balance [Formula.lift_lower]
       first
       | refine ⟨_, .classical formula', ?_⟩
         solve | simp only [liftFormula_imp, liftFormula_neg, hLiftFormula]
@@ -469,12 +464,9 @@ noncomputable def lower
       let left' := Formula.lower (σ := σ) left hHead.1
       let right' := Formula.lower (σ := σ) right hHead.2
       let conclusion' := Formula.lower (σ := σ) conclusion hParts.2
-      have hLiftLeft : liftFormula left' = left :=
-        Formula.lift_lower (σ := σ) left hHead.1
-      have hLiftRight : liftFormula right' = right :=
-        Formula.lift_lower (σ := σ) right hHead.2
-      have hLiftConclusion : liftFormula conclusion' = conclusion :=
-        Formula.lift_lower (σ := σ) conclusion hParts.2
+      have hLiftLeft : liftFormula left' = left := by balance [Formula.lift_lower]
+      have hLiftRight : liftFormula right' = right := by balance [Formula.lift_lower]
+      have hLiftConclusion : liftFormula conclusion' = conclusion := by balance [Formula.lift_lower]
       refine ⟨_, .disjunction_elimination left' right' conclusion', ?_⟩
       simp only [liftFormula_imp, liftFormula_disj]
       exact eq_map₃
@@ -486,10 +478,8 @@ noncomputable def lower
       have hParts := List.append_eq_nil_iff.mp hSupport
       let body' := Formula.lower (σ := σ) body hParts.1
       let term' := Term.lower (σ := σ) term hParts.2
-      have hLiftBody : liftFormula body' = body :=
-        Formula.lift_lower (σ := σ) body hParts.1
-      have hLiftTerm : liftTerm term' = term :=
-        Term.lift_lower (σ := σ) term hParts.2
+      have hLiftBody : liftFormula body' = body := by balance [Formula.lift_lower]
+      have hLiftTerm : liftTerm term' = term := by balance [Term.lift_lower]
       refine ⟨_, HilbertBaseAxiom.forall_specialization
         (σ := σ) sort body' term', ?_⟩
       simp only [liftFormula_imp, liftFormula_forallE,
@@ -501,10 +491,8 @@ noncomputable def lower
       have hParts := List.append_eq_nil_iff.mp hSupport
       let antecedent' := Formula.lower (σ := σ) antecedent hParts.1
       let consequent' := Formula.lower (σ := σ) consequent hParts.2
-      have hLiftAntecedent : liftFormula antecedent' = antecedent :=
-        Formula.lift_lower (σ := σ) antecedent hParts.1
-      have hLiftConsequent : liftFormula consequent' = consequent :=
-        Formula.lift_lower (σ := σ) consequent hParts.2
+      have hLiftAntecedent : liftFormula antecedent' = antecedent := by balance [Formula.lift_lower]
+      have hLiftConsequent : liftFormula consequent' = consequent := by balance [Formula.lift_lower]
       have hLiftImp :
           liftFormula (Formula.imp antecedent' consequent') =
             Formula.imp (liftFormula antecedent') (liftFormula consequent') :=
@@ -531,8 +519,7 @@ noncomputable def lower
           hLiftAntecedent hLiftConsequent)
   | vacuous_forall sort formula =>
       let formula' := Formula.lower (σ := σ) formula hSupport
-      have hLiftFormula : liftFormula formula' = formula :=
-        Formula.lift_lower (σ := σ) formula hSupport
+      have hLiftFormula : liftFormula formula' = formula := by balance [Formula.lift_lower]
       have hLiftWeaken :
           liftFormula (Formula.weakenFree (σ := σ) sort formula') =
             Formula.weakenFree (σ := HSignature σ) sort
@@ -555,10 +542,8 @@ noncomputable def lower
       have hParts := List.append_eq_nil_iff.mp hSupport
       let body' := Formula.lower (σ := σ) body hParts.1
       let term' := Term.lower (σ := σ) term hParts.2
-      have hLiftBody : liftFormula body' = body :=
-        Formula.lift_lower (σ := σ) body hParts.1
-      have hLiftTerm : liftTerm term' = term :=
-        Term.lift_lower (σ := σ) term hParts.2
+      have hLiftBody : liftFormula body' = body := by balance [Formula.lift_lower]
+      have hLiftTerm : liftTerm term' = term := by balance [Term.lift_lower]
       refine ⟨_, HilbertBaseAxiom.exists_introduction
         (σ := σ) sort body' term', ?_⟩
       simp only [liftFormula_imp, liftFormula_instantiateTop,
@@ -570,10 +555,8 @@ noncomputable def lower
       have hParts := List.append_eq_nil_iff.mp hSupport
       let body' := Formula.lower (σ := σ) body hParts.1
       let conclusion' := Formula.lower (σ := σ) conclusion hParts.2
-      have hLiftBody : liftFormula body' = body :=
-        Formula.lift_lower (σ := σ) body hParts.1
-      have hLiftConclusion : liftFormula conclusion' = conclusion :=
-        Formula.lift_lower (σ := σ) conclusion hParts.2
+      have hLiftBody : liftFormula body' = body := by balance [Formula.lift_lower]
+      have hLiftConclusion : liftFormula conclusion' = conclusion := by balance [Formula.lift_lower]
       have hLiftWeak :
           liftFormula (Formula.weakenFree (σ := σ) sort conclusion') =
             Formula.weakenFree (σ := HSignature σ) sort
@@ -615,12 +598,9 @@ noncomputable def lower
       let left' := Term.lower (σ := σ) left hHead.1
       let right' := Term.lower (σ := σ) right hHead.2
       let body' := Formula.lower (σ := σ) body hParts.2
-      have hLiftLeft : liftTerm left' = left :=
-        Term.lift_lower (σ := σ) left hHead.1
-      have hLiftRight : liftTerm right' = right :=
-        Term.lift_lower (σ := σ) right hHead.2
-      have hLiftBody : liftFormula body' = body :=
-        Formula.lift_lower (σ := σ) body hParts.2
+      have hLiftLeft : liftTerm left' = left := by balance [Term.lift_lower]
+      have hLiftRight : liftTerm right' = right := by balance [Term.lift_lower]
+      have hLiftBody : liftFormula body' = body := by balance [Formula.lift_lower]
       refine ⟨_, HilbertBaseAxiom.equality_substitution
         (σ := σ) sort left' right' body', ?_⟩
       simp only [liftFormula_imp, liftFormula_equal,
@@ -632,8 +612,7 @@ noncomputable def lower
         hLiftLeft hLiftRight hLiftBody
   | equality_reflexivity term =>
       let term' := Term.lower (σ := σ) term hSupport
-      have hLiftTerm : liftTerm term' = term :=
-        Term.lift_lower (σ := σ) term hSupport
+      have hLiftTerm : liftTerm term' = term := by balance [Term.lift_lower]
       refine ⟨_, HilbertBaseAxiom.equality_reflexivity
         (σ := σ) term', ?_⟩
       simp only [liftFormula_equal]
@@ -761,7 +740,7 @@ noncomputable def lower [DecidableEq σ.SortSymbol]
           Formula.witnessSupport
               (Formula.weakenFree (σ := HSignature σ) sort formula) = [] := by
         rw [← lowered.lift_source]
-        exact Formula.witnessSupport_liftFormula lowered.source
+        balance [Formula.witnessSupport_liftFormula]
       have hWeakenSupport :
           Formula.witnessSupport
               (Formula.weakenFree (σ := HSignature σ) sort formula) =
@@ -877,7 +856,7 @@ theorem lowerHenkin [DecidableEq σ.SortSymbol]
     Derives T [] sentence := by
   change Provable (liftTheory T) (liftFormula sentence) at hSentence
   change Provable T sentence
-  exact Provable.lowerHenkin hSentence
+  balance [Provable.lowerHenkin]
 
 end Derives
 

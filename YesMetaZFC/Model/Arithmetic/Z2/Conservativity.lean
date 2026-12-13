@@ -41,7 +41,7 @@ theorem relative_m (T : Theory σ) {Δ : SortContext σ} {Γ : Context σ Δ} {�
       obtain_dep ⟨C, hC, base⟩ := expand M (fun θ hθ => hM θ (Or.inl hθ))
       have hv : Theory.Models (set_structure_l M C hC) (extend_m V T) := by
         rintro χ (hχ | ⟨θ, hθ, rfl⟩)
-        · exact base χ hχ
+        · balance [base]
         · exact (set_image_true_m M θ).mpr (hM θ (Or.inr hθ))
       exact (set_image_true_m M _).mp (hc.sound hv Env.empty (by intro χ hχ; cases hχ))
     exact Metatheory.Derives.forall_close_open ψ hd

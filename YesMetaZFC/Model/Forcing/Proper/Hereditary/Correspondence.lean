@@ -110,7 +110,7 @@ theorem h_generic_l {ω χ H b Y} (hω : M.IsOmega ω) (hχ : M.IsRegularCardina
     (hv : ∀ a s, Check_d M b a s → Qval_d M B R z U s (e a))
     (hY : ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U H x) : (E).IsRegularCardinal J (e χ) ∧ H_d J (e χ) Y := by
   obtain_dep ⟨μ, hμ, hBμ⟩ := ZF.hmem_size_l I hZF ((hH B).mp hB)
-  refine ⟨small_regular_l O hZFC hU hω hωχ hμ hBμ hb e hi he hv hχ, fun x => (hY x).trans ⟨?_, ?_⟩⟩
+  refine ⟨by balance [small_regular_l] , fun x => (hY x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨t, ht, hx⟩
     balance [hmem_value_l, ((hH t).mp ht), hχ.isCardinal.1]
   · balance [hmem_name_l]

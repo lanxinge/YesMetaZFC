@@ -51,13 +51,13 @@ private theorem ra_pc_union_l (Z : M.Models ZF) {ω A a C F G T U : M.Domain} (h
     intro v hv
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
     rcases hv with rfl | rfl
-    · exact ja_transitive_enclosure_l Z hC hu
-    · exact ja_transitive_enclosure_l Z hC hH)
+    · balance [ja_transitive_enclosure_l]
+    · balance [ja_transitive_enclosure_l])
   have uv := tv U (inside U (by simp))
   have f p hp := (union p).mpr (.inl hp)
   have e p hp := (union p).mpr (.inr hp)
   exact ⟨V, H, hv, ⟨tv, inside H (by simp), fun p hp => ((union p).mp hp).elim
-    (ra_pc_row_l h tv' f) (ra_pc_row_l g uv e)⟩, ZF.finite_union_l (kp_pair_l k) Z hw ff fg union, f, e⟩
+    (ra_pc_row_l h tv' f) (ra_pc_row_l g uv e)⟩, by balance [ZF.finite_union_l] , f, e⟩
 
 /-- 在原层里增加一行。新增规则可读取旧表中严格较低的行。 -/
 private theorem ra_pc_append_l (Z : M.Models ZF) {ω A a C F T n c x : M.Domain} (hw : M.IsOmega ω)
@@ -84,7 +84,7 @@ private theorem ra_pc_append_l (Z : M.Models ZF) {ω A a C F T n c x : M.Domain}
     · exact hn
     · exact hc
     · exact hx
-    · exact hL t hh)
+    · balance [hL])
   have sub p hp := (insert p).mpr (.inl hp)
   have hGV := inside G (by simp)
   have hnV := inside n (by simp)
@@ -94,7 +94,7 @@ private theorem ra_pc_append_l (Z : M.Models ZF) {ω A a C F T n c x : M.Domain}
     · balance [ra_pc_row_l]
     · exact ⟨n, hnV, c, inside c (by simp), x, inside x (by simp), hr, on,
         step V G tv' sub (fun t ht => inside t (by simp [ht]))⟩
-  exact ⟨V, hv, G, hGV, n, hnV, cert, ZF.finite_insert_l (kp_pair_l k) Z hw ff insert,
+  exact ⟨V, hv, G, hGV, n, hnV, cert, by balance [ZF.finite_insert_l] ,
     r, (insert r).mpr (.inr rfl), hr⟩
 
 theorem ra_pc_leaf_local_l (Z : M.Models ZF) {ω A a C b X : M.Domain} (hw : M.IsOmega ω)

@@ -112,7 +112,7 @@ theorem rq_checks_image_l {ω P Q T U_t L i κ θ C D k s f Λ : M.Domain}
     obtain_dep ⟨V,_,uv⟩ := lifted.map.1.1.2.2 (e U) (mem.mpr (ft.bound_l nU).2)
     exact_pack ⟨t',V,rec,uv,mem.mpr jk,(index t' (e j)).mpr ⟨t,j,tj,rfl,rec⟩,e m,mem.mpr mk,suc.mp b,
       fn0_of_function_l kn tf',(rec.2 (e n) V).mpr ⟨e U,(edge n U t).mp nU,uv⟩,
-      (rq_candidate_image_l Z ZN e ei ef hw hw' mw ft old lifted rec).mp cand⟩
+      by balance [Iff.mp, rq_candidate_image_l]⟩
   have down {t' n' V j'} (r : Rq_ready_d (e ω) (e P) (e Q) (e T) V_t i' (e k) (e s) t' n' V j') :
       ∃ t n U j, e n = n' ∧ e j = j' ∧ Fseq_recode_d J π (e t) t' ∧ Rd_entry_d (e U) V π ∧
         Rq_ready_d ω P Q T U_t i k s t n U j := by
@@ -127,7 +127,7 @@ theorem rq_checks_image_l {ω P Q T U_t L i κ θ C D k s f Λ : M.Domain}
     obtain_dep ⟨u,nu,uv⟩ := (rec.2 n' V).mp nV
     obtain_dep ⟨n,U,nU,rfl,rfl⟩ := (image_entries_l e ef tf.1.1 n' u).mp nu
     exact_pack ⟨t,n,U,j,rfl,rfl,rec,uv,mem.mp jk,tj,m,mem.mp mk',suc.mpr b,ft,nU,
-      (rq_candidate_image_l Z ZN e ei ef hw hw' mw ft old lifted rec).mpr cand⟩
+      by balance [Iff.mpr, rq_candidate_image_l]⟩
   have bound {t n U j a} {V : N.Domain} (r : Rq_ready_d ω P Q T U_t i k s t n U j)
       (uv : Rd_entry_d (e U) V π) :
       Rq_label_bound_d D U a ↔ Rq_label_bound_d K V (e a) := by
@@ -191,10 +191,10 @@ theorem rq_complement_node_image_l {ω P Q T U_t L i κ θ C D Λ p : M.Domain}
   let kn := ZF.modelsKP ZN
   constructor
   · rintro ⟨k,kw,s,f,fs,ff,zip,check⟩
-    exact_pack ⟨e k,(image_member_l e ei ef).mpr kw,e s,e f,(rq_fn_image_l Z ZN e ei ef k ω s).mp fs,
-      (rq_fn_image_l Z ZN e ei ef k Λ f).mp ff,
-      (rq_zip_image_l Z ZN e ei ef (fn0_function_l kp fs).1.1 (fn0_function_l kp ff).1.1 pf).mp zip,
-      (rq_checks_image_l Z ZN e ei ef hw hw' kw words ii old new lifted index ff).mp check⟩
+    exact_pack ⟨e k,(image_member_l e ei ef).mpr kw,e s,e f,by balance [Iff.mp, rq_fn_image_l] ,
+      by balance [Iff.mp, rq_fn_image_l] ,
+      by balance [Iff.mp, rq_zip_image_l, (fn0_function_l kp fs).1.1, (fn0_function_l kp ff).1.1] ,
+      by balance [Iff.mp, rq_checks_image_l]⟩
   · rintro ⟨k,kw,s,f,fs,ff,zip,check⟩
     obtain_dep ⟨n,s₀,nw,sf,rfl,rfl⟩ :=
       image_finite_function_pull_l Z ZN e ei ef hw hw' kw (fn0_function_l kn fs)
@@ -204,8 +204,8 @@ theorem rq_complement_node_image_l {ω P Q T U_t L i κ θ C D Λ p : M.Domain}
     subst m
     have f₀f := fn0_of_function_l kp fg
     exact_pack ⟨n,nw,s₀,f₀,fn0_of_function_l kp sf,f₀f,
-      (rq_zip_image_l Z ZN e ei ef sf.1.1 fg.1.1 pf).mpr zip,
-      (rq_checks_image_l Z ZN e ei ef hw hw' nw words ii old new lifted index f₀f).mpr check⟩
+      by balance [Iff.mpr, rq_zip_image_l, sf.1.1, fg.1.1] ,
+      by balance [Iff.mpr, rq_checks_image_l]⟩
 
 include ei ef in
 /-- 同一棵地面树在扩张中仍由提升的局部检验定义，并识别全部新旧分支。 -/

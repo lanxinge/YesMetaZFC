@@ -107,7 +107,7 @@ theorem horn_rule_bounded_terms (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
     HornProv 𝒩 rules ((rule.head.term inputs).eval env) := by
   have hNatural := allOf_values h𝒩 values hv (List.ofFn (fun i => inputs i ∈ₘ ωₘ)) (by
     intro body hb; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
-    exact natural_term_proof h𝒩 env values hv (hInputs i))
+    balance [natural_term_proof, hInputs])
   have hBound := allOf_values h𝒩 values hv (List.ofFn (fun i => inputs i ∈ₘ Sₘ(rule.head.term inputs))) (by
     intro body hb; obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
     exact (atomic_reflection h𝒩 env values hv true (hInputs i)
@@ -120,7 +120,7 @@ theorem horn_rule_bounded_terms (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
       (horn_expr_evaluation h𝒩 env values hv inputs hInputs g.2)).1 (hGuards g hg))
   have hPremise := allOf_values h𝒩 values hv (rule.premises.map (fun p => ObjectHorn.condition rules (p.term inputs))) (by
     intro body hb; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hb
-    exact (horn_term_transfer h𝒩 env values hv rules _ (horn_expr_evaluation h𝒩 env values hv inputs hInputs p)).mpr (hPremises p hp))
+    balance [Iff.mpr, horn_term_transfer, horn_expr_evaluation, hPremises])
   exact (horn_term_transfer h𝒩 env values hv rules _ (horn_expr_evaluation h𝒩 env values hv inputs hInputs rule.head)).mp
     (values_modus_ponens (values := values) h𝒩 _ _ hv hPremise
       (values_modus_ponens (values := values) h𝒩 _ _ hv hGuard
@@ -170,7 +170,7 @@ theorem horn_rule_bounded_values (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theor
   have he i : (inputs i).eval env = values i := by
     change actual (QuineEncoding.project_bound_variable i).index = values i
     rw [KernelQuotation.bound_index]
-    exact dite_eq_left i.isLt
+    balance [dite_eq_left]
   have hInputs i : TermEvaluates env names (inputs i) :=
     variable_evaluation h𝒩 env names hNames (QuineEncoding.project_bound_variable i)
       (ha _) (hn _).2

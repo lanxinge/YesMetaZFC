@@ -25,7 +25,7 @@ theorem vr_source_l (hZF : M.Models ZF) {δ X α V : M.Domain}
   have hV : V_d I α V := ⟨F, hf, step⟩
   have fn : M.IsSetFunctionFromTo I F α V := ⟨hf.1.2.1, hf.1.2.2, fun β hβ => by
     obtain ⟨W, hw⟩ := (hf.1.2.2 β).mp hβ
-    exact ⟨W, ZF.v_mem_l I hZF (hf.recursionValue_of_pairMember hβ hw) hV hβ, hw⟩⟩
+    exact ⟨W, by balance [ZF.v_mem_l, hf.recursionValue_of_pairMember] , hw⟩⟩
   obtain ⟨B, hb⟩ := ZF.exists_range_of_setFunction hZF I fn.1 fn.2.1
   obtain ⟨P, hP⟩ := ZF.exists_powerSet hZF V
   have hBX : M.mem B X := ht P (v_power_mem_l I hX hδ hVX hP) B

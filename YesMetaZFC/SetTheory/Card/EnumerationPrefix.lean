@@ -66,7 +66,7 @@ theorem ce_prefix_l {ω B e m x : M.Domain} (hw : M.IsOmega ω) (hm : M.mem m ω
     (fun i _ => unique i) (fun i y _ hy => bounded i y hy)
   refine ⟨f,ff,?_,?_⟩
   · intro i hi
-    exact (edges i x).mpr ⟨hw.transitive (ZF.modelsKP hZF) m hm i hi,
+    exact (edges i x).mpr ⟨by balance [hw.transitive, ZF.modelsKP] ,
       (read i x).mpr ⟨fun _ => rfl,fun _ _ _ _ no _ => (no hi).elim⟩⟩
   · intro y hy
     obtain_dep ⟨b,hb,be⟩ := onto y hy

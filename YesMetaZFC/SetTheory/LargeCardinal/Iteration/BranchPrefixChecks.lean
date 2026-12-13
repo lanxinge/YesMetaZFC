@@ -99,7 +99,7 @@ theorem It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A F 
   let χ : UnarySchema 1 := { code := closedₛ it_owner_index_m (.bound 1) .newest }
   have read n : χ.denote ξ n ↔ It_owner_index_d L n := readₛ it_owner_index_sat_l Z ..
   have idx : ∀ n, M.mem n ω → It_owner_index_d L n := by
-    apply hw.induction (It_owner_index_d L)
+    refine_balance [hw.induction]
     · obtain_dep ⟨V,sep⟩ := ZF.separation_exists_d Z χ ξ ω
       exact ⟨V,fun n => (sep n).trans (and_congr_right fun _ => read n)⟩
     · intro e zero s es
@@ -221,7 +221,7 @@ theorem It_prefix_schedule_d.row_truth_l {ω o c T Q G E B d N W P C L q A S A�
     have good := (rr_truth_mem_l I tr dst φ (fn0_delta_l ..) (fun l => [m,A,s].get l)).mpr
       ⟨Fin.cases (leg.1.1.output_mem_of_pairMember (num.2 m k mk)) (Fin.cases
         (leg.1.1.output_mem_of_pairMember gA) (Fin.cases (leg.1.1.output_mem_of_pairMember vs) (fun i => Fin.elim0 i))),
-        (fn0_sat_l Z.1 _ (.bound 0) (.bound 1) (.bound 2)).mpr before⟩
+        by balance [Iff.mpr, fn0_sat_l, Z.1]⟩
     exact good.pull_l I Z hw src dst.1 leg (fn0_m_freeClosed _ _ _ rfl rfl rfl)
       (Fin.cases (num.2 m k mk) (Fin.cases gA (Fin.cases vs (fun i => Fin.elim0 i))))
   · intro l a l' a' lm la ll aa
@@ -233,7 +233,7 @@ theorem It_prefix_schedule_d.row_truth_l {ω o c T Q G E B d N W P C L q A S A�
     have good := (rr_truth_mem_l I tr dst φ (it_prefix_digit_delta_l ..) (fun p => [s,l,a].get p)).mpr
       ⟨Fin.cases (leg.1.1.output_mem_of_pairMember vs) (Fin.cases
         (leg.1.1.output_mem_of_pairMember xl) (Fin.cases (leg.1.1.output_mem_of_pairMember xa) (fun i => Fin.elim0 i))),
-        (it_prefix_digit_sat_l Z _ (.bound 0) (.bound 1) (.bound 2)).mpr before⟩
+        by balance [Iff.mpr, it_prefix_digit_sat_l]⟩
     exact good.pull_l I Z hw src dst.1 leg (it_prefix_digit_m_freeClosed _ _ _ rfl rfl rfl)
       (Fin.cases vs (Fin.cases xl (Fin.cases xa (fun i => Fin.elim0 i))))
 

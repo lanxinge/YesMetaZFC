@@ -36,7 +36,7 @@ theorem Sx_node_d.unique_l {c d e} (h : Sx_node_d I J c d) (g : Sx_node_d I J c 
   obtain ⟨rfl, rfl⟩ := I.injective hc hc'
   obtain ⟨rfl, rfl⟩ := I.injective hp hs
   have eq := J.unique hq ht; subst t
-  exact J.unique hd he
+  balance [J.unique]
 
 theorem Sx_node_d.op_l {c d i j} {k : Nat} (h : Sx_node_d I J c d)
     (hs : Sop_d I k c i j) : Sop_d J k d i j := by
@@ -103,10 +103,10 @@ theorem sx_program_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (h
       obtain_dep ⟨c, hc, hd⟩ := (sat r d).mp hd
       obtain_dep ⟨b, hb, he⟩ := (sat r e).mp he
       have eq := hf.2.1.2.1.2 r b c hb hc; subst b
-      exact hd.unique_l I J he) (by
+      balance [hd.unique_l]) (by
         intro r d hr hd
         obtain_dep ⟨c, hc, hd⟩ := (sat r d).mp hd
-        exact sfm_node_mem_l J hZF hω hp hq (hω.transitive (ZF.modelsKP hZF) n hf.1 r hr) (hd.node_l I J (hf.2.2 r c hc)))
+        balance [sfm_node_mem_l, hω.transitive, ZF.modelsKP, hf.1, hd.node_l, hf.2.2])
   refine ⟨G, fn.1, fun r d => (graph r d).trans ⟨fun h => (sat r d).mp h.2, ?_⟩⟩
   rintro ⟨c, hc, hd⟩
   exact ⟨(hf.2.1.2.2 r).mpr ⟨c, hc⟩, (sat r d).mpr ⟨c, hc, hd⟩⟩
@@ -177,10 +177,10 @@ theorem Sx_program_d.correct_l (hZF : M.Models ZF) {ω X R S E D F G n r}
     constructor
     · rintro ⟨x, a, hx, ha, truth⟩
       obtain_dep ⟨b, hb, _⟩ := senv_update_exists_l J hZF gg hi hx
-      exact ⟨x, b, hx, hb, (tr x a b hx ha hb).mp truth⟩
+      exact ⟨x, b, hx, hb, by balance [Iff.mp, tr]⟩
     · rintro ⟨x, b, hx, hb, truth⟩
       obtain_dep ⟨a, ha, _⟩ := senv_update_exists_l I hZF ff hi hx
-      exact ⟨x, a, hx, ha, (tr x a b hx ha hb).mpr truth⟩
+      exact ⟨x, a, hx, ha, by balance [Iff.mpr, tr]⟩
 
 /-- 两种实际隶属结构和对应赋值读出相同的完整满足关系。 -/
 theorem Sx_program_d.satisfies_l (hZF : M.Models ZF) {ω X R S c d a b F G n r f g}
@@ -251,22 +251,22 @@ theorem rt_sx_program_l (F G : (N).Domain) :
     · intro hrd
       have rd := rt_fp_coordinates_l I hZF hω hV G.property hrd
       obtain_dep ⟨c, hc, code⟩ := (h ⟨r, rd.1⟩ ⟨d, rd.2⟩).mp ((flat ..).mpr hrd)
-      exact ⟨c.val, (ent ..).mp hc, (rt_sx_node_l hZF hω hV hωZ hδ ..).mp code⟩
+      exact ⟨c.val, (ent ..).mp hc, by balance [Iff.mp, rt_sx_node_l]⟩
     · rintro ⟨c, hc, code⟩
       have rc := rd_entry_transitive_l T F.property hc
       let r' : (N).Domain := ⟨r, rc.1⟩
       let c' : (N).Domain := ⟨c, rc.2⟩
       let d' : (N).Domain := ⟨d, code.rank_mem_l hZF hω hV hωZ rc.2⟩
       exact (flat ..).mp ((h r' d').mpr
-        ⟨c', (ent ..).mpr hc, (rt_sx_node_l hZF hω hV hωZ hδ c' d').mpr code⟩)
+        ⟨c', (ent ..).mpr hc, by balance [Iff.mpr, rt_sx_node_l]⟩)
   · intro h r d
     refine (flat r d G).trans ((h r.val d.val).trans ?_)
     constructor
     · rintro ⟨c, hc, code⟩
       let c' : (N).Domain := ⟨c, (rd_entry_transitive_l T F.property hc).2⟩
-      exact ⟨c', (ent ..).mpr hc, (rt_sx_node_l hZF hω hV hωZ hδ c' d).mpr code⟩
+      exact ⟨c', (ent ..).mpr hc, by balance [Iff.mpr, rt_sx_node_l]⟩
     · rintro ⟨c, hc, code⟩
-      exact ⟨c.val, (ent ..).mp hc, (rt_sx_node_l hZF hω hV hωZ hδ c d).mp code⟩
+      exact ⟨c.val, (ent ..).mp hc, by balance [Iff.mp, rt_sx_node_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -288,7 +288,7 @@ theorem Fs_code_d.step_l (hE : Extensional M) {ω X f n l p x : M.Domain}
   constructor
   · rintro ⟨H, trace, hp⟩
     obtain_dep ⟨q, _, hq⟩ := trace.1.2.2 n hn
-    exact ⟨q, ⟨H, trace, hq⟩, trace.2.2 n l q p x hs hq hp hx⟩
+    exact ⟨q, ⟨H, trace, hq⟩, by balance [trace.2.2]⟩
   · rintro ⟨q, ⟨H, trace, hq⟩, code⟩
     obtain_dep ⟨p', _, hp'⟩ := trace.1.2.2 l hl
     exact ⟨H, trace, I.unique (trace.2.2 n l q p' x hs hq hp' hx) code ▸ hp'⟩
@@ -473,7 +473,7 @@ theorem st_pack_build_l {ω w b n : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b
       Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, sfm_sat_l Q hZF.1,
       Formula.satisfies_mem_iff, st_pack_sat_l Q K hZF.1]; rfl
   have built : φ.denote ρ n := by
-    apply hω.induction (fun k => φ.denote ρ k) (ZF.separation_exists_d hZF φ ρ ω) ?_ ?_ n hn
+    refine_balance [hω.induction, ZF.separation_exists_d]
     · intro e he
       exact (sat e).mpr (fun _ => st_pack_zero_l hZF hω hb he)
     · intro k _ ih l hl
@@ -542,7 +542,7 @@ theorem st_pack_bind_l {ω w b n : M.Domain} (hω : M.IsOmega ω) (hb : M.mem b 
     exact ⟨⟨p, hp⟩, (body ⟨p, hp⟩ f₁ update).mp truth⟩
   · rintro ⟨p, truth⟩
     obtain_dep ⟨f₁, update, _⟩ := senv_update_exists_l Q hZF ff hb p.property
-    exact ⟨p.val, f₁, p.property, update, (body p f₁ update).mpr truth⟩
+    exact ⟨p.val, f₁, p.property, update, by balance [Iff.mpr, body]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -604,7 +604,7 @@ theorem st_unpack_source_l (n h p : (N).Domain) :
     let g' : (N).Domain := ⟨g, (ZF.v_successor_l Q hZF hV hW hs g).mpr
       (fp_function_rank_l Q hZF hω hV hων (fun i hi => ZF.v_ordinal_mem_l Q hZF hV (hων i hi)) hg)⟩
     exact_pack ⟨A, g', rfl, (fn g' ⟨ω, hωY⟩ A).mpr hg, (fn h n A).mpr hh,
-      (code A g' n p hV hων).mpr cp, (cut h g' n).mpr restrict⟩
+      by balance [Iff.mpr, code] , (cut h g' n).mpr restrict⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -692,7 +692,7 @@ theorem st_tuple_build_l {ω w v b n : M.Domain} (hω : M.IsOmega ω) (hb : M.me
     obtain_dep ⟨g, fill, hg⟩ := senv_fill_exists_l K hZF (ω := ω) ht heX
     have cut : M.IsRestrictionOf K t g n := ⟨ht.1.1, fun i x => ⟨fun hx => by
       have hi := ht.input_mem_of_pairMember hx
-      exact ⟨hi, (fill.2 i x).mpr ⟨hω.transitive (ZF.modelsKP hZF) n hn i hi, Or.inl ⟨hi, hx⟩⟩⟩,
+      exact ⟨hi, (fill.2 i x).mpr ⟨by balance [hω.transitive, ZF.modelsKP] , Or.inl ⟨hi, hx⟩⟩⟩,
       fun ⟨hi, hx⟩ => ((fill.2 i x).mp hx).2.elim And.right (fun h => (h.1 hi).elim)⟩⟩
     obtain_dep ⟨q, hqX, cg⟩ := fp_finite_rank_l Q hZF hω hV hων hg hn
     have hq := sub q hqX
@@ -751,6 +751,6 @@ theorem st_tuple_bind_l {ω w v b n : M.Domain} (hω : M.IsOmega ω) (hb : M.mem
     exact ⟨⟨h, hh⟩, (body ⟨h, hh⟩ f₁ update).mp truth⟩
   · rintro ⟨h, truth⟩
     obtain_dep ⟨f₁, update, _⟩ := senv_update_exists_l Q hZF fn hb h.property
-    exact ⟨h.val, f₁, h.property, update, (body h f₁ update).mpr truth⟩
+    exact ⟨h.val, f₁, h.property, update, by balance [Iff.mpr, body]⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -60,8 +60,8 @@ theorem ee_column_l {ω n v d e κ U N : M.Domain} (hω : M.IsOmega ω) (hn : M.
     exact (old₄ i i (eo.transitive n ne i hi)).mpr ((old₃ i i ((hd i).mpr (Or.inl ((hv i).mpr (Or.inl hi))))).mpr
       ((old₂ i i ((hv i).mpr (Or.inl hi))).mpr ((old₁ i i hi).mpr ((graph i i).mpr ⟨hi, (sat i i).mpr rfl⟩))))
   · exact (old₄ n kw ne).mpr ((old₃ n kw ((hd n).mpr (Or.inl hv.predecessor_mem))).mpr ((old₂ n kw hv.predecessor_mem).mpr end₁))
-  · exact (old₄ v kn ve).mpr ((old₃ v kn hd.predecessor_mem).mpr end₂)
-  · exact (old₄ d n he.predecessor_mem).mpr end₃
+  · balance [Iff.mpr, old₄, old₃, hd.predecessor_mem]
+  · balance [Iff.mpr, old₄, he.predecessor_mem]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -250,7 +250,7 @@ theorem et_stretch_sat_l {d K₀ R V c c' N S j} (ρ : Env M d) (ω κ L X F t D
     obtain_dep ⟨B, hB, trans, sub⟩ := sc_rank_cover_l source.transitive level.member level.hierarchy P hPV
     have htB := sub (t.eval ρ) ((pair (t.eval ρ)).mpr (Or.inl rfl))
     exact_pack ⟨K₀, source.finite.mem_l, H₀, hH₀, B, source.transitive V level.member B hB,
-      rfl, rfl, trans, htB, (core K₀ B).mpr (stretch.bounded_l hZF source power family hL hF hl level hκ hB trans htB)⟩
+      rfl, rfl, trans, htB, by balance [Iff.mpr, core, stretch.bounded_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -477,7 +477,7 @@ private theorem ee_step_values_l (κ δ n h Z t τ : (N₀).Domain) {K R B₀ U�
     have constants := (const L F B U D v).mp hc
     have pool := (pools L F B U D v hu).mp hp
     exact_pack ⟨L.val, F.val, B.val, U.val, D.val, v.val, hl, hk, ht, rank, constants, pool,
-      (types L F B U D v rank constants pool).mp hv, (quality L F B U D v hk).mp he⟩
+      by balance [Iff.mp, types] , (quality L F B U D v hk).mp he⟩
   · rintro ⟨L, F, B, U, D, v, hl, hk, ht, hb, hc, hp, hv, loc, inacc, strength, stretch⟩
     have hf : M.mem F Z.val := by obtain_dep ⟨_, _, _, hf, _⟩ := loc; exact hf
     have hB := ZF.v_mem_l I hZF hb hZ hτδ
@@ -600,7 +600,7 @@ private theorem ee_realized_values_l (κ δ n h : (N₀).Domain) {K X R c S s : 
   · rintro ⟨Z, hz, t, _, truth, steps⟩
     have eq := ZF.v_unique_l I hZF ((rt_fp_v_l I hZF hω hY hωY δ Z).mp hz) hX
     have type := (types Z t).mp truth
-    exact_pack ⟨B, U, D, t.val, hb, constants, pool, type, (all Z t eq type).mp steps⟩
+    exact_pack ⟨B, U, D, t.val, hb, constants, pool, type, by balance [Iff.mp, all]⟩
   · rintro ⟨B', U', D', t, hb', hc', hp', truth, steps⟩
     have eqB := ZF.v_unique_l I hZF hb' hb
     subst B'
@@ -683,7 +683,7 @@ private theorem st_ee_slots_l {ω w v d e b n : M.Domain} (hω : M.IsOmega ω) (
   refine (compile ν μ X Y c' R' f upper ρ hV hW hs hωY fn fw fv
     (Fin.cases fe (Fin.cases fd (Fin.cases fv (fun _ => fw))))).trans ⟨?_, ?_⟩
   · rintro ⟨h, hh, same, truth⟩
-    exact (atom h (graph h.val hh same)).mp truth
+    balance [Iff.mp, atom, graph, h.val]
   · intro truth
     obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K₀ hZF sfn
     have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point

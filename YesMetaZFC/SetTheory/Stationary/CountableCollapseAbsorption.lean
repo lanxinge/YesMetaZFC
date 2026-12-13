@@ -101,7 +101,7 @@ theorem ct_absorb_prefix_l (zE : E.Models ZF)
   have read p : LF.mem (k p) y ↔ L.mem (j p) Y := by
     have bridge := mem (k p) y
     rw [square,eq] at bridge
-    exact bridge.trans (image_member_l l li lf)
+    balance [bridge.trans, image_member_l]
   have yC : LF.MemberSubset y (k C) := by
     intro x hx
     apply (mem x (k C)).mpr
@@ -125,7 +125,7 @@ theorem ct_absorb_prefix_l (zE : E.Models ZF)
     obtain ⟨p,gp,rfl⟩ := (gK₁ x).mp hx
     have eq := fixed B
     rw [← eq]
-    exact (image_member_l k' ki' kf').mpr (gen.proper p gp).1
+    balance [Iff.mpr, image_member_l, (gen.proper p gp).1]
   obtain_dep ⟨fP,fPm,fPi,fPo,fPg⟩ := isoF
   have fPg' x : Gval_d M P R' P GP x (fP (k x)) :=
     (fPg x (k x)).mp ((gval_check_map_l OB Z gF gb k kc x (k x)).mpr rfl)

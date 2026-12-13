@@ -49,7 +49,7 @@ theorem It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ' : M.Domain}
   have bound := ultra.support_l hZF source family coherent atoms normal hκ hL hm hn hκj
   have hj := ultra.elementary_l hZF hm.1 hn.1
   have hY := ultra.transitive_l hZF hn.1
-  refine_pack ⟨hκ, source.cardinal_mem, hj.ordinal_l hZF source.omega source.transitive hY hm hn hκj hκ,
+  refine_pack ⟨hκ, source.cardinal_mem, by balance [hj.ordinal_l, source.omega, source.transitive] ,
     hκj, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) κ (eq.symm ▸ bound κ hκL), ?_⟩
   obtain_dep ⟨X₀, R₀, Y₀, S₀, J, O, Z, A, p, T, V, q, b, C, W, i, e,
     mx, my, system, limit, _, collapse, bij, _, _, constants, _, comp⟩ := ultra

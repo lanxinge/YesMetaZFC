@@ -61,7 +61,7 @@ theorem co_seed_generic_l {ω D c R Q T p : M.Domain} (hw : M.IsOmega ω) (dc : 
   have full := smem_full_l I src tr
   have localOrder := co_cond_order_native_l Z tr src kD qD tD qD order
   have native := Gset_d.ground_global_kp_l Z.1 j inj full kD localOrder
-    (fun A dense => (reads A.val).mpr ⟨(old _).mpr A.property,image_global_dense_kp_l Z.1 j inj full kD dense⟩) g
+    (fun A dense => (reads A.val).mpr ⟨(old _).mpr A.property,by balance [image_global_dense_kp_l Z.1]⟩) g
   refine ⟨U,pu,⟨g.proper,g.inhabited,g.upward,g.directed,?_⟩,native⟩
   intro a au A ad dense
   let v : L.Domain := ⟨a,tr Q qD a (g.proper a au).1⟩
@@ -180,6 +180,6 @@ theorem co_seed_ideal_l {ω κ D c R P J p : M.Domain} (hw : M.IsOmega ω) (dc :
       (not_congr (mem a j).symm)))
   have raw := (il_pos_generic_iff_l Z src.1 k j q ⟨T,tD⟩ (co_pos_order_l Z tr src kD qD tD ord)).mpr
     ⟨fun x xu => tr Q qD x (g.proper x xu).1,positive,native⟩
-  exact ⟨Q,U,pu,raw,co_pos_generic_props_l Z tr src kD κD pD jD power ideal normal raw⟩
+  exact ⟨Q,U,pu,raw,by balance [co_pos_generic_props_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

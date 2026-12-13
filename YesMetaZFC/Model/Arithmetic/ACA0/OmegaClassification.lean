@@ -88,7 +88,7 @@ theorem omega_aca_iff_enum_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theo
       intro η
       obtain_dep ⟨X, hx, hv⟩ := section_m (hC := family_nonempty_m hF) hI (fun _ h => h) η
       apply (Z2.comprehension_sat_m φ η).mpr
-      exact ⟨⟨_, arith_family_m hI closed hx φ hφ _ hv⟩, fun _ => Iff.rfl⟩
+      exact ⟨⟨_, by balance [arith_family_m]⟩, fun _ => Iff.rfl⟩
 
 /-- 任意非空实数族上的模型分类，不要求可数性。 -/
 theorem omega_aca_iff_jump_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) theory_m ↔

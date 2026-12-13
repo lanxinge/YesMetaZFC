@@ -87,7 +87,7 @@ theorem countable_elementary_with_l (f : Nat → M.Carrier .set) (R : Hull_reque
       refine ⟨max k l, fun i => ?_⟩
       cases i with
       | here => exact lift (Nat.le_max_left k l) ⟨n, hn⟩
-      | there i => exact lift (Nat.le_max_right k l) (hl i)
+      | there i => balance [lift, Nat.le_max_right, hl]
   have hA : A.WitnessClosed_m := by
     intro b f s φ ρ hρ hex
     cases s

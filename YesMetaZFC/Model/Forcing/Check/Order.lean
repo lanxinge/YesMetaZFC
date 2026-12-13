@@ -98,8 +98,7 @@ theorem check_rel_reflect_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b F 
     have hbU := hU.upward _ _ hpU hb' hp'.2.2
     obtain_dep ⟨e, hv, hm, hi⟩ := check_map_l O' hK hU hbU
     have he := (rel_force_truth_l O' hK hU (hv _ _ hs') (hv _ _ ht') (hv _ _ hF')).mp ⟨η.bound 0, hpU, hr'⟩
-    exact (entry_sat_l K hK.1 η (.bound 5) (.bound 4) (.bound 6)).mpr
-      ((image_entry_iff_l e hi hm (KP.exists_pair (ZF.modelsKP hK)) (extension_ext_l O' hK hU) _ _ _).mpr he)
+    balance [Iff.mpr, entry_sat_l, hK.1, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, extension_ext_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -308,7 +307,7 @@ theorem check_preord_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b D
     constructor
     · intro x hx
       obtain ⟨a, ha, rfl⟩ := (hmem (η.bound 4) x).mp hx
-      exact (rel a a).mp (hv'.1 a ha)
+      balance [Iff.mp, rel, hv'.1]
     · intro x y z hx hy hz hxy hyz
       obtain ⟨a, ha, rfl⟩ := (hmem (η.bound 4) x).mp hx
       obtain ⟨b, hb, rfl⟩ := (hmem (η.bound 4) y).mp hy

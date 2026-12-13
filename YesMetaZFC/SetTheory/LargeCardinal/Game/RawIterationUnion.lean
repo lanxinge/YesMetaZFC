@@ -47,7 +47,7 @@ theorem Tg_raw_iteration_code_d.choice_l
     intro s x hs hx
     obtain_dep ⟨t,next,edge⟩ := ((valid s).mp hs).advance_l hZFC root cut hx
     exact ⟨t,(valid t).mpr next,(action s x t).mpr edge⟩)
-  refine ⟨X,D,K,⟨initial,member,product,fn0_of_function_l (ZF.modelsKP hZF) function,?_⟩⟩
+  refine ⟨X,D,K,⟨initial,member,product,by balance [fn0_of_function_l] ,?_⟩⟩
   intro s x t p state pair entry
   obtain_dep ⟨next,edge⟩ := steps s x t p pair entry ((valid s).mpr state)
   exact ⟨(valid t).mp next,(action s x t).mp edge⟩
@@ -107,7 +107,7 @@ theorem Tg_raw_iteration_choice_d.validate_l
   let φ : UnarySchema 12 := {
     code := closedₛ[⟨rd_entry0_m_freeClosed _ _ _ rfl rfl rfl,
       tg_raw_iteration_code_closed_l e _ (fun _ => rfl) rfl,
-      rt_coord_closed_l (18 : Fin 66) _ _ rfl rfl⟩]
+      by balance [rt_coord_closed_l, Eq.refl]⟩]
       .forallE (.imp (rd_entry0_m (.bound 1) .newest (.bound 13))
         (.conj (tg_raw_iteration_code_m e .newest) (rt_coord_m (18 : Fin 66) .newest (.bound 1)))) }
   have sat n : φ.denote ρ n ↔ ∀ s, Rd_entry_d n s H →
@@ -144,7 +144,7 @@ theorem Tg_raw_iteration_choice_d.run_l
     ∃ H, Tg_raw_iteration_run_d hZF ω c₀ o X₀ R₀ γ₀ D₀ C₀ S₀ A₀ A X K r a f H := by
   have hw : M.IsOmega ω := h.initial.elim fun _ h => h.2.tree.omega
   obtain_dep ⟨H,run⟩ := gi_exists_l hZF (b := true) hw h.product h.function h.member ha ff range
-  exact ⟨H,h.validate_l hZF zero empty run⟩
+  exact ⟨H,by balance [h.validate_l]⟩
 
 variable (hZFC : M.Models ZFC)
 local_alias "hZ" => ZFC.models_zf_l hZFC
@@ -305,7 +305,7 @@ theorem Tg_raw_iteration_run_d.frames_l
   · have next (i j s t) (succ : M.SuccessorOf j i) (hs : Rd_entry_d i s H) (ht : Rd_entry_d j t H) :
         Tg_run_keep_d (fun i : Fin 14 => i.castAdd 52) s t := by
       obtain_dep ⟨x,_,v,w,ps,pt,step⟩ := h.steps i j s t succ hs ht
-      exact ⟨v,w,ps,pt,step.keep_l (v := v) (w := w) hZF (read hs ps) (read ht pt)⟩
+      exact ⟨v,w,ps,pt,by balance [step.keep_l, read]⟩
     exact fun _ _ _ _ _ _ hs ht ps pt => Tg_run_keep_d.merge_l hZF hw h.recursion.1 next hs ht ps pt
 
 /-- 完整所属模型、根边及根切片从操作所在的同一阶段进入并树。 -/
@@ -332,7 +332,7 @@ theorem Tg_raw_iteration_run_d.union_l
   obtain_dep ⟨v,code,state⟩ := (h.rows z r (h.recursion.2.1 z hz)).1
   have hw := state.tree.omega
   obtain_dep ⟨U,tree,lf,levels,archive,columns⟩ := frames.union_l hZF hw
-  refine ⟨U,⟨tree,h.critical_l hZF (columns 1) (columns 2) (columns 3),lf,levels,
+  refine ⟨U,⟨tree,by balance [h.critical_l, columns] ,lf,levels,
     ⟨hw.isOrdinal (ZF.modelsKP hZF),archive,?_⟩,columns,?_⟩⟩
   · intro i
     constructor

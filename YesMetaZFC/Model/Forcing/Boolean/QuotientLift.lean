@@ -66,7 +66,7 @@ theorem Qname_d.dense_witness_l {Q T w c L d P τ V ν σ x t x₀ t₀ q : M.Do
   have final : Rel_force_d M Q T w ν v a t ∧ Mem_force_d M Q T w v a σ := by
     simpa only [schema_read, φ, forces_conj_l, force_rel_at_l M hZF.1, forces_mem_l hZF.1] using! transferred
   have vq := below_trans_l O hq.1 hv hr
-  exact_pack ⟨v,y,a,vq,hy,yz,checkY,mem_force_entry_l O hZF hv.1 na hb ab vb,
+  exact_pack ⟨v,y,a,vq,hy,yz,checkY,by balance [mem_force_entry_l, hv.1] ,
     check_rel_reflect_l O hZF hc relation checkY check (below_trans_l O hc vq hq) final.1,final.2⟩
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -48,8 +48,7 @@ theorem rt_finite_set_l {a : N.Domain} (fin : Finite_d I w.val a.val) : Finite_d
   have pb : M.MemberSubset P B := by
     intro z zp
     obtain_dep ⟨x, xa, y, yn, pair⟩ := (prod z).mp zp
-    exact cl .opair x y n (tr a.val a.property x xa) (tr n m.property y yn) m.property z
-      (rd_opair_value_l Z.1 pair)
+    balance [cl, tr, a.val, a.property, m.property, rd_opair_value_l, Z.1]
   have ff := ZF.finite_subset_l I Z (ZF.finite_product_l I Z hw ⟨n, nw, f, hf⟩ nf prod) fp
   let g : N.Domain := ⟨f, rd_finite_mem_l Z hw cl a.property ff fun z hz => pb z (fp z hz)⟩
   refine ⟨m, nw, g, fn0_function_l l ((rt_fn_l tr ne Z.1 a m g).mpr (fn0_of_function_l k hf.1)), ?_⟩
@@ -76,7 +75,7 @@ theorem rt_ss1_l {a n F r : M.Domain} (pg : Ss1_formula_d I w.val a n F r) :
   have fn := sfm_letter_function_l k hw sf prod' letters'
   let G : N.Domain := ⟨F, rd_finite_seq_mem_l Z hw cl w.property sf.1
     (fn.mono_target_l I (tr Q.val Q.property))⟩
-  have g : Sfm_d J w m G := (image_sfm_kp_l e ei full l k wo hw).mpr sf
+  have g : Sfm_d J w m G := by balance [Iff.mpr, image_sfm_kp_l]
   have nf : Finite_d I w.val n := ⟨n, sf.1, ZF.exists_inclusionInjection Z I (fun _ h => h)⟩
   have inside {D} (s : M.MemberSubset D n) : M.mem D B :=
     rd_finite_mem_l Z hw cl w.property (ZF.finite_subset_l I Z nf s)
@@ -84,7 +83,7 @@ theorem rt_ss1_l {a n F r : M.Domain} (pg : Ss1_formula_d I w.val a n F r) :
   let X : N.Domain := ⟨T, inside lab.1.1⟩
   let Y : N.Domain := ⟨U, inside lab.2.1⟩
   obtain_dep ⟨v, pair⟩ := J.total G t
-  exact ⟨v, m, G, t, ⟨⟨pair, g, rn⟩, X, Y, (ss1_roots_image_l l k e ei full g).mpr lab, ru⟩,
+  exact ⟨v, m, G, t, ⟨⟨pair, g, rn⟩, X, Y, by balance [Iff.mpr, ss1_roots_image_l] , ru⟩,
     kpair_unique_l M Z.1 (image_kpair_l e full pair) code, rfl, rfl, rfl⟩
 
 theorem rt_sw_closed_l {A C L H : N.Domain} (h : Ra_sw_closed_d l w A C L H) :

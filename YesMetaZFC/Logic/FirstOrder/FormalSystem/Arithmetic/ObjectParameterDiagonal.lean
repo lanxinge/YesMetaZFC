@@ -95,7 +95,7 @@ private theorem fixedPoint_numeral_m {T : SetTheory} (S : Support T) (P : Parame
   · rw [fixedPoint_shape_m, condition_m]
     apply Derives.exists_intro (numₘ(value body (code body)))
     rw [condition_at_m]
-    exact Derives.conj_intro (positive S body) (Derives.assumption List.mem_cons_self)
+    balance [Derives.conj_intro, positive, Derives.assumption, List.mem_cons_self]
 
 theorem quote_evaluate_m {T : SetTheory} (C : CertificateCore T) (φ : SetOpenFormula parameters) :
     Derives T ([] : Context signature parameters) (quote_m φ ≐ₘ numₘ(IntrinsicQuotation.value φ)) := by

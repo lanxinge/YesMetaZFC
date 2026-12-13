@@ -49,23 +49,23 @@ theorem smem_inv_graph_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation
     · intro v hv
       let v' : L.Domain := ⟨v, hH F.val F.property v hv⟩
       obtain_dep ⟨a, b, hab⟩ := hg v' ((smem_member_l I hM hT v' F).mpr hv)
-      exact ⟨a.val, b.val, (smem_kpair_l I hM hT hH v' a b).mp hab⟩
+      exact ⟨a.val, b.val, by balance [Iff.mp, smem_kpair_l]⟩
     · intro a b
       constructor
       · intro hab
         let a' : L.Domain := ⟨a, (trans_entry_l hH F.property hab).1⟩
         let b' : L.Domain := ⟨b, (trans_entry_l hH F.property hab).2⟩
-        exact (smem_entry_l I hM hT hH b' a' D).mp ((he a' b').mp ((smem_entry_l I hM hT hH a' b' F).mpr hab))
+        balance [Iff.mp, smem_entry_l, ((he a' b').mp ((smem_entry_l I hM hT hH a' b' F).mpr hab))]
       · intro hba
         let a' : L.Domain := ⟨a, (trans_entry_l hH D.property hba).2⟩
         let b' : L.Domain := ⟨b, (trans_entry_l hH D.property hba).1⟩
-        exact (smem_entry_l I hM hT hH a' b' F).mp ((he a' b').mpr ((smem_entry_l I hM hT hH b' a' D).mpr hba))
+        balance [Iff.mp, smem_entry_l, ((he a' b').mpr ((smem_entry_l I hM hT hH b' a' D).mpr hba))]
   · rintro ⟨hg, he⟩
     constructor
     · intro v hv
       obtain_dep ⟨a, b, hab⟩ := hg v.val ((smem_member_l I hM hT v F).mp hv)
       exact ⟨⟨a, (trans_kpair_l hH v.property hab).1⟩, ⟨b, (trans_kpair_l hH v.property hab).2⟩,
-        (smem_kpair_l I hM hT hH v _ _).mpr hab⟩
+        by balance [Iff.mpr, smem_kpair_l]⟩
     · exact fun a b => (smem_entry_l I hM hT hH a b F).trans ((he a.val b.val).trans (smem_entry_l I hM hT hH b a D).symm)
 
 variable (hZFC : M.Models ZFC)

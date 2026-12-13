@@ -42,11 +42,11 @@ theorem il_succ_transitive_unique_l {ω c X R κ J H a Y S f b W T g : M.Domain}
     · intro xy
       obtain_dep ⟨r,rx⟩ := (cm.map.range x).mp (cm.code.2.2.2 x y xy).1
       obtain_dep ⟨s,sy⟩ := (cm.map.range y).mp (cm.code.2.2.2 x y xy).2
-      exact (cm'.relation r s x y rx sy).mpr ((cm.relation r s x y rx sy).mp xy)
+      balance [Iff.mpr, cm'.relation, Iff.mp, cm.relation]
     · intro xy
       obtain_dep ⟨r,rx⟩ := (cm'.map.range x).mp (cm'.code.2.2.2 x y xy).1
       obtain_dep ⟨s,sy⟩ := (cm'.map.range y).mp (cm'.code.2.2.2 x y xy).2
-      exact (cm.relation r s x y rx sy).mpr ((cm'.relation r s x y rx sy).mp xy))
+      balance [Iff.mpr, cm.relation, Iff.mp, cm'.relation])
   subst R₁
   have je := jm.1.1.1.1.eq_of_pairMember_iff Z.1 jm'.1.1.1.1
     (fun x y => (jr x y).trans (jr' x y).symm)

@@ -92,7 +92,7 @@ theorem Dj_total_d.measurable_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (h : Dj_t
   have od := (KP.kp_ord_image_l l k e ei (ja_full_l Z F) (a := d)).mpr st.ordinal
   have max := h.ultra_l Z
   have cc := h.complete_l Z
-  exact ⟨ed_cardinal_l (kp_pair_l l) base od max non cc, w, u, wh,
+  exact ⟨by balance [ed_cardinal_l] , w, u, wh,
     show M.mem (e w) κ from eq.symm ▸ wk, max, non, cc⟩
 
 theorem Dj_total_d.inner_l (hw : M.IsOmega ω) (wk : M.mem ω κ) (h : Dj_total_d κ F U) :

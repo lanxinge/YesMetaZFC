@@ -76,7 +76,7 @@ theorem nm_support_finite_limit_l {ω ℓ G A R E q C T : M.Domain} (hw : M.IsOm
     obtain_dep ⟨t,ft,tl,tj⟩ := (support j).mp hj
     obtain_dep ⟨u,un⟩ := KP.exists_unionOfTwo kp s t
     obtain_dep ⟨k,uk⟩ := has u
-    exact ⟨k,(support k).mpr ⟨u,ZF.finite_union_l I Z hw fs ft un,fun x hx => ((un x).mp hx).elim (sl x) (tl x),uk⟩,
+    exact ⟨k,(support k).mpr ⟨u,by balance [ZF.finite_union_l] ,fun x hx => ((un x).mp hx).elim (sl x) (tl x),uk⟩,
       nm_support_subset_mono_l si uk (fun a ha => (un a).mpr (Or.inl ha)),
       nm_support_subset_mono_l tj uk (fun a ha => (un a).mpr (Or.inr ha))⟩
   obtain_dep ⟨L,B,p,F,V,_,_,_,_,sys,_,_,_,_,order,tags,_,e,fe,tag,move,rel,_⟩ := di_union_l Z bounds directed quot.wf
@@ -104,7 +104,7 @@ theorem nm_support_finite_limit_l {ω ℓ G A R E q C T : M.Domain} (hw : M.IsOm
     obtain_dep ⟨a,_,ax⟩ := (stage i x).mpr ⟨(support i).mpr ⟨s,fs,sl,read⟩,
       (read x).mpr ⟨t,⟨f,v,tv,fun i a ia => (ran a).mpr ⟨i,ia⟩⟩,tx⟩⟩
     exact ⟨a,ax⟩
-  exact_pack ⟨J,L,B,p,F,V,e,sys,di_cone_limit_l sys fe coverage move rel quot.relation.2 quot.relation.1,
+  exact_pack ⟨J,L,B,p,F,V,e,sys,by balance [di_cone_limit_l, quot.relation.2, quot.relation.1] ,
     support,order,stage,move,rel⟩
 
 /-- 同一极限像上的两张单射给出分量间的精确比较双射。 -/
@@ -271,7 +271,7 @@ theorem nm_support_finite_elementary_l (hZFC : M.Models ZFC)
       intro a _ b c ab ac
       obtain_dep ⟨hb,ab⟩ := (read a b).mp ab
       obtain_dep ⟨hc,ac⟩ := (read a c).mp ac
-      exact sys.unique a b c j ((t.2.1 b).mp hb).2 ((t.2.1 c).mp hc).2 ab ac)
+      balance [sys.unique, ((t.2.1 b).mp hb).2, ((t.2.1 c).mp hc).2])
       (fun a b _ h => ((read a b).mp h).1)
     exact ⟨f,ff,fun a b => (spec a b).trans (and_congr_right fun _ => read a b)⟩
   have inclusion {A₀ A₁ H₀ H₁ c₀ c₁ X₀ X₁ S₀ S₁ : M.Domain}
@@ -294,7 +294,7 @@ theorem nm_support_finite_elementary_l (hZFC : M.Models ZFC)
       (ek.relation_l I Z hw old.code stage₀.1 ((inv a x).mp ax) ((inv b y).mp by₀)).symm)
     obtain_dep ⟨w,ew,cw⟩ := smap_comp_l I Z ev eu
     obtain_dep ⟨f,ef,cf⟩ := smap_comp_l I Z ew ek'
-    have le := (order H₀ H₁).mpr ⟨h₀,h₁,nm_support_subset_mono_l read₀ read₁ sub⟩
+    have le := (order H₀ H₁).mpr ⟨h₀,h₁,by balance [nm_support_subset_mono_l]⟩
     have forward {x y : M.Domain} (xy : Rd_entry_d x y f) : M.mem x X₀ ∧ M.mem y X₁ ∧ Rd_entry_d x y F := by
       obtain_dep ⟨hx,b,xb,by₀⟩ := (cf x y).mp xy
       obtain_dep ⟨_,a,xa,ab⟩ := (cw x b).mp xb
@@ -320,7 +320,7 @@ theorem nm_support_finite_elementary_l (hZFC : M.Models ZFC)
   obtain_dep ⟨x,hx⟩ := stage₀.1.2.1
   obtain_dep ⟨v,_,xv⟩ := lim.projection.2.1 x ((stage₀.2.1 x).mp hx).1
   have vH := ((row H₀ v).mp ⟨x,((stage₀.2.1 x).mp hx).2,xv⟩).2
-  obtain_dep ⟨z,z₂,_⟩ := (row H₂ v).mpr ⟨h₂,nm_support_subset_mono_l read₀ read₂ sub₀ v vH⟩
+  obtain_dep ⟨z,z₂,_⟩ := (row H₂ v).mpr ⟨h₂,by balance [nm_support_subset_mono_l]⟩
   obtain_dep ⟨c₂,X₂,S₂,stage₂⟩ := di_stage_exists_l Z sys z₂
   obtain_dep ⟨g,eg,rg⟩ := inclusion fin₀ fin₂ sub₀ a₀ a₂ h₀ h₂ read₀ read₂ stage₀ stage₂
   obtain_dep ⟨j,ej,rj⟩ := inclusion fin₁ fin₂ sub₁ a₁ a₂ h₁ h₂ read₁ read₂ stage₁ stage₂

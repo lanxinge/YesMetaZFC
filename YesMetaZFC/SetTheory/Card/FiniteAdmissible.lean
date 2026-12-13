@@ -45,7 +45,7 @@ theorem kp_finite_insert_l {ω A B a : M.Domain} (hw : M.IsOmega ω) (fA : Finit
     · exact ⟨n,hs.predecessor_mem,(read _ n).mpr (.inr ⟨rfl,rfl⟩)⟩
   · intro x _ y _ z _ xy xz
     rcases (read x y).mp xy with a₀ | ⟨xa,yn⟩ <;> rcases (read x z).mp xz with b₀ | ⟨xa,zn⟩
-    · exact f.1.1.2 x y z a₀ b₀
+    · balance [f.1.1.2]
     · exact (aa (xa ▸ f.1.input_mem_of_pairMember a₀)).elim
     · exact (aa (xa ▸ f.1.input_mem_of_pairMember b₀)).elim
     · exact yn.trans zn.symm
@@ -143,7 +143,7 @@ theorem kp_list_omega_bound_l {ω : M.Domain} (hw : M.IsOmega ω) (L : List M.Do
     · refine ⟨b,bw,fun x hx xw => ?_⟩
       rcases List.mem_cons.mp hx with rfl | hx
       · exact (aw xw).elim
-      · exact h x hx xw
+      · balance [h]
 
 include K in
 /-- 一个实际有限表的全部子集也可逐个列出。这里只作有限插入与删除。 -/

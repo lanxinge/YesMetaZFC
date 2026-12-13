@@ -31,7 +31,7 @@ theorem pr_mem_sat_l (h : M.Models KP) {c X A R : M.Domain} (hs : Spred_d I c X 
     Formula.satisfies ρ (pr_mem_m x y) ↔ M.mem (x.eval ρ).val (y.eval ρ).val := by
   rw [pr_mem_m, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
     Formula.satisfies_mem_iff, Formula.satisfies_mem_iff]
-  exact spred_mem_l I h hs (x.eval ρ).property (y.eval ρ).property
+  balance [spred_mem_l, (x.eval ρ).property, (y.eval ρ).property]
 
 private theorem pr_mark_sat_l (h : M.Models KP) {c X A R : M.Domain} (hs : Spred_d I c X A R)
     {n} (ρ : Env (smdl_structure_l I (R := R) hs.1.2.1) n) (x : Term n) :

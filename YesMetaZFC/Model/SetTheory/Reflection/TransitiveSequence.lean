@@ -142,7 +142,7 @@ theorem rt_function_from_l (f A B : (rt_model_l X hn).Domain) :
   have entry := rt_entry_l hX hn hE
   constructor
   · rintro ⟨hf, domain, total⟩
-    refine ⟨(rt_function_l hX hn hE hP hp f).mp hf, fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
+    refine ⟨by balance [Iff.mp, rt_function_l] , fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
       obtain_dep ⟨y, hxy⟩ := (domain ⟨x, hX A.val A.property x hx⟩).mp hx
       exact ⟨y.val, (entry _ y f).mp hxy⟩
@@ -152,7 +152,7 @@ theorem rt_function_from_l (f A B : (rt_model_l X hn).Domain) :
     · obtain_dep ⟨y, hy, hxy⟩ := total ⟨x, hX A.val A.property x hx⟩ hx
       exact ⟨y.val, hy, (entry _ _ f).mp hxy⟩
   · rintro ⟨hf, domain, total⟩
-    refine ⟨(rt_function_l hX hn hE hP hp f).mpr hf, fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
+    refine ⟨by balance [Iff.mpr, rt_function_l] , fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
       obtain_dep ⟨y, hxy⟩ := (domain x.val).mp hx
       exact ⟨⟨y, (rd_entry_transitive_l hX f.property hxy).2⟩, (entry _ _ f).mpr hxy⟩
@@ -166,12 +166,12 @@ theorem rt_injection_l (f A B : (rt_model_l X hn).Domain) :
   have entry := rt_entry_l hX hn hE
   constructor
   · rintro ⟨hf, inj⟩
-    refine ⟨(rt_function_from_l hX hn hE hP hp f A B).mp hf, fun a b x ha hb => ?_⟩
+    refine ⟨by balance [Iff.mp, rt_function_from_l] , fun a b x ha hb => ?_⟩
     have ax := rd_entry_transitive_l hX f.property ha
     have bx := rd_entry_transitive_l hX f.property hb
     exact congrArg Subtype.val (inj ⟨a, ax.1⟩ ⟨b, bx.1⟩ ⟨x, ax.2⟩ ((entry _ _ f).mpr ha) ((entry _ _ f).mpr hb))
   · rintro ⟨hf, inj⟩
-    exact ⟨(rt_function_from_l hX hn hE hP hp f A B).mpr hf, fun a b x ha hb =>
+    exact ⟨by balance [Iff.mpr, rt_function_from_l] , fun a b x ha hb =>
       Subtype.ext (inj a.val b.val x.val ((entry _ _ f).mp ha) ((entry _ _ f).mp hb))⟩
 
 theorem rt_bijection_l (f A B : (rt_model_l X hn).Domain) :
@@ -179,11 +179,11 @@ theorem rt_bijection_l (f A B : (rt_model_l X hn).Domain) :
   have entry := rt_entry_l hX hn hE
   constructor
   · rintro ⟨hf, onto⟩
-    refine ⟨(rt_injection_l hX hn hE hP hp f A B).mp hf, fun y hy => ?_⟩
+    refine ⟨by balance [Iff.mp, rt_injection_l] , fun y hy => ?_⟩
     obtain_dep ⟨x, hx, hxy⟩ := onto ⟨y, hX B.val B.property y hy⟩ hy
     exact ⟨x.val, hx, (entry _ _ f).mp hxy⟩
   · rintro ⟨hf, onto⟩
-    refine ⟨(rt_injection_l hX hn hE hP hp f A B).mpr hf, fun y hy => ?_⟩
+    refine ⟨by balance [Iff.mpr, rt_injection_l] , fun y hy => ?_⟩
     obtain_dep ⟨x, hx, hxy⟩ := onto y.val hy
     exact ⟨⟨x, hX A.val A.property x hx⟩, hx, (entry _ _ f).mpr hxy⟩
 
@@ -231,7 +231,7 @@ local_alias "J" => rt_pair_l hX nx hE hp
 theorem rt_cardinal_l (κ : (N).Domain) (h : M.IsCardinal I κ.val) : (N).IsCardinal J κ := by
   refine ⟨rt_ordinal_l hX nx κ h.1, ?_⟩
   rintro α hα ⟨f, hf⟩
-  exact h.2 α.val hα ⟨f.val, (rt_bijection_l hX nx hE hP hp f α κ).mp hf⟩
+  exact h.2 α.val hα ⟨f.val, by balance [Iff.mp, rt_bijection_l]⟩
 
 /-- 原模型的基数性限制到传递子源；两源只需各自实际的配对闭包。 -/
 theorem rt_cardinal_restrict_l (hKP : M.Models KP) {Y : M.Domain} (hY : M.TransitiveSet Y)
@@ -242,8 +242,7 @@ theorem rt_cardinal_restrict_l (hKP : M.Models KP) {Y : M.Domain} (hY : M.Transi
   refine ⟨rt_ordinal_l hY ny κ ((rt_ordinal_iff_l hX nx hKP _).mp h.1), ?_⟩
   rintro a ha ⟨f, hf⟩
   exact h.2 ⟨a.val, sub a.val a.property⟩ ha ⟨⟨f.val, sub f.val f.property⟩,
-    (rt_bijection_l hX nx hE (KP.exists_pair hKP) hp _ _ _).mpr
-      ((rt_bijection_l hY ny hE (KP.exists_pair hKP) pq f a κ).mp hf)⟩
+    by balance [Iff.mpr, rt_bijection_l, KP.exists_pair, Iff.mp]⟩
 
 theorem rt_range_l (R f : (N).Domain) : (N).IsRangeOf J R f ↔ M.IsRangeOf I R.val f.val := by
   have entry := rt_entry_l hX nx hE
@@ -273,7 +272,7 @@ theorem rt_cofinal_up_l (hKP : M.Models KP) (f μ κ : (N).Domain)
     exact h.2.1.2 ⟨a, ax.1⟩ ha ⟨b, by'.1⟩ hb hab ⟨x, ax.2⟩ ⟨y, by'.2⟩
       ((rt_entry_l hX nx hE ..).mpr hx) ((rt_entry_l hX nx hE ..).mpr hy)
   · obtain_dep ⟨R, range, union⟩ := h.2.2.1.2.2
-    exact ⟨R.val, (rt_range_l hX nx hE hP hp R f).mp range, (rt_union_l hX nx κ R).mp union⟩
+    exact ⟨R.val, by balance [Iff.mp, rt_range_l] , (rt_union_l hX nx κ R).mp union⟩
 
 /-- 给定实际值域的所有权后，同一图在传递源中保持共尾性。 -/
 theorem rt_cofinal_down_l (f μ κ R : (N).Domain) (range : M.IsRangeOf I R.val f.val)
@@ -290,7 +289,7 @@ theorem rt_cofinal_down_l (f μ κ R : (N).Domain) (range : M.IsRangeOf I R.val 
     ⟨⟨rt_ordinal_l hX nx μ h.2.1.1.1.1, ff.1, ff.2.1⟩,
       fun _ _ v hv => rt_ordinal_l hX nx v (h.1.1.mem (h.isSetFunctionFromTo.output_mem_of_pairMember
         ((rt_entry_l hX nx hE ..).mp hv)))⟩
-  refine ⟨hk, ⟨values, ?_⟩, ⟨hk.1, values, R, (rt_range_l hX nx hE hP hp R f).mpr range,
+  refine ⟨hk, ⟨values, ?_⟩, ⟨hk.1, values, R, by balance [Iff.mpr, rt_range_l] ,
     (rt_union_l hX nx κ R).mpr (h.range_isCofinalSubset hE range).2.2⟩, fun _ _ _ hv => ff.output_mem_of_pairMember hv⟩
   intro a ha b hb hab x y hx hy
   exact h.2.1.2 a.val ha b.val hb hab x.val y.val
@@ -525,11 +524,11 @@ theorem rt_relation_l (R : (N).Domain) : (N).IsSetRelation J R ↔ M.IsSetRelati
   constructor
   · intro h p hp
     obtain_dep ⟨a, b, code⟩ := h ⟨p, hZ R.val R.property p hp⟩ hp
-    exact ⟨a.val, b.val, (rt_kpair_l hE hP hZ nz pair ..).mp code⟩
+    exact ⟨a.val, b.val, by balance [Iff.mp, rt_kpair_l]⟩
   · intro h p hp
     obtain_dep ⟨a, b, code⟩ := h p.val hp
     have mem := code.mem_l M hZ p.property
-    exact ⟨⟨a, mem.1⟩, ⟨b, mem.2⟩, (rt_kpair_l hE hP hZ nz pair ..).mpr code⟩
+    exact ⟨⟨a, mem.1⟩, ⟨b, mem.2⟩, by balance [Iff.mpr, rt_kpair_l]⟩
 
 theorem rt_smdl_l (c A R : (N).Domain) : Smdl_d J c A R ↔ Smdl_d I c.val A.val R.val := by
   refine and_congr (rt_kpair_l hE hP hZ nz pair c A R) (and_congr ?_ ?_)
@@ -629,7 +628,7 @@ theorem rt_restriction_l (P F A : (N).Domain) :
   have entry := rt_entry_l hZ nz hE
   constructor
   · rintro ⟨rel, cut⟩
-    refine ⟨(rt_relation_l hE hP hZ nz pair P).mp rel, fun x y => ⟨?_, ?_⟩⟩
+    refine ⟨by balance [Iff.mp, rt_relation_l] , fun x y => ⟨?_, ?_⟩⟩
     · intro hxy
       have xy := rd_entry_transitive_l hZ P.property hxy
       obtain_dep ⟨hx, he⟩ := (cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mp ((entry ..).mpr hxy)
@@ -638,7 +637,7 @@ theorem rt_restriction_l (P F A : (N).Domain) :
       have xy := rd_entry_transitive_l hZ F.property hxy
       exact (entry ..).mp ((cut ⟨x, xy.1⟩ ⟨y, xy.2⟩).mpr ⟨hx, (entry ..).mpr hxy⟩)
   · rintro ⟨rel, cut⟩
-    exact ⟨(rt_relation_l hE hP hZ nz pair P).mpr rel, fun x y =>
+    exact ⟨by balance [Iff.mpr, rt_relation_l] , fun x y =>
       (entry x y P).trans ((cut x.val y.val).trans (and_congr_right fun _ => (entry x y F).symm))⟩
 
 theorem rt_cartesian_l (P A B : (N).Domain) :
@@ -769,9 +768,8 @@ theorem rt_ordinal_sequence_l (F n : (N).Domain) :
   constructor
   · intro h i hi x hix
     have ix := rd_entry_transitive_l hZ F.property hix
-    exact (rt_ordinal_iff_l hZ nz hKP ⟨x, ix.2⟩).mp
-      (h ⟨i, ix.1⟩ hi ⟨x, ix.2⟩ ((rt_entry_l hZ nz hKP.1 ..).mpr hix))
+    balance [Iff.mp, rt_ordinal_iff_l, (h ⟨i, ix.1⟩ hi ⟨x, ix.2⟩ ((rt_entry_l hZ nz hKP.1 ..).mpr hix))]
   · intro h i hi x hix
-    exact rt_ordinal_l hZ nz x (h i.val hi x.val ((rt_entry_l hZ nz hKP.1 ..).mp hix))
+    balance [rt_ordinal_l, (h i.val hi x.val ((rt_entry_l hZ nz hKP.1 ..).mp hix))]
 
 end YesMetaZFC.SetTheory.Internal

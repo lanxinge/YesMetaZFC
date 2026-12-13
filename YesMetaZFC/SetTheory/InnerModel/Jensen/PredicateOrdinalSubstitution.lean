@@ -28,8 +28,7 @@ theorem rd_sformula_mem_l (Z : M.Models ZF) {ω C a n F r : M.Domain}
   have ins {o i j q} (ho : Sop_d I q o i j) (iw : M.mem i ω) (jw : M.mem j ω) : M.mem o C := by
     obtain_dep ⟨v, t, tag, hv, ht⟩ := ho
     have vC := cl .opair i j i (nt i iw) (nt j jw) (nt i iw) v (rd_opair_value_l Z.1 hv)
-    have tC := nt t (num_mem_l Z.1 hw tag)
-    balance [cl, rd_opair_value_l, Z.1]
+    balance [cl, rd_opair_value_l, Z.1, nt, num_mem_l]
   have hF := ha.2.1
   have fn : M.IsSetFunctionFromTo I F n C := ⟨hF.2.1.2.1, hF.2.1.2.2, fun i hi => by
     obtain_dep ⟨q, iq⟩ := (hF.2.1.2.2 i).mp hi
@@ -37,12 +36,12 @@ theorem rd_sformula_mem_l (Z : M.Models ZF) {ω C a n F r : M.Domain}
     refine ⟨q, ?_, iq⟩
     rcases hF.2.2 i q iq with ⟨j, v, op, hj, hv⟩ | ⟨j, v, op, hj, hv⟩ |
       ⟨j, v, op, hj, hv⟩ | ⟨j, v, op, hj, hv⟩
-    · exact ins op hj hv
-    · exact ins op hj hv
+    · balance [ins]
+    · balance [ins]
     · balance [ins, ow.transitive]
-    · exact ins op hj (ow.transitive i iw v hv)⟩
+    · balance [ins, ow.transitive]⟩
   have fC := rd_finite_seq_mem_l Z hw cl (nt n hF.1) hF.1 fn
-  exact cl .opair F r F fC (nt r (ow.transitive n hF.1 r ha.2.2)) fC a (rd_opair_value_l Z.1 ha.1)
+  balance [cl, nt, ow.transitive, hF.1, ha.2.2, rd_opair_value_l, Z.1, ha.1]
 
 /-- 合法的原内部有限公式码本身属于每个非空相对层。 -/
 theorem ja_sformula_mem_l (Z : M.Models ZF) {ω A α C x a n F r : M.Domain}

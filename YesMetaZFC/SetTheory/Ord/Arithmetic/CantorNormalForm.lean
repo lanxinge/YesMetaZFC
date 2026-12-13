@@ -207,11 +207,11 @@ theorem ordinalExponentiation_exists_leadingExponent
     rw [hCandidates candidate]
     constructor
     · rintro ⟨hCandidateBound, hCandidate⟩
-      exact ⟨hCandidateBound, (Definitional.Project.Formula.satisfies_ordinalExponentiationStrictUpperBound_iff
-          𝕀 hZF.1 env candidate).mp hCandidate⟩
+      exact ⟨hCandidateBound, by
+        balance [Iff.mp, Definitional.Project.Formula.satisfies_ordinalExponentiationStrictUpperBound_iff, hZF.1]⟩
     · rintro ⟨hCandidateBound, hCandidate⟩
-      exact ⟨hCandidateBound, (Definitional.Project.Formula.satisfies_ordinalExponentiationStrictUpperBound_iff
-          𝕀 hZF.1 env candidate).mpr hCandidate⟩
+      exact ⟨hCandidateBound, by
+        balance [Iff.mpr, Definitional.Project.Formula.satisfies_ordinalExponentiationStrictUpperBound_iff, hZF.1]⟩
   have hCandidatesSubset :
       ℳ.MemberSubset candidates candidateBound := by
     intro candidate hCandidate
@@ -265,10 +265,7 @@ theorem ordinalExponentiation_exists_leadingExponent
         hLeastEq | hLeastExponent
       · subst least
         balance [hExponentOrdinal.wellOrder.linear.irrefl]
-      · have hSelf :=
-          hLeastOrdinal.transitive exponent hExponentLeast
-            least hLeastExponent
-        balance [hLeastOrdinal.wellOrder.linear.irrefl]
+      · balance [hLeastOrdinal.wellOrder.linear.irrefl, hLeastOrdinal.transitive]
     have hPowerOrdinal :=
       ordinalExponentiation_isOrdinal hZF 𝕀
         hωOrdinal hExponentOrdinal hPower
@@ -403,11 +400,8 @@ theorem ordinalExponentiation_leadingExponent_unique
     rcases hFirstSuccessorPowerLeOrdinal with hEqual | hMember
     · subst α
       balance [hFirstSuccessorPowerOrdinal.wellOrder.linear.irrefl]
-    · have hSelf :=
-        hFirstSuccessorPowerOrdinal.transitive
-          α hαFirstSuccessorPower
-          firstSuccessorPower hMember
-      balance [hFirstSuccessorPowerOrdinal.wellOrder.linear.irrefl]
+    · balance [hFirstSuccessorPowerOrdinal.wellOrder.linear.irrefl,
+      hFirstSuccessorPowerOrdinal.transitive]
   have hContradictionOfSecondFirst (hSecondFirst : ℳ.mem secondExponent firstExponent) :
       False := by
     have hSecondSuccessorLeFirst :
@@ -460,11 +454,8 @@ theorem ordinalExponentiation_leadingExponent_unique
     rcases hSecondSuccessorPowerLeOrdinal with hEqual | hMember
     · subst α
       balance [hSecondSuccessorPowerOrdinal.wellOrder.linear.irrefl]
-    · have hSelf :=
-        hSecondSuccessorPowerOrdinal.transitive
-          α hαSecondSuccessorPower
-          secondSuccessorPower hMember
-      balance [hSecondSuccessorPowerOrdinal.wellOrder.linear.irrefl]
+    · balance [hSecondSuccessorPowerOrdinal.wellOrder.linear.irrefl,
+      hSecondSuccessorPowerOrdinal.transitive]
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF)
       hFirstExponent hSecondExponent with
     hEq | hFirstSecond | hSecondFirst
@@ -519,10 +510,7 @@ theorem ordinalDivision_omegaPower_quotient_mem_omega
     rcases hProductLeOrdinal with hProductEq | hProductOrdinalOrder
     · subst product
       balance [hα.wellOrder.linear.irrefl]
-    · have hSelf :=
-        hα.transitive product hProductOrdinalOrder
-          α hαProduct
-      balance [hα.wellOrder.linear.irrefl]
+    · balance [hα.wellOrder.linear.irrefl, hα.transitive]
   rcases (ordinalExponentiation_successor_iff
       hZF 𝕀 hωOrdinal
       hExponent hSuccessor).mp hSuccessorPower with
@@ -530,7 +518,7 @@ theorem ordinalDivision_omegaPower_quotient_mem_omega
   rcases ordinalExponentiation_existsUnique hZF
       𝕀 hωOrdinal hExponent with
     ⟨_, _, hUniquePower⟩
-  have hPreviousPowerEq : previousPower = power := (hUniquePower previousPower hPreviousPower).trans (hUniquePower power hPower).symm
+  have hPreviousPowerEq : previousPower = power := by balance [Eq.trans, hUniquePower, (hUniquePower power hPower).symm]
   subst previousPower
   have hQuotientOmega : ℳ.mem quotient ω := by
     rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF)
@@ -540,7 +528,7 @@ theorem ordinalDivision_omegaPower_quotient_mem_omega
       rcases ordinalMultiplication_existsUnique hZF
           𝕀 power hωOrdinal with
         ⟨_, _, hUniqueProduct⟩
-      have hProductEq : product = successorPower := (hUniqueProduct product hProduct).trans (hUniqueProduct successorPower hSuccessorProduct).symm
+      have hProductEq : product = successorPower := by balance [Eq.trans, hUniqueProduct, (hUniqueProduct successorPower hSuccessorProduct).symm]
       exact False.elim <|
         hαNotMemProduct <| by
           simpa [hProductEq] using hαSuccessorPower
@@ -571,10 +559,7 @@ theorem ordinalDivision_omegaPower_quotient_mem_omega
     rcases hPowerLeOrdinal with hPowerEq | hPowerRemainder
     · subst power
       balance [hRemainderOrdinal.wellOrder.linear.irrefl]
-    · have hSelf :=
-        hPowerOrdinal.transitive
-          remainder hRemainderPower power hPowerRemainder
-      balance [hPowerOrdinal.wellOrder.linear.irrefl]
+    · balance [hPowerOrdinal.wellOrder.linear.irrefl, hPowerOrdinal.transitive]
   exact ⟨hQuotientOmega, hQuotientNonempty⟩
 /-- 表示非零序数的有界 Cantor 正规形具有非零长度。 -/
 theorem cantorNormalFormBelow_length_nonempty
@@ -594,13 +579,13 @@ theorem cantorNormalFormBelow_length_nonempty
       ∀ member, ¬ ℳ.mem member length := by
     simpa only [not_exists] using hLengthEmpty
   rcases hInitial with ⟨zero, hZero, hZeroValue⟩
-  have hLengthEqZero : length = zero := hZF.1.eq_of_empty_l hNoLengthMember hZero
+  have hLengthEqZero : length = zero := by balance [hZF.1.eq_of_empty_l]
   subst length
   have hαEqZero :=
     hValues.1.2.1.2 zero α zero hFinal hZeroValue
   subst α
   rcases hαNonempty with ⟨member, hMember⟩
-  exact hZero member hMember
+  balance [hZero]
 /-- 非零序数的普通 Cantor 正规形具有非零长度。 -/
 theorem cantorNormalForm_length_nonempty
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -706,7 +691,7 @@ theorem cantorNormalFormBelow_exists_leadingTerm_of_length_nonempty
   rcases ordinalExponentiation_existsUnique hZF
       𝕀 hωOrdinal hExponentOrdinal with
     ⟨_, _, hUniquePower⟩
-  have hPreviousPowerEq : previousPower = power := (hUniquePower previousPower hPreviousPower').trans (hUniquePower power hPower).symm
+  have hPreviousPowerEq : previousPower = power := by balance [Eq.trans, hUniquePower, (hUniquePower power hPower).symm]
   subst previousPower
   have hPowerOrdinal :=
     ordinalExponentiation_isOrdinal hZF 𝕀
@@ -862,10 +847,8 @@ theorem cantorNormalFormBelow_exists_prefix
         previousExponents previousLength := by
     refine ⟨hPreviousExponentsSequence, ?_⟩
     intro index hIndex value hValue
-    have hIndexLength :=
-      hLengthOrdinal.transitive
-        previousLength hPreviousLengthLength index hIndex
-    exact hExponents.1.2 index hIndexLength value ((hPreviousExponentsRestriction.2 index value).mp hValue).2
+    balance [hExponents.1.2, And.right, Iff.mp, hPreviousExponentsRestriction.2,
+      hLengthOrdinal.transitive]
   have hPreviousExponents :
       ℳ.IsIncreasingOrdinalSequence 𝕀
         previousExponents previousLength := by
@@ -915,10 +898,7 @@ theorem cantorNormalFormBelow_exists_prefix
       ℳ.IsOrdinalValuedSequence 𝕀 previousValues length := by
     refine ⟨hPreviousValuesSequence, ?_⟩
     intro index hIndex value hValue
-    have hIndexValueLength :=
-      hValues.1.1.transitive
-        length hLengthValueLength index hIndex
-    balance [hValues.2, ((hPreviousValuesRestriction.2 index value).mp hValue).2]
+    balance [hValues.2, And.right, Iff.mp, hPreviousValuesRestriction.2, hValues.1.1.transitive]
   have hPreviousInitial :
       ∃ zero, (∀ member, ¬ ℳ.mem member zero) ∧
         ℳ.PairMember 𝕀 zero zero previousValues := by
@@ -1045,7 +1025,7 @@ theorem cantorNormalFormBelow_length_empty_of_ordinal_empty
   rcases hPowerLeOrdinal with hEqual | hMember
   · rcases hPowerNonempty with ⟨member, hMember⟩
     exact hαEmpty member (by simpa [hEqual] using hMember)
-  · exact hαEmpty power hMember
+  · balance [hαEmpty]
 /-- 同一空序数的两个有界 Cantor 正规形完全相等。 -/
 theorem cantorNormalFormBelow_unique_of_ordinal_empty
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -1078,7 +1058,7 @@ theorem cantorNormalFormBelow_unique_of_ordinal_empty
     ⟨_, hSecondExponents, hSecondCoefficients,
       secondValueLength, hSecondValueLengthSuccessor,
       hSecondValues, _, hSecondFinal, _⟩
-  have hLengthEq : firstLength = secondLength := hZF.1.eq_of_empty_l hFirstLengthEmpty hSecondLengthEmpty
+  have hLengthEq : firstLength = secondLength := by balance [hZF.1.eq_of_empty_l]
   subst secondLength
   have hExponentsEq : firstExponents = secondExponents := by
     apply hFirstExponents.1.1.2.1.1.eq_of_pairMember_iff
@@ -1234,9 +1214,7 @@ theorem exists_cantorNormalForm_of_remainder
       rcases hOldPowerLeRemainder with hEqual | hMember
       · simpa [hEqual] using hRemainderPower
       · balance [hPowerOrdinal.transitive]
-    exact (ordinalExponentiation_values_mem_iff
-        hZF 𝕀 hωOrdinal hOne hOneOmega (hExponents.1.2 index hIndex oldExponent hOldExponent)
-        hExponent hOldPower hPower).mp hOldPowerPower
+    balance [Iff.mp, ordinalExponentiation_values_mem_iff, hExponents.1.2]
   have hNewExponentsOrdinalValued :
       ℳ.IsOrdinalValuedSequence 𝕀
         newExponents newLength := by
@@ -1245,7 +1223,7 @@ theorem exists_cantorNormalForm_of_remainder
     rcases (hNewExponentsPairs index value).mp hValue with
       hOld | ⟨_, hValueEq⟩
     · have hIndexLength := (hExponents.1.1.2.2 index).mpr ⟨value, hOld⟩
-      exact hExponents.1.2 index hIndexLength value hOld
+      balance [hExponents.1.2]
     · subst value
       exact hExponent
   have hNewExponents :
@@ -1267,7 +1245,7 @@ theorem exists_cantorNormalForm_of_remainder
       subst rightValue
       have hLeftLength := (hExponents.1.1.2.2 left).mpr
           ⟨leftValue, hLeftOld⟩
-      balance [hOldExponentMem left hLeftLength]
+      balance [hOldExponentMem]
     · subst left
       have hRightLength := (hExponents.1.1.2.2 right).mpr
           ⟨rightValue, hRightOld⟩
@@ -1376,7 +1354,7 @@ theorem exists_cantorNormalForm_of_remainder
         ⟨hCoefficientNonempty,
           next, oldPower, monomial, output,
           hNext, hOldPower, hPreviousPower,
-          hLiftPowerBound hOldPowerLeRemainder,
+          by balance [hLiftPowerBound] ,
           hMonomial, hOutput, hPowerLeOutput, (hNewValuesPairs next output).mpr (Or.inl hNextOutput)⟩
     · have hIndexEq :=
         hZF.1.eq_of_same_members index length hIndexSame
@@ -1577,7 +1555,7 @@ theorem cantorNormalFormBelow_unique
           rcases ordinalExponentiation_existsUnique hZF
               𝕀 hωOrdinal hFirstExponent with
             ⟨_, _, hUniquePower⟩
-          exact (hUniquePower firstPower hFirstPower).trans (hUniquePower secondPower hSecondPower).symm
+          balance [Eq.trans, hUniquePower, (hUniquePower secondPower hSecondPower).symm]
         subst secondPower
         have hPowerOrdinal :=
           ordinalExponentiation_isOrdinal hZF 𝕀
@@ -1639,15 +1617,9 @@ theorem cantorNormalFormBelow_unique
           ⟨_, hSecondExponents, hSecondCoefficients,
             secondValueLength, hSecondValueLengthSuccessor,
             hSecondValues, _, hSecondFinal, _⟩
-        have hExponentsEq : firstExponents = secondExponents :=
-          Structure.IsSequenceOfLength.eq_of_restriction_eq_of_last
-            hZF.1
-            hFirstExponents.1.1 hSecondExponents.1.1
-            hFirstLengthSuccessor hSecondLengthSuccessor
-            hFirstExponentsRestriction
-            hSecondExponentsRestriction
-            hPreviousExponentsEq
-            hFirstExponentValue hSecondExponentValue
+        have hExponentsEq : firstExponents = secondExponents := by
+          balance [Structure.IsSequenceOfLength.eq_of_restriction_eq_of_last, hZF.1,
+            hFirstExponents.1.1, hSecondExponents.1.1]
         let firstCoefficientSequence :
             ℳ.IsSequenceOfLength 𝕀
               firstCoefficients firstLength :=
@@ -1659,15 +1631,8 @@ theorem cantorNormalFormBelow_unique
           ⟨hSecondCoefficients.1, hSecondCoefficients.2.1,
             hSecondCoefficients.2.2.1⟩
         have hCoefficientsEq :
-            firstCoefficients = secondCoefficients :=
-          Structure.IsSequenceOfLength.eq_of_restriction_eq_of_last
-            hZF.1
-            firstCoefficientSequence secondCoefficientSequence
-            hFirstLengthSuccessor hSecondLengthSuccessor
-            hFirstCoefficientsRestriction
-            hSecondCoefficientsRestriction
-            hPreviousCoefficientsEq
-            hFirstCoefficientValue hSecondCoefficientValue
+            firstCoefficients = secondCoefficients := by
+          balance [Structure.IsSequenceOfLength.eq_of_restriction_eq_of_last hZF.1]
         have hValuesEq : firstValues = secondValues := by
           balance [Structure.IsSequenceOfLength.eq_of_restriction_eq_of_last, hZF.1, hFirstValues.1,
             hSecondValues.1]
@@ -1795,10 +1760,9 @@ theorem cantorNormalForm_existsUnique_of_nonempty
   exact
     ⟨exponent, coefficient,
       hExponentValue,
-      hExponents.1.2 index hIndex exponent hExponentValue,
+      by balance [hExponents.1.2] ,
       hCoefficientValue, hCoefficientOmega,
-      cantorNormalFormBelow_coefficient_nonempty
-        hForm' hIndex hCoefficientValue⟩
+      by balance [cantorNormalFormBelow_coefficient_nonempty hForm']⟩
 end ZF
 end SetTheory
 end YesMetaZFC

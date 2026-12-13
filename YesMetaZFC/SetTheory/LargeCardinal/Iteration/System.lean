@@ -56,8 +56,8 @@ theorem It_diagram_d.family_kp_l (K : M.Models KP) {ω α T Q G : M.Domain}
   it_model_family_l K h.model_function h.model_domain
 
 theorem It_diagram_d.family_l (Z : M.Models ZF) {ω α T Q G : M.Domain}
-    (h : It_diagram_d (kp_pair_l (ZF.modelsKP Z)) ω α T Q G) : ∃ D, Fn0_d α D Q :=
-  h.family_kp_l (ZF.modelsKP Z)
+    (h : It_diagram_d (kp_pair_l (ZF.modelsKP Z)) ω α T Q G) : ∃ D, Fn0_d α D Q := by
+  balance [h.family_kp_l]
 
 /-- 给定模型列的实际传递界，带标号并只用 KP 和分离构造。 -/
 theorem it_tags_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {B Q H : M.Domain}
@@ -160,7 +160,7 @@ theorem it_tag_iso_l (hZF : M.Models ZF) {ω B Q A p R D H i c X S d Y V : M.Dom
       ⟨And.right ∘ And.right, fun hr => ⟨((stage.2.1 a).mp haY).1, ((stage.2.1 b).mp hbY).1, hr⟩⟩
     exact first.trans (second.trans (ep_rel_read_l hq hc model.1))
   obtain_dep ⟨u, hu, us⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
-  exact_pack ⟨e, u, smap_of_iso_l I hZF hω stage.1 model bij rel,
+  exact_pack ⟨e, u, by balance [smap_of_iso_l, stage.1] ,
     smap_of_iso_l I hZF hω model stage.1 hu (fun x y a b ha hb =>
       (rel a b x y ((us x a).mp ha) ((us y b).mp hb)).symm), read,
     fun x a => (us x a).trans (read a x)⟩
@@ -253,7 +253,7 @@ theorem it_rel_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {α T Q G B 
     obtain_dep ⟨hi, hj⟩ := h.order.bound i j (mapBound hf)
     obtain_dep ⟨c, X, S, hc, mx⟩ := readModel hi
     obtain_dep ⟨d, Y, V, hd, my⟩ := readModel hj
-    exact_pack ⟨c, X, S, d, Y, V, hc, hd, mx, my, h.relation i j f c X S d Y V hf hc hd mx my⟩
+    exact_pack ⟨c, X, S, d, Y, V, hc, hd, mx, my, by balance [h.relation]⟩
   have arrow i j x y f (hf : It_map_d G i j f) : It_arrow_d G i j x y ↔ Rd_entry_d x y f :=
     ⟨fun ⟨g, hg, hxy⟩ => mapUnique hg hf ▸ hxy, fun hxy => ⟨f, hf, hxy⟩⟩
   have forward u v i j (hu : Rd_entry_d u i p) (hv : Rd_entry_d v j p) (huv : Rd_entry_d u v H) : Rd_entry_d i j L := by
@@ -276,7 +276,7 @@ theorem it_rel_system_kp_l (K : M.Models KP) (sep : Sep_schema_d M) {α T Q G B 
     obtain_dep ⟨g, hg, hyz⟩ := ((read v w j k y z hv hw).mp hvw).2.2
     obtain_dep ⟨t, ht⟩ := readMap (h.order.trans i j k (mapBound hf) (mapBound hg))
     exact (read u w i k x z hu hw).mpr ⟨(bound u v huv).1, (bound v w hvw).2, t, ht,
-      h.comp i j k f g t hf hg ht x y z hxy hyz⟩
+      by balance [h.comp]⟩
   · intro u i j hui hij
     obtain_dep ⟨x, hp, hx⟩ := tags.label_l hui
     obtain_dep ⟨f, hf⟩ := readMap ((ls i j).mp hij).2.2

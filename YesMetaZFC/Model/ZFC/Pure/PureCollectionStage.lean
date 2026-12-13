@@ -44,13 +44,13 @@ theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ the
     · balance [PureBoundedDefinitions.functional]
     · cases args with | cons source tail =>
       cases tail
-      exact PureFiniteSequenceSpace.functional hℳ source
+      balance [PureFiniteSequenceSpace.functional]
 
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 
-theorem realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) :=
-  expansion_realizes (functional hℳ)
+theorem realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+  balance [expansion_realizes]
 
 /-- 通过纯翻译相同来传输满足关系，避免展开模型取值的选择证明。 -/
 theorem specification_transfer {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)

@@ -29,7 +29,7 @@ theorem Ra_indexed_d.bound_l (Z : M.Models ZF) {E : M.Domain}
   obtain_dep ⟨a, at', g, _, index⟩ := small
   obtain_dep ⟨_, f⟩ := index.bound_l (ZF.modelsKP Z)
   obtain_dep ⟨_, h⟩ := (next.2 a index.ordinal).mp at'
-  balance [ZF.exists_compositionInjection, kp_pair_l, ZF.modelsKP]
+  balance [ZF.exists_compositionInjection]
 
 namespace Ra_high_d
 variable (ok : M.IsOrdinal κ) (h : Ra_high_d k κ F b B) (xb : M.mem X B)

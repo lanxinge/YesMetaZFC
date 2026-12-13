@@ -103,7 +103,7 @@ theorem tag_graph_l {e U C n a : M.Domain}
       intro i z _ hz
       obtain_dep ⟨x,ix,pair⟩ := (sat i z).mp hz
       exact (row z).mpr ⟨x,(fa.bound_l ix).2,pair⟩)
-  exact ⟨c,fn0_of_function_l (ZF.modelsKP hZF) fc,fc.1.1,fun i z => (read i z).trans
+  exact ⟨c,by balance [fn0_of_function_l] ,fc.1.1,fun i z => (read i z).trans
     ⟨fun h => (sat i z).mp h.2,fun h => h.elim fun x hx => ⟨(fa.bound_l hx.1).1,(sat i z).mpr ⟨x,hx⟩⟩⟩⟩
 
 theorem Tag_graph_d.function_l {e U C n a c : M.Domain}
@@ -217,7 +217,7 @@ theorem td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d : M.Domai
   · rintro ⟨_,_,_,r,hr,joined⟩
     have eq := unique joined old
     exact_pack ⟨graph fh,graph fc,graph fd,q',(pull q').mpr
-      ⟨(space' q').mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fq'⟩,q,eq ▸ hr,recode⟩,tagged⟩
+      ⟨(space' q').mpr ⟨n,hn,by balance [fn0_function_l]⟩,q,eq ▸ hr,recode⟩,tagged⟩
   · rintro ⟨_,_,_,r,hr,joined⟩
     obtain_dep ⟨_,t,ht,rt⟩ := (pull r).mp hr
     have fr := joined.typed_l hZF fh fc fd pair' triple'
@@ -306,7 +306,7 @@ theorem tag_graph_decode_l {e U C n c : M.Domain}
       obtain_dep ⟨z',iz',zx⟩ := (comp.2 i x).mp ix
       have eq := (I).unique ((read x z').mp ((inverse z' x).mp zx)).2 pair
       exact eq ▸ iz'
-  refine ⟨a,fn0_of_function_l (ZF.modelsKP hZF) fa,graph,?_⟩
+  refine ⟨a,by balance [fn0_of_function_l] ,graph,?_⟩
   intro onto x hx
   obtain_dep ⟨z,hz,xz⟩ := bij.1.1.2.2 x hx
   obtain_dep ⟨i,hi,iz⟩ := onto z hz

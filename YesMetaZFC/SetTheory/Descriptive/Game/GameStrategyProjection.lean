@@ -72,7 +72,7 @@ theorem Gm_turns_d.empty_l (hZF : M.Models ZF) {ω A F e : M.Domain}
   have hn : ∀ i, ¬ M.mem i n := by
     intro i hi
     obtain_dep ⟨a,ha,_⟩ := fn.2.1 i hi
-    exact empty a ha
+    balance [empty]
   exact (odd (gm_even_zero_l (kp_pair_l (ZF.modelsKP hZF)) hZF hw hn)).elim
 
 /-- 空图在空本方域上是实际 II 策略，且不存在字母取值的无限输入。 -/
@@ -83,10 +83,10 @@ theorem gm_ii_empty_l (hZF : M.Models ZF) {ω A F : M.Domain}
   obtain_dep ⟨e,he,heω⟩ := hw.1.1
   have fn : Fn0_d e A e := ⟨fun p hp => (he p hp).elim,
     fun s hs => (he s hs).elim,fun s hs => (he s hs).elim⟩
-  refine ⟨e,⟨e,Gm_turns_d.empty_l hZF hw empty he,fn⟩,?_⟩
+  refine ⟨e,⟨e,by balance [Gm_turns_d.empty_l] ,fn⟩,?_⟩
   intro f input
   obtain_dep ⟨a,ha,_⟩ := input.2.1 e heω
-  exact empty a ha
+  balance [empty]
 
 /-- 实际非空总策略构造自动给出任意字母表上的 II 策略，空集分支无需备用字母。 -/
 theorem gm_ii_strategy_l (hZF : M.Models ZF) {ω A F : M.Domain} {P : M.Domain → Prop}
@@ -166,7 +166,7 @@ theorem Gm_strategy_d.totalize_l
       rcases (sat h v).mp hv with ⟨ho, hσ⟩ | ⟨_, rfl⟩
       · exact (part.bound_l hσ).2
       · exact ha)
-  refine ⟨τ, fn0_of_function_l (ZF.modelsKP hZF) fn, fun h v => ?_⟩
+  refine ⟨τ, by balance [fn0_of_function_l] , fun h v => ?_⟩
   exact (graph h v).trans (and_congr_right fun _ => sat h v)
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -215,7 +215,7 @@ theorem Gm_strategy_d.to_cg_win_l
         intro hnJ
         exact hown ((turns n).mp hnJ).2
       have hsO : M.mem s O := (turnsO s).mpr
-        ⟨hsF, ⟨n, hn, fn0_of_function_l (ZF.modelsKP hZF) finite, hown⟩⟩
+        ⟨hsF, ⟨n, hn, by balance [fn0_of_function_l] , hown⟩⟩
       have hτ : Rd_entry_d s v τ := hg n hn hodd s cut v point
       rcases (spec s v).mp hτ with ⟨_, hσ | hdefault⟩
       · exact hσ.2
@@ -232,7 +232,7 @@ theorem Gm_strategy_d.to_cg_win_l
         intro even
         exact hodd' ((turns n).mpr ⟨hn, even⟩)
       have hsO : M.mem s O := (turnsO s).mpr
-        ⟨hsF, ⟨n, hn, fn0_of_function_l (ZF.modelsKP hZF) finite, own⟩⟩
+        ⟨hsF, ⟨n, hn, by balance [fn0_of_function_l] , own⟩⟩
       have hσ : Rd_entry_d s v σ := by balance [hc n]
       exact (spec s v).mpr ⟨hsF, Or.inl ⟨hsO, hσ⟩⟩
   intro hW

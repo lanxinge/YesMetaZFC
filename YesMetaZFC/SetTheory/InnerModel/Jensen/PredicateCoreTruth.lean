@@ -70,8 +70,8 @@ theorem Ra_c1_d.master_l (Z : M.Models ZF) {ω A α c C R ρ p H B D j b Q : M.D
   obtain_dep ⟨u, d, S, hS, up, read⟩ := h.truth_l Z hw oa hC hs hρ
   refine ⟨u, d, S, hS, up, fun q => (hQ q).trans ⟨?_, ?_⟩⟩
   · rintro ⟨x, t, j, s, tag, key, xr, ⟨e, ew, fn⟩, z, i, a, n, F, r, iw, idx, num, ha, truth⟩
-    exact ⟨x, t, j, s, tag, key, xr, ⟨e, ew, fn⟩, z, i, a, n, F, r, iw, idx, num, ha, (read xr ha iw ew fn).mpr truth⟩
+    exact ⟨x, t, j, s, tag, key, xr, ⟨e, ew, fn⟩, z, i, a, n, F, r, iw, idx, num, ha, by balance [Iff.mpr, read]⟩
   · rintro ⟨x, t, j, s, tag, key, xr, ⟨e, ew, fn⟩, z, i, a, n, F, r, iw, idx, num, ha, truth⟩
-    exact ⟨x, t, j, s, tag, key, xr, ⟨e, ew, fn⟩, z, i, a, n, F, r, iw, idx, num, ha, (read xr ha iw ew fn).mp truth⟩
+    exact ⟨x, t, j, s, tag, key, xr, ⟨e, ew, fn⟩, z, i, a, n, F, r, iw, idx, num, ha, by balance [Iff.mp, read]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

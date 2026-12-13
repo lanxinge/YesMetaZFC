@@ -36,8 +36,7 @@ theorem liar_refutes_m {free : SortContext σ} {Γ : Context σ free}
       Derives.assumption List.mem_cons_self
     have h₃ := Derives.iff_elim_left
       (Derives.assumption (List.mem_cons_of_mem _ List.mem_cons_self)) h₂
-    exact Derives.neg_elim h₂
-      (Derives.iff_elim_left h.context_weaken_cons.context_weaken_cons h₃)
+    balance [Derives.neg_elim, Derives.iff_elim_left, h.context_weaken_cons.context_weaken_cons]
   exact Derives.neg_elim
     (Derives.iff_elim_right (Derives.assumption List.mem_cons_self)
       (Derives.iff_elim_right h.context_weaken_cons h₁)) h₁

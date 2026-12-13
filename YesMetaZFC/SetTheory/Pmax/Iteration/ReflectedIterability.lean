@@ -91,8 +91,7 @@ theorem il_ideal_native_read_l {ω N R c κ J : M.Domain} (src : Smem_d I c N R)
   let φ := il_native_ideal_m (.bound (0 : Fin 3)) (.bound 1) (.bound 2)
   rw [← eq]
   have read := rr_truth_native_l I src.1.2.1 φ il_native_ideal_closed_l v
-  have ext := smem_ext_l I src.1 src.2 tr Z.1
-  exact read.trans (il_native_ideal_sat_l ext ⟨v,fun _ => v 0⟩ (.bound 0) (.bound 1) (.bound 2))
+  balance [read.trans, il_native_ideal_sat_l, smem_ext_l, src.1, src.2, Z.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_ExternalIterationSyntax

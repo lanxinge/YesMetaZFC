@@ -34,7 +34,7 @@ theorem dj_lim_index_l (Z : M.Models ZF) {α L Q G A p H R q C S E Y F V P K : M
         ∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ Dj_lim_rep_d q F i x y := by
     obtain_dep ⟨c, ic⟩ := (h.model_domain i).mp ((kd i).mpr ⟨b, ib⟩)
     obtain_dep ⟨X, W, st⟩ := h.models i c ic
-    exact ⟨c, X, W, ic, st, (indices i b c X W ib ic st).2, cone.projection i f c X W ip ic st⟩
+    exact ⟨c, X, W, ic, st, (indices i b c X W ib ic st).2, by balance [cone.projection]⟩
   obtain_dep ⟨i, hi⟩ := ne
   obtain_dep ⟨b, ib⟩ := (kd i).mp hi
   obtain_dep ⟨f, fi⟩ := (cone.domain i).mp hi

@@ -59,7 +59,7 @@ theorem gw_zfc_l (hZF : M.Models ZF) (φ : BinarySchema 0)
     (h : M.SatisfiesSentence (gw_sentence_s φ)) : M.Models ZFC := by
   refine ⟨hZF.1, fun s hs => ?_⟩
   cases hs with
-  | zf hs => exact hZF.2 s hs
-  | choice => exact gw_choice_l hZF φ h
+  | zf hs => balance [hZF.2]
+  | choice => balance [gw_choice_l]
 
 end YesMetaZFC.SetTheory.ZF

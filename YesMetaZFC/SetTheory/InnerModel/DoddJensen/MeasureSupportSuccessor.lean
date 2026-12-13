@@ -146,7 +146,7 @@ theorem Dj_history_d.sample_successor_wf_l
       obtain_dep ⟨v₁, av₁, _⟩ := nm_append_full_l z om mm vv.1 ab
       have sa := ra_fs_append_of_l k (fn0_function_l k ss.1).1.1 as₁.1.1 as₁.2
       have va := ra_fs_append_of_l k (fn0_function_l k vv.1).1.1 av₁.1.1 av₁.2
-      exact ⟨s₁, v₁, x, y, cs.append_l z on nn ll ab addQ add sa, cv.append_l z om mm ll ab addR add va,
-        evalS a ab x s₁ ax sa, evalV a ab y v₁ ay va, ((raw.2.1 x y).mp xy).2.2⟩
+      exact ⟨s₁, v₁, x, y, by balance [cs.append_l z] , by balance [cv.append_l z] ,
+        by balance [evalS] , by balance [evalV] , ((raw.2.1 x y).mp xy).2.2⟩
 
 end YesMetaZFC.SetTheory.InnerModel

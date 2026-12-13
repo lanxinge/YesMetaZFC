@@ -53,7 +53,7 @@ theorem Co_prepared_q_d.name_height_graph_l {ω Ω A z X p₀ u x : M.Domain}
     obtain_dep ⟨p',a',D',J',b',⟨r',ir',tag'⟩,h'⟩ := h'
     have eq := run.1.2.1.2 i r r' ir ir'
     obtain ⟨rfl,_⟩ := kpair_injective_l W (eq ▸ tag) tag'
-    exact Q.name_height_unique_l CM h h'
+    balance [Q.name_height_unique_l]
   have existsAt i (ik : W.mem i Q.k) : ∃ η, W.mem i η ∧ W.mem η Q.k ∧ Cl_name_height_at_d Q.w F i η := by
     obtain_dep ⟨r,ir⟩ := (run.1.2.2 i).mp ik
     obtain_dep ⟨_,_,_,p,a,D,J,b,η,_,tag,pH,_,coords,hi,_⟩ := cl_name_run_at_l k run ir

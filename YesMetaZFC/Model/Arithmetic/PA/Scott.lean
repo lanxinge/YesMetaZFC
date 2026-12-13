@@ -67,7 +67,7 @@ theorem scott_realize_m {S : (Nat → Bool) → Prop} (hS : Scott_d S) (hc : cou
       obtain_dep ⟨m,hm⟩ := ih (fun r hr => h r (List.mem_cons_of_mem _ hr))
       refine ⟨max n m,fun r hr => ?_⟩
       rcases List.mem_cons.mp hr with rfl | hr
-      · exact grow (Nat.le_max_left _ _) hn
+      · balance [grow, Nat.le_max_left]
       · balance [grow, Nat.le_max_right, hm]
   have con : Derives.Consistent T (free := []) [] := by
     intro d

@@ -29,7 +29,7 @@ theorem exists_imp_mono {σ : Signature.{u, v, w}}
       (left.existsFreeTop sort :: Γ) ⊢ₘ[T]
         left.existsFreeTop sort :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  apply FirstOrder.Derives.exists_elim hExistential
+  refine_balance [FirstOrder.Derives.exists_elim]
   have hImp' :
       (left :: (left.existsFreeTop sort).weakenFree sort ::
         FreshVariable.extendContext sort Γ) ⊢ₘ[T]
@@ -88,8 +88,8 @@ theorem forall_imp_mono {σ : Signature.{u, v, w}}
       (left.forallFreeTop sort :: Γ) ⊢ₘ[T]
         left.forallFreeTop sort :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  have hLeft := FirstOrder.Derives.forall_elim_newest hUniversal
-  balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.context_weaken_cons hImp]
+  balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.context_weaken_cons hImp,
+    FirstOrder.Derives.forall_elim_newest]
 
 /-- 规范 fresh 上下文中的等价可提升到全称量词下。 -/
 theorem forall_iff_mono {σ : Signature.{u, v, w}}

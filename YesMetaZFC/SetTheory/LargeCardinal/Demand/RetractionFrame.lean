@@ -49,8 +49,8 @@ theorem td_frame_sat_l {d} (ρ : Env M d) (v : Fin 15 → Term d) :
   constructor
   · rintro ⟨hw,pair,triple,inputs,left,right,space,source,inverse,alphabet,filled,pull,fill⟩
     exact_pack ⟨hw,pair,triple,inputs,left,right,space,source,inverse,alphabet,filled,
-      (td_pull_bound_sat_l hZF ρ _ inputs left right space source pair triple).mp pull,
-      (tr_first_bound_sat_l hZF ρ _ _ _ _ _ _ space).mp fill⟩
+      by balance [Iff.mp, td_pull_bound_sat_l] ,
+      by balance [Iff.mp, tr_first_bound_sat_l]⟩
   · intro frame
     exact_pack ⟨frame.omega,frame.pair,frame.triple,frame.inputs,frame.left,frame.right,frame.space,frame.source,
       frame.inverse,frame.alphabet,frame.filled_alphabet,

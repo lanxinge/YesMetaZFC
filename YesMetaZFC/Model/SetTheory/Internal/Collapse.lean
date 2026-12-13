@@ -32,7 +32,7 @@ theorem mc_smaps_l (hZF : M.Models ZF) {ω X B F c R} (hω : M.IsOmega ω)
         fun h => ⟨ha'.1, hb'.1, (hf.member a b x y ha hb).mpr h.2.2⟩⟩ (hs x y).symm)
   have bij := hf.bijection_l (ZF.modelsKP hZF)
   obtain_dep ⟨j, hj, he⟩ := ZF.exists_inverseBijectionWithPairs hZF I bij
-  exact_pack ⟨d, S, j, ⟨hd, hs⟩, smap_of_iso_l I hZF hω hm.1 hd bij rel, hj, fun x y => he y x,
+  exact_pack ⟨d, S, j, ⟨hd, hs⟩, by balance [smap_of_iso_l, hm.1] , hj, fun x y => he y x,
     smap_of_iso_l I hZF hω hd hm.1 hj (fun x y a b ha hb =>
       (rel a b x y ((he x a).mp ha) ((he y b).mp hb)).symm)⟩
 

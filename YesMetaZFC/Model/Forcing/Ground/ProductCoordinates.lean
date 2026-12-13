@@ -114,7 +114,7 @@ theorem Smem_d.product_coordinates_l
   have accepts (q : N.Domain) (hq : N.mem q C) : M.mem q.val G ↔ Fp_ready_d I n.val f q.val := by
     have qP := ((stage.product_read_l native product hn).1 q).mp hq |>.1
     constructor
-    · exact frozen q.val
+    · balance [frozen]
     · intro ready
       -- 地模型中的相容性判定恢复原 G；这里无需对外部 G 作内部归纳。
       apply (product.generic_rows_l native hw g qP).mpr
@@ -138,6 +138,6 @@ theorem Smem_d.product_coordinates_l
   · rintro ⟨qc,ready⟩
     let q₀ : N.Domain := ⟨q,trans C.val C.property q qc⟩
     have hc : N.mem q₀ C := member.mpr qc
-    exact (read q₀).mpr ⟨hc,q₀,(accepts q₀ hc).mpr ready,Fp_le_d.refl_l (kp_pair_l (ZF.modelsKP native)) q₀⟩
+    exact (read q₀).mpr ⟨hc,q₀,(accepts q₀ hc).mpr ready,by balance [Fp_le_d.refl_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -107,7 +107,7 @@ theorem Td_fiber_product_d.projection_l
     obtain_dep ⟨b,a,fb,fa,zip,bp⟩ := (prod.branch w x h k fw cols).mp ⟨wp,complete⟩
     have bf := fn0_function_l kp fb
     obtain_dep ⟨q,fq,bq⟩ := ZF.fseq_compose_l I Z bij.1.1 bf
-    exact ⟨q,fq,(pull.branch_l I Z hw bij.1.1 space words bf bq).mp bp,
-      td_fiber_left_l Z read fq fw sync.aux sync.alphabet bq zip cols⟩
+    exact ⟨q,fq,by balance [Iff.mp, pull.branch_l, bij.1.1] ,
+      by balance [td_fiber_left_l, sync.aux, sync.alphabet]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

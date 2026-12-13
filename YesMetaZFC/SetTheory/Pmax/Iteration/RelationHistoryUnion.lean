@@ -109,7 +109,7 @@ theorem il_frames_union_l {ω α T C : M.Domain} (order : It_order_d α T) (h : 
       M.MemberSubset (v (ι a)) (U a) := fun x hx => (us a x).mpr ⟨v,r,hr,code,hx⟩
   have entry a i x : Rd_entry_d i x (U a) ↔ ∃ r, ∃ v : Fin 8 → M.Domain,
       M.mem r C ∧ Rt_tuple_d v r ∧ Rd_entry_d i x (v (ι a)) := by
-    refine ⟨fun ⟨p,pair,hp⟩ => ?_,fun ⟨r,v,hr,code,p,pair,hp⟩ => ⟨p,pair,inside hr code a p hp⟩⟩
+    refine ⟨fun ⟨p,pair,hp⟩ => ?_,fun ⟨r,v,hr,code,p,pair,hp⟩ => ⟨p,pair,by balance [inside]⟩⟩
     obtain_dep ⟨v,r,hr,code,hp⟩ := (us a p).mp hp
     exact_pack ⟨r,v,hr,code,p,pair,hp⟩
   have funAt {r : M.Domain} {v : Fin 8 → M.Domain} (hr : M.mem r C) (code : Rt_tuple_d v r) (a : Fin 6) :

@@ -26,7 +26,7 @@ theorem ZF.finite_union_family_l (Z : M.Models ZF) {ω F U} (hω : M.IsOmega ω)
     refine (sat e).mpr (fun _ U u => ZF.finite_empty_l I Z hω ?_)
     rintro x hx
     obtain ⟨V,ve,_⟩ := (u x).mp hx
-    exact empty V ve
+    balance [empty]
   · intro A a B _ ih ins
     refine (sat B).mpr (fun f U u => ?_)
     obtain ⟨V,v⟩ := KP.exists_union kp A
@@ -91,7 +91,7 @@ theorem ZFC.finite_fiber_card_l (Z : M.Models ZFC) {ω X Y f} (hω : M.IsOmega �
   obtain ⟨u,hu⟩ := ZFC.infinite_union_l I Z hω infκ (ZF.exists_compositionInjection h I hb hk.1) union (fun V hV => by
     obtain ⟨f,hf⟩ := ZF.finite_countable_l I h hω (fd V hV)
     obtain ⟨w,hw⟩ := infκ.2
-    exact ZF.exists_compositionInjection h I hf hw)
+    balance [ZF.exists_compositionInjection])
   exact ZF.equinumerous_of_cardinalLessOrEqual h I (ZF.exists_compositionInjection h I hu jb.1)
     (ZFC.surjection_bound_l I Z fn onto)
 

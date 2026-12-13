@@ -313,8 +313,7 @@ noncomputable def eliminateSubstitution
     Formula.eliminateWitness, VariableSubstitution.liftBound_boundId,
     persistentFreeSubstitution_weakenBound, persistentImage_weakenBound]
   congr 1
-  exact Formula.eliminatePersistentWitness_abstractFreeTop
-    (σ := σ) witnessSort witnessIndex introduced body
+  balance [Formula.eliminatePersistentWitness_abstractFreeTop]
 
 /-- 规范见证消去与 free 顶部存在封闭交换。 -/
 @[simp] theorem Formula.eliminatePersistentWitness_existsFreeTop
@@ -331,8 +330,7 @@ noncomputable def eliminateSubstitution
     Formula.eliminateWitness, VariableSubstitution.liftBound_boundId,
     persistentFreeSubstitution_weakenBound, persistentImage_weakenBound]
   congr 1
-  exact Formula.eliminatePersistentWitness_abstractFreeTop
-    (σ := σ) witnessSort witnessIndex introduced body
+  balance [Formula.eliminatePersistentWitness_abstractFreeTop]
 
 /-! ## 规范消去的构造子快路径 -/
 
@@ -646,9 +644,7 @@ omit [DecidableEq σ.SortSymbol] in
           Formula.renameMapped (σ := HSignature σ) VariableRenaming.id
             (VariableRenaming.empty : VariableRenaming [] [witnessSort])
             sentence
-      exact Formula.substituteMapped_of_renaming
-        (σ := HSignature σ)
-        (VariableRenaming.empty : VariableRenaming [] [witnessSort]) sentence
+      balance [Formula.substituteMapped_of_renaming (σ := HSignature σ), VariableRenaming.empty]
   | cons head tail =>
       change
         (sentence.renameMapped VariableRenaming.id

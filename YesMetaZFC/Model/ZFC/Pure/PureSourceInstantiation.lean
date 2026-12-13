@@ -66,13 +66,13 @@ theorem forest_eval (input : List NatPacket.Tree) : ObjectCodeInstantiation.fore
 end
 
 theorem term_original_tree {bound free : SetContext} {sort : SetSort} (input : Term signature bound free sort) :
-    term 𝒩 (originalValues 𝒩) input = ObjectCodeInstantiation.tree (node 𝒩) (SyntaxEncode.term input) :=
-  ObjectCodeInstantiation.term_original (node 𝒩) input
+    term 𝒩 (originalValues 𝒩) input = ObjectCodeInstantiation.tree (node 𝒩) (SyntaxEncode.term input) := by
+  balance [ObjectCodeInstantiation.term_original]
 
 theorem original_quote {bound free : SetContext} (input : SetFormula bound free) :
     formula 𝒩 (originalValues 𝒩) input =
-      (IntrinsicQuotation.quote input).eval (Env.empty : Env 𝒩 [] []) :=
-  (ObjectCodeInstantiation.formula_original (node 𝒩) input).trans (tree_eval (SyntaxEncode.formula input))
+      (IntrinsicQuotation.quote input).eval (Env.empty : Env 𝒩 [] []) := by
+  balance [Eq.trans, ObjectCodeInstantiation.formula_original, node, tree_eval]
 
 theorem tree_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (input : NatPacket.Tree) :
     ObjectCodeInstantiation.tree (node 𝒩) input = numeral 𝒩 (IntrinsicQuotation.treeValue input) :=
@@ -111,7 +111,7 @@ theorem formula_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
           · intro value hv
             rcases List.mem_cons.mp hv with rfl | hv
             · exact h.1
-            · exact ih.1 value hv
+            · balance [ih.1]
           · rw [h.2, ih.2]; rfl
       exact ⟨node_natural h𝒩 tag hParts.1,
         (node_agrees h𝒩 tag hParts.1).trans (congrArg (node (PureSourceNumerals.canonical h𝒩) tag) hParts.2)⟩)

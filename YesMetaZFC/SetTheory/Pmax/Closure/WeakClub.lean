@@ -141,7 +141,7 @@ theorem cl_function_club_l (K : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨n,ng⟩ := (ran γ).mp gr
     obtain_dep ⟨m,mn,mw⟩ := hw.1.2 n (hH.bound_l ng).1
     obtain_dep ⟨δ,_,md⟩ := hH.2.1 m mw
-    exact ⟨δ,(ran δ).mpr ⟨m,md⟩,step n m γ δ mn ng md⟩
+    exact ⟨δ,(ran δ).mpr ⟨m,md⟩,by balance [step]⟩
   have la : M.IsLimitOrdinal α := ⟨oa,⟨β,ba⟩,fun x xa => by
     obtain_dep ⟨γ,gr,xg⟩ := (hα x).mp xa
     obtain_dep ⟨δ,dr,gd⟩ := next γ gr

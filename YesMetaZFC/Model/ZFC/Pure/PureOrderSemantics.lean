@@ -86,7 +86,7 @@ theorem bijection_correct (hℳ : Theory.Models ℳ theory) (function source tar
   · rintro ⟨⟨hMap,hInject⟩,hSurject⟩
     refine ⟨⟨hMap,fun first second output h => hInject first second output h.1 h.2⟩,hMap.1,?_,?_⟩
     · exact extensionality hℳ source _ (fun input => (hMap.2.1 input).trans (domain_correct hℳ function input).symm)
-    · apply extensionality hℳ target _
+    · refine_balance [extensionality]
       intro output
       rw [range_correct]
       constructor

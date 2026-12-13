@@ -88,7 +88,7 @@ theorem Cg_payoff_d.all_legal_l {ω A S L J B W f : M.Domain}
   apply Classical.byContradiction
   intro no
   obtain_dep ⟨p, _, hp, sub, _, _, _, _, _, bad, _⟩ := (payoff.read_l hf).mp no
-  exact bad (legal p hp sub)
+  balance [bad, legal]
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -259,13 +259,13 @@ theorem cg_selector_l {ω e F L g : M.Domain} (hw : M.IsOmega ω) (he : ∀ x, �
     · exact ⟨e, (sat h e).mpr (Or.inr ⟨rfl, yes⟩)⟩) (by
     intro h _ i j hi hj
     rcases (sat h i).mp hi with si | ⟨ie, no⟩ <;> rcases (sat h j).mp hj with sj | ⟨je, no'⟩
-    · exact si.unique_l hZF hw sj
+    · balance [si.unique_l]
     · exact (no' (seen h i si)).elim
     · exact (no (seen h j sj)).elim
     · exact ie.trans je.symm) (by
     intro h i _ hi
     exact ((sat h i).mp hi).elim And.left (fun h => h.1.symm ▸ num_mem_l hZF.1 hw (show Num_d 0 e from he)))
-  exact ⟨K, fn0_of_function_l (ZF.modelsKP hZF) fn, fun h i hi yes =>
+  exact ⟨K, by balance [fn0_of_function_l] , fun h i hi yes =>
     ((sat h i).mp ((graph h i).mp hi).2).elim id (fun no => (no.2 yes).elim)⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -306,7 +306,7 @@ theorem ds_end_bound_sat_l {d} (ρ : Env M d) (ω X t h a : Term d)
     have ej := fh.2.1.eq hZF.1 decomp.prefix_sequence.2.2.2
     have ek := ft.2.1.eq hZF.1 decomp.source.2.2.2
     subst j k
-    exact_pack ⟨n, hj, m, hk, fn0_of_function_l (ZF.modelsKP hZF) fh, fn0_of_function_l (ZF.modelsKP hZF) ft,
+    exact_pack ⟨n, hj, m, hk, by balance [fn0_of_function_l] , by balance [fn0_of_function_l] ,
       decomp.length_successor, Fseq_end_d.subset_l I ⟨m, n, decomp⟩, decomp.last_value⟩
 
 set_predicate Cg_admit_bounds_d / cg_admit_bound_m (ω X L h a) in M satisfies cg_admit_bound_read_l :=
@@ -472,7 +472,7 @@ theorem cg_tail_play_l {ι : Bool} {ω X F J σ n s a : M.Domain} (hω : M.IsOme
     subst k l
     rcases hl with ⟨hin, hw⟩ | ⟨hn', ⟨hj', hw⟩ | ⟨hj', rfl⟩⟩
     · rcases hk with ⟨_, hv⟩ | ⟨bad, _⟩
-      · exact fs.1.2 i w v hw hv
+      · balance [fs.1.2]
       · exact (bad hin).elim
     · rcases hk with ⟨hn, _⟩ | ⟨_, ⟨_, hv⟩ | ⟨hj, _⟩⟩
       · exact (hn' hn).elim
@@ -691,7 +691,7 @@ theorem cg_glue_l {ω X F J B W Z s n a K : M.Domain} (hω : M.IsOmega ω)
       ∀ t, Fseq_end_d I ω t s x → Cg_tail_win_d I false ω X F J B W t τ) :
     ∃ σ, Cg_tail_win_d I false ω X F J B W s σ := by
   obtain_dep ⟨σ, fn, read⟩ := cg_splice_l hZF space strategies ha table
-  refine ⟨σ, fn0_of_function_l (ZF.modelsKP hZF) fn, fun f hf sf follows => ?_⟩
+  refine ⟨σ, by balance [fn0_of_function_l] , fun f hf sf follows => ?_⟩
   have ff := (runs f).mp hf
   obtain_dep ⟨x, hx, hfx⟩ := ff.2.2 n hn
   have head : ¬ M.mem n J → x = a := by
@@ -755,7 +755,7 @@ theorem cg_ii_all_l {ω X F J B W Z Q s n a : M.Domain} (hω : M.IsOmega ω)
     obtain_dep ⟨_, τ, win⟩ := (positions t).mp (all x hx t endt)
     exact ⟨τ, (strategies τ).mpr (fn0_function_l (ZF.modelsKP hZF) win.1), (sat x τ).mpr ⟨t, endt, win⟩⟩)
   refine (positions s).mpr ⟨(space s).mpr ⟨n, hn, hs⟩, ?_⟩
-  apply cg_glue_l hZF hω space runs strategies hn hs ha table
+  refine_balance [cg_glue_l hZF]
   intro x _ _ τ hτ t endt
   obtain_dep ⟨u, endu, win⟩ := (sat x τ).mp (read x τ hτ)
   exact fseq_end_rebuild_l I hZF.1 endu endt ▸ win
@@ -786,7 +786,7 @@ theorem cg_ii_some_l {ω X F J B W Z Q s n a t : M.Domain} (hω : M.IsOmega ω)
 theorem cg_ii_bad_l {ω X F J B W Q T s a : M.Domain} (positions : Cg_ii_d I ω X F J B W Q)
     (body : Body_d F B T W) (hs : M.mem s F) (bad : ¬ M.mem s T) (ha : M.mem a X) : M.mem s Q := by
   obtain_dep ⟨σ, fn, _⟩ := ZF.exists_constantFunction hZF I (source := F) ha
-  exact (positions s).mpr ⟨hs, σ, fn0_of_function_l (ZF.modelsKP hZF) fn,
+  exact (positions s).mpr ⟨hs, σ, by balance [fn0_of_function_l] ,
     fun f _ sf _ win => bad (((body f).mp win).2 s hs sf)⟩
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -835,7 +835,7 @@ theorem cg_avoid_l {ω X F J B W Z Q a : M.Domain} (hω : M.IsOmega ω)
         have eq := hm.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) hs)
         exact (turn (eq ▸ hmJ)).elim
     · exact ⟨a, ha, (sat s a).mpr (fun _ _ _ bad => (outside bad).elim)⟩)
-  exact ⟨σ, fn0_of_function_l (ZF.modelsKP hZF) fn, fun s x hx => (sat s x).mp (read s x hx)⟩
+  exact ⟨σ, by balance [fn0_of_function_l] , fun s x hx => (sat s x).mp (read s x hx)⟩
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -870,7 +870,7 @@ theorem cg_avoid_run_l {ω X F J B W Z Q e σ f : M.Domain} (hω : M.IsOmega ω)
   intro s hs sf hit
   obtain_dep ⟨k, hk, fs⟩ := (space s).mp hs
   obtain_dep ⟨n, no, hn, least⟩ := ZF.ordinal_min_l hZF φ ρ (hω.members_areOrdinals (ZF.modelsKP hZF) k hk)
-    ((sat k).mpr ⟨hk, s, hit, fn0_of_function_l (ZF.modelsKP hZF) fs, sf⟩)
+    ((sat k).mpr ⟨hk, s, hit, by balance [fn0_of_function_l] , sf⟩)
   obtain_dep ⟨hn, t, ht, ft₀, tf⟩ := (sat n).mp hn
   have ft := fn0_function_l (ZF.modelsKP hZF) ft₀
   have nonempty : ∃ x, M.mem x n := by
@@ -884,7 +884,7 @@ theorem cg_avoid_run_l {ω X F J B W Z Q e σ f : M.Domain} (hω : M.IsOmega ω)
   obtain_dep ⟨p, fp, pr, _⟩ := ds_prefix_l I hZF hω ff hi
   have pf := (ds_restrict_iff_l I fp ff.1).mp pr
   have outside : ¬ M.mem p Q := fun hp => least i next.predecessor_mem ((sat i).mpr
-    ⟨hi, p, hp, fn0_of_function_l (ZF.modelsKP hZF) fp, pf⟩)
+    ⟨hi, p, hp, by balance [fn0_of_function_l] , pf⟩)
   have tr := (ds_restrict_iff_l I ft ff.1).mpr tf
   have pt := ds_prefix_mono_l I fp ft.1 pr tr (no.transitive i next.predecessor_mem)
   obtain_dep ⟨x, hx, read⟩ := ff.2.2 i hi

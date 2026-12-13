@@ -36,7 +36,7 @@ theorem h_rd_closed_l (C : M.Models ZFC) {τ H : M.Domain} (hw : M.IsOmega ω)
   have tr := ZF.h_transitive_l I Z hh
   have wh := ZF.h_ordinal_l I Z lim hh wt
   let ne : Nonempty {x // M.mem x H} := ⟨⟨ω, wh⟩⟩
-  exact rt_rd_closed_l tr ne (KPi.models_iff_l.mp (rt_h_kpi_l C hw lim wt hh ne)).1 k
+  balance [rt_rd_closed_l, (KPi.models_iff_l.mp (rt_h_kpi_l C hw lim wt hh ne)).1]
 
 variable (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C

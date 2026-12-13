@@ -125,8 +125,8 @@ private theorem il_part_seq_image_l {w k j p : L.Domain} (pow : K.IsPowerSetOf (
     obtain_dep ⟨a,b,c⟩ := graph.mp ⟨rows,total,one⟩
     refine_pack ⟨pos.mp hs,a,b,c,?_,?_⟩
     · intro n A nw na
-      exact (il_partition_image_l e ei full pow s A).mp
-        (part (e n) (e A) ((image_member_l e ei full).mpr nw) ((entry n A F).mp na))
+      balance [Iff.mp, il_partition_image_l,
+        (part (e n) (e A) ((image_member_l e ei full).mpr nw) ((entry n A F).mp na))]
     · intro n m A B x nw sn na mb xb
       obtain_dep ⟨y,ya,xy⟩ := refine' (e n) (e m) (e A) (e B) (e x)
         ((image_member_l e ei full).mpr nw) ((il_successor_image_l src ext e ei full).mp sn)
@@ -138,7 +138,7 @@ private theorem il_part_seq_image_l {w k j p : L.Domain} (pow : K.IsPowerSetOf (
     refine_pack ⟨pos.mpr hs,a,b,c,?_,?_⟩
     · intro n A nw na
       obtain_dep ⟨i,a,ia,rfl,rfl⟩ := il_entry_pull_l src ext e ei full na
-      exact (il_partition_image_l e ei full pow s a).mpr (part i a ((image_member_l e ei full).mp nw) ia)
+      balance [Iff.mpr, il_partition_image_l, (part i a ((image_member_l e ei full).mp nw) ia)]
     · intro n m A B x nw sn na mb xb
       obtain_dep ⟨i,a,ia,rfl,rfl⟩ := il_entry_pull_l src ext e ei full na
       obtain_dep ⟨j,b,jb,rfl,rfl⟩ := il_entry_pull_l src ext e ei full mb
@@ -180,7 +180,7 @@ private theorem il_part_branch_image_l {w F B : L.Domain} (ne : ∃ n, L.mem n w
         ((il_successor_image_l src ext e ei full).mpr sn) ia jc)
     · intro i C iw iC
       obtain_dep ⟨j,c,jc,rfl,rfl⟩ := il_entry_pull_l src ext e ei full iC
-      exact (image_member_l e ei full).mpr (meet j c ((image_member_l e ei full).mp iw) jc)
+      balance [Iff.mpr, image_member_l, (meet j c ((image_member_l e ei full).mp iw) jc)]
 
 /-- 转移分割判据。两个量词方向各自产生实际分割列或实际分支的原像。 -/
 theorem il_precipitous_image_l {w k j p : L.Domain} {d : K.Domain}

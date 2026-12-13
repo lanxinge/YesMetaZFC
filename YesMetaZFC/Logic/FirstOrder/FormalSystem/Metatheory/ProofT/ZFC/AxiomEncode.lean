@@ -55,7 +55,7 @@ noncomputable def formula {depth : Nat} : Project.Formula 1 depth → Tree
   | falsum | truth => rfl
   | mem l r =>
     simp only [Definitional.Formula.FreeClosed] at hClosed
-    exact read_m (term_roundtrip l hClosed.1) (read_m (term_roundtrip r hClosed.2) rfl)
+    balance [read_m, term_roundtrip, hClosed.1, hClosed.2, Eq.refl]
   | atom symbol hStage args =>
     simp only [Definitional.Formula.FreeClosed, TermVector.FreeClosed] at hClosed
     cases symbol

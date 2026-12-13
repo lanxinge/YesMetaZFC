@@ -17,7 +17,7 @@ theorem surjective_m (p : Term signature_m [] Δ .num) :
   apply Derives.theory_weaken hD
   apply Completeness.derives_m
   intro ℳ hℳ η
-  exact (Arithmetic.Pairing.range_sat_m η p).mpr (Pairing.surjective_m hℳ (p.eval η))
+  balance [Iff.mpr, Arithmetic.Pairing.range_sat_m, Pairing.surjective_m]
 
 theorem injective_m (m n a b p : Term signature_m [] Δ .num) :
     Derives T Γ (.imp (Logic.Arithmetic.Pairing.graph_m m n p)

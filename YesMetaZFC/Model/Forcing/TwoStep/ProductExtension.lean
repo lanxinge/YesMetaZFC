@@ -61,11 +61,11 @@ theorem Prod_d.step_map_l {Q T P U C R b A ν W D E : M.Domain}
       subst q' p'
       have eq := check_unique_l M hZF.1 (check_ind_l M hZF) b p s s' check check'
       subst s'
-      exact kpair_unique_l M hZF.1 out out')
+      balance [kpair_unique_l, hZF.1])
     (by
       intro v t hv ht
       obtain_dep ⟨q,p,s,pair,check,out⟩ := (sat v t).mp ht
-      exact mapped hv pair check out)
+      balance [mapped])
   have graph v t := (values v t).trans (and_congr_right fun _ => sat v t)
   have domain v t (vt : Entry_d M v t F) : (M.mem v C ∧ v ≠ C) ∧ M.mem t D ∧ t ≠ D :=
     ⟨⟨fn.input_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ fn.input_mem_of_pairMember vt)⟩,
@@ -79,13 +79,13 @@ theorem Prod_d.step_map_l {Q T P U C R b A ν W D E : M.Domain}
     constructor
     · rintro ⟨qq,force⟩
       exact (product.order v v').mpr ⟨hv,hv',q,p,q',p',pair,pair',qq.2.2,
-        check_rel_reflect_l O hZF hb relation check check' (below hq) force⟩
+        by balance [check_rel_reflect_l, below]⟩
     · intro vv
       obtain_dep ⟨_,_,r,x,r',x',px,px',rr,xx⟩ := (product.order v v').mp vv
       obtain ⟨eq₁,eq₂⟩ := kpair_injective_l M px pair
       obtain ⟨eq₃,eq₄⟩ := kpair_injective_l M px' pair'
       subst r x r' x'
-      exact ⟨⟨hq,(below hq).2.1,rr⟩,check_rel_force_l O hZF hb relation check check' (below hq) xx⟩
+      exact ⟨⟨hq,(below hq).2.1,rr⟩,by balance [check_rel_force_l, below]⟩
   · intro t ht _
     obtain_dep ⟨q,s,pair,sW,hq,member⟩ := (step.conditions t).mp ht
     have ns : Name_d M Q s := ⟨W,sW,step.closed⟩

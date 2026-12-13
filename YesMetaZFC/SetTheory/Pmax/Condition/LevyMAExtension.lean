@@ -33,7 +33,7 @@ noncomputable def co_ma_tail_s : UnarySchema 4 where
   code := closedₛ[by
     have ord : ∀ i, (ma_tail_ord_slots_l i).freeSupport = [] := Fin.cases rfl (fun _ => rfl)
     have top : ∀ i, (ma_tail_top_slots_l i).freeSupport = [] := Fin.cases rfl (Fin.cases rfl (fun _ => rfl))
-    exact ⟨ma_prep_rel_closed_l _ _ _ _ rfl rfl rfl rfl,
+    exact ⟨by balance [ma_prep_rel_closed_l, Eq.refl] ,
       (Definitional.Formula.freeClosed_bind_iff_of_closed _ ord _).mpr (preord_m_freeClosed _ _ rfl rfl),
       (Definitional.Formula.freeClosed_bind_iff_of_closed _ ord _).mpr (ccc_exists_m_freeClosed _ _ rfl rfl),
       (Definitional.Formula.freeClosed_bind_iff_of_closed _ top _).mpr (top_m_freeClosed _ _ _ rfl rfl rfl)⟩] .conj (ma_prep_rel_m (.bound 1) (.bound 2) (.bound 3) .newest)

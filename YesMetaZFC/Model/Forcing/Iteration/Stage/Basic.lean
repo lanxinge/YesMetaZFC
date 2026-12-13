@@ -48,7 +48,7 @@ theorem row_zero_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) : ∃ e B R
   · intro p hp
     have hp' := eq hp
     subst p
-    exact row_empty_l M he
+    balance [row_empty_l]
   · intro 𝒞 I k ω hω p hp
     have hp' := eq hp
     subst p
@@ -108,7 +108,7 @@ theorem row_successor_l {M : SetTheory.Structure.{u}} (hZF : M.Models ZF)
       ∃ c s, M.mem c C ∧ KPair_d M c a s ∧ Row_append_d M α t a s p ∧ Entry_d M c p F := by
     obtain_dep ⟨c, hc, a', s, hca, happ⟩ := (hD p).mp hp
     have haB := ((two_step_mem_l hStep hca).mp hc).2.1.1
-    have he := ha.eq hZF.1 ⟨(h.rows a' haB).graph, row_append_prefix_l hα (h.rows a' haB) happ⟩
+    have he := ha.eq hZF.1 ⟨(h.rows a' haB).graph, by balance [row_append_prefix_l, h.rows]⟩
     subst a'
     exact_pack ⟨c, s, hc, hca, happ, (hF c p).mpr ⟨hc, a, s, hca, happ⟩⟩
   have hn : ∀ v : Term 3, Name_d M B (v.eval (top_env_l A T t)) := by

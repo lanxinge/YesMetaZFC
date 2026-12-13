@@ -94,7 +94,7 @@ theorem cl_constant_map_l {δ X U G P C T V e : M.Domain}
     (map : Rp_map_d I δ X U G P C) (iso : Wc_iso_d C T V e) :
     ∃ j, M.IsSetInjectionFromTo I j X V ∧
       ∀ x y, Rd_entry_d x y j ↔ M.mem x X ∧ ∃ q, Cl_const0_d δ G P x q ∧ Rd_entry_d q y e := by
-  apply cl_constant_map_native_l K ?_ u map iso
+  refine_balance [cl_constant_map_native_l]
   intro x hx
   obtain_dep ⟨f,fX,ff,fc⟩ := cl_constant_cover_l Z cover δX hx
   have fg := (pool f).mpr ⟨fX,ff⟩

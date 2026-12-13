@@ -76,7 +76,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
       exact h1s.eq hZF.1 h2s)
     (fun p s _ h => by
       obtain_dep ⟨α, hα, hs⟩ := (hφF' p s).mp h
-      exact infinite_cardinal_succ_mem_l hZF I hω hκ (hF₀.1.output_mem_of_pairMember hα) hs)
+      balance [infinite_cardinal_succ_mem_l, hF₀.1.output_mem_of_pairMember])
   have hF'Inj : M.IsSetInjectionFromTo I F' P κ := by
     refine ⟨hF'Fn, fun p q s h1 h2 => ?_⟩
     obtain_dep ⟨α, hpα, hps⟩ := (hφF' p s).mp ((hF' p s).mp h1).2
@@ -93,7 +93,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
         · exact hZF.1.eq_of_same_members α β (fun z => (hsame' z).symm)
       · exact hZF.1.eq_of_same_members α β hsame
     subst β
-    exact hF₀.2 p q α hpα hqβ
+    balance [hF₀.2]
   have hF'ne {p s} (hps : M.PairMember I p s F') : s ≠ e₀ := by
     intro heq
     subst s
@@ -136,9 +136,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
         · exact False.elim (hβe rfl)
         · have heq := hG.1.2 β q q' hβq hβq'
           subst q'
-          exact Or.inr ⟨hαe, hγe, p, r, hαp, hγr, O.trans p q r
-            (hG.output_mem_of_pairMember hαp) (hG.output_mem_of_pairMember hβq)
-            (hG.output_mem_of_pairMember hγr) hpq hqr⟩
+          exact Or.inr ⟨hαe, hγe, p, r, hαp, hγr, by balance [O.trans, hG.output_mem_of_pairMember]⟩
   have hCcc' : Ccc_d M I ω κ R' κ := by
     intro A hA
     by_cases he₀A : M.mem e₀ A
@@ -178,7 +176,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
             (specR γ α₂).mpr ⟨hγκ, (hA.1 α₂ hα2A).1, Or.inr ⟨hγne, hα2ne, r, p₂, hγr, h2G, hr2⟩⟩⟩
         have heq := hA.2 α₁ α₂ hα1A hα2A hcmp
         subst α₂
-        exact hG.1.2 α₁ p₁ p₂ h1G h2G
+        balance [hG.1.2]
       obtain_dep ⟨J_A', hJ_A'⟩ := hCcc A' hAntA'
       let φJ : BinarySchema 1 := { code := closedₛ Formula.orderedPairMem kpair_convention_l (.bound 1) .newest (.bound 2) }
       have hφJ α p : φJ.denote (⟨fun _ => G, fun _ => G⟩ : Env M 1) α p ↔ M.PairMember I α p G :=
@@ -309,7 +307,7 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
     exact ⟨p, (specFil p).mpr ⟨hpP, α₀, hα₀F, hα₀ne, p, hα₀p, O.refl p hpP⟩⟩
   · intro q r hq hr hqr
     obtain_dep ⟨hqP, α, hαF, hαne, p, hαp, hpq⟩ := (specFil q).mp hq
-    exact (specFil r).mpr ⟨hr, α, hαF, hαne, p, hαp, O.trans p q r (hG.output_mem_of_pairMember hαp) hqP hr hpq hqr⟩
+    exact (specFil r).mpr ⟨hr, α, hαF, hαne, p, hαp, by balance [O.trans, hG.output_mem_of_pairMember]⟩
   · intro q₁ q₂ hq₁ hq₂
     obtain_dep ⟨hq₁P, α₁, hα₁F, hα₁ne, p₁, hα₁p₁, hp₁q₁⟩ := (specFil q₁).mp hq₁
     obtain_dep ⟨hq₂P, α₂, hα₂F, hα₂ne, p₂, hα₂p₂, hp₂q₂⟩ := (specFil q₂).mp hq₂
@@ -323,8 +321,8 @@ theorem ma_carrier_le_retract_l {M : Structure.{u}} (hZFC : M.Models ZFC) {ω κ
         have hp₂' := hG.1.2 α₂ p₂ p₂' hα₂p₂ hα₂p₂'; subst p₂'
         have hsP := hG.output_mem_of_pairMember hγs
         exact ⟨s, (specFil s).mpr ⟨hsP, γ, hγF, hγne, s, hγs, O.refl s hsP⟩,
-          O.trans s p₁ q₁ hsP (hG.output_mem_of_pairMember hα₁p₁) hq₁P hsp₁ hp₁q₁,
-          O.trans s p₂ q₂ hsP (hG.output_mem_of_pairMember hα₂p₂) hq₂P hsp₂ hp₂q₂⟩
+          by balance [O.trans, hG.output_mem_of_pairMember] ,
+          by balance [O.trans, hG.output_mem_of_pairMember]⟩
   · intro D hDm
     obtain_dep ⟨D', _, hPD'⟩ := hΨFn.2.2 D hDm
     have hD'mem : M.mem D' 𝒟' := (h𝒟' D').mpr (Or.inl ((h𝒟₀ D').mpr ⟨D, hPD'⟩))
@@ -512,15 +510,15 @@ theorem ma_succ_from_kappa_carrier_l {E : Structure.{u}} (hE : E.Models ZFC)
     exact ⟨p, (specF p).mpr ⟨hpP, p, hp, O.refl p hpP⟩⟩
   · intro q r hq hr hqr
     obtain_dep ⟨hqP, p, hp, hpq⟩ := (specF q).mp hq
-    exact (specF r).mpr ⟨hr, p, hp, O.trans p q r ((specPN p).mp (hF_N.1 p hp).1).1 hqP hr hpq hqr⟩
+    exact (specF r).mpr ⟨hr, p, hp, by balance [O.trans, ((specPN p).mp (hF_N.1 p hp).1).1]⟩
   · intro q₁ q₂ hq₁ hq₂
     obtain_dep ⟨hq₁P, p₁, hp₁, hp₁q₁⟩ := (specF q₁).mp hq₁
     obtain_dep ⟨hq₂P, p₂, hp₂, hp₂q₂⟩ := (specF q₂).mp hq₂
     obtain_dep ⟨r, hrF, hrp₁, hrp₂⟩ := hF_N.2.2.2 p₁ p₂ hp₁ hp₂
     have hrP := ((specPN r).mp (hF_N.1 r hrF).1).1
     exact ⟨r, (specF r).mpr ⟨hrP, r, hrF, O.refl r hrP⟩,
-      O.trans r p₁ q₁ hrP ((specPN p₁).mp (hF_N.1 p₁ hp₁).1).1 hq₁P ((specRN r p₁).mp hrp₁).2.2 hp₁q₁,
-      O.trans r p₂ q₂ hrP ((specPN p₂).mp (hF_N.1 p₂ hp₂).1).1 hq₂P ((specRN r p₂).mp hrp₂).2.2 hp₂q₂⟩
+      by balance [O.trans, ((specPN p₁).mp (hF_N.1 p₁ hp₁).1).1, ((specRN r p₁).mp hrp₁).2.2] ,
+      by balance [O.trans, ((specPN p₂).mp (hF_N.1 p₂ hp₂).1).1, ((specRN r p₂).mp hrp₂).2.2]⟩
   · obtain_dep ⟨E₀, hEN, hDE⟩ := hΨinto.2.2 D hDm
     obtain_dep ⟨q, hqF, hqE⟩ := hMeet_N E₀ hEN
     obtain_dep ⟨_, hEspec⟩ := (hΨ D E₀).mp hDE

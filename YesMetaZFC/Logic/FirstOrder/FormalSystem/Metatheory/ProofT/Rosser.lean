@@ -195,8 +195,7 @@ theorem rosser_incompleteness
       Derives.Consistent Thilbert
         ([] : Context signature [])) :
     (¬ Derives Thilbert [] fixedPoint) ∧
-      (¬ Derives Thilbert [] (Formula.neg fixedPoint)) :=
-  R.independent_of_fixed_point hFixedPoint hConsistent
+      (¬ Derives Thilbert [] (Formula.neg fixedPoint)) := by balance [R.independent_of_fixed_point]
 
 end ProofT
 end FormalSystem

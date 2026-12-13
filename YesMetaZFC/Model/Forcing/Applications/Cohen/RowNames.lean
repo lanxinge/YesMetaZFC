@@ -135,7 +135,7 @@ theorem cr_family_swap_l
       subst p
       obtain_dep ⟨x, hx, yx⟩ := swap hy
       obtain_dep ⟨s, hs⟩ := cr_name_exists_l (ω := ω) (l := l) hZF (h.domain b b hb).1 x
-      exact ⟨s, b, (ha s b).mpr ⟨rfl, x, hx, hs⟩, cr_name_swap_l hZF h hf hb yx.symm_l hs ht, hb⟩)
+      exact ⟨s, b, (ha s b).mpr ⟨rfl, x, hx, hs⟩, by balance [cr_name_swap_l, yx.symm_l] , hb⟩)
   exact e ▸ hT
 
 variable {U : M.Domain → Prop} (O : Cond_order_d M B R B) (hU : Generic_d M B R B U)

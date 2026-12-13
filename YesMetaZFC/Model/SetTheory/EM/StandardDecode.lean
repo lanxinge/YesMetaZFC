@@ -25,7 +25,7 @@ theorem ssat_standard_l (z : M.Models ZF) {ω F n r : M.Domain} (hF : Sfm_d I ω
     rcases hF.2.2 r a ra with ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩
     · exact ⟨.mem (v i) (v j), ⟨closed i,closed j⟩, fun _ _ hE hH ρ f hf read =>
         ssat_rel_l I z hF hH ra op hE hf (read i hi) (read j hj)⟩
-    · refine ⟨st_eq_m (v i) (v j), st_eq_closed_l _ _ (closed i) (closed j), fun _ ext hE hH ρ f hf read => ?_⟩
+    · refine ⟨st_eq_m (v i) (v j), by balance [st_eq_closed_l, closed] , fun _ ext hE hH ρ f hf read => ?_⟩
       rw [st_eq_sat_l ext]
       exact (ssat_eq_l I z hF hH ra op hE hf (read i hi) (read j hj)).trans
         ⟨Subtype.ext, congrArg Subtype.val⟩

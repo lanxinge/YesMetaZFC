@@ -23,14 +23,14 @@ theorem Er_eval_d.read_mem_l {ω c N T L z Γ Y k q u E : M.Domain}
   let ρ : Env M 3 := ⟨Fin.cases u (Fin.cases a (fun _ => f)), fun _ => u⟩
   have literal : Formula.satisfies ρ (kpair0_m .newest (.bound 1) (.bound 2)) :=
     ((rr_truth_mem_l I trans model (kpair0_m .newest (.bound 1) (.bound 2)) (kpair0_delta_l ..) ρ.bound).mp pair).2
-  have actualPair : KPair_d M u a f := (kpair0_sat_l hZF.1 ρ .newest (.bound 1) (.bound 2)).mp literal
+  have actualPair : KPair_d M u a f := by balance [Iff.mp, kpair0_sat_l, hZF.1]
   obtain_dep ⟨n, m, hn, fa, hnm, fnA, ga⟩ := code
   obtain ⟨_, rfl⟩ := (numbers n m).mp hnm
   have aa := ((rf_fun_mem_l I hZF.1 trans model fnA.1).mp fnA).function_l trans
   have eq := aa.ext_l hZF.1 fa (fun i hi => by
     obtain_dep ⟨x, _, hix⟩ := fa.2.1 i hi
     exact ⟨x, (rf_val_mem_l I hZF.1 trans model (fnA.mem_l I)).mp
-      ((ga i i x ((numbers i i).mpr ⟨hω.transitive (ZF.modelsKP hZF) n hn i hi, rfl⟩)).mp hix), hix⟩)
+      ((ga i i x ((numbers i i).mpr ⟨by balance [hω.transitive, ZF.modelsKP] , rfl⟩)).mp hix), hix⟩)
   subst α
   have eq : D = d := hZF.1.eq_of_same_members D d (fun s => (dc s).trans
     ⟨fun h => ((model.2 s d).mp h.2).2.2,

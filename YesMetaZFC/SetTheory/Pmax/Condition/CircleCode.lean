@@ -39,7 +39,7 @@ private theorem co_fixed_core_l (ext : Extensional M) (ρ : Env M 0) (sep : Sep_
     | separation φ =>
       refine (Structure.satisfiesSentence_iff _ _).mpr fun g => ?_
       refine (Formula.satisfies_forallClosure_iff g (Axioms.Schema.separationCore φ)).mpr fun v => ?_
-      exact (Axioms.Schema.separation_sat_iff_d ⟨v,g⟩ φ).mpr (sep φ ⟨v,g⟩)
+      balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, sep]
   · intro h
     exact_pack ⟨h.2 _ .extensionality,h.2 _ .emptySet,h.2 _ .pairing,h.2 _ .union,h.2 _ .infinity,h.2 _ .foundation⟩
 
@@ -92,8 +92,8 @@ theorem co_circle_code_iff_l (wf : WellFounded M.mem) {ω c X R κ : M.Domain}
   let ρ : Env L 0 := ⟨Fin.elim0,fun _ => k⟩
   let η : Env L 1 := ρ.push k
   have ext := smem_ext_l I src.1 src.2 tr Z.1
-  have fixed : Formula.satisfies η (co_circle_fixed_m .newest) ↔ Co_circle_fixed_d J k :=
-    co_circle_fixed_sat_l J ext η .newest
+  have fixed : Formula.satisfies η (co_circle_fixed_m .newest) ↔ Co_circle_fixed_d J k := by
+    balance [co_circle_fixed_sat_l]
   have sat : Rr_truth_d I X R co_circle_axioms_m (fun _ : Fin 1 => κ) ↔
       Formula.satisfies ρ co_fixed_core_m ∧ Co_circle_fixed_d J k :=
     (co_circle_axioms_l Z src.1.2.1 kX ρ).trans (and_congr Iff.rfl fixed)
@@ -138,7 +138,7 @@ theorem co_circle_code_kp_l {ω c X R κ : M.Domain} (hw : M.IsOmega ω)
       obtain_dep ⟨y,ya,xy⟩ := (union x₀).mp ((mem x₀ p).mpr xp)
       exact ⟨y.val,(mem y a₀).mp ya,(mem x₀ y).mp xy⟩
     · let y₀ : L.Domain := ⟨y,tr a aX y ya⟩
-      let x₀ : L.Domain := ⟨x,tr y y₀.property x xy⟩
+      let x₀ : L.Domain := ⟨x,by balance [tr]⟩
       exact (mem x₀ p).mp ((union x₀).mpr ⟨y₀,(mem y₀ a₀).mpr ya,(mem x₀ y₀).mpr xy⟩)
   refine ⟨ext,fun _ s => ?_⟩
   cases s with

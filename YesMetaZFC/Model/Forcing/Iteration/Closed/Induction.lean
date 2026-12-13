@@ -31,7 +31,7 @@ theorem row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
     have heB := h.1.conditions.2.1.2 β B D hB hD
     have heR := h.1.relations.2.1.2 β R V hR hV
     subst B R
-    balance [row_cl_id_l, ZF.modelsKP, h.1.stages]
+    balance [row_cl_id_l, h.1.stages]
   · intro f p hf hp hpf
     obtain_dep ⟨J, hJ⟩ := ZF.exists_range_of_setFunction hZF I hf.1.1 hf.1.2.1
     have hFJ : M.IsSetFunctionFromTo I f ω J := ⟨hf.1.1, hf.1.2.1, fun i hi => by
@@ -42,7 +42,7 @@ theorem row_cl_limit_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F G b
       exact ⟨i, hf.1.input_mem_of_pairMember hir, hir⟩)
     obtain_dep ⟨C, hC, hCc⟩ := row_countable_coords_l hZFC hω hJc (fun r hr => by
       obtain_dep ⟨i, hir⟩ := (hJ r).mp hr
-      exact h.2.1 β D hD r (hf.1.output_mem_of_pairMember hir))
+      balance [h.2.1, hf.1.output_mem_of_pairMember])
     have hCβ : M.MemberSubset C β := by
       intro ξ hξ
       obtain_dep ⟨r, hr, s, hξs⟩ := (hC ξ).mp hξ
@@ -140,7 +140,7 @@ theorem row_cl_induction_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {ω δ F
     have heB := h.1.conditions.2.1.2 α B D hB hD
     have heR := h.1.relations.2.1.2 α R V hR hV
     subst D V
-    balance [row_cl_id_l, ZF.modelsKP, h.1.stages]
+    balance [row_cl_id_l, h.1.stages]
   let η : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push F).push G
   let ψ : UnarySchema 3 := { code := closedₛ row_cl_stage_m (.bound 3) (.bound 2) (.bound 1) .newest }
   have hψ β : ψ.denote η β ↔ Row_cl_stage_d I ω F G β := readₛ row_cl_stage_sat_l I hZFC.1 _ _ _ _ _
@@ -202,7 +202,7 @@ theorem row_iteration_closed_exists_l {n} {φ : BinarySchema (n+4)} {ρ : Env M 
       (∀ β, Row_cl_stage_d I ω F G β) ∧ ∀ β D V, Entry_d M β D F → Entry_d M β V G → Closed_d I D V D ω := by
   obtain_dep ⟨b, hb⟩ := KP.exists_empty (ZF.modelsKP hZF)
   obtain_dep ⟨F, G, h⟩ := row_iteration_l hZF hω hb hRule hδ
-  exact_pack ⟨b, F, G, h, row_cl_induction_l hZFC hω hRule hCl h, row_iteration_closed_l hZFC hω hRule hCl h⟩
+  exact_pack ⟨b, F, G, h, by balance [row_cl_induction_l] , by balance [row_iteration_closed_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Induction

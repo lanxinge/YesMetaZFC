@@ -53,10 +53,10 @@ theorem dj_lim_level_l (Z : M.Models ZF) (ty : M.TransitiveSet Y)
   obtain_dep ⟨ω, hw, _⟩ := KPi.exists_omega_l K
   have tx (s : Dj_lim_node_m I Q P) : M.TransitiveSet s.carrier := by
     obtain_dep ⟨a, oa, hx⟩ := levels s
-    exact ja_value_trans_l K hx
+    balance [ja_value_trans_l]
   have closed (s : Dj_lim_node_m I Q P) : Ra_closed_d s.pred s.carrier := by
     obtain_dep ⟨a, oa, hx⟩ := levels s
-    exact ja_value_closed_l K oa hx
+    balance [ja_value_closed_l]
   refine_balance [ra_covered_level_l, dj_lim_closed_l]
   intro y hy
   obtain ⟨s, x, read⟩ := dj_lim_params_l h root (fun _ : Fin 1 => ⟨y, hy⟩)

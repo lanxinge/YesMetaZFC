@@ -71,7 +71,7 @@ theorem not_ch_l (hZF : M.Models ZF) {ω P κ μ} (hω : M.IsOmega ω) (hP : M.I
   subst κ'
   obtain ⟨F, hF⟩ := hμP
   obtain ⟨G, hG⟩ := hCH
-  exact hn (ZF.exists_compositionInjection hZF I hF hG)
+  balance [hn, ZF.exists_compositionInjection]
 
 end ZF
 
@@ -89,7 +89,7 @@ theorem continuum_bound_l (hZFC : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω)
     have hPω := ZF.exists_compositionInjection hZF I hF hG
     have hc := ZF.cardinalLess_powerSet hZF I hP
     balance [hc.2, ZF.equinumerous_of_cardinalLessOrEqual, hc.1]
-  exact_pack ⟨ω, P, κ, hω, hP, ZF.hartogs_bound_l I hZF hκ hs hn, hb⟩
+  exact_pack ⟨ω, P, κ, hω, hP, by balance [ZF.hartogs_bound_l] , hb⟩
 
 end ZFC
 end YesMetaZFC.SetTheory

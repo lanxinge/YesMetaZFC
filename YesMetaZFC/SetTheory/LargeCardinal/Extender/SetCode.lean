@@ -131,12 +131,12 @@ theorem ep_tuple_l (hZF : M.Models ZF) {ω κ n m : M.Domain} (hω : M.IsOmega �
     (fun i j hi hj => (ZF.ordinalAddition_mem_iff hZF I mo hl).mpr (Or.inr ⟨i, hi, (sat i j).mp hj⟩))
   have rread i j : Rd_entry_d i j r ↔ M.mem i m ∧ M.IsOrdinalAddition I j n i :=
     (rs i j).trans (and_congr_right fun _ => sat i j)
-  refine_pack ⟨l, q, r, hlω, fn0_of_function_l (ZF.modelsKP hZF) hq, fn0_of_function_l (ZF.modelsKP hZF) hr, fun s t hs ht => ?_⟩
+  refine_pack ⟨l, q, r, hlω, by balance [fn0_of_function_l] , by balance [fn0_of_function_l] , fun s t hs ht => ?_⟩
   obtain_dep ⟨l', u, _, hl', hu, head, tail⟩ := ZF.fseq_join_l I hZF hω hn hm
     (fn0_function_l (ZF.modelsKP hZF) hs) (fn0_function_l (ZF.modelsKP hZF) ht)
   have el := unique l' hl'
   subst l'
-  refine ⟨u, fn0_of_function_l (ZF.modelsKP hZF) hu, ⟨hs, fun i hi => ?_⟩, ht, fun i hi => ?_⟩
+  refine ⟨u, by balance [fn0_of_function_l] , ⟨hs, fun i hi => ?_⟩, ht, fun i hi => ?_⟩
   · obtain_dep ⟨x, hx, hix⟩ := hs.2.1 i hi
     exact_pack ⟨i, (ZF.ordinalAddition_mem_iff hZF I mo hl).mpr (Or.inl hi), x, hx,
       (qread i i).mpr ⟨hi, rfl⟩, ((head.2 i x).mp hix).2, hix⟩

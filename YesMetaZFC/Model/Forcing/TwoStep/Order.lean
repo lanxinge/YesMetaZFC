@@ -174,7 +174,7 @@ theorem two_step_on_l {A T b W : M.Domain} (hW : Supp_d M B W) (hAW : M.mem A W)
     exact (hS x y).trans (and_congr_right fun _ => and_congr_right fun _ =>
       readₛ step_le_sat_l M hZF.1 _ _ _ _ _ _ _)
   let h : Two_step_d M B R z b A T W C S := ⟨hGraph.1, hb, hAW, hW, hC, hr⟩
-  exact ⟨C, S, h, two_step_order_l O hZF h hT hP⟩
+  exact ⟨C, S, h, by balance [two_step_order_l]⟩
 
 /-- 后继步自动产生地模型中的条件集、序关系和预序证书；不要求地模型外部良基。 -/
 theorem two_step_l {A T b : M.Domain} (hA : Name_d M B A) (hT : Name_d M B T) (hb : M.mem b B)

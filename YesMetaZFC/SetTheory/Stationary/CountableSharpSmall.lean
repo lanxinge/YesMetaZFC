@@ -47,7 +47,7 @@ theorem cr_top_query_l (Z₀ : M.Models ZF) {ω η B T W σ δ r : M.Domain} (hw
   · rintro ⟨e,s,t,u,ee,cs,ct,cu,h⟩
     have eq := Z₀.1.eq_of_same_members e o (fun x => iff_of_false (ee x) (empty x))
     subst e
-    exact (read cs ct cu).mp h
+    balance [Iff.mp, read]
   · intro h
     obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M Z₀ ho ω
     obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M Z₀ ho δ
@@ -130,8 +130,8 @@ theorem cr_top_agree_l
   have lift := formula_image_l f fo (fun a b => (image_member_l f fi full (a := a) (b := b)).symm) φ ξ
   have core : Cr_sharp_d zX (k ω) A (k δ) (k r) ↔ Cr_sharp_d zY (k' ω') A' (k' δ') (k' r') := by
     have hs : Formula.satisfies ξ φ ↔ Cr_sharp_d zX (k ω) A (k δ) (k r) := cr_sharp_sat_l zX ξ ..
-    have ht : Formula.satisfies (image_env_l f ξ) φ ↔ Cr_sharp_d zY (f (k ω)) (f A) (f (k δ)) (f (k r)) :=
-      cr_sharp_sat_l zY (image_env_l f ξ) ..
+    have ht : Formula.satisfies (image_env_l f ξ) φ ↔ Cr_sharp_d zY (f (k ω)) (f A) (f (k δ)) (f (k r)) := by
+      balance [cr_sharp_sat_l]
     rw [fw,fd,fr,sameA] at ht
     exact hs.symm.trans (lift.trans ht)
   exact (cr_top_query_l ZM hw heights p n g k kg av).trans

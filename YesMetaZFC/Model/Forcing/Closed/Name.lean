@@ -44,7 +44,7 @@ theorem nchain_value_l {b p ω A T f t w} (hb : U b) (hp : U p)
     subst j
     have hst := hf.1.2 i s t his hjt
     subst t
-    exact qval_unique_l hsy htv
+    balance [qval_unique_l]
   have domain : (E).IsDomainOf J W F := by
     intro x
     change (x ∈ W ↔ ∃ y, Entry_d E x y F)
@@ -168,8 +168,8 @@ theorem nchain_bound_name_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC)
   let ξ := ((ρ.push q).push c).push s
   have hξ := push hs (push hcN (push hq hρ))
   have hArrow := (forces_all_l hZF.1 _ _ p).mp ((forces_all_l hZF.1 _ _ p).mp hall c hcN) s hs
-  have he : Forces_d M B R z (entry_m (.bound 1) .newest (.bound 3)) ξ p :=
-    (force_entry_l hZF.1 ξ p (.bound 1) .newest (.bound 3)).mpr hcs
+  have he : Forces_d M B R z (entry_m (.bound 1) .newest (.bound 3)) ξ p := by
+    balance [Iff.mpr, force_entry_l, hZF.1]
   exact (force_entry_l hZF.1 ξ p (.bound 2) .newest (.bound 4)).mp
     (forces_mp_l hZF.1 (forces_regular_l O hZF _ ξ hξ).1 (forces_regular_l O hZF _ ξ hξ)
       hp.1 hp.2.1 hArrow he)

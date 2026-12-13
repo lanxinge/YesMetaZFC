@@ -66,7 +66,7 @@ theorem It_system_d.same_l (k : M.Models KP) {B L Q G A p H R A' p' H' R' : M.Do
     have ⟨hx, hy⟩ := h.system.bound x y xy
     obtain_dep ⟨i, u, _, tag, _⟩ := (h.tags.nodes x).mp hx
     obtain_dep ⟨j, v, _, tag', _⟩ := (h.tags.nodes y).mp hy
-    exact (h'.arrows x y i j u v tag tag').mpr ((h.arrows x y i j u v tag tag').mp xy)
+    balance [Iff.mpr, h'.arrows, Iff.mp, h.arrows]
   exact ⟨same h h', same h' h⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

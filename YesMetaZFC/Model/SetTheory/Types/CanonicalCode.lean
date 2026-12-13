@@ -37,7 +37,7 @@ theorem sc_node_injective_l (hZF : M.Models ZF) {c d z} (h : Sc_node_d I c z) (g
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF hz hw
   obtain ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF ht hs
   have eq := I.unique hp hq; subst q
-  exact I.unique hc hd
+  balance [I.unique]
 
 theorem sc_node_exists_l (hZF : M.Models ZF) {ω P Q c} (hω : M.IsOmega ω)
     (hP : M.IsCartesianProduct I P ω ω) (hQ : M.IsCartesianProduct I Q ω P) (hc : M.mem c Q) :
@@ -46,7 +46,7 @@ theorem sc_node_exists_l (hZF : M.Models ZF) {ω P Q c} (hω : M.IsOmega ω)
   obtain_dep ⟨i, hi, j, hj, hp⟩ := (hP p).mp hp
   obtain_dep ⟨t, ht⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) i hi) (hω.members_areOrdinals (ZF.modelsKP hZF) j hj)
   obtain_dep ⟨z, hz⟩ := oc_pair_exists_l I hZF (hω.members_areOrdinals (ZF.modelsKP hZF) k hk) (oc_pair_types_l I hZF ht).2.2
-  exact_pack ⟨z, oc_pair_natural_l I hZF hω hk (oc_pair_natural_l I hZF hω hi hj ht) hz,
+  exact_pack ⟨z, by balance [oc_pair_natural_l] ,
     k, p, i, j, t, hc, hp, ht, hz⟩
 
 set_predicate Sc_rows_d / sc_rows_m (ω n F G) in M using I :=
@@ -76,7 +76,7 @@ theorem sc_rows_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hf :
       obtain_dep ⟨c, hc, hz⟩ := (sat i z).mp hz
       obtain_dep ⟨d, hd, hw⟩ := (sat i w).mp hw
       have eq := hf.2.1.2.1.2 i c d hc hd; subst d
-      exact sc_node_unique_l I hZF hz hw) (by
+      balance [sc_node_unique_l]) (by
         intro i z hi hz
         obtain_dep ⟨c, hc, hz⟩ := (sat i z).mp hz
         obtain_dep ⟨w, hw, hc'⟩ := total i hi c hc

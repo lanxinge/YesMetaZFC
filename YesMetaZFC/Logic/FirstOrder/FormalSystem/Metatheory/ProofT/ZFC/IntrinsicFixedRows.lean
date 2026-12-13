@@ -50,7 +50,7 @@ private theorem formula_code_at_of_equality
       formula_code_atₘ(depth, left) ↔ₘ
         formula_code_atₘ(depth, right) := by
     simpa [body] using! hIffRaw
-  exact FirstOrder.Derives.iff_elim_left hIff hLeft
+  balance [FirstOrder.Derives.iff_elim_left]
 
 private theorem successor_of_equality
     {T : SetTheory}
@@ -245,7 +245,7 @@ theorem fixed_sequence_condition :
         fixed_rows_from, fixed_sentences])
     (by
       intro index hIndex
-      exact fixed_row_instance index hIndex)
+      balance [fixed_row_instance])
 
 end IntrinsicFixedRows
 end ZFC

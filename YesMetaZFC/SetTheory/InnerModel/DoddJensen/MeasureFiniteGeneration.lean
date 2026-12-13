@@ -83,7 +83,7 @@ theorem app_image_l {n P D H F J P' D' H' F' J' : M.Domain}
     (by simp -implicitDefEqProofs [φ]) (ρ κ P D H F J) (ρ b P' D' H' F' J')
     (Fin.cases kb (Fin.cases nn (Fin.cases pp (Fin.cases dd (Fin.cases hh
       (Fin.cases ff (Fin.cases jj (fun l => l.elim0))))))))
-  exact (read b P' D' H' F' J').mp (test.mp ((read κ P D H F J).mpr tab))
+  balance [Iff.mp, read, (test.mp ((read κ P D H F J).mpr tab))]
 
 include hw so si sj op fq oq in
 theorem label_image_l {x y t : M.Domain} (rep : Dj_label_d Z ω κ X K i a p x t) (xy : Rd_entry_d x y f) :
@@ -215,7 +215,7 @@ theorem supported_l (zero : ∀ x, ¬ M.mem x o) (sj : Dj_at_d Q K V j b T W d S
     obtain_dep ⟨p, op⟩ := origin t.index (sub t.index ij)
     obtain_dep ⟨u, rep⟩ := (sat t.index).mp (ih t.index ij) a t.carrier N t.code t.rel p si op x
       ((access.inject t).1.input_mem_of_pairMember xy)
-    exact ⟨u, h.label_image_l Z hw so si sj op fq oq rep xy⟩
+    exact ⟨u, by balance [h.label_image_l]⟩
 
 end Dj_history_d
 end YesMetaZFC.SetTheory.InnerModel

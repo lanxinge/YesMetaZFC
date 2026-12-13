@@ -95,7 +95,7 @@ theorem cl_tape_successor_next_l {ω Ω z E S G k r s β b F' N' J' V C H j U : 
     have sub : M.MemberSubset (a 0) (v 0) := fun x hx => ((before.1 x).mp hx).elim
       (tape.1.1.transitive i hi x) (fun same => (K.1.eq_of_same_members x i same).symm ▸ hi)
     have old := cl_stage_prefix_native_iff_l.mp (oldPre i y t iy a b c slot)
-    exact cl_stage_prefix_native_iff_l.mpr (old.trans_kp_l K pre sub before.2.1.2.1 run.2.1 run.2.2.2.1))
+    balance [cl_stage_prefix_native_iff_l.mpr, old.trans_kp_l, before.2.1.2.1, run.2.1, run.2.2.2.1])
   obtain_dep ⟨G',tape',cut,edge⟩ := cl_recursive_append_l K tape hη step
   exact_pack ⟨G',r',s',v',_,hη,step,tape',cut,edge,slot,rfl,zj⟩
 

@@ -110,8 +110,8 @@ theorem Tg_raw_reply_transport_d.input_l
   have rv := (rr_rank_native_l I mt.2.1 hZ lp Vp).mp common.right_rank
   have cap (x : Zn.Domain) (hx : Zn.mem x lp) : Zn.mem x (ι'.bound 24).val :=
     Eq.mpr (congrArg (fun a : Zn.Domain => Zn.mem x a) (equal 3)) (transport.bound x.val hx)
-  have belowδ : Zn.mem lp (ι'.bound 5).val := ordinal_down_l hZ
-    (v_ordinal_l (kp_pair_l hZ) rv) regularδ.isCardinal.1 cap boundδ
+  have belowδ : Zn.mem lp (ι'.bound 5).val := by
+    balance [ordinal_down_l, v_ordinal_l, regularδ.isCardinal.1]
   have member : Zn.mem lp Cp := fz.transitive (ι'.bound 5).val (ι'.bound 5).property lp belowδ
   have ordinal : Rr_truth_d I Z T (KP.ord0_m .newest) (fun _ : Fin 1 => (ι'.bound 24).val.val) :=
     (rr_truth_native_l I mt.2.1 (KP.ord0_m .newest) (by simp -implicitDefEqProofs)
@@ -138,8 +138,8 @@ theorem Tg_raw_reply_transport_d.input_l
   let fields : Fin 11 → Term 54 := fun i => [.bound 16,.bound 17,.bound 23,.bound 24,.bound 15,
     .bound 14,.bound 13,.bound 12,.bound 2,.bound 1,.bound 0].get i
   let sourceEnv := Definitional.Env.substitute ρ fields
-  have sourceLanguage : Formula.satisfies sourceEnv tg_reply_language0_m :=
-    (Formula.satisfies_bind ρ fields tg_reply_language0_m).mp body.2.2.2.2.2.2.2.2.2.1
+  have sourceLanguage : Formula.satisfies sourceEnv tg_reply_language0_m := by
+    balance [Iff.mp, Formula.satisfies_bind, body.2.2.2.2.2.2.2.2.2.1]
   obtain_dep ⟨finiteN,limitτ,rankA,constantsA,poolA⟩ :=
     tg_reply_domain_read_l sourceZF sourceRank fy nd sourceEnv (Subtype.ext hwρ) sourceLanguage
   have hτU := KP.v_ordinal_subset_l hY ru (ρ.bound 15).val hτL

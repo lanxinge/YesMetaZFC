@@ -205,7 +205,7 @@ theorem rt_predicate_ultra_l (hZF : M.Models ZF) {X R D t P V : M.Domain}
   · intro A B hA hB ab
     obtain_dep ⟨a, hau, trA⟩ := (spec A).mp hA
     obtain_dep ⟨b, bd, trB⟩ := normalize B hB
-    exact (spec B).mpr ⟨b, up a b hau (reflect (bounded a hau) trA trB ab) bd, trB⟩
+    exact (spec B).mpr ⟨b, by balance [up, reflect, bounded] , trB⟩
   · intro A hA
     obtain_dep ⟨a, hau, trace⟩ := (spec A).mp hA
     obtain_dep ⟨x, hx⟩ := proper a hau

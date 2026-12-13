@@ -81,7 +81,7 @@ theorem Fe_collapse_d.predecessors_l {ω : M.Domain}
   · intro yx
     obtain_dep ⟨r,_,ry⟩ := fe_collapse_backward_l hZF order generic quot iso carrier image
       (iso.transitive x (h.target_l hZF order generic iso) y yx)
-    exact ⟨r,(ry.member_l hZF order generic quot iso h).mpr yx,ry⟩
+    exact ⟨r,by balance [Iff.mpr, ry.member_l] ,ry⟩
   · rintro ⟨r,rp,ry⟩
     balance [Iff.mp, ry.member_l]
 

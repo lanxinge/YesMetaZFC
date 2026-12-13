@@ -53,7 +53,7 @@ theorem Td_retag_d.image_l {ω A S U V e o T U' V' : M.Domain}
   refine ⟨⟨j r.P,j r.Y,j r.F,j r.P',j r.Y',j r.F',j r.f,
     image_product_l j inj full r.pair,image_product_l j inj full r.triple,
     image_product_l j inj full r.pair',image_product_l j inj full r.triple',
-    image_fseq_l hM hN j inj full hw hw' r.space,image_fseq_l hM hN j inj full hw hw' r.space',
+    by balance [image_fseq_l, r.space] ,by balance [image_fseq_l, r.space'] ,
     image_tree_l j inj full r.source,bij,?_,
     image_tree_pullback_l hM hN j inj full r.map.1.1 r.space' r.pull,row r.left,row r.right⟩⟩
   intro x y
@@ -163,7 +163,7 @@ theorem Td_retag_d.projection_l {ω A S U V e o T U' V' X x : M.Domain}
     (fn0_function_l (ZF.modelsKP hZF) fa) (fn0_function_l (ZF.modelsKP hZF) fb)
   have recode := td_tag_join_l hZF r.map.1.1 r.decode input fa fb fq left right join joined
   exact_pack ⟨t,a,b,fa,cover onto,fb,join.typed_l hZF input fa fb r.pair r.triple,
-    (r.branch_l hZF hw (fn0_function_l (ZF.modelsKP hZF) fq) recode).mp branch,join⟩
+    by balance [Iff.mp, r.branch_l, fn0_function_l, ZF.modelsKP] ,join⟩
 
 end YesMetaZFC.SetTheory.Internal
 

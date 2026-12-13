@@ -31,7 +31,7 @@ private theorem rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
         refine ((cut x).trans (and_congr_right fun _ => read x)).trans ⟨And.right,fun hx => ⟨?_,hx⟩⟩
         rcases hx with rfl | ⟨y,ya,h⟩
         · exact aT
-        · exact h T tr (tr a aT y ya)
+        · balance [h, tr]
       have trans : M.TransitiveSet D := by
         intro x xD y yx
         apply (spec y).mpr
@@ -45,7 +45,7 @@ private theorem rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
     · exact aT
     · induction p with
       | single h => balance [tr]
-      | tail _ h ih => exact ih (tr _ aT _ h)
+      | tail _ h ih => balance [ih, tr]
 
 /-- 给定集合上存在满射到序数的秩，严格降低所有成员路径的秩。 -/
 theorem kp_set_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
@@ -87,7 +87,7 @@ theorem kp_set_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
         · obtain_dep ⟨y,hy,yx⟩ := h
           exact ih y ((rel y x).mp yx).2.2 hy
         · exact ⟨x,hx,fun a ha hax => h ⟨a,ha,hax⟩⟩
-    exact minimal x hx
+    balance [minimal]
   obtain_dep ⟨θ,F,fn,graph,range,trans⟩ := wc_collapse_l K sep well
   have dec {a b ξ η} (aξ : Rd_entry_d a ξ F) (bη : Rd_entry_d b η F)
       (ab : Relation.TransGen M.mem a b) : M.mem ξ η :=
@@ -101,10 +101,10 @@ theorem kp_set_membership_rank_l (K : M.Models KP) (sep : Sep_schema_d M)
       · intro y yβ z zy
         obtain_dep ⟨a,_,ax,ay⟩ := lower y yβ
         obtain_dep ⟨b,_,ba,bz⟩ := ((graph.2 a y ay).2.2 z).mp zy
-        exact dec bz xβ (((rel b a).mp ba).2.2.trans ((rel a x).mp ax).2.2)
+        balance [dec, (((rel b a).mp ba).2.2.trans ((rel a x).mp ax).2.2)]
       · intro y yβ
         obtain_dep ⟨a,_,ax,ay⟩ := lower y yβ
-        exact ih a ((rel a x).mp ax).2.2 y ay
+        balance [ih, ((rel a x).mp ax).2.2]
   exact_pack ⟨θ,F,KP.ordinal_of_transitive_l K trans (fun β h =>
     ((range β).mp h).elim fun x xβ => ord x β xβ),fn,fun β h => by
       obtain ⟨x,xβ⟩ := (range β).mp h

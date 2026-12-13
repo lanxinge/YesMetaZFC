@@ -60,7 +60,7 @@ theorem rk_mem_l (hZF : M.Models ZF) {x α β V} (hx : Rk_d I x α) (hV : V_d I 
 theorem rk_member_l (hZF : M.Models ZF) {x y α β} (hx : Rk_d I x α) (hy : Rk_d I y β)
     (hxy : M.mem x y) : M.mem α β := by
   obtain_dep ⟨V, hV, hyV, _⟩ := hy
-  exact (rk_mem_l I hZF hx hV).mp (hyV x hxy)
+  balance [Iff.mp, rk_mem_l, hyV]
 
 end ZF
 end YesMetaZFC.SetTheory

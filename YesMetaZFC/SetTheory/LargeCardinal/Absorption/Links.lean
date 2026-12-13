@@ -324,7 +324,7 @@ theorem ab_history_function_l (hZF : M.Models ZF) {ω P F : M.Domain}
   obtain_dep ⟨D,range⟩ := ZF.exists_functionalImage hZF φ ρ ω total unique
   obtain_dep ⟨H,function,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF (kp_pair_l (ZF.modelsKP hZF))
     φ ρ total (fun i _ => unique i) (fun i s hi hs => (range s).mpr ⟨i,hi,hs⟩)
-  refine ⟨D,H,fn0_of_function_l (ZF.modelsKP hZF) function,fun i s => (graph i s).trans ?_⟩
+  refine ⟨D,H,by balance [fn0_of_function_l] ,fun i s => (graph i s).trans ?_⟩
   exact ⟨fun h => (read i s).mp h.2,fun h => ⟨fn.input_mem_of_pairMember h.choose_spec.1,(read i s).mpr h⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -486,8 +486,8 @@ theorem Ab_relative_d.outer_l {ω cY Y S i x r : (smdl_structure_l I (R := R) mo
   have count := image_injection_l (M := N) (N := M) (hEN := hZF.1) (hPN := KP.exists_pair (ZF.modelsKP hZF)) Subtype.val inj full fn
   have theory := image_zc_model_l (M := N) (N := M) Subtype.val inj full native hZF hw hΩ frame.theory
   have ret := image_smap_l (M := N) (N := M) Subtype.val inj full native hZF hw hΩ frame.model.1 target.1 frame.returns
-  exact_pack ⟨fun k => (v k).val,tuple.image_l Subtype.val full,congrArg Subtype.val index,congrArg Subtype.val real,
-    source,image_transitive_l (M := N) (N := M) Subtype.val full frame.transitive,⟨f.val,count⟩,theory,ret⟩
+  exact_pack ⟨fun k => (v k).val,by balance [tuple.image_l] ,congrArg Subtype.val index,congrArg Subtype.val real,
+    source,by balance [image_transitive_l, Subtype.val, frame.transitive] ,⟨f.val,count⟩,theory,ret⟩
 
 /-- 相邻记录的原根边与返回复合在外层成立，旧滤子前缀和固定条件仍为原集合。 -/
 theorem Ab_relative_step_d.outer_l
@@ -521,7 +521,7 @@ theorem Ab_relative_step_d.outer_l
   have square := step.square.image_l Subtype.val inj full step.map.1.1.1.1 dest.queue.frame.returns.1.1.1.1
   have successor := image_successor_l (hEN := hZF.1) Subtype.val inj full native.1 step.stage
   have keep := image_restriction_l native hZF Subtype.val inj full dest.queue.frame.function.1 step.keep
-  refine_pack ⟨(fun k => (v k).val),(fun k => (w k).val),j.val,K.val,vr.image_l Subtype.val full,ws.image_l Subtype.val full,
+  refine_pack ⟨(fun k => (v k).val),(fun k => (w k).val),j.val,K.val,by balance [vr.image_l] ,by balance [ws.image_l] ,
     map,ret,square,successor,keep,(entry (v 7) K (w 10)).mp step.last,
     (entry (v 4) (w 4) j).mp step.alphabet,(entry (v 5) (w 5) j).mp step.product,
     (entry (v 6) (w 6) j).mp step.order,(entry (v 8) (v 8) j).mp step.fixed,?_⟩
@@ -590,7 +590,7 @@ theorem Ab_run_d.columns_l {J : kpair_convention_l.Interpretation M} (hE : Exten
     ((Formula.satisfies_extensionalEq_iff_eq ext τ (b 14) (g (.bound 4))).mp body.2.2.1)
   have entries {a b f : N.Domain} (edge : Rd_entry_d a b f) : Rd_entry_d a.val b.val f.val := by
     obtain_dep ⟨q,pair,mem⟩ := edge
-    exact ⟨q.val,image_kpair_l (M := N) (N := M) Subtype.val full pair,
+    exact ⟨q.val,by balance [image_kpair_l] ,
       (smem_member_l J model.1 model.2 q f).mp mem⟩
   have code : Rd_entry_d (v 14) (v 0) (v 23) := by
     simpa only [b,τ,Term.eval_bound,Fin.addCases_left] using!
@@ -600,7 +600,7 @@ theorem Ab_run_d.columns_l {J : kpair_convention_l.Interpretation M} (hE : Exten
       (rd_entry0_sat_l ext τ (b 14) (b 3) (b 25)).mp body.2.1.2.2.2
   have stage : N.SuccessorOf (v 7) (v 14) :=
     (Formula.satisfies_isSuccessor_iff τ (b 7) (b 14)).mp body.2.1.1.2.2.1
-  exact ⟨fun k => (v k).val,tuple.image_l Subtype.val full,index ▸ entries code,index ▸ entries ret,
+  exact ⟨fun k => (v k).val,by balance [tuple.image_l] ,index ▸ entries code,index ▸ entries ret,
     index ▸ image_successor_l (M := N) (N := M) (hEN := hE) Subtype.val
       (fun _ _ eq => Subtype.ext eq) full ext stage⟩
 
@@ -659,7 +659,7 @@ theorem Ab_run_d.stage_reals_l {c P R : M.Domain} (model : Smem_d I c P R) (tran
   have ext := smem_ext_l I model.1 model.2 trans hZF.1
   have full := smem_full_l I model trans
   intro x
-  refine ⟨fun real => (space x).mpr ⟨run.stage_real_inside_l hZF trans real,real.1⟩,fun hx => ?_⟩
+  refine ⟨fun real => (space x).mpr ⟨by balance [run.stage_real_inside_l] ,real.1⟩,fun hx => ?_⟩
   obtain_dep ⟨i,r,hi,ir,row⟩ := run.cover x ((space x).mp hx).1 ((space x).mp hx).2
   let i₀ : N.Domain := ⟨i,trans ω.val ω.property i hi⟩
   let r₀ : N.Domain := ⟨r,(run.function.bound_l ir).2⟩
@@ -743,7 +743,7 @@ theorem ab_test_l (hZFC : M.Models ZFC) {ω X G c R : M.Domain} (hw : M.IsOmega 
   have tt : M.TransitiveSet T := by
     intro a ha b hb
     rcases (union a).mp ha with ha | ha
-    · exact xt b (trans a ha b hb)
+    · balance [xt, trans]
     · obtain ⟨i,rfl⟩ := (points a).mp ha
       exact xt b (sub i b hb)
   obtain_dep ⟨α,V,d,S,P,b,U,π,hull⟩ := rf_hull_l hZFC hw tt small (ab_test_queries_l φ hc ++ extra) v
@@ -808,8 +808,8 @@ theorem ab_record_timing_l (hE : Extensional M) {n} (ρ : Env M n) (ω cY Y S i 
       (Formula.satisfies_mem_iff τ (b 21) (b 19)).mp task.2.2.2.2.2.1
   have done : v 7 = v 20 → M.mem (v 21) (v 11) := by
     intro eq
-    have eq' : Formula.satisfies τ (Formula.extensionalEq (b 7) (b 20)) :=
-      (Formula.satisfies_extensionalEq_iff_eq hE τ (b 7) (b 20)).mpr (by simpa only [b,τ,Term.eval_bound,Fin.addCases_left] using eq)
+    have eq' : Formula.satisfies τ (Formula.extensionalEq (b 7) (b 20)) := by
+      balance [Iff.mpr, Formula.satisfies_extensionalEq_iff_eq, b]
     exact (body.2.1.1.2.2.2.2.2.2.2 eq').2
   exact ⟨v,tuple,index ▸ ⟨rfl,stage,cursor,endpoint,bound,remaining _ stage.predecessor_mem,hit,done⟩⟩
 
@@ -855,11 +855,11 @@ theorem Ab_run_d.timing_l {ω cY Y S : (smdl_structure_l J (R := R) model.1.2.1)
   let x₀ : N.Domain := ⟨x,hx⟩
   obtain_dep ⟨v,tuple,timing⟩ := ab_record_timing_l ext _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
     ((ab_relative_read_l J model trans ω cY Y S i₀ x₀ r₀).mp row)
-  exact_pack ⟨fun k => (v k).val,tuple.image_l Subtype.val full,
+  exact_pack ⟨fun k => (v k).val,by balance [tuple.image_l] ,
     congrArg Subtype.val timing.index,
-    image_successor_l (M := N) (N := M) (hEN := hE) Subtype.val inj full ext timing.stage,
+    by balance [image_successor_l, Subtype.val, timing.stage] ,
     mem.mpr timing.cursor,mem.mpr timing.endpoint,
-    (image_subset_iff_l (M := N) (N := M) Subtype.val inj full).mpr timing.bound,
+    by balance [Iff.mpr, image_subset_iff_l, timing.bound] ,
     mem.mpr timing.future,mem.mpr timing.hit,fun eq => mem.mpr (timing.done (Subtype.ext eq))⟩
 
 theorem Ab_run_d.clock_step_l {ω cY Y S : (smdl_structure_l J (R := R) model.1.2.1).Domain}
@@ -884,7 +884,7 @@ theorem Ab_run_d.clock_step_l {ω cY Y S : (smdl_structure_l J (R := R) model.1.
   · exact Or.inl ⟨(image_member_l (M := N) (N := M) Subtype.val inj full).mpr active,
       congrArg Subtype.val ek,congrArg Subtype.val em⟩
   · exact Or.inr ⟨congrArg Subtype.val done,
-      image_successor_l (M := N) (N := M) (hEN := hE) Subtype.val inj full ext next⟩
+      by balance [image_successor_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -966,12 +966,12 @@ theorem Ab_run_d.step_links_l {J : kpair_convention_l.Interpretation M} (hE : Ex
     ((ab_relative_step_read_l J model trans ω r₀ s₀ x₀).mp step)
   have entries {x y F : N.Domain} (edge : Rd_entry_d x y F) : Rd_entry_d x.val y.val F.val := by
     obtain_dep ⟨p,pair,hp⟩ := edge
-    exact ⟨p.val,image_kpair_l (M := N) (N := M) Subtype.val full pair,(smem_member_l J model.1 model.2 p F).mp hp⟩
+    exact ⟨p.val,by balance [image_kpair_l] ,(smem_member_l J model.1 model.2 p F).mp hp⟩
   have ea := rt_tuple_inj_l (ar.image_l Subtype.val full) vr
   have eb := rt_tuple_inj_l (bs.image_l Subtype.val full) ws
   have edge' : It_map_d (w 24) (v 14) (v 7) f.val := by
     obtain_dep ⟨p,pair,pf⟩ := edge
-    exact ea ▸ eb ▸ ⟨p.val,image_kpair_l (M := N) (N := M) Subtype.val full pair,entries pf⟩
+    exact ea ▸ eb ▸ ⟨p.val,by balance [image_kpair_l] ,entries pf⟩
   obtain_dep ⟨z,zr,timing⟩ := run.timing_l hE model trans ir
   have timing := rt_tuple_inj_l zr vr ▸ timing
   have entry (x y F : N.Domain) : Rd_entry_d x y F ↔ Rd_entry_d x.val y.val F.val := by
@@ -1014,7 +1014,7 @@ theorem Ab_run_d.step_links_l {J : kpair_convention_l.Interpretation M} (hE : Ex
       let p₀ : N.Domain := ⟨p,(bounds pZ).1⟩
       let Z₀ : N.Domain := ⟨Z,(bounds pZ).2⟩
       obtain_dep ⟨i,l,x,pair,hl,choice,xZ⟩ := (table p₀ Z₀).mp ((entry p₀ Z₀ (b 17)).mpr pZ)
-      refine_pack ⟨i.val,l.val,x.val,image_kpair_l (M := N) (N := M) Subtype.val full pair,
+      refine_pack ⟨i.val,l.val,x.val,by balance [image_kpair_l] ,
         (smem_member_l J model.1 model.2 l ω).mp hl,?_,entries xZ⟩
       exact choice.elim (fun h => Or.inl ⟨(smem_member_l J model.1 model.2 i (a 14)).mp h.1,entries h.2⟩)
         (fun h => Or.inr ⟨congrArg Subtype.val h.1,entries h.2⟩)
@@ -1024,8 +1024,8 @@ theorem Ab_run_d.step_links_l {J : kpair_convention_l.Interpretation M} (hE : Ex
         exact choice.elim (fun h => (succ i).mpr (Or.inl (ai ▸ h.1)))
           (fun h => (h.1.trans ai).symm ▸ succ.predecessor_mem)
       let ξ : Env M 3 := ⟨fun k => [p,i,l].get k,fun _ => p⟩
-      have code : J.Codes p i l := (J.realizes ξ (.bound 0) (.bound 1) (.bound 2)).mp
-        ((kpair_sat_l M hE ξ (.bound 0) (.bound 1) (.bound 2)).mpr pair)
+      have code : J.Codes p i l := by
+        balance [Iff.mp, J.realizes, ((kpair_sat_l M hE ξ (.bound 0) (.bound 1) (.bound 2)).mpr pair)]
       obtain_dep ⟨z,_,pz⟩ := fn.2.1 p ((prod p).mpr ⟨i,hi,l,hl,code⟩)
       let p₀ : N.Domain := ⟨p,(bounds pz).1⟩
       have coords := pair.mem_l M trans p₀.property

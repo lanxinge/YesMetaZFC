@@ -131,7 +131,7 @@ theorem kq_join_graph_l {ω L J N o F : M.Domain} (hw : M.IsOmega ω) (ow : M.me
       subst m
       exact fv.ext_l Z.1 fv' fun k kn => by
         obtain_dep ⟨d,dw,kd⟩ := fv.2.1 k kn
-        exact ⟨d,kd,(cv' k kn d dw).mpr ((cv k kn d dw).mp kd)⟩)
+        exact ⟨d,kd,by balance [Iff.mpr, cv', Iff.mp, cv]⟩)
     (fun u v _ hv => by
       obtain_dep ⟨n,nw,_,fv,_⟩ := (sat u v).mp hv
       exact (space v).mpr ⟨n,nw,fn0_function_l K fv⟩)

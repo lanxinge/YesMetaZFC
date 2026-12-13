@@ -26,7 +26,7 @@ theorem rel_ultra_pull_onto_l (hE : Extensional M) {D E P Q U V t : M.Domain}
     constructor
     · intro inc s sb
       obtain_dep ⟨_,x,xa,sx⟩ := (p s).mp sb
-      exact (q.value_l ft sx).mpr (inc x xa)
+      balance [Iff.mpr, q.value_l, inc]
     · intro inc x xa
       obtain ⟨s,sx⟩ := onto x (bounds A AP x xa)
       exact (q.value_l ft sx).mp (inc s ((p.value_l ft sx).mpr xa))
@@ -75,7 +75,7 @@ theorem rel_ultra_pull_onto_l (hE : Extensional M) {D E P Q U V t : M.Domain}
   · intro A C AU CP inc
     obtain_dep ⟨B,BV,ab⟩ := toV AU
     obtain_dep ⟨F,FQ,cf⟩ := pulls C CP
-    exact (law C F CP cf).mpr (h.upward B F BV FQ ((subset (sub A AU) ab cf).mp inc))
+    balance [Iff.mpr, law, (h.upward B F BV FQ ((subset (sub A AU) ab cf).mp inc))]
   · intro A AU
     obtain_dep ⟨B,BV,ab⟩ := toV AU
     obtain ⟨s,sb⟩ := h.proper B BV

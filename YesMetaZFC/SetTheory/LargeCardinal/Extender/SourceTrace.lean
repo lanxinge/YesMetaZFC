@@ -29,7 +29,7 @@ theorem eb_trace_read_l {ω κ K L X R F J O Z A p T S q c C W d N V e B R₀ U�
   obtain_dep ⟨H₀, fv, hH₀⟩ := value
   have fx := ff.retarget_l (fun s x hsx => (rd_entry_transitive_l source.transitive hfX hsx).2)
   have finite x k (hk : M.mem k ω) (hx : Fn0_d k κ x) : M.mem x K :=
-    ((source.finite_l (ZF.modelsKP hZF)) x).mpr ⟨k, hk, fn0_function_l (ZF.modelsKP hZF) hx⟩
+    ((source.finite_l (ZF.modelsKP hZF)) x).mpr ⟨k, hk, by balance [fn0_function_l]⟩
   constructor
   · rintro ⟨c₀, hcJ, U, _, hcU, P, hPU, m', _, n', _, l, hl, r, _, v, _, hr, hv, hc, hct, hca, point⟩
     have em := hct.1.domain_eq_l hZF.1 ht
@@ -117,8 +117,7 @@ theorem ep_source_trace_l {ω κ K L X R F J O Z A p T S q c C W d N V e n m D E
     ∃ B', M.mem B' X ∧ ∀ t, M.mem t B' ↔ Fn0_d m L t ∧ M.mem t H := by
   obtain_dep ⟨B, hB, trace⟩ := eb_trace_l hZF source hL hF system.indices
     (value.elim fun _ h => h.1.index_l hZF system limit) hm hE hfX ff
-  exact ⟨B, hB, trace.read_l hZFC source family coherent system limit model hN target he fixed
-    hn hm ha hd hE hfX value⟩
+  exact ⟨B, hB, by balance [trace.read_l]⟩
 
 /-- 自身源拥有扩展器时，超幂中支撑范围内的子集仍属于原源。 -/
 theorem ep_set_source_l {ω κ K L X R F J O Z A p T S q c C W d N V e m B : M.Domain}

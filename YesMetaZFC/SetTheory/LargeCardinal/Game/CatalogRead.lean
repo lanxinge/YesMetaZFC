@@ -62,7 +62,7 @@ theorem tg_program_catalog_l {ω : M.Domain} (hω : M.IsOmega ω) :
   obtain_dep ⟨Γ, fn, all⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := ω) (Y := H) (fun n hn => by
     obtain_dep ⟨r, hr, packet⟩ := tg_program_packet_exists_l hZFC hω hH hn
     exact ⟨r, hr, (sat n r).mpr packet⟩)
-  refine ⟨H, Γ, hH, ⟨fn0_of_function_l (ZF.modelsKP hZF) fn, fun n r hr => (sat n r).mp (all n r hr)⟩, ?_⟩
+  refine ⟨H, Γ, hH, ⟨by balance [fn0_of_function_l] , fun n r hr => (sat n r).mp (all n r hr)⟩, ?_⟩
   intro p hp
   obtain_dep ⟨n, r, pair⟩ := fn.1.1 p hp
   have entry : Rd_entry_d n r Γ := ⟨p, pair, hp⟩
@@ -144,7 +144,7 @@ theorem tg_query_request_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω κ k s
     Formula.satisfies ρ (tg_query_request_m ω κ k s t) ↔
       Tg_query_request_d hZF (ω.eval ρ) (κ.eval ρ) (k.eval ρ) (s.eval ρ) (t.eval ρ) := by
   rw [tg_query_request_m, Formula.satisfies_bind]
-  exact tg_query_request0_read_l hZF _
+  balance [tg_query_request0_read_l]
 
 
 
@@ -250,7 +250,7 @@ theorem tg_query_catalog_l {ω e δ X : M.Domain} (hω : M.IsOmega ω) (he : ∀
       obtain_dep ⟨c, hc, packet⟩ := tg_query_packet_exists_l hZFC hω he hδ hwδ hX hk request
       exact ⟨c, hc, (sat x c).mpr (Or.inl ⟨κ, k, s, t, code, hk, request, packet⟩)⟩
     · exact ⟨e, heX, (sat x e).mpr (Or.inr ⟨key, rfl⟩)⟩)
-  refine ⟨Γ, ⟨fn0_of_function_l (ZF.modelsKP hZF) fn, fun κ k s t x c code hk request entry => ?_⟩, ?_⟩
+  refine ⟨Γ, ⟨by balance [fn0_of_function_l] , fun κ k s t x c code hk request entry => ?_⟩, ?_⟩
   · rcases (sat x c).mp (all x c entry) with ⟨κ', k', s', t', code', _, _, packet⟩ | invalid
     · obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := code'.unique_l code
       exact packet

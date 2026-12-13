@@ -160,11 +160,11 @@ theorem l_model_kp_l (hM : M.Models KPi) : (l_model_l hM).Models KP := by
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ.toUnarySchema)).mpr
     intro b
-    exact (Axioms.Schema.separation_sat_iff_d ⟨b, f⟩ φ.toUnarySchema).mpr (l_model_separation_l hM φ ⟨b, f⟩)
+    balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, l_model_separation_l]
   | collection φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ.toBinarySchema)).mpr
     intro b
-    exact (Axioms.Schema.collection_sat_iff_d ⟨b, f⟩ φ.toBinarySchema).mpr (l_model_collection_l hM φ ⟨b, f⟩)
+    balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, l_model_collection_l]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Model

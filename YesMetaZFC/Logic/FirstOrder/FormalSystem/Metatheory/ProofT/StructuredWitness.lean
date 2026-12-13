@@ -80,10 +80,7 @@ theorem witness_sequences
   have hSequence :=
     P.sequence_inversion.proof_unique sequence formulaCode rows
       hProofCondition hFormulaCode
-  have hCertificates :=
-    P.sequence_inversion.nat_unique certificates certificateCode tokens
-      hCertificateCondition hCertificateCode
-  balance [FirstOrder.Derives.conj_intro]
+  balance [FirstOrder.Derives.conj_intro, P.sequence_inversion.nat_unique]
 
 end StructuredWitness
 end ProofT

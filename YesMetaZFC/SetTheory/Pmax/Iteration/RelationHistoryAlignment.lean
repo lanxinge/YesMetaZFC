@@ -66,14 +66,14 @@ theorem il_input_arrow_align_l {ω γ T Q G α β T' Q' G' : M.Domain}
     obtain_dep ⟨hj,ij⟩ := (order i j).mp (next.map_bound_l Z h)
     refine ⟨hj,?_⟩
     rcases (succ j).mp hj with lt | eq
-    · exact (old i j f lt).mp h
+    · balance [Iff.mp, old]
     · have e := Z.1.eq_of_same_members j α eq
       subst j
       obtain_dep ⟨g,hg⟩ := fixed.map_l Z ij
       exact final i g f hg h ▸ hg
   · rintro ⟨hj,h⟩
     rcases (succ j).mp hj with lt | eq
-    · exact (old i j f lt).mpr h
+    · balance [Iff.mpr, old]
     · have e := Z.1.eq_of_same_members j α eq
       subst j
       obtain_dep ⟨g,hg⟩ := next.map_l Z ((order i α).mpr ⟨hj,fixed.map_bound_l Z h⟩)
@@ -118,7 +118,7 @@ theorem il_input_append_align_l {ω γ T Q G α β U A U' A' B' H c : M.Domain}
       · have e := Z.1.eq_of_same_members i α p
         subst i
         exact (new α x).mpr (.inr ⟨rfl,fixed.model_function.2 α x c h ac⟩)
-  exact_pack ⟨U',A',B',next,seq,order,models,il_input_arrow_align_l Z fixed next ha s order models old legs⟩
+  exact_pack ⟨U',A',B',next,seq,order,models,by balance [il_input_arrow_align_l]⟩
 
 /-- 由固定输入中的原腿追加极限记录。小行仍是原图的逐项限制，大行保留全部原始极限覆盖。 -/
 theorem il_input_append_limit_l {ω γ T Q G α H : M.Domain}
@@ -140,8 +140,8 @@ theorem il_input_append_limit_l {ω γ T Q G α H : M.Domain}
     · have e := Z.1.eq_of_same_members i j e
       subst j
       exact .inl (small.order.refl i hi)
-    · exact .inl ((ord i j).mpr ⟨hj,linear i j (fixed.order.ordinal.transitive α ha j hj) lt⟩)
-    · exact .inr ((ord j i).mpr ⟨hi,linear j i (fixed.order.ordinal.transitive α ha i hi) gt⟩)
+    · exact .inl ((ord i j).mpr ⟨hj,by balance [linear, fixed.order.ordinal.transitive]⟩)
+    · exact .inr ((ord j i).mpr ⟨hi,by balance [linear, fixed.order.ordinal.transitive]⟩)
   obtain_dep ⟨c,X,R,ac,mx⟩ := fixed.model_l Z ha
   obtain_dep ⟨P,cone,legs⟩ := il_input_limit_l Z fixed linear limits ha lim ac mx
     (fun i x h => ((mdl i x).mp h).2) (fun i j f h => ((maps i j f).mp h).2)
@@ -157,7 +157,7 @@ theorem il_input_append_limit_l {ω γ T Q G α H : M.Domain}
     obtain_dep ⟨g,ig⟩ := fixed.map_l Z (fixed.order.refl i iγ)
     obtain_dep ⟨t,it⟩ := fixed.map_l Z (linear i α ha hi)
     exact_pack ⟨i,g,t,hi,ig,it,(arrows i α t).mpr (.inr ⟨rfl,.inr ((legs i t).mpr ⟨hi,it⟩)⟩)⟩
-  exact_pack ⟨H',r,v,code,s,il_input_append_align_l Z fixed frame.small linear ha s ac seq' ord mdl out rows old shared,
+  exact_pack ⟨H',r,v,code,s,by balance [il_input_append_align_l, frame.small] ,
     entries,d,Y,W,ad,my,cover⟩
 
 /-- 原输入的第一行和根成员截面相同。根记录中的两张小图恰为该输入的长度一前缀。 -/

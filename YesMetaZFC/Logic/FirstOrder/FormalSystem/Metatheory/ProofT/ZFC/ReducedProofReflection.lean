@@ -36,8 +36,8 @@ private theorem naturalMatrix_split (graph : Delta0ProofGraph) (conclusion : Set
   rfl
 
 theorem proofMatrix_split (φ : SetSentence) :
-    proofMatrix φ = .conj InternalNumeralReflection.naturalBody (verificationMatrix φ) :=
-  naturalMatrix_split ReducedProofPresentation.presentation.graph _
+    proofMatrix φ = .conj InternalNumeralReflection.naturalBody (verificationMatrix φ) := by
+  balance [naturalMatrix_split]
 
 /-- 重新封闭后逐字恢复当前普通可证明性句子。 -/
 theorem proofMatrix_exists (φ : SetSentence) :

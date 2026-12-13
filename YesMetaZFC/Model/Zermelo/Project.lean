@@ -61,18 +61,18 @@ theorem value_congr {s n} (φ : Project.Formula s n) {ρ τ : PEnv.{u} n} (h : P
     value φ ρ ↔ value φ τ := by
   induction φ with
   | falsum | truth => exact Iff.rfl
-  | mem t t' => exact V.mem_congr (h t) (h t')
+  | mem t t' => balance [V.mem_congr, h]
   | atom r _ ts =>
     cases r with
-    | extensionalEq => exact V.eq_congr (h (ts 0)) (h (ts 1))
+    | extensionalEq => balance [V.eq_congr, h, ts]
     | subset =>
       exact ⟨fun k x hx => (V.mem_right (h (ts 1))).mp (k x ((V.mem_right (h (ts 0))).mpr hx)),
         fun k x hx => (V.mem_right (h (ts 1))).mpr (k x ((V.mem_right (h (ts 0))).mp hx))⟩
   | neg _ ih => exact not_congr (ih h)
   | conj _ _ ih ik => exact and_congr (ih h) (ik h)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih h) (ik h))
-  | imp _ _ ih ik => exact imp_congr (ih h) (ik h)
-  | iff _ _ ih ik => exact st_iff_congr (ih h) (ik h)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE _ ih =>
     exact ⟨fun k x => (ih (penv_push h (V.eq_refl x))).mp (k x),
       fun k x => (ih (penv_push h (V.eq_refl x))).mpr (k x)⟩
@@ -103,11 +103,11 @@ theorem value_bind {s n m} (φ : Project.Formula s n) (θ : Fin n → Project.Te
     cases r with
     | extensionalEq => change V.eq _ _ ↔ _; rw [e 0, e 1]; exact Iff.rfl
     | subset => change V.sub _ _ ↔ _; rw [e 0, e 1]; exact Iff.rfl
-  | neg _ ih => exact not_congr (ih _ _ _ h k)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih ik => exact and_congr (ih _ _ _ h k) (ik _ _ _ h k)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih _ _ _ h k) (ik _ _ _ h k))
-  | imp _ _ ih ik => exact imp_congr (ih _ _ _ h k) (ik _ _ _ h k)
-  | iff _ _ ih ik => exact st_iff_congr (ih _ _ _ h k) (ik _ _ _ h k)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE φ ih =>
     have e x := ih (Term.liftSubstitution θ) (ρ.push x) (τ.push x)
       (fun i => fin_cases rfl (fun i => (Term.eval_weaken ρ x (θ i)).trans (h i)) i) k
@@ -120,9 +120,9 @@ theorem value_bind {s n m} (φ : Project.Formula s n) (θ : Fin n → Project.Te
 theorem closure_valid {s n} (φ : Project.Formula s n) (ρ : PEnv.{u} 0)
     (h : ∀ b, value φ ⟨b, ρ.free⟩) : value (Formula.forallClosure n φ) ρ := by
   induction n with
-  | zero => exact h ρ.bound
+  | zero => balance [h]
   | succ n ih =>
-    apply ih (.forallE φ)
+    refine_balance [ih]
     intro b x
     change value φ ⟨fin_cases x b, ρ.free⟩
     exact h _
@@ -189,11 +189,11 @@ theorem formula_correct {s n} (φ : Project.Formula s n) (hc : φ.FreeClosed)
             (ts i).eval τ := (tm_weaken _ ρ x).trans (ptm_correct (ts i) (hc i) ρ τ h)
       exact ⟨fun k x hx => (e x 1) ▸ (sat_mem _ _ _).mp (k x ((sat_mem _ _ _).mpr ((e x 0).symm ▸ hx))),
         fun k x hx => (sat_mem _ _ _).mpr ((e x 1).symm ▸ k x ((e x 0) ▸ (sat_mem _ _ _).mp hx))⟩
-  | neg _ ih => exact not_congr (ih hc _ _ h)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih ik => exact and_congr (ih hc.1 _ _ h) (ik hc.2 _ _ h)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih hc.1 _ _ h) (ik hc.2 _ _ h))
-  | imp _ _ ih ik => exact imp_congr (ih hc.1 _ _ h) (ik hc.2 _ _ h)
-  | iff _ _ ih ik => exact st_iff_congr (ih hc.1 _ _ h) (ik hc.2 _ _ h)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, hc.1, ik, hc.2]
+  | imp _ _ ih ik => balance [imp_congr, ih, hc.1, ik, hc.2]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, hc.1, ik, hc.2]
   | forallE φ ih =>
     have e x := ih hc (ρ.pushBound x) (τ.push x) (fun i => fin_cases rfl (fun i => h i) i)
     exact ⟨fun k x => (e x).mp (k x), fun k x => (e x).mpr (k x)⟩

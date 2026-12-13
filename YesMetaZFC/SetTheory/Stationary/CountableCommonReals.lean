@@ -248,7 +248,7 @@ theorem cr_common_real_union_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G
       exact em.mp ((restrict _ _ _ _ _ _ gq pair stage _ (em.mpr ((image_member_l e ei ef).mpr hc))).mp hp)
     · intro hp
       have ty := (gJ.proper (e p) hp).1
-      exact ⟨(image_member_l e ei ef).mp ty,(restrict _ _ _ _ _ _ gq pair stage _ (em.mpr ty)).mpr (em.mpr hp)⟩
+      exact ⟨(image_member_l e ei ef).mp ty,by balance [Iff.mpr, restrict, em.mpr]⟩
   have upper y (hy : N.mem y A_H) : Fn0_d (k₀ ω) (k₀ ω) y ∧
       ∃ x, F.mem x (j A) ∧ Fn_read_d (j ∘ e) k₀ y x := by
     obtain_dep ⟨n,C,R',b',hn,stage,k,base,τ,y₀,τ₀,τy,fy⟩ := (real y).mp hy

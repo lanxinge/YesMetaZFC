@@ -168,8 +168,8 @@ private theorem bh_budget_native_source_l (hZFC : M.Models ZFC) {δ X f A F J z 
       ⟨⟨hb,cb.1.2⟩,cb.2⟩,
     (ct_cond_native_l hZF tr nn native limit rank cover w W c' hω hωX cc.1.1).mpr
       ⟨⟨hc,cc.1.2⟩,cc.2⟩,
-    (ft_le_native_l hZF tr nn native c' B).mpr ca,
-    (ft_le_native_l hZF tr nn native c' b').mpr cle⟩
+    by balance [Iff.mpr, ft_le_native_l] ,
+    by balance [Iff.mpr, ft_le_native_l]⟩
 
 set_option maxHeartbeats 700000 in
 /-- 同一实际强嵌入产生有界共同加强；结论保留该嵌入供捕获壳的反证使用。 -/
@@ -329,8 +329,8 @@ theorem bh_woodin_budget_l (hZFC : M.Models ZFC) {δ X ω F J a : M.Domain}
       ((row x).trans ⟨And.right,fun hD => ⟨hxX,hD⟩⟩)).symm
   have trace' := wd_row_image_l hZF hω tx tn h.embedding jt jn ik ie trace
   exact_pack ⟨b.val,c.val,(read hbV).mp hb,(trace' b.val).mpr ⟨coverK b.val hbV,hb⟩,
-    (ct_cond_native_l hZF tn ny targetZF lim rank h.cover wy W' b hω hωV hbV).mp hb',
-    (ct_cond_native_l hZF tn ny targetZF lim rank h.cover wy W' c hω hωV hcV).mp hc,
-    (ft_le_native_l hZF tn ny targetZF c C').mp ca,(ft_le_native_l hZF tn ny targetZF c b).mp cb⟩
+    by balance [Iff.mp, ct_cond_native_l, h.cover] ,
+    by balance [Iff.mp, ct_cond_native_l, h.cover] ,
+    by balance [Iff.mp, ft_le_native_l] ,by balance [Iff.mp, ft_le_native_l]⟩
 
 end YesMetaZFC.SetTheory.Stationary

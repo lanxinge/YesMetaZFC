@@ -54,7 +54,7 @@ theorem ct_order_exists_l (hZF : M.Models ZF) {ω V Q : M.Domain}
   obtain_dep ⟨R,rel,read⟩ := ZF.exists_setRelationOn_of_denote hZF (kp_pair_l (ZF.modelsKP hZF)) φ ρ Q
   have eqn a b : Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ Ft_le_d (M := M) a b :=
     (read a b).trans (and_congr_right fun _ => and_congr_right fun _ => decode a b)
-  exact ⟨R,eqn,ct_order_l hZF carrier eqn,rel.1⟩
+  exact ⟨R,eqn,by balance [ct_order_l] ,rel.1⟩
 
 /-- 可数点条件确实是同秩全塔条件，但没有反向把两座塔识别。 -/
 theorem Ct_carrier_d.full_subset_l {ω V W Q P : M.Domain} (small : Ct_carrier_d I ω V Q)

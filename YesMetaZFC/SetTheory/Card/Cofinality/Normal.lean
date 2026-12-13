@@ -135,7 +135,7 @@ theorem cf_normal_cofinal_l (Z : M.Models ZF) {κ α S}
           ((lim.1.mem lj).transitive i il x) (fun e => (Z.1.eq_of_same_members x i e).symm ▸ il)) lj
       obtain ⟨v,vα,kv⟩ := gf.2.2 k kk
       exact (union x).mpr ⟨k,v,(res.2 k v).mpr ⟨kj,kv⟩,inc_succ s.predecessor_mem ix kv (nonlim s)⟩
-    · exact inc_succ ij ix jy non⟩
+    · balance [inc_succ]⟩
   obtain ⟨R,rr⟩ := ZF.exists_range_of_setFunction Z I gf.1 gf.2.1
   refine ⟨g,⟨al,inc,⟨ao,ord,R,rr,?_⟩,fun _ _ _ e => gf.output_mem_of_pairMember e⟩,
     ⟨ord,?_⟩,fun i x ix h => ?_⟩
@@ -177,7 +177,7 @@ theorem cf_normal_prefix_l {κ α f i β}
   have fr := res.isSetFunctionFromTo ff (ko.transitive i ik)
   have below {j v} (jv : M.PairMember I j v F) : M.mem v β := by
     obtain ⟨ji,jv⟩ := (res.2 j v).mp jv
-    exact cf.isIncreasing.2 j (ko.transitive i ik j ji) i ik ji v β jv ib
+    balance [cf.isIncreasing.2, ko.transitive]
   have βl : M.IsLimitOrdinal β := by
     obtain ⟨j,ji⟩ := lim.2.1
     obtain ⟨v,_,jv⟩ := fr.2.2 j ji

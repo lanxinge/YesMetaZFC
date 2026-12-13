@@ -152,7 +152,7 @@ theorem sc_function_exists_l (hZF : M.Models ZF) {ω X S D K z c₀ c₁ : M.Dom
           subst i' s'
           have eq := I.unique hp hp'
           subst p'
-          exact hK.1.2 p x y edge edge'
+          balance [hK.1.2]
         · exact (nocode ⟨i, s, code⟩).elim
       · rcases (sat t y).mp hy with ⟨one, _⟩ | ⟨i, s, p, code, _, _⟩ | ⟨_, _, rfl⟩
         · exact (none one).elim

@@ -40,11 +40,11 @@ theorem Tp_prefix_pull_d.image_l {ω P Q F K g T R : M.Domain} (pull : Tp_prefix
     obtain_dep ⟨k,_,bf⟩ := (space b).mp bF
     constructor
     · rintro ⟨n,nw,s,t,v,w,fs,ft,fv,fw,st,wT,zip,zip'⟩
-      exact_pack ⟨e n,em.mpr nw,e s,e t,e v,e w,(rq_fn_image_l z z' e ei ef n ω s).mp fs,
-        (rq_fn_image_l z z' e ei ef n ω t).mp ft,(rq_fn_image_l z z' e ei ef n P v).mp fv,
-        (rq_fn_image_l z z' e ei ef n Q w).mp fw,(en s t g).mp st,em.mpr wT,
-        (rq_zip_image_l z z' e ei ef (rel fs) (rel fv) bf.1.1).mp zip,
-        (rq_zip_image_l z z' e ei ef (rel ft) (rel fv) (rel fw)).mp zip'⟩
+      exact_pack ⟨e n,em.mpr nw,e s,e t,e v,e w,by balance [Iff.mp, rq_fn_image_l] ,
+        by balance [Iff.mp, rq_fn_image_l] ,by balance [Iff.mp, rq_fn_image_l] ,
+        by balance [Iff.mp, rq_fn_image_l] ,(en s t g).mp st,em.mpr wT,
+        by balance [Iff.mp, rq_zip_image_l, rel, bf.1.1] ,
+        by balance [Iff.mp, rq_zip_image_l, rel]⟩
     · rintro ⟨n,nw,s,t,v,w,fs,ft,fv,fw,st,wT,zip,zip'⟩
       obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
       obtain_dep ⟨s₀,t₀,st₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 s t).mp st
@@ -56,8 +56,8 @@ theorem Tp_prefix_pull_d.image_l {ω P Q F K g T R : M.Domain} (pull : Tp_prefix
       have ft₀ := (rq_fn_image_l z z' e ei ef n₀ ω t₀).mpr ft
       have fw₀ := (rq_fn_image_l z z' e ei ef n₀ Q w₀).mpr fw
       exact_pack ⟨n₀,nw₀,s₀,t₀,v₀,w₀,fs₀,ft₀,fn0_of_function_l kp fv₀,fw₀,st₀,wT₀,
-        (rq_zip_image_l z z' e ei ef (rel fs₀) fv₀.1.1 bf.1.1).mpr zip,
-        (rq_zip_image_l z z' e ei ef (rel ft₀) fv₀.1.1 (rel fw₀)).mpr zip'⟩
+        by balance [Iff.mpr, rq_zip_image_l, rel, fv₀.1.1, bf.1.1] ,
+        by balance [Iff.mpr, rq_zip_image_l, rel, fv₀.1.1]⟩
   intro b
   constructor
   · intro bR

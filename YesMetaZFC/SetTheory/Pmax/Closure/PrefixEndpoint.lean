@@ -43,7 +43,7 @@ theorem cl_history_prefix_endpoint_l {ω Ω z c X R κ J P δ T Q G H : M.Domain
       obtain_dep ⟨k,kδ,ik,q,zq,kq⟩ := fixed i iδ
       have kk := (read k k).mpr ⟨kδ,q,zq,kq⟩
       have ak := inc.2 i iδ k kδ ik a k ia kk
-      exact lim.1.transitive k kδ x ((lim.1.mem kδ).transitive a ak x xa)
+      balance [lim.1.transitive]
     · intro xδ
       obtain_dep ⟨k,kδ,xk,q,zq,kq⟩ := fixed x xδ
       have kk := (read k k).mpr ⟨kδ,q,zq,kq⟩

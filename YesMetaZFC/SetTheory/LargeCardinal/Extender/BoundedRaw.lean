@@ -29,9 +29,9 @@ theorem Eb_pool_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q C W D₀ a�
   subst K₀
   obtain_dep ⟨v, vf, values⟩ := eb_projection_l hZF source family system limit (source.transitive B hB) (fun u hu => by
     obtain_dep ⟨n, a, D', f, hn, ha, fn, space, hf, gf, pair⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
-    exact_pack ⟨a, ha, f, (common n D' f hn space gf).mpr hf, pair,
+    exact_pack ⟨a, ha, f, by balance [Iff.mpr, common] , pair,
       n, hn, D', source.space_mem_l hZF hn space, fn,
-      (eb_space_iff_l (ZF.modelsKP hZF) (source.finite_l (ZF.modelsKP hZF)) hn).mpr space, gf⟩)
+      by balance [Iff.mpr, eb_space_iff_l, ZF.modelsKP, source.finite_l] , gf⟩)
   have relation x y (hx : M.mem x B) (hy : M.mem y B) : Rd_entry_d x y V ↔ Rd_entry_d x y R := by
     obtain_dep ⟨c, code⟩ := source.code
     exact (rt_mem_graph_l (ZF.modelsKP hZF) membership x y).trans

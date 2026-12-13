@@ -66,10 +66,10 @@ include h𝒩
 theorem pattern (shape : CodePattern.Pattern) {first second : SetTerm bound free}
     (hf : Evaluates 𝒩 first) (hs : Evaluates 𝒩 second) : Evaluates 𝒩 (shape.term first second) := by
   induction shape with
-  | literal n => exact numeral h𝒩 n
+  | literal n => balance [numeral]
   | first => exact hf
   | second => exact hs
-  | successor body ih => exact successor h𝒩 ih
+  | successor body ih => balance [successor]
   | pairing left right ihl ihr => balance [pairing]
 
 theorem treeTable (entries : List ObjectFiniteTable.Entry) {input output : SetTerm bound free}
@@ -79,7 +79,7 @@ theorem treeTable (entries : List ObjectFiniteTable.Entry) {input output : SetTe
   intro formula hf
   obtain ⟨entry, _, rfl⟩ := List.mem_map.mp hf
   apply conj h𝒩 (equal h𝒩 hi (numeral h𝒩 entry.1)) (equal h𝒩 ?_ ho)
-  exact tree h𝒩 entry.2
+  balance [tree]
 
 theorem treeTemplate {n : Nat} (program : List (Nat × ObjectTreeTemplate.Template n))
     {tag output : SetTerm bound free} {inputs : Fin n → SetTerm bound free}
@@ -105,7 +105,7 @@ theorem joinMatrix (kind : SchemaTemplate.Kind) {env : Fin 7 → SetTerm bound f
     simp only [List.forall_mem_cons]
     exact
       ⟨shift h𝒩 _ hn, he _, hi, he _, fun _ h => nomatch h⟩
-  · exact treeTemplate h𝒩 _ (numeral h𝒩 _) (fun i => he _) (he _)
+  · balance [treeTemplate, numeral, he]
   · apply horn h𝒩 _ (fun _ => iteration_positive h𝒩) (node h𝒩 0 ?_)
     simp only [List.forall_mem_cons]
     exact ⟨numeral h𝒩 9, hn, he _, ho, fun _ h => nomatch h⟩
@@ -165,7 +165,7 @@ theorem baseAxiom {input output : SetTerm bound free} (hi : Evaluates 𝒩 input
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
   rcases hf with rfl | rfl
   · balance [treeTable]
-  · exact packet h𝒩 hi ho
+  · balance [packet]
 
 theorem axiomCondition {input output : SetTerm bound free} (hi : Evaluates 𝒩 input) (ho : Evaluates 𝒩 output) :
     Positive 𝒩 (ReducedAxiomNumber.condition input output) := by balance [disj, baseAxiom, treeTable]

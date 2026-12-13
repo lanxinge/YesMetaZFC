@@ -32,7 +32,7 @@ theorem formula_instantiate_m {Γ Δ : SortContext σ₀} {s : Arithmetic.sort_m
   change formula_m (φ.substituteMapped _ _) = (formula_m φ).substituteMapped _ _
   rw [formula_subst_m]
   congr 1
-  · apply variable_ext_m (Γ := s :: Γ)
+  · refine_balance [variable_ext_m]
     intro t v
     rw [substitution_variable_m]
     cases v <;> rfl
@@ -51,7 +51,7 @@ theorem formula_instantiate_free_m {Γ Δ : SortContext σ₀} {s : Arithmetic.s
     intro t v
     rw [substitution_variable_m]
     rfl
-  · apply variable_ext_m (Γ := s :: Δ)
+  · refine_balance [variable_ext_m]
     intro t v
     rw [substitution_variable_m]
     cases v <;> rfl
@@ -66,7 +66,7 @@ theorem formula_abstract_m {Γ Δ : SortContext σ₀} {s : Arithmetic.sort_m}
     intro t v
     rw [substitution_variable_m]
     rfl
-  · apply variable_ext_m (Γ := s :: Δ)
+  · refine_balance [variable_ext_m]
     intro t v
     rw [substitution_variable_m]
     cases v <;> rfl
@@ -182,8 +182,8 @@ theorem provable_of_axioms_m {T : Theory σ₀} {U : Theory τ}
   | logical_axiom h => exact Provable.logical_axiom (logical_m h)
   | @theory_axiom Δ φ h =>
     rw [formula_sentence_m]
-    exact sentence_weaken (hTU h) _
-  | modus_ponens p q h₁ h₂ => exact Provable.modus_ponens h₁ h₂
+    balance [sentence_weaken, hTU]
+  | modus_ponens p q h₁ h₂ => balance [Provable.modus_ponens]
   | forall_generalization p h =>
     rw [formula_forall_m]
     exact Provable.forall_generalization h
@@ -192,13 +192,13 @@ theorem provable_of_axioms_m {T : Theory σ₀} {U : Theory τ}
     exact Provable.free_strengthening h
   | free_substitution ρ p h =>
     rw [formula_subst_free_m]
-    exact Provable.free_substitution (substitution_m ρ) h
+    balance [Provable.free_substitution]
 
 theorem formula_discharge_m {Δ : SortContext σ₀} (Γ : Context σ₀ Δ) (φ : Formula σ₀ [] Δ) :
     formula_m (Context.discharge Γ φ) = Context.discharge (Γ.map formula_m) (formula_m φ) := by
   induction Γ generalizing φ with
   | nil => rfl
-  | cons ψ Γ h => exact h (.imp ψ φ)
+  | cons ψ Γ h => balance [h]
 
 theorem derives_of_axioms_m {T : Theory σ₀} {U : Theory τ}
     (hTU : ∀ {φ : Sentence σ₀}, T φ → Provable U (formula_m φ))
@@ -211,7 +211,7 @@ theorem derives_of_axioms_m {T : Theory σ₀} {U : Theory τ}
 theorem substitution_next_m {Δ : SortContext σ₀} :
     @Eq (VariableSubstitution τ (context_m (.num :: Δ)) [] (context_m (.num :: Δ)))
       (substitution_m PA.next_m) Z2.next_m := by
-  apply variable_ext_m (Γ := .num :: Δ)
+  refine_balance [variable_ext_m]
   intro s v
   rw [substitution_variable_m]
   cases v <;> rfl

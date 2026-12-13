@@ -131,7 +131,7 @@ theorem oc_square_exists_l {t X : M.Domain} (ordinal : M.IsOrdinal t) (product :
   have fn : M.IsSetFunctionFromTo I F X η := ⟨collapse.1,collapse.2.1,fun p hp => by
     obtain_dep ⟨d,pd⟩ := (collapse.2.1 p).mp hp
     exact ⟨d,(range d).mpr ⟨p,pd⟩,pd⟩⟩
-  refine_pack ⟨η,F,ordinal,grid,target,fn0_of_function_l (ZF.modelsKP hZF) fn,?_,?_⟩
+  refine_pack ⟨η,F,ordinal,grid,target,by balance [fn0_of_function_l] ,?_,?_⟩
   · intro d hd
     obtain_dep ⟨p,pd⟩ := (range d).mp hd
     exact ⟨p,fn.input_mem_of_pairMember pd,pd⟩
@@ -157,7 +157,7 @@ theorem Oc_square_d.codes_l {t X η F : M.Domain} (cert : Oc_square_d t X η F) 
   have value p (hp : M.mem p X) d (pd : Rd_entry_d p d F) :
       ∃ x y, KPair_d M p x y ∧ Oc_pair_d I x y d := by
     obtain_dep ⟨x,_,y,_,pair⟩ := cert.2.1.1 p hp
-    exact_pack ⟨x,y,pair,t,p,pair,cert.1,X,R,order,hp,collapse.collapseValue_of_pairMember hZF I well hp pd⟩
+    exact_pack ⟨x,y,pair,t,p,pair,cert.1,X,R,order,hp,by balance [collapse.collapseValue_of_pairMember]⟩
   constructor
   · rintro ⟨code,hc⟩
     obtain_dep ⟨p,hp,pc⟩ := cert.2.2.2.2.1 c hc

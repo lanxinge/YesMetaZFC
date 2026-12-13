@@ -223,8 +223,8 @@ theorem is_relation_converse_term_spec
   have hRelation : Δ ⊢ₘ[relation_converse_operator_theory]
       is_relation_formula relation :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  have hGraph := FirstOrder.Derives.imp_elim hDefinition hRelation
-  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
+    FirstOrder.Derives.imp_elim]
 
 /-- 在两个关系谓词背景下，规范复合项满足关系复合规格。 -/
 theorem are_relations_composition_term_spec
@@ -245,7 +245,7 @@ theorem are_relations_composition_term_spec
   have hPremise : Δ ⊢ₘ[relation_composition_operator_theory] premise :=
     FirstOrder.Derives.assumption List.mem_cons_self
   have hGraph := FirstOrder.Derives.imp_elim hDefinition hPremise
-  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl, second]
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
 
 /-! ## 关系闭包 -/
 

@@ -19,7 +19,7 @@ theorem mh_power_hmem_l {θ K A P : M.Domain} (lim : M.IsLimitOrdinal θ)
     (up y).mpr (tc.1 y ((up x).mp hx y hy))
   have sub : M.MemberSubset P U := fun x hx =>
     (up x).mpr (fun y hy => tc.1 A tc.2.1 y ((pow x).mp hx y hy))
-  exact (hK P).mpr (ZF.hmem_of_subset_l I Z lim tr sub νθ uν)
+  balance [Iff.mpr, hK, ZF.hmem_of_subset_l]
 
 private theorem mh_power_model_l {K c R : M.Domain} (src : Smem_d I c K R) (tr : M.TransitiveSet K)
     {n} (ρ : Env (smdl_structure_l I (R := R) src.1.2.1) n) (P A : Term n) :

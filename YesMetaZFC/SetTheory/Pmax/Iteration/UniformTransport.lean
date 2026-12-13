@@ -129,7 +129,7 @@ theorem il_uniform_image_l {ω c X R d Y S J κ κ' : M.Domain}
     (fun x hx => sub x.val x.property hx)
     (fun x hx => by
       obtain_dep ⟨y,hy,truth⟩ := total x.val x.property hx
-      exact ⟨⟨y,hy⟩,(sbin_agree_l I Z (R := S) hF hb hr hi hj hE₁ hg hg'' agr x.property hy).mp truth⟩)
+      exact ⟨⟨y,hy⟩,by balance [Iff.mp, sbin_agree_l, x.property]⟩)
   obtain_dep ⟨p,B,fp,choose⟩ := value
   exact ⟨⟨p.val,p.property⟩,⟨B.val,B.property⟩,fp,fun x y xy =>
     (sbin_agree_l I Z (R := S) hF hb hr hi hj hE₁ hg hg'' agr x.property y.property).mpr (choose ⟨x.val,x.property⟩ ⟨y.val,y.property⟩ xy)⟩

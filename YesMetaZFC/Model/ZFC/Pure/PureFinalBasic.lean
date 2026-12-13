@@ -231,7 +231,7 @@ theorem pairing_exists (hℳ : Theory.Models ℳ theory) :
     pairing_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
-  exact (pair_exists_semantics (E hℳ).model a b).mpr (PureModel.pair hℳ a b)
+  balance [Iff.mpr, pair_exists_semantics, PureModel.pair]
 
 theorem union_exists_axiom (hℳ : Theory.Models ℳ theory) :
     union_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by

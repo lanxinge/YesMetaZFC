@@ -253,7 +253,7 @@ theorem modus_ponens_derives_of_condition
     FirstOrder.Derives.theory_weaken
       (by
         intro sentence hSentence
-        exact hLogicalRules sentence hSentence)
+        balance [hLogicalRules])
       (modus_ponens_definition_instance_derives
         (Γ := Γ) premise implication conclusion)
   apply FirstOrder.Derives.iff_elim_right hIff

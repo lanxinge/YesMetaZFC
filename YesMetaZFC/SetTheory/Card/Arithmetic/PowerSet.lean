@@ -100,8 +100,8 @@ theorem equinumerous_powerSet_functionSpace
           Fin.cases one Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.characteristicFunction 𝒞) env
+  refine_balance [exists_setBijectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.characteristicFunction]
   · intro subset hSubsetPower
     have hSubset := (hPower subset).mp hSubsetPower
     let valueEnv : Env ℳ 3 := {
@@ -157,7 +157,7 @@ theorem equinumerous_powerSet_functionSpace
   · intro subset function _ hValue
     rw [Definitional.Project.Formula.denote_characteristicFunction_iff 𝕀 hZF.1]
       at hValue
-    exact (hSpace function).mpr hValue.1
+    balance [Iff.mpr, hSpace, hValue.1]
   · intro first second function hFirstPower hSecondPower hFirst hSecond
     rw [Definitional.Project.Formula.denote_characteristicFunction_iff 𝕀 hZF.1]
       at hFirst hSecond

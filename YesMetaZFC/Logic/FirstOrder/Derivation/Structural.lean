@@ -76,9 +76,7 @@ theorem imp_mono {σ : Signature.{u, v, w}}
       (.imp (.imp guard antecedent) (.imp guard consequent)) := by
   have hLifted : Provable T (.imp guard (.imp antecedent consequent)) :=
     hImplication.weakening guard
-  exact modus_ponens hLifted
-    (logical_axiom
-      (.implication_distribution guard antecedent consequent))
+  balance [modus_ponens, (logical_axiom (.implication_distribution guard antecedent consequent))]
 
 end Provable
 
@@ -149,7 +147,7 @@ theorem assumption_of_mem {σ : Signature.{u, v, w}}
   | cons head rest ih =>
       -- 直接消去成员构造子，不经库中的命题等式转换。
       cases hMem with
-      | head => exact Context.lift rest (Provable.self_implication formula)
+      | head => balance [Context.lift rest, Provable.self_implication]
       | tail _ hRest =>
         have hTail : Provable T (Context.discharge rest formula) :=
           ih hRest
@@ -225,7 +223,7 @@ theorem context_weaken {σ : Signature.{u, v, w}}
     Derives T Δ formula := by
   induction Γ generalizing formula with
   | nil =>
-      exact of_provable hDerives
+      balance [of_provable]
   | cons assumption rest ih =>
       change Derives T rest (.imp assumption formula) at hDerives
       have hTail : Derives T Δ (.imp assumption formula) :=
@@ -358,7 +356,7 @@ theorem multi_cut_append {σ : Signature.{u, v, w}}
     clear hPremises hConclusion
     intro formula hFormula
     induction premises with
-    | nil => exact List.mem_append_right left hFormula
+    | nil => balance [List.mem_append_right left]
     | cons head tail ih =>
         cases hFormula with
         | head => exact .head _

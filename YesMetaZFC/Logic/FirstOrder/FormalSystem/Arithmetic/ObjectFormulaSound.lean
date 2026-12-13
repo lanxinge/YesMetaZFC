@@ -197,16 +197,15 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
   · balance [variable_sound, hGuards, List.mem_cons_self]
   · obtain ⟨symbol, _, rfl⟩ := List.mem_map.mp hRule
     balance [application_sound, hPremises, List.mem_cons_self]
-  · exact nil_sound values
-  · exact cons_sound values (hPremises _ List.mem_cons_self)
-      (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
+  · balance [nil_sound]
+  · balance [cons_sound, hPremises, List.mem_cons_self, List.mem_cons_of_mem]
   · balance [constant_sound, (Or.inl rfl)]
   · balance [constant_sound, (Or.inr rfl)]
   · obtain ⟨symbol, _, rfl⟩ := List.mem_map.mp hRule
     balance [relation_sound, hPremises, List.mem_cons_self]
   · exact equality_sound values (hPremises _ List.mem_cons_self)
       (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
-  · exact negation_sound values (hPremises _ List.mem_cons_self)
+  · balance [negation_sound, hPremises, List.mem_cons_self]
   · exact binary_sound 5 (by simp) values (hPremises _ List.mem_cons_self)
       (hPremises _ (List.mem_cons_of_mem _ List.mem_cons_self))
   · exact binary_sound 6 (by simp) values (hPremises _ List.mem_cons_self)
@@ -233,7 +232,7 @@ theorem checked_iff (bound free : SetContext) (input : Nat) :
   constructor
   · balance [checked_sound]
   · rintro ⟨formula, rfl⟩
-    exact checked_encode formula
+    balance [checked_encode]
 
 /-- 固定识别图与实际自然数 quotation 解码、当前 AST 解码完全一致。 -/
 theorem checked_decode (bound free : SetContext) (input : Nat) :
@@ -248,7 +247,7 @@ theorem checked_decode (bound free : SetContext) (input : Nat) :
     obtain_dep ⟨tree, hTree, hFormula⟩ := Option.bind_eq_some_iff.mp h
     refine ⟨formula, ?_⟩
     rw [SyntaxDecode.formula_encode_of_decode bound free tree formula hFormula]
-    exact treeValue_of_decode hTree
+    balance [treeValue_of_decode]
 
 
 /-- 同一个完整语法图的项入口也提供全自然数的类型重构。 -/

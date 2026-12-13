@@ -143,11 +143,10 @@ theorem fixed_formula_sequence_mem :
   apply standard_sequence_mem_nonempty_sequence_space
     intrinsic_zfc_row_support.toFiniteSequenceSpaceSupport
     fixed_table.formula_elements syntax_formula_code_set_term
-  · exact intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega
-      fixed_table.formula_elements.length
+  · balance [intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega]
   · exact intrinsic_zfc_row_support.formula_code_nonempty
   · intro element hElement
-    exact fixed_formula_element_mem hElement
+    balance [fixed_formula_element_mem]
   · simp [fixed_table, FixedAxiomTable.formula_elements,
       fixed_rows_from, fixed_sentences]
 
@@ -160,8 +159,7 @@ theorem fixed_certificate_sequence_mem :
   apply standard_sequence_mem_nonempty_sequence_space
     intrinsic_zfc_row_support.toFiniteSequenceSpaceSupport
     fixed_table.certificate_elements ωₘ
-  · exact intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega
-      fixed_table.certificate_elements.length
+  · balance [intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega]
   · let A : ArithmeticSupport intrinsic_zfc_theory :=
       intrinsic_zfc_row_support.toFiniteSequenceSpaceSupport.toArithmeticSupport
     have hImp : ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
@@ -173,10 +171,9 @@ theorem fixed_certificate_sequence_mem :
           (Γ := ([] : Context signature []))
           (numₘ(0) : SetOpenTerm [])
           (ωₘ : SetOpenTerm []))
-    exact FirstOrder.Derives.imp_elim hImp
-      (intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega 0)
+    balance [FirstOrder.Derives.imp_elim, intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega]
   · intro element hElement
-    exact fixed_certificate_element_mem hElement
+    balance [fixed_certificate_element_mem]
   · simp [fixed_table, FixedAxiomTable.certificate_elements,
       fixed_rows_from, fixed_sentences]
 

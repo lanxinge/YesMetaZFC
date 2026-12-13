@@ -17,8 +17,8 @@ private noncomputable def bool_coding_l : NatCoding Bool where
 
 noncomputable def binary_code_l : List Bool → Nat := NatCoding.list_encode bool_coding_l
 
-theorem binary_code_injective_l : Function.Injective binary_code_l :=
-  NatCoding.list_encode_injective bool_coding_l
+theorem binary_code_injective_l : Function.Injective binary_code_l := by
+  balance [NatCoding.list_encode_injective]
 
 noncomputable def cohen_code_graph_l (C : Cohen_l) : WF_graph.{0} :=
   real_graph_l (fun n => ∃ p : List Bool, binary_code_l p = n ∧ C.mem p)
@@ -32,7 +32,7 @@ theorem cohen_code_mem_l (C : Cohen_l) (p : List Bool) :
 theorem cohen_code_injective_l : Function.Injective (fun C => SG_set.mk (cohen_code_graph_l C)) := by
   intro C D h
   dsimp only at h
-  apply PO_pre.RO_l.ext_l (tree_order_l Bool).toPO_pre
+  refine_balance [PO_pre.RO_l.ext_l]
   intro p
   rw [← cohen_code_mem_l C p, ← cohen_code_mem_l D p, h]
 

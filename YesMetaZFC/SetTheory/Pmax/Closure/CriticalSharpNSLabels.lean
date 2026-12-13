@@ -300,7 +300,7 @@ theorem cl_ns_em_labels_l {ω Ω ℓ : M.Domain} {U : M.Domain → Prop} (hU : N
     obtain_dep ⟨n,hn,nk⟩ := (nat k).mp kw
     have empty x (hx : M.mem x n) : False := by
       obtain_dep ⟨q,xq⟩ := nu_pred_image_total_l I hU Z x
-      exact hk q ((nu_pred_image_member_l I hU xq nk).mpr hx)
+      balance [hk, Iff.mpr, nu_pred_image_member_l]
     exact Or.inr ⟨n,hn,k,nk,(ZF.ordinalAddition_zero_iff Z I empty).mpr rfl,
       (ZF.ordinalAddition_zero_iff nZ J hk).mpr rfl⟩
 

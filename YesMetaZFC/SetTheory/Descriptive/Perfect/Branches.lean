@@ -38,7 +38,7 @@ theorem sd_op_l (hE : Extensional M) (ρ : Env M 3) :
   funext F U
   exact propext (by
     simp only [schema_read, sd_op_s]
-    exact sd_step_sat_l I hE ((ρ.push F).push U) _ _ _ _ _)
+    balance [sd_step_sat_l])
 
 noncomputable def Sd_d (ω J T α U : M.Domain) : Prop := M.IsRecursionValue I (Sd_step_d I ω J T) α U
 noncomputable def sd_m {d} (ω J T α U : Term d) : Formula 1 d := Formula.isRecursionValue 𝒞 (sd_op_s (𝒞 := 𝒞))
@@ -92,7 +92,7 @@ theorem sd_unfold_l (hZF : M.Models ZF) {ω J T α U} (h : Sd_d I ω J T α U) (
     exact sd_unique_l I hZF (hf.recursionValue_of_pairMember hb hw) hv ▸ hs β W hw
   · intro hs β V hb
     have hβ := (hf.1.2.2 β).mpr ⟨V, hb⟩
-    exact hs β V hβ (hf.recursionValue_of_pairMember hβ hb)
+    balance [hs β, hf.recursionValue_of_pairMember]
 theorem sd_sub_l {ω J T α U} (h : Sd_d I ω J T α U) : M.MemberSubset U T :=
   h.elim fun _ h => fun a ha => ((h.2 a).mp ha).1
 theorem sd_antitone_l (hZF : M.Models ZF) {ω J T α β U V}
@@ -271,9 +271,9 @@ theorem pin_not_sub_l {ω J a b} (hJ : Npair_d I ω J) (h : Pin_d I ω J a b) :
     hx.elim fun p hp => ⟨p, hp.1, h p hp.2⟩
   refine ⟨fun sub => ?_, fun sub => ?_⟩
   · have hu : M.IsSetFunction I u := pb.elim fun _ h => h.2.1.1
-    exact ne (hu.2 i x y (inc ((fp_sub_l I hJ pa pb).mp sub).1 hx) hy)
+    balance [ne, hu.2, inc, ((fp_sub_l I hJ pa pb).mp sub).1]
   · have hs : M.IsSetFunction I s := pa.elim fun _ h => h.2.1.1
-    exact ne (hs.2 i x y hx (inc ((fp_sub_l I hJ pb pa).mp sub).1 hy))
+    balance [ne, hs.2, inc, ((fp_sub_l I hJ pb pa).mp sub).1]
 
 noncomputable def Split_d (ω A J U L R : M.Domain) : Prop := M.MemberSubset U A ∧
   M.IsSetFunctionFromTo I L U U ∧ M.IsSetFunctionFromTo I R U U ∧
@@ -498,10 +498,10 @@ theorem sel_exists_l (hZF : M.Models ZF) {ω A J U L R} (hs : Split_d I ω A J U
       exact ⟨b, (hp a b).mpr (Or.inr ⟨h, hb⟩)⟩) (by
     intro a _ b c hb hc
     rcases (hp a b).mp hb with ⟨h, hb⟩ | ⟨h, hb⟩ <;> rcases (hp a c).mp hc with ⟨k, hc⟩ | ⟨k, hc⟩
-    · exact hs.2.1.1.2 a b c hb hc
+    · balance [hs.2.1.1.2]
     · exact (k h).elim
     · exact (h k).elim
-    · exact hs.2.2.1.1.2 a b c hb hc) (fun a b _ h => ((hp a b).mp h).elim
+    · balance [hs.2.2.1.1.2]) (fun a b _ h => ((hp a b).mp h).elim
       (fun h => hs.2.1.output_mem_of_pairMember h.2) (fun h => hs.2.2.1.output_mem_of_pairMember h.2))
   exact ⟨F, hf, fun a b => (ef a b).trans (and_congr_right fun _ => hp a b)⟩
 theorem sel_unique_l (hE : Extensional M) {ω J U L R x F G}
@@ -800,7 +800,7 @@ theorem pw_nonempty_l (hZF : M.Models ZF) {ω A B J U L R a} (hB : Baire_d I ω 
     exact ⟨s, t, ⟨m, hm, sf, tf, hp'⟩, ((rp_subset_l I hJ sf tf hp' pair).mp (fun p hp => (union p).mpr ⟨n, b, hb, hp⟩)).1⟩
   obtain_dep ⟨F, hf⟩ := sel_exists_l I hZF hs x
   have walk : It_d I ω U F a H := ⟨hh, hz, fun n m b c hm hb hc =>
-    (hf.2 b c).mpr ⟨hh.output_mem_of_pairMember hb, Or.inl ⟨⟨c, next n m b c hm hb hc, pre m c hc⟩, next n m b c hm hb hc⟩⟩⟩
+    (hf.2 b c).mpr ⟨hh.output_mem_of_pairMember hb, Or.inl ⟨⟨c, by balance [next] , pre m c hc⟩, by balance [next]⟩⟩⟩
   refine ⟨x, (hB.2 x).mpr hx, fun n b hn hb => ?_⟩
   obtain_dep ⟨c, _, hc⟩ := hh.2.2 n hn
   have e := iv_unique_l I hZF hB.1 hf.1.1 ((walk_fixed_l I hZF.1 hf).mp hb) ⟨H, walk, hc⟩

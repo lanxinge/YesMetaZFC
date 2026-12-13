@@ -104,7 +104,7 @@ private theorem row_absolute_force_l (hZF : M.Models ZF) {α B R D V p}
     {n} (φ : Formula 1 n) (hc : φ.FreeClosed) (hφ : Image_absolute_d.{u} φ)
     (ρ : Env M n) (hρ : ∀ i, Name_d M B (ρ.bound i)) (hp : M.mem p B) :
     Forces_d M B R B φ ρ p ↔ Forces_d M D V D φ ρ p := by
-  refine ⟨row_absolute_push_l hZF O L k φ hc hφ ρ hρ hp, fun hh => ?_⟩
+  refine ⟨by balance [row_absolute_push_l] , fun hh => ?_⟩
   apply Classical.byContradiction
   intro hn
   obtain ⟨a, ha⟩ := KP.exists_empty (ZF.modelsKP hZF)

@@ -55,7 +55,7 @@ theorem It_desc_vectors_d.bound_l (CM : M.Models ZFC)
     obtain_dep ⟨D',f',p',_,_,vals⟩ := vectors.rows i u iu
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M p p'
     have xV := (rd_entry_transitive_l (vr.transitive_l tr hV) fV bx).2
-    exact ot.transitive a lt x (vr.ordinal_height_l Z tr hV (vals b x bx).1 xV))
+    balance [ot.transitive, vr.ordinal_height_l, (vals b x bx).1])
   obtain_dep ⟨A,rA⟩ := ZF.exists_range_of_setFunction Z I ff.1 ff.2.1
   obtain_dep ⟨β,βη,upper⟩ := (reg.range_bounded_of_domain_mem Z I wη ff rA).exists_bound
   obtain_dep ⟨γ,γη,βγ⟩ := reg.isLimitOrdinal.2.2 β βη
@@ -341,7 +341,7 @@ theorem it_vector_descent_l (CM : M.Models ZFC)
     obtain_dep ⟨F₀,_,jF⟩ := map.1.1.2.2 Fᵢ (ki.1.1.output_mem_of_pairMember kF)
     have eqF := ljmap.1.1.1.2 F F₀ Fⱼ (diagram.comp o i j k g l ik ig jl F Fᵢ F₀ kF jF) lF
     have vt := (map.entry_l Z hw src.transitive dst.transitive m n jv at₀ (eqF ▸ jF)).mp va
-    exact ⟨t,at₀,lj.strict w v' b t cmp wb vt⟩
+    exact ⟨t,at₀,by balance [lj.strict]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_2_BranchVectorDescent

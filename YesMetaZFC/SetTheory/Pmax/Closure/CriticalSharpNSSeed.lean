@@ -72,7 +72,7 @@ theorem cl_ns_canonical_cut_l {ω Ω γ π J Q R : M.Domain} {U : M.Domain → P
     exact ⟨i,((order D A).mp dA).2.2 i hi,((order D B).mp dB).2.2 i hi⟩
   have tail n (hn : M.mem n Ω) : ∃ T, U T ∧ ∀ i, M.mem i T → M.mem n i := by
     obtain_dep ⟨T,club,read⟩ := oc_tail_club_l K reg.isLimitOrdinal hn
-    exact ⟨T,cl_ns_club_l K id ns pos order gen club,fun i hi => ((read i).mp hi).2⟩
+    exact ⟨T,by balance [cl_ns_club_l K] ,fun i hi => ((read i).mp hi).2⟩
   have forward {β δ f h} (od : M.IsOrdinal δ) (dγ : δ = γ ∨ M.mem δ γ) (bd : M.mem β δ)
       (ff : Fn0_d Ω Ω f) (hf : Fn0_d Ω Ω h) (cf : Cl_canonical_d β π f) (ch : Cl_canonical_d δ π h) :
       Cl_ns_lt_d U f h := by
@@ -146,7 +146,7 @@ theorem cl_ns_filter_l {Ω J Q R : M.Domain} {U : M.Domain → Prop}
     (order : ∀ a b, Entry_d M a b R ↔ M.mem a Q ∧ M.mem b Q ∧ M.MemberSubset a b)
     (gen : Generic_d M Q R Q U) : Nu_filter_d Ω U := by
   refine ⟨fun a ha => ((pos a).mp (gen.proper a ha).1).1,
-    cl_ns_club_l kp id ns pos order gen (oc_self_club_l lim),?_,?_,?_⟩
+    by balance [cl_ns_club_l, oc_self_club_l] ,?_,?_,?_⟩
   · intro a b ha hb
     obtain_dep ⟨c,hc,ca,cb⟩ := gen.directed a b ha hb
     exact ⟨c,hc,((order c a).mp ca).2.2,((order c b).mp cb).2.2⟩
@@ -235,7 +235,7 @@ theorem cl_ns_subset_seed_l {ω Ω J Q R A : M.Domain} {U : M.Domain → Prop}
         Nu_const_d I x c ∧ Cl_ns_eq_d U f.graph c.graph := by
   obtain_dep ⟨e,id⟩ := ZF.exists_identityBijection Z I Ω
   obtain_dep ⟨s,seed⟩ := nu_seed_rep_l Z (κ := Ω) (A := A) (e := e)
-  exact ⟨s,cl_ns_seed_member_l CM hw wΩ reg ns pos order gen id.1 sub seed⟩
+  exact ⟨s,by balance [cl_ns_seed_member_l, id.1]⟩
 
 /-- 以实际恒等函数作种子，原始超幂的序数 Ω 以下恰有原 Ω 的常值类。 -/
 theorem cl_ns_id_seed_l {ω Ω J Q R : M.Domain} {U : M.Domain → Prop}

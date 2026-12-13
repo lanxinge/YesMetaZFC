@@ -186,7 +186,7 @@ theorem sh14_stationary_l :
     refine ⟨t,ht,fun x => ⟨fun hx => ⟨hit.1 x hx,(unionB x).mpr (hit.2.1 x hx)⟩,?_⟩⟩
     rintro ⟨hxX,hxW⟩
     obtain_dep ⟨z,hzb,hxz⟩ := (unionB x).mp hxW
-    exact hit.2.2 z hzb x hxz hxX
+    balance [hit.2.2]
   obtain_dep ⟨_,_,_,_,regular,_,_,_⟩ := woodin o δ eδ
   obtain_dep ⟨Q,_,carrier,_,_,b,hb⟩ := ct_rank_exists_l hZFC hω regular.isLimitOrdinal rank
   obtain_dep ⟨S,B,stationary,sub,_⟩ := below b ((carrier b).mp hb)

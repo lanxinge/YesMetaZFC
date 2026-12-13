@@ -37,7 +37,7 @@ private theorem cl_hcode_value_unique_l {κ z B x y : M.Domain}
     · obtain_dep ⟨i,hi,j,hj,ne,tag,hit⟩ := (rread p (rsub p hp)).mp hp
       exact (rread' p (rsub p hp)).mpr ⟨i,hi,j,hj,ne,tag,(mark i j).mp hit⟩
   subst R'
-  have e : r' = r := pin r' rr' ((mark z r').mpr root')
+  have e : r' = r := by balance [pin, Iff.mpr, mark]
   exact wc_value_unique_l Z.1 (ZF.separates_l Z) (iso.well_founded_l K)
     ⟨g,iso.graph_l,rx⟩ ⟨g',iso'.graph_l,e ▸ ry⟩
 

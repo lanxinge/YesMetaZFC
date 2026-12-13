@@ -93,7 +93,7 @@ theorem kq_norm_step_graph_l {ω L N F g j : M.Domain}
       subst b'
       have eq := rp_unique_l I Z.1 (decode.mp hq).2.2.2 (decode.mp hq').2.2.2
       subst q'
-      exact hj.function.1.2 q t t' qt qt')
+      balance [hj.function.1.2])
     (fun r t _ ht => by
       obtain_dep ⟨n,nw,h⟩ := (sat r t).mp ht
       exact (space t).mpr ⟨n,nw,fn0_function_l K (length nw h)⟩)
@@ -140,7 +140,7 @@ theorem kq_norm_step_image_l {E : Structure.{v}} (ZE : E.Models ZF)
     Pf_map_d (kp_pair_l (ZF.modelsKP ZE)) (e ω) (e F) (e h) ∧
       ∀ r t n, Rd_entry_d r t (e h) → E.mem n (e ω) → Fn0_d n (e ω) r →
         Kq_norm_step_d (e ω) (e L) (e N) (e F) (e g) (e j) n r t := by
-  refine ⟨pf_map_image_l Z ZE e ei ef hm,fun r t n rt nw fr => ?_⟩
+  refine ⟨by balance [pf_map_image_l] ,fun r t n rt nw fr => ?_⟩
   obtain_dep ⟨r₀,t₀,rt₀,rfl,rfl⟩ := (image_entries_l e ef hm.function.1.1 r t).mp rt
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
   have h := read r₀ t₀ n₀ rt₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω r₀).mpr fr)

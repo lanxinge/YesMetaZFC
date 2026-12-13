@@ -73,7 +73,7 @@ theorem il_cut_theory_l (wf : WellFounded M.mem) {ω D c R : M.Domain} (hw : M.I
       (theory.2 _ .algebra) ρ.free
     exact (Formula.closed_env_l sc_algebra_m sc_algebra_closed_l (funext fun i => Fin.elim0 i)).mp sat
   let kL : L.Models KP := ⟨theory.1,fun s hs => theory.2 s (.kp_axiom s hs)⟩
-  refine ⟨kL,sc_theory_of_schema_l Z wf hw cut trD sepD alg,fun κ kD oκ => ?_⟩
+  refine ⟨kL,by balance [sc_theory_of_schema_l] ,fun κ kD oκ => ?_⟩
   let q : L.Domain := ⟨κ,kD⟩
   let ρ : Env L 1 := ⟨fun _ => q,fun _ => q⟩
   let η := image_env_l (M := L) (N := M) Subtype.val ρ
@@ -105,8 +105,8 @@ theorem il_section_theory_l (wf : WellFounded M.mem) {ω c N R : M.Domain} (hw :
     have hs := (Structure.satisfiesSentence_iff _ s).mp h η.free
     have q : Formula.satisfies η s.formula :=
       (Formula.closed_env_l s.formula s.freeClosed (funext fun i => Fin.elim0 i)).mp hs
-    exact (smem_formula_l I cut nD s.formula ρ).mp
-      ((src.native_formula_l I D (tr D.val D.property) nL nD s.formula ρ).mpr q)
+    balance [Iff.mp, smem_formula_l,
+      ((src.native_formula_l I D (tr D.val D.property) nL nD s.formula ρ).mpr q)]
   exact il_cut_theory_l Z wf hw cut trD
     ⟨smem_ext_l I cut.1 cut.2 trD Z.1,fun s hs => readCut s (valid s hs)⟩
 

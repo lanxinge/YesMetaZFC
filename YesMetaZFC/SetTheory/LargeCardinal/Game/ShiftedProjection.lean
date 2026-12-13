@@ -131,7 +131,7 @@ theorem Tg_node_sequence_d.branch_join_l {ω N D F S : M.Domain} {g : Fin 3 → 
     ∃ Y q, Tg_cofinal_branch_d hZF ω Y S q ∧ Tg_join_d J ω (g 0) (g 1) (g 2) q := by
   have fn a := fn0_function_l (ZF.modelsKP hZF) (unions a).1
   obtain_dep ⟨V,Y,q,_,_,fq,join⟩ := tg_join_exists_l J hZF (fn 0) (fn 1) (fn 2)
-  refine ⟨Y,q,⟨fn0_of_function_l (ZF.modelsKP hZF) fq,?_⟩,join⟩
+  refine ⟨Y,q,⟨by balance [fn0_of_function_l] ,?_⟩,join⟩
   intro n hn
   obtain_dep ⟨z,_,⟨p,pair,hp⟩⟩ := (unions 2).1.2.1 n hn
   obtain_dep ⟨i,r,v,hr,code,hp⟩ := ((unions 2).2.1 p).mp hp
@@ -211,7 +211,7 @@ theorem cg_follows_gm_l {b : Bool} {ω J σ f : M.Domain}
           exact own ((turns i).mp hj).2
       | true =>
           exact (turns i).mpr ⟨hi, own⟩
-    balance [h i]
+    balance [h]
   · intro h i hi turn s hs a ha
     have own : Gm_turn_d I b ω i := by
       cases b with
@@ -220,13 +220,13 @@ theorem cg_follows_gm_l {b : Bool} {ω J σ f : M.Domain}
           exact turn ((turns i).mpr ⟨hi, even⟩)
       | true =>
           exact (turns i).mp turn |>.2
-    balance [h i]
+    balance [h]
 
 theorem cg_win_gm_l {b : Bool} {ω F J B W σ : M.Domain}
     (turns : ∀ n, M.mem n J ↔ M.mem n ω ∧ Gm_even_d I ω n)
     (win : Cg_win_d I b ω ω F J B W σ) :
     Gm_win_d I b ω B F W σ := by
-  exact ⟨fn0_function_l (ZF.modelsKP hZF) win.1, fun f hf follows => win.2 f hf
+  exact ⟨by balance [fn0_function_l, win.1] , fun f hf follows => win.2 f hf
     ((cg_follows_gm_l hZF turns).mpr follows)⟩
 
 theorem Tg_projection_win_d.det_l {b : Bool} {ω Y T S : M.Domain}
@@ -234,7 +234,7 @@ theorem Tg_projection_win_d.det_l {b : Bool} {ω Y T S : M.Domain}
     ∃ (B F W : M.Domain), Det_d I ω B F W ∧
       M.IsFunctionSpace I B ω ω ∧ Fseq_space_d I ω ω F := by
   rcases win with ⟨F, J, B, W, σ, space, runs, turns, payoff, win⟩
-  have converted : Gm_win_d I b ω B F W σ := cg_win_gm_l hZF turns win
+  have converted : Gm_win_d I b ω B F W σ := by balance [cg_win_gm_l]
   cases b with
   | false => exact_pack ⟨B, F, W, Or.inr ⟨σ, converted⟩, runs, space⟩
   | true => exact_pack ⟨B, F, W, Or.inl ⟨σ, converted⟩, runs, space⟩
@@ -285,7 +285,7 @@ theorem tg_projection_no_root_l {ω A Y T S e a : M.Domain} (hw : M.IsOmega ω)
     Tg_projection_win_d hZF true ω A Y T S := by
   obtain_dep ⟨F, J, B, W, finite, bs, turns, payoff⟩ := tg_projection_game_l hZF hw A Y T S
   obtain_dep ⟨σ, fn, _⟩ := ZF.exists_constantFunction hZF I (source := F) ha
-  refine_pack ⟨F, J, B, W, σ, finite, bs, turns, payoff, fn0_of_function_l (ZF.modelsKP hZF) fn, fun f hf _ =>
+  refine_pack ⟨F, J, B, W, σ, finite, bs, turns, payoff, by balance [fn0_of_function_l] , fun f hf _ =>
     (payoff f).mpr ⟨hf, ?_⟩⟩
   rintro ⟨q, _, _, _, branch, _⟩
   have empty := tg_graph_empty_l I he
@@ -521,7 +521,7 @@ theorem Tv_drop_value_d.unique_l {p q r : M.Domain} (h : Tv_drop_value_d I p q) 
   obtain_dep ⟨a', b', c', v', ap', bc', ac'⟩ := k
   obtain ⟨rfl, rfl⟩ := I.injective ap ap'
   obtain ⟨rfl, rfl⟩ := I.injective bc bc'
-  exact I.unique ac ac'
+  balance [I.unique]
 
 noncomputable def Tv_drop_d (Y Z d : M.Domain) : Prop := M.IsSetFunctionFromTo I d Y Z ∧
   ∀ p q, M.PairMember I p q d ↔ M.mem p Y ∧ Tv_drop_value_d I p q
@@ -605,7 +605,7 @@ theorem tv_projection_l {ω A Γ P Y Z F G T S d x : M.Domain} (hw : M.IsOmega �
       obtain ⟨rfl, rfl⟩ := (J).injective au ap
       obtain ⟨rfl, rfl⟩ := (J).injective bu bz
       exact ⟨_, _, ia, az⟩
-    refine ⟨r, fr, (pull.branch_l J hZF hw drop.1 space target fq qr).mp branch, fx, fun i a => ⟨?_, ?_⟩⟩
+    refine ⟨r, fr, by balance [Iff.mp, pull.branch_l, drop.1] , fx, fun i a => ⟨?_, ?_⟩⟩
     · intro ia
       obtain_dep ⟨v, _, iv⟩ := fr.2.2 i (fx.input_mem_of_pairMember ia)
       obtain_dep ⟨a', z, ia', az⟩ := first i v iv
@@ -638,10 +638,10 @@ theorem tv_projection_l {ω A Γ P Y Z F G T S d x : M.Domain} (hw : M.IsOmega �
         exact ⟨p, ip, (drop.2 p v).mpr ⟨hp, compatible i p v ip iv⟩⟩
       · rintro ⟨p, ip, pv⟩
         obtain_dep ⟨v', _, iv'⟩ := fq.2.2 i (fr.input_mem_of_pairMember ip)
-        have pv' := (drop.2 p v').mpr ⟨fr.output_mem_of_pairMember ip, compatible i p v' ip iv'⟩
+        have pv' := (drop.2 p v').mpr ⟨fr.output_mem_of_pairMember ip, by balance [compatible]⟩
         exact drop.1.1.2 p v' v pv' pv ▸ iv'
-    exact_pack ⟨r, t, g, fn0_of_function_l (ZF.modelsKP hZF) fr,
-      (pull.branch_l J hZF hw drop.1 space target fr rq).mpr branch,
+    exact_pack ⟨r, t, g, by balance [fn0_of_function_l] ,
+      by balance [Iff.mpr, pull.branch_l, drop.1] ,
       ⟨ft.1, ft.2.1⟩, ⟨right.1.1, right.1.2.1⟩, join⟩
 
 end Branch
@@ -666,17 +666,17 @@ theorem tp_shift_projection_l {ω A Γ Y F T S z a f g : M.Domain} (hw : M.IsOme
   constructor
   · rintro ⟨q', fq', branch, left⟩
     obtain_dep ⟨v, q, hv, fq, cq⟩ := tail_omega_l I hZF hw hz fq'
-    refine ⟨q, fq, (shift.branch_l I hZF hw hz hv space subT cq).mp branch, ff, fun i x => ⟨?_, ?_⟩⟩
+    refine ⟨q, fq, by balance [Iff.mp, shift.branch_l] , ff, fun i x => ⟨?_, ?_⟩⟩
     · intro ix
       have hi := ff.input_mem_of_pairMember ix
       obtain_dep ⟨j, sj, _⟩ := hw.1.2 i hi
       obtain_dep ⟨p, c, jp, cp⟩ := (left.2 j x).mp ((cons.successor_l I hZF hw hz hi sj).mpr ix)
-      exact ⟨p, c, (cq.successor_l I hZF hw hz hi sj).mp jp, cp⟩
+      exact ⟨p, c, by balance [Iff.mp, cq.successor_l] , cp⟩
     · rintro ⟨p, c, ip, cp⟩
       have hi := fq.input_mem_of_pairMember ip
       obtain_dep ⟨j, sj, _⟩ := hw.1.2 i hi
-      exact (cons.successor_l I hZF hw hz hi sj).mp
-        ((left.2 j x).mpr ⟨p, c, (cq.successor_l I hZF hw hz hi sj).mpr ip, cp⟩)
+      balance [Iff.mp, cons.successor_l,
+        ((left.2 j x).mpr ⟨p, c, (cq.successor_l I hZF hw hz hi sj).mpr ip, cp⟩)]
   · rintro ⟨q, fq, branch, left⟩
     obtain_dep ⟨z', hz', hzω⟩ := hw.1.1
     have eq := hZF.1.eq_of_same_members z' z fun x => iff_of_false (hz' x) (hz x); subst z'
@@ -685,7 +685,7 @@ theorem tp_shift_projection_l {ω A Γ Y F T S z a f g : M.Domain} (hw : M.IsOme
     obtain_dep ⟨v, cv⟩ := (I).total a c
     have hv := (pair v).mpr ⟨a, ha, c, hc, cv⟩
     obtain_dep ⟨q', fq', cq⟩ := cons_omega_l I hZF hw hz hv fq
-    refine ⟨q', fq', (shift.branch_l I hZF hw hz hv space subT cq).mpr branch, fg, fun j x => ⟨?_, ?_⟩⟩
+    refine ⟨q', fq', by balance [Iff.mpr, shift.branch_l] , fg, fun j x => ⟨?_, ?_⟩⟩
     · intro jx
       rcases (cons.2 j x).mp jx with ⟨rfl, rfl⟩ | ⟨i, ix, sj⟩
       · exact ⟨v, c, (cq.2 _ v).mpr (Or.inl ⟨rfl, rfl⟩), cv⟩
@@ -809,6 +809,6 @@ theorem Tg_mem_shifted_d.choice_l
   refine ⟨choose, ?_⟩
   intro a ha
   obtain_dep ⟨branch, _⟩ := choose_spec a ha
-  exact ⟨branch, branches (choose a) branch⟩
+  exact ⟨branch, by balance [branches]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

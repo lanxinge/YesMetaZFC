@@ -149,7 +149,7 @@ theorem Oc_double_d.value_l (Z : M.Models ZF) {ω U n l F G a b two : M.Domain}
   have sat i : φ.denote η i ↔ Oc_double_at_d I U l F G two i := readₛ oc_double_at_sat_l I Z.1 ..
   have all : Oc_double_at_d I U l F G two n := by
     apply (sat n).mp
-    apply hw.induction (fun i => φ.denote η i) (ZF.separation_exists_d Z φ η ω) ?_ ?_ n nw
+    refine_balance [hw.induction, ZF.separation_exists_d]
     · intro e ee
       have eq : e = z := Z.1.eq_of_same_members e z fun x => iff_of_false (ee x) (zz x)
       subst e

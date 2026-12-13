@@ -173,7 +173,7 @@ theorem field_le (input index : Nat) : field input index ≤ input := by
     intro input index
     induction index generalizing input with
     | zero =>
-      exact Nat.le_trans (godel_unpair_value_left_le _) (Nat.le_trans (godel_unpair_value_right_le _) (Nat.sub_le _ _))
+      balance [Nat.le_trans, godel_unpair_value_left_le, godel_unpair_value_right_le, Nat.sub_le]
     | succ index ih =>
       exact Nat.le_trans (ih (ObjectCodeProjection.tail input)) (Nat.le_trans (godel_unpair_value_right_le _)
         (Nat.le_trans (godel_unpair_value_right_le _) (Nat.sub_le _ _)))

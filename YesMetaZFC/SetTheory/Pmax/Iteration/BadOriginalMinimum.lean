@@ -117,8 +117,7 @@ theorem il_min_original_image_l {ω c X R d Y S q : M.Domain}
   let η : Env (smdl_structure_l I (R := S) dst.2.1) 4 := ⟨b,fun _ => b 0⟩
   let φ := il_min_original_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
   have move := smap_source_l I Z hw src dst map φ (il_min_original_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ η graph
-  exact (il_min_original_sat_l (map.native_models_l Z hw src dst kp) η ..).mp
-    (move.mp ((il_min_original_sat_l kp ρ ..).mpr min))
+  balance [Iff.mp, il_min_original_sat_l, (move.mp ((il_min_original_sat_l kp ρ ..).mpr min))]
 
 /-- 母背景改变时，原生集合行的成员同构保持同一个四参数最小公式。 -/
 theorem il_min_original_iso_l {B : Structure.{v}} (ka : M.Models KP) (kb : B.Models KP)
@@ -138,7 +137,7 @@ theorem il_window_seed_iso_l {B : Structure.{v}} (ka : M.Models KP) (kb : B.Mode
   let u (i : Fin 4) : Term 14 := .bound (i.castAdd 10)
   let t (i : Fin 10) : Term 14 := .bound (i.natAdd 4)
   have old : Formula.satisfies ρ (il_window_seed_m (u 0) (u 1) (u 2) (u 3) t) := by
-    apply (il_window_seed_sat_l ka ρ (u 0) (u 1) (u 2) (u 3) t).mpr
+    refine_balance [Iff.mpr, il_window_seed_sat_l, u]
     simpa only [ρ,u,t,Definitional.Term.eval,Fin.addCases_left,Fin.addCases_right] using seed
   have move := (il_window_seed_sat_l kb (image_env_l f ρ) (u 0) (u 1) (u 2) (u 3) t).mp
     ((formula_image_l f onto mem _ ρ).mp old)
@@ -179,7 +178,7 @@ theorem il_min_original_tail_false_l (kp : L.Models KP) (zc : N.Models ZFC)
     il_aux_original_bad_l kp zc sep power enum wf wn j ji jf seed src kH th un v frame g
   have hb := recover bad
   rcases short with rfl | short
-  · exact min.2.2.2 ζ low hb
-  · exact min.2.1 δ short χ ζ hb
+  · balance [min.2.2.2]
+  · balance [min.2.1]
 
 end YesMetaZFC.SetTheory.Pmax

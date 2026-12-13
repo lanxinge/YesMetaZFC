@@ -81,12 +81,12 @@ theorem increasing_cons_exists_l {ω z n H α s : M.Domain} (hω : M.IsOmega ω)
   · intro j _ x hx
     rcases (hc.2 j x).mp hx with ⟨_, rfl⟩ | ⟨i, hi', _⟩
     · exact hαo
-    · exact hi.1.2 i (hs.bound_l hi').1 x hi'
+    · balance [hi.1.2, (hs.bound_l hi').1]
   · intro j _ k _ hjk x y hjx hky
     rcases (hc.2 j x).mp hjx with ⟨rfl, rfl⟩ | ⟨i, hix, hji⟩
     · rcases (hc.2 k y).mp hky with ⟨rfl, _⟩ | ⟨l, hly, _⟩
       · exact (hz _ hjk).elim
-      · exact above l y hly
+      · balance [above]
     · rcases (hc.2 k y).mp hky with ⟨rfl, _⟩ | ⟨l, hly, hkl⟩
       · exact (hz j hjk).elim
       · have hil : M.mem i l := by
@@ -172,7 +172,7 @@ theorem mh_rows_exists_l (hZF : M.Models ZF) {κ U S P F : M.Domain}
       have eq := hC.unique_l I hZF.1 hB
       exact hF.2.2 B (hF.bound_l hBH).1 H (hF.bound_l hBH).2 J (hF.bound_l hCJ).2 hBH (eq ▸ hCJ))
     (fun a H _ hH => ((sat a H).mp hH).elim fun _ hh => (hF.bound_l hh.2).2)
-  exact ⟨L, fn0_of_function_l (ZF.modelsKP hZF) hL,
+  exact ⟨L, by balance [fn0_of_function_l] ,
     fun a H h => (sat a H).mp ((read a H).mp h).2⟩
 
 theorem Mh_rows_d.unique_l (hE : Extensional M) {κ U S P z F R L K : M.Domain}
@@ -297,7 +297,7 @@ theorem mh_next_exists_l (hZF : M.Models ZF) {κ U S P F : M.Domain}
     (fun R H _ hh => by
       obtain_dep ⟨J, hJU, hj⟩ := mh_fuse_exists_l I hZF hκ hU normal hP hF z n R
       exact hj.unique_l I hZF.1 hF ((sat R H).mp hh) ▸ hJU)
-  exact ⟨G, fn0_of_function_l (ZF.modelsKP hZF) hg, fun R H h => (sat R H).mp ((read R H).mp h).2⟩
+  exact ⟨G, by balance [fn0_of_function_l] , fun R H h => (sat R H).mp ((read R H).mp h).2⟩
 
 /-- 空定义域只有空图，故任一实际表都已齐化零元着色。 -/
 theorem mh_table_zero_l (hE : Extensional M) {z P U F : M.Domain}

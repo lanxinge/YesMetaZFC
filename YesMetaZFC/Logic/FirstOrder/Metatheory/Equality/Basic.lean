@@ -180,7 +180,7 @@ theorem term_context_pair_congr_of_equalities
   have hRight := term_context_congr_of_equality
     (T := T) (Γ := Γ) rightContext hRightEquality
   rw [hMiddle] at hLeft
-  exact equality_trans hLeft hRight
+  balance [equality_trans]
 
 /-- 等式反身性的单变量全称闭包。 -/
 theorem forall_equality_refl {σ : Signature.{u, v, w}}
@@ -188,7 +188,7 @@ theorem forall_equality_refl {σ : Signature.{u, v, w}}
     (sort : σ.SortSymbol) :
     Γ ⊢ₘ[T]
       ((Term.newestFree sort ≐ₘ Term.newestFree sort).forallFreeTop sort) := by
-  balance [FirstOrder.Derives.forall_intro, equality_refl, Term.newestFree]
+  balance [FirstOrder.Derives.forall_intro, equality_refl]
 
 /-- 等式对称性的双变量全称闭包。 -/
 theorem forall_equality_symm {σ : Signature.{u, v, w}}

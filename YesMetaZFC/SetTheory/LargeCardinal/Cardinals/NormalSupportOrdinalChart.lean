@@ -38,7 +38,7 @@ theorem nm_seed_table_l {ω κ ℓ U S G X D A Q E q C T f Y : M.Domain}
     (fun i _ x y hx hy => by
       obtain_dep ⟨t,tt,ht,a,ta,ax⟩ := (sat i x).mp hx
       obtain_dep ⟨u,ut,hu,b,ub,by₀⟩ := (sat i y).mp hy
-      have tu := (eqv t u).mpr ⟨(terms t).mpr tt,(terms u).mpr ut,nm_point_compare_l Z funs diag top tt ht hu⟩
+      have tu := (eqv t u).mpr ⟨(terms t).mpr tt,(terms u).mpr ut,by balance [nm_point_compare_l]⟩
       have ab := (quot.projection.kernel_l Z.1 quot.equal ta ub).mpr tu
       exact fn.1.2 a x y ax (ab.symm ▸ by₀))
     (fun i x _ ix => by

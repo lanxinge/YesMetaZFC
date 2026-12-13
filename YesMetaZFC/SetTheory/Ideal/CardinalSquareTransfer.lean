@@ -41,18 +41,18 @@ theorem oc_card_square_transfer_l {ℓ ν F} (sq : Oc_card_square_d (kp_pair_l K
     obtain ⟨a, av, rfl⟩ := (he ν β).mp bv
     have al := (kp_limit_image_l K L e hi he).mpr lim
     obtain ⟨C, ac⟩ := sq.2.1 a av al
-    exact ⟨e C, kp_edge_image_l K L e hi he ac⟩
+    exact ⟨e C, by balance [kp_edge_image_l]⟩
   · intro β D bd
     obtain ⟨a, C, rfl, rfl, ac⟩ := kp_edge_reflect_l K L e hi he sq.1.1 bd
     obtain ⟨cl, θ, r, sub, rank⟩ := sq.2.2.1 a C ac
     exact ⟨(oc_club_transfer_l e hi he a C).mpr cl, e θ, e r,
-      kp_sub_image_l e he sub, oc_sq_rank_l K L e hi he rank⟩
+      kp_sub_image_l e he sub, by balance [oc_sq_rank_l]⟩
   · intro γ gv D gd β bg acc
     obtain ⟨g, C, rfl, rfl, gc⟩ := kp_edge_reflect_l K L e hi he sq.1.1 gd
     obtain ⟨b, bg', rfl⟩ := (he g β).mp bg
     obtain ⟨A, ba, cut⟩ := sq.2.2.2 g ((kp_mem_image_l e hi he).mp gv) C gc b bg'
       ((oc_acc_transfer_l e hi he C b).mp acc)
-    refine ⟨e A, kp_edge_image_l K L e hi he ba, fun x => ?_⟩
+    refine ⟨e A, by balance [kp_edge_image_l] , fun x => ?_⟩
     constructor
     · intro xa
       obtain ⟨a, aa, rfl⟩ := (he A x).mp xa

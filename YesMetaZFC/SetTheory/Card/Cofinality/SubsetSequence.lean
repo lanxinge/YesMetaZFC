@@ -52,7 +52,7 @@ theorem cofinal_subset_sequence_l (Z : M.Models ZF) {κ α S}
   obtain ⟨f, ff, _, points⟩ := cf_normal_cofinal_l I Z cf cof.2.1 (fun x hx => (cof.2.2 x).mp hx)
   obtain ⟨s, ss, sr⟩ := ordinal_successor_cofinal_l I Z (ff.length_isLimitOrdinal Z)
   obtain ⟨G, gg, read⟩ := ZF.exists_compositionFunction Z I ss.isSetFunctionFromTo ff.isSetFunctionFromTo
-  refine ⟨G, ff.isCofinal_composition_l Z I ss gg read, ?_⟩
+  refine ⟨G, by balance [ff.isCofinal_composition_l] , ?_⟩
   intro i x ix
   obtain ⟨_, j, ij, jx⟩ := (read i x).mp ix
   have sj := ((sr i j).mp ij).2

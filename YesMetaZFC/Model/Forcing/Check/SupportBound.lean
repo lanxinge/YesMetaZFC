@@ -129,11 +129,11 @@ theorem check_adjoin_l (hE : Extensional M) (hI : Mem_ind_d M)
   refine ⟨G, ⟨?_, ?_⟩, (he x t).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro q hq
     rcases (hG q).mp hq with hq | rfl
-    · exact hF.1 q hq
+    · balance [hF.1]
     · exact ⟨x, t, hp⟩
   · intro y s hs
     rcases (he y s).mp hs with hs | ⟨rfl, rfl⟩
-    · exact hstep (hF.2 y s hs)
+    · balance [hstep, hF.2]
     · exact hstep ht
 
 /-- 模型内收集前驱图并添加新根；不存在外部递归结果的隐式回填。 -/
@@ -281,7 +281,7 @@ theorem check_val_exists_l (hE : Extensional M) (hI : Mem_ind_d M)
     ∀ U : M.Domain → Prop, U b → Val_d M B U t y := by
   obtain ⟨G, hG, rfl⟩ := hy
   obtain_dep ⟨H, hH⟩ := decode_exists_l M hM hL (check_name_l M hR hb ht)
-  exact fun U hU => ⟨H, hH, check_val_l M hE hI hP hG ht hH hU⟩
+  exact fun U hU => ⟨H, hH, by balance [check_val_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -316,18 +316,18 @@ theorem check_range_sep_l (kp : M.Models KP) (sep : Sep_schema_d M) (F : M.Domai
       (hφ t).mpr ⟨x, p, hp, hpf⟩⟩
 
 theorem check_range_l (hZF : M.Models ZF) (F : M.Domain) :
-    ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F :=
-  check_range_sep_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) F
+    ∃ S, ∀ t, M.mem t S ↔ ∃ x, Entry_d M x t F := by
+  balance [check_range_sep_l, ZF.modelsKP, ZF.separates_l]
 
-theorem check_ind_l (hZF : M.Models ZF) : Mem_ind_d M :=
-  ZF.mem_ind_l M hZF (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF)))
+theorem check_ind_l (hZF : M.Models ZF) : Mem_ind_d M := by
+  balance [ZF.mem_ind_l, kpair_interpretation_l, hZF.1, KP.exists_pair, ZF.modelsKP]
 
 /-- 一次调用取得实际规范名称、闭支撑和唯一性。 -/
 theorem check_weak_l (kp : M.Models KP) (sep : Sep_schema_d M) (ind : Mem_ind_d M)
     {B b : M.Domain} (hb : M.mem b B) (x : M.Domain) :
     ∃ t, Check_d M b x t ∧ Name_d M B t ∧ ∀ s, Check_d M b x s → s = t := by
   obtain_dep ⟨t, ht⟩ := check_exists_l M kp.1 ind (ck_ops_weak_l kp sep) b x
-  exact ⟨t, ht, check_name_l M (check_range_sep_l M kp sep) hb ht,
+  exact ⟨t, ht, by balance [check_name_l, check_range_sep_l] ,
     fun s hs => check_unique_l M kp.1 ind b x s t hs ht⟩
 
 theorem check_ground_val_l (kp : M.Models KP) (sep : Sep_schema_d M) (wf : _root_.WellFounded M.mem)

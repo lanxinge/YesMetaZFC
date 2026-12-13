@@ -33,7 +33,7 @@ theorem fp_trace_rank_l {ω ν X f : M.Domain} (hω : M.IsOmega ω) (hV : V_d I 
     obtain_dep ⟨e, he, heω⟩ := hω.1.1
     exact hωX z (hZF.1.eq_of_same_members e z (fun x => iff_of_false (he x) (hz x)) ▸ heω))
     (fun p x q hp hx code => ((fp_fixed_l hZF.1 hω).mp code).rank_mem_l I hZF hω hV hων hp hx)
-  exact ⟨H, hH, fp_function_rank_l I hZF hω hV hων hωX hH.1⟩
+  exact ⟨H, hH, by balance [fp_function_rank_l, hH.1]⟩
 
 theorem fp_finite_rank_l {ω ν X f n : M.Domain} (hω : M.IsOmega ω) (hV : V_d I ν X)
     (hων : M.MemberSubset ω ν) (hf : M.IsSetFunctionFromTo J f ω X) (hn : M.mem n ω) :
@@ -47,7 +47,7 @@ theorem fp_model_rank_l {ω ν μ X Y : M.Domain} (hω : M.IsOmega ω)
     (hV : V_d I ν X) (hW : V_d I μ Y) (hs : M.SuccessorOf μ ν) (hων : M.MemberSubset ω ν) :
     ∃ c R, M.mem c Y ∧ M.mem R Y ∧ Smem_d J c X R := by
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
-  obtain_dep ⟨c, R, hc, hr⟩ := smdl_membership_l J hZF ⟨z, ZF.v_ordinal_mem_l I hZF hV (hων z hzω)⟩
+  obtain_dep ⟨c, R, hc, hr⟩ := smdl_membership_l J hZF ⟨z, by balance [ZF.v_ordinal_mem_l, hων]⟩
   have pow := ZF.v_successor_l I hZF hV hW hs
   have hR := (pow R).mpr (fp_relation_rank_l I hZF hω hV hων hc.2.2)
   have hX := (pow X).mpr (fun _ h => h)

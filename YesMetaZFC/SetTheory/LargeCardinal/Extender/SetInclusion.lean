@@ -125,7 +125,7 @@ theorem ep_set_value_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j 
     let η : Env M 4 := ⟨Fin.cases f (Fin.cases r (Fin.cases H (fun _ => C₀))), fun _ => f⟩
     have point := all s hs η
       (Fin.cases hsf (Fin.cases (rc s (sub s hs)) (Fin.cases (Hc s (sub s hs)) (fun _ => Cc s (sub s hs)))))
-    exact (old r hr f).mp point
+    balance [Iff.mp, old]
   · rintro ⟨B, hBX, hBU, sub, all⟩
     refine ⟨B, hBX, hBU, sub, fun s hs η values => ?_⟩
     have er := (fn0_function_l (ZF.modelsKP hZF) fr).1.2 s (η.bound 1) r (values 1) (rc s (sub s hs))
@@ -133,7 +133,7 @@ theorem ep_set_value_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e i j 
     have ec := (fn0_function_l (ZF.modelsKP hZF) fC).1.2 s (η.bound 3) C₀ (values 3) (Cc s (sub s hs))
     change Fv_at_d (η.bound 3) (η.bound 2) (η.bound 1) (η.bound 0)
     rw [er, eh, ec]
-    exact (old r hr (η.bound 0)).mpr (all s hs (η.bound 0) (values 0))
+    balance [Iff.mpr, old, η.bound, all, values]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -170,7 +170,7 @@ theorem ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e 
   have inside := source.transitive A₀ (hj.1.1.input_mem_of_pairMember hA)
   have sub := target.transitive A₁ (hj.1.1.output_mem_of_pairMember hA)
   have ultra := (family.at_l hZF.1 haU ha space).transfer_l
-    (fun B hB => ⟨cover n D B hnω space hB, inside B⟩)
+    (fun B hB => ⟨by balance [cover] , inside B⟩)
   obtain_dep ⟨P, U₀, hp, hu, us, cmp⟩ := rs_restrict_model_l hZF small.omega small.transitive h₀ small.theory
     (small.space_mem_l hZF hnω space) ultra hG component
   obtain_dep ⟨Codes, codes⟩ := scode_exists_l I hZF source.omega
@@ -190,7 +190,7 @@ theorem ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e 
     intro m hm
     obtain_dep ⟨f, hf, hmf⟩ := fg.2.2 m hm
     obtain_dep ⟨B, _, hfB⟩ := component.map.projection.2.2 f hf
-    exact_pack ⟨f, B, hmf, sf f hf, hfB, eval m hm f B hmf hfB⟩
+    exact_pack ⟨f, B, hmf, sf f hf, hfB, by balance [eval]⟩
   -- 只转置程序实际读取的有限代表；量词的全部赋值仍由原真值表解释。
   obtain ⟨g₀, gr⟩ := ZF.exists_restriction hZF I g b
   obtain ⟨v₀, vr⟩ := ZF.exists_restriction hZF I v b
@@ -232,9 +232,9 @@ theorem ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e 
       exact ⟨B, inside B ((hp B).mp hBP).1, ((us B).mp hBU).2, ((hp B).mp hBP).2,
         fun s hs t hst => (point s t (((hp B).mp hBP).2 s hs) hst).mp (all s hs)⟩
     · rintro ⟨B, hBX, hBU, hBD, all⟩
-      refine ⟨B, (us B).mpr ⟨(hp B).mpr ⟨cover n D B hnω space hBD hBX, hBD⟩, hBU⟩, fun s hs => ?_⟩
+      refine ⟨B, (us B).mpr ⟨(hp B).mpr ⟨by balance [cover] , hBD⟩, hBU⟩, fun s hs => ?_⟩
       obtain_dep ⟨t, _, hst⟩ := fH.2.1 s (hBD s hs)
-      exact (point s t (hBD s hs) hst).mpr (all s hs t hst)
+      balance [Iff.mpr, point, hBD, all]
   have old := rs_los_l hZF small.omega small.transitive h₀ small.theory (small.uniform_l hZF hnω space)
     (small.space_mem_l hZF hnω space) hp hu hG cmp hEω hQω code.2.1 hb bound code.2.2 g u
     ((hEω g).mpr fg₀) ((hQω u).mpr fu) (fun m hm => evaluation m (bω m hm))
@@ -275,7 +275,7 @@ theorem ep_set_inclusion_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e 
       ∀ a f E x, Ep_repr_d q₀ a f E → Rd_entry_d E x g → Ep_value_d q e a f x := by
   have hA₀ := hj.1.1.input_mem_of_pairMember hA
   have inside := source.transitive A₀ hA₀
-  have agree : Ea_agree_d ω κ X A₀ := fun n D B hn hd sub => ⟨cover n D B hn hd sub, inside B⟩
+  have agree : Ea_agree_d ω κ X A₀ := fun n D B hn hd sub => ⟨by balance [cover] , inside B⟩
   have family₀ := family.transfer_l agree
   have coherent₀ := coherent.transfer_l hZF agree
   have elementary := system₀.toEp_graph_d.elementary_l hZF small family₀ coherent₀
@@ -297,7 +297,7 @@ theorem ep_set_inclusion_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K' e 
     have member := ep_repr_bound_mem_l hZF source family system limit fk kc br hA₀ hnω ha space ff rep
     exact ((hn.2 x A₁).mp ((he.relation_l I hZF source.omega model hn.1 hHx hBA).mp member)).2.2
   have fg₁ := (fn0_of_function_l (ZF.modelsKP hZF) fg).retarget_l into
-  have hg : M.IsSetInjectionFromTo I g C₀ A₁ := ⟨fn0_function_l (ZF.modelsKP hZF) fg₁, inj⟩
+  have hg : M.IsSetInjectionFromTo I g C₀ A₁ := ⟨by balance [fn0_function_l] , inj⟩
   obtain_dep ⟨f, ff, fs⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) limit₀.projection) hg.1
   obtain_dep ⟨_, hz⟩ := system₀.codes

@@ -74,7 +74,7 @@ theorem kc_nat_rows_exists_l {ω z f g b D T F r : M.Domain} (hw : M.IsOmega ω)
   have nat n (nw : M.mem n ω) : M.mem n T := by
     obtain_dep ⟨j,_,p,pair,pr⟩ := rf.2.1 n nw
     obtain_dep ⟨s,sp,ns⟩ := (kpair_union_l M pair n).mpr (.inl rfl)
-    exact tr s (tr p (tr r rT p pr) s sp) n ns
+    balance [tr, (tr p (tr r rT p pr) s sp)]
   let ρ : Env M 1 := ⟨fun _ => F,fun _ => F⟩
   let φ : BinarySchema 1 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}
   have sat n i : φ.denote ρ n i ↔ Rd_entry_d i n F := readₛ rd_entry0_sat_l Z.1 ..
@@ -140,7 +140,7 @@ theorem kc_pair_row_l {ω z f g b e D T F x n m k p : M.Domain} (hw : M.IsOmega 
     obtain_dep ⟨c,_,tc⟩ := cert.fn_l.2.1 t ((cert.2.1 t tw).mpr et.2.1)
     have A := (kc_two_l Z cert (val ni) (val ni) sa).mp is
     exact ⟨a,c,fun d => (A d).trans ⟨fun h => h.elim id id,Or.inl⟩,
-      (kc_two_l Z cert (val ni) (val mj) tc).mp jt,(kc_two_l Z cert sa tc kp₀).mp st⟩
+      by balance [Iff.mp, kc_two_l, val] ,by balance [Iff.mp, kc_two_l]⟩
   · rintro ⟨a,c,an,ac,pac⟩
     obtain_dep ⟨i,iw,ni⟩ := ef.2.1 n nw
     obtain_dep ⟨j,jw,mj⟩ := ef.2.1 m mw
@@ -148,7 +148,7 @@ theorem kc_pair_row_l {ω z f g b e D T F x n m k p : M.Domain} (hw : M.IsOmega 
     obtain_dep ⟨t,tw,tc,_⟩ := cert.child_l kp₀ ((pac c).mpr (.inr rfl))
     exact_pack ⟨i,iw,j,jw,ni,mj,s,sw,t,tw,
       (kc_two_l Z cert (val ni) (val ni) sa).mpr (fun d => (an d).trans ⟨Or.inl,fun h => h.elim id id⟩),
-      (kc_two_l Z cert (val ni) (val mj) tc).mpr ac,(kc_two_l Z cert sa tc kp₀).mpr pac⟩
+      by balance [Iff.mpr, kc_two_l, val] ,by balance [Iff.mpr, kc_two_l]⟩
 
 include Z in
 /-- 比较判据的两个方向分别覆盖坍塌根的全部元素和实数图的全部条目。 -/
@@ -177,9 +177,9 @@ theorem kc_real_rows_l {ω z f g b e D T F x r : M.Domain} (hw : M.IsOmega ω)
       obtain_dep ⟨p,_,kp₀⟩ := cert.fn_l.2.1 k ((cert.2.1 k kw).mpr kz.1)
       have pr := (cert.edge_l kp₀ cert.root_l).mp kz
       obtain_dep ⟨n,nw,m,mw,pair⟩ := rf.1 p pr
-      exact_pack ⟨n,nw,m,mw,⟨p,pair,pr⟩,(kc_pair_row_l Z hw ef cert rows nw mw kp₀).mpr pair⟩
+      exact_pack ⟨n,nw,m,mw,⟨p,pair,pr⟩,by balance [Iff.mpr, kc_pair_row_l]⟩
     · rintro n nw m mw ⟨p,pair,pr⟩
       obtain_dep ⟨k,kw,kp₀,kz⟩ := cert.child_l cert.root_l pr
-      exact ⟨k,kw,kz,(kc_pair_row_l Z hw ef cert rows nw mw kp₀).mpr pair⟩
+      exact ⟨k,kw,kz,by balance [Iff.mpr, kc_pair_row_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

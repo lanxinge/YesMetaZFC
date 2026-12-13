@@ -267,7 +267,7 @@ theorem cp_delta_correct_l {M : Structure.{u}} (hKP : M.Models KP) {n} (φ : Del
   obtain_dep ⟨p, hp, h⟩ := cp_parse_correct_l φ.delta0 φ.code.closed
   have he : cp_delta_l φ = cp_test_code_l p := by simp [cp_delta_l, hp]
   rw [he, UnarySchema.denote_iff]
-  balance [cp_decide_iff_l, h, ρ.push]
+  balance [cp_decide_iff_l, h]
 
 /-- Δ₀ 反向编译的往返性质是程序语法的相等，而不只是外延等价。 -/
 theorem cp_delta_roundtrip_l {n} (p : Cp_test (n + 1)) : cp_delta_l (cp_test_schema_l p) = cp_test_code_l p := by
@@ -277,7 +277,7 @@ theorem cp_test_sat_l {M : Structure.{u}} (hKP : M.Models KP) {n} (p : Cp_test (
     (ρ : Env M n) (x y : M.Domain) :
     Cp_eval_d (cp_test_code_l p) (ρ.push x) y ↔ Cp_bit_d ((cp_test_schema_l p).toUnarySchema.denote ρ x) y := by
   rw [← cp_delta_roundtrip_l p]
-  balance [cp_delta_correct_l, cp_test_schema_l]
+  balance [cp_delta_correct_l]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Delta0

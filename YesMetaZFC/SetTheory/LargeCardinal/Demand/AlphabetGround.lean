@@ -59,7 +59,7 @@ theorem Td_pull_d.node_l {ω A Y F π S T n s a b : M.Domain} (pull : Td_pull_d 
       (fn0_function_l (ZF.modelsKP hZF) fa) (fn0_function_l (ZF.modelsKP hZF) fb)
     have fq := join.typed_l hZF fs fa fb pair triple
     exact_pack ⟨⟨f.1,f.2.1⟩,node.2.1,node.2.2.1,q,
-      (pull q).mpr ⟨(space q).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fq⟩,n,s,t,a,b,hn,fs,point,node,join⟩,join⟩
+      (pull q).mpr ⟨(space q).mpr ⟨n,hn,by balance [fn0_function_l]⟩,n,s,t,a,b,hn,fs,point,node,join⟩,join⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -132,10 +132,10 @@ theorem td_pull_bound_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (v : Fin 13 �
     · rintro ⟨hq,n,s,t,a,b,hn,fs,st,node,join⟩
       obtain_dep ⟨ft,fa,fb⟩ := node.typed_l hZF space tree pair triple
       obtain_dep ⟨_,_,_,p,hp,joined⟩ := node
-      exact (read q hq).mpr ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fs⟩,
-        t,(realSpace t).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) ft⟩,
-        a,(leftSpace a).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fa⟩,
-        b,(rightSpace b).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fb⟩,p,hp,st,
+      exact (read q hq).mpr ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
+        t,(realSpace t).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
+        a,(leftSpace a).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
+        b,(rightSpace b).mpr ⟨n,hn,by balance [fn0_function_l]⟩,p,hp,st,
         (join_spec n t a b p).mpr ⟨ft,fa,fb,joined⟩, (join_spec n s a b q).mpr ⟨fs,fa,fb,join⟩⟩
   · intro pull
     refine ⟨fun q hq => ((pull q).mp hq).1,?_⟩
@@ -145,10 +145,10 @@ theorem td_pull_bound_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (v : Fin 13 �
       obtain_dep ⟨_,n,s,t,a,b,hn,fs,st,node,join⟩ := (pull q).mp hqT
       obtain_dep ⟨ft,fa,fb⟩ := node.typed_l hZF space tree pair triple
       obtain_dep ⟨_,_,_,p,hp,joined⟩ := node
-      exact_pack ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fs⟩,
-        t,(realSpace t).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) ft⟩,
-        a,(leftSpace a).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fa⟩,
-        b,(rightSpace b).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fb⟩,p,hp,st,
+      exact_pack ⟨n,hn,s,(realSpace s).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
+        t,(realSpace t).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
+        a,(leftSpace a).mpr ⟨n,hn,by balance [fn0_function_l]⟩,
+        b,(rightSpace b).mpr ⟨n,hn,by balance [fn0_function_l]⟩,p,hp,st,
         (join_spec n t a b p).mpr ⟨ft,fa,fb,joined⟩, (join_spec n s a b q).mpr ⟨fs,fa,fb,join⟩⟩
     · rintro ⟨n,hn,s,_,t,_,a,_,b,_,p,hp,st,left,right⟩
       obtain_dep ⟨ft,fa,fb,join⟩ := (join_spec n t a b p).mp left

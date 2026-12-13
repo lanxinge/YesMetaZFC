@@ -189,11 +189,11 @@ theorem co_pmax_forcing_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
   have close : Closed_d I (j B) (j R) (j B) (j w) := by
     change Closed_d I B.val R.val B.val w.val
     rw [ew]
-    exact outer.closed_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    balance [outer.closed_lr_l]
   have dist : Distributive_d (M := M) (j B) (j R) (j B) (j w) := by
     change Distributive_d (M := M) B.val R.val B.val w.val
     rw [ew]
-    exact outer.distributive_lr_l CM wf hw zero hΩ hΛ wΛ cof Λm meas baire tc
+    balance [outer.distributive_lr_l]
   have close₀ := co_closed_reflect_l LZ CM j ji full close
   have dist₀ := co_distributive_reflect_l LZ CM j ji full dist
   exact_pack ⟨w,k,z₀,B,R,ew,ek,ez,ow,ok,inner,outer,close₀,dist₀,fun g => no_new_reals_l inner.order LZ g dist₀⟩

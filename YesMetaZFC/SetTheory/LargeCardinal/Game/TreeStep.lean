@@ -127,7 +127,7 @@ theorem Tg_game_d.root_l {p : Tg_params_d M.Domain} {A F L G J B W O Z g σ : M.
   let pick : Fin 10 → Term 38 := fun i => [.bound 0, .bound 5, .bound 7, .bound 14, .bound 15,
     .bound 16, .bound 27, .bound 28, .bound 29, .bound 30].get i
   let ζ := Definitional.Env.substitute ε pick
-  have language : Formula.satisfies ζ ee_language0_m := (Formula.satisfies_bind ε pick ee_language0_m).mp language
+  have language : Formula.satisfies ζ ee_language0_m := by balance [Iff.mp, Formula.satisfies_bind]
   simp only [ee_language0_m, Formula.satisfies_conj_iff] at language
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (v 5)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp language.2.1)

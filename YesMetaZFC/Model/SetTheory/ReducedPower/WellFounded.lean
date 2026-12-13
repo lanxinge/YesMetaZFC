@@ -54,7 +54,7 @@ theorem rp_wf_of_countable_inter_l (Z : M.Models ZFC) {ω D X R U c G p C T : M.
     obtain_dep ⟨g, gg, ig⟩ := ha.2.2 i hi
     obtain_dep ⟨x, xx, vx⟩ := (h.map.functions g gg).2.1 v vd
     exact ⟨x, xx, (val i x).mpr ⟨g, ig, vx⟩⟩)
-  apply wf_no_desc_l z hw hR (fn0_of_function_l k ft)
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i j x y ij ix jy
   obtain_dep ⟨B, _, ib⟩ := fF.2.2 i (ft.input_mem_of_pairMember ix)
   obtain_dep ⟨j', f, g, ij', jf, ig, hB⟩ := (sat i B).mp (rows i B ib)

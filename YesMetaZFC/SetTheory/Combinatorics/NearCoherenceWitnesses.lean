@@ -75,13 +75,13 @@ private theorem ev_round_witness_l (h : M.Models ZF) {ω P U V f Q h₀ p q n} (
   · obtain ⟨b, _, xb⟩ := hfn.2.2 x xw
     rcases near x y b yw (Or.inl xy) xb (fiber x y j b xw ((hTail x).mp (xt x hx)).2 xj yj xb) with
       ⟨k, xk, yk⟩ | ⟨k, xk, yk⟩
-    · exact impossibleP k xk yk
-    · exact impossibleQ k xk yk
+    · balance [impossibleP]
+    · balance [impossibleQ]
   · obtain ⟨b, _, yb⟩ := hfn.2.2 y yw
     rcases near y x b xw (Or.inl yx) yb (fiber y x j b yw ((hTail y).mp (yt y hy)).2 yj xj yb) with
       ⟨k, yk, xk⟩ | ⟨k, yk, xk⟩
-    · exact impossibleP k xk yk
-    · exact impossibleQ k xk yk
+    · balance [impossibleP]
+    · balance [impossibleQ]
 
 private set_predicate Ev_round_code_d / ev_round_code_m (ω h r) in M using I :=
   ⟪∃ p q, OrderedPairConvention.Interpretation.satisfies_code_iff(r, p, q) ∧ Ev_adjacent_rounds_d(ω, h, p, q)⟫
@@ -132,7 +132,7 @@ theorem ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw : M.IsOmega ω)
     obtain ⟨g, hg⟩ := di.2
     obtain ⟨u, hu⟩ := ZF.exists_inclusionInjection h I (source := B) (target := ω)
       (fun x hx => ((hB x).mp hx).elim (fun e => e.symm ▸ zw) (fun e => e.symm ▸ ow))
-    exact ZF.exists_compositionInjection h I hu hg) hE
+    balance [ZF.exists_compositionInjection]) hE
   let θ : BinarySchema 2 := {code := closedₛ (ev_round_pick_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let σ := η.push z
   have select i t : θ.denote σ i t ↔ Ev_round_pick_d I R z i t := readₛ ev_round_pick_sat_l I h.1 ..
@@ -166,7 +166,7 @@ theorem ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw : M.IsOmega ω)
       exact spec.elim (fun h => ⟨i, ie, h.2 ▸ iu⟩) (fun h => (h.1 rfl).elim)
     · obtain ⟨i, u, ie, iu, spec⟩ := choose o ((hB o).mpr (Or.inr rfl))
       exact spec.elim (fun h => (zo' h.1.symm).elim) (fun h => ⟨i, ie, h.2 ▸ iu⟩)
-  refine ⟨L, ZF.ordinal_image_bound_l I h di.1.1 eSize vc onto, ?_, ?_⟩
+  refine ⟨L, by balance [ZF.ordinal_image_bound_l, di.1.1] , ?_, ?_⟩
   · intro t tl
     obtain ⟨f, r, p, q, fr, code, eq⟩ := (maps t).mp tl
     obtain ⟨p', q', code', props⟩ := (sat f r).mp (read f r fr)

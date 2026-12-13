@@ -175,7 +175,7 @@ theorem cr_rank_blueprint_l (hE : E.Models ZF)
     | intro x _ ih =>
       refine .intro _ (fun y hy => ?_)
       obtain ⟨p,hp,rfl⟩ := (full x y).mp hy
-      exact ih p hp
+      balance [ih]
   let σ : Env M 12 := ⟨fun i => [ω,B,m,Sg,Xg,cg,Hg,Jg,dg,gg,Rg,U].get i,fun _ => ω⟩
   obtain_dep ⟨p,images⟩ := wt_collect_l (fun i => cr_image_total_l hZFC h (σ.bound i))
   let τ : Env (N) 12 := ⟨p,fun _ => w⟩

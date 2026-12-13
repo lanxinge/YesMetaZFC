@@ -11,8 +11,8 @@ variable (wf : _root_.WellFounded M.mem) (like : Setlike_d.{u,v} M) (empty : ∃
 local_alias "N" => name_domain_l M wf like B empty
 local_alias "E" => ext_structure_l N U
 
-private theorem weak_val_cover_l (x : (E).Domain) : ∃ t, Val_d M B U t x.val :=
-  (ext_iff_l M wf like B empty U x.val).mp x.property
+private theorem weak_val_cover_l (x : (E).Domain) : ∃ t, Val_d M B U t x.val := by
+  balance [Iff.mp, ext_iff_l, x.val, x.property]
 
 private theorem weak_val_object_l {t} {x : SG_set.{v}} (h : Val_d M B U t x) : Ext_l N U x :=
   (ext_iff_l M wf like B empty U x).mpr ⟨t,h⟩
@@ -57,7 +57,7 @@ theorem val_separation_l : Sep_schema_d E := by
     rfl
   obtain_dep ⟨q,hq,read⟩ := supported_rows_l kp sep ψ δ hS
   obtain_dep ⟨C,hC,_⟩ := val_exists_unique_l M wf like B U hq
-  refine ⟨⟨C,weak_val_object_l wf like empty hC⟩,fun x => ?_⟩
+  refine ⟨⟨C,by balance [weak_val_object_l]⟩,fun x => ?_⟩
   have truth {s} (hs : Val_d M B U s x.val) :=
     val_formula_eval_l O kp sep g wf like empty φ.code.erase φ.code.closed (ρ.push s) (η.push x)
       (fun t => match t with | .bound i => Fin.cases hs (fun j => hρ (.bound j)) i | .free i => hρ (.free i))
@@ -84,7 +84,7 @@ theorem val_pair_l (a b : (E).Domain) : ∃ c : (E).Domain, Pair_d E c a b := by
   have dn := npair_name_weak_l M kp (hs.elim fun _ h => h.1.1) (ht.elim fun _ h => h.1.1) hd
   obtain_dep ⟨c,hc,_⟩ := val_exists_unique_l M wf like B U dn
   have rows := npair_entry_l M kp.1 (KP.exists_pair kp) hd
-  refine ⟨⟨c,weak_val_object_l wf like empty hc⟩,fun x => ⟨?_,?_⟩⟩
+  refine ⟨⟨c,by balance [weak_val_object_l]⟩,fun x => ⟨?_,?_⟩⟩
   · intro hx
     obtain_dep ⟨v,p,vp,_,hv⟩ := (val_mem_l M hc).mp hx
     rcases ((rows v p).mp vp).2 with rfl | rfl
@@ -111,13 +111,13 @@ theorem val_union_l (a : (E).Domain) : ∃ w : (E).Domain, ∀ x : (E).Domain,
     rfl
   obtain_dep ⟨q,hq,read⟩ := supported_rows_l kp sep φ ρ hS
   obtain_dep ⟨w,hw,_⟩ := val_exists_unique_l M wf like B U hq
-  refine ⟨⟨w,weak_val_object_l wf like empty hw⟩,fun x => ⟨?_,?_⟩⟩
+  refine ⟨⟨w,by balance [weak_val_object_l]⟩,fun x => ⟨?_,?_⟩⟩
   · intro hx
     obtain_dep ⟨s,p,sp,hp,hs⟩ := (val_mem_l M hw).mp hx
     obtain_dep ⟨d,⟨b,db,pb⟩,c,sc,pc⟩ := (sat s p).mp ((read s p).mp sp).2.2
     obtain_dep ⟨dS,bB⟩ := supp_entry_l M hS htS db
     obtain_dep ⟨y,hy,_⟩ := val_exists_unique_l M wf like B U (show Name_d M B d from ⟨S,dS,hS⟩)
-    exact ⟨⟨y,weak_val_object_l wf like empty hy⟩,(val_mem_l M ht).mpr ⟨d,b,db,g.upward p b hp bB pb,hy⟩,
+    exact ⟨⟨y,by balance [weak_val_object_l]⟩,(val_mem_l M ht).mpr ⟨d,b,db,g.upward p b hp bB pb,hy⟩,
       (val_mem_l M hy).mpr ⟨s,c,sc,g.upward p c hp (supp_entry_l M hS dS sc).2 pc,hs⟩⟩
   · rintro ⟨y,hy,hx⟩
     obtain_dep ⟨d,b,db,hb,hd⟩ := (val_mem_l M ht).mp hy

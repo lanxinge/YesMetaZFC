@@ -42,7 +42,7 @@ theorem free_strengthening {σ : Signature.{u, v, w}}
       (formula.weakenFree sort)) :
     Derives T Γ formula := by
   change Provable T (Context.discharge Γ formula)
-  apply Provable.free_strengthening (sort := sort)
+  refine_balance [Provable.free_strengthening]
   rw [← Context.discharge_extendContext]
   exact hFormula
 
@@ -68,7 +68,7 @@ theorem forall_intro {σ : Signature.{u, v, w}}
     Derives T Γ (body.forallFreeTop sort) := by
   induction Γ generalizing body with
   | nil =>
-      exact Provable.forall_generalization hBody
+      balance [Provable.forall_generalization]
   | cons assumption rest ih =>
       have hUniversalImplication : Derives T rest
           ((Formula.imp (assumption.weakenFree sort) body).forallFreeTop sort) :=

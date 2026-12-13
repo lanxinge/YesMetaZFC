@@ -62,7 +62,7 @@ theorem cohen_rule_ccc_l (hZFC : M.Models ZFC) (ρ : Env M 1) :
   have hkn : Name_d M B k := he.symm ▸ hkn
   have hne : e ≠ B := fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hStage.base)
   exact_pack ⟨α, B, R, hδ, hB, hR, A, T, t, hn.1.2.1, hn.2.2.2.1 e hStage.base hne,
-    cohen_names_ccc_l hStage.order hZFC hkn hn hStage.base hne, hNext⟩
+    by balance [cohen_names_ccc_l hStage.order, hStage.base] , hNext⟩
 
 /-- 只给内部序数长度与添加量，自动构造有限支撑 Cohen 迭代及每个阶段的 CCC。 -/
 theorem cohen_iteration_ccc_l (hZFC : M.Models ZFC) (κ : M.Domain) {α} (hα : M.IsOrdinal α) :

@@ -59,7 +59,7 @@ theorem fi_almost_chain_filter_l (h : M.Models ZF) {ω S} (hw : M.IsOmega ω)
     obtain ⟨F, hf, viewE⟩ := ce
     obtain ⟨G, hg, viewT⟩ := ct
     obtain ⟨V, vu⟩ := KP.exists_unionOfTwo K F G
-    have cd : Fe_subset_d I ω C D := ⟨V, ZF.finite_union_l I h hw hf hg vu, fun x hx =>
+    have cd : Fe_subset_d I ω C D := ⟨V, by balance [ZF.finite_union_l] , fun x hx =>
       (viewE x hx).elim (fun xe => (viewT x hx).imp ((dd x).mpr ⟨xe, ·⟩) (fun xg => (vu x).mpr (Or.inr xg)))
         (fun xf => Or.inr ((vu x).mpr (Or.inl xf)))⟩
     exact ⟨D, (read D).mpr ⟨fun x hx => ew x ((dd x).mp hx).1, C, hc, cd⟩,

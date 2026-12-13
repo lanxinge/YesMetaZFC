@@ -50,7 +50,7 @@ theorem ep_countable_l {ω κ L X R F J O Z A p T S q C W : M.Domain}
   obtain_dep ⟨V, hv, cv⟩ := ZF.fseq_countable_space_l I hZF hω cl
   have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
     obtain_dep ⟨n, hn, hf, _⟩ := (h.indices a).mp ha
-    exact (hv a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) hf⟩) cv
+    exact (hv a).mpr ⟨n, hn, by balance [fn0_function_l]⟩) cv
   obtain_dep ⟨H, hh⟩ := ZF.exists_cartesianProduct hZF I J X
   have ch := ZF.countable_product_l I hZF hω cj cx hh
   obtain_dep ⟨D, hz⟩ := h.codes

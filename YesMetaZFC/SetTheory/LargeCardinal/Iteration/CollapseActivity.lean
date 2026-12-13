@@ -135,7 +135,7 @@ theorem It_active_d.collapse_l
     (ic x y).trans ⟨And.right,fun h => ⟨h.elim fun v hv => eu.1.1.input_mem_of_pairMember hv.1,h⟩⟩⟩
   have ultra : It_ultra_d I ω κ' ℓ' F' d' b' i :=
     ⟨Y',S',N',T',J',O',Z',A',q',V',W',r',a,B,U,u,e,my',mn',system,lim,mb,
-      iso.graph_l,be,ee,eu,Er_constants_d.mem_l Z source system lim cu,ei,comp⟩
+      iso.graph_l,be,ee,eu,by balance [Er_constants_d.mem_l] ,ei,comp⟩
   obtain_dep ⟨p',pay',active'⟩ := ultra.active_l Z fs mx' owner.theory source my' locality agree family coherent
   refine_pack ⟨κ,ℓ,F,κ',ℓ',F',i,p',K,payload,kκ,lℓ,fF,pay',active',locality,agree,source,family,coherent,ultra,?_⟩
   intro x x' y y' xx xy yy

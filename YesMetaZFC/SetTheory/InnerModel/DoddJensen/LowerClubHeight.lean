@@ -52,14 +52,14 @@ theorem dj_club_height_l (Z : M.Models ZFC) {ω κ F D X U : M.Domain}
       intro a ha
       obtain_dep ⟨oa, Y, V, iy, cy, ly, _⟩ := (row a).mp ha
       exact ⟨oa, Y, V, ly, cy, iy⟩)
-    exact ⟨b, B, W, ob, lev, cut, dj_club_iterable_l Z hw wk reg club cut st,
+    exact ⟨b, B, W, ob, lev, cut, by balance [dj_club_iterable_l] ,
       fun a ha i hi => (un i).mpr ⟨a, (row a).mpr ha, hi⟩⟩
   · right
     obtain_dep ⟨W, wf, read, same⟩ := ja_union_trace_l z F
     refine ⟨W, ⟨a₀, X₀, oa₀, lev₀, (it₀.stage_l z).index⟩, wf, read, fun a Y oa => ⟨same a Y oa, ?_⟩⟩
     intro lev ky wy
     have cut : Ra_cut_d F Y W := ⟨fun x xw =>
-      ⟨ja_value_trans_l K lev W wy x xw, ((read x).mp xw).1⟩,
+      ⟨by balance [ja_value_trans_l] , ((read x).mp xw).1⟩,
       fun x xy xf => (read x).mpr ⟨xf, a, Y, oa, lev, xy⟩⟩
     obtain_dep ⟨b, wit, ab⟩ : ∃ b, Dj_club_wit_d k κ F κ b ∧ M.mem a b := by
       apply Classical.byContradiction

@@ -121,7 +121,7 @@ theorem co_strength_transport_join_l {ω Ω z p q r : M.Domain}
     obtain_dep ⟨d,id⟩ := (dia.model_domain i).mp hi
     obtain_dep ⟨Y,S,tr,sm⟩ := co_eval_transitive_row_l CM dia cert id
     exact_pack ⟨d,Y,S,id,tr,sm⟩
-  refine_pack ⟨v,w,b,W,V,e,t,old,new,inside,read a ev lin vroot sv lv,read a' ew lin' wroot sW lw,vi,wi,vzj,vK,vA,wzj,wK,wA,
+  refine_pack ⟨v,w,b,W,V,e,t,old,new,inside,by balance [read] ,by balance [read] ,vi,wi,vzj,vK,vA,wzj,wK,wA,
     sw,trW,em,moveA,img,end',qt,?_,?_,kr,?_⟩
   · intro x y
     refine ⟨fun h => ?_,fun ⟨xv,xy⟩ => pair x y xv xy⟩
@@ -148,7 +148,7 @@ theorem co_strength_transport_join_l {ω Ω z p q r : M.Domain}
             exact ⟨x,(a.identity _ _ hf _ _ xy).symm ▸ xy,(a'.identity _ _ hh _ _ xu).symm ▸ xu⟩)
           exact ⟨fun g' => (a.map_unique_l Z hf g') ▸ eq.symm ▸ hh,
             fun g' => (a'.map_unique_l Z hh g') ▸ eq ▸ hf⟩
-        · exact leg k g lt
+        · balance [leg]
       · intro U
         have no {B α H} (F : Co_history_filters0_d B α H) (h : Rd_entry_d Q.k.val U H) : False := by
           obtain_dep ⟨_,j,s⟩ := F.index_l h

@@ -224,8 +224,8 @@ theorem equinumerous_unionOfTwo
           Fin.cases sourceRight Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.disjointUnionValue 𝒞) env
+  refine_balance [exists_setBijectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.disjointUnionValue]
   · intro input hInput
     rcases (hSourceUnion input).mp hInput with hInputLeft | hInputRight
     · rcases hLeft.1.1.2.2 input hInputLeft with
@@ -243,15 +243,13 @@ theorem equinumerous_unionOfTwo
       at hFirst hSecond
     rcases hFirst with hFirstLeft | hFirstRight
     · rcases hSecond with hSecondLeft | hSecondRight
-      · exact hLeft.1.1.1.2 input first second
-          hFirstLeft.2 hSecondLeft.2
+      · balance [hLeft.1.1.1.2, hFirstLeft.2, hSecondLeft.2]
       · exact False.elim <|
           hSourceDisjoint input ⟨hFirstLeft.1, hSecondRight.1⟩
     · rcases hSecond with hSecondLeft | hSecondRight
       · exact False.elim <|
           hSourceDisjoint input ⟨hSecondLeft.1, hFirstRight.1⟩
-      · exact hRight.1.1.1.2 input first second
-          hFirstRight.2 hSecondRight.2
+      · balance [hRight.1.1.1.2, hFirstRight.2, hSecondRight.2]
   · intro input output _ hValue
     rw [Definitional.Project.Formula.denote_disjointUnionValue_iff 𝕀] at hValue
     apply (hTargetUnion output).mpr
@@ -265,8 +263,7 @@ theorem equinumerous_unionOfTwo
       at hFirst hSecond
     rcases hFirst with hFirstLeft | hFirstRight
     · rcases hSecond with hSecondLeft | hSecondRight
-      · exact hLeft.1.2 first second output
-          hFirstLeft.2 hSecondLeft.2
+      · balance [hLeft.1.2, hFirstLeft.2, hSecondLeft.2]
       · exact False.elim <| hTargetDisjoint output
           ⟨hLeft.1.1.output_mem_of_pairMember hFirstLeft.2,
             hRight.1.1.output_mem_of_pairMember hSecondRight.2⟩
@@ -274,8 +271,7 @@ theorem equinumerous_unionOfTwo
       · exact False.elim <| hTargetDisjoint output
           ⟨hLeft.1.1.output_mem_of_pairMember hSecondLeft.2,
             hRight.1.1.output_mem_of_pairMember hFirstRight.2⟩
-      · exact hRight.1.2 first second output
-          hFirstRight.2 hSecondRight.2
+      · balance [hRight.1.2, hFirstRight.2, hSecondRight.2]
   · intro output hOutput
     rcases (hTargetUnion output).mp hOutput with
       hOutputLeft | hOutputRight
@@ -301,16 +297,15 @@ theorem equinumerous_cartesianRow
     bound := fun _ => tag
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.orderedPairWithLeft 𝒞) env
+  refine_balance [exists_setBijectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.orderedPairWithLeft]
   · intro input _
     rcases 𝕀.total tag input with ⟨pair, hCode⟩
-    exact ⟨pair, (Definitional.Project.Formula.denote_orderedPairWithLeft_iff
-        𝕀 env input pair).mpr hCode⟩
+    exact ⟨pair, by balance [Iff.mpr, Definitional.Project.Formula.denote_orderedPairWithLeft_iff]⟩
   · intro input _ first second hFirst hSecond
     rw [Definitional.Project.Formula.denote_orderedPairWithLeft_iff 𝕀]
       at hFirst hSecond
-    exact 𝕀.unique hFirst hSecond
+    balance [𝕀.unique]
   · intro input pair hInput hValue
     rw [Definitional.Project.Formula.denote_orderedPairWithLeft_iff 𝕀] at hValue
     exact (hRow pair).mpr ⟨input, hInput, hValue⟩
@@ -320,8 +315,7 @@ theorem equinumerous_cartesianRow
     exact (𝕀.injective hFirst hSecond).2
   · intro pair hPair
     rcases (hRow pair).mp hPair with ⟨value, hValue, hCode⟩
-    exact ⟨value, hValue, (Definitional.Project.Formula.denote_orderedPairWithLeft_iff
-        𝕀 env value pair).mpr hCode⟩
+    exact ⟨value, hValue, by balance [Iff.mpr, Definitional.Project.Formula.denote_orderedPairWithLeft_iff]⟩
 /--
 任意不交并可沿分量等势正规化为带标签不交并。
 -/
@@ -369,8 +363,8 @@ theorem exists_cartesianProductInjection
       Fin.cases rightFunction Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setInjectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.cartesianProductValue 𝒞) env
+  refine_balance [exists_setInjectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.cartesianProductValue]
   · intro input hInput
     rcases (hSourceProduct input).mp hInput with
       ⟨sourceLeftValue, hSourceLeft,
@@ -409,7 +403,7 @@ theorem exists_cartesianProductInjection
         firstTargetRight secondTargetRight hFirstRight hSecondRight
     subst secondTargetLeft
     subst secondTargetRight
-    exact 𝕀.unique hFirstOutput hSecondOutput
+    balance [𝕀.unique]
   · intro input output _ hValue
     rw [Definitional.Project.Formula.denote_cartesianProductValue_iff 𝕀]
       at hValue
@@ -446,7 +440,7 @@ theorem exists_cartesianProductInjection
         firstTargetRight hFirstRight hSecondRight
     subst secondSourceLeft
     subst secondSourceRight
-    exact 𝕀.unique hFirstInput hSecondInput
+    balance [𝕀.unique]
 /--
 两个坐标上的双射逐点诱导笛卡尔积之间的双射。
 -/
@@ -467,8 +461,8 @@ theorem equinumerous_cartesianProduct
       Fin.cases rightFunction Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.cartesianProductValue 𝒞) env
+  refine_balance [exists_setBijectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.cartesianProductValue]
   · intro input hInput
     rcases (hSourceProduct input).mp hInput with
       ⟨sourceLeftValue, hSourceLeft,
@@ -507,7 +501,7 @@ theorem equinumerous_cartesianProduct
         firstTargetRight secondTargetRight hFirstRight hSecondRight
     subst secondTargetLeft
     subst secondTargetRight
-    exact 𝕀.unique hFirstOutput hSecondOutput
+    balance [𝕀.unique]
   · intro input output _ hValue
     rw [Definitional.Project.Formula.denote_cartesianProductValue_iff 𝕀] at hValue
     rcases hValue with
@@ -543,7 +537,7 @@ theorem equinumerous_cartesianProduct
         firstTargetRight hFirstRight hSecondRight
     subst secondSourceLeft
     subst secondSourceRight
-    exact 𝕀.unique hFirstInput hSecondInput
+    balance [𝕀.unique]
   · intro output hOutput
     rcases (hTargetProduct output).mp hOutput with
       ⟨targetLeftValue, hTargetLeft,
@@ -586,9 +580,8 @@ theorem equinumerous_cartesianProduct_ordinalMultiplication
       ⟨hLeftEq, hRightEq⟩
     simpa [hLeftEq, hRightEq] using
       And.intro hSelectedLeft hSelectedRight
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.ordinalMultiplicationValue 𝒞)
-        env
+  refine_balance [exists_setBijectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.ordinalMultiplicationValue]
   · intro input hInput
     rcases (hCartesian input).mp hInput with
       ⟨leftValue, hLeftValue, rightValue, hRightValue, hInputCode⟩
@@ -629,7 +622,7 @@ theorem equinumerous_cartesianProduct_ordinalMultiplication
     rcases ordinalAddition_existsUnique
         hZF 𝕀 selectedBlock (hLeft.mem hCoordinates.1) with
       ⟨selected, _, hUnique⟩
-    exact (hUnique first hFirstValue).trans (hUnique second hSecondValue).symm
+    balance [Eq.trans, hUnique, (hUnique second hSecondValue).symm]
   · intro input output hInput hValue
     rw [Definitional.Project.Formula.denote_ordinalMultiplicationValue_iff
       𝕀 hZF.1] at hValue
@@ -668,7 +661,7 @@ theorem equinumerous_cartesianProduct_ordinalMultiplication
       ⟨hRightEq, hLeftEq⟩
     subst secondRight
     subst secondLeft
-    exact 𝕀.unique hFirstCode hSecondCode
+    balance [𝕀.unique]
   · intro output hOutput
     rcases (ordinalMultiplication_mem_iff
         hZF 𝕀 hLeft hRight hProduct).mp hOutput with
@@ -694,8 +687,7 @@ theorem equinumerous_successor_of_omegaSubset
     ℳ.Equinumerous 𝕀 successor set := by
   rcases hω.1.1 with
     ⟨zero, hZero, hZeroOmega⟩
-  have hZeroSet : ℳ.mem zero set :=
-    hOmegaSubset zero hZeroOmega
+  have hZeroSet : ℳ.mem zero set := by balance [hOmegaSubset]
   have hSetNotOmega : ¬ ℳ.mem set ω := by
     intro hSetOmega
     exact KP.mem_irrefl_d (ZF.modelsKP hZF) set <|
@@ -783,8 +775,8 @@ theorem equinumerous_successor_of_omegaSubset
             simpa [hSecondExtra.2] using hZero
           exact False.elim <| hOutputEmpty first <|
             hFirstNatural.2.predecessor_mem
-        · exact Structure.SuccessorOf.predecessor_eq hZF.1 (hω.members_areOrdinals (ZF.modelsKP hZF) first hFirstNatural.1)
-            hFirstNatural.2 hSecondNatural.2
+        · balance [Structure.SuccessorOf.predecessor_eq hZF.1, hω.members_areOrdinals, ZF.modelsKP,
+          hFirstNatural.1, hFirstNatural.2, hSecondNatural.2]
         · rcases hω.1.2 first hFirstNatural.1 with
             ⟨selected, hSelected, hSelectedOmega⟩
           have hSelectedEq :=
@@ -848,15 +840,7 @@ theorem equinumerous_productOverTaggedUnion
     ⟨rightLeftFunction, hRightLeftFunction⟩
   rcases hRightRightEquinumerous with
     ⟨rightRightFunction, hRightRightFunction⟩
-  have hSourceLeftEquinumerous :=
-    equinumerous_cartesianProduct hZF 𝕀
-      hSourceLeft hLeftProduct
-      hLeftIdentity hRightLeftFunction
-  have hSourceRightEquinumerous :=
-    equinumerous_cartesianProduct hZF 𝕀
-      hSourceRight hRightProduct
-      hLeftIdentity hRightRightFunction
-  balance [equinumerous_unionToTaggedUnion]
+  balance [equinumerous_unionToTaggedUnion, equinumerous_cartesianProduct]
 /--
 交换两个坐标，并在交换后的对应坐标上应用双射。
 -/
@@ -877,8 +861,8 @@ theorem equinumerous_swappedCartesianProduct
       Fin.cases rightFunction Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.swappedCartesianProductValue 𝒞) env
+  refine_balance [exists_setBijectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.swappedCartesianProductValue]
   · intro input hInput
     rcases (hSourceProduct input).mp hInput with
       ⟨sourceLeftValue, hSourceLeft,
@@ -917,7 +901,7 @@ theorem equinumerous_swappedCartesianProduct
         firstTargetLeft secondTargetLeft hFirstRight hSecondRight
     subst secondTargetLeft
     subst secondTargetRight
-    exact 𝕀.unique hFirstOutput hSecondOutput
+    balance [𝕀.unique]
   · intro input output _ hValue
     rw [Definitional.Project.Formula.denote_swappedCartesianProductValue_iff 𝕀]
       at hValue
@@ -954,7 +938,7 @@ theorem equinumerous_swappedCartesianProduct
         firstTargetLeft hFirstRight hSecondRight
     subst secondSourceLeft
     subst secondSourceRight
-    exact 𝕀.unique hFirstInput hSecondInput
+    balance [𝕀.unique]
   · intro output hOutput
     rcases (hTargetProduct output).mp hOutput with
       ⟨targetLeftValue, hTargetLeft,
@@ -1094,8 +1078,8 @@ theorem equinumerous_associatedTaggedUnion
     bound := Fin.cases leftTag <| Fin.cases rightTag Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.associateTaggedUnionValue 𝒞) env
+  refine_balance [exists_setBijectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.associateTaggedUnionValue]
   · intro input hInput
     rcases (hSourceUnion input).mp hInput with
       hInputLeft | hInputRight
@@ -1150,7 +1134,7 @@ theorem equinumerous_associatedTaggedUnion
         rcases 𝕀.injective hFirstInner hSecondInner with
           ⟨_, hValueEq⟩
         subst secondValue
-        exact 𝕀.unique hFirstOutput hSecondOutput
+        balance [𝕀.unique]
       · rcases hFirstLeft with
           ⟨firstInner, _, hFirstInput, hFirstInner, _⟩
         rcases hSecondMiddle with
@@ -1186,7 +1170,7 @@ theorem equinumerous_associatedTaggedUnion
         have hInnerOutputEq :=
           𝕀.unique hFirstInnerOutput hSecondInnerOutput
         subst secondInnerOutput
-        exact 𝕀.unique hFirstOutput hSecondOutput
+        balance [𝕀.unique]
       · rcases hFirstMiddle with
           ⟨_, _, _, hFirstInput, _, _, _⟩
         rcases hSecondRight with
@@ -1214,7 +1198,7 @@ theorem equinumerous_associatedTaggedUnion
         have hInnerOutputEq :=
           𝕀.unique hFirstInnerOutput hSecondInnerOutput
         subst secondInnerOutput
-        exact 𝕀.unique hFirstOutput hSecondOutput
+        balance [𝕀.unique]
   · intro input output hInput hValue
     rw [Definitional.Project.Formula.denote_associateTaggedUnionValue_iff 𝕀]
       at hValue
@@ -1299,7 +1283,7 @@ theorem equinumerous_associatedTaggedUnion
         subst secondValue
         have hInnerEq := 𝕀.unique hFirstInner hSecondInner
         subst secondInner
-        exact 𝕀.unique hFirstInput hSecondInput
+        balance [𝕀.unique]
       · rcases hFirstLeft with
           ⟨_, _, _, _, hFirstOutput⟩
         rcases hSecondMiddle with
@@ -1330,7 +1314,7 @@ theorem equinumerous_associatedTaggedUnion
         subst secondValue
         have hInnerEq := 𝕀.unique hFirstInner hSecondInner
         subst secondInner
-        exact 𝕀.unique hFirstInput hSecondInput
+        balance [𝕀.unique]
       · rcases hFirstMiddle with
           ⟨_, _, firstInnerOutput, _, _,
             hFirstInnerOutput, hFirstOutput⟩
@@ -1365,7 +1349,7 @@ theorem equinumerous_associatedTaggedUnion
         subst secondInnerOutput
         have hValueEq := (𝕀.injective hFirstInnerOutput hSecondInnerOutput).2
         subst secondValue
-        exact 𝕀.unique hFirstInput hSecondInput
+        balance [𝕀.unique]
   · intro output hOutput
     rcases (hTargetUnion output).mp hOutput with
       hOutputLeft | hOutputRight

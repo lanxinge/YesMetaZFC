@@ -143,23 +143,8 @@ theorem components_unique
       hLeftEquality
       (FirstOrder.Derives.eq_refl
         (T := T) (Γ := Γ) certificateCode)
-  have hTaggedPair :
-      Γ ⊢ₘ[T]
-        numₘ(number) ≐ₘ
-          godel_pairₘ(
-            numₘ((godel_unpair_value number).1),
-            certificateCode) :=
-    Metatheory.Derives.equality_trans hPair hPairCongruence
-  have hRightEquality :
-      Γ ⊢ₘ[T]
-        certificateCode ≐ₘ
-          numₘ((godel_unpair_value number).2) :=
-    IntrinsicPairing.pair_right_unique
-      C number
-      (godel_unpair_value number).1
-      certificateCode
-      hCertificateBound' hTaggedPair
-  balance [FirstOrder.Derives.conj_intro]
+  balance [FirstOrder.Derives.conj_intro, IntrinsicPairing.pair_right_unique,
+    Metatheory.Derives.equality_trans]
 
 /-! ## 逐行证书条件 -/
 
@@ -679,7 +664,7 @@ theorem code_condition_intro
         proofCode.embedBoundClosed
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] by rfl]
     rw [Term.embedBoundClosed_substituteMapped]
-    exact Term.substituteMapped_empty_freeId_eq_self proofCode
+    balance [Term.substituteMapped_empty_freeId_eq_self]
   have hConclusionFour :
       conclusionFour.substituteMapped
         assignment.finalSubstitution VariableSubstitution.freeId = conclusion := by
@@ -688,7 +673,7 @@ theorem code_condition_intro
         conclusion.embedBoundClosed
           [SetSort.set, SetSort.set, SetSort.set, SetSort.set] by rfl]
     rw [Term.embedBoundClosed_substituteMapped]
-    exact Term.substituteMapped_empty_freeId_eq_self conclusion
+    balance [Term.substituteMapped_empty_freeId_eq_self]
   have hSequenceFour :
       sequenceFour.substituteMapped
         assignment.finalSubstitution VariableSubstitution.freeId = sequence := by
@@ -717,14 +702,7 @@ theorem code_condition_intro
     rw [code_condition_body_substituteMapped,
       hProofCodeFour, hConclusionFour, hSequenceFour,
       hCertificatesFour, hFormulaCodeFour, hCertificateCodeFour]
-    exact
-      FirstOrder.Derives.conj_intro
-        (FirstOrder.Derives.conj_intro
-          (FirstOrder.Derives.conj_intro hSequence hProofSequence)
-          hCertificateSequence)
-        (FirstOrder.Derives.conj_intro
-          (FirstOrder.Derives.conj_intro hFormulaBound hCertificateBound)
-          (FirstOrder.Derives.conj_intro hPair hTerminal))
+    balance [FirstOrder.Derives.conj_intro]
   rw [code_condition_apply]
   simpa [proofCodeOne, conclusionOne, proofCodeTwo, conclusionTwo,
     proofCodeThree, conclusionThree, proofCodeFour, conclusionFour,

@@ -71,7 +71,7 @@ theorem gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
       refine (read _ _).mpr ⟨(f x).property,s.graph.val,h,?_⟩
       intro n hn
       obtain ⟨r,hr,rfl⟩ := (full d n).mp hn
-      exact (pair r x s.graph).mp (hs r hr)
+      balance [Iff.mp, pair, s.graph, hs]
   obtain_dep ⟨C,_,Cpair⟩ := ZF.exists_setFunctionFromTo_of_denote V.zf J φ ρ
     (source := K.carrier) (target := Q.carrier)
     (fun x hx => ⟨(f ⟨x,hx⟩).val,(row ⟨x,hx⟩ _).mpr rfl⟩)

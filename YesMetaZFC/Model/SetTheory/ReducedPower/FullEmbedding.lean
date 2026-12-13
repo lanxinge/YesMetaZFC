@@ -114,7 +114,7 @@ theorem rp_full_constant_l {ω D X U R c d G p C T j : M.Domain}
     obtain_dep ⟨x, hx, hix⟩ := hf.2.2 i hi
     obtain_dep ⟨B, _, hxB⟩ := hj.1.2.2 x hx
     obtain_dep ⟨_, g, hg, hc, hp⟩ := (spec x B).mp hxB
-    refine ⟨g, B, hp, hfe i hi x B hix hxB, fun v hv w hvw y => ?_⟩
+    refine ⟨g, B, hp, by balance [hfe] , fun v hv w hvw y => ?_⟩
     have eq := ((vs v w).mp hvw).2
     subst w
     exact ⟨fun hgy => (fn0_function_l (ZF.modelsKP hZF) (hm.map.functions g hg)).1.2 v y x hgy (hc v hv) ▸ hix,
@@ -184,14 +184,14 @@ theorem rp_full_embedding_l
     intro i hi
     obtain_dep ⟨f, hf, hif⟩ := ha.2.2 i hi
     obtain_dep ⟨B, _, hfB⟩ := hp.map.projection.2.2 f hf
-    exact ⟨f, B, hfB, eval i hi f B hif hfB, fun v _ w hvw x => (col v w hvw i hi f hif x).symm⟩
+    exact ⟨f, B, hfB, by balance [eval] , fun v _ w hvw x => (col v w hvw i hi f hif x).symm⟩
   have r₁ : Rp_eval_d I ω E q W' e₁ := by
     intro i hi
     obtain_dep ⟨f, hf, hif⟩ := ha.2.2 i hi
     obtain_dep ⟨B, _, hfB⟩ := hp.map.projection.2.2 f hf
     obtain_dep ⟨g, hg, hfg⟩ := hK.2.2 f hf
     obtain_dep ⟨Z, _, hgZ⟩ := hq.map.projection.2.2 g hg
-    refine ⟨g, Z, hgZ, hh i hi B Z (eval i hi f B hif hfB) (lift f g B Z hfg hfB hgZ), ?_⟩
+    refine ⟨g, Z, hgZ, by balance [hh, eval, lift] , ?_⟩
     intro v _ w hvw x
     obtain_dep ⟨_, u, hvu, huw⟩ := (comp v w).mp hvw
     exact ((hk f g hfg).value_l ht.1 (hp.map.functions f hf) hvu).trans

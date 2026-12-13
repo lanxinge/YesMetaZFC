@@ -167,10 +167,10 @@ theorem Prod_d.right_extension_l {Q T P U C R b : M.Domain} (product : Prod_d hZ
   have cd := (product.pair_order_l hZF (generic.proper c hc).1 hd pair ((graph p d).mp pd).2).mpr ⟨top q hq,L.refl p hp⟩
   have hit : ∃ p, Pull_generic_d M F G p := ⟨p,d,pd,generic.upward c d hc hd cd⟩
   obtain_dep ⟨e,values,full,inj⟩ := stage_extension_l L K hZF map generic hit
-  refine_pack ⟨Pull_generic_d M F G,reg_generic_l L K hZF map generic hit,e,inj,full,?_⟩
+  refine_pack ⟨Pull_generic_d M F G,by balance [reg_generic_l] ,e,inj,full,?_⟩
   rintro x a ⟨p,s,⟨q,pq,hq⟩,check,value⟩
   obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M hZF (generic.proper q hq).1 x
   have moved := nmap_check_l hZF (fun r => ⟨fun pr => fn.1.2 p r q pr pq,fun eq => eq.symm ▸ pq⟩) check ct
-  exact ⟨q,t,hq,ct,values a s t value moved⟩
+  exact ⟨q,t,hq,ct,by balance [values]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

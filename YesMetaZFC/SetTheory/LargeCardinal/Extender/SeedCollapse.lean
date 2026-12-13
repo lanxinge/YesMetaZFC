@@ -93,7 +93,7 @@ theorem ep_coordinate_atoms_l (hZF : M.Models ZF) {ω κ K X R L F n D a U i j �
         · exact h
     apply Iff.trans ?_ value
     exact ⟨fun ⟨A, hAU, hA⟩ => ultra.upward A B hAU hBX (fun s hs => ((read s).mp hs).1)
-      (fun s hs => (read s).mpr ⟨ultra.base.bounds A hAU s hs, (point s (ultra.base.bounds A hAU s hs)).mp (hA s hs)⟩),
+      (fun s hs => (read s).mpr ⟨ultra.base.bounds A hAU s hs, by balance [Iff.mp, point, ultra.base.bounds, hA]⟩),
       fun hB => ⟨B, hB, fun s hs => (point s ((read s).mp hs).1).mpr ((read s).mp hs).2⟩⟩
   exact ⟨(rp_atom_eq_l I (R := R)).symm.trans (part true), part false⟩
 
@@ -122,13 +122,13 @@ theorem ep_seed_exists_l (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω 
   obtain_dep ⟨a, ha, spec⟩ := ZF.exists_constantFunction hZF I (source := n) hα
   have single i (hi : M.mem i n) : i = z := ((hzn i).mp hi).elim
     (fun hi => (hz i hi).elim) (hZF.1.eq_of_same_members i z)
-  have haJ := (h.indices a).mpr ⟨n, hn, fn0_of_function_l (ZF.modelsKP hZF) ha,
+  have haJ := (h.indices a).mpr ⟨n, hn, by balance [fn0_of_function_l] ,
     fun i j x hi hj => (single i (ha.input_mem_of_pairMember hi)).trans (single j (ha.input_mem_of_pairMember hj)).symm⟩
   obtain_dep ⟨D, _, hD⟩ := source.space_l hZF hn
   obtain_dep ⟨f, hfX, hf⟩ := source.coordinate_l hZF hn hD hzn.predecessor_mem
   obtain_dep ⟨E, hEC, value⟩ := ep_repr_exists_l hZF family h limit haJ (fn0_of_function_l (ZF.modelsKP hZF) ha)
     hD hfX (hf.1.mono_target_l (source.transitive κ source.cardinal_mem))
-  exact_pack ⟨E, hEC, n, a, z, D, f, fn0_of_function_l (ZF.modelsKP hZF) ha,
+  exact_pack ⟨E, hEC, n, a, z, D, f, by balance [fn0_of_function_l] ,
     (spec z α).mpr ⟨hzn.predecessor_mem, rfl⟩, hD, hf, value⟩
 
 /-- 把指定坐标代表送到任意包含原支撑的分量；坐标值不变。 -/
@@ -262,7 +262,7 @@ theorem ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H : M.Domain}
   have sub i x (hix : Rd_entry_d i x c) : Rd_entry_d i x b := hix.elim fun p hp => ⟨p, hp.1, hcb p hp.2⟩
   obtain_dep ⟨r₀, hr₀, hrc⟩ := ec_factor_l hZF hc hd (fun i x hix => by
     obtain_dep ⟨j, _, hij⟩ := hr₁.2.1 i (hb.bound_l (sub i x hix)).1
-    exact ⟨j, (hrb.value_l hr₁ hd' hij).mp (sub i x hix)⟩)
+    exact ⟨j, by balance [Iff.mp, hrb.value_l, sub]⟩)
   have same i j k (hij : Rd_entry_d i j r₀) (hik : Rd_entry_d i k r₁) : j = k := by
     obtain_dep ⟨x, _, hix⟩ := hc.2.1 i (hr₀.bound_l hij).1
     exact hd.2 j k x ((hrc.value_l hr₀ hd' hij).mp hix) ((hrb.value_l hr₁ hd' hik).mp (sub i x hix))
@@ -290,7 +290,7 @@ theorem ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H : M.Domain}
       obtain_dep ⟨y, hy, hiy⟩ := hvFn.2.1 i hi
       exact_pack ⟨k, hk, y, hy, hik, (hst.value_l hr₁ hs (ek.symm ▸ hik')).mp
         (hiy.elim fun p hp => ⟨p, hp.1, hvt p hp.2⟩), hiy⟩
-    exact ⟨x, source.transitive κ source.cardinal_mem x hx, (pull.2.2 s v hs comp x).mpr hvx,
+    exact ⟨x, source.transitive κ source.cardinal_mem x hx, by balance [Iff.mpr, pull.2.2] ,
       (hf₂.2 s x).mpr ⟨(hD₂ s).mpr hs, (hst.value_l hr₁ hs hnj).mp hnx⟩⟩
   have eH₂ := (ep_repr_atoms_l hZF family h limit hdU repr₂ value₂).1.mpr equal
   exact_pack ⟨β, hβα, l, d, j, D₂, f₂, hd', (hrb.value_l hr₁ hd' hnj).mp hnβ, hD₂, hf₂, eH₂.symm ▸ value₂⟩
@@ -345,7 +345,7 @@ theorem ep_seed_segment_l {ω κ K L X R F J O Z A p T S q C W : M.Domain}
     obtain ⟨α, hα⟩ := (range E).mp hE
     obtain_dep ⟨β, _, seed⟩ := ep_seed_down_l hZF source hκ family coherent normal system limit ((read α E).mp hα) edge
     exact (range H).mpr ⟨β, (read β H).mpr seed⟩
-  refine_pack ⟨B, r, sub, ⟨hL, fn0_of_function_l (ZF.modelsKP hZF) fr.1.1,
+  refine_pack ⟨B, r, sub, ⟨hL, by balance [fn0_of_function_l, fr.1.1] ,
     fun α hα => (fr.2 α hα).imp fun _ h => h, ?_⟩, fr, decode, down⟩
   intro E hE α hα hEα β hβ
   constructor

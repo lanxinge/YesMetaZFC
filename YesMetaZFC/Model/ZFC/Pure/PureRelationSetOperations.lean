@@ -41,7 +41,7 @@ theorem binaryUnion_correct (hℳ : Theory.Models ℳ theory) (output left right
   apply Iff.trans (setGraph_correct hℳ binaryUnionSchema (.cons left (.cons right .nil)) output left)
   apply forall_congr'
   intro element
-  exact iff_congr Iff.rfl (binaryUnionSchema_correct hℳ (parameterEnv (.cons left (.cons right .nil)) left) element)
+  balance [iff_congr, Iff.rfl]
 
 noncomputable def symmetricDifferenceMember (ℳ : Structure.{0, 0, 0, x} ℒ) (left right element : Carrier ℳ) : Prop :=
   (membership ℳ element left ∧ ¬ membership ℳ element right) ∨
@@ -70,7 +70,7 @@ theorem symmetricDifference_correct (hℳ : Theory.Models ℳ theory) (output le
   apply Iff.trans (setGraph_correct hℳ symmetricDifferenceSchema (.cons left (.cons right .nil)) output left)
   apply forall_congr'
   intro element
-  exact iff_congr Iff.rfl (symmetricDifferenceSchema_correct hℳ (parameterEnv (.cons left (.cons right .nil)) left) element)
+  balance [iff_congr, Iff.rfl]
 
 noncomputable def relationConverseMember (ℳ : Structure.{0, 0, 0, x} ℒ) (relation element : Carrier ℳ) : Prop :=
   ∃ left right, PureKuratowski.Code ℳ element left right ∧ PureKuratowski.PairMember ℳ right left relation
@@ -103,7 +103,7 @@ theorem relationConverse_correct (hℳ : Theory.Models ℳ theory) (output relat
   apply Iff.trans (setGraph_correct hℳ relationConverseSchema (.cons relation .nil) output relation)
   apply forall_congr'
   intro element
-  exact iff_congr Iff.rfl (relationConverseSchema_correct hℳ (parameterEnv (.cons relation .nil) relation) element)
+  balance [iff_congr Iff.rfl, relationConverseSchema_correct, parameterEnv]
 
 noncomputable def relationCompositionMember (ℳ : Structure.{0, 0, 0, x} ℒ) (first second element : Carrier ℳ) : Prop :=
   ∃ left right middle, PureKuratowski.Code ℳ element left right ∧
@@ -150,7 +150,7 @@ theorem relationComposition_correct (hℳ : Theory.Models ℳ theory) (output fi
   apply Iff.trans (setGraph_correct hℳ relationCompositionSchema (.cons first (.cons second .nil)) output first)
   apply forall_congr'
   intro element
-  exact iff_congr Iff.rfl (relationCompositionSchema_correct hℳ (parameterEnv (.cons first (.cons second .nil)) first) element)
+  balance [iff_congr Iff.rfl, relationCompositionSchema_correct, parameterEnv]
 
 noncomputable def membershipRelationMember (ℳ : Structure.{0, 0, 0, x} ℒ) (source element : Carrier ℳ) : Prop :=
   ∃ left right, membership ℳ left source ∧ membership ℳ right source ∧
@@ -184,7 +184,7 @@ theorem membershipRelation_correct (hℳ : Theory.Models ℳ theory) (output sou
   apply Iff.trans (setGraph_correct hℳ membershipRelationSchema (.cons source .nil) output source)
   apply forall_congr'
   intro element
-  exact iff_congr Iff.rfl (membershipRelationSchema_correct hℳ (parameterEnv (.cons source .nil) source) element)
+  balance [iff_congr Iff.rfl, membershipRelationSchema_correct, parameterEnv]
 
 noncomputable def imageMember (ℳ : Structure.{0, 0, 0, x} ℒ) (function source element : Carrier ℳ) : Prop :=
   ∃ input, membership ℳ input source ∧ PureKuratowski.PairMember ℳ input element function
@@ -216,7 +216,7 @@ theorem image_correct (hℳ : Theory.Models ℳ theory) (output function source 
   apply Iff.trans (setGraph_correct hℳ imageSchema (.cons function (.cons source .nil)) output function)
   apply forall_congr'
   intro element
-  exact iff_congr Iff.rfl (imageSchema_correct hℳ (parameterEnv (.cons function (.cons source .nil)) function) element)
+  balance [iff_congr Iff.rfl, imageSchema_correct, parameterEnv]
 
 noncomputable def inductiveCoreMember (ℳ : Structure.{0, 0, 0, x} ℒ) (source element : Carrier ℳ) : Prop :=
   membership ℳ element source ∧
@@ -248,7 +248,7 @@ theorem inductiveCore_correct (hℳ : Theory.Models ℳ theory) (output source :
   apply Iff.trans (setGraph_correct hℳ inductiveCoreSchema (.cons source .nil) output source)
   apply forall_congr'
   intro element
-  exact iff_congr Iff.rfl (inductiveCoreSchema_correct hℳ (parameterEnv (.cons source .nil) source) element)
+  balance [iff_congr Iff.rfl, inductiveCoreSchema_correct, parameterEnv]
 
 inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | binaryUnion : Primitive .binaryUnion
@@ -285,7 +285,7 @@ theorem functional (hℳ : Theory.Models ℳ theory)
       (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) left right
     apply bounded_functional hℳ binaryUnionSchema (.cons left (.cons right .nil)) left ambient
     intro element hElement
-    exact (hAmbient element).mpr ((binaryUnionSchema_correct hℳ _ element).mp hElement)
+    balance [Iff.mpr, hAmbient, Iff.mp, binaryUnionSchema_correct]
   | symmetricDifference =>
     cases args with | cons left tail =>
     cases tail with | cons right tail =>

@@ -109,7 +109,7 @@ theorem rc_constant_embedding_l {ω c' Y S D t P U o G p C T : M.Domain}
       obtain_dep ⟨g, hg, hxg⟩ := hL.2.2 x hx
       obtain_dep ⟨B, _, hgB⟩ := model.map.projection.2.2 g hg
       have code := ((codes x F).mp hxF).2
-      exact_pack ⟨F, g, B, (assign i F).mpr ⟨hi, x, hix, hxF⟩, code.1, decode x F g code hxg, hgB,
+      exact_pack ⟨F, g, B, (assign i F).mpr ⟨hi, x, hix, hxF⟩, code.1, by balance [decode] , hgB,
         hfv i hi x B hix ((composition x B).mpr ⟨hx, g, hxg, hgB⟩)⟩
     have point x (hx : M.mem x Y) (hxd : Rd_entry_d x d.val S) : Pe_assign_d I ω d.val Y S a f x := by
       intro i hi
@@ -197,7 +197,7 @@ theorem rc_successor_l {ω c X R c' Y S q D t P U U' : M.Domain}
     (eval.repr_l I ((hE a).mp ha).1)
   have large := upward A Q hA hQ (fun s hs => by
     obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (measure.bounds A hA s hs)
-    exact (read s x hsx).mpr (truth s x hs hsx))
+    balance [Iff.mpr, read, truth])
   exact ⟨Q, (restriction Q).mpr ⟨hQ, large⟩, fun s x hs hsx => (read s x hsx).mp hs⟩
 
 end YesMetaZFC.SetTheory.Internal

@@ -56,8 +56,8 @@ theorem Il_history_sequence_d.frames_l {H : M.Domain} (seq : Il_history_sequence
         have e := rt_tuple_inj_l cr cs
         subst w
         exact_pack ⟨r,v,hr,cr,fun _ _ h => h,fun _ _ h => h⟩
-      · exact_pack ⟨s,w,hs,cs,seq.keep i j r s v w ij ir js cr cs,fun _ _ h => h⟩
-      · exact_pack ⟨r,v,hr,cr,fun _ _ h => h,seq.keep j i s r w v ji js ir cs cr⟩
+      · exact_pack ⟨s,w,hs,cs,by balance [seq.keep i] ,fun _ _ h => h⟩
+      · exact_pack ⟨r,v,hr,cr,fun _ _ h => h,by balance [seq.keep j]⟩
   exact ⟨C,range,frames,fun s v hs code => by
     obtain_dep ⟨i,ir⟩ := (range s).mp hs
     exact (read ir code).2.2⟩

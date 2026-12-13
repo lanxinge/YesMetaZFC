@@ -49,11 +49,11 @@ theorem ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω)
     intro i _ x y hx hy
     rcases (sat i x).mp hx with hx | ⟨j, hj, ha, hx⟩ <;>
       rcases (sat i y).mp hy with hy | ⟨l, hl, hb, hy⟩
-    · exact hf.1.2 i x y hx hy
+    · balance [hf.1.2]
     · exact (disjoint i l (hf.input_mem_of_pairMember hx) hl hb).elim
     · exact (disjoint i j (hf.input_mem_of_pairMember hy) hj ha).elim
     · have eq := ordinalAddition_right_injective hZF I no (mo.mem hj) (mo.mem hl) ha hb; subst l
-      exact hg.1.2 j x y hx hy) (by
+      balance [hg.1.2]) (by
     intro i x _ hx
     exact ((sat i x).mp hx).elim hf.output_mem_of_pairMember
       (fun ⟨_, _, _, hx⟩ => hg.output_mem_of_pairMember hx))
@@ -63,7 +63,7 @@ theorem ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω)
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
     exact (ordinalAddition_mem_iff hZF I mo hk).mpr (h.elim
       (fun h => Or.inl (hf.input_mem_of_pairMember h)) (fun ⟨j, hj, ha, _⟩ => Or.inr ⟨j, hj, ha⟩))
-  refine_pack ⟨k, F, ordinalAddition_mem_omega hZF I hω hn hm hk, hk, hF, ⟨hf.1.1, ?_⟩, hg.1.1, ?_⟩
+  refine_pack ⟨k, F, by balance [ordinalAddition_mem_omega] , hk, hF, ⟨hf.1.1, ?_⟩, hg.1.1, ?_⟩
   · intro i x
     exact ⟨fun h => ⟨hf.input_mem_of_pairMember h, (graph i x).mpr (Or.inl h)⟩,
       fun ⟨hi, h⟩ => ((graph i x).mp h).elim id (fun ⟨j, hj, ha, _⟩ => (disjoint i j hi hj ha).elim)⟩

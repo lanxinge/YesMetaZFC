@@ -86,7 +86,7 @@ theorem Iter_d.mem_m {F : (Nat → Bool) → Prop} (closed : JumpClosed_d F) (hx
 theorem least_m {F : (Nat → Bool) → Prop} (down : Down_d F) (closed : JumpClosed_d F) (hx : F X)
     (h : Hull_d X A) : F A := by
   obtain_dep ⟨n, J, hn, r⟩ := h
-  exact down J A (hn.mem_m closed hx) r
+  balance [down, hn.mem_m]
 
 theorem stages_m {F : (Nat → Bool) → Prop} (closed : JumpClosed_d F) (hx : F X) (n : Nat) :
     ∃ J, Iter_d X n J ∧ F J := by

@@ -66,8 +66,7 @@ theorem Rc_bits_d.prefix_l {ω D R R' b b' d : M.Domain} (hw : M.IsOmega ω)
   refine (h.2 k).trans ((and_congr_right fun _ => ?_).trans (h'.2 k).symm)
   refine exists_congr fun i => and_congr_right fun id => exists_congr fun j => and_congr_right fun jd =>
     and_congr_right fun pair => or_congr_right ?_
-  exact agree i (ordinal_down_l kp (ord.mem (sub i id)) (ord.mem dw)
-    (oc_pair_left_bound_l I z hw (sub i id) (sub j jd) pair) kd) j
+  balance [agree, ordinal_down_l, ord.mem, sub, oc_pair_left_bound_l]
 
 end YesMetaZFC.SetTheory.Descriptive
 end _merged_0_RootedEdge
@@ -129,11 +128,11 @@ theorem rc_task_code_l {ω V o c d e n E D b : M.Domain} (hw : M.IsOmega ω) (r 
     obtain_dep ⟨x,_,ix⟩ := bi.1.1.2.2 i (rel.2 i i ii).1
     exact KP.mem_irrefl_d (ZF.modelsKP z) x ((mem i i x x ix ix).mp ii)
   obtain_dep ⟨y,bits,read⟩ := rc_bits_exists_l z hw (ix.sub_l z hw) rel irr
-  have iso : Wc_iso_d D R T F := ⟨tr,fn0_of_function_l (ZF.modelsKP z) bi.1.1,bi.2,
+  have iso : Wc_iso_d D R T F := ⟨tr,by balance [fn0_of_function_l, bi.1.1] ,bi.2,
     fun i _ j _ x _ => bi.1.2 i j x,fun i _ j _ a _ b _ => mem i j a b⟩
   have root : Rd_entry_d o (s 0) F := labels o _ |>.mpr (.inr ((ss.entries o _).mpr ⟨0,empty,rfl⟩))
   obtain_dep ⟨v,ps,vob⟩ := param
-  exact_pack ⟨p,s 0,y,rc_singleton_seq_l z empty vob ps,task,⟨s,S,F,T,R,rfl,sh,ss,labels,iso,rel,bits⟩,
+  exact_pack ⟨p,s 0,y,by balance [rc_singleton_seq_l] ,task,⟨s,S,F,T,R,rfl,sh,ss,labels,iso,rel,bits⟩,
     ⟨bits.1,o,D,R,T,F,ow,empty,read,iso,root⟩⟩
 
 /-- 改变输入时，仅指向实数节点的边可能变化。固定边按下标精确匹配。
@@ -224,7 +223,7 @@ theorem Rc_task_code_d.prefix_l {ω V o c d e n E D b b' y y' j j' h : M.Domain}
           have kl' (h : s' k = s' m.succ) : k = m.succ := by balance [inj]
           exact ⟨fun h => .inl (congrArg s' (kl (h.resolve_right fun e => out sh fb k (anchor m e)))),
             fun h => .inl (congrArg s (kl' (h.resolve_right fun e => out sh' fb' k (anchor m e))))⟩
-  apply bits.prefix_l z hw hh (ix.sub_l z hw) bits'
+  refine_balance [bits.prefix_l z, ix.sub_l]
   intro i ih k
   have transfer (iD : M.mem i D) (kD : M.mem k D) : Rd_entry_d i k R ↔ Rd_entry_d i k R' := by
     obtain_dep ⟨a,ia⟩ := code i iD

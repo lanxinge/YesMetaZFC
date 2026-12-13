@@ -35,7 +35,7 @@ theorem delta0_image_l (e : M.Domain → N.Domain) (hi : Function.Injective e)
     constructor
     · intro h y hy
       obtain ⟨x, hx, rfl⟩ := (he a y).mp hy
-      exact (mem x b).mp (h x hx)
+      balance [Iff.mp, mem, h]
     · exact fun h x hx => (mem x b).mpr (h (e x) ((mem x a).mp hx))
   have ext a b : (∀ x, M.mem x a ↔ M.mem x b) ↔ ∀ y, N.mem y (e a) ↔ N.mem y (e b) := by
     constructor

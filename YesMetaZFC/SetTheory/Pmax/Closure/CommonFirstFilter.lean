@@ -52,7 +52,7 @@ theorem Cl_limit_row_table_d.successor_first_filter_l
     have zα := (orig.diagram.model_domain z).mpr ⟨root.c,orig.first⟩
     exact ((len z).mp zα).resolve_right (fun e => by
       obtain_dep ⟨t,td⟩ := row₀.limit.2.1
-      exact zero t ((e t).mpr td))
+      balance [zero, Iff.mpr, e])
   have δc := ((same δ (.inl rfl)).model (v 11)).mp cd
   have rootLeg := ((same δ (.inl rfl)).arrows z (.inr zd) (v 14)).mp zp
   have map := new.diagram.elementary z δ (v 14) root.c root.D root.R (v 11) (v 12) (v 13)

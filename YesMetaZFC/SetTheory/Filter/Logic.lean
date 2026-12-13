@@ -35,7 +35,7 @@ theorem neg_iff_l (hU : U.IsUltrafilter) (p : I → Prop) :
     U.sets (fun i => ¬ p i) ↔ ¬ U.sets p := by
   constructor
   · intro h hp
-    exact not_complement_mem_of_proper_l hU.1 hp h
+    balance [not_complement_mem_of_proper_l hU.1]
   · intro hp
     rcases ultrafilter_decides_l hU p with h | h
     · exact False.elim (hp h)

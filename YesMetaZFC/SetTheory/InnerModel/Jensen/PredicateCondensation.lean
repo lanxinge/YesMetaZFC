@@ -65,7 +65,7 @@ theorem pr_level_at_sat_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretatio
     Formula.satisfies ρ (pr_level_at_m a x) ↔ M.IsOrdinal (a.eval ρ).val ∧ Ja_value_d A (a.eval ρ).val (x.eval ρ).val := by
   let h := ZF.modelsKP Z
   let y := x.eval ρ
-  refine ⟨pr_level_at_sound_l I Z hs hc ρ a x, fun ⟨oa,hy⟩ => ?_⟩
+  refine ⟨by balance [pr_level_at_sound_l] , fun ⟨oa,hy⟩ => ?_⟩
   obtain ⟨B, hb⟩ := ra_cut_exists_l h A y.val
   obtain_dep ⟨F, hFC, hf⟩ := ra_history_local_l Z oa hy y.property hc closed
   exact (pr_level_at_cert_l I h hs hc ρ a x).mpr
@@ -102,12 +102,12 @@ theorem ra_indices_l (Z : M.Models ZF) {A C : M.Domain}
   obtain ⟨a, ha⟩ := ZF.separation_exists_d Z φ ρ C
   have spec i : M.mem i a ↔ M.IsOrdinal i ∧ ∃ Y, M.mem Y C ∧ Ja_value_d A i Y :=
     (ha i).trans ((and_congr_right fun _ => read i).trans ⟨And.right, fun ⟨oi, Y, hYC, hy⟩ =>
-      ⟨ra_index_mem_l K oi hy hYC hc closed, oi, Y, hYC, hy⟩⟩)
+      ⟨by balance [ra_index_mem_l] , oi, Y, hYC, hy⟩⟩)
   have ta : M.TransitiveSet a := by
     intro i hi j hj
     obtain_dep ⟨oi, Y, hYC, hy⟩ := (spec i).mp hi
     obtain ⟨U, hu⟩ := ja_value_exists_l K A j
-    exact (spec j).mpr ⟨oi.mem hj, U, hc Y hYC U (ja_value_mem_l K hj hu hy), hu⟩
+    exact (spec j).mpr ⟨oi.mem hj, U, by balance [hc, ja_value_mem_l] , hu⟩
   exact ⟨a, KP.ordinal_of_transitive_l h ta (fun i hi => ((spec i).mp hi).1), spec⟩
 
 theorem ra_level_cover_l (Z : M.Models ZF) {A C : M.Domain} (hc : M.TransitiveSet C) (closed : Rd_closed_d C)
@@ -126,7 +126,7 @@ theorem ra_level_cover_l (Z : M.Models ZF) {A C : M.Domain} (hc : M.TransitiveSe
       exact (reaches hx).imp (fun _ h => h.1)
     · obtain_dep ⟨oi, Y, hYC, hy⟩ := (ha i).mp hi
       obtain_dep ⟨j, hj, W, _, hw, hyW⟩ := reaches hYC
-      exact ⟨j, hj, ra_level_lt_l K (oa.mem hj) oi hw hy hyW⟩
+      exact ⟨j, hj, by balance [ra_level_lt_l, oa.mem]⟩
   obtain ⟨V, hv⟩ := ja_value_exists_l K A a
   have e := h.1.eq_of_same_members C V (fun t => by
     rw [ja_limit_l K lim hv t]
@@ -172,7 +172,7 @@ theorem spred_limit_condensation_l {𝒞 : OrderedPairConvention} (I : 𝒞.Inte
   apply ra_level_cover_l Z hc cc.1 ⟨x, hx⟩
   apply (pr_cover_sat_l I Z hs hc cc ρ).mp
   apply eq.mpr
-  apply (pr_cover_sat_l I Z ht td cd η).mpr
+  refine_balance [Iff.mpr, pr_cover_sat_l]
   intro t htD
   obtain_dep ⟨b, hb, Y, hY, htY⟩ := (ja_limit_l K ha hd t).mp htD
   exact ⟨Y, ja_value_mem_l K hb hY hd, ⟨b, ha.1.mem hb, hY⟩, htY⟩

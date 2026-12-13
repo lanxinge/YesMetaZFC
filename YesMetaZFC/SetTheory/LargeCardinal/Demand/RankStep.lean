@@ -78,7 +78,7 @@ noncomputable def td_issue_control_m {d} (p : Tg_params_d (Term d)) : Formula 1 
 
 @[simp] theorem td_issue_control_closed_l {d} (p : Tg_params_d (Term d)) (hp : p.closed_l) :
     (td_issue_control_m p).FreeClosed := by
-  exact td_issue_control_fields_m_freeClosed _ (p.values_closed_l hp)
+  balance [td_issue_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem Td_setup_d.issue_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d)
     (p : Tg_params_d (Term d)) {X : M.Domain}
@@ -89,7 +89,7 @@ theorem Td_setup_d.issue_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d)
   simp only [td_issue_control_m, td_issue_control_fields_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
     td_aux_fields_sat_l hZF,td_issue_result_sat_l I hZF.1,Definitional.Term.eval_weaken]
   intro n h a aux
-  exact setup.issue_payload_l hZFC aux
+  balance [setup.issue_payload_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -225,8 +225,8 @@ theorem td_issued_height_l (ι : Env M 47) (issued : Formula.satisfies ι td_iss
   have control := state.control
   simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at control
   let p := tg_control_params_d (fun i => ι.bound (i.castAdd 28))
-  have rules : Td_rules_d hZF p (ι.bound 12) (ι.bound 13) (ι.bound 14) (ι.bound 16) :=
-    (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp control.2.2.1
+  have rules : Td_rules_d hZF p (ι.bound 12) (ι.bound 13) (ι.bound 14) (ι.bound 16) := by
+    balance [Iff.mp, td_rules_sat_l, control.2.2.1]
   have position := (cg_control_sat_l I hZF.1 false ..).mp control.2.1
   obtain_dep ⟨h,sub,valid⟩ := rules.answer_at_l hZF position.space position.legal
     ((position.positions _).mp state.position).1 state.time state.history
@@ -411,8 +411,8 @@ theorem td_issued_next_l (ι : Env M 47) (issued : Formula.satisfies ι td_issue
   have control := state.control
   simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at control
   let p := tg_control_params_d (fun i => ι.bound (i.castAdd 28))
-  have rules : Td_rules_d hZF p (ι.bound 12) (ι.bound 13) (ι.bound 14) (ι.bound 16) :=
-    (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp control.2.2.1
+  have rules : Td_rules_d hZF p (ι.bound 12) (ι.bound 13) (ι.bound 14) (ι.bound 16) := by
+    balance [Iff.mp, td_rules_sat_l, control.2.2.1]
   have strategy := (cg_control_sat_l I hZF.1 false ..).mp control.2.1
   have geometry := control.2.2.2.2.2.2.2.2.2
   simp only [td_geometry_fields_m,Formula.satisfies_conj_iff,v_sat_l I hZF.1,
@@ -425,7 +425,7 @@ theorem td_issued_next_l (ι : Env M 47) (issued : Formula.satisfies ι td_issue
       Tg_digit_end_d hZF p (ι.bound 12) (ι.bound 18) j (ι.bound 19) h y := by
     by_cases even : Gm_even_d I p.ω (ι.bound 19)
     · exact ⟨x,input,fun _ => rfl,fun no => (no even).elim,
-        rules.digit_l hZF strategy hj state.round position fn clock even input letters⟩
+        by balance [rules.digit_l, state.round]⟩
     · obtain_dep ⟨y,hy,value,ending⟩ :=
         rules.digit_strategy_l hZF strategy hj state.round position fn clock even
       exact ⟨y,hy,fun yes => (even yes).elim,fun _ => value,ending⟩
@@ -559,6 +559,6 @@ theorem Smap_d.demand_rank_step_l
     h0 ▸ h12 ▸ h18 ▸ rank'
   obtain_dep ⟨d,_,last⟩ := rankNext.function.2.1 (ψ.bound 20) target.position
   exact_pack ⟨a,β',G',b',d,value,iα,iF,ia,rankNext,last,
-    rankNext.proper (ι'.bound 20) (ψ.bound 20) b' d value' last sub ne⟩
+    by balance [rankNext.proper]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -90,7 +90,7 @@ theorem uf_extend_l (Z : M.Models ZFC) {ω D F : M.Domain} (hw : M.IsOmega ω)
     have filt : IsFilter_d (ℳ := M) D G := by
       refine ⟨fun x hx => ?_,(entry D).mpr (.inl hF.2.1),fun x y hx xy yD => ?_,meet⟩
       · obtain_dep ⟨_,hf,_,_,hx⟩ := one x hx
-        exact hf.1 x hx
+        balance [hf.1]
       · obtain_dep ⟨_,hf,_,sub,hx⟩ := one x hx
         balance [sub, hf.2.2.1]
     exact ⟨G,⟨filt,fun x hx => (one x hx).elim fun _ h => h.2.1 x h.2.2.2,
@@ -151,8 +151,8 @@ theorem uf_tail_filter_l (S : M.Models ZF) {ω : M.Domain} (hw : M.IsOmega ω) :
         rcases O.wellOrder.linear.compare n hn m hm with eq | lt | lt
         · have nm := S.1.eq_of_same_members n m eq
           exact ⟨n,hn,fun k hk nk => (hC k).mpr ⟨ta k hk nk,tb k hk (nm ▸ nk)⟩⟩
-        · exact ⟨m,hm,fun k hk mk => (hC k).mpr ⟨ta k hk (O.wellOrder.linear.trans n hn m hm k hk lt mk),tb k hk mk⟩⟩
-        · exact ⟨n,hn,fun k hk nk => (hC k).mpr ⟨ta k hk nk,tb k hk (O.wellOrder.linear.trans m hm n hn k hk lt nk)⟩⟩
+        · exact ⟨m,hm,fun k hk mk => (hC k).mpr ⟨by balance [ta, O.wellOrder.linear.trans] ,tb k hk mk⟩⟩
+        · exact ⟨n,hn,fun k hk nk => (hC k).mpr ⟨ta k hk nk,by balance [tb, O.wellOrder.linear.trans]⟩⟩
       exact ⟨C,(read C).mpr ⟨fun k hk => aω k ((hC k).mp hk).1,tail⟩,
         fun k hk => ((hC k).mp hk).1,fun k hk => ((hC k).mp hk).2⟩
   have proper : Proper_d (ℳ := M) F := by

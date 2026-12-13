@@ -52,6 +52,6 @@ theorem cl_member_row_l {X κ U R G c P C T A : M.Domain}
     have vA := (ff.bound_l iv).2
     have uA := tr v vA u ((cl_mem_graph_l K Rmem).mp uv).2.2
     exact_pack ⟨u,uX,A,aX,iu,(constant i A).mpr ⟨base.bounds B bU i ib,rfl⟩,(cl_mem_graph_l K Rmem).mpr ⟨uX,aX,uA⟩⟩
-  exact (below y).mpr ⟨yC,(model.relation h g y b hy gb).mpr rel⟩
+  exact (below y).mpr ⟨yC,by balance [Iff.mpr, model.relation]⟩
 
 end YesMetaZFC.SetTheory.Pmax

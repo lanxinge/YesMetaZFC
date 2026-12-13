@@ -115,7 +115,7 @@ theorem ranked_decrease (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   intro rule hr values hv _ _ _ premise hp
   rcases (hValid rule hr).2 premise hp |>.2 with h | ⟨he, hb⟩
   · exact Or.inl h
-  · exact Or.inr ⟨he, PureSourceSyntaxRank.below_value h𝒩 values hv (below_sound hb)⟩
+  · exact Or.inr ⟨he, by balance [PureSourceSyntaxRank.below_value, below_sound]⟩
 
 /-- 源模型中的实际下降性也可消费先前阶段证明出的图不变量。 -/
 theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
@@ -152,7 +152,7 @@ theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
               simpa only [List.getElem?_ofFn, i.isLt, dite_eq_left, Option.some.injEq] using h
             rw [← hEq]; exact hInput
           rw [hHead]
-          apply horn_rule_bounded_values h𝒩 rules rule hRule values hv hBounds hGuards
+          refine_balance [horn_rule_bounded_values]
           intro premise hp
           obtain_dep ⟨child, hc, hChild, hChildRank⟩ := ranked_frame_values h𝒩 plan values hv premise (hShape.2 premise hp)
           rw [hChild]
@@ -164,7 +164,7 @@ theorem horn_ranked_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
             exact (rankedAt_satisfies rules plan phase _).mp (hLower _ hLess)
               (frame premise).1 (hShape.2 premise hp).1 (hPhaseEq.trans hPhase) child hc rfl hGraphChild
       intro input hi
-      exact (rankedAt_satisfies rules plan phase input).mp (hAll input hi)
+      balance [Iff.mp, rankedAt_satisfies, hAll]
   obtain_dep ⟨rule, hRule, values, hv, he, _, _, _⟩ := rule_cases_bounds h𝒩 rules hr hg
   obtain_dep ⟨fields, hf, hValue, _⟩ := ranked_frame_values h𝒩 plan values hv rule.head (hShapes rule hRule).1
   rw [he.trans hValue] at hg ⊢

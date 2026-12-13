@@ -45,7 +45,7 @@ theorem binaryTest (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) {T : SetThe
     (C : CertificateCore T) (hSuccessor : ∀ {φ}, successor_operator_theory φ → T φ)
     (test : ObjectBinaryTest.Test T) (h : Positive 𝒩 test.condition.body) :
     Positive 𝒩 (ObjectBinaryTest.localTest C hSuccessor test).condition.body := by
-  apply quantify h𝒩 2 (successor h𝒩 (fvar _))
+  refine_balance [quantify, successor, fvar]
   apply conj h𝒩 (InternalPositiveFormula.equal h𝒩 (fvar _) (node h𝒩 0 ?_))
     (binary test.condition h (bvar _) (bvar _))
   intro t ht

@@ -102,11 +102,11 @@ theorem value_congr (L : BV_laws 𝔹.toBA_alg ℳ) {b f c} (φ : Formula σ b f
   | equal t t' =>
       rw [value_equal, value_equal]
       balance [L.toEQ_laws.eq_agree, term_congr, L.fn]
-  | neg φ ih => exact 𝔹.agree_neg (ih _ _ h)
-  | conj φ ψ ih ik => exact 𝔹.agree_meet (ih _ _ h) (ik _ _ h)
-  | disj φ ψ ih ik => exact 𝔹.agree_join (ih _ _ h) (ik _ _ h)
-  | imp φ ψ ih ik => exact 𝔹.agree_imp (ih _ _ h) (ik _ _ h)
-  | iff φ ψ ih ik => exact 𝔹.agree_iff (ih _ _ h) (ik _ _ h)
+  | neg φ ih => balance [𝔹.agree_neg, ih]
+  | conj φ ψ ih ik => balance [𝔹.agree_meet, ih, ik]
+  | disj φ ψ ih ik => balance [𝔹.agree_join, ih, ik]
+  | imp φ ψ ih ik => balance [𝔹.agree_imp, ih, ik]
+  | iff φ ψ ih ik => balance [𝔹.agree_iff, ih, ik]
   | forallE s φ ih => exact 𝔹.agree_iInf (fun a => ih _ _ (L.toEQ_laws.env_push h a))
   | existsE s φ ih => exact 𝔹.agree_iSup (fun a => ih _ _ (L.toEQ_laws.env_push h a))
 

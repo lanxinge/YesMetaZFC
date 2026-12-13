@@ -104,7 +104,7 @@ theorem Co_prepared_q_d.name_run_endpoint_l {ω Ω A z X p₀ u x E : M.Domain}
       have rs := view.strict lm lq mr R S
       have yk := cl_condition_parameter_subset_l Z R y yr
       have ys := (cl_condition_height_l Z S).2.2.1.transitive R.k.val (co_strength_height_strict_l Z R S rs) y yk
-      exact (trace im mr S ys).mpr ((cl_strength_parameter_trace_l CM wf hw zero R S rs y yk).mp yr)
+      balance [Iff.mpr, trace, ((cl_strength_parameter_trace_l CM wf hw zero R S rs y yk).mp yr)]
   refine_pack ⟨T₀,N₀,G₀,H,α,T,N,G,d,Y,S,L,j,b,h₀,order,lin,counted,len,h,tip,ty,sy,cone,legs,keep,zj,kj,pb,params,?_,?_⟩
   · intro l q il lq v vR t tv
     obtain_dep ⟨bounded,read⟩ := preserve l q il lq v vR

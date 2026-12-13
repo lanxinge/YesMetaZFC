@@ -74,7 +74,7 @@ theorem Dj_failure_d.window_l (no : ¬ Im_measurable_d Z) (Φ : List Lr_formula)
   refine ⟨c, κ, η, σ, B, j, A, Q, U, next, g, sq, u, cover, sc, wide, ?_, ?_⟩
   · rcases h.next_high_l C hw inf hd wo id' next with same | ⟨lt, big⟩
     · exact .inl ⟨same, g.toLr_map_d.inj_l (same ▸ sc) g.image⟩
-    · exact .inr ⟨lt, (g.toLr_map_d.mem_l Z hw sc g.image).mpr lt, g.trace wm σ c.val sc big⟩
+    · exact .inr ⟨lt, (g.toLr_map_d.mem_l Z hw sc g.image).mpr lt, by balance [g.trace]⟩
   · intro agree
     obtain_dep ⟨t, ts, succ⟩ := g.successor_l C hw (d := d) (P := ⟨P, hp⟩) agree no wo id' next pow sc sp
     exact ⟨t, _, ts, rfl, succ⟩

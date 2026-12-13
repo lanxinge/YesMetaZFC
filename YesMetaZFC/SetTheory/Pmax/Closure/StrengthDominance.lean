@@ -147,6 +147,6 @@ theorem co_strength_measure_dominance_l (CM : M.Models ZFC) {ω Ω z p q X U : M
   have mem (a b : (smdl_structure_l I (R := Q.R) Q.src.1.2.1).Domain) := smem_member_l I Q.src.1 Q.src.2 a b
   have bounded : Id_bounded_d Q.k Q.J := fun a ak => (mem a Q.J).mpr (Q.bounded a.val ((mem a Q.k).mp ak))
   have lim := co_hartogs_omega_limit_l Q.kpD Q.omega Q.height
-  exact ⟨C,cl_ultra_row_club_l Z Q.src Q.transitive Q.kpD lim Q.ideal.1 bounded Q.normal sub ultra avoid cQ club,lt⟩
+  exact ⟨C,by balance [cl_ultra_row_club_l, Q.src, Q.transitive, Q.kpD, Q.ideal.1, Q.normal] ,lt⟩
 
 end YesMetaZFC.SetTheory.Pmax

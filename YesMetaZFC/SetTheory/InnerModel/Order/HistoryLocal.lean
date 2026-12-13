@@ -106,6 +106,6 @@ theorem js_seen_carrier_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C
     obtain_dep ⟨U, R, hp⟩ := js_state_pair_l hM h.state_l
     exact ⟨h.1, U, R, ⟨p, h.state_l, hp⟩, (po_pair_bound_l hc h.2.2.1 hp).1⟩
   · rintro ⟨ha, U, R, ⟨p, hp, hpUR⟩, hUC⟩
-    exact ⟨p, js_seen_of_in_l hKP hc ha (js_state_in_l hM hC hc ρ ha hp hpUR hUC)⟩
+    exact ⟨p, by balance [js_seen_of_in_l, js_state_in_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

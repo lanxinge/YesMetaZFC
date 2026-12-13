@@ -76,11 +76,11 @@ theorem correct {ℳ : Logic.FirstOrder.Structure.{0,0,0,x} ℒ}
       change (Project.FirstOrderSemantics.reduct ℳ).mem (a (termIndex bs fs t)) (a (termIndex bs fs r)) ↔ _
       rw [slot_eval bs fs ρ a hb hf t, slot_eval bs fs ρ a hb hf r]
       rfl
-  | neg p ih => exact not_congr (ih bs fs ρ a hb hf)
+  | neg p ih => balance [not_congr, ih]
   | conj p q ih jh => exact and_congr (ih bs fs ρ a hb hf) (jh bs fs ρ a hb hf)
-  | disj p q ih jh => exact or_congr (ih bs fs ρ a hb hf) (jh bs fs ρ a hb hf)
-  | imp p q ih jh => exact imp_congr (ih bs fs ρ a hb hf) (jh bs fs ρ a hb hf)
-  | iff p q ih jh => exact iff_congr (ih bs fs ρ a hb hf) (jh bs fs ρ a hb hf)
+  | disj p q ih jh => balance [or_congr, ih, jh]
+  | imp p q ih jh => balance [imp_congr, ih, jh]
+  | iff p q ih jh => balance [iff_congr, ih, jh]
   | forallE s p ih | existsE s p ih =>
     cases s
     first | apply forall_congr' | apply exists_congr

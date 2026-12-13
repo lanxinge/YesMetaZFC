@@ -355,8 +355,8 @@ private theorem bound_indices {Γ : SortContext σ₀}
     refine ⟨max (f .here + 1) n, ?_⟩
     intro t v
     cases v with
-    | here => exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_max_left _ _)
-    | there v => exact Nat.lt_of_lt_of_le (hn v) (Nat.le_max_right _ _)
+    | here => balance [Nat.lt_of_lt_of_le, Nat.lt_succ_self, Nat.le_max_left]
+    | there v => balance [Nat.lt_of_lt_of_le, hn, Nat.le_max_right]
 
 private noncomputable def index_val {A : Structure.{0,0,0,u} σ₀} (i : num_l A → Nat)
     {s : Logic.Arithmetic.sort_m} (a : A.Carrier s) : Nat :=
@@ -601,7 +601,7 @@ private theorem obstruction_iff_m {n : Nat} (θ : OpenFormula ℒ (ps_ctx (n+1))
     intro M h
     apply (omega_all_sat_m h _).mpr
     intro q hf ht
-    exact f M h q ht ((sat h q).mp hf)
+    balance [f, Iff.mp, sat]
 
 /-- 对有限纯集合约束 θ，枚举其在 ω 上的算术必要条件 ¬φ。每项都由真实的 ZFC 证明检验。 -/
 noncomputable def obstruction_enum_m {n : Nat} (θ : OpenFormula ℒ (ps_ctx (n+1))) (j : Nat) :
@@ -722,14 +722,14 @@ private theorem name_bounds (L : List (Nat ⊕ Nat)) :
     | inl i =>
       refine ⟨max n (i+1), k, fun q hq => ?_⟩
       rcases List.mem_cons.mp hq with rfl | hq
-      · exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_max_right _ _)
+      · balance [Nat.lt_of_lt_of_le, Nat.lt_succ_self, Nat.le_max_right]
       · cases q with
         | inl z => exact Nat.lt_of_lt_of_le (h _ hq) (Nat.le_max_left _ _)
         | inr z => exact h _ hq
     | inr i =>
       refine ⟨n, max k (i+1), fun q hq => ?_⟩
       rcases List.mem_cons.mp hq with rfl | hq
-      · exact Nat.lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_max_right _ _)
+      · balance [Nat.lt_of_lt_of_le, Nat.lt_succ_self, Nat.le_max_right]
       · cases q with
         | inl z => exact h _ hq
         | inr z => exact Nat.lt_of_lt_of_le (h _ hq) (Nat.le_max_left _ _)
@@ -800,7 +800,7 @@ private theorem constraint_sat_m (n k j : Nat) (Γ : Context Kℒ [])
         simp [named_idx, seq_join, hj, t]
   have sat := NamedForm.sentence_sat_m (C := C) (ps_env (seq_join k q p))
     (named_slots n k j) (Formula.conjunctionList Γ) spec
-  exact sat.trans (Formula.satisfies_conjunctionList_iff (Env.empty : Env C [] []) Γ)
+  balance [sat.trans, Formula.satisfies_conjunctionList_iff, Env.empty]
 
 private theorem ar_push_m {A : Structure.{0,0,0,u} σ₀} {Γ : SortContext σ₀}
     (a : num_l A) (q : Nat → num_l A) :
@@ -1056,7 +1056,7 @@ private theorem dense_names_m {A : Structure.{0,0,0,u} σ₀} (S : projection_sa
         rcases List.mem_cons.mp hφ with rfl | hφ
         · change (if j=j then y.val else o j) = (v' i).val
           simp [eqi]
-        · exact ho φ hφ
+        · balance [ho]
     obtain_dep ⟨l, hl⟩ := obstruction_enum_complete_m bad
     have t := avoids l
     rw [hl] at t
@@ -1167,7 +1167,7 @@ private theorem iso_of_dense_m {A : Structure.{0,0,0,u} σ₀} (hA : Theory.Mode
     right_inv := ?_
   }⟩⟩
   · intro s a; cases s
-    balance [e.map_injective, hr, e.map]
+    balance [e.map_injective, hr]
   · intro s a; cases s
     exact hr a
 
@@ -1189,7 +1189,7 @@ theorem exists_omega_iso_m {A : Structure.{0,0,0,u} σ₀}
     have t : i a < k := by dsimp [k]; omega
     rw [Logic.Arithmetic.NatPairing.pair_l, ite_eq_left t]
     have h₀ : n ≤ k := by dsimp [k]; omega
-    exact Nat.le_trans h₀ (Nat.le_trans (Nat.le_mul_self k) (Nat.le_add_right _ _))
+    balance [Nat.le_trans, Nat.le_mul_self, Nat.le_add_right]
   let B : Background (liftTheory (diagram_m q)) :=
     ⟨fun d => diagram_consistent hA q (Derives.lowerHenkin d), fun h t k => liftTheory_avoids h t k⟩
   exact iso_of_dense_m hA q s (fun a => name a 0) (dense_names_m S q many B)

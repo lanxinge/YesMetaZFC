@@ -92,11 +92,11 @@ private theorem proj_sat_l {M : SetTheory.Structure.{u}} (h : Extensional M)
       have eq := Formula.satisfies_mem_iff ρ (proj_term_m t) (proj_term_m u)
       rw [term e ρ he hf t, term e ρ he hf u] at eq
       exact eq
-  | neg _ ih => exact not_congr (ih e ρ he hf)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih jh => exact and_congr (ih e ρ he hf) (jh e ρ he hf)
-  | disj _ _ ih jh => exact or_congr (ih e ρ he hf) (jh e ρ he hf)
-  | imp _ _ ih jh => exact imp_congr (ih e ρ he hf) (jh e ρ he hf)
-  | iff _ _ ih jh => exact iff_congr (ih e ρ he hf) (jh e ρ he hf)
+  | disj _ _ ih jh => balance [or_congr, ih, jh]
+  | imp _ _ ih jh => balance [imp_congr, ih, jh]
+  | iff _ _ ih jh => balance [iff_congr, ih, jh]
   | forallE a p ih | existsE a p ih =>
     cases a
     have push (x : M.Domain) : Formula.satisfies (ρ.push x) (proj_m p) ↔ p.satisfies (e.pushBound x) :=

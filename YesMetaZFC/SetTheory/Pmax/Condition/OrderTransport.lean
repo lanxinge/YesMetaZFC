@@ -256,7 +256,7 @@ theorem co_strength_limit_image_l {ω α T Q G i l a Y S b W V s : M.Domain}
   · rintro ⟨v,vy⟩
     obtain_dep ⟨j,ji,g,x,jg,xv⟩ := limits i a Y S hi lim ia row v (tail.1.1.input_mem_of_pairMember vy)
     obtain_dep ⟨f,jf⟩ := diag.map_l Z (diag.order.trans j i l (diag.map_bound_l Z jg) (diag.map_bound_l Z is))
-    exact_pack ⟨j,ji,f,x,jf,diag.comp j i l g s f jg is jf x v y xv vy⟩
+    exact_pack ⟨j,ji,f,x,jf,by balance [diag.comp]⟩
   · rintro ⟨j,ji,f,x,jf,xy⟩
     obtain_dep ⟨g,jg⟩ := diag.map_l Z (linear j i hi ji)
     obtain_dep ⟨d,X,R,jd,source⟩ := diag.model_l Z (diag.order.ordinal.transitive i hi j ji)

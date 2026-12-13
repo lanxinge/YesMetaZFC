@@ -194,7 +194,7 @@ theorem rp_column_exists_l (hZF : M.Models ZF) {ω D Q E V i} (hE : M.IsFunction
       exact ((hE v).mp (hV.output_mem_of_pairMember hdv)).1.2 i x y hix (hV.1.2 d w v hdw hdv ▸ hiy))
     (fun d x _ hx => ((sat d x).mp hx).elim fun v hv =>
       ((hE v).mp (hV.output_mem_of_pairMember hv.1)).output_mem_of_pairMember hv.2)
-  refine ⟨f, fn0_of_function_l (ZF.modelsKP hZF) hf, fun d hd v hv x => ?_⟩
+  refine ⟨f, by balance [fn0_of_function_l] , fun d hd v hv x => ?_⟩
   refine (show Rd_entry_d d x f ↔ M.mem d D ∧ φ.denote ρ d x from spec d x).trans ?_
   rw [sat d x]
   exact ⟨fun ⟨_, w, hw, hx⟩ => hV.1.2 d w v hw hv ▸ hx, fun hx => ⟨hd, v, hv, hx⟩⟩
@@ -205,7 +205,7 @@ theorem rp_column_unique_l (hE : Extensional M) {D Q E V i f g} (hV : M.IsSetFun
   intro d hd
   obtain_dep ⟨v, _, hv⟩ := hV.2.2 d hd
   obtain_dep ⟨x, _, hx⟩ := hf.2.1 d hd
-  exact ⟨x, hx, (hG d hd v hv x).mpr ((hF d hd v hv x).mp hx)⟩
+  exact ⟨x, hx, by balance [Iff.mpr, hG, Iff.mp, hF]⟩
 
 set_predicate Rp_eval_d / rp_eval_m (ω D p V e) in M using I :=
   ⟪∀ i ∈ ω, ∃ f B, Formula.satisfies_orderedPairMem_iff(f, B, p) ∧
@@ -248,7 +248,7 @@ theorem Rp_eval_d.update_l {ω D Q E p V e i f B W e'} (h : Rp_eval_d I ω D p V
     refine ⟨f, B, hp, (he.2 i B).mpr (Or.inl ⟨rfl, rfl⟩), fun d hd w hw x => ?_⟩
     obtain_dep ⟨_, v, y, _, hy, hrow⟩ := (hW.2 d w).mp hw
     refine ⟨fun hx => (hrow.2 i x).mpr (Or.inl ⟨rfl, ?_⟩), fun hx => ?_⟩
-    · exact hf.2.2 d hd x (hf.bound_l hx).2 y (hf.bound_l hy).2 hx hy
+    · balance [hf.2.2, (hf.bound_l hx).2, (hf.bound_l hy).2]
     · rcases (hrow.2 i x).mp hx with ⟨_, hxy⟩ | ⟨hn, _⟩
       · exact hxy.symm ▸ hy
       · exact (hn rfl).elim
@@ -283,8 +283,8 @@ theorem rp_holds_rel_l {D Q E U V R i j f g Z} (hU : ∀ A, M.mem A U → M.Memb
     refine ⟨A, hAU, fun d hd => ?_⟩
     obtain_dep ⟨v, hvE, hv⟩ := hV.2.2 d (hU A hAU d hd)
     obtain_dep ⟨x, _, y, _, hx, hy, hxy⟩ := hA d hd
-    exact ⟨v, hv, (hZ v).mpr ⟨hvE, x, y, (hF d (hU A hAU d hd) v hv x).mp hx,
-      (hG d (hU A hAU d hd) v hv y).mp hy, hxy⟩⟩
+    exact ⟨v, hv, (hZ v).mpr ⟨hvE, x, y, by balance [Iff.mp, hF, hU] ,
+      by balance [Iff.mp, hG, hU] , hxy⟩⟩
 
 theorem rp_holds_eq_l {D Q E U V i j f g Z} (hU : ∀ A, M.mem A U → M.MemberSubset A D)
     (hV : M.IsSetFunctionFromTo I V D E) (hf : Fn0_d D Q f)
@@ -297,13 +297,13 @@ theorem rp_holds_eq_l {D Q E U V i j f g Z} (hU : ∀ A, M.mem A U → M.MemberS
     obtain_dep ⟨v, hv, hvZ⟩ := hA d hd
     obtain_dep ⟨_, x, hx, hy⟩ := (hZ v).mp hvZ
     have hdx := (hF d (hU A hAU d hd) v hv x).mpr hx
-    exact ⟨x, (hf.bound_l hdx).2, hdx, (hG d (hU A hAU d hd) v hv x).mpr hy⟩
+    exact ⟨x, (hf.bound_l hdx).2, hdx, by balance [Iff.mpr, hG, hU]⟩
   · rintro ⟨A, hAU, hA⟩
     refine ⟨A, hAU, fun d hd => ?_⟩
     obtain_dep ⟨v, hvE, hv⟩ := hV.2.2 d (hU A hAU d hd)
     obtain_dep ⟨x, _, hx, hy⟩ := hA d hd
-    exact ⟨v, hv, (hZ v).mpr ⟨hvE, x, (hF d (hU A hAU d hd) v hv x).mp hx,
-      (hG d (hU A hAU d hd) v hv x).mp hy⟩⟩
+    exact ⟨v, hv, (hZ v).mpr ⟨hvE, x, by balance [Iff.mp, hF, hU] ,
+      by balance [Iff.mp, hG, hU]⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -383,7 +383,7 @@ theorem rp_quantifier_l (hZFC : M.Models ZFC) {ω D Q E U V i}
     ∃ B, Rp_ex_d I Q E i Z B ∧ (Rp_holds_d I U V B ↔
       ∃ f W, Fn0_d D Q f ∧ Rp_update_d I D E V i f W ∧ Rp_holds_d I U W Z) := by
   obtain_dep ⟨B, hB⟩ := rp_ex_exists_l I (ZFC.models_zf_l hZFC) Q E i Z
-  exact ⟨B, hB, rp_exists_l I hZFC hE hV hU hQ hi hB⟩
+  exact ⟨B, hB, by balance [rp_exists_l]⟩
 
 /-- 直接消费合法内部程序行及其实际真值表，不假定公式码外部标准。 -/
 theorem rp_quantifier_row_l (hZFC : M.Models ZFC) {ω D Q R E U V F n H r c i j Z B}

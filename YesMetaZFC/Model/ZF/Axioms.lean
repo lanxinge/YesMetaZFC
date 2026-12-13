@@ -55,8 +55,8 @@ private theorem rk_separation (em : EM) {n} (φ : Project.UnarySchema n) :
 theorem rk_models_zf_of_em (em : EM) : rk_model.{u}.models (Project.fo_theory SetTheory.ZF) := by
   rintro _ ⟨s, hs, rfl⟩
   cases hs with
-  | separation φ => exact rk_separation em φ
-  | collection φ => exact rk_collection_of_em em φ
+  | separation φ => balance [rk_separation]
+  | collection φ => balance [rk_collection_of_em]
   | extensionality =>
     intro _ _ a ha b hb h
     exact V.ext fun x => ⟨fun hx => (h x (rk_domain_mem em ha hx)).mp hx,

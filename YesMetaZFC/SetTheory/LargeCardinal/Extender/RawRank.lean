@@ -143,7 +143,7 @@ theorem er_components_l {ω c X R c' Y S q H N κ L F Γ k : M.Domain}
   obtain_dep ⟨Q, hQ⟩ := ZF.exists_functionalImageOn hZF φ η J total unique
   obtain_dep ⟨Z, hz, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ η total unique
     (fun a o ha ho => (hQ o).mpr ⟨a, ha, ho⟩)
-  exact ⟨Z, Q, fn0_of_function_l (ZF.modelsKP hZF) hz, fun a o hao => (sat a o).mp ((spec a o).mp hao).2⟩
+  exact ⟨Z, Q, by balance [fn0_of_function_l] , fun a o hao => (sat a o).mp ((spec a o).mp hao).2⟩
 
 end Components
 
@@ -276,7 +276,7 @@ theorem er_ultrapower_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k : M.Domain}
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair quotient.code.1
     have measure := (family.at_l hZF.1 haU fa space).base
     obtain_dep ⟨f, hfp⟩ := (quotient.map.range B).mp hB
-    exact ⟨n, hn, fa, ⟨f, quotient.map.representative_l I measure hfp⟩, fun g hg =>
+    exact ⟨n, hn, fa, ⟨f, by balance [quotient.map.representative_l]⟩, fun g hg =>
       ⟨D, space, ((functions g).mp (quotient.map.projection.input_mem_of_pairMember
         (quotient.map.member_l I hZF.1 measure hB hg))).1⟩⟩
   obtain_dep ⟨diagram, lifts⟩ := graph.system_l hZF hω reps transition
@@ -437,7 +437,7 @@ theorem Er_system_d.bound_mem_l {ω κ L N Y S F k J O Z A p T V r C W D₀ b a�
     obtain ⟨v₀, tv₀⟩ := cp0_exists_l (ZF.modelsKP hZF) ft₀ sf
     obtain_dep ⟨y, hy, hsy⟩ := fg.2.1 s hs
     exact ⟨y, hy, b, hb, hsy, (pf.2.2 s v₀ sf tv₀ b).mpr (constant v₀ ((ds₀ v₀).mpr tv₀.1)),
-      bound v y ((pg.2.2 s v sf tv y).mp hsy)⟩⟩
+      by balance [bound, Iff.mp, pg.2.2]⟩⟩
   exact (limit.relation u v E H₀ huE hvH).mpr ⟨c, w, z, hwc, hzc, huw, hvz,
     (system.toEg_graph_d.relation_l pw pz).mpr ⟨(system.projection.bound_l hwc).1,
       (system.projection.bound_l hzc).1, (ep_rel_read_l hz hco mc.1).mpr relation⟩⟩
@@ -628,7 +628,7 @@ theorem er_edge_iff_l {ω κ K L N Y S F Γ k J O Z A p T V r C W B U₀ R'
     obtain_dep ⟨g'', pg, gv'⟩ := system.reindex_l hZF limit hn hl ft hcJ fc ftb gv
     obtain ⟨D₁, functions⟩ := ZF.exists_functionSpace hZF I l κ
     have ds : Ep_space_d κ l D₁ := fun v => (functions v).trans
-      ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩
+      ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩
     have measure := (family.at_l hZF.1 hcU fc ds).base
     apply (er_repr_atoms_l hZF family system limit hcU fv' gv').2.mpr
     refine ⟨P, hPU, fun v hv => ?_⟩
@@ -678,8 +678,8 @@ theorem er_edge_iff_l {ω κ K L N Y S F Γ k J O Z A p T V r C W B U₀ R'
     obtain_dep ⟨x', _, y', _, vx, vy, xy⟩ := point v hv
     have hxx := (cf.value_l (ff.mono_target_l sub) key sx).mp ((pf.2.2 v s₀ vf sv x').mp vx)
     have hyy := (cg.value_l (gg.mono_target_l sub) key ty).mp ((pg.2.2 v t₀ vf tv y').mp vy)
-    exact_pack ⟨s₀, (finite s₀).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) sv.1⟩,
-      t₀, (finite t₀).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) tv.1⟩,
+    exact_pack ⟨s₀, (finite s₀).mpr ⟨m, hm, by balance [fn0_function_l, sv.1]⟩,
+      t₀, (finite t₀).mpr ⟨n, hn, by balance [fn0_function_l, tv.1]⟩,
       x, hx, y, hy, sv, tv, sx, ty, (member x y x' y' hx hy hxx hyy).mpr xy⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -803,7 +803,7 @@ theorem Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k J 
     constructor
     · rintro ⟨u, _, huE⟩
       obtain_dep ⟨_, a, D, f, g, _, _, _, _, _, ff, _, comp, ev⟩ := read u E huE
-      apply system.bound_mem_l hZF family limit (fk.1.output_mem_of_pairMember hBb) ff₀ constant fv (g := g) ?_ ev
+      refine_balance [system.bound_mem_l, fk.1.output_mem_of_pairMember]
       intro s y hsy
       obtain_dep ⟨x, hx, hsx⟩ := ff.2.1 s (comp.1.bound_l hsy).1
       exact (pred B₀ b hBb y).mpr ⟨x, hx, (comp.value_l (ff.mono_target_l sub) key hsx).mp hsy⟩
@@ -979,7 +979,7 @@ theorem er_rank_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B D Q �
   have read := owner.rank_read_source_l hZF hBN rankB height omega
   have unions a (ha : M.mem a B) : ∃ p, M.mem p B ∧ M.IsUnionOf p a := by
     obtain_dep ⟨p, hp, code⟩ := (owner.algebra_l (ZF.modelsKP hZF)).union a (owner.transitive B hBN a ha)
-    exact ⟨p, rankB.union_mem_l owner.transitive hBN ha hp code, code⟩
+    exact ⟨p, by balance [rankB.union_mem_l owner.transitive] , code⟩
   obtain_dep ⟨read', unions', omega'⟩ := read.map_layer_l hZF hω unions model next embed left layer hbH
   have fixedω := (values ω ω).mpr ⟨omega, omega'⟩
   have cut := (rank.rank_l hZF owner.transitive hΓ hγ hα hBN rankB).2

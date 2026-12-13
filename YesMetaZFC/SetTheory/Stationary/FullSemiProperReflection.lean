@@ -44,8 +44,7 @@ theorem ft_target_capture_l {X : M.Domain} {w U μ A E b t : (𝒩).Domain}
     ((one x).mp (ff.input_mem_of_pairMember hx)).trans ((one y).mp (ff.input_mem_of_pairMember hy)).symm⟩
   obtain_dep ⟨L,lb⟩ := KP.exists_unionOfTwo K B t
   obtain_dep ⟨P,pa⟩ := KP.exists_unionOfTwo K A L
-  have sml : (𝒩).CardinalLessOrEqual J P μ :=
-    ZF.infinite_union_two_l J Zₙ wn inf sa (ZF.infinite_union_two_l J Zₙ wn inf sb st lb) pa
+  have sml : (𝒩).CardinalLessOrEqual J P μ := by balance [ZF.infinite_union_two_l, Zₙ]
   have inU : (𝒩).MemberSubset P U := fun x hx => ((pa x).mp hx).elim (au x)
     (fun h => ((lb x).mp h).elim (fun hx => ((one x).mp hx).symm ▸ bu) (tu x))
   have inX : M.MemberSubset P.val X := by
@@ -252,8 +251,8 @@ private theorem fsp_bad_incompatible_l
       (rt_injection_formula_l nt sn Z.1 (KP.exists_pair Q) ρ .newest (.bound 1) (.bound 2))
   have cardinal : N₀.IsCardinal J u := by
     let ρ : Env N₀ 1 := ⟨fun _ => u,fun _ => u⟩
-    exact (Formula.satisfies_isCardinal_iff J nZ.1 ρ .newest).mp
-      (rt_cardinal_formula_l Q nt sn ρ .newest mμ.1)
+    balance [Iff.mp, Formula.satisfies_isCardinal_iff, nZ.1,
+      (rt_cardinal_formula_l Q nt sn ρ .newest mμ.1)]
   have inf : N₀.IsInfiniteCardinal J w u :=
     ⟨cardinal,ZF.exists_inclusionInjection nZ J (fun x hx => mμ.1.1.transitive ω wμ x.val hx)⟩
   have bp : N₀.mem b' p := kp' b bK'
@@ -284,7 +283,7 @@ private theorem fsp_bad_incompatible_l
       obtain_dep ⟨a,ha⟩ := ZF.exists_inclusionInjection Z I (sc.2.1 t tc)
       obtain_dep ⟨b,hb⟩ := ZF.exists_inclusionInjection Z I (rχ.isCardinal.1.transitive ν hν)
       obtain_dep ⟨q,hq⟩ := ZF.exists_compositionInjection Z I ha gy
-      exact ZF.exists_compositionInjection Z I hq hb) sc
+      balance [ZF.exists_compositionInjection Z]) sc
   have hx₀ := seed _ (va 0)
   have hxi := seed _ (va 1)
   have hxT := seed _ (va 2)
@@ -323,8 +322,7 @@ private theorem fsp_bad_incompatible_l
   have xx : M.MemberSubset X₁ X := by
     intro y hy
     obtain_dep ⟨z,hz,zy⟩ := (points y).mp hy
-    exact mh_function_value_mem_l Z hw ht source sx ex hxi ((zp z).mp hz).1
-      (fn0_of_function_l Q map.1.1) zy
+    balance [mh_function_value_mem_l Z, ((zp z).mp hz).1, fn0_of_function_l, map.1.1]
   have xp' := (map.subset_l Z hw vt nt mx mn iz ip).mp xP
   have tp' : N₀.MemberSubset t' p := fun y hy => kp' y.val
     (h.image_cover_l Z hw rank lim rW rk ik y.val (v_transitive_l I rW t tW y.val hy))

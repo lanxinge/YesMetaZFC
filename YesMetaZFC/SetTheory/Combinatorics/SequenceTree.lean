@@ -148,7 +148,7 @@ theorem tr_chain_union_l (Z : M.Models ZF) {κ D C} (hκ : M.IsOrdinal κ)
   · intro p hp
     obtain ⟨s, hs, hp⟩ := (hU p).mp hp
     obtain ⟨_, _, f⟩ := ht s hs
-    exact f.1.1 p hp
+    balance [f.1.1]
   · intro i x y hx hy
     obtain ⟨s, hs, hx⟩ := (pair i x).mp hx
     obtain ⟨t, ht', hy⟩ := (pair i y).mp hy
@@ -183,7 +183,7 @@ theorem tr_chain_cover_bound_l (Z : M.Models ZF) {A κ P H} (hκ : M.IsOrdinal �
   have idx {s i} (h : Tr_index_d I H s i) : M.mem i κ := by
     obtain ⟨_, h, _⟩ := h
     exact hH.input_mem_of_pairMember h
-  apply ZF.exists_setInjectionFromTo_of_denote Z I φ ρ (source := A) (target := κ)
+  refine_balance [ZF.exists_setInjectionFromTo_of_denote]
   · intro s hs
     let ψ : UnarySchema 2 := {code := closedₛ (tr_index_m (𝒞 := 𝒞) (.bound 2) (.bound 1) .newest)}
     have sat i : ψ.denote (ρ.push s) i ↔ Tr_index_d I H s i := readₛ tr_index_sat_l I _ _ _ _

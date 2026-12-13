@@ -136,7 +136,7 @@ theorem standard_sequence_finite_numeral_exponentiation
         (numₘ(base) : SetOpenTerm [])
         (numₘ(exponent) : SetOpenTerm []) result := by
     unfold natural_exponentiation_spec natural_exponentiation_bound_graph_condition
-    apply FirstOrder.Derives.conj_intro hResultOmega
+    refine_balance [FirstOrder.Derives.conj_intro]
     apply FirstOrder.Derives.existsFreePrefix_intro (.cons trace .nil)
     simpa [Arguments.substitutionWith, Formula.substituteFree,
       Substitution.free_map, Formula.substitute, Formula.substituteMapped,

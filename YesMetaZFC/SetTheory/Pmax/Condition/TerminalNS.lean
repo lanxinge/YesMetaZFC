@@ -108,14 +108,14 @@ theorem co_history_terminal_ns_l {ω Ω α T Q G z c₀ X₀ R₀ κ₀ J₀ H E
       exact ((positive.2.2.1 A' A'V).mp (positive.2.2.2.1 A' Au').1).2
         ((mid.2 A' J').mpr ⟨A'V,rootMid.1.1.output_mem_of_pairMember jJ',Aj⟩)
     obtain_dep ⟨o,zo⟩ := diag.map_l Z (diag.order.root_l Z zero η ηα)
-    have ηb := (read η b).mpr ⟨ηα,o,zo,diag.comp z ξ η p h o zp ξh zo κ₀ a b ka ab⟩
+    have ηb := (read η b).mpr ⟨ηα,o,zo,by balance [diag.comp]⟩
     obtain ⟨u,ηu⟩ := diag.map_l Z (linear η Ω Ωα ηΩ)
     have last := diag.elementary η Ω u l Z₁ R₁ d Y W ηu ηl Ωd next.1 endRow.1
     obtain_dep ⟨A'',zA,AA''⟩ := seedMap.1.1.2.2 A' A'V
     obtain_dep ⟨B'',_,AB''⟩ := last.1.1.2.2 A'' zA
     have eq := tail.1.1.1.2 A' B'' B (diag.comp ξ η Ω h u t ξh ηu ξt A' A'' B'' AA'' AB'') A'B
     have mem := last.member_l I Z hw next endRow (fixed η Ω u b a ηu ηb lt) (show Rd_entry_d A'' B u from eq ▸ AB'')
-    exact_pack ⟨s,A',J',U,is,AA',A'a,tail.member_l I Z hw mid endRow A'B J'J,
+    exact_pack ⟨s,A',J',U,is,AA',A'a,by balance [tail.member_l] ,
       mem.symm.trans (seed A' A'' A'V A'a AA''),proper,request⟩
   have owner {B} (BY : M.mem B Y) : ∃ i c X R A f, M.mem i Ω ∧ Rd_entry_d i c Q ∧ Smem_d I c X R ∧
       M.mem A X ∧ It_map_d G i Ω f ∧ Rd_entry_d A B f := by
@@ -139,7 +139,7 @@ theorem co_history_terminal_ns_l {ω Ω α T Q G z c₀ X₀ R₀ κ₀ J₀ H E
     have ξΩ := (dom ξ).mpr ⟨b,ξb⟩
     have iξ := above iΩ ξΩ ia ξb ((tail b).mp bD).2
     obtain_dep ⟨_,A',J',U,_,_,_,v,u,proper,_⟩ := trace iΩ ic src AX if' AB (subset BJ) ξΩ iξ ξb
-    exact proper (u.mp bB) (v.mpr BJ)
+    balance [proper, u.mp, v.mpr]
   · rintro ⟨BY,BNS⟩
     apply Classical.byContradiction
     intro BJ

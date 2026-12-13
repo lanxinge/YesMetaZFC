@@ -97,7 +97,7 @@ theorem it_ordinal_limit_l {ω T Q G B : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨b,_,vb⟩ := fn.2.2 v vA
     have uv := (s.arrows u v i j x y up vp).mpr ⟨fn.input_mem_of_pairMember ua,vA,g,hg,xy⟩
     have eq := limit.commute_l s.system uv ua vb
-    exact_pack ⟨hj,map.ordinal_l Z hw tr tr' m m' xy ord,hx',v,vp,eq.symm ▸ vb⟩
+    exact_pack ⟨hj,by balance [map.ordinal_l] ,hx',v,vp,eq.symm ▸ vb⟩
   have raise {i j x a} (hj : M.mem j B) (ij : Rd_entry_d i j L) (hx : It_ov_d B Q q i x a) :
       ∃ y, It_ov_d B Q q j y a := by
     obtain_dep ⟨g,hg⟩ := d.map_l Z ((ls i j).mp ij).2.2

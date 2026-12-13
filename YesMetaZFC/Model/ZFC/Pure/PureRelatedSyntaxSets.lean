@@ -57,7 +57,7 @@ theorem member_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols 
 theorem functional (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols : Carrier ℳ) :
     ∃ output, (graph kind).satisfies (templateEnv (.cons output (.cons symbols .nil))) ∧
       ∀ other, (graph kind).satisfies (templateEnv (.cons other (.cons symbols .nil))) → other = output := by
-  balance [PureSeparation.bounded_functional, omega, member_bounded]
+  balance [PureSeparation.bounded_functional, member_bounded]
 
 theorem graph_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols output : Carrier ℳ) :
     (graph kind).satisfies (templateEnv (.cons output (.cons symbols .nil))) ↔

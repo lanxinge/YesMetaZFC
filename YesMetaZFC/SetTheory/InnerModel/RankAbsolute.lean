@@ -52,9 +52,9 @@ theorem rk_image_mem_l (Z : M.Models ZF) (W : N.Models ZF) (e : M.Domain → N.D
   let ρ : Env M 3 := ⟨Fin.cases T (Fin.cases D (fun _ => f)), fun _ => T⟩
   let φ := rk_table_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
   have transfer := delta0_image_l e ei full (φ := φ) (rk_table_delta_l ..) ρ
-  have out : Rk_table_d (e T) (e D) (e f) :=
-    (rk_table_sat_l l (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mp
-      (transfer.mp ((rk_table_sat_l k ρ (.bound 0) (.bound 1) (.bound 2)).mpr table))
+  have out : Rk_table_d (e T) (e D) (e f) := by
+    balance [Iff.mp, rk_table_sat_l,
+      (transfer.mp ((rk_table_sat_l k ρ (.bound 0) (.bound 1) (.bound 2)).mpr table))]
   exact (table.rank_mem_l Z xa hx).trans ((KP.kp_mem_image_l e ei full).symm.trans
     (out.rank_mem_l W (KP.kp_edge_image_l k l e ei full xa) hy).symm)
 

@@ -117,8 +117,7 @@ theorem branch_positive (tag : Nat) (kind : SchemaTemplate.Kind) (packet : Nat) 
   obtain_dep ⟨count, body, hPacket, hOutput⟩ := (branch_spec tag kind packet output).mp h
   have hCode := NatPacket.encode_of_decode hPacket
   rw [← hCode]
-  exact bounded_transport tag kind _ _ (Metatheory.Derives.equality_symm (limit_evaluate _))
-    (bounded_positive tag kind count body output hOutput)
+  balance [bounded_transport, Metatheory.Derives.equality_symm, limit_evaluate, bounded_positive]
 
 theorem branch_negative (tag : Nat) (kind : SchemaTemplate.Kind) (packet output : Nat)
     (h : (runBranch tag kind packet).map treeValue ≠ some output) :

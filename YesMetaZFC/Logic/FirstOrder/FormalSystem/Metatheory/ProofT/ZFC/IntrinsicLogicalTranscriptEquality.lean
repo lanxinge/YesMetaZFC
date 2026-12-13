@@ -110,8 +110,8 @@ theorem intrinsic_zfc_equality_substitution_branch_certificate_member
         · exact intrinsic_zfc_quote_formula_mem_omega row.body
         · apply godel_pairing_mem_omega_of_extends
             godel_pairing_core_theory_subset_intrinsic_zfc_theory
-          · exact intrinsic_zfc_quote_formula_mem_omega (equality_substitution_row_left_result row)
-          · exact intrinsic_zfc_quote_formula_mem_omega (equality_substitution_row_right_result row)
+          · balance [intrinsic_zfc_quote_formula_mem_omega]
+          · balance [intrinsic_zfc_quote_formula_mem_omega]
 
 theorem intrinsic_zfc_equality_substitution_certificate_member
     {σ : Signature} [QuotationNumbering σ]
@@ -119,8 +119,8 @@ theorem intrinsic_zfc_equality_substitution_certificate_member
     (row : EqualitySubstitutionRow σ sort free) :
     ([] : Context signature []) ⊢ₘ[intrinsic_zfc_theory]
       logical_certificate_code (equality_substitution_row_branch_code row) ∈ₘ ωₘ := by
-  exact intrinsic_zfc_logical_certificate_mem_omega _
-    (intrinsic_zfc_equality_substitution_branch_certificate_member row)
+  balance [intrinsic_zfc_logical_certificate_mem_omega,
+    intrinsic_zfc_equality_substitution_branch_certificate_member]
 
 theorem intrinsic_zfc_equality_substitution_row_instance
     {σ : Signature} [QuotationNumbering σ]

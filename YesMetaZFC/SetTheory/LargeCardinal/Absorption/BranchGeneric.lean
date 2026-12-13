@@ -289,9 +289,9 @@ theorem Ag_tree_d.tree_l {ω Q T P U C R b c N A R₀ D V Z Y F S F₀ : M.Domai
   have sh := (ds_restrict_iff_l I fh' (fn0_function_l (ZF.modelsKP hZF) fh).1).mp rh
   have sa := (ds_restrict_iff_l I fa' (fn0_function_l (ZF.modelsKP hZF) fa).1).mp ra
   have sv := (ds_restrict_iff_l I fv' (fn0_function_l (ZF.modelsKP hZF) fv).1).mp rv
-  refine (aux.nodes q').mpr ⟨hq',m,h',a',v',hm,fn0_of_function_l (ZF.modelsKP hZF) fh',
+  refine (aux.nodes q').mpr ⟨hq',m,h',a',v',hm,by balance [fn0_of_function_l] ,
     legal.2 h hr h' ((inputs h').mpr ⟨m,hm,fh'⟩) sh,
-    fn0_of_function_l (ZF.modelsKP hZF) fa',fn0_of_function_l (ZF.modelsKP hZF) fv',
+    by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
     ⟨⟨fq'.1,fq'.2.1⟩,?_⟩,conditions.restrict_l sh sa sv⟩
   intro i hi
   obtain_dep ⟨x,y,z,w,p,ix,iy,iz,wp,pw,ip⟩ := join.2 i (mn i hi)
@@ -385,7 +385,7 @@ theorem Ag_tree_d.first_l {ω X Q T E B A F₀ R₀ P U C R b c N D V Z Y F S d 
   have fv₀ := fn0_of_function_l (ZF.modelsKP hZF) fv
   have typed := join.typed_l hZF fh₀ fa₀ fv₀ aux.pair aux.triple
   have ht : M.mem t S := (aux.nodes t).mpr ⟨(aux.space t).mpr
-    ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) typed⟩,n,h,a,v,hn,fh₀,legal,fa₀,fv₀,join,conditions⟩
+    ⟨n,hn,by balance [fn0_function_l]⟩,n,h,a,v,hn,fh₀,legal,fa₀,fv₀,join,conditions⟩
   obtain_dep ⟨y',d',τ',w,p,iy,id,it,wp,pw,ip⟩ := join.2 b succ.predecessor_mem
   have ed := ((avalues b d').mp id).2
   have et := ((vvalues b τ').mp it).2
@@ -532,13 +532,13 @@ theorem Ag_tree_d.read_l {ω Q T P U C R b c D A R₀ L V Z Y F S : M.Domain}
     have hi := member.mp (fv.bound_l ip).1
     obtain_dep ⟨n,succ,hn⟩ := hw.1.2 i hi
     obtain_dep ⟨_,_,_,_,_,_,_,aux,_,_,rv⟩ := finite hn
-    exact aux.names i p (pull rv succ.predecessor_mem ip)
+    balance [aux.names, pull, succ.predecessor_mem]
   · intro i k p r ip kr ik ne
     have hi := member.mp (fv.bound_l ip).1
     obtain_dep ⟨n,succ,hn⟩ := hw.1.2 i hi
     obtain_dep ⟨_,_,_,_,_,_,_,aux,_,_,rv⟩ := finite hn
-    exact aux.decreasing i k p r (pull rv succ.predecessor_mem ip)
-      (pull rv ((succ k).mpr (Or.inl ik.predecessor_mem)) kr) ik ne
+    balance [aux.decreasing, (pull rv succ.predecessor_mem ip),
+      (pull rv ((succ k).mpr (Or.inl ik.predecessor_mem)) kr)]
   · intro i d l p n y x q id lp li ny pair even ln
     have hn := member.mp (ff.bound_l ny).1
     obtain_dep ⟨m,succ,hm⟩ := hw.1.2 n hn
@@ -849,7 +849,7 @@ theorem Ag_system_d.fixed_small_l {Ω c d X R Y S j : M.Domain} (hw : M.IsOmega 
     obtain ⟨D₀,hD₀,rfl⟩ := (full s.E D).mp hD
     exact member.mpr ((s.source.alphabet D₀).mpr (Or.inr hD₀))
   refine ⟨point p.Q.val (member.mpr ((s.source.alphabet p.Q).mpr (Or.inr s.source.full))),?_,
-    map.fixed_subset_l hZF hw xt yt source target fixed point s.E.property dense⟩
+    by balance [map.fixed_subset_l, s.E.property]⟩
   intro q hq
   obtain ⟨q₀,hq₀,rfl⟩ := (full p.Q q).mp hq
   obtain_dep ⟨x,hx⟩ := inh
@@ -901,7 +901,7 @@ theorem Ag_system_d.small_generic_l {Ω c d X R Y S j : M.Domain} (hw : M.IsOmeg
   have generic' := em_global_generic_l native.1 native' e elem p.small_order generic conditions globals
   have accepted a (ha : G a) : Em_generic_d e G (e a) := ⟨a,ha,rfl⟩
   refine_pack ⟨e,elem,values,generic',?_,em_lift_l native.1 native'.1 e elem accepted,
-    em_lift_injective_l native native' e elem accepted p.small_order generic generic',
+    by balance [em_lift_injective_l, p.small_order] ,
     fun _ _ => em_lift_value_l native.1 native'.1 e elem accepted,
     fun φ hc ρ => em_lift_elementary_l native native' e elem accepted p.small_order generic generic' φ hc ρ⟩
   intro q

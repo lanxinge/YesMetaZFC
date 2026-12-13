@@ -86,7 +86,7 @@ theorem nv_level_rich_l (Z : M.Models ZFC) {ω κ P T X} (hw : M.IsOmega ω)
     obtain ⟨a, g, _, _, code, _, _, gf, _⟩ := tree.row n p np
     have eq := (I.injective pp code).2
     subst g
-    exact gf.1.1.2 s B C sf tg
+    balance [gf.1.1.2]
   have descent {b n m i k B C} (nm : M.mem n m)
       (ba : Nv_branch_at_d I H b n i B) (ca : Nv_branch_at_d I H b m k C) : Fe_subset_d I ω C B := by
     obtain ⟨p, f, s, np, pp, sb, sf⟩ := ba

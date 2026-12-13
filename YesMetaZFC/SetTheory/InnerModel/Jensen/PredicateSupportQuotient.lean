@@ -174,7 +174,7 @@ theorem Ra_r1_d.support_quotient_l (Z : M.Models ZF) {ω A α c C R ρ p β B Q 
   have inj {U V x} (ux : Rd_entry_d U x j) (vx : Rd_entry_d V x j) : U = V := by
     obtain_dep ⟨P,pu,px⟩ := repr ux
     obtain_dep ⟨O,ov,ox⟩ := repr vx
-    exact (classes.kernel_l Z.1 eqv pu ov).mpr ((kernel px ox).mpr rfl)
+    balance [Iff.mpr, classes.kernel_l, Z.1, ((kernel px ox).mpr rfl)]
   have onto' x (hx : M.mem x H) : ∃ U, M.mem U X ∧ Rd_entry_d U x j := by
     obtain_dep ⟨P,px⟩ := onto x hx
     obtain_dep ⟨U,hU,pu⟩ := classes.function.2.1 P (ff.input_mem_of_pairMember px)

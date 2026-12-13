@@ -38,16 +38,16 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
   · intro args
     cases args with | cons family tail =>
     cases tail
-    exact PureSequenceFlatten.functional hℳ family
+    balance [PureSequenceFlatten.functional]
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
+theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 theorem function_preserved (hℳ : Theory.Models ℳ theory) (symbol : Nonlogical.BasicSetTheory.FunctionSymbol)
     (hGraph : interpretation.function symbol = PureConcatenationStage.interpretation.function symbol)
     (args : Values (expansion hℳ).model.Carrier (S.funcDomain symbol)) :
     (expansion hℳ).function symbol args = (PureConcatenationStage.expansion hℳ).function symbol args := by
-  exact function_regraph _ _ _ _ (PureConcatenationStage.realizes hℳ) _ (realizes hℳ) symbol hGraph args
+  balance [function_regraph, PureConcatenationStage.realizes, realizes]
 theorem transfer (hℳ : Theory.Models ℳ theory) {parameters : SortContext S} (body : Formula S [] parameters)
     (hTranslate : openFormula interpretation body = openFormula PureConcatenationStage.interpretation body)
     (args : Values (expansion hℳ).model.Carrier parameters) :

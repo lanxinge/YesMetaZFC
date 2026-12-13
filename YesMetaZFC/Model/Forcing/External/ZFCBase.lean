@@ -28,7 +28,7 @@ theorem ext_empty_l : ∃ e : (ext_structure_l N U).Domain,
     | h x ih =>
       by_cases hx : ∃ z, (ext_structure_l N U).mem z x
       · obtain ⟨z, hz⟩ := hx
-        exact ih z hz
+        balance [ih]
       · exact ⟨x, fun z hz => hx ⟨z, hz⟩⟩
   obtain ⟨x⟩ := (ext_structure_l N U).nonempty
   exact h x

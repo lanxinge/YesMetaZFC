@@ -69,7 +69,7 @@ noncomputable def pair_spec {bound free : SetContext}
       pair_spec (left.weakenFree introduced)
         (right.weakenFree introduced) (pair.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [pair_spec_renameMapped, VariableRenaming.weaken]
+  balance [pair_spec_renameMapped]
 
 /-- 对固定的两个集合断言其无序对存在。 -/
 noncomputable def pair_exists {bound free : SetContext}
@@ -142,7 +142,7 @@ noncomputable def singleton_spec {bound free : SetContext}
       singleton_spec (element.weakenFree introduced)
         (singleton.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [singleton_spec_renameMapped, VariableRenaming.weaken]
+  balance [singleton_spec_renameMapped]
 
 /-- 对固定集合断言其单点集存在。 -/
 noncomputable def singleton_exists {bound free : SetContext}
@@ -240,7 +240,7 @@ theorem singleton_exists_derives
         (T := pairing_theory)
         (Γ := FreshVariable.extendContext SetSort.set Γ)
         (element.weakenFree SetSort.set) candidate)
-  exact FirstOrder.Derives.iff_elim_left hBridge hPair
+  balance [FirstOrder.Derives.iff_elim_left]
 
 /-- 无序对定义公理可在任意三个集合项处实例化。 -/
 theorem pair_definition_instance_derives
@@ -268,9 +268,8 @@ theorem unordered_pair_term_spec_derives
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[pairing_operator_theory]
       pair_spec left right {left, right}ₘ := by
-  have hDefinition := pair_definition_instance_derives
-    (Γ := Γ) left right {left, right}ₘ
-  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
+    pair_definition_instance_derives]
 
 /-- 一个候选项等于规范无序对，当且仅当它满足对应规格。 -/
 theorem unordered_pair_eq_iff_spec
@@ -539,7 +538,7 @@ theorem pair_spec_transport_first_of_equality
         pair_spec first fixed pair ↔ₘ pair_spec second fixed pair := by
     simpa [body, pair_spec, pair_member_condition,
       membership_specification] using! hTransport
-  exact FirstOrder.Derives.iff_elim_right hTransport' hSpec
+  balance [FirstOrder.Derives.iff_elim_right]
 
 end BasicSetTheory
 end Nonlogical

@@ -47,7 +47,7 @@ theorem nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i : M.Domain}
     obtain_dep ⟨t,ht,_⟩ := nm_ground_term_l Z (ℓ := a) hw funs xκ
     obtain_dep ⟨x,_,tx⟩ := quot.projection.function.2.1 t ((terms t).mpr (nm_term_mono_l Z ht (lim.1.transitive a ha)))
     obtain_dep ⟨b,ba,_⟩ := (row a x).mpr ⟨ha,t,ht,tx⟩
-    exact di_stage_exists_l Z sys ba
+    balance [di_stage_exists_l]
   obtain_dep ⟨d₀,A,R₀,s₀⟩ := tags n hn
   obtain_dep ⟨d₁,A',R₁,s₁⟩ := tags m hm
   obtain_dep ⟨d',Y₀,S',e,Y',T',h,h',k,J,a,m₀,D,u,ej,kD,uU,native,m',t₀,t',bh,bh',eh,eh',ek,normal,arr,coord,root⟩ :=

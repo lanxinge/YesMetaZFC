@@ -126,8 +126,8 @@ theorem cr_sharp_tower_l (zE : E.Models ZF) {e : M.Domain → E.Domain} {q j f D
     (rt_omega_l trb nb NZ.1 w' hw) hw above (rt_ordinal_l trb nb δ' inc.1.1.1) fn ne'
     tc lev src tasks hH en inc bp ind
   let k (a : B.Domain) : E.Domain := Classical.choose ((rel.left a.val).mp a.property)
-  have value (a : B.Domain) : Cr_rank_copy_d hZFC h e q j f a.val (k a) :=
-    Classical.choose_spec ((rel.left a.val).mp a.property)
+  have value (a : B.Domain) : Cr_rank_copy_d hZFC h e q j f a.val (k a) := by
+    balance [Classical.choose_spec]
   have ki : Function.Injective k := fun x y eq => Subtype.ext ((rel.compare _ _ _ _ (value x) (value y)).1.mpr eq)
   have kf (a : B.Domain) x : E.mem x (k a) ↔ ∃ y : B.Domain, B.mem y a ∧ k y = x := by
     constructor

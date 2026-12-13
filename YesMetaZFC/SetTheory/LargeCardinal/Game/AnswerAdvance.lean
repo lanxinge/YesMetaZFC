@@ -192,7 +192,7 @@ theorem tg_answer_advance_l {ω C : M.Domain} (fs : Fs_read_d ω C)
     exact KP.mem_irrefl_d hKP m.val
       ((d.prefix_sequence.2.2.2 m).mpr ⟨v, r, pair, eq ▸ keep r hr⟩)
   exact_pack ⟨v', t', j', n', hv, even, odd, digit, succ, start, ε, head, num, issued', value, aux,
-    tg_issued_growth_l J ext θ ε issued issued' same succ' keep',
+    by balance [tg_issued_growth_l] ,
     (fun s hs => keep' ⟨s, fs.transitive _ (θ.bound 20).property s hs⟩ hs), proper,
     trace.mono_l J keep⟩
 

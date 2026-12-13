@@ -106,7 +106,7 @@ theorem Smem_d.generic_code_l (hN : (N).Models KP) (B T z : (N).Domain) (H : M.D
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
       obtain_dep ⟨q₀,hq₀,eq⟩ := (full B q).mp hq
       subst q
-      exact generic.upward p₀ q₀ hp hq₀ ((edge p₀ q₀ T).mpr pq)
+      balance [generic.upward, ((edge p₀ q₀ T).mpr pq)]
     · intro p q hp hq
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
       obtain ⟨q₀,hq,rfl⟩ := lift q hq
@@ -158,7 +158,7 @@ theorem df_family_read_l (hM : Extensional M) {c X R : M.Domain}
     exact ⟨fun hd => (source.dense_code_l I hM trans native P T P D).mp
       ((h.members D.val).mp ((source.2 D.val E.val).mp hd).2.2).2,
       fun hd => (source.2 D.val E.val).mpr ⟨D.property,E.property,
-        (h.members D.val).mpr ⟨D.property,(source.dense_code_l I hM trans native P T P D).mpr hd⟩⟩⟩
+        (h.members D.val).mpr ⟨D.property,by balance [Iff.mpr, source.dense_code_l]⟩⟩⟩
   · intro h
     refine ⟨E.property,fun D => ?_⟩
     constructor
@@ -301,12 +301,12 @@ theorem Fp_filter_project_d.image_l {N : Structure} (hM : M.Models KP) (hN : Ext
     obtain ⟨q₀,hq₀,rfl⟩ := (full K q).mp hq
     obtain_dep ⟨qc,p,hp,pq⟩ := (h q₀).mp hq₀
     exact ⟨(image_member_l e inj full).mpr qc,e p,(image_member_l e inj full).mpr hp,
-      (image_entry_iff_l e inj full (KP.exists_pair hM) hN p q₀ T).mp pq⟩
+      by balance [Iff.mp, image_entry_iff_l, KP.exists_pair]⟩
   · rintro ⟨hq,p,hp,pq⟩
     obtain ⟨q₀,hq₀,rfl⟩ := (full C q).mp hq
     obtain ⟨p₀,hp₀,rfl⟩ := (full H p).mp hp
     exact (image_member_l e inj full).mpr ((h q₀).mpr ⟨hq₀,p₀,hp₀,
-      (image_entry_iff_l e inj full (KP.exists_pair hM) hN p₀ q₀ T).mpr pq⟩)
+      by balance [Iff.mpr, image_entry_iff_l, KP.exists_pair]⟩)
 
 variable (hM : M.Models ZF) {c X R : M.Domain}
   (source : Smem_d (kp_pair_l (ZF.modelsKP hM)) c X R) (trans : M.TransitiveSet X)

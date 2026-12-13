@@ -137,9 +137,9 @@ theorem co_name_stage_bit_truth_l (ext : Extensional M) {P : M.Domain → Prop}
     exact h.trans ((Formula.satisfies_conj_iff ..).trans (and_congr (kpair0_sat_l ext ..)
       ((Formula.satisfies_conj_iff ..).trans (and_congr (kpair0_sat_l ext ..) (kc_iso_sat_l ext ..)))))
   exact ⟨fun ⟨b,pb,bA,r,pr,x,px,D,pD,T,pT,F,pF,h⟩ =>
-      ⟨b,pb,bA,r,pr,x,px,D,pD,T,pT,F,pF,(read b r x D T F pb pr px pD pT pF).mp h⟩,
+      ⟨b,pb,bA,r,pr,x,px,D,pD,T,pT,F,pF,by balance [Iff.mp, read]⟩,
     fun ⟨b,pb,bA,r,pr,x,px,D,pD,T,pT,F,pF,h⟩ =>
-      ⟨b,pb,bA,r,pr,x,px,D,pD,T,pT,F,pF,(read b r x D T F pb pr px pD pT pF).mpr h⟩⟩
+      ⟨b,pb,bA,r,pr,x,px,D,pD,T,pT,F,pF,by balance [Iff.mpr, read]⟩⟩
 
 /-- 母背景的 HC 正好包含解码证书，实码本身由自然数上的函数界控制。 -/
 theorem co_name_ground_label_l {ω Ω H A B z f g p α i : M.Domain}

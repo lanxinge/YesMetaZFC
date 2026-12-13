@@ -66,12 +66,12 @@ theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega 
       rcases (hφ x q).mp hq with ⟨hy, m, hm, hq⟩ | ⟨hy, m, hm, hq⟩
     · have he := hF.1.1.2 x n m hn hm
       subst m
-      exact I.unique hp hq
+      balance [I.unique]
     · exact False.elim (hy hx)
     · exact False.elim (hx hy)
     · have he := hG.1.1.2 x n m hn hm
       subst m
-      exact I.unique hp hq) (by
+      balance [I.unique]) (by
     intro x p _ hp
     rcases (hφ x p).mp hp with ⟨_, n, hn, hp⟩ | ⟨_, n, hn, hp⟩
     · exact (hW p).mpr ⟨e, hwκ e heω, n, hF.1.output_mem_of_pairMember hn, hp⟩
@@ -86,7 +86,7 @@ theorem infinite_union_two_l (hZF : M.Models ZF) {ω κ X Y U} (hω : M.IsOmega 
     · exact False.elim (hne (I.injective hp hp').1.symm)
     · obtain ⟨_, hnm⟩ := I.injective hp hp'
       subst m
-      exact hG.2 x y n hn hm)
+      balance [hG.2])
   obtain ⟨J, hJ⟩ := exists_identityBijection hZF I κ
   obtain ⟨K, hK⟩ := infinite_product_l I hZF hω hκ ⟨J, hJ.1⟩ ⟨J, hJ.1⟩ hW
   balance [exists_compositionInjection]

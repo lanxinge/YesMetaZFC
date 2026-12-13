@@ -17,7 +17,7 @@ theorem kq_pair_hmem_l {ω θ K : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimit
   obtain_dep ⟨L,J,prod,fn,table⟩ := kq_pair_table_l Z hw
   have wK := ZF.h_ordinal_l I Z lim hK wθ
   have lK := ZF.h_product_limit_l Z hw lim wθ hK wK wK prod
-  exact_pack ⟨L,J,lK,kq_function_hmem_l Z hw lim wθ hK lK wK fn,prod,fn,table⟩
+  exact_pack ⟨L,J,lK,by balance [kq_function_hmem_l] ,prod,fn,table⟩
 
 /-- 有限种子进入坍塌图以后，配对定义域和表的原像就是原集合。 -/
 theorem kq_pair_preimage_l {ω X c R Y d S j L J L' J' : M.Domain}

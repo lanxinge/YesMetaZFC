@@ -17,7 +17,7 @@ theorem closed {T : SetTheory} {free : SetContext} {Γ : Context signature free}
     {formula : SetSentence} (h : Derives T [] formula) :
     Derives T Γ (formula.substituteFree (VariableSubstitution.empty : VariableSubstitution signature [] [] free)) := by
   apply FirstOrder.Derives.context_weaken (Γ := []) (by intro φ hφ; cases hφ)
-  exact FirstOrder.Derives.free_substitution VariableSubstitution.empty h
+  balance [FirstOrder.Derives.free_substitution]
 
 /-- 只消费有限个负实例，排除码域内的全部错误最小见证。 -/
 theorem unique {T : SetTheory} (C : Core T) {free : SetContext} {Γ : Context signature free}
@@ -28,7 +28,7 @@ theorem unique {T : SetTheory} (C : Core T) {free : SetContext} {Γ : Context si
     (hValue : Derives T Γ (body.instantiateTop (numₘ(value))))
     (hWrong : ∀ index, index ≤ value → index ≠ value → Derives T Γ (¬ₘ body.instantiateTop (numₘ(index)))) :
     Derives T Γ (point ≐ₘ numₘ(value)) := by
-  apply C.cut_elim value point _ hDomain
+  refine_balance [C.cut_elim]
   · intro index hIndex
     have hEq : Derives T ((point ≐ₘ numₘ(index)) :: Γ) (point ≐ₘ numₘ(index)) :=
       FirstOrder.Derives.assumption List.mem_cons_self
@@ -106,7 +106,7 @@ theorem positive {T : SetTheory} (C : Core T) (R : FormulaTemplate.Ternary)
   apply bounded_forall_numeral_intro C.toFiniteCore
   intro index hIndex
   rw [Formula.instantiateTop_neg, body_at R input parameter (numₘ(index))]
-  exact hEarlier index hIndex
+  balance [hEarlier]
 
 theorem unique {T : SetTheory} (C : Core T) (R : FormulaTemplate.Ternary)
     {free : SetContext} {Γ : Context signature free}
@@ -122,7 +122,7 @@ theorem unique {T : SetTheory} (C : Core T) (R : FormulaTemplate.Ternary)
     (R (input.weakenBound SetSort.set) (parameter.weakenBound SetSort.set) (.bvar .here)) value point
     hDomain ?_ (FirstOrder.Derives.conj_elim_right hRest) ?_ ?_
   · rw [body_at R input parameter point]
-    exact FirstOrder.Derives.conj_elim_left hRest
+    balance [FirstOrder.Derives.conj_elim_left]
   · rw [body_at R input parameter (numₘ(value))]
     exact hValue
   · intro index hIndex hNe
@@ -160,9 +160,9 @@ theorem eliminate {T : SetTheory} {free : SetContext} {Γ : Context signature fr
   rw [Formula.weakenFree_eq_renameMapped, ← Formula.substituteMapped_of_renaming,
     FormulaTemplate.apply_three_substituteMapped]
   congr 1
-  · exact Term.substituteMapped_of_renaming (VariableRenaming.weaken SetSort.set) first
-  · exact Term.substituteMapped_of_renaming (VariableRenaming.weaken SetSort.set) second
-  · exact Term.substituteMapped_of_renaming (VariableRenaming.weaken SetSort.set) third
+  · balance [Term.substituteMapped_of_renaming]
+  · balance [Term.substituteMapped_of_renaming]
+  · balance [Term.substituteMapped_of_renaming]
 
 @[simp] theorem numeral_at {bound free : SetContext} (number : Nat) (point : SetTerm bound free) :
     (numₘ(number) : SetTerm (SetSort.set :: bound) free).instantiateTop point = numₘ(number) := by

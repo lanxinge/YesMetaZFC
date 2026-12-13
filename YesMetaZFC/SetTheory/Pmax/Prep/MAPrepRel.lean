@@ -184,8 +184,8 @@ private theorem ma_prep_iter_closed_l {d}
     (ma_prep_iter_m ω e₀ A_κ G_pair T_triv Φ B_dec η sη F H D_η V_η D_dec V_dec).FreeClosed := by
   simp only [ma_prep_iter_m, Definitional.Formula.FreeClosed]
   refine_pack ⟨Formula.isSuccessor_freeClosed _ _ h9 h8,
-    ma_row_iter_closed_l _ _ _ _ _ _ _ _ _ h6 h3 h4 h5 h1 h2 h9 h10 h11,
-    entry_m_freeClosed _ _ _ h8 h12 h10, entry_m_freeClosed _ _ _ h8 h13 h11, ?_, ?_⟩
+    by balance [ma_row_iter_closed_l] ,
+    by balance [entry_m_freeClosed] , by balance [entry_m_freeClosed] , ?_, ?_⟩
   · simp [h14, h12, h7]
   · refine ⟨entry_m_freeClosed (.bound 1) .newest V_dec.weaken.weaken rfl rfl (by simp [h15]),
       by simp [h14], by simp [h14],
@@ -215,7 +215,7 @@ theorem ma_prep_rel_closed_l {d} (ω κ η R_ma : Term d)
       (hw h1) (hw h2) (hw h3) rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl,
     ma_prep_iter_closed_l _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (hw h1) rfl rfl rfl rfl rfl rfl (hw h3) rfl rfl rfl rfl rfl rfl rfl,
-    ma_prep_swap_m_freeClosed _ _ _ _ _ _ rfl rfl rfl (hw h3) rfl (hw h4)⟩
+    by balance [ma_prep_swap_m_freeClosed, Eq.refl, hw]⟩
 
 end Syntax
 
@@ -277,7 +277,7 @@ private theorem bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
         · exact False.elim (h2x h1x)
         · exact False.elim (h1e h2e)
         · exact False.elim (h1x h2x)
-        · exact hG.1.1.1.2 p y₁ y₂ h1G h2G)
+        · balance [hG.1.1.1.2])
       (fun p y hp h => by
         rcases (hφ p y).mp h with ⟨_, rfl⟩ | ⟨_, rfl⟩ | ⟨_, _, hGpy⟩
         · exact heη
@@ -294,7 +294,7 @@ private theorem bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
       · exact False.elim (h2e (hG.1.2 e₀ p₂ y₀ hG_e0 (h1y ▸ h2G)).symm)
       · exact False.elim (h1x (hG.1.2 x₀ p₁ e₀ hG_x0 (h2y ▸ h1G)).symm)
       · exact False.elim (h1e (hG.1.2 e₀ p₁ y₀ hG_e0 (h2y ▸ h1G)).symm)
-      · exact hG.1.2 p₁ p₂ y h1G h2G
+      · balance [hG.1.2]
     · by_cases hye : y = e₀
       · subst y
         exact ⟨e₀, heD, (hSpec e₀ e₀).mpr ⟨heD, (hφ e₀ e₀).mpr (Or.inl ⟨rfl, rfl⟩)⟩⟩
@@ -305,7 +305,7 @@ private theorem bijection_fix_empty_l {M : Structure.{u}} (hZF : M.Models ZF)
           have hpe : p ≠ e₀ := fun he => hyy₀ (hG.1.1.1.2 e₀ y y₀ (he ▸ hpG) hG_e0)
           have hpx : p ≠ x₀ := fun he => hye (hG.1.1.1.2 x₀ y e₀ (he ▸ hpG) hG_x0)
           exact ⟨p, hpD, (hSpec p y).mpr ⟨hpD, (hφ p y).mpr (Or.inr (Or.inr ⟨hpe, hpx, hpG⟩))⟩⟩
-    · exact (pm_iff F_swap e₀ e₀).mp ((hSpec e₀ e₀).mpr ⟨heD, (hφ e₀ e₀).mpr (Or.inl ⟨rfl, rfl⟩)⟩)
+    · balance [Iff.mp, pm_iff, ((hSpec e₀ e₀).mpr ⟨heD, (hφ e₀ e₀).mpr (Or.inl ⟨rfl, rfl⟩)⟩)]
 
 /-- 在满足 `(NS1)` 的 ZFC 模型 `W` 中，实际存在满足 `Ma_prep_rel_d I ω κ η R_ma` 的偏序关系 `R_ma`。 -/
 theorem ma_prep_rel_exists_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ η P_κ : W.Domain}
@@ -349,7 +349,7 @@ theorem ma_prep_rel_exists_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ η
   obtain_dep ⟨Φ, hΦ_fn, hCof, hFib⟩ := ma_cofinal_schedule_l hZF I hω hηInf (ma_task_space_inhabited_l hZF I hω hTsp) hT_le
   obtain_dep ⟨sη, F, H, D_η, V_η, D_dec, V_dec, _, hsη, hIter, hDη, hVη, hDdec, hVdec, _, hOdec, _, _, _, hEq⟩ :=
     ma_decided_suborder_l hZFC hω hκInf hηInf hκη hΦ_fn.1 he₀ hA_κ hChk hPair hTriv hBdec
-  have he₀D : W.mem e₀ D_dec := (hDdec e₀).mpr ⟨(hIter.1.stages η D_η V_η hDη hVη).base, (hBdec e₀).mpr (ZF.fn_empty_l I hZF hω he₀)⟩
+  have he₀D : W.mem e₀ D_dec := (hDdec e₀).mpr ⟨(hIter.1.stages η D_η V_η hDη hVη).base, by balance [Iff.mpr, hBdec, ZF.fn_empty_l]⟩
   have he₀η : W.mem e₀ η := hηInf.1.1.transitive κ hη.2.1 e₀ he₀κ
   obtain_dep ⟨G_bij, hG_bij⟩ := hEq
   obtain_dep ⟨F_swap, hFswap, hFswap_e0⟩ := bijection_fix_empty_l hZF hG_bij he₀D he₀η
@@ -509,7 +509,7 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
       ⟨hf_ABFn, fun x₁ x₂ p h₁ h₂ => hDense_swap.embed.functional p x₁ x₂
         ((hφG x₁ p).mp ((hf_AB x₁ p).mp h₁).2) ((hφG x₂ p).mp ((hf_AB x₂ p).mp h₂).2)⟩
     balance [ZF.exists_compositionInjection]
-  have he₀B : W.mem e₀ B_dec := (hBdec e₀).mpr (ZF.fn_empty_l I hZF hω he₀)
+  have he₀B : W.mem e₀ B_dec := by balance [Iff.mpr, hBdec, ZF.fn_empty_l]
   have he₀Dec : W.mem e₀ D_dec := (hDdec e₀).mpr ⟨hStage_η.base, he₀B⟩
   have he₀η : W.mem e₀ η := (hDense_swap.embed.domain e₀ e₀ hFswap_e0).2.2.1
   have hTop_ma : ∀ p, W.mem p η → Entry_d W p e₀ R_ma := by
@@ -522,7 +522,7 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
     exact (hDense_swap.embed.order q e₀ p e₀ hqp hFswap_e0).mpr hqdec
   refine ⟨hO_ma, hR_graph, hCCC_ma, fun p hp => ⟨e₀, he₀, he₀η, hTop_ma p hp⟩, fun {H_ma} hH => ?_⟩
   let E_ma := extension_l W hZF η R_ma η H_ma
-  have hE_ma : E_ma.Models ZFC := preserves_zfc_l hO_ma hZFC hH
+  have hE_ma : E_ma.Models ZFC := by balance [preserves_zfc_l]
   let hEZF_ma := ZFC.models_zf_l hE_ma
   let hEKP_ma := ZF.modelsKP hEZF_ma
   let J_ma := kpair_interpretation_l E_ma hE_ma.1 (KP.exists_pair hEKP_ma)
@@ -583,7 +583,7 @@ theorem ma_prep_rel_forcing_l {W : Structure.{u}} (hZFC : W.Models ZFC) {ω κ �
       have hm := φ₂_mem (φ₂_inv x) (φ₂_inv y)
       rw [hφ₂_right x, hφ₂_right y] at hm
       exact hm
-    exact h1.symm.trans (φ₁_mem (φ₂_inv x) (φ₂_inv y))
+    balance [h1.symm.trans, φ₁_mem, φ₂_inv]
   have ψ_mem_pair : ∀ a y, E_ma.mem y (ψ a) ↔ ∃ c, E_η.mem c a ∧ ψ c = y := fun a y => by
     constructor
     · intro hy

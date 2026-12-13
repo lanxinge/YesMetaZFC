@@ -59,7 +59,7 @@ theorem Fs_stationary_d.union_l (hZF : M.Models ZF) {ω X S A : M.Domain} (hω :
     exact ⟨a, ha, closed o o x hoω (empty a)
       ((graph o x).mpr ⟨(h.1 o).mpr ⟨o, hoω, empty X⟩, rfl⟩)⟩
   · rintro ⟨a, ha, hx⟩
-    exact h.2.1 a ha x hx
+    balance [h.2.1]
 
 /-- 直接分离回归函数的一个实际纤维。 -/
 theorem fs_fiber_exists_l (hZF : M.Models ZF) (A f x : M.Domain) :

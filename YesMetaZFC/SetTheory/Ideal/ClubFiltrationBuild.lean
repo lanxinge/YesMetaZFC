@@ -44,7 +44,7 @@ private theorem oc_add_index_exists_l (Z : M.Models ZF) {ω κ α e j C μ}
     obtain ⟨g,gf⟩ := ma
     exact ⟨D,fun y => (dd y).trans (or_congr_right (eq y)),
       fun y hy => ((dd y).mp hy).elim (sub y) (fun h => ((eq y).mp h).1),
-      a,ak,ZF.infinite_insert_l I Z hw ai (ZF.exists_compositionInjection Z I ff gf) dd⟩
+      a,ak,by balance [ZF.infinite_insert_l, ZF.exists_compositionInjection]⟩
   · exact ⟨C,fun y => ⟨Or.inl,fun h => h.resolve_right (fun h => hit ⟨y,h.2⟩)⟩,sub,μ,mκ,size⟩
 
 /-- 从给定小种子出发，在每个后继阶段补闭包和新的编号点，在极限阶段取并。 -/

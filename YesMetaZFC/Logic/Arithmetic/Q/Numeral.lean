@@ -17,13 +17,13 @@ include hQ
 theorem numeral_add_m (m n : Nat) : Derives T Γ
     (.equal (add_m (numeral_m m) (numeral_m n)) (numeral_m (m + n))) := by
   induction n with
-  | zero => exact add_zero_m hQ _
+  | zero => balance [add_zero_m]
   | succ n h => balance [Derives.eq_trans, add_succ_m, succ_congr_m]
 
 theorem numeral_mul_m (m n : Nat) : Derives T Γ
     (.equal (mul_m (numeral_m m) (numeral_m n)) (numeral_m (m * n))) := by
   induction n with
-  | zero => exact mul_zero_m hQ _
+  | zero => balance [mul_zero_m]
   | succ n h =>
     exact Derives.eq_trans (mul_succ_m hQ _ _)
       (Derives.eq_trans (add_left_congr_m _ h) (numeral_add_m hQ _ _))
@@ -40,7 +40,7 @@ theorem numeral_ne_m (m n : Nat) (h : m ≠ n) : Derives T Γ
         (Derives.assumption List.mem_cons_self)) (nonzero_m hQ _)
   | succ m hᵢ =>
     cases n with
-    | zero => exact nonzero_m hQ _
+    | zero => balance [nonzero_m]
     | succ n =>
       apply Derives.neg_intro
       exact Derives.neg_elim

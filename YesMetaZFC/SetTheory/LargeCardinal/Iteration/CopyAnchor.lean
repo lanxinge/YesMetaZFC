@@ -158,7 +158,7 @@ theorem Ic_common_d.right_limit_native_l (I : kpair_convention_l.Interpretation 
     exact ⟨⟨y,hy⟩,xy,(common.endpoint.2.2 y).mpr ⟨x.val,x.property,hx,xy⟩⟩
   obtain_dep ⟨a,ha⟩ := left.2.1
   obtain_dep ⟨a',_,ha'⟩ := pick a ha
-  refine ⟨v_ordinal_l (kp_pair_l hY) right,⟨a',ha'⟩,?_⟩
+  refine ⟨by balance [v_ordinal_l] ,⟨a',ha'⟩,?_⟩
   intro y hy
   obtain_dep ⟨x,hx,xL,xy⟩ := (common.endpoint.2.2 y.val).mp hy
   obtain_dep ⟨b,bL,xb⟩ := left.2.2 ⟨x,hx⟩ xL
@@ -323,7 +323,7 @@ theorem Ic_agree_d.trans_l
   have hwD := b.right_trans Z hzD W hwZ
   have rwD := rzD.of_rank_l b.right_trans hzD hwZ rwZ
   refine_pack ⟨l', V', v, hll, hVV, comp, common, a.left_trans, b.right_trans, a.limit,
-    ⟨W, hwA, hwD, rwA, rwD, huW, b.points V W V' hvW hVV⟩, a.left_end,
+    ⟨W, hwA, hwD, rwA, rwD, huW, by balance [b.points]⟩, a.left_end,
     b.points l φ l' a.right_end hll, ?_⟩
   intro x x' E hxx hxE
   obtain_dep ⟨y, hxy, hyE⟩ := (comp.2 x E).mp hxE
@@ -590,7 +590,7 @@ theorem Ic_common_d.limit_cut_l {X R Y S L l U V Γ t : M.Domain}
       Formula.satisfies_neg_iff, Formula.satisfies_mem_iff, KP.limit0_sat_l (ZF.modelsKP hX),
       Definitional.Term.eval_newest]
     intro δ hδ limitδ hτδ
-    exact KP.mem_irrefl_d (ZF.modelsKP hX) δ (least δ limitδ hτδ δ hδ)
+    balance [KP.mem_irrefl_d, ZF.modelsKP, least]
   have minimal := (rr_native_delta_l I nx ny U₀ trans nu common.carrier common.injection common.pred
     ψ closed delta ρ₀ η₀ (Fin.cases point (fun _ => ia))).mp minimal
   simp only [ψ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
@@ -768,7 +768,7 @@ theorem Ic_common_d.labels_l {X R N S L l U V Γ t : M.Domain}
         (KP.succ0_m .newest (.bound 1)) (by simp -implicitDefEqProofs) (KP.succ0_delta_l ..)
         ρ θ (Fin.cases ix (fun _ => iy))).mp ((KP.succ0_sat_l hX.1 _ .newest (.bound 1)).mpr succ))
   exact_pack ⟨k', a', f', ik, ia, ifn, hkV, haV, hfV, fn,
-    successor a k a' k' ia ik first, successor n a n' a' inum ia last⟩
+    by balance [successor] , by balance [successor]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -859,7 +859,7 @@ theorem Ic_common_d.graph_comp_l
     obtain_dep ⟨y,_,xy⟩ := old.injection.1.2.2 x (next.injection.1.input_mem_of_pairMember hx)
     exact ⟨y,xy,(graph x y E xy).mp hx⟩
   · rintro ⟨y,xy,yE⟩
-    exact (graph x y E xy).mpr yE
+    balance [Iff.mpr, graph]
 
 /-- 原生 KP 从严格高度比较生产局部秩历史，再复合同一两张共同图。 -/
 theorem Ic_common_d.native_trans_l
@@ -1010,7 +1010,7 @@ theorem Ic_common_d.reverse_native_l {X R N S L l U V Γ t c : M.Domain}
   let Ln : Xn.Domain := ⟨L,h.left_rank.1⟩
   let Un : Xn.Domain := ⟨U,h.left_rank.2.1⟩
   have rank : V_d (kp_pair_l hx) Ln Un := (rr_rank_native_l I mx.2.1 hx Ln Un).mp h.left_rank
-  have trans : Xn.TransitiveSet Un := v_transitive_l (kp_pair_l hx) rank
+  have trans : Xn.TransitiveSet Un := by balance [v_transitive_l]
   have down (x y : M.Domain) (hΓ : M.mem x Γ) (hy : Rd_entry_d y x R) : M.mem y Γ := by
     obtain_dep ⟨hxX,hxU⟩ := (h.carrier x).mp hΓ
     have hyX := (mx.2.2.2 y x hy).1

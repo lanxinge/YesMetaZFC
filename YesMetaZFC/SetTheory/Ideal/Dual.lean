@@ -89,7 +89,7 @@ theorem id_dual_ideal_iff_filter_l (hZF : M.Models ZF) {D F J : M.Domain}
       have hCBF := hF.2.2.1 CA CB hCAF
         (fun x hx => (hCB x).mpr ⟨((hCA x).mp hx).1, fun hxB => ((hCA x).mp hx).2 (hBA x hxB)⟩)
         (fun x hx => ((hCB x).mp hx).1)
-      exact (h.mem_iff_diff_l hZF.1 hBD hCB).mpr hCBF
+      balance [Iff.mpr, h.mem_iff_diff_l, hZF.1]
     · intro A B hA hB
       have hAD := ((h A).mp hA).1
       have hBD := ((h B).mp hB).1

@@ -100,8 +100,8 @@ theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ the
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 
-theorem realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) :=
-  expansion_realizes (functional hℳ)
+theorem realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+  balance [expansion_realizes]
 
 theorem transfer_from_collection {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
     {parameters : SortContext S} (spec : Formula S [] parameters)
@@ -151,6 +151,6 @@ theorem round_one_definition_correct {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : The
     {symbol : Nonlogical.BasicSetTheory.RelationSymbol} (primitive : PureRoundOneRelations.Primitive symbol)
     (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
     (expansion hℳ).relation symbol args ↔ (PureRoundOneRelations.condition primitive).satisfies (templateEnv args) := by
-  balance [realizes_definition, expansion, realizes, inherited_round_one]
+  balance [realizes_definition, realizes, inherited_round_one]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSequenceStage

@@ -190,7 +190,7 @@ theorem il_height_program_l {ω z one A E S k I₀ J₀ θ h L P B t : M.Domain}
       (by intro c hc p r hp hr; obtain rfl := List.mem_singleton.mp hc; exact key t p r (.inr rfl) hp hr)
     have bits : Nr_bits_read_d A k f one (X 1) t O :=
       fun p hp => (cols col (.head _) p hp one).trans (read p hp)
-    exact ⟨f,ff,(pass ff).mpr ⟨(edgeCheck ff branch iso cp data.matching slot).mpr bits,ok⟩,exactBit bits⟩
+    exact ⟨f,ff,(pass ff).mpr ⟨by balance [Iff.mpr, edgeCheck, data.matching] ,ok⟩,exactBit bits⟩
   · intro f ff good
     obtain_dep ⟨check,ok⟩ := (pass ff).mp good
     obtain_dep ⟨D,R,H,e,data,branch⟩ := scans.2 f ff ok

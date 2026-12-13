@@ -73,13 +73,13 @@ theorem ja_finite_eval_l (Z : M.Models ZF) {ω A α C Y R b n F E : M.Domain} (h
     obtain_dep ⟨V, vc, tv, sub, intoV⟩ := rd_finite_enclosed_l k cl uc tu (List.ofFn σ.bound) (by
       intro a ha
       obtain ⟨k, rfl⟩ := List.mem_ofFn.mp ha
-      exact ja_transitive_enclosure_l Z hC (par k))
+      balance [ja_transitive_enclosure_l, par])
     obtain_dep ⟨B', bc, bspec⟩ := rd_separation_l k cl tr vc tv ψ σ
       (fun k => intoV _ (List.mem_ofFn.mpr ⟨k, rfl⟩)) (sub E eU)
     have args f (hf : M.mem f E) : ψ.toUnarySchema.denote σ f ↔ Snode_d I Y R P o f := by
       have hx : ψ.toUnarySchema.denote σ f ↔ Fv_arg_d q.val b Y R E D P f i j := by
         simp only [ψ, schema_read]
-        exact fv_arg_sat_l Z.1 q.val ..
+        balance [fv_arg_sat_l Z.1]
       exact hx.trans ((fv_arg_l k space hf ib dP rows q.val).trans (snode_decode_l I k q op).symm)
     have eq : B' = B := Z.1.eq_of_same_members B' B (fun f => (bspec f).trans
       ((and_congr_right (args f)).trans (read f).symm))
@@ -87,7 +87,7 @@ theorem ja_finite_eval_l (Z : M.Models ZF) {ω A α C Y R b n F E : M.Domain} (h
   have into : M.IsSetFunctionFromTo I H n C := ⟨hH.1.2.1, hH.1.2.2, fun r hr => by
     obtain_dep ⟨B, rB⟩ := (hH.1.2.2 r).mp hr
     exact ⟨B, row r hr B rB, rB⟩⟩
-  exact ⟨H, rd_finite_seq_mem_l Z hw cl hy hF.1 into, hH⟩
+  exact ⟨H, by balance [rd_finite_seq_mem_l, hF.1] , hH⟩
 
 /-- 有界核验的真值证书可在原层构造，赋值空间是背景中的完整有限函数空间。 -/
 theorem ja_fv_eval_l (Z : M.Models ZF) {ω A α C Y R b n L F : M.Domain} (hw : M.IsOmega ω)
@@ -106,6 +106,6 @@ theorem ja_fv_eval_l (Z : M.Models ZF) {ω A α C Y R b n L F : M.Domain} (hw : 
   have fn : M.IsSetFunctionFromTo I H n D := ⟨eval.1.2.1, eval.1.2.2, fun r hr => by
     obtain_dep ⟨B, rB⟩ := (eval.1.2.2 r).mp hr
     exact ⟨B, (ran B).mpr ⟨r, rB⟩, rB⟩⟩
-  exact ⟨E, D, H, hE, dC, hH, space, fv_eval_of_l Z hw program space eval (fn0_of_function_l k fn)⟩
+  exact ⟨E, D, H, hE, dC, hH, space, by balance [fv_eval_of_l, fn0_of_function_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

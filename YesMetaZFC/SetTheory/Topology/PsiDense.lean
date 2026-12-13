@@ -62,7 +62,7 @@ theorem psi_vt_dense_l (Z : M.Models ZF) {ω A X τ H σ U} (hω : M.IsOmega ω)
       exact ⟨y, (hY y).mpr ⟨hy, hyo⟩, hyo⟩)
   have hn : M.MemberSubset F ω := fun x hx => ((hY x).mp (hFY x hx)).1
   obtain ⟨y, hy, _⟩ := hF O ((hD O).mpr (Or.inr rfl))
-  have Hf := (hH F).mpr ⟨psi_closed_finite_l I Z hA hΨ hn hf, y, hy, hy⟩
+  have Hf := (hH F).mpr ⟨by balance [psi_closed_finite_l] , y, hy, hy⟩
   exact ⟨F, test F Hf ⟨fun x hx => ((hY x).mp (hFY x hx)).2, fun V hv => hF V ((hD V).mpr (Or.inl hv))⟩,
     hn, hf, y, hy⟩
 
@@ -98,7 +98,7 @@ theorem psi_vt_isolated_l (Z : M.Models ZF) {ω A X τ H σ F} (hω : M.IsOmega 
     obtain ⟨y, hy, hyV⟩ := hDG V ((hG V).mpr ⟨x, hx, hV⟩)
     exact (((r x V).mp hV) y).mp hyV ▸ hy
   · rintro rfl
-    exact ⟨(hH D).mpr ⟨psi_closed_finite_l I Z hA hΨ hF hf, hne.imp (fun _ h => ⟨h, h⟩)⟩,
+    exact ⟨(hH D).mpr ⟨by balance [psi_closed_finite_l] , hne.imp (fun _ h => ⟨h, h⟩)⟩,
       fun _ h => h, fun V hv => by
         obtain ⟨a, ha, h⟩ := (hG V).mp hv
         exact ⟨a, ha, (((r a V).mp h) a).mpr rfl⟩⟩

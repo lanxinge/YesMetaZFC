@@ -11,6 +11,6 @@ theorem introspection (φ : SetSentence) :
   apply introspection_of_verification_reflection φ
   intro 𝒩 h𝒩 input hi ht
   obtain_dep ⟨named, hn, hg⟩ := PureSourceNumeralSyntax.total h𝒩 hi
-  exact ⟨named, hn, hg, InternalNumeralReflection.verification_reflection h𝒩 φ hi hn hg ht⟩
+  exact ⟨named, hn, hg, by balance [InternalNumeralReflection.verification_reflection]⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProvability

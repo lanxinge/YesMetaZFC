@@ -22,7 +22,7 @@ private theorem lr_subset_decode_l (a b : (L).Domain) : M.MemberSubset a.val b.v
   · exact fun h x hx => (smem_member_l I hM hR x b).mpr (h x.val ((smem_member_l I hM hR x a).mp hx))
   · intro h x hx
     let y : (L).Domain := ⟨x, hX a.val a.property x hx⟩
-    exact (smem_member_l I hM hR y b).mp (h y ((smem_member_l I hM hR y a).mpr hx))
+    balance [Iff.mp, smem_member_l, (h y ((smem_member_l I hM hR y a).mpr hx))]
 
 private theorem lr_equal_decode_l (a b : (L).Domain) : M.SameMembers a.val b.val ↔ (L).SameMembers a b := by
   have split (K : Structure) (a b : K.Domain) : K.SameMembers a b ↔ K.MemberSubset a b ∧ K.MemberSubset b a :=
@@ -55,7 +55,7 @@ theorem lr_rel_decode_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed)
         lr_subset_decode_l I hM hR hX ((ts 0).eval η) ((ts 1).eval η)
   case neg φ ih =>
     rw [lr_rel_m, Formula.satisfies_neg_iff, Formula.satisfies_neg_iff]
-    exact not_congr (ih hφ η θ T e hT he)
+    balance [not_congr, ih]
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     simp only [lr_rel_m, Formula.satisfies_conj_iff, Formula.satisfies_disj_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff, ih hφ.1 η θ T e hT he, jh hφ.2 η θ T e hT he]

@@ -75,7 +75,7 @@ theorem nmap_refine_below_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b₀
     have hd := bound d b hdb
     exact_pack ⟨r, c, d, below_refl_l O hr.1 hr.2.1, hcd, O.trans r b d hr.1 hd.2.1 hd.1 hrb hd.2.2.2,
       (hk r c a).mpr ⟨hr.1, (supp_entry_l M hS hs hcd).1, (supp_entry_l M hS hu hab).1,
-        O.trans r q b₀ hr.1 hq hb₀ hr.2.2 qb,hca⟩⟩
+        by balance [O.trans, hr.1, hr.2.2] ,hca⟩⟩
 
 theorem nmap_refine_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (bound : ∀ b c, Entry_d M b c F → M.mem b B ∧ Below_d M B R z c b)

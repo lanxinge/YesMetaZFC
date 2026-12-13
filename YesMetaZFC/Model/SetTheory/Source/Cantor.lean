@@ -87,7 +87,7 @@ theorem sc_cantor_bernstein_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
   let value a b := M.IsCantorBernsteinValue I f g C a b
   have unique a b d (hb : value a b) (hd : value a d) : b = d := by
     rcases hb with ⟨hc, hb⟩ | ⟨hc, hb⟩ <;> rcases hd with ⟨hc', hd⟩ | ⟨hc', hd⟩
-    · exact hf.1.1.2 a b d hb hd
+    · balance [hf.1.1.2]
     · exact (hc' hc).elim
     · exact (hc hc').elim
     · balance [hg.2]
@@ -114,14 +114,14 @@ theorem sc_cantor_bernstein_l {ω c X R A B f g : M.Domain} (hω : M.IsOmega ω)
   have realize a b (ha : M.mem a A) (hv : value a b) : Rd_entry_d a b k := by
     obtain_dep ⟨d, _, had⟩ := fn.2.1 a ha
     exact unique a d b ((vs a d).mp (select a d had)) hv ▸ had
-  refine ⟨k, hk, ⟨fn0_function_l (ZF.modelsKP hZF) fn, ?_⟩, ?_⟩
+  refine ⟨k, hk, ⟨by balance [fn0_function_l] , ?_⟩, ?_⟩
   · intro a d b ha hd
     rcases (vs a b).mp (select a b ha) with ⟨hc, hab⟩ | ⟨hc, hba⟩ <;>
       rcases (vs d b).mp (select d b hd) with ⟨hc', hdb⟩ | ⟨hc', hbd⟩
     · balance [hf.2]
     · exact (hc' (cc.2 a b d hc hab hbd)).elim
     · exact (hc (cc.2 d b a hc' hdb hba)).elim
-    · exact hg.1.1.2 b a d hba hbd
+    · balance [hg.1.1.2]
   · intro b hb
     obtain_dep ⟨a, ha, hba⟩ := hg.1.2.2 b hb
     classical

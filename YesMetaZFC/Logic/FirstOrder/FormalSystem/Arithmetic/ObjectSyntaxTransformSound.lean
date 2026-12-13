@@ -93,8 +93,8 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
     constant, binary, unary] at values hGuards hPremises ⊢
   all_goals simp [Expr.eval, Meaning] at hGuards hPremises ⊢
   · simpa using hPremises
-  · exact bvar_sound _ _ _ _ _ rfl
-  · exact bvar_sound _ _ _ _ _ rfl
+  · balance [bvar_sound, Eq.refl]
+  · balance [bvar_sound, Eq.refl]
   · apply bvar_sound
     simp [SyntaxTransform.boundValue, hGuards, SyntaxSubstitution.bvar, leaf]
   · apply bvar_sound
@@ -108,10 +108,10 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
     have hNot : ¬ values 2 + 1 < values 0 := by omega
     have hNe : values 2 + 1 ≠ values 0 := by omega
     simp [SyntaxTransform.boundValue, hNot, hNe, SyntaxSubstitution.bvar, leaf]
-  · exact fvar_sound _ _ _ _ _ rfl
-  · exact fvar_sound _ _ _ _ _ rfl
-  · exact fvar_sound _ _ _ _ _ rfl
-  · exact fvar_sound _ _ _ _ _ rfl
+  · balance [fvar_sound, Eq.refl]
+  · balance [fvar_sound, Eq.refl]
+  · balance [fvar_sound, Eq.refl]
+  · balance [fvar_sound, Eq.refl]
   · balance [fvar_sound]
   · simpa [Meaning] using application_sound 1 _ _ _ _ _ _ (Or.inl rfl) hPremises
   · exact ⟨[] , rfl, by simpa [SyntaxTransform.arguments] using hGuards⟩
@@ -122,7 +122,7 @@ private theorem rule_sound (rule : Rule) (hRule : rule ∈ rules) (values : Fin 
   · obtain_dep ⟨left, hLeft, hLeftRun⟩ := hPremises.1
     obtain_dep ⟨right, hRight, hRightRun⟩ := hPremises.2
     exact ⟨.node 3 [left, right] , by simp [hLeft, hRight] ,
-      read_m hLeftRun (read_m hRightRun rfl)⟩
+      by balance [read_m, Eq.refl]⟩
   · exact unary_sound 4 false _ _ _ _ _ (Or.inl ⟨rfl, rfl⟩) hPremises
   · exact binary_sound 5 _ _ _ _ _ _ _ (by simp) hPremises.1 hPremises.2
   · exact binary_sound 6 _ _ _ _ _ _ _ (by simp) hPremises.1 hPremises.2

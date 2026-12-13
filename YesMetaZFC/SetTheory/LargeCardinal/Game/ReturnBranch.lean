@@ -140,7 +140,7 @@ theorem Tg_sequence_d.return_sequence_l {ω c o C γ Z A D f B b π N P : M.Doma
   have coded i r (hr : Rd_entry_d i r F) : ∃ v : Fin 5 → M.Domain, Rt_tuple_d v r := by
     obtain_dep ⟨_, _, _, n, S, s, t, g, _, pack⟩ := (sat i r).mp ((fs i r).mp hr).2
     exact ⟨_, pack⟩
-  refine ⟨D', J, F, ⟨hw, limit.transitive, limit.omega_mem, jf, fn0_of_function_l (ZF.modelsKP hZF) ff, coded, read, ?_⟩⟩
+  refine ⟨D', J, F, ⟨hw, limit.transitive, limit.omega_mem, jf, by balance [fn0_of_function_l] , coded, read, ?_⟩⟩
   intro i j r s v w succ hr hs code pack
   obtain_dep ⟨x, m, hx, tr, _, _, _⟩ := read i r v hr code
   obtain_dep ⟨y, n, hy, tr', _, _, _⟩ := read j s w hs pack
@@ -191,7 +191,7 @@ theorem Tg_return_sequence_d.union_l {ω H π P N b D J F : M.Domain}
       obtain_dep ⟨_,_,_,_,finite,members,node⟩ := h.rows i r v hr code
       exact ⟨finite,members,node⟩
     steps := h.steps }
-  exact sequence.union_l hZF a
+  balance [sequence.union_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -235,7 +235,7 @@ theorem Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A : M.
     obtain_dep ⟨z,_,iz⟩ := fn₀.2.2 i (input.bound_l iy).1
     exact fnx.1.2 i z y (front i z iz) iy ▸ iz⟩)
   obtain_dep ⟨V, Y, q, _, _, fq, join⟩ := tg_join_exists_l I hZF fn₀ fn₁ fn₂
-  refine_pack ⟨Y,q,f₁,f₂,⟨fn0_of_function_l (ZF.modelsKP hZF) fq,fun n hn => ?_⟩,
+  refine_pack ⟨Y,q,f₁,f₂,⟨by balance [fn0_of_function_l] ,fun n hn => ?_⟩,
     ⟨fn₁.1,fn₁.2.1⟩,⟨fn₂.1,fn₂.2.1⟩,ex ▸ join⟩
   obtain_dep ⟨z, _, ⟨p, pp, hp⟩⟩ := (unions 2).1.2.1 n hn
   obtain_dep ⟨i, r, v, hr, code, hp⟩ := ((unions 2).2.1 p).mp hp

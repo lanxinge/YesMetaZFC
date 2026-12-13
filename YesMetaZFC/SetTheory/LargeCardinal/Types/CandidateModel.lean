@@ -100,10 +100,7 @@ theorem Ic_common_d.numeric_model_l
   obtain_dep ⟨v',images⟩ := Classical.axiomOfChoice values
   let υ := η.push (v' 8) |>.push (v' 7) |>.push (v' 6) |>.push (v' 5) |>.push (v' 4)
     |>.push (v' 3) |>.push (v' 2) |>.push (v' 1) |>.push (v' 0)
-  have linked : ∀ i, Rd_entry_d (ε.bound i).val (υ.bound i).val t :=
-    Fin.cases (images 0) (Fin.cases (images 1) (Fin.cases (images 2) (Fin.cases (images 3)
-      (Fin.cases (images 4) (Fin.cases (images 5) (Fin.cases (images 6)
-        (Fin.cases (images 7) (Fin.cases (images 8) points))))))))
+  have linked : ∀ i, Rd_entry_d (ε.bound i).val (υ.bound i).val t := by balance [Fin.cases, images]
   have targetLow i : Yn.mem (υ.bound i) Vn := (common.image _).mpr
     ⟨_,common.injection.1.input_mem_of_pairMember (linked i),linked i⟩
   let υV : Env (rt_model_l Vn nv) 17 := ⟨fun i => ⟨υ.bound i,targetLow i⟩,fun _ => ⟨wn',hwV⟩⟩
@@ -135,7 +132,7 @@ theorem Ic_common_d.numeric_model_l
           exact Or.inl ⟨eq₀,common.injection.1.1.2 w _ w' point digits.1⟩
         · obtain_dep ⟨a,_,ha⟩ := (source.image _).mp hi
           exact Or.inr ⟨a,ha,(digits.2 a _).mpr ⟨_,ha,linked (ix i)⟩⟩)).mp truth
-    exact (Formula.satisfies_bind υ f φ).mpr ((Formula.closed_env_l φ closed eqυ).mpr moved)
+    balance [Iff.mpr, Formula.satisfies_bind, Formula.closed_env_l]
   simp only [ee_numeric0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff]
   refine_pack ⟨v' 8,v' 7,v' 6,v' 5,v' 4,v' 3,v' 2,v' 1,v' 0,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · let ix : Fin 2 → Fin 17 := Fin.cases 9 (fun _ => 4)
@@ -409,8 +406,7 @@ theorem Ic_common_d.candidate_model_l
   obtain_dep ⟨u',iu⟩ := values (ρ.bound 0) hu
   obtain_dep ⟨n',inn⟩ := values (ρ.bound 1) hnU
   let θ := ε.push n' |>.push u'
-  have points : ∀ i, Rd_entry_d (ρ.bound i).val (θ.bound i).val t :=
-    Fin.cases iu (Fin.cases inn images)
+  have points : ∀ i, Rd_entry_d (ρ.bound i).val (θ.bound i).val t := by balance [Fin.cases]
   have all : ∀ i, N.mem (ρ.bound i) Un := Fin.cases hu (Fin.cases hnU low)
   have all' (i) : P.mem (θ.bound i) Vn := (common.image _).mpr
     ⟨_,common.injection.1.input_mem_of_pairMember (points i),points i⟩
@@ -428,8 +424,7 @@ theorem Ic_common_d.candidate_model_l
     simp only [φ,tg_elastic_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff]
     exact ⟨vU,(td_dcp_source_l hN.1 (KP.exists_pair hN) ut nu (sc_v_pair_l hN lim ru)
       (a.push vU) (.bound 5) (.bound 2) (.bound 8) (.bound 1) (.bound 0)).mpr drop,
-      (ee_elastic_absolute_l ut nu (a.push vU)
-        (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 0)).mpr ev⟩
+      by balance [Iff.mpr, ee_elastic_absolute_l, a.push]⟩
   have moved := (rr_native_slice_l I mx.2.1 my.2.1 Un Vn nu nv common.carrier common.injection
     common.image common.pred φ (by simp -implicitDefEqProofs [φ]) a b points).mp reflected
   simp only [φ,tg_elastic_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff] at moved
@@ -440,8 +435,7 @@ theorem Ic_common_d.candidate_model_l
   have ev' := (ee_elastic_absolute_l vt nv (b.push vV)
     (.bound 9) (.bound 10) (.bound 11) (.bound 12) (.bound 0)).mp ev'
   refine ⟨θ,points,ew,(Formula.satisfies_conj_iff ..).mpr ⟨?_,?_⟩⟩
-  · exact (Formula.satisfies_rename ..).mpr
-      ((Formula.closed_env_l ee_language0_m ee_language0_closed_l rfl).mp lang')
+  · balance [Iff.mpr, Formula.satisfies_rename, Iff.mp, Eq.refl]
   · exact (tg_elastic_sat_l (kp_pair_l hP) hP.1 ..).mpr ⟨vV.val,drop',ev'⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

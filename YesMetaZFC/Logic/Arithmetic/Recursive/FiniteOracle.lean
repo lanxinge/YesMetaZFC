@@ -70,7 +70,7 @@ theorem approx_m {X : Nat → Bool} {f : Nat → Nat} (hf : Prim X f) :
     obtain_dep ⟨p, hp, ep⟩ := ih
     obtain_dep ⟨q, hq, eq⟩ := jh
     let v (z : Nat) := bind_l (p z) (fun a => bind_l (q z) (fun b => pair_l a b+1))
-    have hv : primitive_l v := bind_prim_m hp (bind_prim_m hq (hp.pred_m.pair hq.pred_m).next_m)
+    have hv : primitive_l v := by balance [bind_prim_m, (hp.pred_m.pair hq.pred_m).next_m]
     exact ⟨v, hv, fun x => bind_answer_m (ep x) (bind_answer_m (eq x) (pure_answer_m X _))⟩
   | @comp f g _ _ ih jh =>
     obtain_dep ⟨p, hp, ep⟩ := ih
@@ -92,7 +92,7 @@ theorem approx_m {X : Nat → Bool} {f : Nat → Nat} (hf : Prim X f) :
       | zero => exact ep a
       | succ n ih =>
         simp only [run_l, step, fst_pair_l, snd_pair_l]
-        exact bind_answer_m ih (eq _)
+        balance [bind_answer_m, eq]
     refine ⟨_, primitive_l.fold_m hp hs (.pair .left (primitive_l.fst_m .right)) (primitive_l.snd_m .right), fun x => ?_⟩
     simpa only [fst_pair_l, snd_pair_l] using e (fst_l x) (snd_l x)
 

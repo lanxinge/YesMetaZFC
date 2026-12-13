@@ -32,7 +32,7 @@ theorem division_exists_m (n d : Term signature_m [] Δ .num) :
   apply Completeness.derives_m
   intro ℳ hℳ η
   simp only [Formula.satisfies, Division.domain_sat_m]
-  exact Division.exists_m hℳ (n.eval η) (d.eval η)
+  balance [Division.exists_m]
 
 theorem division_unique_m (n d q r a b : Term signature_m [] Δ .num) :
     Derives T Γ (.imp (Logic.Arithmetic.Division.graph_m n d q r)
@@ -60,7 +60,7 @@ theorem minimum_m (φ : OpenFormula signature_m (.num :: Δ)) :
   intro ℳ hℳ η
   simp only [Formula.satisfies, Formula.satisfies_existsFreeTop,
     Minimum.candidate_sat_m, lt_sat_m]
-  exact PA.minimum_m hℳ φ η
+  balance [PA.minimum_m]
 
 theorem bound_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term signature_m [] Δ .num) :
     Derives T Γ ((Formula.imp (Logic.Arithmetic.FiniteRange.segment_m φ lt_m)
@@ -71,7 +71,7 @@ theorem bound_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term si
   rw [Formula.satisfies_instantiateFreeTop]
   simp only [Formula.satisfies, FiniteRange.segment_sat_m _ _ _ lt_m lt_l lt_sat_m,
     FiniteRange.bound_sat_m _ _ _ lt_m lt_l lt_sat_m]
-  balance [PA.bound_m, n.eval]
+  balance [PA.bound_m]
 
 theorem common_multiple_m (n b : Term signature_m [] Δ .num) :
     Derives T Γ (Logic.Arithmetic.Divisibility.bounded_m n b) := by
@@ -79,6 +79,6 @@ theorem common_multiple_m (n b : Term signature_m [] Δ .num) :
   apply Completeness.derives_m
   intro ℳ hℳ η
   rw [Arithmetic.Divisibility.bounded_sat_m]
-  exact Divisibility.bounded_m hℳ (n.eval η) (b.eval η)
+  balance [Divisibility.bounded_m]
 
 end YesMetaZFC.Model.Arithmetic.PA.Provability

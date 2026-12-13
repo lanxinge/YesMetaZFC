@@ -25,9 +25,9 @@ private theorem cr_ord_le_l (z : E.Models ZF) {A B F : E.Domain}
     obtain_dep ⟨hjA,x,jx,hx⟩ := (read j).mp hj
     have hxA := a.transitive j hjA x hx
     obtain_dep ⟨y,_,xy⟩ := fn.2.1 x hxA
-    have hxD := (read x).mpr ⟨hxA,y,xy,inc x j y x hx xy jx⟩
+    have hxD := (read x).mpr ⟨hxA,y,xy,by balance [inc]⟩
     rcases least x hxD with same | jt
-    · exact KP.mem_irrefl_d (ZF.modelsKP z) x ((same x).mp hx)
+    · balance [KP.mem_irrefl_d, ZF.modelsKP, Iff.mp, same]
     · balance [KP.mem_irrefl_d, ZF.modelsKP, a.wellOrder.linear.trans]
   intro i hi
   obtain_dep ⟨x,hx,ix⟩ := fn.2.1 i hi
@@ -155,7 +155,7 @@ theorem cr_rank_height_l (hE : E.Models ZF)
       have pOrd := (Formula.satisfies_isOrdinal_iff τ .newest).mp
         ((cr_ground_elementary_l hZFC h φ (by simp -implicitDefEqProofs [φ]) σ τ (fun _ => ip)).mp
           ((Formula.satisfies_isOrdinal_iff σ .newest).mpr (hg.mem hz)))
-      exact (ord y).mpr ⟨(rel.right y).mpr ⟨p,py⟩,(rel.ordinal_l hZFC h u tb lo.transitive py).mp pOrd⟩
+      exact (ord y).mpr ⟨(rel.right y).mpr ⟨p,py⟩,by balance [Iff.mp, rel.ordinal_l, lo.transitive]⟩
     have subT := cr_ord_le_l hE (hm.mem ((image_member_l e inj full).mpr hγ)) ho (fnT.retarget_l (fun _ _ => ordT))
       (fun x y s t xy xs yt => by
         obtain_dep ⟨v,p,_,ex,ip,ps⟩ := (readT x s).mp xs

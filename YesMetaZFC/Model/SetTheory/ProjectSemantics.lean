@@ -89,7 +89,7 @@ theorem formula_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
   | neg body ih =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       simp only [fo_formula, Logic.FirstOrder.Formula.satisfies, Definitional.Semantics.satisfies]
-      exact not_congr (ih hClosed env)
+      balance [not_congr, ih]
   | conj left right ihLeft ihRight =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       simp only [fo_formula, Logic.FirstOrder.Formula.satisfies, Definitional.Semantics.satisfies]
@@ -97,15 +97,15 @@ theorem formula_correct {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
   | disj left right ihLeft ihRight =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       simp only [fo_formula, Logic.FirstOrder.Formula.satisfies, Definitional.Semantics.satisfies]
-      exact or_congr (ihLeft hClosed.1 env) (ihRight hClosed.2 env)
+      balance [or_congr, ihLeft, hClosed.1, ihRight, hClosed.2]
   | imp left right ihLeft ihRight =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       simp only [fo_formula, Logic.FirstOrder.Formula.satisfies, Definitional.Semantics.satisfies]
-      exact imp_congr (ihLeft hClosed.1 env) (ihRight hClosed.2 env)
+      balance [imp_congr, ihLeft, hClosed.1, ihRight, hClosed.2]
   | iff left right ihLeft ihRight =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       simp only [fo_formula, Logic.FirstOrder.Formula.satisfies, Definitional.Semantics.satisfies]
-      exact iff_congr (ihLeft hClosed.1 env) (ihRight hClosed.2 env)
+      balance [iff_congr, ihLeft, hClosed.1, ihRight, hClosed.2]
   | forallE body ih =>
       simp only [Definitional.Formula.FreeClosed] at hClosed
       simp only [fo_formula, Logic.FirstOrder.Formula.satisfies, Definitional.Semantics.satisfies]
@@ -147,6 +147,6 @@ theorem models_iff {ℳ : Logic.FirstOrder.Structure.{0, 0, 0, x} ℒ}
       (sentence_correct hExt sentence).mp (h _ ⟨sentence, hSentence, rfl⟩)⟩
   · intro h target hTarget
     obtain ⟨sentence, hSentence, rfl⟩ := hTarget
-    exact (sentence_correct hExt sentence).mpr (h.2 sentence hSentence)
+    balance [Iff.mpr, sentence_correct, h.2]
 
 end YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics

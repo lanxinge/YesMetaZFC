@@ -85,7 +85,7 @@ theorem it_tree_extend_l {ω c₀ α ξ T Q G E k c d b X R Y S j p : M.Domain}
       sources := ?_ }, us, qs, gold, es, edge⟩
   intro i a ha
   rcases (qs i a).mp ha with ha | ⟨_, rfl⟩
-  · exact tree.sources i a ha
+  · balance [tree.sources]
   · exact source
 
 /-- 本次原关系超幂的同一目标、常值图和操作码直接进入指定树前驱。 -/
@@ -416,7 +416,7 @@ theorem it_pnice_apply_l {ω c₀ α ξ T Q G E L k c d b j X R κ ρ F p : M.Do
     rcases (ls i φ).mp hi with hi | ⟨rfl, rfl⟩
     · rcases (ls m ψ).mp hm with hm | ⟨rfl, rfl⟩
       · balance [h.increasing]
-      · exact above i φ hi
+      · balance [above]
     · rcases (ls m ψ).mp hm with hm | ⟨rfl, rfl⟩
       · obtain_dep ⟨q, _, _, hq, _⟩ := (h.levels m ψ).mp hm
         exact (ir _ ((h.tree.diagram.order.ordinal.mem hα.predecessor_mem).transitive m (old m q hq) _ him)).elim
@@ -743,8 +743,8 @@ theorem Tg_run_keep_d.merge_l (hZF : M.Models ZF) {n} {idx : Fin 14 → Fin (n+1
     have eq : w = v := rt_tuple_inj_l pt ps
     subst w
     exact_pack ⟨i, s, v, hs, ps, .refl_l (fun i => v (idx i)), .refl_l (fun i => v (idx i))⟩
-  · exact_pack ⟨j, t, w, ht, pt, mono ij hs ht ps pt, .refl_l (fun i => w (idx i))⟩
-  · exact_pack ⟨i, s, v, hs, ps, .refl_l (fun i => v (idx i)), mono ji ht hs pt ps⟩
+  · exact_pack ⟨j, t, w, ht, pt, by balance [mono] , .refl_l (fun i => w (idx i))⟩
+  · exact_pack ⟨i, s, v, hs, ps, .refl_l (fun i => v (idx i)), by balance [mono]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -891,7 +891,7 @@ theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c 
       exact (read hs code).tree.diagram.order.relation p hp
     · intro i hi
       obtain_dep ⟨s, v, hs, code⟩ := stage i hi
-      exact keeps hs code 0 ((read hs code).tree.diagram.order.refl i (read hs code).span)
+      balance [keeps, ((read hs code).tree.diagram.order.refl i (read hs code).span)]
     · intro i j k ij jk
       obtain_dep ⟨s, v, hs, code⟩ := stage k (bound jk).2
       have st := (read hs code).tree.diagram.order
@@ -946,7 +946,7 @@ theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c 
       obtain_dep ⟨g, hg⟩ := ((read hs code).tree.diagram.map_domain r).mp hr
       exact ⟨g, keeps hs code 2 hg⟩
     · obtain_dep ⟨k, s, v, hs, code, hr⟩ := (entries 2 r g).mp hr
-      exact inside hs code 0 r (((read hs code).tree.diagram.map_domain r).mpr ⟨g, hr⟩)
+      balance [inside, (((read hs code).tree.diagram.map_domain r).mpr ⟨g, hr⟩)]
   have mapBound {i j g} (hg : It_map_d (U 2) i j g) : Rd_entry_d i j (U 0) := by
     obtain_dep ⟨r, pair, hr⟩ := hg
     exact ⟨r, pair, (gdom r).mpr ⟨g, hr⟩⟩
@@ -974,8 +974,7 @@ theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c 
     · intro i j k a b d ha hb hd x y z hxy hyz
       obtain_dep ⟨s, v, hs, code⟩ := stage k (bound (mapBound hb)).2
       have st := (read hs code).tree.diagram
-      exact st.comp i j k a b d ((mapOld hs code (small st.order (read hs code).span (mapBound hb)) a).mp ha)
-        ((mapOld hs code (read hs code).span b).mp hb) ((mapOld hs code (read hs code).span d).mp hd) x y z hxy hyz
+      balance [st.comp, Iff.mp, mapOld, small, st.order, (read hs code).span, mapBound]
   have sources i a (ha : Rd_entry_d i a (U 1)) : It_source_d hZF ω a := by
     obtain_dep ⟨k, s, v, hs, code, ha⟩ := (entries 1 i a).mp ha
     exact (read hs code).tree.sources i a ha
@@ -983,7 +982,7 @@ theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c 
     refine ⟨fun ⟨p, hp⟩ => ?_, fun ⟨j, hj, succ⟩ => ?_⟩
     · obtain_dep ⟨k, s, v, hs, code, hp⟩ := (entries 3 i p).mp hp
       obtain_dep ⟨j, hj, succ⟩ := ((read hs code).tree.move_domain i).mp ⟨p, hp⟩
-      exact ⟨j, hω.transitive (ZF.modelsKP hZF) _ (finite hs code) j hj, succ⟩
+      exact ⟨j, by balance [hω.transitive, ZF.modelsKP, finite] , succ⟩
     · obtain_dep ⟨s, v, hs, code⟩ := stage j hj
       obtain_dep ⟨p, hp⟩ := ((read hs code).tree.move_domain i).mpr ⟨j, (read hs code).span, succ⟩
       exact ⟨p, keeps hs code 3 hp⟩
@@ -1016,7 +1015,7 @@ theorem It_frames_d.union_l {ω c D f : M.Domain} (h : It_frames_d hZF idx ω c 
       obtain_dep ⟨p, κ, F, hp, payload⟩ := ((read hs code).levels i ρ).mp hi
       exact ⟨p, κ, F, keeps hs code 3 hp, payload⟩
     · obtain_dep ⟨k, s, v, hs, code, hp⟩ := (entries 3 i p).mp hp
-      exact keeps hs code 4 (((read hs code).levels i ρ).mpr ⟨p, κ, F, hp, payload⟩)
+      balance [keeps, (((read hs code).levels i ρ).mpr ⟨p, κ, F, hp, payload⟩)]
   exact_pack ⟨U,tree,functions 3,levels,functions 4,us⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

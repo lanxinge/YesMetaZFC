@@ -52,12 +52,12 @@ theorem co_code_gap_l {ω κ Y Z F i z n : M.Domain} (wf : WellFounded M.mem) (h
       rcases List.mem_cons.mp aQ with rfl | aQ
       · have eq := (fn0_function_l K fn).1.2 a v t av jt
         exact cd m (new m mz (eq ▸ mv))
-      · exact bd m (old a aQ v av m mz mv)
+      · balance [bd, old]
   obtain_dep ⟨b,bw,nb,h⟩ := bound L (fun j hj => (hL j).mpr hj)
   have inf := rows.1 i z iz
   obtain_dep ⟨m,mz,bm⟩ := inf.2 b bw
   have mw := inf.1 m mz
-  refine ⟨m,mw,mz,ordinal_down_l K (ow.mem nw) (ow.mem mw) nb bm,?_⟩
+  refine ⟨m,mw,mz,by balance [ordinal_down_l, ow.mem] ,?_⟩
   intro j jF t _ jt mt
   exact KP.mem_irrefl_d K b ((ow.mem bw).transitive m (h j ((hL j).mp jF) t jt m mz mt) b bm)
 

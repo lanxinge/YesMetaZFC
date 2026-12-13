@@ -164,7 +164,7 @@ theorem co_woodin_shell_extension_l {ω δ L A R B V N S F i δ' : M.Domain}
   let O₀ := rt_cond_order_l strong.transitive ny (B := C) (R := U) (z := C) O
   obtain_dep ⟨D₀,d₀,_⟩ := ZFC.cc_all_l J CE hw₀ H
   obtain_dep ⟨D,d,lift⟩ := ng_elementary_club_l O₀ CE hw₀ tC tr bounds d₀
-  refine ⟨D,co_woodin_shell_club_l Z hw strong ny ZE ew d,?_⟩
+  refine ⟨D,by balance [co_woodin_shell_club_l] ,?_⟩
   intro X Y p YD exactY master G g tg pg
   have yN := strong.transitive D.val D.property Y YD
   let Y₀ : E.Domain := ⟨Y,yN⟩

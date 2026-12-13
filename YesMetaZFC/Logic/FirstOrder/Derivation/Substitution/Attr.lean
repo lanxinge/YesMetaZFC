@@ -1,4 +1,5 @@
 import Lean.Elab.Tactic.Simp
+import YesMetaZFC.Tactic.Balance
 
 /-!
 # 自由替换专用简化属性

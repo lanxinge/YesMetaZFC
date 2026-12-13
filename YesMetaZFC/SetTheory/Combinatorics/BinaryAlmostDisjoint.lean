@@ -54,7 +54,7 @@ theorem fe_binary_ad_l (h : M.Models ZF) {ω P X ν} (hw : M.IsOmega ω)
       (((sat b Y).mp y) x).trans (((sat b V).mp v) x).symm))
     (fun b Y _ y => (hP Y).mpr (fun x xy => by
       obtain ⟨_, _, sx⟩ := (((sat b Y).mp y) x).mp xy
-      exact xi.1 x (ff.1.output_mem_of_pairMember sx)))
+      balance [xi.1, ff.1.output_mem_of_pairMember]))
   have labels {b Y} (bf : M.IsSetFunctionFromTo I b ω D) (yy : Fe_branch_codes_d I f b Y) :
       ∃ l, M.IsSetInjectionFromTo I l ω Y ∧
         ∀ n x, M.PairMember I n x l ↔ M.mem n ω ∧ Fe_prefix_code_d I D f b n x := by
@@ -72,7 +72,7 @@ theorem fe_binary_ad_l (h : M.Models ZF) {ω P X ν} (hw : M.IsOmega ω)
         obtain ⟨t, _, tb, ty⟩ := (read n y).mp ny
         have eq := sb.eq h.1 tb
         subst t
-        exact ff.1.1.2 s x y sx ty)
+        balance [ff.1.1.2])
       (fun n x _ nx => by
         obtain ⟨s, sf, sb, sx⟩ := (read n x).mp nx
         exact (yy x).mpr ⟨s, (ds_restrict_iff_l I sf bf.1).mp sb, sx⟩)

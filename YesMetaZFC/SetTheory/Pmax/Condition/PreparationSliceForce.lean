@@ -293,7 +293,7 @@ theorem co_slice_force_l {ω χ H c S : M.Domain} (hw : M.IsOmega ω)
   let r : L'.Domain := ⟨T,tH⟩
   let v : L'.Domain := ⟨z',zH⟩
   let h : L'.Domain := ⟨p',pH⟩
-  have ww : N.mem w χ' := entry (A := a 0) (B := a 1) rfl rfl (by simpa only [h0,h1] using wχ)
+  have ww : N.mem w χ' := by balance [entry, Eq.refl]
   have k' := mh_h_kp_l nn wO lχ ww hχ src'
   obtain_dep ⟨e,he⟩ := KP.exists_empty k'
   have en := (smem_name_l nn wO lχ ww hχ src'.1 src'.2 q e).mp

@@ -164,7 +164,7 @@ theorem cl_history_filtration_counted_inside_l
         have xf : Rd_entry_d x y f := a.diagram.map_unique_l Z iu jf ▸ xy
         exact ⟨x,fm.1.1.input_mem_of_pairMember xf,xf⟩)
       (fun x y z _ _ _ xy xz => fm.1.1.1.2 x y z xy xz)
-    exact ⟨⟨g,gE⟩,(co_injection_inside_l Z srcE trE K A.property ωE gE).mpr inj⟩
+    exact ⟨⟨g,gE⟩,by balance [Iff.mpr, co_injection_inside_l, A.property]⟩
   · intro i k A B ik iA kB y yA
     exact (mem y B).mpr (inc i.val k.val A.val B.val ((mem i k).mp ik)
       ((entry i A F₀).mp iA) ((entry k B F₀).mp kB) y.val ((mem y A).mp yA))
@@ -270,6 +270,6 @@ theorem cl_history_filtration_club_inside_l
     · rintro ⟨x,xi,xy⟩
       exact ⟨x.val,(mem x i₀).mp xi,(entry x y₀ p₀).mp xy⟩
   have hEq : N.mem y₀ B' ↔ M.mem y A.val := (same A B' iA iB).symm ▸ mem y₀ A
-  exact fromPrefix.trans (hs.symm.trans (hEq.trans hr))
+  balance [fromPrefix.trans, hs.symm.trans, hEq.trans]
 
 end YesMetaZFC.SetTheory.Pmax

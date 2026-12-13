@@ -1,4 +1,5 @@
 import Lean.Elab.Tactic.RCases
+import YesMetaZFC.Tactic.Balance
 
 /-!
 # 存在与合取的批量解构

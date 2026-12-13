@@ -73,7 +73,7 @@ theorem sfm_collect_l (hZF : M.Models ZF) {ω n F r i j s t b} (hω : M.IsOmega 
       exact and_congr memC val.symm
     rw [a₃ X R E c g D hX hm hE hg ((hu.2 s D).mpr (Or.inr ⟨hst, hD⟩))]
     exact forall_congr' fun x => imp_congr_right fun hx =>
-      ⟨fun ⟨y, hy, hh⟩ => ⟨y, (point x y (hX D hDX x hx) hy).mp hh⟩,
+      ⟨fun ⟨y, hy, hh⟩ => ⟨y, by balance [Iff.mp, point, hX]⟩,
         fun ⟨y, hy, hh⟩ => ⟨y, hX C hC y hy, (point x y (hX D hDX x hx) (hX C hC y hy)).mpr ⟨hy, hh⟩⟩⟩
   rw [a₄ X R E f hf]
   constructor

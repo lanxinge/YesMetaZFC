@@ -153,8 +153,8 @@ theorem co_bad_rank_force_l {ω χ W : M.Domain} (hw : M.IsOmega ω)
       (v_transitive_l J rk) nx Z₀ QX TX vX ON g dg
   have names₀ (s : Term 5) : Name_d L₀ Q₀ (s.eval ρ₀) := by
     cases s with
-    | bound i => exact (rt_name_iff_l ZN (v_transitive_l J rk) nx Z₀).mp (nN i)
-    | free _ => exact (rt_name_iff_l ZN (v_transitive_l J rk) nx Z₀).mp (nN 0)
+    | bound i => balance [Iff.mp, rt_name_iff_l, v_transitive_l, nN]
+    | free _ => balance [Iff.mp, rt_name_iff_l, v_transitive_l, nN]
   let ξ₀ := qenv_l (R := T₀) (z := v₀) (U := fun x : L₀.Domain => G x.val) Z₀ ρ₀ names₀
   have val₀ := qenv_val_l (R := T₀) (z := v₀) (U := fun x : L₀.Domain => G x.val) Z₀ ρ₀ names₀
   let ξ := (⟨fun i => j (ξ₀.bound i),fun _ => w₀⟩ : Env (extension_l N ZN Q T v G) 5)

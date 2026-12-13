@@ -146,8 +146,7 @@ private theorem open_term_bound_substitute_newest
             SetSort.set))
         (VariableSubstitution.of_renaming
           (VariableRenaming.weaken SetSort.set)) =
-      term.weakenFree SetSort.set := by
-  exact Term.openBoundTop_weakenBound SetSort.set term
+      term.weakenFree SetSort.set := by balance [Term.openBoundTop_weakenBound]
 
 /-- 有限定义域的终端条件在最后值不匹配时推出矛盾。 -/
 theorem terminal_falsum_of_domain_eq
@@ -206,13 +205,12 @@ theorem terminal_falsum_of_domain_eq
       VariableRenaming.comp, VariableRenaming.id,
       VariableRenaming.weaken] using! hOpened
   have hWitnessMember : Δ ⊢ₘ[T]
-      witness ∈ₘ domₘ(sequence.weakenFree SetSort.set) := by
-    exact FirstOrder.Derives.conj_elim_left hOpened'
+      witness ∈ₘ domₘ(sequence.weakenFree SetSort.set) := by balance [FirstOrder.Derives.conj_elim_left]
   have hLast : Δ ⊢ₘ[T]
       (domₘ(sequence.weakenFree SetSort.set) ≐ₘ Sₘ(witness)) ∧ₘ
         (conclusion.weakenFree SetSort.set ≐ₘ
           (sequence.weakenFree SetSort.set ·ₘ witness)) := by
-    exact FirstOrder.Derives.conj_elim_right hOpened'
+    balance [FirstOrder.Derives.conj_elim_right]
   have hDomainAt : Δ ⊢ₘ[T]
       domₘ(sequence.weakenFree SetSort.set) ≐ₘ
         (numₘ(length)).weakenFree SetSort.set := by
@@ -223,7 +221,7 @@ theorem terminal_falsum_of_domain_eq
           (numₘ(length)).weakenFree SetSort.set := by
       simpa only [FreshVariable.extendContext, Formula.weakenFree,
         Formula.renameFree, Renaming.weakenFree] using! hWeakened
-    exact FirstOrder.Derives.context_weaken_cons hBase
+    balance [FirstOrder.Derives.context_weaken_cons]
   have hIndexMember : Δ ⊢ₘ[T] witness ∈ₘ numₘ(length) := by
     simpa only [finite_numeral_term_weakenFree] using
       (FirstOrder.Derives.iff_elim_left
@@ -325,10 +323,7 @@ theorem terminal_falsum_of_domain_eq
             ¬ₘ (conclusion.weakenFree SetSort.set ≐ₘ
               (sequence.weakenFree SetSort.set ·ₘ numₘ(index))) :=
         FirstOrder.Derives.neg_intro hMismatchAt
-      exact FirstOrder.Derives.neg_elim
-        hTargetEquality
-        (FirstOrder.Derives.context_weaken_cons
-          (FirstOrder.Derives.context_weaken_cons hNegMismatch))
+      balance [FirstOrder.Derives.neg_elim hTargetEquality, FirstOrder.Derives.context_weaken_cons]
     · exact FirstOrder.Derives.neg_elim
         hLengthEquality
         (FirstOrder.Derives.context_weaken_cons
@@ -378,9 +373,7 @@ theorem terminal_falsum_of_standard_sequence_mismatch
         (conclusion ≐ₘ elements[index]'hIndex) :: Γ
           ⊢ₘ[T] Formula.falsum) :
     Γ ⊢ₘ[T] Formula.falsum := by
-  apply terminal_falsum_of_domain_eq
-    C (standard_sequence elements) conclusion elements.length
-    hDomain hTerminal
+  refine_balance [terminal_falsum_of_domain_eq]
   intro index hIndex hLast
   apply falsum_of_equality_context_transport
     (elements[index]'hIndex)
@@ -437,8 +430,7 @@ theorem terminal_falsum_of_proof_sequence_list_mismatch
         rows.length = index + 1 →
         targetRow ≠ rows[index]'hIndex) :
     Γ ⊢ₘ[T] Formula.falsum := by
-  apply terminal_falsum_of_proof_sequence_row_mismatch
-    C S rows conclusion hDomain hTerminal
+  refine_balance [terminal_falsum_of_proof_sequence_row_mismatch]
   intro index hIndex hLast
   apply FirstOrder.Derives.neg_elim
     (Metatheory.Derives.equality_trans

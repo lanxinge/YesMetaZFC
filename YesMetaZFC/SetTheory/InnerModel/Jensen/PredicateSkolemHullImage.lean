@@ -30,7 +30,7 @@ private theorem skolem_fixed_l (Z : M.Models ZF)
   have ty := ja_value_trans_l K hy
   obtain_dep ⟨V,rank⟩ := ZF.v_exists_l I Z (hw.isOrdinal k)
   have hf := f.hf_fixed_l Z hw rank sx sy tx ty (ja_value_closed_l K oa hx).1 nt
-  exact ⟨f.nat_fixed_l Z hw sx sy tx ty nt,fun a n F r ha => hf a (rd_sformula_mem_l Z hw
+  exact ⟨by balance [f.nat_fixed_l Z hw] ,fun a n F r ha => hf a (rd_sformula_mem_l Z hw
     (rd_v_limit_closed_l Z (hw.isLimitOrdinal k) rank) (fun i hi => ZF.v_ordinal_mem_l I Z rank hi) ha.1)⟩
 
 /-- 规范闭壳的实际像仍对目标层的规范选值封闭。 -/
@@ -114,7 +114,7 @@ theorem Ra_sw_closed_d.preimage_l (Z : M.Models ZF)
     exact ft.1.2 l y' y ly' ly ▸ yH)
   obtain_dep ⟨y,yY,xy⟩ := f.inject.1.2.2 x xX
   have dst := ((f.sw_graph_l Z oa hx ob hy og hl od hp sx sy uv (code a n F l ha) (nat i hi) st).1 x y xy).mp val
-  exact (pre x).mpr ⟨y,h.2 v vH a n F l ha i hi b hb t ft' y yY dst,xy⟩
+  exact (pre x).mpr ⟨y,by balance [h.2] ,xy⟩
 
 /-- 规范 Skolem 壳的像恰是目标层中由种子像生成的最小壳。 -/
 theorem Ra_sw_hull_d.image_l (Z : M.Models ZF)
@@ -135,7 +135,7 @@ theorem Ra_sw_hull_d.image_l (Z : M.Models ZF)
   have im y : M.mem y H' ↔ ∃ x, M.mem x H ∧ Rd_entry_d x y j :=
     (range y).trans (exists_congr fun x => p.2 x y)
   refine ⟨H',⟨fun y hy => (im y).mpr (((seed y).mp hy).imp fun x hx => ⟨h.1 x hx.1,hx.2⟩),
-    h.2.1.image_l Z hw oa hx ob hy og hl od hp sx sy f im,?_⟩,im⟩
+    by balance [h.2.1.image_l] ,?_⟩,im⟩
   intro D inc cl y hy'
   let ρ : Env M 2 := ⟨Fin.cases D (fun _ => j),fun _ => D⟩
   let φ : UnarySchema 2 := {code := closedₛ Formula.existsMem (.bound 1) (rd_entry0_m (.bound 1) .newest (.bound 3))}

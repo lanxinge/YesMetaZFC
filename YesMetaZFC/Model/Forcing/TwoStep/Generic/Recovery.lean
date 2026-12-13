@@ -78,7 +78,7 @@ theorem two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d
       cases v with
       | free _ => exact hA
       | bound i => exact Fin.cases hs (Fin.cases hf (Fin.cases hT (fun _ => hA))) i
-    have hd' : Formula.satisfies η φ := (stage_dense_sat_l E (extension_ext_l O hZF hU) η _ _ _ _).mpr hd
+    have hd' : Formula.satisfies η φ := by balance [Iff.mpr, stage_dense_sat_l, extension_ext_l]
     obtain_dep ⟨c, hc, hφc⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr hd'
     obtain_dep ⟨hcB, y, d, t, hy, hyd, hdc⟩ := hc
     obtain_dep ⟨v, hv, hvx, hvy⟩ := hV.directed x y hx hy
@@ -88,7 +88,7 @@ theorem two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_d
     have hdB := ((two_step_mem_l h hyd).mp hyC).2.1.1
     have hrd := ((two_step_le_l h hvC hyC hvr hyd).mp hvy).1.2.2
     have hφr := (forces_regular_l O hZF φ ρ (fun t => qval_name_l (hρ t))).1 c r hcB
-      ⟨hr.1, hr.2.1, O.trans r d c hr.1 hdB hcB hrd hdc⟩ hφc
+      ⟨hr.1, hr.2.1, by balance [O.trans, hr.1]⟩ hφc
     have hdV := two_step_dense_l O hZF h L (qval_name_l hT) hfN (hV.proper x hx).1 hvC hxp hvr hvx hφr
     obtain_dep ⟨u, hu, d, t, hud, htF⟩ := generic_pick_l hZF hV (step_hits_defined_l M hZF.1 B R z f) hv hdV
     have htW := ((two_step_mem_l h hud).mp (hV.proper u hu).1).1
@@ -115,7 +115,7 @@ theorem two_step_factors_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_
   have hb : G b := ⟨h.base, x, p, s, hx, hxp, hp.2.2⟩
   obtain_dep ⟨J, hJ, LJ, hGeneric, hForces⟩ := preord_order_l (preserves_zf_l O hZF hG)
     (two_step_preord_l O hZF hG hQ hD hb hP)
-  exact_pack ⟨hG, Q, D, J, hQ, hD, hJ, LJ, (hGeneric _).mp (two_step_second_l O hZF h L hP hV hQ hD), hForces⟩
+  exact_pack ⟨hG, Q, D, J, hQ, hD, hJ, LJ, by balance [Iff.mp, hGeneric, two_step_second_l] , hForces⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Second
@@ -167,7 +167,7 @@ theorem two_step_recover_l (h : Two_step_d M B R z b A T W C S) (L : Cond_order_
     obtain_dep ⟨k, u, hwk, _, hkb, _⟩ := (h.conditions w).mp hwC
     have hdB := ((two_step_mem_l h hvd).mp hvC).2.1.1
     have hkd := ((two_step_le_l h hwC hvC hwk hvd).mp hwv).1.2.2
-    have hkr : Below_d M B R z k r := ⟨hkb.1, hkb.2.1, O.trans k d r hkb.1 hdB hrB hkd hdr⟩
+    have hkr : Below_d M B R z k r := ⟨hkb.1, hkb.2.1, by balance [O.trans, hkb.1]⟩
     obtain_dep ⟨hkq, hut⟩ := (two_step_le_l h hwC hyC hwk hyq).mp hwy
     obtain_dep ⟨j, hjk, hjy⟩ := two_step_lift_l O hZF h L (qval_name_l hT) hyC hyq hkq
     have hjx := (two_step_le_l h hjy.1 hxC hjk hxp).mpr

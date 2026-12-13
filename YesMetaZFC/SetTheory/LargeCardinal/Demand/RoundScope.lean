@@ -354,7 +354,7 @@ theorem Tg_low_d.demand_renew_l
     ⟨hκτ,included,α',A',c'',R',s',hA',upper,pretype,η,η',sη,gap,witness⟩
   exact_pack ⟨τ,C,V,D,w,η,Y,c',H,m,r',pending,queries,hχτ,hκτ,hτδ,⟨ν₁,ν₂,s₁,s₂,s₃⟩,
     hY,lower,target,full,el,cp,record,original,exceeds,
-    ee_one_step_l hZFC hw prog language target.limit hτδ target.rank target.constants elastic exceeds⟩
+    by balance [ee_one_step_l, target.limit, target.rank, target.constants]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -570,8 +570,8 @@ theorem td_seed0_closed_l : td_seed0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_seed0_m,td_seed_m,Definitional.Formula.FreeClosed]
 theorem td_witness0_closed_l : td_witness0_m.FreeClosed := by
   simp -implicitDefEqProofs [td_witness0_m,td_round_m,Definitional.Formula.FreeClosed]
-theorem td_successor0_closed_l : td_successor0_m.FreeClosed :=
-  (rt_exists_closed_l (d := 43) (n := 19) td_witness0_m).mpr td_witness0_closed_l
+theorem td_successor0_closed_l : td_successor0_m.FreeClosed := by
+  balance [Iff.mpr, rt_exists_closed_l, td_witness0_closed_l]
 attribute [local simp] td_seed0_closed_l td_witness0_closed_l
 
 set_predicate Td_round_record_fields_d / td_round_record_fields_m (v:62) in M
@@ -638,7 +638,7 @@ theorem td_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
   obtain_dep ⟨_,_,_,_,hp,hb,hh⟩ := seen
   let v : Fin 19 → M.Domain := fun i =>
     [τ,C,V,D,w,η,Z,c',H,m,r',pending,queries.largest,queries.domain,queries.inaccessible,queries.stretch,pp,pb,ph].get i
-  apply (rt_exists_sat_l (n := 19) (⟨p,ε⟩ : Env M 43) td_witness0_m).mpr
+  refine_balance [Iff.mpr, rt_exists_sat_l]
   refine ⟨v,?_⟩
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff,
     Formula.satisfies_exists_iff,Formula.satisfies_isSuccessor_iff,v_sigma_sat_l (ZF.modelsKP hZF),
@@ -714,8 +714,7 @@ theorem td_reply_compare_true_l (hZF : M.Models ZF) (ε : FreeVarId → M.Domain
       ((pq₀.2 _ _ _ _ _ _ _ _ _ rank model real record.root record.pending).mp hp),
     (bq.2 _ _ _ _ _ _ _ _ _ rank model real record.root record.height).mpr
       ((bq₀.2 _ _ _ _ _ _ _ _ _ rank model real record.root record.height).mp hb),
-    (hq.2 _ _ _ _ _ _ _ _ rank model real record.height).mpr
-      ((hq₀.2 _ _ _ _ _ _ _ _ rank model real record.height).mp hh)⟩
+    by balance [Iff.mpr, hq.2, record.height, Iff.mp, hq₀.2]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -900,7 +899,7 @@ theorem td_seed_native_l (hZFC : M.Models ZFC) (ρ : Env M 43) (seed : Formula.s
     (Formula.closed_env_l td_kernel_m td_kernel_closed_l
       (ρ := ⟨Fin.elim0,fun _ => η.free 0⟩) (η := η) (funext fun i => Fin.elim0 i)).mp
       (td_kernel_true_l hZFC (η.free 0))
-  exact kernel.renew_l ρ seed
+  balance [kernel.renew_l]
 
 theorem td_round_native_l (hKP : M.Models KP) (ρ : Env M 62) (valid : Formula.satisfies ρ td_round0_m) :
     M.IsOmega (ρ.bound 19) ∧ M.IsLimitOrdinal (ρ.bound 21) ∧

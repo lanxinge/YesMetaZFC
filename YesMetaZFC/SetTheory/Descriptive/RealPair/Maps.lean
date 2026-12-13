@@ -177,7 +177,7 @@ theorem fst_graph_l (hZF : M.Models ZF) {ω A B J} (hB : Baire_d I ω B)
   obtain_dep ⟨t, ht, hr, _⟩ := ds_prefix_l I hZF hB.1 ((hB.2 y).mp hy) hn
   obtain_dep ⟨r, hr, pr⟩ := rp_exists_l I hZF hJ hs ht
   refine ⟨r, (hA r).mpr ⟨n, hn, hr⟩, (rp_subset_l I hJ hs ht pr pair).mpr
-    ⟨hsx, (ds_restrict_iff_l I ht ((hB.2 y).mp hy).1).mp ‹M.IsRestrictionOf I t y n›⟩, ?_⟩
+    ⟨hsx, by balance [Iff.mp, ds_restrict_iff_l, ((hB.2 y).mp hy).1]⟩, ?_⟩
   intro p' x' hpx' hrp'
   obtain_dep ⟨_, _, y', _, pair'⟩ := (ep p' x').mp hpx'
   exact ((rp_subset_l I hJ hs ht pr pair').mp hrp').1

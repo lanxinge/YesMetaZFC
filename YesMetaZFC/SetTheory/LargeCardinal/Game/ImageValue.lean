@@ -32,8 +32,7 @@ theorem Smap_d.value_preimage_l {ω c X R d N W j a b s t y : M.Domain}
   have transfer := smap_source_l I hZF hw source target.1 map φ
     (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed]) ρ η (Fin.cases ia (fun _ => is))
   have exists_value : Formula.satisfies η φ := ⟨yn,
-    (rd_entry0_sat_l eb (η.push yn) (.bound 1) .newest (.bound 2)).mpr
-      ((rf_val_native_l I target.1.2.1 eb bn yn tn).mp val)⟩
+    by balance [Iff.mpr, rd_entry0_sat_l, η.push, ((rf_val_native_l I target.1.2.1 eb bn yn tn).mp val)]⟩
   obtain_dep ⟨x,hx⟩ := transfer.mpr exists_value
   have read : Rf_val_d I X R a x.val s := (rf_val_native_l I source.2.1 ea an x sn).mpr
     ((rd_entry0_sat_l ea (ρ.push x) (.bound 1) .newest (.bound 2)).mp hx)

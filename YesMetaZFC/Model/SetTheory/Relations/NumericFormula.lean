@@ -49,9 +49,9 @@ theorem Nr_formula.denote_congr_l {V : Type u} {W D D' : V → Prop} {R R' : V �
     φ.denote W D R e ↔ φ.denote W D' R' e := by
   induction φ with
   | bot => exact Iff.rfl
-  | dom i => exact d _ (he i)
+  | dom i => balance [d, he]
   | edge i j => balance [r, he]
-  | neg φ ih => exact not_congr (ih e he)
+  | neg φ ih => balance [not_congr, ih]
   | bin b φ ψ ih jh =>
     change b.denote (φ.denote W D R e) (ψ.denote W D R e) ↔ _
     rw [propext (ih e he),propext (jh e he)]
@@ -117,7 +117,7 @@ theorem nr_compile_sat_l {M : Structure.{u}} (I : kpair_convention_l.Interpretat
       exact ⟨fun h x hx => h x (sub x hx) hx,fun h x _ => h x⟩
     · rw [nr_index_eval_l e D (v 0) (hc 0),nr_index_eval_l e D (v 1) (hc 1)]
       exact ⟨fun h x hx => h x (sub x hx) hx,fun h x _ => h x⟩
-  | neg φ ih => exact not_congr (ih hc e)
+  | neg φ ih => balance [not_congr, ih]
   | conj φ ψ ih jh => exact and_congr (ih hc.1 e) (jh hc.2 e)
   | disj φ ψ ih jh => exact or_congr (ih hc.1 e) (jh hc.2 e)
   | imp φ ψ ih jh => exact imp_congr (ih hc.1 e) (jh hc.2 e)

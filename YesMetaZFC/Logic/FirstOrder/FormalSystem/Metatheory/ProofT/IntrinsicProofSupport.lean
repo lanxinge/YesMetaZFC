@@ -45,8 +45,7 @@ theorem IntrinsicProofSupport.ofCoreAndRows
         balance [nat_sequence_code_condition_unique_of_code_equality, R.toFiniteSequenceSpaceSupport]
       proof_unique := by
         intro free Γ sequence code rows hCondition hCodeEquality
-        exact proof_sequence_code_condition_unique_of_code_equality
-          C R sequence code rows hCondition hCodeEquality }
+        balance [proof_sequence_code_condition_unique_of_code_equality] }
   row_support := R
 
 end ProofT

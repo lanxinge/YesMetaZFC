@@ -34,7 +34,7 @@ theorem ng_pair_family_l (hZF : M.Models ZF) {B b S} (hb : M.mem b B)
     obtain_dep ⟨v, hv, hr⟩ := (hφ s r).mp hr
     have he := check_unique_l M hZF.1 (check_ind_l M hZF) b s t v ht hv
     subst v
-    exact nkpair_unique_l M hZF.1 hq hr)
+    balance [nkpair_unique_l, hZF.1])
   have he q : M.mem q T ↔ ∃ s, M.mem s S ∧ Ng_pair_d M B b s q :=
     (hT q).trans (exists_congr fun s => and_congr_right fun _ => hφ s q)
   refine ⟨T, he, fun q hq => ?_⟩
@@ -60,7 +60,7 @@ theorem ng_graph_l {b S} (hb : M.mem b B) (hS : ∀ s, M.mem s S → Name_d M B 
     · rintro ⟨q, hq, hqp⟩
       obtain_dep ⟨s, hs, v, hv', hpair⟩ := (hT q).mp hq
       obtain_dep ⟨y, hy⟩ := name_value_l (R := R) (z := z) (U := U) (hS s hs)
-      exact ⟨s, hs, y, hy, nkpair_val_l O hZF hU hpair (hv s v hv') hy hqp⟩
+      exact ⟨s, hs, y, hy, by balance [nkpair_val_l, hv]⟩
     · rintro ⟨s, hs, y, hy, hp⟩
       obtain_dep ⟨v, hv', _, _⟩ := zf_check_l M hZF hb s
       obtain_dep ⟨q, hpair⟩ := nkpair_l M hZF B v s
@@ -101,7 +101,7 @@ theorem ng_surjection_l {b N S} {Y : (E).Domain} (hb : M.mem b B) (hS : Ng_sourc
     obtain_dep ⟨t, _, ht, hw⟩ := (hf x w).mp hw
     have he := hi (hs.trans ht.symm)
     subst t
-    exact qval_unique_l hy hw
+    balance [qval_unique_l]
   · rintro ⟨y, hy⟩
     obtain_dep ⟨s, hs, hx, _⟩ := (hf x y).mp hy
     exact (he S x).mpr ⟨s, hs, hx⟩

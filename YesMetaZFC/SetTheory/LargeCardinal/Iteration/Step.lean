@@ -31,7 +31,7 @@ theorem it_next_unique_l {ω α T Q G k e t i j f g : M.Domain} (h : It_diagram_
   have right {l f} (hf : It_map_d G l α f) : False := no (h.order.bound l α (h.map_bound_l hZF hf)).2
   rcases hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | ⟨f₀, hf₀, cf⟩⟩
   · rcases hg with hg | ⟨rfl, _⟩
-    · exact h.map_unique_l hZF hf hg
+    · balance [h.map_unique_l]
     · exact (right hf).elim
   · rcases hg with hg | ⟨_, ⟨_, eq⟩ | ⟨g₀, hg₀, _⟩⟩
     · exact (right hg).elim
@@ -131,7 +131,7 @@ theorem it_diagram_extend_l {ω α ξ T Q G k c X R d Y S t : M.Domain}
       (mb : Smdl_d I b Z V) (mb' : Smdl_d I b' Z' V') : Smap_d I ω b b' Z Z' f := by
     rcases (gs i j f).mp hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | ⟨g, hg, comp⟩⟩
     · have hij := h.order.bound i j (h.map_bound_l hZF hf)
-      exact h.elementary i j f b Z V b' Z' V' hf ((qold i b hij.1).mp hb) ((qold j b' hij.2).mp hb') mb mb'
+      balance [h.elementary, Iff.mp, qold, hij.1, hij.2]
     · have eb := (qtip b).mp hb
       have eb' := (qtip b').mp hb'
       subst b b'
@@ -154,14 +154,14 @@ theorem it_diagram_extend_l {ω α ξ T Q G k c X R d Y S t : M.Domain}
       x y z (hxy : Rd_entry_d x y f) (hyz : Rd_entry_d y z g) : Rd_entry_d x z v := by
     rcases (gs j l g).mp hg with hg₀ | ⟨rfl, ⟨rfl, rfl⟩ | ⟨g₀, hg₀, cg⟩⟩
     · obtain_dep ⟨hj, hl⟩ := h.order.bound j l (h.map_bound_l hZF hg₀)
-      exact h.comp i j l f g v ((gold i j f hj).mp hf) hg₀ ((gold i l v hl).mp hv) x y z hxy hyz
+      balance [h.comp, Iff.mp, gold]
     · have eq := it_next_unique_l hZF h ((gs i _ f).mp hf) ((gs i _ v).mp hv)
       exact eq ▸ ((es y z).mp hyz).2 ▸ hxy
     · have hf₀ := (gold i j f (h.order.bound j k (h.map_bound_l hZF hg₀)).1).mp hf
       rcases (gtip i v).mp hv with ⟨rfl, _⟩ | ⟨v₀, hv₀, cv⟩
       · exact (no (h.order.bound _ j (h.map_bound_l hZF hf₀)).1).elim
       · obtain_dep ⟨w, hyw, hwz⟩ := (cg.2 y z).mp hyz
-        exact (cv.2 x z).mpr ⟨w, h.comp i j k f g₀ v₀ hf₀ hg₀ hv₀ x y w hxy hyw, hwz⟩
+        exact (cv.2 x z).mpr ⟨w, by balance [h.comp] , hwz⟩
   have diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω β U Q' G' := ⟨order, hQ'.2.1, hQ'.2.2, fun i b hb => by
       rcases (qs i b).mp hb with hb | ⟨rfl, rfl⟩
       · exact h.models i b hb
@@ -345,7 +345,7 @@ theorem it_ultra_exists_l {ω κ L X R F c : M.Domain}
   exact ⟨d, j, ⟨X, R, Y, S, J, O, Z, A, p, T, V, q, b, C, W, i, e, code, target, hs, limit, model,
       wc, bij, he, hi, constants, hj, hj.1.1.1.1, fun x y => (js x y).trans
         ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨hi.1.1.input_mem_of_pairMember hxz, z, hxz, hzy⟩⟩⟩,
-    it_source_mem_l hZF target source'⟩
+    by balance [it_source_mem_l]⟩
 
 /-- 模型内实际短扩展器直接给出原关系所属证书。 -/
 theorem it_local_short_l (J : kpair_convention_l.Interpretation M) {X R : M.Domain}

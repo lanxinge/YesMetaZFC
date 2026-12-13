@@ -256,7 +256,7 @@ theorem Er_rank_cut_at_d.alphabet_l
   refine_pack ⟨D,E,t,domain,range,bij,rest,?_⟩
   intro n f ff
   obtain_dep ⟨f',fg,graph⟩ := ZF.exists_compositionFunction hZF I (fn0_function_l (ZF.modelsKP hZF) ff) ft
-  refine ⟨f',fn0_of_function_l (ZF.modelsKP hZF) fg,?_⟩
+  refine ⟨f',by balance [fn0_of_function_l] ,?_⟩
   intro i hi x y hix hxy
   exact (graph i y).mpr ⟨hi,x,hix,(rest.2 x y).mpr ⟨(ff.bound_l hix).2,hxy⟩⟩
 

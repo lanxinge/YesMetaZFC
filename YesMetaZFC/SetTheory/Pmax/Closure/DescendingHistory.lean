@@ -61,7 +61,7 @@ theorem cl_descending_history_l {ω Ω z p E : M.Domain}
   obtain_dep ⟨A,rng⟩ := rd_fun_exists_l K .range E E E
   have above q (qa : M.mem q A) : ∃ R : Co_pmax_condition_d Z ω Ω z q, Co_pmax_lt_d Z P R := by
     obtain_dep ⟨i,iq⟩ := (rng q).mp qa
-    exact upper i q iq
+    balance [upper]
   obtain ⟨P₀,root⟩ := P.row_l Z wf hw
   obtain_dep ⟨Q₀,qf,qd,qr⟩ := cl_chain_archive_column_l CM wf hw zero P above 3 (.inl rfl)
   obtain_dep ⟨G₀,gf,gd,gr⟩ := cl_chain_archive_column_l CM wf hw zero P above 4 (.inr (.inl rfl))
@@ -88,12 +88,12 @@ theorem cl_descending_history_l {ω Ω z p E : M.Domain}
     obtain_dep ⟨j,s,jw⟩ := hw.1.2 i ((dom i).mpr ⟨q,iq⟩)
     obtain_dep ⟨r,jr⟩ := (dom j).mp jw
     obtain_dep ⟨S,_⟩ := upper j r jr
-    exact (read R.k.val).mpr ⟨j,r,jr,S,co_strength_height_strict_l Z R S (desc s.predecessor_mem iq jr R S)⟩
+    exact (read R.k.val).mpr ⟨j,r,jr,S,by balance [co_strength_height_strict_l, desc, s.predecessor_mem]⟩
   have bound : M.MemberSubset δ Ω := by
     intro x xd
     obtain_dep ⟨i,q,iq,R,xk⟩ := (read x).mp xd
     have ok := (cl_condition_height_l Z R).2.2.1
-    exact hΩ.1.transitive _ (co_critical_countable_l Z hΩ R.transitive R.count ok R.k.property) x xk
+    balance [hΩ.1.transitive, (co_critical_countable_l Z hΩ R.transitive R.count ok R.k.property)]
   have oδ : M.IsOrdinal δ := Structure.IsOrdinal.of_transitive_subset hΩ.1 bound (by
     intro x xd y yx
     obtain_dep ⟨i,q,iq,R,xk⟩ := (read x).mp xd
@@ -125,7 +125,7 @@ theorem cl_descending_history_l {ω Ω z p E : M.Domain}
     have inc : M.IsIncreasingOrdinalSequence I D ω := ⟨ord,fun i _ j _ ij k l ik jl => by
       obtain_dep ⟨q,iq,R,rfl⟩ := stages ik
       obtain_dep ⟨r,jr,S,rfl⟩ := stages jl
-      exact co_strength_height_strict_l Z R S (desc ij iq jr R S)⟩
+      balance [co_strength_height_strict_l, desc]⟩
     obtain_dep ⟨B,br⟩ := rd_fun_exists_l K .range D D D
     have un' : M.IsUnionOf δ B := fun x => (read x).trans ⟨fun ⟨i,q,iq,R,xk⟩ =>
       ⟨R.k.val,(br R.k.val).mpr ⟨i,(dr i R.k.val).mpr ⟨(dom i).mpr ⟨q,iq⟩,q,iq,height iq R⟩⟩,xk⟩,
@@ -330,7 +330,7 @@ theorem cl_descending_archive_l {ω Ω z p q E i₀ i₁ : M.Domain}
   have adjacent {i j r s} (ij : M.SuccessorOf j i) (ir : Rd_entry_d i r E) (js : Rd_entry_d j s E)
       (R : Co_pmax_condition_d Z ω Ω z r) (S : Co_pmax_condition_d Z ω Ω z s) : Co_pmax_lt_d Z R S := by
     obtain_dep ⟨R',S',rs⟩ := step ij ir js
-    exact (cl_strength_code_iff_l Z R' R S' S).mp rs
+    balance [Iff.mp, cl_strength_code_iff_l]
   have conditions {i r} (ir : Rd_entry_d i r E) : Nonempty (Co_pmax_condition_d Z ω Ω z r) := by
     obtain_dep ⟨j,s,jw⟩ := hw.1.2 i ((dom i).mpr ⟨r,ir⟩)
     obtain_dep ⟨p,jp⟩ := (dom j).mp jw
@@ -353,15 +353,15 @@ theorem cl_descending_archive_l {ω Ω z p q E i₀ i₁ : M.Domain}
   have upper i r (ir : Rd_entry_d i r D) : ∃ R : Co_pmax_condition_d Z ω Ω z r, Co_pmax_lt_d Z Q R := by
     obtain_dep ⟨j,if₀,jr⟩ := (dr i r).mp ir
     obtain ⟨R⟩ := conditions jr
-    exact ⟨R,edge j (after i j if₀) jq jr Q R⟩
+    exact ⟨R,by balance [edge, after]⟩
   have upper' i r (ir : Rd_entry_d i r D) : ∃ R : Co_pmax_condition_d Z ω Ω z r, Co_pmax_lt_d Z P R := by
     obtain_dep ⟨R,qr⟩ := upper i r ir
-    exact ⟨R,co_pmax_lt_trans_l CM wf hw zero P Q R pq qr⟩
+    exact ⟨R,by balance [co_pmax_lt_trans_l]⟩
   have desc' {i j r s} (ij : M.mem i j) (ir : Rd_entry_d i r D) (js : Rd_entry_d j s D)
       (R : Co_pmax_condition_d Z ω Ω z r) (S : Co_pmax_condition_d Z ω Ω z s) : Co_pmax_lt_d Z R S := by
     obtain_dep ⟨k,ik,kr⟩ := (dr i r).mp ir
     obtain_dep ⟨l,jl,ls⟩ := (dr j s).mp js
-    exact edge l (inc.2 i ((dd i).mpr ⟨r,ir⟩) j ((dd j).mpr ⟨s,js⟩) ij k l ik jl) kr ls R S
+    balance [edge, (inc.2 i ((dd i).mpr ⟨r,ir⟩) j ((dd j).mpr ⟨s,js⟩) ij k l ik jl)]
   obtain_dep ⟨δ,α,T,N,G,H,e,Y,V,j,a,lim,bound,ha,hist,en,ty,sy,zj,kj,aj,pa,pδ,_⟩ :=
     cl_descending_history_l CM wf hw zero hΩ P df dd upper' desc'
   obtain_dep ⟨δ',β,T',N',G',H',b,W,U,f,a',_,_,hb,next,bn,tw,sw,zf,kf,af,qa,qδ,_⟩ :=
@@ -375,7 +375,7 @@ theorem cl_descending_archive_l {ω Ω z p q E i₀ i₁ : M.Domain}
     have lw := ft.output_mem_of_pairMember kl
     obtain_dep ⟨s,ls⟩ := (dom l).mp lw
     obtain ⟨S⟩ := conditions ls
-    exact ⟨k,s,(dr k s).mpr ⟨l,kl,ls⟩,S,edge l il ir ls R S⟩
+    exact ⟨k,s,(dr k s).mpr ⟨l,kl,ls⟩,S,by balance [edge]⟩
   have fullδ x : M.mem x δ ↔ ∃ i r, Rd_entry_d i r E ∧ ∃ R : Co_pmax_condition_d Z ω Ω z r, M.mem x R.k.val := by
     exact (pδ x).trans ⟨fun ⟨i,r,ir,R,xk⟩ => by
       obtain_dep ⟨l,_,lr⟩ := (dr i r).mp ir

@@ -110,7 +110,7 @@ theorem ra_acceptable_initial_subset_l (Z : M.Models ZF) {P a X κ τ T B C : M.
     have hfx := (ja_value_equation_l K h f).mpr ⟨β, hβ, U, hu, V, hv, hfv⟩
     have κX := ja_value_mono_l K (oa.transitive τ ta) ht h κ kt
     obtain_dep ⟨f', fX, fi⟩ := ja_restrict_injection_l Z oa h hfx bX κX inj fun x hx => tu x (bT x hx)
-    exact large f' fX fi
+    balance [large]
   rcases oa.compare_eq_l Z.1 hβ ta with rfl | bt | tb
   · exact (impossible (fun _ h => h)).elim
   · exact (ja_value_equation_l K ht C).mpr ⟨β, bt, U, hu, V, hv, cV⟩
@@ -147,7 +147,7 @@ theorem ra_acceptable_power_l (Z : M.Models ZF) {P a X κ τ : M.Domain}
   · rintro ⟨ct, sub⟩
     exact ⟨ja_value_mono_l K (oa.transitive τ ta) ht h C ct, sub⟩
   · rintro ⟨cx, sub⟩
-    exact ⟨ra_acceptable_subset_l Z oa h acc ta kt ht large cx sub, sub⟩
+    exact ⟨by balance [ra_acceptable_subset_l] , sub⟩
 
 /-- 稳定极限处的每个宏后继都可以回读到同一个已有的可接受阶段。 -/
 theorem Ra_liminf_d.acceptable_l (Z : M.Models ZF) {θ F δ Y P : M.Domain}

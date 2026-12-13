@@ -95,10 +95,10 @@ theorem decode_eq_some_iff (packet : Nat) (certificate : ZFCAxiomCertificate) :
   · intro h
     obtain_dep ⟨input, hPacket, hCertificate⟩ := Option.bind_eq_some_iff.mp h
     rw [zfc_base_axiom_encode_of_decode hCertificate]
-    exact NatPacket.encode_of_decode hPacket
+    balance [NatPacket.encode_of_decode]
   · intro h
     rw [← h]
-    exact decode_encode certificate
+    balance [decode_encode]
 
 theorem run_eq_some_iff (packet : Nat) (output : Tree) :
     run packet = some output ↔ ∃ certificate,
@@ -167,16 +167,16 @@ theorem certificate_positive (certificate : ZFCAxiomCertificate) :
       (IntrinsicQuotation.quote (project_sentence certificate.sentence))) := by
   cases certificate
   case separation n schema =>
-    exact anyOf_intro (List.mem_cons_of_mem _ List.mem_cons_self) (SchemaPacket.separation_positive schema)
+    balance [anyOf_intro, List.mem_cons_of_mem, List.mem_cons_self, SchemaPacket.separation_positive]
   case collection n schema =>
-    exact anyOf_intro (List.mem_cons_of_mem _ List.mem_cons_self) (SchemaPacket.collection_positive schema)
+    balance [anyOf_intro, List.mem_cons_of_mem, List.mem_cons_self, SchemaPacket.collection_positive]
   all_goals
     exact fixed_positive _ (by table_mem)
 
 theorem positive_at_tree (packet : Nat) (output : Tree) (h : run packet = some output) :
     Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (IntrinsicQuotation.tree output)) := by
   obtain ⟨certificate, rfl, rfl⟩ := (run_eq_some_iff packet output).mp h
-  exact certificate_positive certificate
+  balance [certificate_positive]
 
 /-- 任意失败包与错误候选数码，都得到同一个二元公式的普通否定推导。 -/
 theorem negative (packet output : Nat) (h : (run packet).map treeValue ≠ some output) :

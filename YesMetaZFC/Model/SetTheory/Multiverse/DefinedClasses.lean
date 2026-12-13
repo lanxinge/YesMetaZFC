@@ -38,7 +38,7 @@ theorem gh_sg_reads_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   have ea : (q s).val = a := Subtype.ext hs
   have eb : (q t).val = b := Subtype.ext ht
   rw [← ea,← eb]
-  exact mem (q s) (q t)
+  balance [mem]
 
 /-- 原世界本身担任观察者，读出内部可数副本。 -/
 theorem gh_sg_countability_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
@@ -50,7 +50,7 @@ theorem gh_sg_countability_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   obtain ⟨ω,hω⟩ := ZF.exists_omega (ZFC.models_zf_l Z)
   let V := B.inside_l M z ω hω
   obtain_dep ⟨N,_,count,_,_,e,inj,onto,mem⟩ := GhTruth.gh_countable_copy_l V Z s n
-  exact ⟨ω,hω,N,gh_sg_reads_l hw M M N e inj onto mem,count⟩
+  exact ⟨ω,hω,N,by balance [gh_sg_reads_l] ,count⟩
 
 end YesMetaZFC.SetTheory.Multiverse
 end _merged_0_CountableObservation

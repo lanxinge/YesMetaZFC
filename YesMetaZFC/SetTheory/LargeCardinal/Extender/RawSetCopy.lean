@@ -277,10 +277,8 @@ theorem Er_graph_d.copy_limit_l
   have comm u v E H (huv : Rd_entry_d u v V) (huE : Rd_entry_d u E Q) (hvH : Rd_entry_d v H Q) : E = H := by
     obtain_dep ⟨a, B, a', B', u', hu, first, hu', hu'E⟩ := ((spec u E).mp huE).2
     obtain_dep ⟨b, C₀, b', C₁, v', hv, last, hv', hv'H⟩ := ((spec v H).mp hvH).2
-    have edge := source.copy_arrow_l hZF hω mx my map hN hN' w ξ ℓ f w' ξ' ℓ' f'
-      hξ hℓ hf numbers numbers' length length' loc powers parent parent' copy px theory collection agree agree' maps small
-      target hu hv huv hu' hv' (limit'.projection.bound_l hu'E).1 (limit'.projection.bound_l hv'H).1 first last
-    balance [limit'.commute_l]
+    balance [limit'.commute_l, source.copy_arrow_l, (limit'.projection.bound_l hu'E).1,
+      (limit'.projection.bound_l hv'H).1]
   -- 每个标签分量的锥直接由去标签同构和已构造的原分量映射组成。
   have cone a b D S₀ (stage : Di_stage_d I A p W a b D S₀) : ∃ t, Smap_d I ω b o' D C' t ∧
       ∀ u E, Rd_entry_d u E t ↔ M.mem u D ∧ Rd_entry_d u E Q := by
@@ -448,7 +446,7 @@ theorem Er_seed_d.read_mem_l {ω L N T κ F z Y S k q a E c : M.Domain}
   have eq := fn.ext_l hZF.1 fa (fun j hj => by
     obtain_dep ⟨x, _, hjx⟩ := fa.2.1 j hj
     exact ⟨x, (rf_val_mem_l I hZF.1 fs.transitive mx (fb.mem_l I)).mp
-      ((ga j j x ((zs j j).mpr ⟨hω.transitive (ZF.modelsKP hZF) n hn j hj, rfl⟩)).mp hjx), hjx⟩)
+      ((ga j j x ((zs j j).mpr ⟨by balance [hω.transitive, ZF.modelsKP] , rfl⟩)).mp hjx), hjx⟩)
   subst b
   have hκ : M.mem κ N := space.elim fun h _ => h 2
   obtain_dep ⟨hd, ds⟩ := (er_space_mem_l I hZF.1 fs mx hκ hn).mp space
@@ -596,7 +594,7 @@ theorem er_common_start_l {ω c N T c' N' T' σ : M.Domain}
   have first : It_comp_d k σ θ := ⟨fθ.1.1, fun x y => (graph x y).trans
     ⟨And.right, fun ⟨a, hxa, hay⟩ => ⟨fk.1.input_mem_of_pairMember hxa, a, hxa, hay⟩⟩⟩
   refine_pack ⟨Γ, Γ', k, k', θ, carrier, carrier', fk, fk', id, id', image, image', pred, pred',
-    fn0_of_function_l (ZF.modelsKP hZF) fθ, first, fθ.1.1, fun x y => ?_⟩
+    by balance [fn0_of_function_l] , first, fθ.1.1, fun x y => ?_⟩
   constructor
   · intro hxy
     obtain_dep ⟨a, hxa, hay⟩ := (first.2 x y).mp hxy
@@ -812,7 +810,7 @@ theorem er_present_copy_l
       code code' fa fa' ds ds' ff ff' pair pair' hβb hβb' hff₀ hff₂ image sa sa' assign
       system system' limit limit' ((values' u₁ E').mp huE').2
     have hxE' : Rd_entry_d x' E' t' := (present' x' E').mpr
-      ⟨u₁, huD, hux.map_l I hZF hω mx my map huu hxx he, ((values' u₁ E').mp huE').2⟩
+      ⟨u₁, huD, by balance [hux.map_l] , ((values' u₁ E').mp huE').2⟩
     exact ⟨E', (copied E E').mpr node, hxE'⟩
   have square x x' E E' (hxx : Rd_entry_d x x' σ) (hxE : Rd_entry_d x E t) :
       Rd_entry_d E E' τ ↔ Rd_entry_d x' E' t' := by
@@ -824,7 +822,7 @@ theorem er_present_copy_l
     (fn0_function_l (ZF.modelsKP hZF) ft) (fn0_function_l (ZF.modelsKP hZF) fτ)
   refine_pack ⟨X₁, K₁, δ', Q₁, H₁, hX, hKK, hδ, hQQ, hHH, sequences', support', rank', height', hK', hβX',
     pool', D', B', v', t', dc', bc', fv', values', it', present',
-    square, ψ, fn0_of_function_l (ZF.modelsKP hZF) fψ,
+    square, ψ, by balance [fn0_of_function_l] ,
     ⟨fψ.1.1, fun x y => (graph x y).trans ⟨And.right,
       fun ⟨E, hxE, hEy⟩ => ⟨(ft.bound_l hxE).1, E, hxE, hEy⟩⟩⟩, fψ.1.1, fun x y => ?_⟩
   constructor
@@ -1068,7 +1066,7 @@ theorem Er_graph_d.into_set_l
           Er_node_d I ω Ls Ns Ts ξ.val f.val zs P RP ks L Nt Tt κ F zt A₀ R₀ kt π σ q₀ u E) ∧
         It_comp_d τ v k := by
   have inside := source.transitive A₀ (hj.1.1.input_mem_of_pairMember hA)
-  have agree : Ea_agree_d ω κ X A₀ := fun n D B hn hd sub => ⟨cover n D B hn hd sub, inside B⟩
+  have agree : Ea_agree_d ω κ X A₀ := fun n D B hn hd sub => ⟨by balance [cover] , inside B⟩
   have family₀ := family.transfer_l agree
   have coherent₀ := coherent.transfer_l hZF agree
   -- 工作侧的小超幂在此实际构造；两种系统表示使用完全相同的对象和极限。
@@ -1159,7 +1157,7 @@ theorem Er_graph_d.into_set_l
     exact (ks B a').mpr ⟨hτ.1.1.input_mem_of_pairMember hBE, E, hBE, hEa⟩
   · intro Γ subset u E x value hEx
     obtain_dep ⟨a, f, pair, rep⟩ := value.read_mem_l hZF source.omega fs.transitive nt subset digits identity
-    exact ⟨a, f, pair, values a f E x rep hEx⟩
+    exact ⟨a, f, pair, by balance [values]⟩
   · exact ⟨hk.1.1.1.1, fun B x => (ks B x).trans ⟨And.right,
       fun ⟨E, hBE, hEx⟩ => ⟨hτ.1.1.input_mem_of_pairMember hBE, E, hBE, hEx⟩⟩⟩
 

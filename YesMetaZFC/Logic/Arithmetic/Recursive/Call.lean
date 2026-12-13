@@ -73,7 +73,7 @@ theorem eval_support (p : Prog) (r : Nat → Nat) (e : Nat) (h : p.eval r e ≠ 
     refine ⟨(p.eval r e-1)::l,fun j hj => ?_,fun s he => ?_⟩
     · rcases List.mem_cons.mp hj with rfl | hj
       · exact hv
-      · exact hl j hj
+      · balance [hl]
     · have ep := hs s (fun j hj => he j (List.mem_cons_of_mem _ hj))
       simp [eval,ep,hz,he _ List.mem_cons_self]
   | bind p q hp hq =>
@@ -111,7 +111,7 @@ noncomputable def run_l (p : Prog) : Nat → Nat → Nat
 private theorem run_pos (p : Prog) (k x : Nat) : p.run_l k x ≠ 0 := by
   induction k generalizing x with
   | zero => exact Nat.one_ne_zero
-  | succ k h => exact eval_pos p _ h _
+  | succ k h => balance [eval_pos]
 
 private noncomputable def lookup (b t j : Nat) := if j < b then entry_l t j else 0
 private noncomputable def step (p : Prog) (z : Nat) :=
@@ -130,7 +130,7 @@ private theorem table_rec (p : Prog) {b k : Nat → Nat} (hb : Rec_d b) (hk : Re
   have hs : Rec_d (step p) := by
     change Rec_d (fun z => p.eval (lookup (fst_l z) (fst_l (snd_l z))) (pair_l (snd_l (snd_l z)) 0))
     simpa only [fst_pair_l,snd_pair_l] using p.eval_rec hl a e
-  exact Rec_d.rounds_m 1 hs hb hb hk
+  balance [Rec_d.rounds_m]
 
 private theorem table_next (p : Prog) (b k x : Nat) (h : x < b) :
     lookup b (table p b (k+1)) x = p.eval (lookup b (table p b k)) (pair_l x 0) := by

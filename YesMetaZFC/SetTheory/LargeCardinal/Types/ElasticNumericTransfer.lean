@@ -133,7 +133,7 @@ theorem Ee_numeric_d.language_l {ω κ n B U D : M.Domain} {q : Ee_queries_d M} 
     · exact (v_ordinal_l I hA).transitive ω lt
     · exact fun x hx => (eq x).mp hx
   obtain_dep ⟨z, _, hzω⟩ := hω.1.1
-  obtain_dep ⟨c₀, R₀, lower⟩ := smdl_membership_l I hZF ⟨z, ZF.v_ordinal_mem_l I hZF hA (hων z hzω)⟩
+  obtain_dep ⟨c₀, R₀, lower⟩ := smdl_membership_l I hZF ⟨z, by balance [ZF.v_ordinal_mem_l, hων]⟩
   have domain := guard ν μ A Y c R s δ t hA hY succ hων upper type
   have inacc := inaccessible c Y R s δ t upper type
   have top := (greatest μ Y c R s δ t hY upper type).mpr ⟨ν, succ⟩
@@ -181,7 +181,7 @@ theorem ee_definition_l {ω κ n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n 
   obtain_dep ⟨j, v, d, e, ze, pe, ce, hj, _⟩ := ee_query_build_l hZF hω hn hκ hB constants pool
   have numeric : Ee_numeric_d hZF ω κ n U ⟨g, h, i, j⟩ :=
     ⟨l, v, d, e, zg, zh, zi, ze, kw, pg, cg, ph, ch, pi, hw, ci, pe, ce⟩
-  exact ⟨B, U, D, ⟨g, h, i, j⟩, numeric.language_l hZF hω hκ hB constants pool hj⟩
+  exact ⟨B, U, D, ⟨g, h, i, j⟩, by balance [numeric.language_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -700,8 +700,8 @@ set_predicate Ee_packet_native_d / ee_packet_m (ω κ n r) in M using hZFC, hZFC
 
 theorem ee_packet_sat_l {d} (ρ : Env M d) (ω κ n r : Term d) :
     Formula.satisfies ρ (ee_packet_m ω κ n r) ↔
-      Ee_packet_d (ZFC.models_zf_l hZFC) (ω.eval ρ) (κ.eval ρ) (n.eval ρ) (r.eval ρ) :=
-  ee_packet_read_l hZFC ρ ω κ n r
+      Ee_packet_d (ZFC.models_zf_l hZFC) (ω.eval ρ) (κ.eval ρ) (n.eval ρ) (r.eval ρ) := by
+  balance [ee_packet_read_l]
 
 end
 
@@ -762,7 +762,7 @@ theorem ee_catalog_l {ω δ X : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitO
     · obtain_dep ⟨r, hr, packet⟩ := ee_packet_exists_l hZFC hω hδ hwδ hX hk limit hn
       exact ⟨r, hr, (sat x r).mpr ⟨κ, n, code, Or.inl ⟨limit, packet⟩⟩⟩
     · exact ⟨e, heX, (sat x e).mpr ⟨κ, n, code, Or.inr ⟨limit, rfl⟩⟩⟩)
-  refine ⟨P, Γ, ⟨product, fn0_of_function_l (ZF.modelsKP hZF) fn, fun κ n x r _ _ limit code entry => ?_⟩, ?_⟩
+  refine ⟨P, Γ, ⟨product, by balance [fn0_of_function_l] , fun κ n x r _ _ limit code entry => ?_⟩, ?_⟩
   · obtain_dep ⟨κ', n', code', good⟩ := (sat x r).mp (all x r entry)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M code' code
     exact good.elim And.right (fun h => (h.1 limit).elim)
@@ -825,8 +825,8 @@ theorem Ic_common_d.numeric_l
     (rr_rank_native_l I mx.2.1 hX _ _).mp common.left_rank
   have rv : V_d (kp_pair_l hY) (⟨l,common.right_rank.1⟩ : Yn.Domain) Vn :=
     (rr_rank_native_l I my.2.1 hY _ _).mp common.right_rank
-  have ut : Xn.TransitiveSet Un := v_transitive_l (kp_pair_l hX) ru
-  have vt : Yn.TransitiveSet Vn := v_transitive_l (kp_pair_l hY) rv
+  have ut : Xn.TransitiveSet Un := by balance [v_transitive_l]
+  have vt : Yn.TransitiveSet Vn := by balance [v_transitive_l]
   have low i : Xn.mem (ρ.bound i).val Un :=
     ((common.carrier _).mp (common.injection.1.input_mem_of_pairMember (points i))).2
   have hwU : Xn.mem wn Un := Eq.mp (congrArg (fun a : Xn.Domain => Xn.mem a Un) hω) (low 0)
@@ -951,7 +951,7 @@ theorem Ic_common_d.numeric_l
           exact Or.inl ⟨eq₀,common.injection.1.1.2 w _ w' point digits.1⟩
         · obtain_dep ⟨a,_,ha⟩ := (source.image _).mp hi
           exact Or.inr ⟨a,ha,(digits.2 a _).mpr ⟨_,ha,linked (ix i)⟩⟩)).mp truth
-    exact (Formula.satisfies_bind υ f φ).mpr ((Formula.closed_env_l φ closed eqυ).mpr moved)
+    balance [Iff.mpr, Formula.satisfies_bind, Formula.closed_env_l]
   have hω' : (η.bound 0).val = wn' := Subtype.ext hwη
   have hwD : Yn.mem wn' D := hω' ▸ (η.bound 0).property
   simp only [ee_numeric0_m,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff]
@@ -980,10 +980,8 @@ theorem Ic_common_d.numeric_l
   · let φ : Formula 1 17 := kpair0_m (.bound 0) (.bound 9) (.bound 9)
     have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ]
     have q := (rt_model_delta_l ct nc (kpair0_delta_l (.bound 0) (.bound 9) (.bound 9)) ε).mp pair
-    have qU : Formula.satisfies (image_env_l (M := rt_model_l Un nu) (N := Xn) Subtype.val εU) φ :=
-      (Formula.closed_env_l φ closed
-        (ρ := image_env_l (M := rt_model_l C nc) (N := Xn) Subtype.val ε)
-        (η := image_env_l (M := rt_model_l Un nu) (N := Xn) Subtype.val εU) rfl).mp q
+    have qU : Formula.satisfies (image_env_l (M := rt_model_l Un nu) (N := Xn) Subtype.val εU) φ := by
+      balance [Iff.mp, Formula.closed_env_l, Eq.refl]
     have qV := column φ closed
       ((rt_model_delta_l ut nu (kpair0_delta_l (.bound 0) (.bound 9) (.bound 9)) εU).mpr qU)
     have qD : Formula.satisfies (image_env_l (M := rt_model_l D nd) (N := Yn) Subtype.val υ) φ :=
@@ -1098,8 +1096,7 @@ theorem ee_numeric_transfer_l {ω r B R w z x X S y Y T π σ C₀ C D A : M.Dom
       simpa only [@eval_image_env_l (rt_model_l C nc) M Subtype.val,
         @eval_image_env_l (rt_model_l D nd) M Subtype.val] using eq
     apply (Formula.satisfies_bind υ f φ).mpr
-    exact (smap_numeric_peer_l hZF hω numbers rootExt xt yt mb mx my j k iC iD ct dt nc nd φ hc
-      (Definitional.Env.substitute ε f) (Definitional.Env.substitute υ f) same' low).mp ((Formula.satisfies_bind ε f φ).mp truth)
+    balance [Iff.mp, smap_numeric_peer_l, ((Formula.satisfies_bind ε f φ).mp truth)]
   simp only [ee_numeric0_m, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff]
   refine_pack ⟨l', v', d', e', zg', zh', zi', ze', kw', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · let f : Fin 2 → Term 17 := Fin.cases (.bound 9) (fun _ => .bound 4)

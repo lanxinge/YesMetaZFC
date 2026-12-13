@@ -56,8 +56,8 @@ theorem cl_hvalue_unique_l {κ z B x y : M.Domain}
   have eq := h'.2.2.2.2.2.2 r h.2.2.2.2.1 (bits.mp h.2.2.2.2.2.1)
   subst r'
   have rY : Rd_entry_d r y f := (iso.graph_unique_l Z iso').symm ▸ ry
-  exact iso.function.2.2 r (iso.function.bound_l rx).1 x (iso.function.bound_l rx).2 y
-    (iso.function.bound_l rY).2 rx rY
+  balance [iso.function.2.2, (iso.function.bound_l rx).1, (iso.function.bound_l rx).2,
+    (iso.function.bound_l rY).2]
 
 section Image
 variable {N : Structure.{v}} (k : N.Models KP)
@@ -168,8 +168,8 @@ theorem cl_hsmall_decode_l (sep : Sep_schema_d N) {κ z B : N.Domain} (ord : N.I
   have inj : N.IsSetInjective (kp_pair_l k) p := fun b c i bi ci => by
     have ib := (val b i).mp ((inv b i).mp bi).2
     have ic := (val c i).mp ((inv c i).mp ci).2
-    exact iso₀.function.2.2 i (iso₀.function.bound_l ib).1 b (iso₀.function.bound_l ib).2 c
-      (iso₀.function.bound_l ic).2 ib ic
+    balance [iso₀.function.2.2, (iso₀.function.bound_l ib).1, (iso₀.function.bound_l ib).2,
+      (iso₀.function.bound_l ic).2]
   exact_pack ⟨a,ex,⟨U,ν,G,D₀,R₀,r₀,V₀,f₀,grid,rh,iso₀,ra⟩,V₀,exactTc,p,fn0_function_l k fn,inj⟩
 
 end Image

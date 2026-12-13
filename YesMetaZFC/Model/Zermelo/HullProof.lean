@@ -31,11 +31,11 @@ theorem sc_rename {b f b' f'} (φ : FirstOrder.Formula ℒ b f)
         ((sat_mem _ _ _).trans ((tm_rename t ξ η ρ τ h k) ▸ (tm_rename t' ξ η ρ τ h k) ▸
           (sat_mem t t' τ).symm.trans
             (sat_weaken (s := SetSort.set) (.rel .membership (.cons t (.cons t' .nil))) τ d).symm))
-  | neg _ ih => exact not_congr (ih _ _ _ _ h k)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih ik => exact and_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k))
-  | imp _ _ ih ik => exact imp_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
-  | iff _ _ ih ik => exact st_iff_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE s φ ih | existsE s φ ih =>
     cases s
     have e x := ih (VariableRenaming.lift ξ) η (ρ.pushBound x) (τ.pushBound x)
@@ -120,7 +120,7 @@ theorem sc_axiom {f} {φ : OpenFormula ℒ f} (p : HilbertBaseAxiom ℒ φ)
     intro h k
     exact st_use ((sc_exists_free φ d ρ).mp k) (fun ⟨x, hx, hp⟩ =>
       (sc_weaken ψ d ρ x).mp ((sc_forall (.imp φ (ψ.weakenFree s)) d ρ).mp h x hx hp))
-  | equality_reflexivity t => exact (sc_eq_value t t d ρ).mpr (V.eq_refl _)
+  | equality_reflexivity t => balance [Iff.mpr, sc_eq_value, V.eq_refl]
   | equality_substitution s t t' φ =>
     intro h k
     apply (sc_inst_value φ t' d ρ).mpr
@@ -135,7 +135,7 @@ theorem hl_replay {f} {φ : OpenFormula ℒ f}
     (d : V.{u}) (h : Sl_trans d) (ρ : Env.{u} [] f) (hρ : Sc_free (hl_range d) ρ) :
     sc_sat φ (hl_range d) ρ := by
   induction p with
-  | logical_axiom p => balance [sc_axiom, hl_range]
+  | logical_axiom p => balance [sc_axiom]
   | @theory_axiom f _ hp =>
     obtain_dep ⟨s, hs, e⟩ := hp
     cases e

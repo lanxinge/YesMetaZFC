@@ -116,7 +116,7 @@ theorem id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have hkν := oν.transitive j hjν k kj
     rcases least k ((index k).mpr ⟨hkν,U,ku,hu⟩) with eq | jk
     · exact oν.wellOrder.linear.irrefl j hjν ((kp.1.eq_of_same_members _ _ eq).symm ▸ kj)
-    · exact oν.wellOrder.linear.irrefl j hjν (oν.wellOrder.linear.trans j hjν k hkν j hjν jk kj)
+    · balance [oν.wellOrder.linear.irrefl j, oν.wellOrder.linear.trans]
   have unique n G K W V (hn : M.mem n ω) (_ : M.IsSetFunction I G) (_ : M.IsSetFunction I K)
       (same : ∀ i A, M.mem i ω → Rd_entry_d i n R → (M.PairMember I i A G ↔ M.PairMember I i A K))
       (hw : φ.denote (ρ.push G) n W) (hv : φ.denote (ρ.push K) n V) : W = V := by

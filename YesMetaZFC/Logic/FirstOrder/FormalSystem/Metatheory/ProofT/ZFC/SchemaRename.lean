@@ -258,8 +258,7 @@ theorem decode_formula (targetDepth : Nat) (table : List Nat)
       rw [encode_indexMap, hCode] at hOutput
       rw [hOutput]
       simp only [Option.bind_some, Option.map_some]
-      exact ProjectEncode.formula_roundtrip _
-        ((Definitional.Formula.freeClosed_rename _ body).mpr hClosed)
+      balance [ProjectEncode.formula_roundtrip, Iff.mpr, Definitional.Formula.freeClosed_rename]
 
 /-- 完整执行入口先检查目标表，再递归检查和重命名原始正文。 -/
 noncomputable def run (targetDepth : Nat) (table : List Nat) (input : Tree) : Option Tree :=
@@ -295,7 +294,7 @@ theorem run_eq_some_iff (targetDepth : Nat) (table : List Nat) (input output : T
   · rw [show run targetDepth table input = formula table input by simp [run, hValid]]
     constructor
     · intro h
-      exact ⟨hValid, (formula_eq_some_iff targetDepth table hValid input output).mp h⟩
+      exact ⟨hValid, by balance [Iff.mp, formula_eq_some_iff]⟩
     · rintro ⟨hValid, h⟩
       balance [Iff.mpr _ h, formula_eq_some_iff]
   · simp [run, hValid]

@@ -242,8 +242,7 @@ theorem cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models ZF)
         obtain ⟨hi,rfl⟩ := (jrow i s).mp is
         have ni : Name_d K.native_l D i := ⟨S,hi,ds⟩
         obtain_dep ⟨y,iy⟩ := total' i (from_set dP ni)
-        exact ⟨i,y.val,hi,iy,kval (check_name_l K.native_l (check_range_l K.native_l Z) bD cc)
-          ni cq (check b i c hb₀ cc) iy qz⟩
+        exact ⟨i,y.val,hi,iy,by balance [kval, check_name_l, check_range_l, check]⟩
       · rintro ⟨i,y,hi,iy,zy⟩
         have ni : Name_d K.native_l D i := ⟨S,hi,ds⟩
         obtain_dep ⟨c,cc,nc,_⟩ := zf_check_l K.native_l Z bD i

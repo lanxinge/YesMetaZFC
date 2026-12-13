@@ -45,10 +45,10 @@ include hJ hH
 theorem smem_cmp_l (B R z p q : (L).Domain) : Cmp_d L B R z p q ↔ Cmp_d M B.val R.val z.val p.val q.val := by
   constructor
   · rintro ⟨a, ha, haq⟩
-    exact ⟨a.val, (smem_below_l I hM hJ hH B R z a p).mp ha, (smem_entry_l I hM hJ hH a q R).mp haq⟩
+    exact ⟨a.val, by balance [Iff.mp, smem_below_l] , by balance [Iff.mp, smem_entry_l]⟩
   · rintro ⟨a, ha, haq⟩
     let a' : (L).Domain := ⟨a, hH B.val B.property a ha.1⟩
-    exact ⟨a', (smem_below_l I hM hJ hH B R z a' p).mpr ha, (smem_entry_l I hM hJ hH a' q R).mpr haq⟩
+    exact ⟨a', by balance [Iff.mpr, smem_below_l] , by balance [Iff.mpr, smem_entry_l]⟩
 
 theorem smem_prj_wit_l (B R D V E r a s : (L).Domain) :
     Prj_wit_d L B R D V E r a s ↔ Prj_wit_d M B.val R.val D.val V.val E.val r.val a.val s.val := by
@@ -73,10 +73,10 @@ theorem smem_prj_case_l (B R D V E r a : (L).Domain) :
   apply or_congr (not_congr (smem_cmp_l I hM hJ hH D V D a r))
   constructor
   · rintro ⟨s, hs⟩
-    exact ⟨s.val, (smem_prj_wit_l I hM hJ hH B R D V E r a s).mp hs⟩
+    exact ⟨s.val, by balance [Iff.mp, smem_prj_wit_l]⟩
   · rintro ⟨s, hs⟩
     let s' : (L).Domain := ⟨s, hH D.val D.property s hs.1⟩
-    exact ⟨s', (smem_prj_wit_l I hM hJ hH B R D V E r a s').mpr hs⟩
+    exact ⟨s', by balance [Iff.mpr, smem_prj_wit_l]⟩
 
 theorem smem_prj_set_l (B R D V E r Z : (L).Domain) :
     Prj_set_d L B R D V E r Z ↔ Prj_set_d M B.val R.val D.val V.val E.val r.val Z.val := by

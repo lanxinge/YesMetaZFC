@@ -109,7 +109,7 @@ theorem Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
     obtain_dep ⟨O,ov⟩ := (classes.range V).mp (fg.bound_l vw).1
     obtain_dep ⟨P',pp,pw⟩ := rep pu uw
     obtain_dep ⟨O',oo,ow⟩ := rep ov vw
-    exact (classes.kernel_l Z.1 eqv pu ov).mpr ((eq pp oo).mpr ((h.classes.kernel_l Z.1 h.equivalence pw ow).mp rfl))
+    balance [Iff.mpr, classes.kernel_l, Z.1, ((eq pp oo).mpr ((h.classes.kernel_l Z.1 h.equivalence pw ow).mp rfl))]
   obtain_dep ⟨S₀,rel,edges⟩ := ra_nq_edges_l Z N₀ q₀ B₀ Q₀ X₀ (v .mem) (v .mark)
   refine ⟨N₀,E₀,q₀,X₀,S₀,j₀,g₀,names,equality,eqv,classes,rinj,image,⟨gf,fun _ _ _ => inj⟩,rel,edges,?_,?_⟩
   · intro P U V pu
@@ -128,7 +128,7 @@ theorem Ra_nq_d.pullback_quotient_l (Z : M.Models ZF)
       (and_congr (eqClass.trans valEq).symm (((read pp pp .mark).trans (h.query pu' pu' ux ux .mark true)).symm)))
   refine (edges U V).trans ⟨?_,?_⟩
   · rintro ⟨_,_,P,_,O,_,pu,ov,h⟩
-    exact (edge_at pu ov).mpr h
+    balance [Iff.mpr, edge_at]
   · intro edge
     obtain_dep ⟨P,pu⟩ := (classes.range U).mp (fg.bound_l uu).1
     obtain_dep ⟨O,ov⟩ := (classes.range V).mp (fg.bound_l vv).1

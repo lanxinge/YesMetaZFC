@@ -69,7 +69,7 @@ theorem h_pair_container_l {ω ν S : M.Domain} (hw : M.IsOmega ω)
         obtain_dep ⟨a,ha,b,hb,code⟩ := (prod p).mp hp
         exact ws y (((kpair_union_l M code y).mp ⟨x,xp,hy⟩).elim (fun e => e.symm ▸ ha) (fun e => e.symm ▸ hb))
     · exact (wp y).mpr (.inl ((vu y).mpr (.inr ((un y).mpr ⟨x,hp,hy⟩))))
-  exact ⟨W,wt,infinite_union_two_l I Z hw inf (infinite_union_two_l I Z hw inf size uν vu) pν wp,ws,
+  exact ⟨W,wt,by balance [infinite_union_two_l] ,ws,
     fun p a b ha hb code => (wp p).mpr (.inr ((prod p).mpr ⟨a,ha,b,hb,code⟩))⟩
 
 /-- 实际笛卡尔积在极限遗传片段内。两侧传递闭包给出固定预算。 -/
@@ -109,10 +109,10 @@ theorem h_kpair_limit_l {ω θ H p a b : M.Domain} (hw : M.IsOmega ω)
 theorem h_union_limit_l {θ H A U : M.Domain} (lim : M.IsLimitOrdinal θ)
     (layer : H_d I θ H) (aH : M.mem A H) (isUnion : M.IsUnionOf U A) : M.mem U H := by
   obtain_dep ⟨T,ν,tc,νθ,size⟩ := (layer A).mp aH
-  refine (layer U).mpr (hmem_of_subset_l I Z lim tc.1 ?_ νθ size)
+  refine_balance [Iff.mpr, layer, hmem_of_subset_l, tc.1]
   intro x hx
   obtain_dep ⟨b,bA,xb⟩ := (isUnion x).mp hx
-  exact tc.1 b (tc.1 A tc.2.1 b bA) x xb
+  balance [tc.1 b, tc.1, tc.2.1]
 
 theorem h_pair_limit_l {ω θ H A B P : M.Domain} (hw : M.IsOmega ω)
     (lim : M.IsLimitOrdinal θ) (wθ : M.mem ω θ) (layer : H_d I θ H)

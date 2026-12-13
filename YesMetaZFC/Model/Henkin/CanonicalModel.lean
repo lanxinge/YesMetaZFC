@@ -209,7 +209,7 @@ private theorem app_mem_congr_prefix (result : Result background)
       (.app function (frame.fill right)) := by
   induction hArguments with
   | nil =>
-      exact result.equal_mem_refl (.app function (frame.fill .nil))
+      balance [result.equal_mem_refl]
   | @cons sort sorts left right lefts rights hHead hTail ih =>
       have hFirst :=
         app_replace_head result function frame lefts hHead

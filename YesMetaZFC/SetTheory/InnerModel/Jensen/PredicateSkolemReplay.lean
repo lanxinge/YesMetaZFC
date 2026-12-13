@@ -172,7 +172,7 @@ private theorem ra_sp_row0_exists_l (Z : M.Models ZF) {ω A B α β c C S L p P 
     obtain_dep ⟨T, tC, tr, rT, yT, qT, tT, dT, vT, hJ⟩ := enclose (b :: s :: List.ofFn v) (by
       intro x hx
       rcases List.mem_cons.mp hx with rfl | hx
-      · exact nat _ bw
+      · balance [nat]
       rcases List.mem_cons.mp hx with rfl | hx
       · exact sC
       obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hx

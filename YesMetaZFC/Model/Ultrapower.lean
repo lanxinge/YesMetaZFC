@@ -90,7 +90,6 @@ noncomputable def principal_iso_m (i : I) : Str_iso ℳ (structure_m ℳ (Filter
     refine Germ_l.induction_l (Filter.point_l i) (A := fun _ => ℳ.Carrier s)
       (P := fun a => Germ_l.class_l (Filter.point_l i) (fun _ => evaluation_m ℳ i s a) = a) a ?_
     intro f
-    apply (Germ_l.class_eq_l (Filter.point_l i) _ f).mpr
-    exact (Filter.point_mem_l i _).mpr rfl
+    balance [Iff.mpr, Germ_l.class_eq_l, Filter.point_mem_l, Eq.refl]
 
 end YesMetaZFC.Logic.FirstOrder.Ultrapower

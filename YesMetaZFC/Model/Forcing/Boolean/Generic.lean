@@ -76,7 +76,7 @@ theorem sup_mem_iff_l (𝔹 : CB_alg B) (U : Filter_l 𝔹.toBA_alg) (h : U.Prop
     · exact False.elim (U.not_neg_l h ha (U.upward hp hd))
     · exact ⟨i, U.upward hp hi⟩
   · rintro ⟨i, hi⟩
-    exact U.upward hi (𝔹.le_iSup f i)
+    balance [U.upward, 𝔹.le_iSup]
 
 /-- 无限合取只消费其否定各项的见证稠密集，不假设滤子具有无限交闭性。 -/
 theorem inf_mem_iff_l (𝔹 : CB_alg B) (U : Filter_l 𝔹.toBA_alg) (h : U.Proper_l)
@@ -87,7 +87,7 @@ theorem inf_mem_iff_l (𝔹 : CB_alg B) (U : Filter_l 𝔹.toBA_alg) (h : U.Prop
   · apply U.upward hp ((𝔹.le_iInf_iff f _).mpr fun i => ?_)
     have hn := 𝔹.neg_antitone (𝔹.le_iSup (fun j => 𝔹.neg (f j)) i)
     rw [𝔹.neg_neg] at hn
-    exact 𝔹.le_trans hd hn
+    balance [𝔹.le_trans]
   · exact False.elim (U.not_neg_l h (ha i) (U.upward hp hi))
 
 theorem meet_mem_iff_l {𝔹 : BA_alg B} (U : Filter_l 𝔹) (a b : B) :
@@ -110,7 +110,7 @@ theorem neg_mem_iff_l {𝔹 : BA_alg B} (U : Filter_l 𝔹) (h : U.Maximal_l) (a
 theorem join_mem_iff_l {𝔹 : BA_alg B} (U : Filter_l 𝔹) (h : U.Maximal_l) (a b : B) :
     U.mem (𝔹.join a b) ↔ U.mem a ∨ U.mem b := by
   rw [BA_alg.join, neg_mem_iff_l U h, meet_mem_iff_l, neg_mem_iff_l U h, neg_mem_iff_l U h]
-  exact Classical.not_and_iff_not_or_not.trans (or_congr Classical.not_not Classical.not_not)
+  balance [Classical.not_and_iff_not_or_not.trans, or_congr, Classical.not_not]
 
 theorem iff_mem_iff_l {𝔹 : BA_alg B} (U : Filter_l 𝔹) (h : U.Maximal_l) (a b : B) :
     U.mem (𝔹.iff a b) ↔ (U.mem a ↔ U.mem b) := by

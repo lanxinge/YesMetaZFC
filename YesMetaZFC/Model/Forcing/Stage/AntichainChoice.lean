@@ -89,7 +89,7 @@ theorem antichain_enum_l {B R z D α E : M.Domain} (O : Cond_order_d M B R z)
     rcases hα.wellOrder.linear.compare i ((rec.1.2.2 i).mpr ⟨a,ia⟩) j ((rec.1.2.2 j).mpr ⟨b,jb⟩) with eq | ij | ji
     · have eq := hZF.1.eq_of_same_members i j eq
       subst j
-      exact rec.1.2.1.2 i a b ia jb
+      balance [rec.1.2.1.2]
     · obtain_dep ⟨r,hr,rb⟩ := compat
       exact (incompatible ia jb az bz ij ⟨r,⟨hr.1,hr.2.1,rb⟩,hr.2.2⟩).elim
     · exact (incompatible jb ia bz az ji compat).elim

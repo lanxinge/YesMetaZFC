@@ -79,7 +79,7 @@ private theorem tag_l (hKP : M.Models KP) {i j : Nat} {c d t s a b t' s' x y : M
     (hx : KPair_d M c t' x) (hy : KPair_d M d s' y) (h : M.mem t' s') : i < j := by
   obtain ⟨rfl, _⟩ := kpair_injective_l M hx hc
   obtain ⟨rfl, _⟩ := kpair_injective_l M hy hd
-  exact (num_lt_iff_l hKP ht hs).mp h
+  balance [Iff.mp, num_lt_iff_l]
 
 theorem po_leaf_iff_l (hM : M.Models KPi) {A B c d a b : M.Domain}
     (hc : Pc_leaf_d A c a) (hd : Pc_leaf_d B d b) : Po_lt_d c d ↔ M.mem a b := by
@@ -114,11 +114,11 @@ theorem po_node_leaf_false_l (hKP : M.Models KP) {A B c d a x y z : M.Domain} {k
   obtain_dep ⟨T, h⟩ := po_unfold_l h
   rcases h with ⟨p, _, q, _, hp, _, _⟩ | ⟨t, _, s, _, p, _, q, _, hp, hq, h⟩ |
     ⟨l, p, _, q, _, r, _, u, _, v, _, w, _, _, hq, _⟩
-  · exact pc_leaf_node_false_l hKP hp hc
+  · balance [pc_leaf_node_false_l]
   · obtain_dep ⟨t', _, v, _, ht, _, he⟩ := hc
     obtain_dep ⟨s', _, hs, hf⟩ := hd
     balance [Nat.not_lt_zero, tag_l]
-  · exact pc_leaf_node_false_l hKP hd hq
+  · balance [pc_leaf_node_false_l]
 
 theorem po_node_iff_l (hM : M.Models KPi) {A B c d a b e x y z : M.Domain} {k l}
     (hc : Pc_node_d k A c a b e) (hd : Pc_node_d l B d x y z) :
@@ -272,9 +272,9 @@ theorem po_trans_l (hM : M.Models KPi) {c d e : M.Domain}
     rcases ps_valid_unfold_l hd with ⟨U, x, hd, _⟩ | ⟨U, l, x, y, z, hd, hx, hy, hz⟩ <;>
     rcases ps_valid_unfold_l he with ⟨V, p, he, hp⟩ | ⟨V, j, p, q, r, he, hp, hq, hr⟩
   · exact (po_leaf_iff_l hM hc he).mpr (hp.transitive x ((po_leaf_iff_l hM hd he).mp hde) a ((po_leaf_iff_l hM hc hd).mp hcd))
-  · exact po_leaf_node_l hM hc he
+  · balance [po_leaf_node_l]
   · exact (po_node_leaf_false_l hKP hd he hde).elim
-  · exact po_leaf_node_l hM hc he
+  · balance [po_leaf_node_l]
   · exact (po_node_leaf_false_l hKP hc hd hcd).elim
   · exact (po_node_leaf_false_l hKP hc hd hcd).elim
   · exact (po_node_leaf_false_l hKP hd he hde).elim
@@ -284,7 +284,7 @@ theorem po_trans_l (hM : M.Models KPi) {c d e : M.Domain}
     · exact Or.inl (Nat.lt_trans h g)
     · exact Or.inl h
     · exact Or.inl g
-    · exact Or.inr ⟨rfl, po_lex_trans_l (child ha hx hp) (child hb hy hq) (child hf hz hr) h g⟩
+    · exact Or.inr ⟨rfl, by balance [po_lex_trans_l, child]⟩
 
 theorem po_asymm_l (hM : M.Models KPi) {c d : M.Domain} (hc : Ps_valid_d c) (hd : Ps_valid_d d)
     (h : Po_lt_d c d) : ¬ Po_lt_d d c := fun g => po_irrefl_l hM hc (po_trans_l hM hc hd hc h g)

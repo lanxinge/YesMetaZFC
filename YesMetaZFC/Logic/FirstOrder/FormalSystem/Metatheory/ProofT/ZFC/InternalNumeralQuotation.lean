@@ -135,6 +135,6 @@ theorem quotation_exists_unique (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory
     ∃ output, mem 𝒩 output (w 𝒩) ∧ Graph 𝒩 input output ∧ ClosedTerm 𝒩 output ∧
       ∀ other, mem 𝒩 other (w 𝒩) → Graph 𝒩 input other → other = output := by
   obtain_dep ⟨output, hOutput, hGraph, hUnique⟩ := exists_unique h𝒩 hInput
-  exact ⟨output, hOutput, hGraph, graph_closedTerm h𝒩 hInput hOutput hGraph, hUnique⟩
+  exact ⟨output, hOutput, hGraph, by balance [graph_closedTerm] , hUnique⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceNumeralSyntax

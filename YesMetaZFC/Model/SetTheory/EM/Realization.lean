@@ -63,7 +63,7 @@ theorem et_quotient_exists_l (hZF : M.Models ZF) {D f X : M.Domain}
     (fun B hB => (hq.range B).mp hB) hf (by
       intro s t B x y hs ht hx hy
       obtain_dep ⟨z, hz, hz'⟩ := (kernel s t).mp ((hq.kernel_l hZF.1 eqv hs ht).mp rfl)
-      exact (single s x z hx hz).trans (single t z y hz' hy))
+      balance [Eq.trans, single, (single t z y hz' hy)])
   have vsingle := (fn0_function_l (ZF.modelsKP hZF) hv).1.2
   have repr B x (hx : Rd_entry_d B x v) : ∃ t, Rd_entry_d t B q ∧ Rd_entry_d t x f := by
     obtain_dep ⟨t, ht⟩ := (hq.range B).mp (hv.bound_l hx).1
@@ -73,7 +73,7 @@ theorem et_quotient_exists_l (hZF : M.Models ZF) {D f X : M.Domain}
   have inj B C x (hB : Rd_entry_d B x v) (hC : Rd_entry_d C x v) : B = C := by
     obtain_dep ⟨s, hs, hx⟩ := repr B x hB
     obtain_dep ⟨t, ht, hy⟩ := repr C x hC
-    exact (hq.kernel_l hZF.1 eqv hs ht).mpr ((kernel s t).mpr ⟨x, hx, hy⟩)
+    balance [Iff.mpr, hq.kernel_l, hZF.1, ((kernel s t).mpr ⟨x, hx, hy⟩)]
   let ψ : BinarySchema 2 := { code := closedₛ .existsE (.existsE
     (.conj (rd_entry_m (.bound 3) (.bound 1) (.bound 4))
       (.conj (rd_entry_m (.bound 2) .newest (.bound 4))

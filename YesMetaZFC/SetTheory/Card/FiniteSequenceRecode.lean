@@ -51,7 +51,7 @@ theorem Fseq_recode_d.subset_l {f X Y n p q r s : M.Domain}
     (pr : Fseq_recode_d I f p r) (qs : Fseq_recode_d I f q s) :
     M.MemberSubset p q ↔ M.MemberSubset r s := by
   constructor
-  · exact pr.mono_l I qs
+  · balance [pr.mono_l]
   · intro sub z hz
     obtain_dep ⟨i, x, c⟩ := fp.1.1 z hz
     have ix : M.PairMember I i x p := ⟨z, c, hz⟩

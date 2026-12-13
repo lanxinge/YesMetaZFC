@@ -105,7 +105,7 @@ theorem Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X : M.
     · rintro ⟨A, g', hA, ui, truth⟩
       have hg' := (hD g').mpr (ui.function_l I fn refs.2 hA)
       obtain_dep ⟨B, g'', hB, uj, truth⟩ := (ssat_exists_l I hZF hG hV hcu opu hg').mp truth
-      exact ⟨A, B, hA, hB, (body A g' B g'' hA hB ui uj).mp truth⟩
+      exact ⟨A, B, hA, hB, by balance [Iff.mp, body]⟩
     · rintro ⟨A, B, hA, hB, hBA, hBX⟩
       obtain_dep ⟨g', ui, fg⟩ := senv_update_exists_l I hZF fn refs.2 hA
       obtain_dep ⟨g'', uj, _⟩ := senv_update_exists_l I hZF fg refs.1 hB

@@ -74,7 +74,7 @@ theorem il_trace_recode_l {X R Y S π D E t u b P V H H' : M.Domain}
           exact (pr.value_l fb sx).symm.trans (pb.value_l fb sx)
         · exact iff_of_false (fun h => xD (bounds B' (incl B' BW) x h)) (fun h => xD (bounds B BQ x h)))
       exact eq ▸ BW
-  refine_pack ⟨Q,W,new,rel_ultra_pull_onto_l Z.1 fb onto bounds images preimages incl law old,trace',?_,?_⟩
+  refine_pack ⟨Q,W,new,by balance [rel_ultra_pull_onto_l Z.1] ,trace',?_,?_⟩
   · intro A AV
     obtain_dep ⟨B,BQ,p⟩ := images A (old.admissible A AV)
     exact ⟨B,(law B A BQ p).mpr AV,fun s x sx => p.value_l fb sx⟩

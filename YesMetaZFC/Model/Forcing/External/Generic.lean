@@ -36,7 +36,7 @@ theorem descending_le_l (s : Nat → P) (h : ∀ n, R.le (s (n+1)) (s n))
     {m n : Nat} (k : m ≤ n) : R.le (s n) (s m) := by
   induction k with
   | refl => exact R.le_refl _
-  | @step n _ ih => exact R.le_trans (h n) ih
+  | @step n _ ih => balance [R.le_trans, h]
 
 /-- 递降链的向上闭包；共同加强由两下标的最大值显式给出。 -/
 noncomputable def sequence_l (s : Nat → P) (h : ∀ n, R.le (s (n+1)) (s n)) : PO_filter R where

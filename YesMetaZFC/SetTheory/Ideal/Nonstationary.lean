@@ -56,7 +56,7 @@ theorem ns_ideal_of_power_l (sep : Sep_schema_d M) {κ P : M.Domain}
 
 theorem ns_ideal_exists_l (hZF : M.Models ZF) (κ : M.Domain) : ∃ J, Ns_ideal_d κ J := by
   obtain_dep ⟨P,hP⟩ := ZF.exists_powerSet hZF κ
-  exact ns_ideal_of_power_l (ZF.separates_l hZF) hP
+  balance [ns_ideal_of_power_l, ZF.separates_l]
 
 /-- 非平稳理想正是闭无界滤子的对偶理想。 -/
 theorem ns_dual_l (hZF : M.Models ZF) {κ F J : M.Domain}
@@ -80,7 +80,7 @@ theorem ns_pos_iff_stationary_l {κ J : M.Domain} (hJ : Ns_ideal_d κ J) (S : M.
     refine ⟨hS, fun hSJ => ?_⟩
     obtain_dep ⟨_, C, hC, hav⟩ := (hJ S).mp hSJ
     obtain_dep ⟨α, hαS, hαC⟩ := hst C hC
-    exact hav α hαS hαC
+    balance [hav]
 
 theorem ns_is_ideal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     (hZF : M.Models ZF) {ω κ J : M.Domain} (hω : M.IsOmega ω)
@@ -100,12 +100,12 @@ theorem ns_is_ideal_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
     refine ⟨U, (hJ U).mpr ⟨fun x hx => ((hU x).mp hx).elim (hAκ x) (hBκ x), C, hC,
       fun α hα hαC => ?_⟩, hU⟩
     rcases (hU α).mp hα with hαA | hαB
-    · exact hav₀ α hαA ((hCC α).mp hαC).1
-    · exact hav₁ α hαB ((hCC α).mp hαC).2
+    · balance [hav₀, ((hCC α).mp hαC).1]
+    · balance [hav₁, ((hCC α).mp hαC).2]
   · intro hκJ
     obtain_dep ⟨_, C, hC, hav⟩ := (hJ κ).mp hκJ
     obtain_dep ⟨α, hακ, hαC⟩ := (oc_stationary_self_l hκ.isLimitOrdinal).2 C hC
-    exact hav α hακ hαC
+    balance [hav]
 
 theorem ns_nonprincipal_l (hKP : M.Models KP) {κ J : M.Domain}
     (hκ : M.IsLimitOrdinal κ) (hJ : Ns_ideal_d κ J) : Id_nonprincipal_d κ J := by
@@ -114,7 +114,7 @@ theorem ns_nonprincipal_l (hKP : M.Models KP) {κ J : M.Domain}
   obtain_dep ⟨C, hC, spec⟩ := oc_tail_club_l hKP hκ hxκ
   refine ⟨s, (hJ s).mpr ⟨fun y hy => (hs y).mp hy ▸ hxκ, C, hC, fun α hαs hαC => ?_⟩, hs⟩
   have h1 := ((hs α).mp hαs).symm ▸ hαC
-  exact KP.mem_irrefl_d hKP x ((spec x).mp h1).2
+  balance [KP.mem_irrefl_d, ((spec x).mp h1).2]
 
 theorem ns_bounded_l (hKP : M.Models KP) {κ J : M.Domain}
     (hκ : M.IsLimitOrdinal κ) (hJ : Ns_ideal_d κ J) : Id_bounded_d κ J := by
@@ -122,7 +122,7 @@ theorem ns_bounded_l (hKP : M.Models KP) {κ J : M.Domain}
   obtain_dep ⟨C, hC, spec⟩ := oc_tail_club_l hKP hκ hακ
   refine (hJ α).mpr ⟨hκ.1.transitive α hακ, C, hC, fun β hβα hβC => ?_⟩
   have hαβ := ((spec β).mp hβC).2
-  exact KP.mem_irrefl_d hKP α ((hκ.1.mem hακ).transitive β hβα α hαβ)
+  balance [KP.mem_irrefl_d, ((hκ.1.mem hακ).transitive β hβα α hαβ)]
 
 end PureZF
 
@@ -173,7 +173,7 @@ theorem ns_complete_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
   obtain_dep ⟨_, i, A, hiδ, hiA, hxA⟩ := (specB x).mp hxB
   obtain_dep ⟨Ci, _, hiCi⟩ := hG0.2.1 i hiδ
   have ⟨_, A', hiA', hav⟩ := (hφ i Ci).mp (hGsat i Ci hiCi)
-  have hAA' : A = A' := hF.2.2 i hiδ A (hF.bound_l hiA).2 A' (hF.bound_l hiA').2 hiA hiA'
+  have hAA' : A = A' := by balance [hF.2.2, (hF.bound_l hiA).2, (hF.bound_l hiA').2]
   exact hav x (hAA' ▸ hxA) (((specC x).mp hxC).2 i Ci hiCi)
 
 /-- ZFC 中非平稳理想对 κ-对角并封闭。 -/
@@ -209,7 +209,7 @@ theorem ns_diag_union_mem_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretat
   have hξκ := hκ.isCardinal.1.transitive α hακ ξ hξα
   obtain_dep ⟨Cξ, _, hξCξ⟩ := hG0.2.1 ξ hξκ
   have ⟨_, A', hξA', hav⟩ := (hφ ξ Cξ).mp (hGsat ξ Cξ hξCξ)
-  have hAA' : A = A' := hF.2.2 ξ hξκ A (hF.bound_l hξA).2 A' (hF.bound_l hξA').2 hξA hξA'
+  have hAA' : A = A' := by balance [hF.2.2, (hF.bound_l hξA).2, (hF.bound_l hξA').2]
   exact hav α (hAA' ▸ hαA) (((specC α).mp hαC).2 ξ Cξ hξα hξCξ)
 
 /-- Fodor 引理：非平稳理想在正则不可数基数上正规。 -/
@@ -280,9 +280,9 @@ theorem ns_omega_one_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
     ⟨ZF.omega_cardinal_l I hZF hω, ZF.exists_inclusionInjection hZF I (fun _ h => h)⟩
   have hκReg := ZFC.hartogs_regular_l I hZFC hω hωInf hκ
   obtain_dep ⟨J, hJ⟩ := ns_ideal_exists_l hZF κ
-  exact_pack ⟨ω, κ, J, hω, hκ, hωκ, hκReg, hJ, ns_is_ideal_l I hZF hω hωκ hκReg hJ,
+  exact_pack ⟨ω, κ, J, hω, hκ, hωκ, hκReg, hJ, by balance [ns_is_ideal_l] ,
     ns_nonprincipal_l hKP hκReg.isLimitOrdinal hJ, ns_bounded_l hKP hκReg.isLimitOrdinal hJ,
-    ns_complete_l I hZFC hω hωκ hκReg hJ, ns_normal_l I hZFC hω hωκ hκReg hJ⟩
+    by balance [ns_complete_l] , by balance [ns_normal_l]⟩
 
 end ZFC
 

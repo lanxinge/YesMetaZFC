@@ -101,6 +101,6 @@ theorem rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j : M.Domain}
       ⟨fun i => ⟨b i, ((hE e).mp he).output_mem_of_pairMember (hwb i)⟩, fun _ => d⟩
     have hη i : Rd_entry_d s (η.bound i).val (g i) := (decode i s x (η.bound i).val hsx).mpr
       ((assign.value_l I ext fa.1 ((hE e).mp he).1 (hωw i) (params i)).mp (hwb i))
-    exact ⟨e, he, assign, (point e he s x hsx assign η hη).mpr (holds s hs η hη)⟩
+    exact ⟨e, he, assign, by balance [Iff.mpr, point, holds]⟩
 
 end YesMetaZFC.SetTheory.Internal

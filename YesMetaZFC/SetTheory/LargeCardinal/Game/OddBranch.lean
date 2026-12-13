@@ -146,8 +146,8 @@ theorem Tg_context_d.continue_seed_l {B T w z r c d π σ C₀ L W : M.Domain}
   obtain_dep ⟨_, _, _, _, _, _, language, _, elastic, _⟩ := data
   let f : Fin 10 → Term 54 := fun i => [.bound 16, .bound 15, .bound 24, .bound 14, .bound 13,
     .bound 12, .bound 6, .bound 5, .bound 4, .bound 3].get i
-  have language : Formula.satisfies (Definitional.Env.substitute ρ f) ee_language0_m :=
-    (Formula.satisfies_bind ρ f ee_language0_m).mp language
+  have language : Formula.satisfies (Definitional.Env.substitute ρ f) ee_language0_m := by
+    balance [Iff.mp, Formula.satisfies_bind]
   obtain_dep ⟨_, _, nd', θ, same, language⟩ := context.language_peer_l hZF nc _ current owner source numbers rootExt mb mx my
     j k iC iD hW rank hW' rank' hL hwW hτW hWD hw language
   have θω : θ.bound 0 = ι.bound 0 := Subtype.ext ((same 0).trans (hw.trans hw'.symm))
@@ -705,11 +705,11 @@ theorem Tg_run_next_d.keep_l {ω c o C γ Z A : M.Domain} {v w : Fin 64 → M.Do
   have keep (a : Fin 5) : M.MemberSubset (v ⟨8+a.val, by omega⟩) (w ⟨8+a.val, by omega⟩) := by
     refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun i => Fin.elim0 i))))) a <;>
       intro x hx
-    · exact cols'.1 x (cols.1 x hx)
-    · exact cols'.2.1 x (cols.2.1 x hx)
-    · exact cols'.2.2.1 x (cols.2.2.1 x hx)
-    · exact cols'.2.2.2.1 x (cols.2.2.2.1 x hx)
-    · exact cols'.2.2.2.2 x (cols.2.2.2.2 x hx)
+    · balance [cols'.1, cols.1]
+    · balance [cols'.2.1, cols.2.1]
+    · balance [cols'.2.2.1, cols.2.2.1]
+    · balance [cols'.2.2.2.1, cols.2.2.2.1]
+    · balance [cols'.2.2.2.2, cols.2.2.2.2]
   refine ⟨fun x hx => sub e'.1 x (sub e.1 x hx),
     fun i j hj => (order' i j (sub e.1 j hj)).trans (order i j hj),
     fun a => Fin.lastCases past (fun i => keep i) a, ?_⟩
@@ -1007,7 +1007,7 @@ theorem Tg_sequence_d.odd_tail_l {ω c o C γ Z A D f B b : M.Domain} {U : Fin 6
     have order := branch.forward_l tree.tree.diagram.order hz hy (Or.inr zy)
     have yn : ¬ M.mem y B := fun h => not_even (even_branch.down z y order h)
     have yo : ¬ M.mem y (v₀ 6) := fun h => outside ((hw.members_areOrdinals (ZF.modelsKP hZF) _ ha).transitive y h z zy)
-    refine ⟨h.late_odd_l hZF tree columns even empty first code₀ (branch.subset y hy) yo yn, ?_⟩
+    refine ⟨by balance [h.late_odd_l, branch.subset] , ?_⟩
     intro k pred
     have zk : Rd_entry_d z k (U 0) := ((pred.2 z).mp order).elim
       (fun eq => (ir y (eq ▸ zy)).elim) id

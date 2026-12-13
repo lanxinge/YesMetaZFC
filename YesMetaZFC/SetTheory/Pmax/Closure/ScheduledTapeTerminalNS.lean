@@ -139,7 +139,7 @@ theorem Cl_scheduled_endpoint_d.ideal_trace_l {ω Ω z E P S F T Q G H As L a F'
       · exact (no ((spec b).mpr (.inr (K.1.eq_of_same_members a b eq ▸ aβ)))).elim
       · exact ab
       · exact (no ((spec b).mpr (.inr ((lim.1.mem βΩ).transitive a aβ b ba)))).elim
-    exact tail ia bC a_b
+    balance [tail]
   apply co_ns_trace0_iff_l.mpr
   intro B
   constructor

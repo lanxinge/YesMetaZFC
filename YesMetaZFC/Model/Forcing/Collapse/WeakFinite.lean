@@ -140,8 +140,8 @@ omit hw space order in
 theorem image_fn0_weak_l {N : Structure.{v}} (ext : Extensional N)
     (e : M.Domain → N.Domain) (ei : Function.Injective e)
     (full : ∀ a x, N.mem x (e a) ↔ ∃ b, M.mem b a ∧ e b = x)
-    {n X p : M.Domain} (fn : Fn0_d n X p) : Fn0_d (e n) (e X) (e p) :=
-  (image_fn0_weak_iff_l kp ext e ei full).mp fn
+    {n X p : M.Domain} (fn : Fn0_d n X p) : Fn0_d (e n) (e X) (e p) := by
+  balance [Iff.mp, image_fn0_weak_iff_l]
 
 omit hw space order in
 /-- 外部良基的自然数层上，每张背景有限函数图都有精确的地面图。 -/
@@ -198,7 +198,7 @@ theorem image_fseq_weak_l {N : Structure.{v}} (ext : Extensional N) (wf : _root_
   · intro hf
     obtain ⟨p,hp,rfl⟩ := (full B f).mp hf
     obtain_dep ⟨n,nw,fn⟩ := (hspace p).mp hp
-    exact ⟨e n,mem.mpr nw,image_fn0_weak_l kp ext e ei full (fn0_of_function_l kp fn)⟩
+    exact ⟨e n,mem.mpr nw,by balance [image_fn0_weak_l, fn0_of_function_l]⟩
   · rintro ⟨n,nw,fn⟩
     obtain ⟨i,iw,rfl⟩ := (full ω n).mp nw
     obtain_dep ⟨p,pp,eq⟩ := image_finite_function_weak_pull_l kp ext wf e ei full hω iw fn

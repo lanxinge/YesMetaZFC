@@ -55,7 +55,7 @@ theorem nm_fully_jonsson_l {ω κ U : M.Domain} (hω : M.IsOmega ω) (hωκ : M.
     mh_stationary_initial_l I hZFC hω infiniteμ model.1 subBH sizeB subXH (fun a ha => by
       obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection hZF I (stationary.2.1 a ha)
       obtain_dep ⟨g,hg⟩ := sizeX
-      exact ZF.exists_compositionInjection hZF I hf hg) stationary
+      balance [ZF.exists_compositionInjection hZF]) stationary
   have base : Mc_hull_d I ω κ c H R W X₀ X₀ :=
     ⟨fun _ h => h, d₀, S₀, μ, sub₀, elem₀, hμ, size₀, fun _ => Iff.rfl⟩
   -- 每个后继实际增加一个序数，极限取并；大小结论来自链的严格递增选择图。

@@ -44,7 +44,7 @@ private theorem ra_s1_full_cut_l (Z : M.Models ZF) {ω c X A R δ : M.Domain} (h
   obtain_dep ⟨g, hg, gg⟩ := senv_update_exists_l I Z ff heω (sub x hx)
   have p := (hg.2 e x).mpr (.inl ⟨rfl, rfl⟩)
   have t := (sb_at_eq_l I Z hF hH eq hE ((hE g).mpr gg) p p).mpr rfl
-  exact ⟨hx, (ssk_wit_decode_l I Z.1 heω fe hf hg).mpr ((satisfies_decode_l I Z.1 h.1 b.1 hE).mpr t)⟩
+  exact ⟨hx, by balance [Iff.mpr, ssk_wit_decode_l, Z.1, satisfies_decode_l, h.1, b.1]⟩
 
 /-- 第一投影是原载体的序数截面内最小的 Σ₁ 分离失败点，允许等于截面的高度。 -/
 theorem ra_pr1_exists_l (Z : M.Models ZF) {ω c X A R : M.Domain} (hw : M.IsOmega ω)

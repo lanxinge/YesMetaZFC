@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.Balance
 /-!
 # 简单类型高阶签名
 高阶自动化不修改已经稳定的一阶签名，而是在基础 sort 上自由生成箭头 sort。

@@ -71,8 +71,8 @@ private theorem Nr_atom.key_sat_l (ext : Extensional M) {n d} (b : Nr_atom n)
     (ρ : Env M d) (v : Fin (n+1) → Term d) (q : Term d) :
     Formula.satisfies ρ (b.key_m v q) ↔ b.key_d (fun i => (v i).eval ρ) (q.eval ρ) := by
   cases b with
-  | dom i => exact Formula.satisfies_extensionalEq_iff_eq ext ..
-  | edge i j => exact kpair0_sat_l ext ..
+  | dom i => balance [Formula.satisfies_extensionalEq_iff_eq]
+  | edge i j => balance [kpair0_sat_l]
 
 private noncomputable def nr_atom_task_m {n} (b : Nr_atom n) : Formula 1 5 :=
   let v (i : Fin (n+1)) : Term (5+(n+1)) := .bound ⟨i.val,by omega⟩
@@ -164,6 +164,6 @@ theorem nr_atom_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M p
       exact h u ((task u).mpr ⟨pX,rfl,e,ep,eq⟩)
     · intro h u hu
       obtain_dep ⟨_,_,e,ep,eq⟩ := (task u).mp hu
-      balance [h e, u]
+      balance [h]
 
 end YesMetaZFC.SetTheory.Internal

@@ -95,6 +95,6 @@ theorem hb_model_zfc_l (hZF : M.Models ZF) (A : M.Domain) : (hb_model_l hZF A).M
   refine ⟨(hb_model_zf_l hZF A).1, fun s hs => ?_⟩
   cases hs with
   | zf hs => exact (hb_model_zf_l hZF A).2 s hs
-  | choice => exact hb_model_choice_l hZF A
+  | choice => balance [hb_model_choice_l]
 
 end YesMetaZFC.SetTheory.InnerModel

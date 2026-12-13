@@ -100,7 +100,7 @@ theorem Td_fiber_product_d.tag_section_l
     obtain_dep ⟨q,fq,bq⟩ := ZF.fseq_compose_l I Z map (fn0_function_l kp fb)
     obtain_dep ⟨_,q',q'D,bq'⟩ := (pull b).mp bT
     have qD := bq'.unique_l I Z.1 bq ▸ q'D
-    exact (inverse a).mpr ⟨aY,v,(value v).mpr ⟨vX,q,qD,fn0_of_function_l kp fq,td_zip_associated_l Z law fb xt bw vt bq⟩,av⟩
+    exact (inverse a).mpr ⟨aY,v,(value v).mpr ⟨vX,q,qD,fn0_of_function_l kp fq,by balance [td_zip_associated_l]⟩,av⟩
   exact ⟨X,E,xspace,(push.member_l Z.1 (fun v h => ((value v).mp h).1) inverse).mpr
     (ultra.1.2.2.1 R R' rU sub (fun a h => ((inverse a).mp h).1)),value⟩
 

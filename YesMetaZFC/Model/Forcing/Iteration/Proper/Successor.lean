@@ -87,7 +87,7 @@ theorem row_step_master_l {B R e A T W p μ v}
   have hxq : Row_code_d M α t x q := ⟨p, s, hxp, hq⟩
   exact_pack ⟨s, q, hsN, hq, (k.conditions q).mpr ⟨x, hx, hxq⟩,
     ⟨(h.rows p hm.1).graph, row_append_prefix_l (KP.mem_irrefl_d (ZF.modelsKP hZF) α) (h.rows p hm.1) hq⟩,
-    row_repr_master_l hZFC hω hχ hωχ hH hJ hSub hElem hαN htN hCN hDN hStep h.rows k hxM hxq, hsv⟩
+    by balance [row_repr_master_l, h.rows] , hsv⟩
 
 /-- 在指定的主前缀 p 上选择后继主加强，同时低于原坐标条件；无需再次加强 p。 -/
 theorem row_step_lower_master_l {B R e A T W r a u p μ}
@@ -121,7 +121,7 @@ theorem row_step_lower_master_l {B R e A T W r a u p μ}
   exact_pack ⟨s, q, ⟨W, hs, hStep.closed⟩, hq, (k.conditions q).mpr ⟨y, hy, hyq⟩,
     (k.relation q r).mpr ⟨y, x, hy, hx, hyq, ⟨a, u, hxa, har⟩, hyx⟩,
     ⟨(h.rows p hm.1).graph, row_append_prefix_l hα (h.rows p hm.1) hq⟩,
-    row_repr_master_l hZFC hω hχ hωχ hH hJ hSub hElem hαN htN hCN hDN hStep h.rows k hyM hyq, hsF⟩
+    by balance [row_repr_master_l, h.rows] , hsF⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Master
@@ -192,7 +192,7 @@ theorem row_step_proper_name_l {ω χ H c J' d N K δ F G e w v α B R A T t W C
   have hxq : Row_code_d M α t x q := ⟨p, s, hxp, hq⟩
   exact_pack ⟨s, q, hs, hq, (k.conditions q).mpr ⟨x, hx, hxq⟩,
     ⟨(h.rows p hm.1).graph, row_append_prefix_l (KP.mem_irrefl_d (ZF.modelsKP hZF) α) (h.rows p hm.1) hq⟩,
-    row_repr_master_l hZFC hω hχ hωχ hH hRel hSub hElem hαN htN hCN hDN hStep h.rows k hxM hxq,
+    by balance [row_repr_master_l, h.rows] ,
     row_select_below_l hZF h hStep k hPr.2.1 hu hs hm.1 hsu hsel⟩
 
 /-- 对 N 内旧条件，指定的 N 主前缀一次延长为后继 N 主加强，不另加主加强存在假设。 -/

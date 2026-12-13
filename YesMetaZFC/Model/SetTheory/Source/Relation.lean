@@ -97,7 +97,7 @@ theorem sc_insert_enumeration_l {ω c Z R κ A f x : M.Domain} (hω : M.IsOmega 
     · exact he
   have output i j m (h : shift i m) (k : shift j m) : i = j := by
     rcases h with ⟨hm, hs⟩ | ⟨hm, hi⟩ <;> rcases k with ⟨hn, ht⟩ | ⟨hn, hj⟩
-    · exact Structure.SuccessorOf.eq hZF.1 hs ht
+    · balance [Structure.SuccessorOf.eq hZF.1]
     · exact (hn hm).elim
     · exact (hm hn).elim
     · exact hi.trans hj.symm
@@ -139,7 +139,7 @@ theorem sc_insert_enumeration_l {ω c Z R κ A f x : M.Domain} (hω : M.IsOmega 
       exact .disj (.conj (.atom ..) (.atom ..)) (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.disj (.conj (.mem _ _) (KP.succ0_delta_l ..)) (.conj (.neg (.mem _ _)) (.atom ..)))))) ρ
     (Fin.cases hf (Fin.cases hωZ (Fin.cases hx (Fin.cases (hZ ω hωZ z hzω) (fun _ => hκZ))))) hκZ hB total
-  refine_pack ⟨B, g, hB, hg, insert, ⟨fn0_function_l (ZF.modelsKP hZF) fn, ?_⟩, fun y hy => ?_⟩
+  refine_pack ⟨B, g, hB, hg, insert, ⟨by balance [fn0_function_l] , ?_⟩, fun y hy => ?_⟩
   · intro i j y hi hj
     rcases (read i y).mp (select i y hi) with ⟨hi0, rfl⟩ | ⟨m, _, hmy, hs⟩ <;>
       rcases (read j _).mp (select j _ hj) with ⟨hj0, he⟩ | ⟨n, _, hny, ht⟩

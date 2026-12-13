@@ -29,12 +29,12 @@ theorem KPi.models_iff_l : M.Models KPi ↔ M.Models KP ∧ Mem_ind_d M := by
   · rintro ⟨h, hi⟩
     refine ⟨h.1, fun s hs => ?_⟩
     cases hs with
-    | kp hs => exact h.2 s hs
+    | kp hs => balance [h.2]
     | induction φ =>
       intro f
       apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.mi_core_m φ)).mpr
       intro b
-      exact (mi_core_sat_l φ ⟨b, f⟩).mpr (hi φ ⟨b, f⟩)
+      balance [Iff.mpr, mi_core_sat_l, (hi φ ⟨b, f⟩)]
 
 /-- 归纳句作为原 Hilbert 推导核的理论公理使用。 -/
 theorem KPi.induction_d {n} (φ : UnarySchema n) :

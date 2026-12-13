@@ -66,8 +66,7 @@ theorem not_regular {ℳ : Structure.{u}}
     ¬ ℳ.IsRegularCardinal 𝕀 κ := by
   intro hRegular
   rcases hSingular.2 with ⟨cf, hcfκ, hCofinality⟩
-  have hEq : cf = κ := by
-    exact IsCofinality.eq hCofinality hRegular
+  have hEq : cf = κ := by balance [IsCofinality.eq hCofinality]
   subst cf
   balance [hRegular.isCardinal.1.wellOrder.linear.irrefl]
 end IsSingularCardinal

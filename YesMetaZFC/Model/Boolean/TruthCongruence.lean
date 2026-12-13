@@ -15,8 +15,8 @@ noncomputable def Agree (c a b : B) : Prop := 𝔹.le (𝔹.meet c a) b ∧ 𝔹
 
 theorem agree_refl (c a : B) : 𝔹.Agree c a a := ⟨𝔹.meet_le_right _ _, 𝔹.meet_le_right _ _⟩
 
-theorem agree_cut {c a b : B} (h : 𝔹.Agree c a b) : 𝔹.meet c a = 𝔹.meet c b :=
-  𝔹.le_antisymm (𝔹.le_meet (𝔹.meet_le_left _ _) h.1) (𝔹.le_meet (𝔹.meet_le_left _ _) h.2)
+theorem agree_cut {c a b : B} (h : 𝔹.Agree c a b) : 𝔹.meet c a = 𝔹.meet c b := by
+  balance [𝔹.le_antisymm, 𝔹.le_meet, 𝔹.meet_le_left, h.1, h.2]
 
 theorem agree_mono {c d a b : B} (h : 𝔹.le c d) (k : 𝔹.Agree d a b) : 𝔹.Agree c a b :=
   ⟨𝔹.le_trans (𝔹.meet_mono h (𝔹.le_refl _)) k.1, 𝔹.le_trans (𝔹.meet_mono h (𝔹.le_refl _)) k.2⟩

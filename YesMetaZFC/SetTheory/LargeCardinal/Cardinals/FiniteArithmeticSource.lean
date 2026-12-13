@@ -89,7 +89,7 @@ theorem fs_add_l (a b x : (N).Domain) (ha : M.mem a.val ω) (hb : M.mem b.val ω
   constructor
   · rintro ⟨f,hf,hx⟩
     have hf := (fs_add_recursion_l hZF hw fs nc a f b hb).mp hf
-    exact ⟨f.val,hf,(fs_add_step_l hZF hw fs nc a f x b hb hf.1).mp hx⟩
+    exact ⟨f.val,hf,by balance [Iff.mp, fs_add_step_l, hf.1]⟩
   · rintro ⟨f,hf,hx⟩
     have range {i y} (iy : Rd_entry_d i y f) : M.mem y ω := by
       have hi := (hf.1.2.2 i).mpr ⟨y,iy⟩
@@ -97,7 +97,7 @@ theorem fs_add_l (a b x : (N).Domain) (ha : M.mem a.val ω) (hb : M.mem b.val ω
     have ff : M.IsSetFunctionFromTo I f b.val ω := ⟨hf.1.2.1,hf.1.2.2,
       fun i hi => (hf.1.2.2 i).mp hi |>.imp fun y hy => ⟨range hy,hy⟩⟩
     let f' : (N).Domain := ⟨f,fs.functions b.val ω f hb (fs.transitive ω fs.omega_mem) (fn0_of_function_l (ZF.modelsKP hZF) ff)⟩
-    exact ⟨f',(fs_add_recursion_l hZF hw fs nc a f' b hb).mpr hf,(fs_add_step_l hZF hw fs nc a f' x b hb hf.1).mpr hx⟩
+    exact ⟨f',by balance [Iff.mpr, fs_add_recursion_l] ,by balance [Iff.mpr, fs_add_step_l, hf.1]⟩
 
 theorem fs_even_l (w n : (N).Domain) (hw' : w.val = ω) :
     Gm_even_d J w n ↔ Gm_even_d I ω n.val := by
@@ -106,6 +106,6 @@ theorem fs_even_l (w n : (N).Domain) (hw' : w.val = ω) :
     exact ⟨k.val,hw' ▸ hk,(fs_add_l hZF hw fs nc k k n (hw' ▸ hk) (hw' ▸ hk)).mp sum⟩
   · rintro ⟨k,hk,sum⟩
     let k' : (N).Domain := ⟨k,fs.transitive ω fs.omega_mem k hk⟩
-    exact ⟨k',(show M.mem k w.val from hw'.symm ▸ hk),(fs_add_l hZF hw fs nc k' k' n hk hk).mpr sum⟩
+    exact ⟨k',(show M.mem k w.val from hw'.symm ▸ hk),by balance [Iff.mpr, fs_add_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

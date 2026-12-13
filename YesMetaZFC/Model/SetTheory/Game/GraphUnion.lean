@@ -67,7 +67,7 @@ theorem tg_graph_union_l {ω N L G : M.Domain} (hw : M.IsOmega ω) (nt : M.Trans
     refine ⟨fun p hp => ?_, fun x y z hy hz => ?_⟩
     · obtain_dep ⟨i, g, hg, hp⟩ := (union p).mp hp
       obtain_dep ⟨_, _, fn⟩ := graph i g hg
-      exact fn.1.1 p hp
+      balance [fn.1.1]
     · obtain_dep ⟨i, g, hg, hy⟩ := pull hy
       obtain_dep ⟨j, h, hh, hz⟩ := pull hz
       obtain_dep ⟨_, _, gp⟩ := graph i g hg
@@ -90,7 +90,7 @@ theorem tg_graph_union_l {ω N L G : M.Domain} (hw : M.IsOmega ω) (nt : M.Trans
   have domain : M.IsDomainOf I ω f := fun i => ⟨fun hi => (total i hi).imp fun _ h => h.2, fun ⟨x, hx⟩ => by
     obtain_dep ⟨j, g, hg, hx⟩ := pull hx
     obtain_dep ⟨n, hn, fn⟩ := graph j g hg
-    exact hw.transitive (ZF.modelsKP hZF) n hn i ((fn.2 i).mpr ⟨x, hx⟩)⟩
+    balance [hw.transitive, (ZF.modelsKP hZF), ((fn.2 i).mpr ⟨x, hx⟩)]⟩
   refine ⟨f, fn0_of_function_l (ZF.modelsKP hZF) ⟨function, domain, total⟩, union, ?_⟩
   intro i n g hn hg
   have fg := finite i n g hn hg

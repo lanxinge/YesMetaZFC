@@ -175,7 +175,7 @@ theorem Tg_root_cut_d.canonical_l {c X R w γ B a D A : M.Domain}
   obtain_dep ⟨U,rank⟩ := ZF.v_exists_l I hZF ordinal
   have haU := tg_vr_upper_l hZF trans cut.rank.2.1 relative rank a ((source.2 a B).mp cut.alphabet).2.2
   obtain ⟨ρ,rk⟩ := ZF.rk_exists_l I hZF a
-  exact ⟨cut.letters_eq_l (ZF.modelsKP hZF) source trans,ordinal,ρ,rk,(ZF.rk_mem_l I hZF rk rank).mp haU⟩
+  exact ⟨by balance [cut.letters_eq_l] ,ordinal,ρ,rk,by balance [Iff.mp, ZF.rk_mem_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -318,7 +318,7 @@ theorem Tg_raw_iteration_run_d.root_fixed_l
   have root : Rd_entry_d o c (U 1) := by
     obtain_dep ⟨p,pair,hp⟩ := state.root_node
     exact ⟨p,pair,(u.columns 1 p).mpr ⟨v,e,s,hs,code,hp⟩⟩
-  apply cone.fixed_l hZF u.tree.omega u.tree.diagram wf.1 root source.1 target nt
+  refine_balance [cone.fixed_l hZF u.tree.omega, u.tree.diagram, wf.1, source.1]
   intro i hi
   obtain_dep ⟨k,hk,ik,m,p,t,entry,pair⟩ := cofinal i (wf.1.subset i hi)
   obtain_dep ⟨q,qp,hq⟩ := entry
@@ -435,7 +435,7 @@ theorem tg_ill_strategy_l {ω c X R : M.Domain}
   have produce a (ha : M.mem a A) : ∃ σ, Fn0_d J A σ ∧
       ∀ f, Fn0_d ω A f → Gm_follows_d I false ω σ f → Tg_gp_d hZF ω o c A Y F S f := by
     obtain_dep ⟨σ,fn,_⟩ := ZF.exists_constantFunction hZF I (source := J) ha
-    exact ⟨σ,fn0_of_function_l (ZF.modelsKP hZF) fn,
+    exact ⟨σ,by balance [fn0_of_function_l] ,
       fun _ _ _ => tg_ill_projection_l hZF hw model ill empty⟩
   obtain_dep ⟨σ,strategy,property⟩ := gm_ii_strategy_l hZF hw space produce
   exact_pack ⟨o,J,σ,empty,space,strategy,property⟩
@@ -719,7 +719,7 @@ theorem Tg_game_d.normalize_strategy_l
     have moved := (elementary (fseq_space_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest)
       (by simp -implicitDefEqProofs) ξ).mp
       ((fseq_space_sat_l Kp (ZFC.models_zf_l ground).1 ξ (.bound 2) (.bound 1) .newest).mpr space)
-    exact (fseq_space_sat_l Kp' (ZFC.models_zf_l ground').1 (image_env_l e ξ) (.bound 2) (.bound 1) .newest).mp moved
+    balance [Iff.mp _ moved, fseq_space_sat_l, (ZFC.models_zf_l ground').1]
   let ζ : Env source 2 := ⟨Fin.cases p.S (fun _ => T),fun _ => p.ω⟩
   have closed' : Tree_d (M := dest) (e T) q.S := (tree_sat_l (image_env_l e ζ) (.bound 1) .newest).mp
     ((elementary (tree_m (.bound 1) .newest) (by simp -implicitDefEqProofs) ζ).mp
@@ -852,6 +852,6 @@ theorem Tg_game_d.normal_strategy_wf_projection_l
     Tg_game_d.normal_strategy_l hZFC hΩ certificate normal game woodin win space closed
   refine_pack ⟨Aext, o, J, σ₀, domain, empty, space', strategy, ?_⟩
   intro f input played
-  balance [Tg_gp_d.wf_projection_l, ZFC.models_zf_l, follows]
+  balance [Tg_gp_d.wf_projection_l, follows]
 
 end YesMetaZFC.SetTheory.LargeCardinal

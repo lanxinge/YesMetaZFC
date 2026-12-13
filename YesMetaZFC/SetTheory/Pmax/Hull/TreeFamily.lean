@@ -48,7 +48,7 @@ theorem mh_tree_family_hull_l {ω χ H c R W P Q F U_t A C S σ μ ν k : M.Doma
   have lH : M.MemberSubset L H := by
     intro f fl
     obtain_dep ⟨n,nw,ff⟩ := (ls f).mp fl
-    exact ZFC.h_function_l CM hw reg wχ hH (tr ω wH n nw) (ff.mono_target_l I (tr ω wH))
+    balance [ZFC.h_function_l, (tr ω wH n nw), (ff.mono_target_l I (tr ω wH))]
   obtain_dep ⟨D,df,read⟩ := ZF.finite_params_l I Z hw (fun i : Fin 4 => [ω,P,Q,C].get i)
   have dH : M.MemberSubset D H := by
     intro x dx

@@ -65,7 +65,7 @@ theorem po_pair_bound_l {T p a b : M.Domain} (ht : M.TransitiveSet T) (hp : M.me
     (h : KPair_d M p a b) : M.mem a T ∧ M.mem b T := by
   have lift z (hz : z = a ∨ z = b) : M.mem z T := by
     obtain_dep ⟨s, hs, hz⟩ := (kpair_union_l M h z).mpr hz
-    exact ht s (ht p hp s hs) z hz
+    balance [ht s, ht]
   exact ⟨lift a (Or.inl rfl), lift b (Or.inr rfl)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

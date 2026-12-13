@@ -99,7 +99,7 @@ theorem fixed (hℳ : Theory.Models ℳ theory)
     balance [hState, hMono, hLeast]
   obtain ⟨step,hStep⟩ := PureSeparation.exists_subset hℳ body (.cons output args) ambient
   have hStepMember (element : Carrier ℳ) : membership ℳ element step ↔ Holds body args output element :=
-    (hStep element).trans ⟨And.right,fun h => ⟨hBound output element h,h⟩⟩
+    (hStep element).trans ⟨And.right,fun h => ⟨by balance [hBound] ,h⟩⟩
   have hStepSubset : ∀ element, membership ℳ element step → membership ℳ element output :=
     fun element hElement => hClosed element ((hStepMember element).mp hElement)
   have hStepClosed : Closed body args step :=

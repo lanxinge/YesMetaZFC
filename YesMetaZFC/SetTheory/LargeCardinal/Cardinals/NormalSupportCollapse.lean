@@ -70,7 +70,7 @@ theorem nm_witness_term_l {ω κ ℓ S G X t u b : M.Domain} (hw : M.IsOmega ω)
     exact ee.1.1.1.2 i a' a ia' ia ▸ ab
   have actual {i : Fin 2} {a : M.Domain} (ev : Nm_eval_d p (row i) a) : Nm_eval_d q (row i) a := by
     have ⟨f,s,_,ts,_⟩ := terms i
-    exact ev.change_l ts (fun j c jc d => ⟨fun h => (cut.2 c d).mpr ⟨scope i f s ts j c jc,h⟩,
+    exact ev.change_l ts (fun j c jc d => ⟨fun h => (cut.2 c d).mpr ⟨by balance [scope] ,h⟩,
       fun h => ((cut.2 c d).mp h).2⟩)
   have real : Nm_diff_row_d κ A e t u r q x y :=
     ⟨fn0_of_function_l kp fq,pair,actual (i := 0) ex,actual (i := 1) ey,ne⟩
@@ -114,7 +114,7 @@ theorem nm_edge_read_l {ω κ ℓ U S G X t u A R : M.Domain} (hZF : M.Models ZF
         fun p pl cp dp x y ex ey => ((mem x y).mp (read p pl cp dp x y ex ey)).2.2⟩)).elim
     · refine ⟨H,hH,fun p pl cp dp x y ex ey => ⟨fun h => (e h).elim,fun xy => ?_⟩⟩
       exact (neg p pl (cp f s ts) (dp g v uv) x y ex ey ((mem x y).mpr
-        ⟨nm_eval_mem_l hZF funs ((terms t).mp ht) ex,nm_eval_mem_l hZF funs ((terms u).mp hu) ey,xy⟩)).elim
+        ⟨by balance [nm_eval_mem_l, Iff.mp, terms] ,by balance [nm_eval_mem_l, Iff.mp, terms] ,xy⟩)).elim
 
 private theorem nm_meet_rows_l {κ U : M.Domain} (hU : FilterZF.IsFilter_d κ U) {k : Nat}
     (s : Fin k → M.Domain) (hs : ∀ i, M.mem (s i) U) :

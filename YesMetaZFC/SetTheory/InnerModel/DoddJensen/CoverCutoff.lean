@@ -38,7 +38,7 @@ theorem Dj_small_d.sub_l (Z : M.Models ZF) {ω κ Y T : M.Domain} (hw : M.IsOmeg
   have sub : D.MemberSubset t y := fun x hx => ty x.val hx
   obtain_dep ⟨_, f⟩ := ZF.exists_inclusionInjection W J sub
   obtain_dep ⟨_, g⟩ := dj_small_core_l Z hw (a := y) (d := d) sm
-  exact dj_core_small_l Z hw (a := t) (d := d) (ZF.exists_compositionInjection W J f g)
+  balance [dj_core_small_l (a := t) (d := d), ZF.exists_compositionInjection]
 
 private set_predicate Dj_has_trace_d / dj_has_trace_m (U V b) in M :=
   ⟪∃ Y, Ja_value_d(U,b,Y) ∧ V ⊆ Y⟫

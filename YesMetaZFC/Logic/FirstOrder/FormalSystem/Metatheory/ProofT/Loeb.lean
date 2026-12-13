@@ -49,7 +49,7 @@ theorem loeb_axiom_m (D : DerivabilityConditions_m T F)
       (Derives.assumption (List.mem_cons_of_mem _ List.mem_cons_self))
       (Derives.imp_elim h₃.context_weaken_cons.context_weaken_cons
         (Derives.assumption List.mem_cons_self))
-  exact Derives.imp_trans (D.imp_m hφ) h₃
+  balance [Derives.imp_trans, D.imp_m]
 
 /-- Löb 规则：理论若证明 □φ → φ，便已经证明 φ。 -/
 theorem loeb_m (D : DerivabilityConditions_m T F)

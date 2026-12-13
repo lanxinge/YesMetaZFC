@@ -78,7 +78,7 @@ theorem pn_initial_bound_l (hM : M.Models KPi) {w : M.Domain} (hw : Pn_valid_d w
   have hb : M.mem b a ∨ b = a := ((pn_lt_iff_l hv hw).mp hlt).elim Or.inl (fun h => Or.inr h.1)
   have sub : M.MemberSubset b a := fun x hx => hb.elim (fun hb => ha.transitive b hb x hx) (fun hb => hb ▸ hx)
   have hbS : M.mem b S := (hs b).mpr (hb.imp_right (fun (he : b = a) => he ▸ (fun _ => Iff.rfl)))
-  exact (hB v).mpr ⟨b, hbS, n, KPi.n0_in_inductive_l hM hω.1 hn, d, rd_closure_mono_l hM sub hD hC d hdD, hv⟩
+  exact (hB v).mpr ⟨b, hbS, n, KPi.n0_in_inductive_l hM hω.1 hn, d, by balance [rd_closure_mono_l] , hv⟩
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_0_Decode
@@ -136,7 +136,7 @@ theorem pn_table_exists_l (hM : M.Models KPi) {X : M.Domain} (hv : ∀ v, M.mem 
     intro p hpP
     obtain_dep ⟨v, hvX, w, hwX, hpair⟩ := (hp p).mp hpP
     rw [pn_pair_at_l hKP pn_lt_s ρ hvX hwX hpair, pn_pair_at_l hKP pn_not_lt_s ρ hvX hwX hpair]
-    exact pn_delta1_l hM (hv v hvX) (hv w hwX) (jh_env_l p))
+    balance [pn_delta1_l, hv, jh_env_l])
   refine ⟨R, fun p => ?_⟩
   rw [hr p, pn_pair_sat_l hKP pn_lt_s]
   simp only [pn_lt_sat_l hKP]
@@ -165,10 +165,10 @@ theorem Pn_table_d.wellorder_l (hM : M.Models KPi) {X R : M.Domain} (hv : ∀ v,
     obtain_dep ⟨v, _, w, _, hp, _⟩ := (hr p).mp hp
     exact ⟨v, w, hp⟩
   · intro v hvX h
-    exact pn_irrefl_l hM (hv v hvX) ((entry v v).mp h).2.2
+    balance [pn_irrefl_l, hv, ((entry v v).mp h).2.2]
   · intro u hu v hvX w hw h g
-    exact (entry u w).mpr ⟨hu, hw, pn_trans_l hM (hv u hu) (hv v hvX) (hv w hw)
-      ((entry u v).mp h).2.2 ((entry v w).mp g).2.2⟩
+    exact (entry u w).mpr ⟨hu, hw, by
+      balance [pn_trans_l, hv, ((entry u v).mp h).2.2, ((entry v w).mp g).2.2]⟩
   · intro v hvX w hwX
     rcases pn_compare_l hM (hv v hvX) (hv w hwX) with he | he | he
     · exact Or.inl (he ▸ (fun _ => Iff.rfl))

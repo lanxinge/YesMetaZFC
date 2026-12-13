@@ -251,6 +251,6 @@ theorem cr_bounded_quotient_l (zE : E.Models ZF) {e : M.Domain → E.Domain}
       exact (ft_atom_congr_l Z h.order h.generic ((ker r' r rx' rx fr' fr x'c xc).mp rfl)
         ((ker s' s sy' sy fs' fs y'd yd).mp rfl)).mp ((dm x' y' r' s' rx' sy' fr' fs').mp xy)
     · intro rs
-      exact ⟨x,y,xc,yd,(dm x y r s rx sy fr fs).mpr rs⟩
+      exact ⟨x,y,xc,yd,by balance [Iff.mpr _ rs, dm]⟩
 
 end YesMetaZFC.SetTheory.Stationary

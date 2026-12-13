@@ -53,7 +53,7 @@ theorem Cl_limit_row_table_d.real_code_l {ω Ω z δ a E F N J X : M.Domain}
   have graph {A : M.Domain} (af : M.IsSetFunction I A) (ad : M.IsDomainOf I ω A)
       (values : ∀ i u, Rd_entry_d i u A → M.mem u X) : M.mem A H :=
     ZFC.h_function_l CM hw reg wΩ hH wH ⟨af,ad,fun i iw => ((ad i).mp iw).imp
-      fun u iu => ⟨trH X xH u (values i u iu),iu⟩⟩
+      fun u iu => ⟨by balance [trH, values] ,iu⟩⟩
   have EH := graph chain dom (fun _ _ => old)
   have FH := graph rows.archives.1 rows.archives.2 archive
   have NH := graph rows.models.1 rows.models.2 (fun _ _ => own)

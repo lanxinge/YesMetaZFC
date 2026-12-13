@@ -53,9 +53,7 @@ theorem ra_prefix_enclosed_l (Z : M.Models ZF) {ω A X Y t : M.Domain} (hw : M.I
   have inY {j p : M.Domain} (hp : Ra_row_witness_d F j p) : M.mem p Y := by
     obtain_dep ⟨U, S, V, hU, hs, hv, hpair⟩ := hp
     obtain ⟨hUY, htU⟩ := inside j U ((hf.2 j U).mp hU).2
-    have hSY := rd_succ_closed_l h closed hUY hs
-    have hVY := rd_step_closed_l h closed hSY (ra_succ_trans_l h.1 htU hs) hv
-    balance [closed .triple, rd_triple_value_l, h.1]
+    balance [closed, rd_triple_value_l, h.1, rd_step_closed_l, ra_succ_trans_l, rd_succ_closed_l]
   obtain_dep ⟨W, hW, spec⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ (source := n) (target := Y)
     (fun j hj => by
       obtain_dep ⟨U, _, hu⟩ := fn.2.2 j hj

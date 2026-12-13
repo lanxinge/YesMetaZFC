@@ -28,11 +28,11 @@ private theorem subst_arith_m {Γ Δ A B : SortContext τ} (φ : Formula τ Γ �
     (b : VariableSubstitution τ Γ A B) (f : VariableSubstitution τ Δ A B) : arith_m (φ.substituteMapped b f) := by
   induction φ generalizing A B with
   | falsum | truth | rel | equal => rfl
-  | neg _ ih => exact ih ok _ _
+  | neg _ ih => balance [ih]
   | conj _ _ ih jh | disj _ _ ih jh | imp _ _ ih jh | iff _ _ ih jh =>
     obtain_dep ⟨a, c⟩ := Bool.and_eq_true_iff.mp ok
     exact Bool.and_eq_true_iff.mpr ⟨ih a _ _, jh c _ _⟩
-  | forallE s _ ih | existsE s _ ih => cases s with | num => exact ih ok _ _ | set => cases ok
+  | forallE s _ ih | existsE s _ ih => cases s with | num => balance [ih] | set => cases ok
 
 variable (h : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m)
 include h
@@ -63,7 +63,7 @@ private theorem truth_set_m {Γ Δ : SortContext τ} (φ : Formula τ Γ Δ) (ok
       · exact congr_m (bounded_m (k := k) h .falsum .falsum η) (fun _ => iff_of_false id e)
   | neg _ ih =>
     rintro k rfl η
-    exact neg_m h (ih ok k rfl η)
+    balance [neg_m, ih, Eq.refl]
   | conj _ _ ih jh | disj _ _ ih jh | imp _ _ ih jh | iff _ _ ih jh =>
     rintro k rfl η
     obtain_dep ⟨a, b⟩ := Bool.and_eq_true_iff.mp ok
@@ -79,7 +79,7 @@ private theorem truth_set_m {Γ Δ : SortContext τ} (φ : Formula τ Γ Δ) (ok
     | set => cases ok
     | num =>
       rintro k rfl η
-      exact project_m h (ih ok (k+1) rfl η)
+      balance [project_m, ih, Eq.refl]
   | forallE s p ih =>
     cases s with
     | set => cases ok
@@ -120,7 +120,7 @@ theorem models_iff_m : Theory.Models L Logic.Arithmetic.RCA0.SigmaComp.theory_m 
     | extensionality => exact hs _ (.base .extensionality)
     | set_induction =>
       have hR : Theory.Models L Logic.Arithmetic.RCA0.theory_m := fun p hp => hs p (.base hp)
-      exact set_induction_derives_m.sound hR Env.empty
+      balance [set_induction_derives_m.sound]
     | comprehension φ hp =>
       apply (Automation.ModelClosure.forall_close_iff _).mpr
       exact fun η => (Z2.comprehension_sat_m φ η).mpr (comprehension_m hs φ hp η)

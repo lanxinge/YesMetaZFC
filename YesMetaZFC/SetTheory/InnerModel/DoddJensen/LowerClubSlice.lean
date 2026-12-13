@@ -59,7 +59,7 @@ theorem dj_lower_h_stage_l (Z : M.Models ZFC) {ω κ F H D X U : M.Domain}
   have wh := ZF.h_ordinal_l I z reg.isLimitOrdinal hh wk
   obtain_dep ⟨a, ha⟩ := (cover ω wh).mp (dj_lower_ordinal_l z (hw.isOrdinal k))
   obtain_dep ⟨b, B, W, ob, lev, cut, st, eq⟩ := dj_lower_club_slice_of_l z cover ⟨a, ω, ha⟩
-  exact ⟨b, B, W, ob, lev, cut, dj_club_iterable_l Z hw wk reg club cut st, eq⟩
+  exact ⟨b, B, W, ob, lev, cut, by balance [dj_club_iterable_l] , eq⟩
 
 /-- 对低于 κ 的所有序数，同时得到全部低部子集的精确成员判定。 -/
 theorem dj_lower_bounded_powers_l (Z : M.Models ZFC) {ω κ D X U : M.Domain}

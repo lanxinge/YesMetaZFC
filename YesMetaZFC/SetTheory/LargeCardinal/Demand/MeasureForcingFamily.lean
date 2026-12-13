@@ -56,7 +56,7 @@ theorem rq_forcing_family_l {ω P Q F W U A τ κ : M.Domain}
           (Tp_projection_d J (e ω) (e ω) (e Q') (e F') (e S) x ↔ ¬ Tp_projection_d J (e ω) (e ω) (e Q) (e F) (e T) x) := by
     obtain_dep ⟨S,tree,nodes,neg⟩ := complements Q T
     exact ⟨S,tree,fun x hx => (neg x hx).trans (not_congr (truth T tW x hx).symm),
-      all pair words (family T tW).1 nodes (truth T tW)⟩
+      by balance [all, (family T tW).1, truth]⟩
   refine ⟨U',pool',count,?_,?_⟩
   · intro T hT
     obtain ⟨T,tW,rfl⟩ := (ef W T).mp hT

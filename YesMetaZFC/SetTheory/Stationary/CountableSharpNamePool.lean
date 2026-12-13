@@ -47,7 +47,7 @@ theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
   let P₀ : L.Domain := ⟨P,pV⟩
   let w₀ : L.Domain := ⟨ω,wV⟩
   obtain_dep ⟨e,ec,ef,ei⟩ := check_map_l O z gen hp
-  have we : e ω = w := (gval_check_map_l O z gen hp e ec ω w).mp wval
+  have we : e ω = w := by balance [Iff.mp, gval_check_map_l]
   subst w
   have hwE := image_omega_kp_l e ei ef z (ZF.modelsKP zE) hw
   have hnum {x : M.Domain} {n : Nat} (hn : Num_d n x) : Num_d n (e x) := by
@@ -63,14 +63,13 @@ theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
     · intro hq
       obtain ⟨k,hk,rfl⟩ := (ff v q).mp hq
       obtain_dep ⟨p,hp,pair⟩ := (h k).mp hk
-      exact ⟨p.val,fm.mpr hp,pair.imp (image_kpair_l f ff) (image_kpair_l f ff)⟩
+      exact ⟨p.val,fm.mpr hp,by balance [pair.imp, image_kpair_l]⟩
     · rintro ⟨p,hp,pair⟩
       obtain ⟨p₀,hp₀,rfl⟩ := (ff P₀ p).mp hp
       have one (l : L.Domain) (h : KPair_d M q l.val p₀.val) : ∃ x : L.Domain, x.val = q := by
         obtain_dep ⟨x,px⟩ := K.total l p₀
         exact ⟨x,kpair_unique_l M z.1 (image_kpair_l f ff px) h⟩
-      obtain ⟨q₀,he⟩ : ∃ x : L.Domain, x.val = q := by
-        exact pair.elim (one a) (one d)
+      obtain ⟨q₀,he⟩ : ∃ x : L.Domain, x.val = q := by balance [pair.elim, one]
       have pair₀ := pair.imp
         (fun h => (image_kpair_iff_l (ZF.modelsKP native) z.1 f fi ff).mpr (he.symm ▸ h))
         (fun h => (image_kpair_iff_l (ZF.modelsKP native) z.1 f fi ff).mpr (he.symm ▸ h))
@@ -108,7 +107,7 @@ theorem cr_task_name_pool_l {ω P θ V c R : M.Domain}
   obtain ⟨n₀,hn₀,rfl⟩ := (ef ω n).mp hn
   obtain ⟨m₀,hm₀,rfl⟩ := (ef ω m).mp hm
   obtain_dep ⟨l,nm⟩ := std m₀ hm₀
-  obtain_dep ⟨cs,cv⟩ := ck ⟨c₀,tr C₀ C₀V c₀ hc₀⟩
+  obtain_dep ⟨cs,cv⟩ := ck ⟨c₀,by balance [tr]⟩
   obtain_dep ⟨ns,nv⟩ := ck ⟨n₀,tr ω wV n₀ hn₀⟩
   obtain_dep ⟨as,av⟩ := pairName cv nv ca
   obtain_dep ⟨xs,rg,xA⟩ := wt_seq_decode_l IE (ZF.modelsKP zE) (hnum nm) qf

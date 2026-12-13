@@ -246,7 +246,7 @@ theorem representation_correct (hℳ : Theory.Models ℳ theory) :
   · intro hSentence
     obtain_dep ⟨omega, positive, negative, hParameters⟩ := parameters_exists hℳ ReducedRosser.sentence
     exact ⟨omega, positive, negative, hParameters,
-      (sentence_iff_matrix hℳ omega positive negative hParameters).mp hSentence⟩
+      by balance [Iff.mp, sentence_iff_matrix]⟩
   · rintro ⟨omega, positive, negative, hParameters, hMatrix⟩
     balance [Iff.mpr, sentence_iff_matrix]
 

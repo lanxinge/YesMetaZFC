@@ -96,8 +96,8 @@ theorem coll_union_l (hZFC : M.Models ZFC) {ω X Y B f} (hω : M.IsOmega ω)
       have he := hf.1.2 i p r hi hj
       subst r
       exact (ha hp).1.2 x y z ⟨v, hv, hvp⟩ ⟨w, hw, hwr⟩
-    · exact (ha hr).1.2 x y z ⟨v, hv, hd i j p r hij hi hj v hvp⟩ ⟨w, hw, hwr⟩
-    · exact (ha hp).1.2 x y z ⟨v, hv, hvp⟩ ⟨w, hw, hd j i r p hji hj hi w hwr⟩
+    · exact (ha hr).1.2 x y z ⟨v, hv, by balance [hd]⟩ ⟨w, hw, hwr⟩
+    · exact (ha hp).1.2 x y z ⟨v, hv, hvp⟩ ⟨w, hw, by balance [hd]⟩
   · rintro x y ⟨v, hv, hvq⟩
     obtain_dep ⟨p, hp, hvp⟩ := (hq v).mp hvq
     exact (ha hp).2.1 x y ⟨v, hv, hvp⟩
@@ -136,13 +136,13 @@ theorem coll_fresh_l (hZF : M.Models ZF) {ω X Y p} (hp : Coll_d I ω X Y p)
     obtain_dep ⟨hrp, z, hr⟩ := (hφ x r).mp hr
     have he := hp.1.2 x y z ⟨q, hq, hqp⟩ ⟨r, hr, hrp⟩
     subst z
-    exact I.unique hq hr) (fun x q _ hq => ((hφ x q).mp hq).1) (by
+    balance [I.unique]) (fun x q _ hq => ((hφ x q).mp hq).1) (by
     intro x y q _ _ hx hy
     obtain_dep ⟨_, a, hx⟩ := (hφ x q).mp hx
     obtain_dep ⟨_, b, hy⟩ := (hφ y q).mp hy
     exact (I.injective hx hy).1)
   obtain_dep ⟨G, hG⟩ := hp.2.2
-  exact hX (ZF.exists_compositionInjection hZF I hF hG)
+  balance [hX, ZF.exists_compositionInjection]
 
 variable (M : SetTheory.Structure.{u})
 
@@ -570,7 +570,7 @@ theorem collapse_two_step_closed_l {B R z b ω X Y} (O : Cond_order_d M B R z)
   obtain_dep ⟨A, T, t, hn⟩ := collapse_names_l O hZFC hwN hX hY
   obtain_dep ⟨hP, ht, hc'⟩ := collapse_names_closed_l O hZFC hω hb hw (below_refl_l O hb hz) hn
   obtain_dep ⟨W, C, S, h, L, hW, htop⟩ := two_step_pointed_l O hZF hn.1.1 hn.1.2.1 hn.1.2.2 hb hz hP ht
-  exact_pack ⟨w, A, T, t, W, C, S, hw, hn, h, hW, L, two_step_closed_l O hZFC h hW hn.1.2.1 hP hω hw hc hc', htop⟩
+  exact_pack ⟨w, A, T, t, W, C, S, hw, hn, h, hW, L, by balance [two_step_closed_l, hn.1.2.1] , htop⟩
 
 /-- 两组集合参数直接生成可数闭二步塌缩；所有名称与闭性前提由实际构造消去。 -/
 theorem collapse_pair_closed_l {ω} (hω : M.IsOmega ω) (X₀ Y₀ X₁ Y₁ : M.Domain) :
@@ -606,7 +606,7 @@ theorem row_collapse_closed_l {α β B R b ω X Y} (h : Row_stage_d M α B R b)
   obtain_dep ⟨hP, ht, hClosed⟩ := collapse_names_closed_l h.order hZFC hω h.base hw (below_refl_l h.order h.base hb) hn
   obtain_dep ⟨D, V, G, hStage, hNext, hG, hId, hLink, hSupp⟩ := row_successor_l hZF h hβ hn.1.1 hn.1.2.1 hn.1.2.2 hP ht
   exact_pack ⟨w, A, T, t, D, V, G, hw, hn, hStage, hNext, hG, hId, hLink,
-    row_next_closed_l hZFC h hNext hn.1.2.1 hP hω hw hc hClosed, fun k => hSupp I k ω hω⟩
+    by balance [row_next_closed_l, hn.1.2.1] , fun k => hSupp I k ω hω⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -730,7 +730,7 @@ theorem collapse_rule_pr_l (ρ : Env M 3) (hω : M.IsOmega (ρ.bound 2)) : Row_p
   have hp := below_refl_l hs.order hs.base hb
   obtain_dep ⟨hP, _, hc⟩ := collapse_names_closed_l hs.order hZFC hω hs.base hw hp hn
   exact_pack ⟨α, B, R, hδ, hB, hR, A, T, t, hn.1.2.1,
-    closed_name_proper_l hs.order hZFC hω hs.base hw hp hn.1.1 hn.1.2.1 hP hc, hNext⟩
+    by balance [closed_name_proper_l hs.order, hs.base, hn.1.1, hn.1.2.1] , hNext⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -782,8 +782,8 @@ theorem collapse_iteration_preserves_l (X Y : M.Domain) {δ} (hδ : M.IsOrdinal 
               E.CardinalLessOrEqual J Y (e ω) → ∃ β, M.mem β α ∧ E.MemberSubset Y (e β) := by
   obtain_dep ⟨ω, b, F, G, hω, h, hi, hc⟩ := collapse_iteration_closed_l hZFC X Y hδ
   let ρ : Env M 3 := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push X).push Y
-  exact_pack ⟨ω, b, F, G, hω, h, hi, hc, row_iteration_closed_preserves_l hZFC hω
-    (collapse_rule_l hZFC ρ hω true) (collapse_rule_closed_l hZFC ρ hω) h⟩
+  exact_pack ⟨ω, b, F, G, hω, h, hi, hc, by
+    balance [row_iteration_closed_preserves_l, collapse_rule_l, collapse_rule_closed_l]⟩
 
 /-- 同一参数化塌缩迭代同时返回全部闭区间、proper 阶段及任意种子的共同 N 区间引理。 -/
 theorem collapse_iteration_pil_l (X Y : M.Domain) {δ} (hδ : M.IsOrdinal δ) :

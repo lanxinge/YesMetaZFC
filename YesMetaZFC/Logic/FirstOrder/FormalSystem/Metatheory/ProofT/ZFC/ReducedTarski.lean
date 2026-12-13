@@ -43,13 +43,13 @@ theorem undefinable_syntax_m
     (hT : Derives.Consistent intrinsic_zfc_theory ([] : Context signature [])) :
     ¬ ∃ P : FormulaTemplate.Unary, Tarski.TruthSchema_m intrinsic_zfc_theory (predicate_m P) := by
   rintro ⟨P, h⟩
-  exact Tarski.not_truth_schema_m (liar_fixed_point_m P) hT h
+  balance [Tarski.not_truth_schema_m, liar_fixed_point_m]
 
 /-- 任意原模型中，没有在全部闭句上正确的无参数真谓词。 -/
 theorem undefinable_semantics_m {ℳ : Structure.{0,0,0,x} signature}
     (hℳ : Theory.Models ℳ intrinsic_zfc_theory) :
     ¬ ∃ P : FormulaTemplate.Unary, Tarski.DefinesTruth_m ℳ (predicate_m P) := by
   rintro ⟨P, h⟩
-  exact Tarski.not_defines_truth_m hℳ (liar_fixed_point_m P) h
+  balance [Tarski.not_defines_truth_m, liar_fixed_point_m]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedTarski

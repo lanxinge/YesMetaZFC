@@ -35,12 +35,12 @@ theorem co_ad_prefix_rows_l (K : M.Models KPi) {S s ω κ B α D G : M.Domain}
   refine ⟨?_,?_⟩
   · intro i y iy
     rcases step iy with ⟨_,ib⟩ | ⟨_,_,_,_,_,h⟩
-    · exact base.1 i y ib
+    · balance [base.1]
     · exact ⟨h.1,h.2.1⟩
   · intro i j y z iy jz ne
     rcases ord.wellOrder.linear.compare i (fn.bound_l iy).1 j (fn.bound_l jz).1 with eq | ij | ji
     · exact (ne (kp.1.eq_of_same_members i j eq)).elim
-    · exact intersect iy jz ij
+    · balance [intersect]
     · obtain_dep ⟨b,bw,h⟩ := intersect jz iy ji
       exact ⟨b,bw,fun m my mz => h m mz my⟩
 
@@ -58,7 +58,7 @@ theorem co_ad_rows_range_l (K : M.Models KP) {ω G F : M.Domain} (hw : M.IsOmega
     exact KP.mem_irrefl_d K b (((hw.isOrdinal K).mem bw).transitive m mb b bm)
   · refine ⟨fun y yF => ?_,fun y yF z zF ne => ?_⟩
     · obtain ⟨i,iy⟩ := (ran y).mp yF
-      exact rows.1 i y iy
+      balance [rows.1]
     · obtain ⟨i,iy⟩ := (ran y).mp yF
       obtain ⟨j,jz⟩ := (ran z).mp zF
       classical

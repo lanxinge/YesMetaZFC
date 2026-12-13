@@ -83,7 +83,7 @@ theorem co_sequence_l
     refine (member r).trans ?_
     change M.mem r H ∧ φ.denote ρ r ↔ _
     rw [read]
-    exact ⟨And.right,fun ⟨v,t,s⟩ => ⟨co_code_mem_l hZFC hω regular above hH s t,v,t,s⟩⟩
+    exact ⟨And.right,fun ⟨v,t,s⟩ => ⟨by balance [co_code_mem_l] ,v,t,s⟩⟩
   let ψ : BinarySchema 2 := { code := closedₛ co_edge_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 1) .newest }
   let ρ' : Env M 2 := ⟨fun i => [ω,η].get i,fun _ => ω⟩
   have edge r s : ψ.denote ρ' r s ↔ ∃ v w : Fin 3 → M.Domain,
@@ -145,7 +145,7 @@ theorem Co_run_d.index_l (hZF : M.Models ZF) {ω η T H g Q : M.Domain}
       exact ⟨S,fun j => (sep j).trans (and_congr_right fun _ => sat j)⟩
     · intro o empty s hs
       obtain_dep ⟨w,ws,_⟩ := run.state o s hs
-      exact ⟨w,ws,run.first o s w empty hs ws⟩
+      exact ⟨w,ws,by balance [run.first]⟩
     · intro j hj ih k succ s hs
       obtain_dep ⟨r,_,hr⟩ := run.function.2.2 j hj
       obtain_dep ⟨v,vr,index⟩ := ih r hr

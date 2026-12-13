@@ -59,7 +59,7 @@ theorem it_limit_order_l {α T B : M.Domain} (h : It_order_d α T)
       · exact (tip i).mpr (Or.inr (b.down i j ((old i j (b.subset j hj)).mp hij) hj))
   · intro i j hij
     rcases (read i j).mp hij with hij | ⟨rfl, rfl | hi⟩
-    · exact h.forward i j hij
+    · balance [h.forward]
     · exact Or.inl rfl
     · exact Or.inr (b.subset i hi)
   · intro i j k hik hjk
@@ -263,7 +263,7 @@ theorem it_finish_diagram_kp_l {ω α T Q G B d N W P β U C : M.Domain}
       (mx : Smdl_d I c X R) (my : Smdl_d I c' Y S) : Smap_d I ω c c' X Y f := by
     rcases (gs i j f).mp hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | hf⟩
     · have hij := h.order.bound i j (bound hf)
-      exact h.elementary i j f c X R c' Y S hf ((qold i c hij.1).mp hc) ((qold j c' hij.2).mp hc') mx my
+      balance [h.elementary, Iff.mp, qold, hij.1, hij.2]
     · have eq := (qtip c).mp hc
       have eq' := (qtip c').mp hc'
       subst c c'
@@ -283,7 +283,7 @@ theorem it_finish_diagram_kp_l {ω α T Q G B d N W P β U C : M.Domain}
       x y z (hxy : Rd_entry_d x y f) (hyz : Rd_entry_d y z g) : Rd_entry_d x z v := by
     rcases (gs j k g).mp hg with hg | ⟨rfl, ⟨rfl, rfl⟩ | hg⟩
     · obtain_dep ⟨hj, hk⟩ := h.order.bound j k (bound hg)
-      exact h.comp i j k f g v ((gold i j f hj).mp hf) hg ((gold i k v hk).mp hv) x y z hxy hyz
+      balance [h.comp, Iff.mp, gold]
     · have eq := it_finish_unique_kp_l K h.order h.map_function h.map_domain inside cone.function cone.domain
         ((gs i _ f).mp hf) ((gs i _ v).mp hv)
       exact eq ▸ ((es y z).mp hyz).2 ▸ hxy
@@ -311,7 +311,7 @@ theorem it_finish_diagram_l {ω α T Q G B d N W P β U : M.Domain}
       (∀ i j f, It_map_d G' i j f ↔ It_finish_d α G P e i j f) ∧
       (∀ x y, Rd_entry_d x y e ↔ M.mem x N ∧ x = y) := by
   obtain_dep ⟨_,codes⟩ := scode_exists_l J hZF hω
-  balance [it_finish_diagram_kp_l, ZF.modelsKP]
+  balance [it_finish_diagram_kp_l]
 
 theorem it_limit_diagram_l {ω α T Q G B d N W P : M.Domain}
     (hω : M.IsOmega ω) (h : It_diagram_d J ω α T Q G) (hl : M.IsLimitOrdinal α)

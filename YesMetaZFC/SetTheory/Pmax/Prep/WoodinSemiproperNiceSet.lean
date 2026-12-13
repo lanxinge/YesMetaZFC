@@ -65,8 +65,7 @@ private theorem nset_card_lt_of_surj_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain_dep ⟨h2, hh2⟩ := ZF.exists_compositionInjection hZF I hh1 hinc
   refine ⟨⟨h2, hh2⟩, fun hEq => ?_⟩
   obtain_dep ⟨gE, hgE⟩ := hEq.symm hZF I
-  exact ZF.cardinal_not_le_member_l I hZF hReg.isCardinal hμη
-    (ZF.exists_compositionInjection hZF I hgE.1 hh1)
+  balance [ZF.cardinal_not_le_member_l, ZF.exists_compositionInjection, hgE.1, hReg.isCardinal]
 
 section NiceSet
 
@@ -77,8 +76,8 @@ set_predicate Lcoll_nice_set_d[M] / lcoll_nice_set_m (e₀ X B τ) in M :=
 
 /-- `Lcoll_nice_set_d` 自动满足 `Name_d M B τ`。 -/
 theorem lcoll_nice_set_name_l {M : Structure.{u}} (hZF : M.Models ZF) {e₀ X B τ : M.Domain}
-    (he₀ : M.mem e₀ B) (hNice : Lcoll_nice_set_d M e₀ X B τ) : Name_d M B τ :=
-  lcoll_nice_sub_name_l hZF he₀ hNice
+    (he₀ : M.mem e₀ B) (hNice : Lcoll_nice_set_d M e₀ X B τ) : Name_d M B τ := by
+  balance [lcoll_nice_sub_name_l]
 
 /-- 集合索引好名称单调提升到更大的偏序 `B'`。 -/
 theorem lcoll_nice_set_mono_l {M : Structure.{u}} {e₀ X B B' τ : M.Domain}
@@ -192,7 +191,7 @@ theorem lcoll_check_set_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain_dep ⟨y, s', hyx, hs', hKp⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) ht p).mp hp
     have hyV := v_transitive_l I hVη x hxV y hyx
     have hs'V := (hφ y).mp (ih y hyx) hyV s' hs'
-    exact lcoll_v_pair_mem_l hZF hVη hRegη.isLimitOrdinal hs'V he₀V hKp
+    balance [lcoll_v_pair_mem_l, hRegη.isLimitOrdinal]
   obtain_dep ⟨T, μ, hT, hμη, ⟨fT, hfT⟩⟩ := (hH x).mp hxV
   obtain_dep ⟨incT, hincT⟩ := ZF.exists_inclusionInjection hZF I (hT.1 x hT.2.1)
   obtain ⟨incμ, hincμ⟩ := ZF.exists_inclusionInjection hZF I (hRegη.isCardinal.1.transitive μ hμη)
@@ -315,11 +314,11 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     (.existsE (.conj (.mem .newest (.bound 2)) (kpair_m (.bound 1) (.bound 3) .newest))))
   have hψA₁ : ψA₁.FreeClosed := (Formula.forallMem_freeClosed _ _).mpr ⟨rfl,
     ⟨nset_mem_closed _ _ rfl rfl, nset_eq_closed _ _ rfl rfl,
-      mem_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩⟩
-  have hψA₂ : ψA₂.FreeClosed := antichain_m_freeClosed _ _ _ _ rfl rfl rfl rfl
+      by balance [mem_force_m_freeClosed, Eq.refl]⟩⟩
+  have hψA₂ : ψA₂.FreeClosed := by balance [antichain_m_freeClosed, Eq.refl]
   have hψA₃ : ψA₃.FreeClosed := (Formula.forallMem_freeClosed _ _).mpr ⟨rfl,
-    ⟨nset_eq_closed _ _ rfl rfl, mem_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl,
-      ⟨nset_mem_closed _ _ rfl rfl, cmp_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩⟩⟩
+    ⟨nset_eq_closed _ _ rfl rfl, by balance [mem_force_m_freeClosed, Eq.refl] ,
+      ⟨nset_mem_closed _ _ rfl rfl, by balance [cmp_m_freeClosed, Eq.refl]⟩⟩⟩
   have hψFP : ψFP.FreeClosed := ⟨nset_mem_closed _ _ rfl rfl,
     ⟨nset_mem_closed _ _ rfl rfl, kpair_m_freeClosed _ _ _ rfl rfl rfl⟩⟩
   let ψP : BinarySchema 4 := {
@@ -347,7 +346,7 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     let ρD : Env M 4 := (((⟨fun _ => B_η, fun _ => B_η⟩ : Env M 1).push R_η).push c_a).push σ₀
     let φD : UnarySchema 4 := {
       code := closedₛ[⟨nset_eq_closed _ _ rfl rfl,
-        mem_force_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl⟩] .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
+        by balance [mem_force_m_freeClosed, Eq.refl]⟩] .conj (.neg (Formula.extensionalEq .newest (.bound 4)))
         (mem_force_m (.bound 4) (.bound 3) (.bound 4) .newest (.bound 2) (.bound 1)) }
     have hφD q : φD.denote ρD q ↔ q ≠ B_η ∧ Mem_force_d M B_η R_η B_η q c_a σ₀ := by
       simp only [schema_eval, φD, ρD, Formula.satisfies_conj_iff, Formula.satisfies_neg_iff,
@@ -389,9 +388,7 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     exact_pack ⟨a, c_a, q, haX, hc_a, hqB, hne, hKw⟩
   have hτSubV : M.MemberSubset τ V_η := fun w hw => by
     obtain_dep ⟨a, s, q, haX, hs, hqB, _, hKw⟩ := hτNice w hw
-    have hsV := lcoll_check_set_v_mem_l hZFC hω hωη hRegη hStrη hVη he₀ a s
-      (v_transitive_l I hVη X hXV a haX) hs
-    exact lcoll_v_pair_mem_l hZF hVη hRegη.isLimitOrdinal hsV (hBsubV q hqB) hKw
+    balance [lcoll_v_pair_mem_l, hBsubV, hRegη.isLimitOrdinal, lcoll_check_set_v_mem_l, v_transitive_l]
   have hCleqX : M.CardinalLessOrEqual I C_fam X := by
     have hFsSurj : M.IsSetSurjectiveOnto I F_s X C_fam := fun P hP => by
       obtain_dep ⟨a, haP⟩ := (hCfam P).mp hP
@@ -418,10 +415,9 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hτLess : M.CardinalLess I τ η := by
     obtain ⟨fτ, hfτ⟩ := hτleq
     obtain_dep ⟨inc, hinc⟩ := ZF.exists_inclusionInjection hZF I (hRegη.isCardinal.1.transitive ν hνη)
-    refine ⟨ZF.exists_compositionInjection hZF I hfτ hinc, fun hEq => ?_⟩
+    refine ⟨by balance [ZF.exists_compositionInjection] , fun hEq => ?_⟩
     obtain_dep ⟨gE, hgE⟩ := hEq.symm hZF I
-    exact ZF.cardinal_not_le_member_l I hZF hRegη.isCardinal hνη
-      (ZF.exists_compositionInjection hZF I hgE.1 hfτ)
+    balance [ZF.cardinal_not_le_member_l, ZF.exists_compositionInjection, hgE.1, hRegη.isCardinal]
   have hτV := lcoll_small_sub_v_eta_l hZFC hω hωη hRegη hVη hτSubV hτLess
   have hExt := extension_ext_l O hZF hG
   have hτName := lcoll_nice_set_name_l hZF he₀B hτNice
@@ -441,7 +437,7 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain_dep ⟨q', hq'A, hKw'⟩ := (hPspec w).mp hwP
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hKw hKw'
       have hqm := (hAsub q hq'A).2.2
-      have haEq : a' = a := hi (qval_unique_l (hv₀ a' s hc_a') (hv₀ a s hs))
+      have haEq : a' = a := by balance [hi, qval_unique_l, hv₀]
       exact haEq ▸ (qval_mem_forcing_l O hZF hG (hv₀ a' s hc_a') hσ₀Val).mp ⟨q, hqG, hqm⟩
     · intro hx
       obtain ⟨a, haX, rfl⟩ := (he X x).mp (hS' x hx)
@@ -450,7 +446,7 @@ theorem lcoll_nice_set_from_ext_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       obtain_dep ⟨r, hrG, hrm⟩ := (qval_mem_forcing_l O hZF hG (hv₀ a c_a hc_a) hσ₀Val).mpr hx
       let ηD : Env M 4 := (((⟨fun _ => B_η, fun _ => B_η⟩ : Env M 1).push R_η).push A_a).push B_η
       let ψDense : UnarySchema 4 := {
-        code := closedₛ[⟨nset_mem_closed _ _ rfl rfl, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩] .existsE (.conj (.mem .newest (.bound 3))
+        code := closedₛ[⟨nset_mem_closed _ _ rfl rfl, by balance [below_m_freeClosed, Eq.refl]⟩] .existsE (.conj (.mem .newest (.bound 3))
           (below_m (.bound 5) (.bound 4) (.bound 5) (.bound 1) .newest)) }
       have hψDense u : ψDense.denote ηD u ↔ ∃ q, M.mem q A_a ∧ Below_d M B_η R_η B_η u q := by
         simp only [schema_eval, ψDense, ηD, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
@@ -544,11 +540,11 @@ theorem rt_generic_l {M : Structure.{u}} {W : M.Domain} (hW : M.TransitiveSet W)
     exact ⟨⟨p, hW B.val B.property p (hG.proper p hp).1⟩, hp⟩
   · obtain_dep ⟨r, hr, hrp, hrq⟩ := hG.directed p.val q.val hp hq
     let r' : (rt_model_l W nx).Domain := ⟨r, hW B.val B.property r (hG.proper r hr).1⟩
-    exact ⟨r', hr, (rt_entry_iff_l hW nx r' p R).mpr hrp, (rt_entry_iff_l hW nx r' q R).mpr hrq⟩
+    exact ⟨r', hr, (rt_entry_iff_l hW nx r' p R).mpr hrp, by balance [Iff.mpr, rt_entry_iff_l]⟩
   · have hDM : Dense_d M B.val R.val z.val (fun q => M.mem q D.val) p.val := fun q hqp => by
       let q' : (rt_model_l W nx).Domain := ⟨q, hW B.val B.property q hqp.1⟩
       obtain_dep ⟨r', hr'q, hr'D⟩ := hD q' ((rt_below_iff_l hW nx B R z q' p).mpr hqp)
-      exact ⟨r'.val, (rt_below_iff_l hW nx B R z r' q').mp hr'q, hr'D⟩
+      exact ⟨r'.val, by balance [Iff.mp, rt_below_iff_l] , hr'D⟩
     obtain_dep ⟨u, huG, huD⟩ := hG.meets p.val hp D.val hDM
     exact ⟨⟨u, hW D.val D.property u huD⟩, huG, huD⟩
 
@@ -623,7 +619,7 @@ theorem rt_name_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
         name_sat_l M hZF.1, hxW, hxB]
       constructor
       · intro h hx hn
-        refine ⟨hx, (rt_name_rel_sat_l hW nx hWZF.1 η W_t B_t x_t hxW B.property hx hxB rfl).mp (h hx hn)⟩
+        refine ⟨hx, by balance [Iff.mp, rt_name_rel_sat_l, hWZF.1, Eq.refl, h]⟩
       · intro h hx hn
         exact (rt_name_rel_sat_l hW nx hWZF.1 η W_t B_t x_t hxW B.property hx hxB rfl).mpr (h hx hn).2
     have hφ x : φ.denote ρ x ↔
@@ -703,7 +699,7 @@ theorem rt_check_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
   let IN := kpair_interpretation_l N hWZF.1 (KP.exists_pair (ZF.modelsKP hWZF))
   have down {b' x' t' : N.Domain} : Check_d N b' x' t' → Check_d M b'.val x'.val t'.val := by
     rintro ⟨F, ⟨hFKp, hFStep⟩, hxF⟩
-    refine ⟨F.val, ⟨fun p hpF => ?_, fun u s hus => ?_⟩, (rt_entry_iff_l hW nx x' t' F).mp hxF⟩
+    refine ⟨F.val, ⟨fun p hpF => ?_, fun u s hus => ?_⟩, by balance [Iff.mp, rt_entry_iff_l]⟩
     · have hpW := hW F.val F.property p hpF
       obtain_dep ⟨y, s, hKp⟩ := hFKp ⟨p, hpW⟩ hpF
       exact ⟨y.val, s.val, (rt_kpair_iff_l hW nx ⟨p, hpW⟩ y s).mp hKp⟩
@@ -715,7 +711,7 @@ theorem rt_check_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
         fun p => ⟨fun hp => ?_, ?_⟩⟩
       · have hpW := hW s husW.2 p hp
         obtain_dep ⟨yN, vN, hyu, hvF, hKp⟩ := (hSpec ⟨p, hpW⟩).mp hp
-        exact ⟨yN.val, vN.val, hyu, (rt_entry_iff_l hW nx yN vN F).mp hvF,
+        exact ⟨yN.val, vN.val, hyu, by balance [Iff.mp, rt_entry_iff_l] ,
           (rt_kpair_iff_l hW nx ⟨p, hpW⟩ vN b').mp hKp⟩
       · rintro ⟨y, v, hyu, hvF, hKp⟩
         let yN : N.Domain := ⟨y, hW u husW.1 y hyu⟩
@@ -723,8 +719,8 @@ theorem rt_check_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
         obtain_dep ⟨pN, hCpN⟩ := IN.total vN b'
         have hKpN := (rt_kpair_iff_l hW nx pN vN b').mp ((nset_kpair_iff_l hWZF.1 IN pN vN b').mp hCpN)
         have hpEq := kpair_unique_l M hZF.1 hKp hKpN
-        exact hpEq ▸ (hSpec pN).mpr ⟨yN, vN, hyu, (rt_entry_iff_l hW nx yN vN F).mpr hvF,
-          (rt_kpair_iff_l hW nx pN vN b').mpr hKpN⟩
+        exact hpEq ▸ (hSpec pN).mpr ⟨yN, vN, hyu, by balance [Iff.mpr, rt_entry_iff_l] ,
+          by balance [Iff.mpr, rt_kpair_iff_l]⟩
   refine ⟨fun h => ?_, down⟩
   obtain_dep ⟨B_b, hBb⟩ := KP.exists_singleton (ZF.modelsKP hWZF) b
   obtain_dep ⟨t', ht', _, _⟩ := zf_check_l N hWZF ((hBb b).mpr rfl) x
@@ -839,8 +835,8 @@ theorem rt_eq_force_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain}
         ((rt_entry_iff_l hW nx ⟨q, hqW⟩ ⟨b, habW.2⟩ R).mpr hqb)
       refine_pack ⟨rN.val, dN.val, cN.val,
         (rt_below_iff_l hW nx B R z rN ⟨q, hqW⟩).mp hrq,
-        (rt_entry_iff_l hW nx dN cN t').mp hdc,
-        (rt_entry_iff_l hW nx rN cN R).mp hrc, ?_⟩
+        by balance [Iff.mp, rt_entry_iff_l] ,
+        by balance [Iff.mp, rt_entry_iff_l] , ?_⟩
       cases k
       · exact (hRelIff F_N rN ⟨a, habW.1⟩ dN).mp hRel
       · exact (hRelIff F_N rN dN ⟨a, habW.1⟩).mp hRel
@@ -979,7 +975,7 @@ theorem rt_mem_force_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain
       (rt_below_iff_l hW nx B R z ⟨r, hrW⟩ qN).mpr hrq,
       (rt_entry_iff_l hW nx ⟨a, habW.1⟩ ⟨b, habW.2⟩ t).mpr hab,
       (rt_entry_iff_l hW nx ⟨r, hrW⟩ ⟨b, habW.2⟩ R).mpr hrb,
-      (rt_eq_force_iff_l hZF hW nx hWZF hsM haM).mp hrsa⟩
+      by balance [Iff.mp, rt_eq_force_iff_l]⟩
   · rintro ⟨hpB, hN⟩
     refine ⟨hpB, fun q hqp => ?_⟩
     have hqW := hW B.val B.property q hqp.1
@@ -988,7 +984,7 @@ theorem rt_mem_force_iff_l {M : Structure.{u}} (hZF : M.Models ZF) {W : M.Domain
     have habM := (rt_entry_iff_l hW nx aN bN t).mp habN
     have haM := (name_entry_l M htM habM).1
     exact_pack ⟨rN.val, aN.val, bN.val, (rt_below_iff_l hW nx B R z rN ⟨q, hqW⟩).mp hrqN, habM,
-      (rt_entry_iff_l hW nx rN bN R).mp hrbN, (rt_eq_force_iff_l hZF hW nx hWZF hsM haM).mpr hrsaN⟩
+      by balance [Iff.mp, rt_entry_iff_l] , by balance [Iff.mpr, rt_eq_force_iff_l]⟩
 
 /-- 传递 `ZF` 子模型 `rt_model_l W nx` 上受限制泛型扩张到母扩张 `M[G]` 的自然初等嵌入：
     精确保 `∈`、满入所有成员，且像恰好为 `Ng_mem_d M B R z G W`。 -/
@@ -1041,7 +1037,7 @@ theorem rt_extension_embed_l {M : Structure.{u}} (hZF : M.Models ZF)
     obtain_dep ⟨p, hpG, hpEq⟩ := (qval_eq_l O hZF hG (hιQval s hsM _ hsN) (hιQval t htM _ htN)).mpr hEq
     have hpW := hW B hBW p hpEq.1
     exact (qval_eq_l hON hWZF hGN hsN htN).mp
-      ⟨⟨p, hpW⟩, hpG, (rt_eq_force_iff_l hZF hW nx hWZF hsM htM).mp hpEq⟩
+      ⟨⟨p, hpW⟩, hpG, by balance [Iff.mp, rt_eq_force_iff_l]⟩
   · intro x y
     obtain_dep ⟨s, _, hsN⟩ := value_name_l (R := R_N) (z := z_N) (U := G_N) x
     obtain_dep ⟨t, _, htN⟩ := value_name_l (R := R_N) (z := z_N) (U := G_N) y
@@ -1051,9 +1047,9 @@ theorem rt_extension_embed_l {M : Structure.{u}} (hZF : M.Models ZF)
     refine Iff.trans ?_ (qval_mem_forcing_l O hZF hG (hιQval s hsM _ hsN) (hιQval t htM _ htN))
     constructor
     · rintro ⟨p, hpG, hpMem⟩
-      exact ⟨p.val, hpG, (rt_mem_force_iff_l hZF hW nx hWZF hsM htM).mpr hpMem⟩
+      exact ⟨p.val, hpG, by balance [Iff.mpr, rt_mem_force_iff_l]⟩
     · rintro ⟨p, hpG, hpMem⟩
-      exact ⟨⟨p, hW B hBW p hpMem.1⟩, hpG, (rt_mem_force_iff_l hZF hW nx hWZF hsM htM).mp hpMem⟩
+      exact ⟨⟨p, hW B hBW p hpMem.1⟩, hpG, by balance [Iff.mp, rt_mem_force_iff_l]⟩
   · intro a y
     constructor
     · intro hy
@@ -1073,7 +1069,7 @@ theorem rt_extension_embed_l {M : Structure.{u}} (hZF : M.Models ZF)
       have htM := (rt_name_iff_l hZF hW nx hWZF).mpr htN.1
       obtain_dep ⟨pN, hpG, hpMem⟩ := (qval_mem_forcing_l hON hWZF hGN hsN htN).mpr hxa
       exact (qval_mem_forcing_l O hZF hG (hιQval s hsM _ hsN) (hιQval t htM _ htN)).mp
-        ⟨pN.val, hpG, (rt_mem_force_iff_l hZF hW nx hWZF hsM htM).mpr hpMem⟩
+        ⟨pN.val, hpG, by balance [Iff.mpr, rt_mem_force_iff_l]⟩
   · intro y
     constructor
     · rintro ⟨x, rfl⟩

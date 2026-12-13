@@ -91,8 +91,8 @@ theorem Cl_stage_columns_d.successor_fans_l
     intro n φ ρ A _ total
     obtain_dep ⟨U,C,fn,read⟩ := ZFC.collect_choice_l J CM φ ρ A total
     exact ⟨C,U,fn0_of_function_l L fn,read⟩
-  apply cl_successor_fans_kp_l L uniform h.models.1 h.models.2 h.arrows.1 h.arrows.2 h.diagram toLast new.models.1 new.models.2
-    ?_ atLast sf sd tail
+  refine_balance [cl_successor_fans_kp_l, h.models.1, h.models.2, h.arrows.1, h.arrows.2, h.diagram,
+    new.models.1, new.models.2]
   intro i A ia
   obtain ⟨J₀,iJ⟩ := (new.ideals.2 i).mp ((new.models.2 i).mpr ⟨A,ia⟩)
   obtain_dep ⟨d,V,_,row,_⟩ := new.theory i A J₀ ia iJ

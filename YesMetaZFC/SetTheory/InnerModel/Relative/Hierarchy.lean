@@ -153,8 +153,7 @@ theorem ja_successor_l (hM : M.Models KPi) {a s A B} (ha : M.IsOrdinal a)
       rcases (ja_equation_l S hM hB t).mp ht with ht | ⟨b, hb, X, hx, Z, hz, ht⟩
       · exact (jh_step_spec_l hM hc).2.1 t (ja_seed_l S hM hA t ht)
       · rcases (hs b).mp hb with hb | he
-        · exact jh_step_le_l hM (ja_mono_l S hM (ha.transitive b hb) hx hA)
-            (ja_mem_l S hM hb hx hA) hz hc t ht
+        · balance [jh_step_le_l, (ja_mono_l S hM (ha.transitive b hb) hx hA), (ja_mem_l S hM hb hx hA)]
         · have he := hKP.1.eq_of_same_members b a he; subst b
           have he := ja_value_unique_l S hM hx hA; subst X
           exact jh_step_unique_l hM hz hc ▸ ht

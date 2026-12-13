@@ -176,6 +176,6 @@ theorem Td_fiber_table_d.not_bad_l
   have ln := (fn0_function_l kp fs').2.1.eq Z.1 fs.2.1
   subst l
   obtain_dep ⟨a,aR,_,af⟩ := thread n nw s R (fn0_of_function_l kp fs) sh sR
-  exact ⟨a,sec.bad_eval_l Z seeds sh hb hr aR,af⟩
+  exact ⟨a,by balance [sec.bad_eval_l] ,af⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

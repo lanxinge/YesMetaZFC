@@ -32,11 +32,10 @@ theorem max_square_le_godel_pair_value (left right : Nat) :
   by_cases hOrder : left < right
   · rw [Nat.max_eq_right (Nat.le_of_lt hOrder),
       godel_pair_value, ite_eq_left hOrder]
-    exact Nat.le_add_right _ left
+    balance [Nat.le_add_right]
   · have hMax : max left right = left := by
       by_cases hLe : left ≤ right
-      · exact (Nat.max_eq_right hLe).trans
-          (Nat.le_antisymm (Nat.le_of_not_lt hOrder) hLe)
+      · balance [Eq.trans, Nat.max_eq_right, Nat.le_antisymm, Nat.le_of_not_lt]
       · exact ite_eq_right hLe
     rw [hMax, godel_pair_value, ite_eq_right hOrder]
     balance [Nat.le_trans, Nat.le_add_right]
@@ -54,10 +53,10 @@ theorem godel_pair_value_lt_max_succ_square (left right : Nat) :
   · have hReverse : right ≤ left := Nat.le_of_not_lt hOrder
     have hMax : max left right = left := by
       by_cases hLe : left ≤ right
-      · exact (Nat.max_eq_right hLe).trans (Nat.le_antisymm hReverse hLe)
+      · balance [Eq.trans, Nat.max_eq_right, Nat.le_antisymm]
       · exact ite_eq_right hLe
     rw [hMax, godel_pair_value, ite_eq_right hOrder, hSquare]
-    exact Nat.add_lt_add_left (Nat.lt_succ_of_le hReverse) _
+    balance [Nat.add_lt_add_left, Nat.lt_succ_of_le]
 /-- 相等的配对值必定位于同一个平方壳层。 -/
 theorem max_eq_of_godel_pair_value_eq
     {left₁ right₁ left₂ right₂ : Nat} (hCode :
@@ -103,8 +102,7 @@ theorem godel_pair_value_eq_iff
       left₁ = left₂ ∧ right₁ = right₂ := by
   have hMaxLeft {a b : Nat} (h : ¬a < b) : max a b = a := by
     by_cases hLe : a ≤ b
-    · exact (Nat.max_eq_right hLe).trans
-        (Nat.le_antisymm (Nat.le_of_not_lt h) hLe)
+    · balance [Eq.trans, Nat.max_eq_right, Nat.le_antisymm, Nat.le_of_not_lt]
     · exact ite_eq_right hLe
   have hCancel {a b c : Nat} (h : a + b = a + c) : b = c := by
     by_cases hEq : b = c
@@ -244,7 +242,7 @@ theorem left_le_godel_pair_value (left right : Nat) :
     left ≤ godel_pair_value left right := by
   by_cases hOrder : left < right
   · rw [godel_pair_value, ite_eq_left hOrder]
-    balance [Nat.le_add_left, right]
+    balance [Nat.le_add_left]
   · rw [godel_pair_value, ite_eq_right hOrder]
     balance [Nat.le_trans, Nat.le_add_left, Nat.le_add_right]
 /-- Gödel 配对值不小于右坐标。 -/
@@ -262,7 +260,7 @@ theorem right_le_godel_pair_value (left right : Nat) :
     rw [godel_pair_value, ite_eq_left hOrder]
     balance [Nat.le_trans, Nat.le_add_right]
   · rw [godel_pair_value, ite_eq_right hOrder]
-    exact Nat.le_add_left right _
+    balance [Nat.le_add_left]
 /-- 规范反配对的左分量不超过原代码。 -/
 theorem godel_unpair_value_left_le (code : Nat) : (godel_unpair_value code).1 ≤ code := by
   calc (godel_unpair_value code).1 ≤
@@ -350,13 +348,11 @@ theorem mem_lt_nat_sequence_code_from
         hHead | hRest
       · subst item
         balance [Nat.lt_of_lt_of_le, item_lt_nat_sequence_code_step, seed_le_nat_sequence_code_from]
-      · exact ih (seed := nat_sequence_code_step seed head)
-          hRest
+      · balance [ih]
 /-- 规范自然数序列中的每个元素都严格小于其序列代码。 -/
 theorem mem_lt_nat_sequence_code_value
     {item : Nat} {sequence : List Nat} (hItem : item ∈ sequence) :
-    item < nat_sequence_code_value sequence := by
-  exact mem_lt_nat_sequence_code_from (seed := 0) hItem
+    item < nat_sequence_code_value sequence := by balance [mem_lt_nat_sequence_code_from]
 /-- 为单射证明使用的逆序递归视图。 -/
 private noncomputable def nat_sequence_reverse_code_from (seed : Nat) :
     List Nat → Nat
@@ -434,8 +430,7 @@ theorem nat_sequence_code_trace_from_length (seed : Nat) (sequence : List Nat) :
 /-- 初值为零时的规范轨迹长度。 -/
 @[simp]
 theorem nat_sequence_code_trace_length (sequence : List Nat) : (nat_sequence_code_trace sequence).length =
-      sequence.length + 1 := by
-  exact nat_sequence_code_trace_from_length 0 sequence
+      sequence.length + 1 := by balance [nat_sequence_code_trace_from_length]
 /--
 规范轨迹第 `index` 项等于源序列前 `index` 项从 `seed` 开始的折叠值。
 -/
@@ -451,15 +446,14 @@ theorem nat_sequence_code_trace_from_getElem? (seed : Nat) (sequence : List Nat)
       cases index with
       | zero => rfl
       | succ index =>
-          exact ih (nat_sequence_code_step seed item) index
-            (Nat.le_of_succ_le_succ hIndex)
+          balance [ih, nat_sequence_code_step, Nat.le_of_succ_le_succ]
 /-- 规范轨迹的最后一项就是整个源序列的折叠值。 -/
 theorem nat_sequence_code_trace_from_last (seed : Nat) (sequence : List Nat) : (nat_sequence_code_trace_from seed sequence)[sequence.length]? =
       some (nat_sequence_code_from seed sequence) := by
   induction sequence generalizing seed with
   | nil => rfl
   | cons item rest ih =>
-      exact ih (nat_sequence_code_step seed item)
+      balance [ih]
 /-- 初值为零时，规范轨迹的最后一项就是规范序列代码。 -/
 theorem nat_sequence_code_trace_last (sequence : List Nat) : (nat_sequence_code_trace sequence)[sequence.length]? =
       some (nat_sequence_code_value sequence) := by
@@ -484,7 +478,7 @@ theorem nat_sequence_code_trace_from_step (seed : Nat) (sequence : List Nat) (in
           subst item
           cases rest <;> rfl
       | succ index =>
-          exact ih (nat_sequence_code_step seed head) index hItem
+          balance [ih]
 /-- 初值为零时的规范轨迹递归步。 -/
 theorem nat_sequence_code_trace_step (sequence : List Nat) (index item : Nat) (hItem : sequence[index]? = some item) :
     (nat_sequence_code_trace sequence)[index + 1]? =
@@ -509,22 +503,18 @@ theorem trace_mem_le_nat_sequence_code_from
       rcases List.mem_cons.mp hValue with
         hSeed | hRest
       · subst value
-        balance [seed_le_nat_sequence_code_from, item]
-      · exact ih (seed := nat_sequence_code_step seed item)
-          hRest
+        balance [seed_le_nat_sequence_code_from]
+      · balance [ih]
 /-- 初值为零时，规范轨迹完全受最终序列代码控制。 -/
 theorem trace_mem_le_nat_sequence_code_value
     {value : Nat} {sequence : List Nat} (hValue : value ∈ nat_sequence_code_trace sequence) :
-    value ≤ nat_sequence_code_value sequence := by
-  exact trace_mem_le_nat_sequence_code_from (seed := 0) hValue
+    value ≤ nat_sequence_code_value sequence := by balance [trace_mem_le_nat_sequence_code_from]
 /-- 任意前缀的折叠代码都不超过整条序列的折叠代码。 -/
 theorem take_code_le_nat_sequence_code_from (seed : Nat) (sequence : List Nat) (index : Nat) (hIndex : index ≤ sequence.length) :
     nat_sequence_code_from seed (sequence.take index) ≤
       nat_sequence_code_from seed sequence := by
-  have hLookup :=
-    nat_sequence_code_trace_from_getElem?
-      seed sequence index hIndex
-  exact trace_mem_le_nat_sequence_code_from (List.mem_of_getElem? hLookup)
+  balance [trace_mem_le_nat_sequence_code_from, List.mem_of_getElem?,
+    nat_sequence_code_trace_from_getElem?]
 /-- 初值为零时的前缀代码界。 -/
 theorem take_code_le_nat_sequence_code_value (sequence : List Nat) (index : Nat) (hIndex : index ≤ sequence.length) :
     nat_sequence_code_value (sequence.take index) ≤
@@ -542,7 +532,7 @@ private theorem nat_sequence_code_from_pos_of_pos_seed (seed : Nat) (sequence : 
       change
         0 <
           nat_sequence_code_from (nat_sequence_code_step seed head) tail
-      exact ih _ (Nat.succ_pos _)
+      balance [ih, Nat.succ_pos]
 /-- 每个非空序列的代码严格为正。 -/
 theorem nat_sequence_code_value_pos_of_ne_nil
     {sequence : List Nat} (hSequence : sequence ≠ []) :
@@ -554,8 +544,7 @@ theorem nat_sequence_code_value_pos_of_ne_nil
       change
         0 <
           nat_sequence_code_from (nat_sequence_code_step 0 head) tail
-      exact nat_sequence_code_from_pos_of_pos_seed
-        _ _ (Nat.succ_pos _)
+      balance [nat_sequence_code_from_pos_of_pos_seed, Nat.succ_pos]
 /-- 固定初值 `0` 的逆序递归编码是单射。 -/
 private theorem nat_sequence_reverse_code_injective :
     Function.Injective (nat_sequence_reverse_code_from 0) := by
@@ -614,7 +603,7 @@ noncomputable def nat_sequence_decode :
       nat_sequence_decode pair.1 ++ [pair.2]
 termination_by code => code
 decreasing_by
-  exact Nat.lt_succ_of_le (godel_unpair_value_left_le code)
+  balance [Nat.lt_succ_of_le, godel_unpair_value_left_le]
 /-- 规范解码再编码恢复原自然数代码。 -/
 theorem nat_sequence_code_value_decode (code : Nat) :
     nat_sequence_code_value (nat_sequence_decode code) =
@@ -635,8 +624,7 @@ theorem nat_sequence_code_value_decode (code : Nat) :
 /-- 规范编码再解码恢复原有限序列。 -/
 theorem nat_sequence_decode_code_value (sequence : List Nat) :
     nat_sequence_decode (nat_sequence_code_value sequence) =
-      sequence := by
-  balance [nat_sequence_code_value_injective, nat_sequence_code_value_decode, nat_sequence_code_value]
+      sequence := by balance [nat_sequence_code_value_injective, nat_sequence_code_value_decode]
 /-! ## 自然数序列编码的递归图 -/
 /--
 从给定初值开始的序列编码递归图。
@@ -766,8 +754,7 @@ theorem proof_sequence_code_trace_from_length (seed : Nat) (sequence : List (Lis
 /-- 初值为零时的二维规范轨迹长度。 -/
 @[simp]
 theorem proof_sequence_code_trace_length (sequence : List (List Nat)) : (proof_sequence_code_trace sequence).length =
-      sequence.length + 1 := by
-  exact proof_sequence_code_trace_from_length 0 sequence
+      sequence.length + 1 := by balance [proof_sequence_code_trace_from_length]
 /--
 二维规范轨迹第 `index` 项是前 `index` 行从 `seed` 开始的折叠代码。
 -/
@@ -784,7 +771,7 @@ theorem proof_sequence_code_trace_from_last (seed : Nat) (sequence : List (List 
   induction sequence generalizing seed with
   | nil => rfl
   | cons row rest ih =>
-      exact ih (nat_sequence_code_step seed (nat_sequence_code_value row))
+      balance [ih]
 /-- 初值为零时，二维规范轨迹的最后一项就是规范证明序列代码。 -/
 theorem proof_sequence_code_trace_last (sequence : List (List Nat)) : (proof_sequence_code_trace sequence)[sequence.length]? =
       some (proof_sequence_code_value sequence) := by
@@ -829,8 +816,7 @@ theorem row_code_lt_proof_sequence_code_from
 theorem row_code_lt_proof_sequence_code_value
     {sequence : List (List Nat)} {row : List Nat} (hRow : row ∈ sequence) :
     nat_sequence_code_value row <
-      proof_sequence_code_value sequence := by
-  exact row_code_lt_proof_sequence_code_from (seed := 0) hRow
+      proof_sequence_code_value sequence := by balance [row_code_lt_proof_sequence_code_from]
 /--
 证明行中的每个 token 都严格小于该行代码，进而严格小于整条二维证明代码。
 -/
@@ -849,13 +835,12 @@ theorem proof_trace_mem_le_proof_sequence_code_from
     {seed value : Nat}
     {sequence : List (List Nat)} (hValue :
       value ∈ proof_sequence_code_trace_from seed sequence) :
-    value ≤ proof_sequence_code_from seed sequence := by
-  exact trace_mem_le_nat_sequence_code_from hValue
+    value ≤ proof_sequence_code_from seed sequence := by balance [trace_mem_le_nat_sequence_code_from]
 /-- 初值为零时的二维规范轨迹界。 -/
 theorem proof_trace_mem_le_proof_sequence_code_value
     {value : Nat} {sequence : List (List Nat)} (hValue : value ∈ proof_sequence_code_trace sequence) :
     value ≤ proof_sequence_code_value sequence := by
-  exact proof_trace_mem_le_proof_sequence_code_from (seed := 0) hValue
+  balance [proof_trace_mem_le_proof_sequence_code_from]
 /-- 任意证明前缀的二维代码都不超过整条证明的代码。 -/
 theorem take_proof_code_le_proof_sequence_code_from (seed : Nat) (sequence : List (List Nat)) (index : Nat) (hIndex : index ≤ sequence.length) :
     proof_sequence_code_from seed (sequence.take index) ≤
@@ -934,14 +919,13 @@ theorem proof_sequence_code_value_decode (code : Nat) :
           nat_sequence_decode =
         id := by
     funext value
-    exact nat_sequence_code_value_decode value
+    balance [nat_sequence_code_value_decode]
   rw [hFunction]
   simpa using nat_sequence_code_value_decode code
 /-- 规范二维编码再解码恢复原证明序列。 -/
 theorem proof_sequence_decode_code_value (sequence : List (List Nat)) :
     proof_sequence_decode (proof_sequence_code_value sequence) =
-      sequence := by
-  balance [proof_sequence_code_value_injective, proof_sequence_code_value_decode, proof_sequence_code_value]
+      sequence := by balance [proof_sequence_code_value_injective, proof_sequence_code_value_decode]
 /-! ## 证明行证书标签 -/
 /-- 自然数层的行证书标签，不携带外部公式或理论证书对象。 -/
 inductive HilbertLineCertificateCode where

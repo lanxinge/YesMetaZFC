@@ -33,7 +33,7 @@ theorem power_spec (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (by intro formula hMember; cases hMember)
   change (mem 𝒩 element (powerset 𝒩 source) ↔
     𝒩.relInterp .subset (.cons element (.cons source .nil))) at h
-  exact h.trans (PureZFCModels.source_subset h𝒩 element source)
+  balance [h.trans, PureZFCModels.source_subset]
 
 theorem power_agrees (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (source : 𝒩.Carrier .set) :

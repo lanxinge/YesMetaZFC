@@ -105,7 +105,7 @@ theorem ad_axiom_sat_l {M : Structure.{u}} (hKP : M.Models KP) :
     obtain ⟨x⟩ := M.nonempty
     exact (Descriptive.ad_sat_l (InnerModel.kp_pair_l hKP) hKP.1 ⟨Fin.elim0, fun _ => x⟩).mp (h (fun _ => x))
   · intro h f
-    exact (Descriptive.ad_sat_l (InnerModel.kp_pair_l hKP) hKP.1 ⟨Fin.elim0, f⟩).mpr h
+    balance [Iff.mpr, Descriptive.ad_sat_l, hKP.1]
 
 end YesMetaZFC.SetTheory
 

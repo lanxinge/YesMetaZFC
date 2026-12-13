@@ -46,8 +46,8 @@ private theorem dj_support_reflect_l {u : N.Domain} {x : M.Domain} (ux : Rd_entr
   let ρ : Env N 2 := ⟨Fin.cases w (fun _ => u), fun _ => w⟩
   let η : Env M 2 := ⟨Fin.cases ω (fun _ => x), fun _ => ω⟩
   have eq := h.sat_l Z hw mem ρ η (Fin.cases (h.omega_l Z hw) (fun _ => ux))
-  exact (dj_support_sat_l l ρ .newest (.bound 1)).mp (eq.mpr
-    ((dj_support_sat_l k η .newest (.bound 1)).mpr (dj_support_l C hw hx)))
+  balance [Iff.mp, dj_support_sat_l,
+    (eq.mpr ((dj_support_sat_l k η .newest (.bound 1)).mpr (dj_support_l C hw hx)))]
 
 private theorem dj_basis_image_l {a r : N.Domain} {A θ : M.Domain}
     (aj : Rd_entry_d a.val A j) (rj : Rd_entry_d r.val θ j)
@@ -57,8 +57,7 @@ private theorem dj_basis_image_l {a r : N.Domain} {A θ : M.Domain}
   let ρ : Env N 3 := ⟨Fin.cases w (Fin.cases r (fun _ => a)), fun _ => w⟩
   let η : Env M 3 := ⟨Fin.cases ω (Fin.cases θ (fun _ => A)), fun _ => ω⟩
   have eq := h.sat_l Z hw mem ρ η (Fin.cases (h.omega_l Z hw) (Fin.cases rj (fun _ => aj)))
-  exact (dj_basis_sat_l k η .newest (.bound 1) (.bound 2)).mp (eq.mp
-    ((dj_basis_sat_l l ρ .newest (.bound 1) (.bound 2)).mpr basis))
+  balance [Iff.mp, dj_basis_sat_l, (eq.mp ((dj_basis_sat_l l ρ .newest (.bound 1) (.bound 2)).mpr basis))]
 
 private theorem dj_pull_l
     (m : (⟨2, dj_support_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
@@ -96,8 +95,8 @@ private theorem dj_pull_size_l (pull : Dj_pull_d k ω j)
   let ξ : Env N 2 := ⟨Fin.cases w (fun _ => f), fun _ => w⟩
   let ζ : Env M 2 := ⟨Fin.cases ω (fun _ => g), fun _ => ω⟩
   have rel := h.sat_l Z hw n ξ ζ (Fin.cases (h.omega_l Z hw) (fun _ => fg))
-  have cg : Dj_core_d k ω g := (dj_core_sat_l k ζ .newest (.bound 1)).mp
-    (rel.mp ((dj_core_sat_l l ξ .newest (.bound 1)).mpr fc))
+  have cg : Dj_core_d k ω g := by
+    balance [Iff.mp, dj_core_sat_l, (rel.mp ((dj_core_sat_l l ξ .newest (.bound 1)).mpr fc))]
   exact ⟨pull x y xy small.1, f.val, pull f.val g fg cg,
     KP.kp_injection_image_l l k Subtype.val (fun _ _ h => Subtype.ext h) (rt_model_full_l h.trans h.ne_l) fi⟩
 

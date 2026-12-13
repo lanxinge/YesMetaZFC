@@ -101,7 +101,7 @@ private theorem ra_finite_prefix_l (Z : M.Models ZF) {ω C P F x : M.Domain} (hw
     obtain_dep ⟨H, hHC, hH⟩ := rd_insert_closed_l h hc hGC hpC
     refine ⟨rd_succ_closed_l h hc ih.1 hj, H, hHC, fun t ht => ?_, fun a b => ?_⟩
     · rcases (hH t).mp ht with hG | rfl
-      · exact hg.1 t hG
+      · balance [hg.1]
       · exact ⟨i, y, hp⟩
     · change Rd_entry_d a b H ↔ M.mem a j ∧ Rd_entry_d a b F
       have entry : Rd_entry_d a b G ↔ M.mem a i ∧ Rd_entry_d a b F := hg.2 a b

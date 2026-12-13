@@ -56,13 +56,13 @@ theorem sg_guard_build_l (hZF : M.Models ZF) {ω n : M.Domain} (hω : M.IsOmega 
       exact ⟨truth, fun i y hi he => ((hm.2 y X).mp (members i y hi ((agree i y hi).mp he))).2.2⟩
     · rintro ⟨truth, members⟩
       exact ⟨fun i y hi he => (hm.2 y X).mpr ⟨fg.output_mem_of_pairMember he, hx,
-        members i y hi ((agree i y hi).mpr he)⟩, truth⟩
+        by balance [members, Iff.mpr, agree]⟩, truth⟩
   refine (satisfies_decode_l I hZF.1 hm.1 form hE).trans ((quant Y R E f hf).trans ⟨?_, ?_⟩)
   · rintro ⟨X, g, hx, update, truth⟩
-    exact ⟨X, hx, (body X hx g update).mp truth⟩
+    exact ⟨X, hx, by balance [Iff.mp, body]⟩
   · rintro ⟨X, hx, truth⟩
     obtain_dep ⟨g, update, _⟩ := senv_update_exists_l I hZF fn hn hx
-    exact ⟨X, g, hx, update, (body X hx g update).mpr truth⟩
+    exact ⟨X, g, hx, update, by balance [Iff.mpr, body]⟩
 
 /-- 在后继秩层上，该实际公式恰检查所有原变量是否属于前一层。 -/
 theorem sg_guard_rank_l (hZF : M.Models ZF) {ω n : M.Domain} (hω : M.IsOmega ω) (hn : M.mem n ω) :
@@ -156,7 +156,7 @@ theorem tt_guard_query_l {ω n κ U D : M.Domain} (hω : M.IsOmega ω) (hn : M.m
   obtain_dep ⟨p, hp⟩ := (I).total z e
   have hpD := (prod p).mpr ⟨z, program.2.1, e, (seq e).mpr ⟨l, hlω, fn⟩, hp⟩
   have code : Tg_guard_code_d n κ U l z p := ⟨b, k, e, N, hb, hl, names,
-    fn0_of_function_l (ZF.modelsKP hZF) fn, hk, hp,
+    by balance [fn0_of_function_l] , hk, hp,
     fun i hi => (column i i).mpr (Or.inl ⟨hi, rfl⟩), (column b k).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   exact_pack ⟨p, l, z, program, code, program.query_l hZF hω ⟨N, E, names, seq, prod⟩ code⟩
 

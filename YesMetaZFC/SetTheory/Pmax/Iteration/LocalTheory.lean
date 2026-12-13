@@ -54,7 +54,7 @@ theorem il_source_theory_l (wf : WellFounded M.mem) {ω N c R : M.Domain} (hw : 
     have h := (Structure.satisfiesSentence_iff L _).mp (theory.2 _ .algebra) η.free
     exact (Formula.closed_env_l sc_algebra_m sc_algebra_closed_l (funext fun i => Fin.elim0 i)).mp h
   exact_pack ⟨kp,⟨sep,pow,(mh_enum_sat_l kp ρ).mp en⟩,(il_local_rank_sat_l kp ρ).mp rk,
-    (il_window_covers_sat_l kp ρ).mp cov,sc_theory_of_schema_l Z wf hw src tr sep alg,
+    (il_window_covers_sat_l kp ρ).mp cov,by balance [sc_theory_of_schema_l] ,
     il_section_theory_l Z wf hw src tr kp (fun s hs => theory.2 _ (.section_axiom s hs))⟩
 
 end YesMetaZFC.SetTheory.Pmax

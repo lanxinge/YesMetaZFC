@@ -27,7 +27,7 @@ theorem dj_linear_order_read_l (k : M.Models KP) {α L i j : M.Domain} (h : It_o
     Rd_entry_d i j L ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j) := by
   refine ⟨fun ij => ⟨(h.bound i j ij).1, (h.bound i j ij).2, h.forward i j ij⟩, ?_⟩
   rintro ⟨hi, hj, rfl | ij⟩
-  · exact h.refl i hi
+  · balance [h.refl]
   · rcases linear i j hi hj with ij' | ji
     · exact ij'
     · rcases h.forward j i ji with rfl | ji'
@@ -97,7 +97,7 @@ theorem dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P : M.Doma
       (sx : Spred_d I c X A R) (sy : Spred_d I c' Y' B S') : Spred_s1map_d I c R c' S' f sx.1 sy.1 := by
     rcases (gs i j f).mp hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | fp⟩
     · obtain ⟨hi, hj⟩ := bound hf
-      exact old.arrows i j f c X A R c' Y' B S' hf ((before i c hi).mp ic) ((before j c' hj).mp jc) sx sy
+      balance [old.arrows, Iff.mp, before]
     · have ec := (tip c).mp ic
       have ec' := (tip c').mp jc
       subst c c'
@@ -110,14 +110,14 @@ theorem dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P : M.Doma
       exact col.arrows i f c X A R fp ((before i c ((col.domain i).mpr ⟨f, fp⟩)).mp ic) sx
   have ident i f (hf : It_map_d G' i i f) x y (xy : Rd_entry_d x y f) : x = y := by
     rcases (gs i i f).mp hf with hf | ⟨rfl, ⟨_, rfl⟩ | fp⟩
-    · exact h.identity i f hf x y xy
+    · balance [h.identity]
     · exact ((es x y).mp xy).2
     · exact (no ((col.domain _).mpr ⟨f, fp⟩)).elim
   have comp i j z f g v (hf : It_map_d G' i j f) (hg : It_map_d G' j z g) (hv : It_map_d G' i z v)
       x y t (xy : Rd_entry_d x y f) (yt : Rd_entry_d y t g) : Rd_entry_d x t v := by
     rcases (gs j z g).mp hg with hg | ⟨rfl, ⟨rfl, rfl⟩ | gp⟩
     · obtain ⟨hj, hz⟩ := bound hg
-      exact h.comp i j z f g v ((gold i j f hj).mp hf) hg ((gold i z v hz).mp hv) x y t xy yt
+      balance [h.comp, Iff.mp, gold]
     · have eq := it_finish_unique_kp_l k h.order h.map_function h.map_domain (fun _ h => h) col.function col.domain
         ((gs i _ f).mp hf) ((gs i _ v).mp hv)
       exact eq ▸ ((es y t).mp yt).2 ▸ xy
@@ -125,7 +125,7 @@ theorem dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P : M.Doma
       rcases (gs i _ v).mp hv with hv | ⟨_, ⟨rfl, _⟩ | vp⟩
       · exact (no (bound hv).2).elim
       · exact (no (bound hf').1).elim
-      · exact col.commute i j f v g hf' vp gp x y t xy yt
+      · balance [col.commute]
   have rel : It_rel_diagram_d I β U Q' G' := by
     refine ⟨ord, qf.2.1, qf.2.2, ?_, gf, gd, ?_, ident, comp⟩
     · intro i c ic
@@ -141,7 +141,7 @@ theorem dj_diagram_append_l (Z : M.Models ZF) {α L Q G K b Y V d B S P : M.Doma
       Rd_entry_d x y f := by
     rcases (gs i j f).mp hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | fp⟩
     · obtain ⟨hi, hj⟩ := bound hf
-      exact old.critical i j f x y hf ((olderK i x hi).mp ix) ((olderK j y hj).mp jy)
+      balance [old.critical, Iff.mp, olderK]
     · have ex := (tipK x).mp ix
       have ey := (tipK y).mp jy
       exact (es x y).mpr ⟨ex.symm ▸ next.index, ex.trans ey.symm⟩

@@ -73,7 +73,7 @@ theorem il_bad_archive_absolute_l (ext : Extensional M) (ent : Extensional N)
   have sub {a b} (h : M.MemberSubset a b) : N.MemberSubset (j a) (j b) := by
     intro x hx
     obtain ⟨y,hy,rfl⟩ := (full a x).mp hx
-    exact mem.mpr (h y hy)
+    balance [mem.mpr, h]
   have keys' n (nd : n ≤ d) t p r (tω : N.mem t (j ω)) (pX : N.mem p (j (X n))) (c : KPair_d N r t p) :
       N.mem r (j A) := by
     obtain ⟨a,aω,rfl⟩ := (full ω t).mp tω
@@ -92,7 +92,7 @@ theorem il_bad_archive_absolute_l (ext : Extensional M) (ent : Extensional N)
   have tags' s (hs : s ∈ (b.image_m j).tags_m) : N.mem s (j ω) := by
     rw [Il_archive_layout.tags_image_l] at hs
     obtain ⟨a,ha,rfl⟩ := List.mem_map.mp hs
-    exact mem.mpr (tagω a ha)
+    balance [mem.mpr, tagω]
   have left := il_bad_archive_checks_l ext sep pair hw ord zw ow ne words ew ref ωA iw
     prodA prodω grid depth rows keys fixed b distinct tagω spec
   have right := il_bad_archive_checks_l ent sep' pair' hw' ord' (mem.mpr zw) (mem.mpr ow) (inj.ne ne) words'

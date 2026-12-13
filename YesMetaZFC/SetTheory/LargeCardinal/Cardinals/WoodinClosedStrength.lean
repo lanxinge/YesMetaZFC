@@ -122,9 +122,9 @@ theorem woodin_closed_strength_l (hZFC : M.Models ZFC) {δ : M.Domain}
     apply (ZF.rk_mem_l I hZF ra hX).mpr
     rcases ordinal_subset_cases_l (ZF.modelsKP hZF) ra.ordinal rb.ordinal sub with eq | lt
     · exact eq.symm ▸ βδ
-    · exact hδ.isCardinal.1.transitive β βδ α lt
+    · balance [hδ.isCardinal.1.transitive]
   exact_pack ⟨L, Q, V, N, S, B, i, κ', hL, hκL, hνL, rL, sL, hV,
-    ⟨⟨a, d, hm, hn, hi, zX, zN⟩, hN, cover ω (ZF.v_ordinal_mem_l I hZF hV hωL),
+    ⟨⟨a, d, hm, hn, hi, zX, zN⟩, hN, by balance [cover, ZF.v_ordinal_mem_l] ,
       emb, crit, bound, cover, agree, closeN, boundedN⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

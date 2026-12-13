@@ -458,8 +458,7 @@ theorem Er_code_d.base_l {ω L N T z Y S k a o : M.Domain}
     obtain ⟨hs, rfl⟩ := (id s x).mp hsx
     exact ((dc s).mp hs).2
   exact_pack ⟨D, V, G, p, C, W, quotient,
-    rt_base_l Kp hZF nx d₀ u₀ (fn0_function_l (ZF.modelsKP hZF) fi) domain
-      (actual.measures.at_l ext hbu fb ds).1.base_l measure⟩
+    by balance [rt_base_l, fn0_function_l, (actual.measures.at_l ext hbu fb ds).1.base_l]⟩
 
 /-- 从规范码恢复同一个原测度及两侧完整可测族，保留原商的全部对象。 -/
 theorem Er_code_d.read_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
@@ -512,8 +511,8 @@ theorem Er_code_d.read_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
     hn hnm space dc (fn0_function_l (ZF.modelsKP hZF) fi) id rt hdy (powers m₀ d₀ hm ds)
     (actual.measures.at_l hN.1 hbu fb ds) measure
   exact_pack ⟨n, m₀, b₀, d₀, u₀, hn, fa, hnm, fn, ga, fb, ds, hd, hbu,
-    D, i, t, y, P, V, G, p, C, W, dc, fn0_function_l (ZF.modelsKP hZF) fi, id, rt,
-    fn0_of_function_l (ZF.modelsKP hZF) ft, hdy, source, target, ultra, measure, family, quotient⟩
+    D, i, t, y, P, V, G, p, C, W, dc, by balance [fn0_function_l] , id, rt,
+    by balance [fn0_of_function_l] , hdy, source, target, ultra, measure, family, quotient⟩
 
 /-- 原分量码直接给出当前源的常值初等嵌入，所有代表仍来自原代表族。 -/
 theorem Er_code_d.constant_l {ω c X R c' Y S q Γ H k N T z L a o : M.Domain}
@@ -607,14 +606,14 @@ theorem It_local_d.code_table_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
         carrier ownerClosed fk image pred closed small hξ length hn fa
     exact ⟨o, (sat a o).mpr ⟨n, m.val, b.val, d.val, u.val, D, i, t, y, V, G, p, C, W,
       hn, fa, hnm, fn, graph, (er_space_native_l Kp nx hN.1 ξ m d).mpr space,
-      (rf_val_native_l Kp nx hN.1 b u f).mpr hbu, dc, fn0_of_function_l (ZF.modelsKP hZF) fi,
+      (rf_val_native_l Kp nx hN.1 b u f).mpr hbu, dc, by balance [fn0_of_function_l] ,
       id, rt, hdy, measure, family, quotient⟩⟩
   have unique a (_ : M.mem a J) o o' (ho : φ.denote η a o) (ho' : φ.denote η a o') : o = o' :=
     ((sat a o).mp ho).unique_l hZF numbers hN.1 ξ f actual.measures.function fk.1.1 ((sat a o').mp ho')
   obtain_dep ⟨Q, qs⟩ := ZF.exists_functionalImageOn hZF φ η J total unique
   obtain_dep ⟨Z, fZ, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF Kp φ η total unique
     (fun a o ha ho => (qs o).mpr ⟨a, ha, ho⟩)
-  exact_pack ⟨L, J, O, Z, Q, length, indices, order, os, fn0_of_function_l (ZF.modelsKP hZF) fZ,
+  exact_pack ⟨L, J, O, Z, Q, length, indices, order, os, by balance [fn0_of_function_l] ,
     fun a o => (graph a o).trans (and_congr Iff.rfl (sat a o))⟩
 
 end Construction
@@ -749,7 +748,7 @@ theorem Er_coord_d.read_l {ω L N T z a b D E t : M.Domain}
   let d' := (⟨d, bound 2⟩ : (smdl_structure_l I (R := T) nx).Domain)
   let e' := (⟨e, bound 1⟩ : (smdl_structure_l I (R := T) nx).Domain)
   let p' := (⟨p, bound 0⟩ : (smdl_structure_l I (R := T) nx).Domain)
-  exact_pack ⟨u', v', d', e', p', hu, hv, (er_project_native_l I nx ext ξ ℓ u' v' d' e' p').mp hp,
+  exact_pack ⟨u', v', d', e', p', hu, hv, by balance [Iff.mp, er_project_native_l] ,
     dc, ec, ft, fun s q => (graph s.val q.val s.property q.property).trans (rf_val_native_l I nx ext s q p')⟩
 
 section Unique
@@ -903,8 +902,8 @@ theorem Er_coord_d.comp_l {ω L N T z a b c D E E' F t s w : M.Domain}
   have eq := hZF.1.eq_of_same_members F' F (fun x => (fc'' x).trans (fc x).symm)
   subst F'
   exact ⟨rfl, t', Er_coord_d.of_native_l Kp nx hN.1 ξ ℓ u x d f p' hu hx
-    ⟨m, l, r'', fa, fc', comp.1, Cp0_d.assoc_l fr' fr comp fc' factor' factor, ds, fs, fp', ps'⟩ dc fc ft' graph'',
-    smdl_graph_composition_l Kp nx d e f p q p' dc ec fc ft' graph graph' graph'' nativeComp⟩
+    ⟨m, l, r'', fa, fc', comp.1, by balance [Cp0_d.assoc_l] , ds, fs, fp', ps'⟩ dc fc ft' graph'',
+    by balance [smdl_graph_composition_l]⟩
 
 end Laws
 end YesMetaZFC.SetTheory.LargeCardinal

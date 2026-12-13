@@ -66,11 +66,11 @@ theorem payload_bound (shape : Shape) (values : Fin (shape.extra + 2) → Nat) (
 
 theorem branch_bound (shape : Shape) (root : Bool) (values : Fin (shape.extra + 2) → Nat)
     (i : Fin (shape.extra + 2)) : values i ≤ (branch shape root).head.eval values := by
-  have h : values i ≤ payloadValue shape values := Nat.le_of_lt (payload_bound shape values i)
+  have h : values i ≤ payloadValue shape values := by balance [Nat.le_of_lt, payload_bound]
   cases root <;> simp only [Bool.false_eq_true, ite_false, ite_true, Expr.node_eval,
     List.map_cons, List.map_nil, Expr.eval, payload_eval]
-  · exact Nat.le_trans h (ObjectCodeBounds.node_field_le 0 _ _ List.mem_cons_self)
-  · exact Nat.le_trans h (ObjectCodeBounds.node_field_le 1 _ _ List.mem_cons_self)
+  · balance [Nat.le_trans, ObjectCodeBounds.node_field_le, List.mem_cons_self]
+  · balance [Nat.le_trans, ObjectCodeBounds.node_field_le, List.mem_cons_self]
 
 theorem branch_mem (shape : Shape) (h : shape ∈ shapes) (root : Bool) : branch shape root ∈ rules := by
   apply List.mem_flatMap.mpr
@@ -140,7 +140,7 @@ theorem node_intro (localCheck : Nat → Bool) (shape : Shape) (hShape : shape �
     (hChildren : ∀ i, i ∈ shape.children → nodeChecked localCheck (values i) = true) :
     nodeChecked localCheck (payloadValue shape values) = true := by
   apply (ObjectCheckedTrace.check_eq_true_iff (rowCheck localCheck) rules rank descending _).mpr
-  refine_pack ⟨by simpa [rowCheck] using hLocal, branch shape false, branch_mem shape hShape false,
+  refine_pack ⟨by simpa [rowCheck] using hLocal, branch shape false, by balance [branch_mem] ,
     values, ?_, ?_, ?_, ?_⟩
   · intro i
     simpa [Expr.eval] using branch_bound shape false values i
@@ -156,7 +156,7 @@ theorem root_intro (localCheck : Nat → Bool) (shape : Shape) (hShape : shape �
     (hNode : nodeChecked localCheck (payloadValue shape values) = true) :
     checked localCheck (payloadValue shape values) (values 1) = true := by
   apply (ObjectCheckedTrace.check_eq_true_iff (rowCheck localCheck) rules rank descending _).mpr
-  refine_pack ⟨by simp [rowCheck] , branch shape true, branch_mem shape hShape true, values, ?_, ?_, ?_, ?_⟩
+  refine_pack ⟨by simp [rowCheck] , branch shape true, by balance [branch_mem] , values, ?_, ?_, ?_, ?_⟩
   · intro i
     simpa [Expr.eval] using branch_bound shape true values i
   · simp [Expr.eval]

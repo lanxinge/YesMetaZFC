@@ -29,7 +29,7 @@ theorem mapVariable_value {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x}
   | nil => exact nomatch entry
   | cons head tail ih => cases entry with
     | here => rfl
-    | there previous => exact ih previous
+    | there previous => balance [ih]
 
 theorem openFormula_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
     (E : Expansion I M) (hE : Realizes E) {free : SortContext σ}

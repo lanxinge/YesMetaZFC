@@ -55,7 +55,7 @@ theorem oc_shelah_align_one_l (Z : M.Models ZFC) {ω κ ν T G α β R z}
   have eq := gf.1.2 β V F bV bF
   subst F
   obtain ⟨lc,lk⟩ := (qr l).mp ((pr l).mp lp).2
-  exact ⟨u.2.2.2.1 i l A D ((kr l).mp lk).2 iA lD β hA,agree l D E lc lD lE⟩
+  exact ⟨by balance [u.2.2.2.1, ((kr l).mp lk).2] ,by balance [agree]⟩
 
 /-- 对长度小于 λ 的初段列，同时保留归纳所得的闭集并对齐过滤。 -/
 theorem oc_shelah_alignment_l (Z : M.Models ZFC) {ω κ ν η T G α R z f}

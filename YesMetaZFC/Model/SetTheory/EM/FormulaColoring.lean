@@ -84,7 +84,7 @@ theorem mc_join_unique_l (hZF : M.Models ZF) {n m k X s p q r}
       obtain_dep ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n (hm.mem hj)
       exact ((unique l hlj).trans (unique i hij).symm) ▸ hlx
   exact hq.1.1.eq_of_pairMember_iff hZF.1 hr.1.1
-    (fun i x => ⟨sub hq hsq hsr hpq hpr i x, sub hr hsr hsq hpr hpq i x⟩)
+    (fun i x => ⟨by balance [sub] , by balance [sub]⟩)
 
 /-- 存在式真值不依赖中间拼接图：任何给定的实际拼接与补全都精确计算该真值。 -/
 theorem mc_truth_decode_l (hZF : M.Models ZF) {ω c X B u n a p s m k q f}
@@ -182,7 +182,7 @@ theorem mc_family_exists_l {ω : M.Domain} (hω : M.IsOmega ω) (κ c X B u : M.
     (fun j _ D E hd he => ((sat j D).mp hd).unique_l I hZF.1 ((sat j E).mp he))
     (fun j D _ hD => (hP D).mpr (fun s hs => (((sat j D).mp hD s).mp hs).1))
   exact_pack ⟨C, Q, S, P, T, J, A, F, hC, hQ, hS, hP, hT, hJ,
-    fn0_of_function_l (ZF.modelsKP hZF) hA, fn0_of_function_l (ZF.modelsKP hZF) hF,
+    by balance [fn0_of_function_l] , by balance [fn0_of_function_l] ,
     fun j n => (eA j n).trans (and_congr_right fun _ => read j n),
     fun j D => (eF j D).trans (and_congr_right fun _ => sat j D)⟩
 

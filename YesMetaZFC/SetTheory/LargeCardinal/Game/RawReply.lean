@@ -123,7 +123,7 @@ theorem tg_continue_sat_l {d} (ρ : Env M d) (ω e a c δ n h ℓ t κ k N U D u
       (ω.eval ρ) (e.eval ρ) (a.eval ρ) (c.eval ρ) (δ.eval ρ) (n.eval ρ) (h.eval ρ) (ℓ.eval ρ) (t.eval ρ)
       (κ.eval ρ) (k.eval ρ) (N.eval ρ) (U.eval ρ) (D.eval ρ) (u.eval ρ) := by
   rw [tg_continue_m, Formula.satisfies_bind]
-  exact tg_continue0_read_l hZF _
+  balance [tg_continue0_read_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -162,8 +162,8 @@ noncomputable def tg_aux_fields_m {d} (p : Fin 12 → Term d) (n h v : Term d) :
 
 @[simp] theorem tg_aux_fields_m_freeClosed {d} (p : Fin 12 → Term d) (n h v : Term d)
     (hp : ∀ i, (p i).freeSupport = []) (hn : n.freeSupport = []) (hh : h.freeSupport = [])
-    (hv : v.freeSupport = []) : (tg_aux_fields_m p n h v).FreeClosed :=
-  (Definitional.Formula.freeClosed_bind_iff_of_closed _ (tg_move_args_closed_l p n h v hp hn hh hv) _).mpr tg_aux0_closed_l
+    (hv : v.freeSupport = []) : (tg_aux_fields_m p n h v).FreeClosed := by
+  balance [Iff.mpr, Definitional.Formula.freeClosed_bind_iff_of_closed, tg_move_args_closed_l, tg_aux0_closed_l]
 
 theorem tg_aux_fields_sat_l {d} (ρ : Env M d) (p : Fin 12 → Term d) (n h v : Term d) :
     Formula.satisfies ρ (tg_aux_fields_m p n h v) ↔
@@ -273,8 +273,8 @@ noncomputable def tg_answer_fields_m {d} (p : Fin 12 → Term d) (n h v : Term d
 
 @[simp] theorem tg_answer_fields_m_freeClosed {d} (p : Fin 12 → Term d) (n h v : Term d)
     (hp : ∀ i, (p i).freeSupport = []) (hn : n.freeSupport = []) (hh : h.freeSupport = [])
-    (hv : v.freeSupport = []) : (tg_answer_fields_m p n h v).FreeClosed :=
-  (Definitional.Formula.freeClosed_bind_iff_of_closed _ (tg_move_args_closed_l p n h v hp hn hh hv) _).mpr tg_answer0_closed_l
+    (hv : v.freeSupport = []) : (tg_answer_fields_m p n h v).FreeClosed := by
+  balance [Iff.mpr, Definitional.Formula.freeClosed_bind_iff_of_closed, tg_move_args_closed_l, tg_answer0_closed_l]
 
 theorem tg_answer_fields_sat_l {d} (ρ : Env M d) (p : Fin 12 → Term d) (n h v : Term d) :
     Formula.satisfies ρ (tg_answer_fields_m p n h v) ↔

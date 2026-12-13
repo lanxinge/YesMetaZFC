@@ -673,7 +673,7 @@ theorem ab_relative_queue_l {ω T α V d Q P c R π : M.Domain} {n m}
     exact h.pair_fixed_l hZF hw pair
       (nat i (hw.transitive (ZF.modelsKP hZF) _ queue.birth.history.natural i hi)) (nat l hl))
     (fun p z _ edge _ => point z (tab.output_mem_of_pairMember edge))).symm
-  refine ⟨fun k => (v k).val,tuple.image_l Subtype.val full,⟨frame,?_,?_,?_,?_,?_,?_,?_⟩,original⟩
+  refine ⟨fun k => (v k).val,by balance [tuple.image_l] ,⟨frame,?_,?_,?_,?_,?_,?_,?_⟩,original⟩
   · simpa only [ab_head_v] using! ex ▸ er.symm ▸ e5 ▸ e6 ▸ e14 ▸ e15 ▸ e16 ▸ e17 ▸ queue.birth
   · simpa only [ab_head_v] using! e7 ▸ e14 ▸ queue.stage
   · exact (e18 ▸ queue.cursor : M.mem (v 18).val ω)
@@ -746,8 +746,8 @@ theorem ab_relative_next_l {ω T α V d Q P c R π : M.Domain} {n m}
     apply (Formula.satisfies_exists_iff η' _).mpr
     refine ⟨s',?_⟩
     simp only [Formula.satisfies_conj_iff,Formula.satisfies_bind]
-    exact ⟨(ab_record_sat_l hZF _ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mpr next,
-      (ab_record_step_sat_l hZF _ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr step⟩
+    exact ⟨by balance [Iff.mpr, ab_record_sat_l] ,
+      by balance [Iff.mpr, ab_record_step_sat_l]⟩
   have pulled := (h.formula_l hZF hw ab_next_m ab_next_m_freeClosed (by simp [ab_test_queries_l]) ρ' η' image').mpr existsNext
   obtain_dep ⟨s,new,move⟩ := (Formula.satisfies_exists_iff ρ' _).mp pulled
   refine ⟨s.val,(ab_relative_read_l I h.model h.transitive w cY Y S j x s).mpr ?_,
@@ -819,7 +819,7 @@ theorem ab_relative_finish_l {ω T α V d Q P c R π : M.Domain} {n m}
     (hw.transitive (ZF.modelsKP hZF)) (fun x hx => ((seedReals x).mp hx).2)
     ⟨x,(seedReals x).mpr ((space x).mp xb)⟩
   have hZY : M.mem Z₁ Y.val := tc_unique_l hZF.1 seed₂ seed ▸ hZ₂
-  refine_pack ⟨fn0_of_function_l (ZF.modelsKP hZF) fn,?_,?_,fun i r v ir vr => (data i r v ir vr).1,
+  refine_pack ⟨by balance [fn0_of_function_l] ,?_,?_,fun i r v ir vr => (data i r v ir vr).1,
     fun i r v ir vr => (data i r v ir vr).2,original.1,original.2,test.filter_project_l hZF hw,test.graph_l hZF hw,
     test.height_l hZF hw Y.property original.2,⟨B₁,Z₁,hBY,hZY,seedReals,seed⟩,?_⟩
   · intro i r ir
@@ -827,7 +827,7 @@ theorem ab_relative_finish_l {ω T α V d Q P c R π : M.Domain} {n m}
     exact ⟨x,inside x (enumeration.output_mem_of_pairMember ix),old⟩
   · intro i j r s ij ir js
     obtain_dep ⟨x,jx,_⟩ := row j s js
-    exact ⟨x,inside x (enumeration.output_mem_of_pairMember jx),next i j r s x ij ir js jx⟩
+    exact ⟨x,inside x (enumeration.output_mem_of_pairMember jx),by balance [next]⟩
   · intro x hx fx
     obtain_dep ⟨i,hi,ix⟩ := onto x ((space x).mpr ⟨hx,fx⟩)
     obtain_dep ⟨r,_,ir⟩ := fn.2.2 i hi
@@ -1088,7 +1088,7 @@ theorem ab_test_run_l {Ω c X R cY Y S θ j G i : M.Domain} (hΩ : M.IsOmega Ω)
   have sourceEq : v' 1 = X := (fixed 1 (by simpa only [show v 1 = X from congrFun heads 1] using fixedX)).trans (congrFun heads 1)
   have sourceCode : Rd_entry_d (v' 0) c π := by simpa only [show v 0 = c from congrFun heads 0] using! images 0
   obtain_dep ⟨fixedCode,_,_⟩ := test.model_fixed_l hZF hΩ hωP sourceCode source xt count
-  have codeEq : v' 0 = c := test.map.1.2 _ _ _ sourceCode fixedCode
+  have codeEq : v' 0 = c := by balance [test.map.1.2]
   obtain_dep ⟨u,ur,queue,_⟩ := ab_relative_queue_l hZF test hΩ hωP C Y₀ S₀
     ⟨i,test.transitive Ω hωP i hi⟩ x' ⟨r',fH.output_mem_of_pairMember ir'⟩ (relative i r' ir')
   have frame : Ab_frame_d I Ω C.val Y₀.val (ab_head_v v') := rt_tuple_inj_l ur tuple' ▸ queue.frame

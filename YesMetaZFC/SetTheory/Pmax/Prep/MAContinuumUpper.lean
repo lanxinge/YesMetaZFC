@@ -172,7 +172,7 @@ theorem ma_ccc_continuum_upper_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain ⟨g₂, hg₂⟩ := id hF_le_Pκ
     obtain ⟨g₃, hg₃⟩ := hPκ_η
     obtain ⟨g₁₂, hg₁₂⟩ := ZF.exists_compositionInjection hZF I hg₁ hg₂
-    exact ZF.exists_compositionInjection hZF I hg₁₂ hg₃.1
+    balance [ZF.exists_compositionInjection, hg₃.1]
   -- 2. 在 `E` 中取出泛型滤子集 `H_G`，构造解码满射 `Ψ : e T_sp ↠ Pow_ω`
   obtain_dep ⟨H_G, hHG, _⟩ := Generic_d.value_set_l hZF O hG e
     (fun a => (gval_check_map_l O hZF hG hb e hv a (e a)).mpr rfl)
@@ -374,7 +374,7 @@ theorem ma_decided_continuum_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have he₀G : G_η e₀ := by
     obtain_dep ⟨b, hb⟩ := hGη.inhabited
     balance [hGη.upward, hStage_η.top, (hGη.proper b hb).1, hStage_η.base]
-  have he₀B : M.mem e₀ B_dec := (hBdec e₀).mpr (ZF.fn_empty_l I hZF hω he₀)
+  have he₀B : M.mem e₀ B_dec := by balance [Iff.mpr, hBdec, ZF.fn_empty_l]
   have he₀Dec : M.mem e₀ D_dec := (hDdec e₀).mpr ⟨hStage_η.base, he₀B⟩
   obtain_dep ⟨e_η, hv_η, he_η, hi_η⟩ := check_map_l hStage_η.order hZF hGη he₀G
   obtain_dep ⟨hE, hωE, hκHart, _, hηSucc, _⟩ :=
@@ -393,7 +393,7 @@ theorem ma_decided_continuum_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have he₀Gdec : G_dec e₀ := ⟨e₀, (hFemb e₀ e₀).mpr ⟨he₀Dec, rfl⟩, he₀G⟩
   obtain_dep ⟨e_d, hv_d, he_d, hi_d⟩ := check_map_l hOdec hZF hGdec he₀Gdec
   let E_dec := extension_l M hZF D_dec V_dec D_dec G_dec
-  have hE_dec : E_dec.Models ZFC := preserves_zfc_l hOdec hZFC hGdec
+  have hE_dec : E_dec.Models ZFC := by balance [preserves_zfc_l]
   let hEZF_dec := ZFC.models_zf_l hE_dec
   let hEKP_dec := ZF.modelsKP hEZF_dec
   let J_dec := kpair_interpretation_l E_dec hE_dec.1 (KP.exists_pair hEKP_dec)
@@ -429,7 +429,7 @@ theorem ma_decided_continuum_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     exact ⟨φ f_u, hφPow ▸ hη_eq ▸ image_injection_l (hEM := hE_dec.1) (hPM := KP.exists_pair hEKP_dec)
       (hEN := hE.1) (hPN := KP.exists_pair hEKP) φ φ_inj hφ_he hf_u⟩
   exact_pack ⟨e_η, hi_η, he_η, hv_η, hE, hωE, hκHart, hηSucc, Pow_ω, hPow_ω,
-    ZF.equinumerous_of_cardinalLessOrEqual hEZF J hUpper hLower⟩
+    by balance [ZF.equinumerous_of_cardinalLessOrEqual hEZF J]⟩
 
 end ContinuumUpper
 

@@ -194,7 +194,7 @@ theorem co_terminal_cone_wf_l {ω Ω z c κ J T Q G H d X R Y S P O : M.Domain}
       ((smap_source_l I Z hw src.1 cone.model e co_local_ranks_m co_local_ranks_m_freeClosed ρ η
         (fun i => i.elim0)).mp ((co_local_ranks_sat_l kx.1 ρ).mpr ranks))
   have ownOrd (a : B.Domain) (oa : B.IsOrdinal a) : M.mem a.val O :=
-    (ord a.val).mpr ⟨a.property,co_terminal_ordinal_read_l Z hw zero src kx hist cone a oa⟩
+    (ord a.val).mpr ⟨a.property,by balance [co_terminal_ordinal_read_l]⟩
   intro A ay ne
   obtain_dep ⟨a,ha⟩ := ne
   let a₀ : B.Domain := ⟨a,ay a ha⟩
@@ -220,7 +220,7 @@ theorem co_terminal_cone_wf_l {ω Ω z c κ J T Q G H d X R Y S P O : M.Domain}
       (xb : Rd_entry_d x b F) : M.mem b.val C :=
     (read b.val).mpr ⟨ownOrd b (oθ.mem bθ),x.val,xa,xu,(readPair x b).mpr xb⟩
   obtain_dep ⟨ba,baθ,ab⟩ := fn.2.1 a₀ ua
-  obtain_dep ⟨r,hr,rmin⟩ := well C (fun b hb => ((read b).mp hb).1) ⟨ba.val,intoC a₀ ba ha ua baθ ab⟩
+  obtain_dep ⟨r,hr,rmin⟩ := well C (fun b hb => ((read b).mp hb).1) ⟨ba.val,by balance [intoC]⟩
   obtain_dep ⟨rO,y,yA,yU,yr⟩ := (read r).mp hr
   let r₀ : B.Domain := ⟨r,((ord r).mp rO).1⟩
   let y₀ : B.Domain := ⟨y,ay y yA⟩
@@ -297,7 +297,7 @@ theorem co_generic_terminal_l {ω Ω z c κ J T Q G H X R : M.Domain}
     ⟨seq,fun i _ a ia => ord i a ia⟩ values hist.rows
     (fun i k f a x hf ia xa => by
       obtain_dep ⟨_,u,zu,κu⟩ := (values i a).mp ia
-      exact fix i k f u a x hf zu κu xa) target bm tB zj κa
+      balance [fix]) target bm tB zj κa
   have val : a = Ω := Z.1.eq_of_same_members _ _ fun x => by
     constructor
     · intro xa

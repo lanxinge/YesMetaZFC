@@ -327,8 +327,7 @@ theorem infiniteCardinal_selfMultiplication_of_successorCardinalClosure
   rcases hClosure maximum hMaximumκ successor hSuccessor with
     ⟨μ, hμSuccessor, hμκ, hμMultiplication⟩
   exact ⟨μ, hμκ,
-    cartesianSquare_cardinalLessOrEqual_of_selfMultiplication
-      hZF 𝕀 hμSuccessor hSquare hμMultiplication⟩
+    by balance [cartesianSquare_cardinalLessOrEqual_of_selfMultiplication]⟩
 /-- 定理 3.5：每个无限基数都满足 `κ · κ = κ`。 -/
 theorem infiniteCardinal_selfMultiplication
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)

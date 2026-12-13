@@ -138,7 +138,7 @@ theorem Co_pmax_condition_d.tape_limit_columns_l {ω Ω z q : M.Domain} (P : Co_
   have size := cl_native_limit_count_l P.kpD scale.inside uniform scale.stages scale.naturals
     square pack trA aV s.tags qfn (fun t c tc => by
       obtain_dep ⟨Y,S,src⟩ := d.models t c tc
-      exact ⟨Y,S,src.1,chartCount t c Y S tc src⟩)
+      exact ⟨Y,S,src.1,by balance [chartCount]⟩)
   have xc := co_relation_image_bound_l P.kpD scale.ordinal size (R := b) (by
     intro y hy
     obtain_dep ⟨z,_,zy⟩ := col.onto y hy
@@ -255,7 +255,7 @@ theorem Co_pmax_condition_d.tape_limit_cones_l {ω Ω z q : M.Domain} (P : Co_pm
       (view.diagram i Q G iq₀ ig₀) (fun t c Y R tc ms =>
         cl_countable_space_l k square pack (cl_native_chart_count_l k view iq₀ ig₀ tc ms) wsub power) space cone
     exact ⟨fun j => e (v j),(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
-      image_transitive_l e full tr,image_smem_l e ei full k K sm,lift⟩
+      image_transitive_l e full tr,by balance [image_smem_l] ,lift⟩
   · intro i r v ir tag
     obtain_dep ⟨Q,G,w,_,_,tw,_,_,_,f,inj⟩ := (sat i r).mp (read i r ir)
     exact (rt_tuple_inj_l tw tag) ▸ ⟨f,(co_inj0_iff_l k).mp inj⟩

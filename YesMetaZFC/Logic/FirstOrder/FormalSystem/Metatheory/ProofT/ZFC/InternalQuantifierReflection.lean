@@ -44,7 +44,7 @@ theorem exists_neg_forall_derives (body : SetOpenFormula (.set :: free)) :
       [body.forallFreeTop SetSort.set, (Formula.neg body).existsFreeTop SetSort.set]
       ((Formula.neg body).existsFreeTop SetSort.set) :=
     Derives.assumption (List.mem_cons_of_mem _ List.mem_cons_self)
-  apply Derives.exists_elim hExistential
+  refine_balance [Derives.exists_elim]
   change Derives intrinsic_zfc_theory _ .falsum
   exact Derives.neg_elim
     (Derives.forall_elim_newest hUniversal).context_weaken_cons

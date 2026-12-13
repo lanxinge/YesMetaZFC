@@ -60,12 +60,12 @@ theorem image_jt_cols_l {ω X Y Z W A a b c d l r n q t z s p v w : M.Domain}
     (cols : Jt_cols_d hM a b c d l r q t z s p v w) :
     Jt_cols_d hN (j a) (j b) (j c) (j d) (j l) (j r) (j q) (j t) (j z) (j s) (j p) (j v) (j w) := by
   obtain_dep ⟨ft,fz,_,_,_,_⟩ := cols.functions_l hM letters fq
-  exact_pack ⟨image_fseq_recode_l hM hN j inj full letters.a_fn fq cols.qt,
-    image_fseq_recode_l hM hN j inj full letters.b_fn fq cols.qz,
-    image_fseq_recode_l hM hN j inj full letters.c_fn ft cols.ts,
-    image_fseq_recode_l hM hN j inj full letters.d_fn ft cols.tp,
-    image_fseq_recode_l hM hN j inj full letters.l_fn fz cols.zv,
-    image_fseq_recode_l hM hN j inj full letters.r_fn fz cols.zw⟩
+  exact_pack ⟨by balance [image_fseq_recode_l, letters.a_fn, cols.qt] ,
+    by balance [image_fseq_recode_l, letters.b_fn, cols.qz] ,
+    by balance [image_fseq_recode_l, letters.c_fn, cols.ts] ,
+    by balance [image_fseq_recode_l, letters.d_fn, cols.tp] ,
+    by balance [image_fseq_recode_l, letters.l_fn, cols.zv] ,
+    by balance [image_fseq_recode_l, letters.r_fn, cols.zw]⟩
 
 theorem image_jt_params_l {ω X Q T C : M.Domain} (params : Jt_params_d ω X Q T C) :
     Jt_params_d (j ω) (j X) (j Q) (j T) (j C) := by
@@ -98,11 +98,11 @@ theorem image_jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d
     (tree : Jt_tree_d hM ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A) :
     Jt_tree_d hN (j ω) (j X) (j Q) (j C) (j Ys) (j Yg) (j Zg) (j Fs) (j As) (j Fg) (j Ag)
       (j ds) (j dg) (j hg) (j lg) (j Z) (j W) (j Y) (j a) (j b) (j c) (j d) (j l) (j r) (j F) (j A) := by
-  refine_pack ⟨image_jt_letters_l hM hN j inj full tree.letters,image_function_l j inj full tree.sh_enum,
+  refine_pack ⟨by balance [image_jt_letters_l, tree.letters] ,image_function_l j inj full tree.sh_enum,
     image_function_l j inj full tree.gn_enum,image_function_l j inj full tree.gn_pair,image_function_l j inj full tree.gn_cond,
-    image_fseq_l hM hN j inj full hw hw' tree.sh_space,image_fseq_l hM hN j inj full hw hw' tree.gn_space,
+    by balance [image_fseq_l, tree.sh_space] ,by balance [image_fseq_l, tree.gn_space] ,
     image_tree_l j inj full tree.sh_tree,image_tree_l j inj full tree.gn_tree,
-    image_fseq_l hM hN j inj full hw hw' tree.sequences,image_tree_l j inj full tree.tree,fun q => ?_⟩
+    by balance [image_fseq_l, tree.sequences] ,image_tree_l j inj full tree.tree,fun q => ?_⟩
   constructor
   · intro hq
     obtain ⟨q₀,hq₀,rfl⟩ := (full A q).mp hq
@@ -111,11 +111,11 @@ theorem image_jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d
     obtain_dep ⟨_,_,fs,fp,_,_⟩ := cols.functions_l hM tree.letters fq
     have fg := pg.function_l I hM tree.gn_pair fp
     exact_pack ⟨j n,j t,j z,j s,j p,j v,j w,j e,j g,j f,(image_member_l j inj full).mpr hn,
-      fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fq),image_jt_cols_l hM hN j inj full tree.letters fq cols,
+      fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fq),by balance [image_jt_cols_l, tree.letters] ,
       (image_member_l j inj full).mpr hs,(image_member_l j inj full).mpr hp,
-      image_fseq_recode_l hM hN j inj full tree.sh_enum fs se,image_fseq_recode_l hM hN j inj full tree.gn_enum fp pe,
-      image_fseq_recode_l hM hN j inj full tree.gn_pair fp pg,image_fseq_recode_l hM hN j inj full tree.gn_cond fg gf,
-      (image_rg_at_l (ZF.modelsKP hM) hN.1 j inj full).mp reg,(image_rg_at_l (ZF.modelsKP hM) hN.1 j inj full).mp params⟩
+      by balance [image_fseq_recode_l, tree.sh_enum] ,by balance [image_fseq_recode_l, tree.gn_enum] ,
+      by balance [image_fseq_recode_l, tree.gn_pair] ,by balance [image_fseq_recode_l, tree.gn_cond] ,
+      by balance [Iff.mp, image_rg_at_l, ZF.modelsKP, hN.1] ,by balance [Iff.mp, image_rg_at_l, ZF.modelsKP, hN.1]⟩
   · rintro ⟨n,t,z,s,p,v,w,e,g,f,hn,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩
     obtain_dep ⟨k,q₀,hk,fq₀,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
       (fn0_function_l (ZF.modelsKP hN) fq)
@@ -137,8 +137,8 @@ theorem image_jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d
     subst f
     exact (image_member_l j inj full).mpr ((tree.nodes q₀).mpr ⟨k,t₀,z₀,s₀,p₀,v₀,w₀,e₀,g₀,f₀,hk,
       fn0_of_function_l (ZF.modelsKP hM) fq₀,cols₀,(image_member_l j inj full).mp hs,(image_member_l j inj full).mp hp,
-      se₀,pe₀,pg₀,gf₀,(image_rg_at_l (ZF.modelsKP hM) hN.1 j inj full).mpr reg,
-      (image_rg_at_l (ZF.modelsKP hM) hN.1 j inj full).mpr params⟩)
+      se₀,pe₀,pg₀,gf₀,by balance [Iff.mpr, image_rg_at_l, ZF.modelsKP, hN.1] ,
+      by balance [Iff.mpr, image_rg_at_l, ZF.modelsKP, hN.1]⟩)
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -155,7 +155,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hM)
 theorem image_nr_letters_l {ω A Z W H a b c d l r Y dx dh : M.Domain}
     (letters : Nr_letters_d hM ω A Z W H a b c d l r Y dx dh) :
     Nr_letters_d hN (j ω) (j A) (j Z) (j W) (j H) (j a) (j b) (j c) (j d) (j l) (j r) (j Y) (j dx) (j dh) := by
-  refine ⟨image_jt_letters_l hM hN j inj full letters.auxiliary,image_product_l j inj full letters.product,
+  refine ⟨by balance [image_jt_letters_l, letters.auxiliary] ,image_product_l j inj full letters.product,
     image_function_l j inj full letters.query,image_function_l j inj full letters.witness,?_⟩
   intro q x h hq pair
   obtain ⟨q₀,hq₀,rfl⟩ := (full Y q).mp hq
@@ -168,9 +168,9 @@ theorem image_nr_cols_l {ω A Z W H a b c d l r Y dx dh n q x h t z s u v w : M.
     (cols : Nr_cols_d hM a b c d l r dx dh q x h t z s u v w) :
     Nr_cols_d hN (j a) (j b) (j c) (j d) (j l) (j r) (j dx) (j dh) (j q) (j x) (j h) (j t) (j z) (j s) (j u) (j v) (j w) := by
   have fh := cols.witness.function_l I hM letters.witness fq
-  exact ⟨image_fseq_recode_l hM hN j inj full letters.query fq cols.query,
-    image_fseq_recode_l hM hN j inj full letters.witness fq cols.witness,
-    image_jt_cols_l hM hN j inj full letters.auxiliary fh cols.auxiliary⟩
+  exact ⟨by balance [image_fseq_recode_l, letters.query, cols.query] ,
+    by balance [image_fseq_recode_l, letters.witness, cols.witness] ,
+    by balance [image_jt_cols_l, letters.auxiliary, cols.auxiliary]⟩
 
 theorem image_jt_projection_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A de df : M.Domain}
     (joint : Jt_tree_d hM ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b c d l r F A)
@@ -180,10 +180,10 @@ theorem image_jt_projection_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a
   have fs := cs.function_l I hM joint.letters.c_fn joint.letters.a_fn
   have fp := dp.function_l I hM joint.letters.d_fn joint.letters.a_fn
   have fg := pg.function_l I hM joint.gn_pair fp
-  exact_pack ⟨j s,j p,j g,image_fseq_recode_l hM hN j inj full joint.letters.c_fn joint.letters.a_fn cs,
-    image_fseq_recode_l hM hN j inj full joint.sh_enum fs se,
-    image_fseq_recode_l hM hN j inj full joint.letters.d_fn joint.letters.a_fn dp,
-    image_fseq_recode_l hM hN j inj full joint.gn_pair fp pg,image_fseq_recode_l hM hN j inj full joint.gn_cond fg gf⟩
+  exact_pack ⟨j s,j p,j g,by balance [image_fseq_recode_l, joint.letters.c_fn, joint.letters.a_fn] ,
+    by balance [image_fseq_recode_l, joint.sh_enum] ,
+    by balance [image_fseq_recode_l, joint.letters.d_fn, joint.letters.a_fn] ,
+    by balance [image_fseq_recode_l, joint.gn_pair] ,by balance [image_fseq_recode_l, joint.gn_cond]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -205,7 +205,7 @@ theorem image_nr_base_l {X Q T ω b τ p : M.Domain} :
   let φ : Formula 1 7 := nr_base_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
   have tr : Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l j ρ) φ := by
     balance [delta0_image_l, nr_base_delta_l]
-  exact tr.trans (nr_base_sat_l (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6))
+  balance [tr.trans, nr_base_sat_l, image_env_l]
 
 theorem image_nr_edge_l {X Q T b τ i y p : M.Domain} :
     Nr_edge_d X Q T b τ i y p ↔ Nr_edge_d (j X) (j Q) (j T) (j b) (j τ) (j i) (j y) (j p) := by
@@ -213,7 +213,7 @@ theorem image_nr_edge_l {X Q T b τ i y p : M.Domain} :
   let φ : Formula 1 8 := nr_edge_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
   have tr : Formula.satisfies ρ φ ↔ Formula.satisfies (image_env_l j ρ) φ := by
     balance [delta0_image_l, nr_edge_delta_l]
-  exact tr.trans (nr_edge_sat_l (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7))
+  balance [tr.trans, nr_edge_sat_l, image_env_l]
 
 theorem image_nr_at_l (hM : M.Models KP) (hN : Extensional N) {ω X Q T n e f x u v w : M.Domain} :
     Nr_at_d ω X Q T n e f x u v w ↔ Nr_at_d (j ω) (j X) (j Q) (j T) (j n) (j e) (j f) (j x) (j u) (j v) (j w) := by
@@ -301,9 +301,9 @@ theorem image_nr_tree_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F 
     (tree : Nr_tree_d hM ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S) :
     Nr_tree_d hN (j ω) (j X) (j Q) (j T) (j A) (j F₀) (j A₀) (j de) (j df) (j Z) (j W) (j H)
       (j a) (j b) (j c) (j d) (j l) (j r) (j Y) (j dx) (j dh) (j F) (j S) := by
-  refine_pack ⟨image_nr_letters_l hM hN j inj full tree.letters,image_function_l j inj full tree.enumeration,
-    image_function_l j inj full tree.conditions,image_fseq_l hM hN j inj full hw hw' tree.base_space,
-    image_tree_l j inj full tree.base_tree,image_fseq_l hM hN j inj full hw hw' tree.sequences,
+  refine_pack ⟨by balance [image_nr_letters_l, tree.letters] ,image_function_l j inj full tree.enumeration,
+    image_function_l j inj full tree.conditions,by balance [image_fseq_l, tree.base_space] ,
+    image_tree_l j inj full tree.base_tree,by balance [image_fseq_l, tree.sequences] ,
     image_tree_l j inj full tree.tree,fun q => ?_⟩
   constructor
   · intro hq
@@ -312,9 +312,9 @@ theorem image_nr_tree_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F 
     have fq := fn0_function_l (ZF.modelsKP hM) fq
     obtain_dep ⟨_,_,fs,_,_,_⟩ := cols.functions_l hM tree.letters fq
     exact_pack ⟨j n,j x,j h,j t,j z,j s,j u,j v,j w,j e,j f,(image_member_l j inj full).mpr hn,
-      fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fq),image_nr_cols_l hM hN j inj full tree.letters fq cols,
-      (image_member_l j inj full).mpr hs,image_fseq_recode_l hM hN j inj full tree.enumeration fs se,
-      image_fseq_recode_l hM hN j inj full tree.conditions fs sf,(image_nr_at_l j inj full (ZF.modelsKP hM) hN.1).mp run⟩
+      fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fq),by balance [image_nr_cols_l, tree.letters] ,
+      (image_member_l j inj full).mpr hs,by balance [image_fseq_recode_l, tree.enumeration] ,
+      by balance [image_fseq_recode_l, tree.conditions] ,by balance [Iff.mp, image_nr_at_l, ZF.modelsKP, hN.1]⟩
   · rintro ⟨n,x,h,t,z,s,u,v,w,e,f,hn,fq,cols,hs,se,sf,run⟩
     obtain_dep ⟨m,q₀,hm,fq₀,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn (fn0_function_l (ZF.modelsKP hN) fq)
     obtain_dep ⟨x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,cols₀⟩ := tree.letters.columns_l hM fq₀
@@ -355,7 +355,7 @@ theorem image_qs_check_l {φ : Formula 1 4} (hc : φ.FreeClosed) {X Q T σ ω a 
   let ρ : Env M 9 := ⟨fun i => [X,Q,T,σ,ω,a,b,τ,p].get i,fun _ => X⟩
   let ψ : Formula 1 9 := qs_check_m φ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8)
   have tr : Formula.satisfies ρ ψ ↔ Formula.satisfies (image_env_l j ρ) ψ := by balance [delta0_image_l, qs_check_delta_l]
-  exact tr.trans (qs_check_sat_l hc (image_env_l j ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8))
+  balance [tr.trans, qs_check_sat_l, image_env_l]
 
 theorem image_qs_at_l (hM : M.Models KP) (hN : Extensional N) {φ : Formula 1 4} (hc : φ.FreeClosed) 
     {X Q T σ ω a n e f v w : M.Domain} :
@@ -418,8 +418,8 @@ theorem image_qs_tree_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     obtain_dep ⟨_,_,fs,_,_,_⟩ := cols.functions_l hM base.letters fq
     exact_pack ⟨(image_member_l j inj full).mpr old,j n,j x,j h,j t,j z,j s,j u,j v,j w,j e,j f,
       (image_member_l j inj full).mpr hn,fn0_of_function_l (ZF.modelsKP hN) (image_function_l j inj full fq),
-      image_nr_cols_l hM hN j inj full base.letters fq cols,image_fseq_recode_l hM hN j inj full base.enumeration fs se,
-      image_fseq_recode_l hM hN j inj full base.conditions fs sf,(image_qs_at_l j inj full (ZF.modelsKP hM) hN.1 hc).mp check⟩
+      by balance [image_nr_cols_l, base.letters] ,by balance [image_fseq_recode_l, base.enumeration] ,
+      by balance [image_fseq_recode_l, base.conditions] ,by balance [Iff.mp, image_qs_at_l, ZF.modelsKP, hN.1]⟩
   · rintro ⟨old,n,x,h,t,z,s,u,v,w,e,f,_,fq,cols,se,sf,check⟩
     obtain ⟨q₀,hq₀,rfl⟩ := (full S q).mp old
     obtain_dep ⟨m,x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,e₀,f₀,hm,fq₀,cols₀,_,se₀,sf₀,_⟩ := (base.nodes q₀).mp hq₀

@@ -62,6 +62,6 @@ theorem oc_omega_tail_cases_l (Z : M.Models ZF) {ω α} (hw : M.IsOmega ω) (lim
     · exact (KP.mem_irrefl_d kp α (ys α gt)).elim
   obtain ⟨n,nw,j,jo,bj,xn⟩ := bx
   exact ⟨y,yα,(ZF.ordinalAddition_mem_iff Z I wo by').mpr (Or.inr ⟨n,nw,xn⟩),
-    oc_add_omega_cf_l I Z hw (lim.1.mem bα) by'⟩
+    by balance [oc_add_omega_cf_l, lim.1.mem]⟩
 
 end YesMetaZFC.SetTheory.Ideal

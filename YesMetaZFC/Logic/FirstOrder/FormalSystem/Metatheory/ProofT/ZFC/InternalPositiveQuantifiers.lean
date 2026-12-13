@@ -80,6 +80,6 @@ theorem quantify (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (count : Nat)
     (hl : Evaluates 𝒩 limit) (hb : Positive 𝒩 body) : Positive 𝒩 (ObjectHorn.quantify count limit body) := by
   induction count with
   | zero => exact hb
-  | succ count ih => exact ih (boundedExists h𝒩 (embedBoundClosed _ hl) hb)
+  | succ count ih => balance [ih, boundedExists, embedBoundClosed]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalPositiveFormula

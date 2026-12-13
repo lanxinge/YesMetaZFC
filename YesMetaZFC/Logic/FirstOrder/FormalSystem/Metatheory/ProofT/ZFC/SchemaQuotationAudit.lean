@@ -39,7 +39,7 @@ private theorem forallClosure_isHilbert {n : Nat}
           isHilbert (project_formula body h) := by
         conv => lhs; arg 1; rw [project_formula.eq_def]
         rfl
-      exact (ih (.forallE body) hClosed).trans hStep
+      balance [Eq.trans, ih]
 
 
 private theorem ne_hilbertize_of_false (formula : SetSentence)

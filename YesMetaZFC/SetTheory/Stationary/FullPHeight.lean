@@ -89,7 +89,7 @@ theorem fe_ordinal_collapse_identity_l {U f : E.Domain} (collapse : Fn0_d C U f)
     intro x hx y hy
     obtain ⟨b,hb,rfl⟩ := (full m x).mp hx
     obtain ⟨a,ha,rfl⟩ := (full b y).mp hy
-    exact (image_member_l e inj full).mpr (limit.1.transitive b hb a ha)
+    balance [Iff.mpr, image_member_l, limit.1.transitive]
   have equation β x (βx : Rd_entry_d β x K) : ∀ y,
       E.mem y x ↔ ∃ α, E.mem α β ∧ Rd_entry_d α y K := by
     obtain_dep ⟨B,hB,βB⟩ := map.1.2.1 β (comp.1.bound_l βx).1
@@ -193,8 +193,7 @@ theorem fe_p_height_cofinal_l (above : M.mem ω m) (regular : M.IsRegularCardina
   constructor
   · rintro ⟨hx,ordx⟩
     obtain_dep ⟨p,hp,px⟩ := fe_collapse_backward_l Z order generic quot iso carrier hW hx
-    have ordp : (N).IsOrdinal p := (px.ordinal_l hZFC hω above regular strong
-      rank carrier order generic quot iso hW trans (ZF.modelsKP hE)).mpr ordx
+    have ordp : (N).IsOrdinal p := by balance [Iff.mpr, px.ordinal_l, ZF.modelsKP]
     have pk := ZF.v_ordinal_height_l (ZFC.models_zf_l (ft_models_zfc_l hZFC hω rank (Ft_carrier_d.refines_l _ carrier) order generic)) target ordp hp
     obtain_dep ⟨β,hβ,copy⟩ := (height p).mp pk
     have eq := px.ordinal_value_l hZFC hω limit rank carrier order generic hE e inj full quot iso hβ copy

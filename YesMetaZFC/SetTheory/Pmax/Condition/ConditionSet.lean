@@ -84,7 +84,7 @@ theorem co_strength_set_l {ω Ω z H : M.Domain} (hw : M.IsOmega ω)
   have sat : φ.denote ρ q p ↔ Co_strength_pair_d Z ω z q p :=
     readₛ co_strength_pair_sat_l Z ((ρ.push q).push p) ..
   exact ⟨fun h => (co_strength_pair_iff_l Z P Q).mp (sat.mp h.2.2),
-    fun h => ⟨co_condition_hc_l Z hw lim wΩ hc Q,co_condition_hc_l Z hw lim wΩ hc P,
+    fun h => ⟨by balance [co_condition_hc_l] ,by balance [co_condition_hc_l] ,
       sat.mpr ((co_strength_pair_iff_l Z P Q).mpr h)⟩⟩
 
 end YesMetaZFC.SetTheory.Pmax
@@ -193,7 +193,7 @@ theorem co_condition_base_make_l (wf : WellFounded M.mem) {ω Ω z p D J a c R �
   let k : L.Domain := ⟨κ,kD⟩
   let j : L.Domain := ⟨J,jD⟩
   let b : L.Domain := ⟨a,aD⟩
-  let kp : L.Models KP := co_circle_code_kp_l Z hw src tr kD circle cover collect
+  let kp : L.Models KP := by balance [co_circle_code_kp_l]
   let v : Fin 4 → L.Domain := fun i => [w,k,j,b].get i
   have rows : (fun i => (v i).val) = Surface.sp_cons ω (Surface.sp_cons κ (Surface.sp_cons J (Surface.sp_cons a Fin.elim0))) :=
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun i => i.elim0))))
@@ -246,7 +246,7 @@ theorem co_pmax_carrier_l (wf : WellFounded M.mem) {ω Ω z H : M.Domain} (hw : 
     readₛ co_condition_code_sat_l Z co_native_fields_closed_l (ρ.push p) ..
   have read (p : M.Domain) := (form p).trans (co_condition_code_iff_l Z wf (p := p) hw)
   exact ⟨D,fun p => (hD p).trans ⟨fun h => (read p).mp h.2,fun h => h.elim fun P =>
-    ⟨co_condition_hc_l Z hw lim wΩ hc P,(read p).mpr ⟨P⟩⟩⟩⟩
+    ⟨by balance [co_condition_hc_l] ,(read p).mpr ⟨P⟩⟩⟩⟩
 
 /-- ZF 已能同时构造完整载体和原加强的反身关系图。 -/
 theorem co_pmax_relation_l {ω Ω z : M.Domain} (wf : WellFounded M.mem) (hw : M.IsOmega ω)

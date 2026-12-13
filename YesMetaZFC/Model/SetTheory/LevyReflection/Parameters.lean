@@ -40,7 +40,7 @@ noncomputable def lr_shift_l {d} (k : Nat) (x : Term d) : Term (d+k) := x.rename
 theorem lr_shift_sat_l {d k} (ρ : Env M d) (v : Fin k → M.Domain) (x : Term d) :
     (lr_shift_l k x).eval (lr_env_l ρ v) = x.eval ρ := by
   cases x with
-  | bound i => exact lr_env_shift_l ρ v i
+  | bound i => balance [lr_env_shift_l]
   | free i => exact congrFun (lr_env_free_l ρ v) i
 
 noncomputable def lr_all_m : (k : Nat) → {d : Nat} → Term d → Formula 1 (d+k) → Formula 1 d
@@ -86,11 +86,11 @@ theorem lr_env_congr_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed) (ρ η : Env
   case atom r _ ts =>
     cases r <;> simp only [Formula.satisfies_atom_extensionalEq_iff, Formula.satisfies_atom_subset_iff,
       ht ρ η h (ts 0) (hφ 0), ht ρ η h (ts 1) (hφ 1)]
-  case neg φ ih => exact not_congr (ih hφ ρ η h)
+  case neg φ ih => balance [not_congr, ih]
   case conj φ ψ ih jh => exact and_congr (ih hφ.1 ρ η h) (jh hφ.2 ρ η h)
-  case disj φ ψ ih jh => exact or_congr (ih hφ.1 ρ η h) (jh hφ.2 ρ η h)
-  case imp φ ψ ih jh => exact imp_congr (ih hφ.1 ρ η h) (jh hφ.2 ρ η h)
-  case iff φ ψ ih jh => exact iff_congr (ih hφ.1 ρ η h) (jh hφ.2 ρ η h)
+  case disj φ ψ ih jh => balance [or_congr, ih, hφ.1, jh, hφ.2]
+  case imp φ ψ ih jh => balance [imp_congr, ih, hφ.1, jh, hφ.2]
+  case iff φ ψ ih jh => balance [iff_congr, ih, hφ.1, jh, hφ.2]
   case forallE φ ih => exact forall_congr' (fun x => ih hφ (ρ.push x) (η.push x) (Fin.cases rfl h))
   case existsE φ ih => exact exists_congr (fun x => ih hφ (ρ.push x) (η.push x) (Fin.cases rfl h))
 

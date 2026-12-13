@@ -1,4 +1,5 @@
 import Lean.Elab.Tactic.Simp
+import YesMetaZFC.Tactic.Balance
 /-!
 # 新核受控约化属性
 单独注册 `deep_rfl` simp 集，使后续模块可以在初始化完成后安全使用该属性。

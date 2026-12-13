@@ -67,7 +67,7 @@ theorem Sf_ultra_d.restrict_l (hKP : M.Models KP) {X D P U : M.Domain} (h : Sf_u
       fun x hx => ((spec x).mp hx).1, fun x hx => ((spec x).mp hx).2⟩
   refine ⟨V, ⟨field, ⟨fun A ha => h.base.bounds A ((hv A).mp ha).2, top, meet⟩,
     fun A ha => ((hv A).mp ha).1, ?_, fun A ha => h.proper A ((hv A).mp ha).2, ?_⟩, hv⟩
-  · exact fun A B ha hb hab => (hv B).mpr ⟨hb, h.upward A B ((hv A).mp ha).2 (hp B hb) (field.bounds B hb) hab⟩
+  · exact fun A B ha hb hab => (hv B).mpr ⟨hb, by balance [h.upward, ((hv A).mp ha).2, hp, field.bounds]⟩
   · intro A B ha hb hc
     exact (h.decides A B (hp A ha) (field.bounds A ha) (hp B hb) hc).imp
       (fun h => (hv A).mpr ⟨ha, h⟩) (fun h => (hv B).mpr ⟨hb, h⟩)

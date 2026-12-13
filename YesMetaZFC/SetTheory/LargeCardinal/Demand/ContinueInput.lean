@@ -81,7 +81,7 @@ theorem td_max_query_program_l {ω e l n U D : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨p,hp,N,C,b,_,_,_,pair,entries⟩ := tt_code_l hZF hw pool program.1
     (fun _ : Fin 1 => e) (fun _ => l) (Fin.cases he (fun i => Fin.elim0 i)) (fun _ => Or.inl hl)
   have code : Td_max_code_d e l z p := ⟨C,pair,entries 0 e he⟩
-  exact ⟨z,p,program,code,program.query_l hZF hw pool hp code⟩
+  exact ⟨z,p,program,code,by balance [program.query_l]⟩
 
 theorem td_max_code_image_l (J : kpair_convention_l.Interpretation M) {N R P S Γ t : M.Domain}
     (nx : ∃ x, M.mem x N) (ny : ∃ y, M.mem y P)
@@ -173,8 +173,8 @@ theorem td_continue_input_l
   have control := state.control
   simp only [td_control0_m, td_control_fields_m,tg_control_prefix_l,Formula.satisfies_conj_iff] at control
   let p := tg_control_params_d (fun i => ι.bound (i.castAdd 28))
-  have rules : Td_rules_d hZF p (ι.bound 12) (ι.bound 13) (ι.bound 14) (ι.bound 16) :=
-    (td_rules_sat_l hZF _ tg_control_params_l (.bound 12) (.bound 13) (.bound 14) (.bound 16)).mp control.2.2.1
+  have rules : Td_rules_d hZF p (ι.bound 12) (ι.bound 13) (ι.bound 14) (ι.bound 16) := by
+    balance [Iff.mp, td_rules_sat_l, control.2.2.1]
   have payload := state.payload
   obtain_dep ⟨parsed,hk,hκ,current,_,hq,_,_,limitκ,payloadEE,programRow⟩ := payload
   have auxiliary := state.auxiliary

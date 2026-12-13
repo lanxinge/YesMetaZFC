@@ -139,14 +139,14 @@ def subset {depth : Nat}
     (extensionalEq left right).FreeClosed ↔
       left.freeSupport = [] ∧ right.freeSupport = [] := by
   simp only [extensionalEq, Definitional.Formula.FreeClosed]
-  exact pairArguments_freeClosed_iff left right
+  balance [pairArguments_freeClosed_iff]
 
 @[simp] theorem subset_freeClosed_iff {depth : Nat}
     (left right : Term depth) :
     (subset left right).FreeClosed ↔
       left.freeSupport = [] ∧ right.freeSupport = [] := by
   simp only [subset, Definitional.Formula.FreeClosed]
-  exact pairArguments_freeClosed_iff left right
+  balance [pairArguments_freeClosed_iff]
 
 def properSubset {depth : Nat}
     (left right : Term depth) : Formula 1 depth :=

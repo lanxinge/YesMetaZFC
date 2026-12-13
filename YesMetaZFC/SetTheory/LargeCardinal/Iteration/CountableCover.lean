@@ -297,10 +297,7 @@ theorem It_cone_d.owner_transport_assoc_l
     (direct : It_comp_d f g h)
     (hf : It_map_d G i j f) (hg : It_map_d G j k g)
     (hu : Rd_entry_d i u P) (hv : Rd_entry_d j v P) (hw : Rd_entry_d k w P) :
-    It_comp_d h w u := by
-  have left := It_embedding_d.comp_l hZF0 diagram inside cone.toIt_embedding_d hf hu hv
-  have middle := It_embedding_d.comp_l hZF0 diagram inside cone.toIt_embedding_d hg hv hw
-  balance [It_comp_d.assoc_l]
+    It_comp_d h w u := by balance [It_comp_d.assoc_l, It_embedding_d.comp_l, cone.toIt_embedding_d]
 
 /-! 允许在外部使用显式选择时，从内部 `Smap_d` 图读取 host 值。
 `value_l` 保留图成员性和目标成员性，后续 Bk system 可直接消费这个 section。 -/
@@ -341,7 +338,7 @@ theorem Ja_enum_d.row_transport_l
       ∀ y, M.mem y A → ∃ n, M.mem n ω ∧ Rd_entry_d n y g := by
   obtain_dep ⟨g, hg, graph⟩ := ZF.exists_compositionFunction hZF0
     (kp_pair_l (ZF.modelsKP hZF0)) (fn0_function_l (ZF.modelsKP hZF0) row) map
-  have fn : Fn0_d ω A g := fn0_of_function_l (ZF.modelsKP hZF0) hg
+  have fn : Fn0_d ω A g := by balance [fn0_of_function_l]
   have cover : ∀ y, M.mem y A → ∃ n, M.mem n ω ∧ Rd_entry_d n y g := by
     intro y hy
     obtain_dep ⟨x, hx, hxy⟩ := onto y hy

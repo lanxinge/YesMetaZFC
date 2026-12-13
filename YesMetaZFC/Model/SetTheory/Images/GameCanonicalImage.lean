@@ -55,8 +55,8 @@ theorem gs_det_parity_l {ω B T E V W A : M.Domain}
     have turn n (hn : M.mem n ω) :
         (if p then M.mem n V else ¬ M.mem n V) ↔ (if p then M.mem n W else ¬ M.mem n W) := by
       cases p
-      · exact not_congr (parity n hn)
-      · exact parity n hn
+      · balance [not_congr, parity]
+      · balance [parity]
     exact ⟨fun h n hn hp => h n hn ((turn n hn).mpr hp),
       fun h n hn hp => h n hn ((turn n hn).mp hp)⟩
   have win p r : Gs_win_d p ω B T E V A r ↔ Gs_win_d p ω B T E W A r :=

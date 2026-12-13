@@ -90,7 +90,7 @@ theorem bl_selector_ideal_l (Z : M.Models ZF) {ω P C D L} (hω : M.IsOmega ω)
     obtain ⟨F, hF, hf⟩ := oW a ha
     obtain ⟨G, hG, hg⟩ := oV a ha
     obtain ⟨T, hT⟩ := KP.exists_unionOfTwo K F G
-    exact ⟨T, ZF.finite_union_l I Z hω hF hG hT, fun x hx ha => (hT x).mpr
+    exact ⟨T, by balance [ZF.finite_union_l] , fun x hx ha => (hT x).mpr
       ((sub x hx).imp (fun hw => hf x hw ha) (fun hv => hg x hv ha))⟩
 
 end YesMetaZFC.SetTheory.Topology

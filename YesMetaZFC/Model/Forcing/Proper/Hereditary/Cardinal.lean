@@ -61,7 +61,7 @@ theorem small_cofinality_l {θ : M.Domain} (hκ : M.IsCofinality I κ θ) : (E).
   have hE := preserves_zf_l O hZF hU
   have hk := small_cardinal_l O hZFC hU hω hωκ hμκ hB hb e hi he hv hκ.isCardinal
   obtain_dep ⟨f,cf⟩ := hκ.hasCofinalSequence
-  refine ⟨hk, ⟨e f,image_cofinal_sequence_l hZF hE e hi he cf⟩, fun δ ⟨F, hF⟩ => ?_⟩
+  refine ⟨hk, ⟨e f,by balance [image_cofinal_sequence_l hZF]⟩, fun δ ⟨F, hF⟩ => ?_⟩
   rcases Structure.IsOrdinal.trichotomy hE.1 hk.1 hF.isIncreasing.1.1.1
       (KP.difference_exists_d (ZF.modelsKP hE)) (KP.intersection_exists_d (ZF.modelsKP hE) (e κ) δ) with hEq | hkδ | hδk
   · exact Or.inl (hE.1.eq_of_same_members _ _ hEq)

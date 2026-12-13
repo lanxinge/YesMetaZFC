@@ -17,7 +17,7 @@ noncomputable def wop_m {n d} (φ : BinarySchema (n+1)) (e : Definitional.TermVe
 @[simp] theorem wop_closed_l {n d} (φ : BinarySchema (n+1)) (e : Definitional.TermVector n d) (G a c : Term d)
     (he : e.FreeClosed) (hG : G.freeSupport = []) (ha : a.freeSupport = []) (hc : c.freeSupport = []) :
     (wop_m φ e G a c).FreeClosed := by
-  apply Formula.related_freeClosed_of_closed _ _ _ _ ?_ ha hc
+  refine_balance [Formula.related_freeClosed_of_closed]
   intro i
   cases i using Fin.cases <;> simp only [Definitional.TermVector.get_ofFn, Fin.cases_zero, Fin.cases_succ]
   · exact hG
@@ -108,7 +108,7 @@ theorem wfr_adjoin_l
     refine ⟨fun q hq => ((hf q).mp hq).elim (hG.1.1 q) (fun e => ⟨a, c, e.symm ▸ hp⟩), ?_⟩
     intro b d e hd he
     rcases (pair b d).mp hd with hd | hd <;> rcases (pair b e).mp he with he | he
-    · exact hG.1.2 b d e hd he
+    · balance [hG.1.2]
     · exact (hna ⟨d, he.1 ▸ hd⟩).elim
     · exact (hna ⟨e, hd.1 ▸ he⟩).elim
     · exact hd.2.trans he.2.symm

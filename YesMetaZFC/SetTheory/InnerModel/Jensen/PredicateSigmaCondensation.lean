@@ -58,7 +58,7 @@ theorem spred_s1_rud_closed_l (h : M.Models KP) {X A Y B j : M.Domain}
     obtain_dep ⟨v, hvY, hkv⟩ := hB.1.exists_l h k ha' hb' hc'
     have tr := hj.source (.existsE (pr_base_m φ.code.erase)) (pr_base_closed_l _ φ.code.closed)
       (.existsE (.bounded (.pure φ.delta0))) ρ η (Fin.cases ea (Fin.cases eb (fun _ => ec)))
-    have target := (pr_exists_base_l I h ht hy η φ).mpr ⟨v, hvY, (read (pr_env_l I (hs := ht) η) v).mpr hkv⟩
+    have target := (pr_exists_base_l I h ht hy η φ).mpr ⟨v, hvY, by balance [Iff.mpr, read, pr_env_l]⟩
     obtain_dep ⟨w, hwX, hkw⟩ := (pr_exists_base_l I h hs hx ρ φ).mp (tr.mpr target)
     exact rd_fun_unique_l h.1 ((read (pr_env_l I (hs := hs) ρ) w).mp hkw) hky ▸ hwX
   · intro x hx' v hv
@@ -185,7 +185,7 @@ theorem spred_sigma1_height_l (Z : M.Models ZF) {A B C D b a j : M.Domain}
     let p : Formula 1 2 := pr_mem_m (.bound 1) .newest
     have tr := hj.source p (pr_mem_closed_l (.bound 1 : Term 2) .newest rfl rfl)
       (.bounded (.member _ _)) ρ η (Fin.cases ky (fun _ => ix))
-    exact (pr_mem_sat_l I h ht η (.bound 1) .newest).mp (tr.mp ((pr_mem_sat_l I h hs ρ (.bound 1) .newest).mpr hik))
+    balance [Iff.mp, pr_mem_sat_l, (tr.mp ((pr_mem_sat_l I h hs ρ (.bound 1) .newest).mpr hik))]
   let ρ : Env M 2 := ⟨Fin.cases j (fun _ => b), fun _ => a⟩
   let φ : UnarySchema 2 := { code := closedₛ .imp (.mem .newest (.bound 2)) (.forallE
     (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2)) (Formula.subset (.bound 1) .newest))) }
@@ -226,6 +226,6 @@ theorem ra_sigma1_hull_collapse_l (Z : M.Models ZF) {ω c d U A R X S a : M.Doma
   obtain_dep ⟨B, D, F, j, hb, hf, hE, bij, inv, pred⟩ :=
     spred_s1sub_collapse_l Z hw (ja_value_trans_l (ZF.models_kpi_l Z) hu) hm hs he
   obtain_dep ⟨b, ob, hB⟩ := spred_sigma1_condensation_l J Z hw hb oa hu hE
-  exact ⟨B, D, F, j, b, ob, hB, spred_sigma1_height_l J Z ob oa hB hu hE, hf, hE, bij, inv, pred⟩
+  exact ⟨B, D, F, j, b, ob, hB, by balance [spred_sigma1_height_l] , hf, hE, bij, inv, pred⟩
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -84,14 +84,14 @@ theorem term_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
       subst values
       rw [applyTemplate_satisfies] at hGraph
       simp only [Arguments.eval, weakenTerm_eval, witnesses_eval] at hGraph
-      exact (hE.function symbol _ _).mp hGraph
+      balance [Iff.mp, hE.function]
     · intro h
       refine ⟨mapValues I (args.eval (sourceEnv E env bs fs)), ?_, ?_⟩
-      · apply (arguments_correct E hE _ _ _ args _).mpr
+      · refine_balance [Iff.mpr, arguments_correct]
         rw [witnesses_eval, sourceEnv_weaken]
       · rw [applyTemplate_satisfies]
         simp only [Arguments.eval, weakenTerm_eval, witnesses_eval]
-        exact (hE.function symbol _ _).mpr h
+        balance [Iff.mpr, hE.function]
 
 /-- 参数图成立当且仅当整列参数值精确相等。 -/
 theorem arguments_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
@@ -131,10 +131,10 @@ theorem formula_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} �
       rw [witnesses_eval, sourceEnv_weaken] at hValues
       subst values
       rw [applyTemplate_satisfies, witnesses_eval] at hRelation
-      exact (hE.relation symbol _).mp hRelation
+      balance [Iff.mp, hE.relation]
     · intro h
       refine ⟨mapValues I (args.eval (sourceEnv E env bs fs)), ?_, ?_⟩
-      · apply (arguments_correct E hE _ _ _ args _).mpr
+      · refine_balance [Iff.mpr, arguments_correct]
         rw [witnesses_eval, sourceEnv_weaken]
       · rw [applyTemplate_satisfies, witnesses_eval]
         exact (hE.relation symbol _).mpr h
@@ -149,14 +149,14 @@ theorem formula_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} �
     simp only [hEnv, Formula.satisfies]
     constructor
     · rintro ⟨_, hLeft, hRight⟩
-      exact hLeft.symm.trans hRight
+      balance [hLeft.symm.trans]
     · intro h
       exact ⟨left.eval (sourceEnv E env bs fs), rfl, h⟩
-  | neg body ih => exact not_congr (ih env bs fs)
+  | neg body ih => balance [not_congr, ih]
   | conj left right ihLeft ihRight => exact and_congr (ihLeft env bs fs) (ihRight env bs fs)
-  | disj left right ihLeft ihRight => exact or_congr (ihLeft env bs fs) (ihRight env bs fs)
-  | imp left right ihLeft ihRight => exact imp_congr (ihLeft env bs fs) (ihRight env bs fs)
-  | iff left right ihLeft ihRight => exact iff_congr (ihLeft env bs fs) (ihRight env bs fs)
+  | disj left right ihLeft ihRight => balance [or_congr, ihLeft, ihRight]
+  | imp left right ihLeft ihRight => balance [imp_congr, ihLeft, ihRight]
+  | iff left right ihLeft ihRight => balance [iff_congr, ihLeft, ihRight]
   | forallE sort body ih =>
     change (∀ value, (formula I _ _ body).satisfies (env.pushBound value)) ↔ _
     simp only [ih, sourceEnv_lift, Formula.satisfies]

@@ -87,8 +87,8 @@ private theorem ra_iter_exists_l (K : M.Models KPi) (A U a : M.Domain) : ∃ Y, 
   balance [rc_value_exists_l, ra_iter_total_l, (KPi.models_iff_l.mp K).1, ra_iter_det_l]
 
 private theorem ra_iter_unique_l (K : M.Models KPi) {A U a Y Z : M.Domain}
-    (hy : Ra_iter_d A U a Y) (hz : Ra_iter_d A U a Z) : Y = Z :=
-  rc_value_unique_l K _ _ (ra_iter_det_l (KPi.models_iff_l.mp K).1 A U) hy hz
+    (hy : Ra_iter_d A U a Y) (hz : Ra_iter_d A U a Z) : Y = Z := by
+  balance [rc_value_unique_l, ra_iter_det_l, (KPi.models_iff_l.mp K).1]
 
 private theorem ra_iter_equation_l (K : M.Models KPi) {A U a Y : M.Domain} (hy : Ra_iter_d A U a Y) :
     ∃ H, Ra_step_d A H Y ∧ ∀ t, M.mem t H ↔ M.mem t U ∨ ∃ b, M.mem b a ∧ ∃ V, Ra_iter_d A U b V ∧ M.mem t V := by
@@ -145,7 +145,7 @@ private theorem ra_iter_le_l (K : M.Models KPi) {A U a Y D : M.Domain}
   have inc : M.MemberSubset H D := fun t ht => ((hh t).mp ht).elim (hu t)
     (fun ⟨c, hc, W, hw, ht⟩ => (hφ c).mp (ih c hc) W hw t ht)
   rcases (hs t).mp ht with ht | ⟨k, x, y, z, hx, hy, hz, ht⟩ | ⟨x, hx, ht⟩
-  · exact inc t ht
+  · balance [inc]
   · balance [hd.1, inc]
   · balance [hd.2, inc]
 

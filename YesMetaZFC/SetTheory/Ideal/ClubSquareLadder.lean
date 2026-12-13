@@ -92,7 +92,7 @@ theorem oc_shelah_ladder_l (Z : M.Models ZFC) {ω κ ν α η T W}
       have jk := hk j (ff.input_mem_of_pairMember jb)
       exact (oc_short_limit_cf_l I Z ko dc).mpr ((dc.minimal ⟨g,pc⟩).elim
         (fun e => e.symm ▸ jk) (ko.transitive j jk δ))
-    · exact (oc_short_limit_cf_l I Z ko ((view b).mp (select j b jb jl)).2.2).mpr wk
+    · balance [Iff.mpr, oc_short_limit_cf_l, ((view b).mp (select j b jb jl)).2.2]
   · intro b br
     obtain ⟨j,jb⟩ := (rr b).mp br
     classical

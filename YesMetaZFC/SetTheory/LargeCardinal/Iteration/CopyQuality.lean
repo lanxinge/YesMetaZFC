@@ -32,11 +32,11 @@ theorem it_strength_sat_l {d} (η : Env M d) (ω κ L X F : Term d) (hω : M.IsO
     fseq_space_sat_l I hZF.1, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   constructor
   · rintro ⟨K, H, sk, sl, valid⟩
-    exact (read K H sk sl).mp valid
+    balance [Iff.mp, read]
   · intro strength
     obtain_dep ⟨K, sk⟩ := ZF.fseq_space_exists_l I hZF hω (κ.eval η)
     obtain_dep ⟨H, sl⟩ := ZF.fseq_space_exists_l I hZF hω (L.eval η)
-    exact ⟨K, H, sk, sl, (read K H sk sl).mpr strength⟩
+    exact ⟨K, H, sk, sl, by balance [Iff.mpr, read]⟩
 
 /-- 所属模型的不可达性通过同一原关系读取，避免从节点条件推断传递性。 -/
 noncomputable def it_inaccessible_m {d} (ω X R κ : Term d) : Formula 1 d :=

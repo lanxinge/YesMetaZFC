@@ -66,7 +66,7 @@ theorem row_cl_project_l {ω α β B R C S D V f p} (hαβ : M.MemberSubset α �
   obtain_dep ⟨g, hg, he⟩ := row_chain_project_l hZF k hf
   obtain_dep ⟨a, ha, hpa, hag⟩ := h₁ g p hg hp (fun i r b hir hbr => by
     obtain_dep ⟨s, his, hrs⟩ := (he i r).mp hir
-    exact hpf i s b his (hbr.comp_l hrs hαβ))
+    balance [hpf, hbr.comp_l])
   exact ⟨a, ha, hpa, fun i r b hir hbr => hag i b ((he i b).mpr ⟨r, hir, hbr⟩)⟩
 
 /-- 两段保留前缀的闭区间复合；中间链由实际投影图生成。 -/

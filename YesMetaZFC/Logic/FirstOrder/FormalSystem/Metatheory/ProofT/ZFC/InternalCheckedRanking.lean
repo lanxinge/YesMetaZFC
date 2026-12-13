@@ -129,7 +129,7 @@ theorem checked_valid_positive (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
             exact (checkedRankedAt_satisfies rules localCondition plan phase _).mp (hLower _ hLess)
               (frame premise).1 (hShape.2 premise hp).1 (hPhaseEq.trans hPhase) child hc rfl hGraphChild
       intro input hi
-      exact (checkedRankedAt_satisfies rules localCondition plan phase input).mp (hAll input hi)
+      balance [Iff.mp, checkedRankedAt_satisfies, hAll]
   obtain_dep ⟨rule, hRule, values, hv, he, _, _, _, _⟩ := PureSourceCheckedConstruction.rule_cases_bounds h𝒩 rules localCondition hr hg
   obtain_dep ⟨fields, hf, hValue, _⟩ := ranked_frame_values h𝒩 plan values hv rule.head (hShapes rule hRule).1
   rw [he.trans hValue] at hg ⊢

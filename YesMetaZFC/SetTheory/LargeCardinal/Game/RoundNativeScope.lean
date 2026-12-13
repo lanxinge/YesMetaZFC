@@ -119,7 +119,7 @@ theorem tg_histories_l (p : Tg_params_d M.Domain) {X : M.Domain} (hω : M.IsOmeg
   obtain_dep ⟨L, sep⟩ := ZF.separation_exists_d hZF φ ρ F
   refine ⟨F, L, space, fun f => (sep f).trans (and_congr Iff.rfl ?_)⟩
   apply (UnarySchema.read_open _ _ ρ f).trans
-  balance [tg_check_sat_l, ρ.push]
+  balance [tg_check_sat_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -161,7 +161,7 @@ theorem tg_low_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω e δ S ν : Term
     Formula.satisfies ρ (tg_low_m ω e δ S ν) ↔
       Tg_low_d hZF (ω.eval ρ) (e.eval ρ) (δ.eval ρ) (S.eval ρ) (ν.eval ρ) := by
   rw [tg_low_m, Formula.satisfies_bind]
-  exact tg_low0_read_l hZF _
+  balance [tg_low0_read_l]
 
 
 theorem tg_low_l (hZF : M.Models ZF) {ω δ : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) (S : M.Domain) :
@@ -187,8 +187,8 @@ theorem Tg_low_d.read_l (hZF : M.Models ZF) {ω e δ S ν : M.Domain} (hδ : M.I
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨ρ, θ, _, _, _, _, rank, _, max, _, _, _, least⟩ := low
   have oν := least.2.1.1
-  have below (α : M.Domain) (hα : M.IsOrdinal α) (sub : M.MemberSubset α θ) : M.mem α ν :=
-    ordinal_down_l (ZF.modelsKP hZF) hα oν sub least.1
+  have below (α : M.Domain) (hα : M.IsOrdinal α) (sub : M.MemberSubset α θ) : M.mem α ν := by
+    balance [ordinal_down_l, ZF.modelsKP, least.1]
   obtain_dep ⟨Y, hY⟩ := ZF.v_exists_l I hZF oν
   exact ⟨below δ hδ (fun x hx => (max x).mpr (Or.inl hx)), Y, hY,
     (ZF.rk_mem_l I hZF rank hY).mpr (below ρ (rank.ordinal I) (fun x hx => (max x).mpr (Or.inr hx)))⟩
@@ -437,7 +437,7 @@ theorem Tg_low_d.band_l (hZF : M.Models ZF) {ω e δ S ν : M.Domain}
   have dγ := ordinal_down_l (ZF.modelsKP hZF) hδ limit.1 (fun x hx => (max x).mpr (Or.inl hx)) lt
   have rγ := ordinal_down_l (ZF.modelsKP hZF) (rank.ordinal I) limit.1
     (fun x hx => (max x).mpr (Or.inr hx)) lt
-  exact_pack ⟨γ, W, F, μ, limit, hW, ZF.v_ordinal_mem_l I hZF hW (limit.1.transitive δ dγ ω hwδ),
+  exact_pack ⟨γ, W, F, μ, limit, hW, by balance [ZF.v_ordinal_mem_l, limit.1.transitive] ,
     ZF.v_ordinal_mem_l I hZF hW dγ, (ZF.rk_mem_l I hZF rank hW).mpr rγ, pool, least.2.1⟩
 
 variable (hZFC : M.Models ZFC)
@@ -490,9 +490,9 @@ theorem Tg_low_d.renew_l {ω e δ S ν κ k l n α A c R r B U D P u v b a z χ 
   have eqQ := target.pool.unique_l hZF.1 I lang.pool
   subst Q'
   exact_pack ⟨τ, C, V, Q, w, η, Y, d, H, q', p, hχτ, hκτ, hτδ, level, hY, mdl, lang, real, el, target,
-    (target.root.2 d Y H r δ w S mdl (v_transitive_l I hY) real first).mpr root,
+    by balance [Iff.mpr, target.root.2, v_transitive_l] ,
     (target.bound.2 η Y d H r δ w S ν hY mdl real first last).mpr ⟨pair.1, hδν, A₀, hA₀, hS₀⟩,
-    (target.height.2 η Y d H r δ w ν hY mdl real last).mpr level, exceeds, step⟩
+    by balance [Iff.mpr, target.height.2] , exceeds, step⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -654,8 +654,8 @@ theorem it_support_cofinal_l (hE : Extensional M) {N R : M.Domain} (nx : ∃ x, 
   let ρ : Env Nn 2 := ⟨v,fun _ => v 0⟩
   obtain_dep ⟨above,regular,_⟩ := sc_v_inaccessible_up_l hN height rank card
   refine ⟨L.val,(tgr_entry_l I hE w.val L.val R).mpr above,?_⟩
-  have sat : Formula.satisfies ρ φ :=
-    (Formula.satisfies_isCofinality_iff (kp_pair_l hN) hN.1 ρ (.bound 0) (.bound 1)).mpr regular
+  have sat : Formula.satisfies ρ φ := by
+    balance [Iff.mpr _ regular, Formula.satisfies_isCofinality_iff, hN.1]
   have truth : Rr_truth_d I N R φ (fun i => (v i).val) :=
     (rr_truth_native_l I nx φ (by simp -implicitDefEqProofs [φ]) v).mpr sat
   have values : (fun i => (v i).val) = vs := by
@@ -685,7 +685,7 @@ theorem Tg_raw_cofinal_d.native_l (hE : Extensional M) {X R : M.Domain} (nx : �
   have read : Formula.satisfies ρ φ :=
     (rr_truth_native_l I nx φ (by simp -implicitDefEqProofs [φ]) v).mp
       (Eq.mpr (congrArg (Rr_truth_d I X R φ) values) truth)
-  exact ⟨νn,(Formula.satisfies_isCofinality_iff J ext ρ (.bound 0) (.bound 1)).mp read,
+  exact ⟨νn,by balance [Iff.mp, Formula.satisfies_isCofinality_iff] ,
     (tgr_entry_l I hE w.val ν R).mp above⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -907,7 +907,7 @@ theorem tg_round_members_l {ω η C α B : M.Domain} (hω : M.IsOmega ω)
         ((fn0_sat_l ext ζ (.bound 0) (.bound 1) (.bound 2)).mpr labels))
   have ht : M.mem (ρ.bound 41).val B := v_relation_mem_l I rank limit hwB (fun p hp => by
     obtain_dep ⟨i,hi,v,hv,pair⟩ := labels.1 p hp
-    exact ⟨i,hω.transitive (ZF.modelsKP hZF) _ hk i hi,v,hv,pair⟩)
+    exact ⟨i,by balance [hω.transitive, ZF.modelsKP] ,v,hv,pair⟩)
   have hD := small.rank_mem_l (ZF.modelsKP hZF) hω rank limit hwB hl hU
   simp only [tt_truth_m, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at truth

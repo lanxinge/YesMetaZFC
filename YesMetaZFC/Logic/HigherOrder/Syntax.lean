@@ -368,7 +368,7 @@ theorem check_sound {σ : Signature.{u, v, w}} [DecidableEq σ.BaseSort] :
         simpa [hReplacement] using hBinding
       · have hLookupRest : lookup rest sort id = some replacement := by
           simpa [lookup, hKey] using hLookup
-        exact hRest sort id replacement hLookupRest
+        balance [hRest]
 end TermSubstitution
 mutual
   /-- 将 typed substitution 作用到原生 HO 项。 -/

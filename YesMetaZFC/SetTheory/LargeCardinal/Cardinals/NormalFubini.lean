@@ -82,7 +82,7 @@ theorem nm_append_l {n m H s a : M.Domain} (hn : M.IsOrdinal n) (hm : M.Successo
     rcases (graph j y).mp jy with jy | ⟨ej,ey⟩
     · have jn := fn.input_mem_of_pairMember jy
       rcases (graph i x).mp ix with ix | ⟨ei,_⟩
-      · exact hi.2 i (fn.input_mem_of_pairMember ix) j jn ij x y ix jy
+      · balance [hi.2, (fn.input_mem_of_pairMember ix)]
       · exact (KP.mem_irrefl_d kp n (hn.transitive j jn n (ei ▸ ij))).elim
     · rcases (graph i x).mp ix with ix | ⟨ei,_⟩
       · exact ey.symm ▸ last i x ix

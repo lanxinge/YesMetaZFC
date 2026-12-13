@@ -58,7 +58,7 @@ theorem rt_oa_step_l (a f x : (N).Domain) :
         exact (code.mem_l M (v_transitive_l Q hB) (sub p hp)).2⟩
       let r' : (N).Domain := ⟨r, hrY⟩
       exact_pack ⟨k', (rt_limit_l T ny (ZF.modelsKP hZF) k').mpr hk, (seq ..).mpr hf, r',
-        (rt_range_l T ny hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) P r' f).mpr hr,
+        by balance [Iff.mpr, rt_range_l, hZF.1, ZF.modelsKP] ,
         (rt_union_l T ny x r').mpr hx⟩
   refine or_congr (and_congr first ⟨congrArg Subtype.val, Subtype.ext⟩) (or_congr ?_ limit)
   constructor
@@ -78,18 +78,18 @@ theorem rt_oa_recursion_l (a f b : (N).Domain) :
   · intro h i hi x hix
     have ix := rd_entry_transitive_l T f.property hix
     obtain_dep ⟨g, hg, hx⟩ := h ⟨i, ix.1⟩ hi ⟨x, ix.2⟩ ((ent ..).mpr hix)
-    exact ⟨g.val, (cut ..).mp hg, (rt_oa_step_l hZF hη hY ny ..).mp hx⟩
+    exact ⟨g.val, (cut ..).mp hg, by balance [Iff.mp, rt_oa_step_l]⟩
   · intro h i hi x hix
     obtain_dep ⟨g, hg, hx⟩ := h i.val hi x.val ((ent ..).mp hix)
     let g' : (N).Domain := ⟨g, ZF.v_restriction_mem_l Q hZF hY f.property hg⟩
-    exact ⟨g', (cut ..).mpr hg, (rt_oa_step_l hZF hη hY ny ..).mpr hx⟩
+    exact ⟨g', (cut ..).mpr hg, by balance [Iff.mpr, rt_oa_step_l]⟩
 
 /-- 右参数可为任意内部序数；有限后继层直接取 b∈ω。 -/
 theorem rt_oa_l (a b x : (N).Domain) (ha : M.IsOrdinal a.val) :
     (N).IsOrdinalAddition J x a b ↔ M.IsOrdinalAddition Q x.val a.val b.val := by
   constructor
   · rintro ⟨f, hf, hx⟩
-    exact ⟨f.val, (rt_oa_recursion_l hZF hη hY ny ..).mp hf, (rt_oa_step_l hZF hη hY ny ..).mp hx⟩
+    exact ⟨f.val, by balance [Iff.mp, rt_oa_recursion_l] , by balance [Iff.mp, rt_oa_step_l]⟩
   · intro sum
     obtain_dep ⟨f, hf, hx⟩ := sum
     obtain_dep ⟨B, hB, hbB, hxB⟩ := v_joint_bound_l Q hY b.property x.property
@@ -102,7 +102,7 @@ theorem rt_oa_l (a b x : (N).Domain) (ha : M.IsOrdinal a.val) :
         (hf.1.1.mem hi) hf.1.1 hi v x.val add ⟨f, hf, hx⟩
       exact ⟨i, hbB i hi, v, hxB v hv, code⟩)
     let f' : (N).Domain := ⟨f, hfY⟩
-    exact ⟨f', (rt_oa_recursion_l hZF hη hY ny ..).mpr hf, (rt_oa_step_l hZF hη hY ny ..).mpr hx⟩
+    exact ⟨f', by balance [Iff.mpr, rt_oa_recursion_l] , by balance [Iff.mpr, rt_oa_step_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -130,14 +130,14 @@ theorem rt_ot_tail_l (ω n ν : (N).Domain) :
   · rintro ⟨a, ha, base, sum⟩
     have oa := (rt_ordinal_iff_l T ny (ZF.modelsKP hZF) a).mp ha
     exact ⟨a.val, oa, (or_congr (zero a) (rt_limit_l T ny (ZF.modelsKP hZF) a)).mp base,
-      (rt_oa_l hZF hη hY ny a n ν oa).mp sum⟩
+      by balance [Iff.mp, rt_oa_l]⟩
   · rintro ⟨a, ha, base, sum⟩
     have hAY : M.mem a Y := (ZF.ordinalAddition_left_eq_or_mem hZF I sum.right_isOrdinal sum).elim
       (fun eq => eq.symm ▸ ν.property) (T ν.val ν.property a)
     let a' : (N).Domain := ⟨a, hAY⟩
     exact ⟨a', (rt_ordinal_iff_l T ny (ZF.modelsKP hZF) a').mpr ha,
       (or_congr (zero a') (rt_limit_l T ny (ZF.modelsKP hZF) a')).mpr base,
-      (rt_oa_l hZF hη hY ny a' n ν ha).mpr sum⟩
+      by balance [Iff.mpr, rt_oa_l]⟩
 
 include hη hY in
 theorem ot_tail_source_l {d} (ρ : Env (N) d) (ω n ν : Term d) :

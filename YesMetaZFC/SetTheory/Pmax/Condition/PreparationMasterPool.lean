@@ -100,7 +100,7 @@ theorem co_lcoll_stationary_master_l {ω κ J B R b q H : M.Domain}
   obtain_dep ⟨C₂,c₂,meet⟩ := ZFC.bw_club_l IE CE wE c₁ φ ρ
   have κH' : E.MemberSubset (e κ) (e H) := fun x h => by
     obtain ⟨a,ak,rfl⟩ := (ef κ x).mp h
-    exact em.mpr (κH a ak)
+    balance [em.mpr, κH]
   obtain_dep ⟨F,C₀,fF,c₀,_,tr⟩ := cc_trace_club_l IE CE wE kE κH' c₂
   obtain_dep ⟨a,as,ac⟩ := stat.2 C₀ c₀
   obtain ⟨α,ακ,rfl⟩ := (ef κ a).mp (stat.1 a as)
@@ -299,7 +299,7 @@ theorem co_lcoll_master_bad_pool_l {ω κ δ γ B R P Q V b μ q K : M.Domain}
   have cnt₀ : M.CardinalLessOrEqual I X₀ ω := by
     obtain_dep ⟨_,a⟩ := ZF.exists_inclusionInjection Z I (fun x hx => ((read₀ x).mp hx).1)
     obtain_dep ⟨_,b⟩ := cnt
-    exact ZF.exists_compositionInjection Z I a b
+    balance [ZF.exists_compositionInjection Z]
   have trace' ξ (hξ : E.mem ξ (e κ)) : E.mem ξ (e X) ↔ E.mem ξ (e α) := by
     obtain ⟨a,ak,rfl⟩ := (ef κ ξ).mp hξ
     exact em.trans ((trace a ak).trans em.symm)

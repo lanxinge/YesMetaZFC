@@ -86,7 +86,7 @@ theorem ag_absorb_start_l {Ω c X R cY Y S θ π : M.Domain} (hΩ : M.IsOmega Ω
   have same : (fun q : N.Domain => N.mem q p.Q) = (fun q => M.mem q.val p.Q.val) :=
     funext fun q => propext member.symm
   have smallQ : Generic_d N p.Q p.T p.Q (fun q => M.mem q.val p.Q.val) := same ▸ genericQ
-  exact_pack ⟨P,U,C,T,m,d,product,stage,ho₀,Structure.IsSequenceOfLength.empty I ambientEmpty,succ,hm,fd,dense,dP,ready d.val,first,
+  exact_pack ⟨P,U,C,T,m,d,product,stage,ho₀,by balance [Structure.IsSequenceOfLength.empty] ,succ,hm,fd,dense,dP,ready d.val,first,
     generic₀,p,s,Γ,z,accepted,map,fun q => member.trans (read q).symm,smallQ,same ▸ comparison,emptyZ,
     fun x fx => absorb p.Q.val x (fun _ h => h) smallQ fx⟩
 

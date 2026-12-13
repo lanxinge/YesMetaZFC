@@ -42,8 +42,8 @@ theorem Ep_source_d.codes_rank_l {ω κ K Z S α V C : M.Domain}
     refine ⟨c, ?_, hc⟩
     rcases program.2.2 t c hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ |
       ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
-    · exact row hs hi hj
-    · exact row hs hi hj
+    · balance [row]
+    · balance [row]
     · balance [row, source.omega.transitive, ZF.modelsKP]
     · balance [row, source.omega.transitive, ZF.modelsKP]
   exact (bs a).mpr ⟨F, (js F).mpr ⟨n, program.1, fn⟩, r, source.omega.transitive (ZF.modelsKP hZF) n program.1 r hr, pair⟩
@@ -113,7 +113,7 @@ theorem ep_skolem_collapse_l {ω κ K Z W c A R U f : M.Domain}
     source.cardinal_mem hN hq hF qf (collapse.function.mono_target_l (source.transitive B hB))
   have comp := comp.retarget_l collapse.function
   have gb : M.IsSetBijectionFromTo I g κ B := by
-    refine ⟨⟨fn0_function_l (ZF.modelsKP hZF) comp.1, ?_⟩, ?_⟩
+    refine ⟨⟨by balance [fn0_function_l, comp.1] , ?_⟩, ?_⟩
     · intro a b x ha hb
       obtain_dep ⟨v, _, hav⟩ := qf.2.1 a (comp.1.bound_l ha).1
       obtain_dep ⟨w, _, hbw⟩ := qf.2.1 b (comp.1.bound_l hb).1
@@ -137,7 +137,7 @@ theorem ep_skolem_step_l {ω κ K Z W L Y V c A R U f : M.Domain}
       (∀ x y, Rd_entry_d y x j ↔ Rd_entry_d x y F) ∧ Smem_d I e B S ∧ Smap_d I ω e c B A j := by
   obtain_dep ⟨N, B, F, j, e, S, g, _, hB, hF, hg, hUN, hNA, ht, collapse, hj, inverse, model, embedding, gb⟩ :=
     ep_skolem_collapse_l hZF source small hA hU hf hm hAt hκ hUA bij
-  exact_pack ⟨N, B, F, j, e, S, subsets.transitive_l hZF source target ht hg gb,
+  exact_pack ⟨N, B, F, j, e, S, by balance [subsets.transitive_l] ,
     hB, hF, hUN, hNA, ht, collapse, hj, inverse, model, embedding⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -245,10 +245,10 @@ theorem ep_skolem_rank_step_l {ω κ K Z W L Y V α a c D Q A R T τ ι σ : M.D
   obtain_dep ⟨L', next⟩ := cut.pull_l hZF hCt hωC model hn back hκC hκ source.below
   exact_pack ⟨C, e, S, q, k, ξ, L', hCY, hCZ, hCt, model, hωC, back, next,
     ba.pull_l hZF source.omega hCt hAt hωC model hn back,
-    (sc_hierarchy_iff_l hZF source.omega hCt hAt model hn back).mpr ha,
-    (sc_power_iff_l hZF source.omega hCt hAt model hn back).mpr (power.rank_l source.transitive hA rank hl),
-    (sc_cover_iff_l hZF source.omega hCt hAt model hn back).mpr (sc_rank_cover_l source.transitive hA rank),
-    (sh_source_iff_l hZF next cut model hn back).mpr sa,
+    by balance [Iff.mpr, sc_hierarchy_iff_l, source.omega] ,
+    by balance [Iff.mpr, sc_power_iff_l, source.omega, (power.rank_l source.transitive hA rank hl)] ,
+    by balance [Iff.mpr, sc_cover_iff_l, source.omega, (sc_rank_cover_l source.transitive hA rank)] ,
+    by balance [Iff.mpr, sh_source_iff_l] ,
     fun closure => (sc_inaccessible_closure_iff_l hZF source.omega hCt hAt
       (next.algebra_l (ZF.modelsKP hZF)).pair (cut.algebra_l (ZF.modelsKP hZF)).pair model hn back hωC).mpr
         (closure.rank_l hZF source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair hA rank hl),

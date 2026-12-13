@@ -41,7 +41,7 @@ theorem finite_chain_union_l (Z : M.Models ZFC) {ω κ F U} (hw : M.IsOmega ω)
     obtain ⟨_,b,jb,bx⟩ := (fr j x).mp jx
     have e := gb.1.2 a b x ax bx
     subst b
-    exact pi.2 i j a ia jb⟩
+    balance [pi.2]⟩
   let φ : BinarySchema 2 := {code := closedₛ (fc_stage_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ : Env M 2 := (⟨fun _ => f,fun _ => f⟩ : Env M 1).push F
   have sat n i : φ.denote ρ n i ↔ Fc_stage_d I f F n i := readₛ fc_stage_sat_l I ..
@@ -56,7 +56,7 @@ theorem finite_chain_union_l (Z : M.Models ZFC) {ω κ F U} (hw : M.IsOmega ω)
     refine ⟨⟨ff.1,ff.2.1,fun n nw => ?_⟩,fi.2⟩
     obtain ⟨i,ib,ni⟩ := db.2.2 n nw
     obtain ⟨x,S,nx,iS,xS⟩ := (sat n i).mp (dr n i ni)
-    exact ⟨x,mono i b S B ib iS bB x xS,nx⟩
+    exact ⟨x,by balance [mono] ,nx⟩
   obtain ⟨m,mw,Q,q⟩ := fin b B bB
   exact (ZF.cardinal_not_le_member_l I h (ZF.omega_cardinal_l I h hw) mw (ZF.exists_compositionInjection h I into q)).elim
 

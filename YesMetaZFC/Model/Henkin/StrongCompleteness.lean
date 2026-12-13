@@ -154,7 +154,7 @@ theorem strong_completeness {σ : Signature.{u, v, w}}
   intro hNotDerives
   have hConsistent : Derives.Consistent T (free := []) [] := by
     intro hFalse
-    exact hNotDerives (Derives.falsum_elim hFalse)
+    balance [hNotDerives, Derives.falsum_elim]
   let background : Background T :=
     ⟨hConsistent, hAvoids⟩
   rcases exists_countermodel_of_not_derives
@@ -180,7 +180,7 @@ theorem semantically_entails_iff_derives
     Theory.SemanticallyEntails.{u, max u v, w, max v w} T sentence ↔
       Derives T [] sentence := by
   constructor
-  · exact strong_completeness schedule hAvoids
+  · balance [strong_completeness]
   · exact semantically_entails_of_derives
 
 /-- 公平调度下，无见证理论一致当且仅当它具有典范 universe 中的模型。 -/
@@ -230,7 +230,7 @@ theorem semantically_entails_iff_derives
     Theory.SemanticallyEntails.{u, v, w, max v w} T sentence ↔
       Derives T [] sentence := by
   constructor
-  · exact strong_completeness schedule
+  · balance [strong_completeness]
   · exact Henkin.semantically_entails_of_derives
 
 /-- 原签名上一致的理论在每个排序上都有由自然数满射枚举的模型。 -/

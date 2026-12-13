@@ -41,7 +41,7 @@ theorem ep_arrow_id_l (hZF : M.Models ZF) {ω κ L X R F a c C S B : M.Domain}
     (hc : Smdl_d (kp_pair_l (ZF.modelsKP hZF)) c C S) (hB : M.mem B C) : Ep_arrow_d ω κ L X a a B B := by
   obtain_dep ⟨_, _, _, inj⟩ := ha
   obtain_dep ⟨n, hn, hna, ⟨f, hf⟩, functions⟩ := ep_representatives_l _ hZF.1 hF hm hc hB
-  obtain_dep ⟨q, hq, hqa⟩ := ec_factor_l hZF hna ⟨fn0_function_l (ZF.modelsKP hZF) hna, inj⟩ (fun i _ hi => ⟨i, hi⟩)
+  obtain_dep ⟨q, hq, hqa⟩ := ec_factor_l hZF hna ⟨by balance [fn0_function_l] , inj⟩ (fun i _ hi => ⟨i, hi⟩)
   have idq i j (hij : Rd_entry_d i j q) : i = j := by
     obtain_dep ⟨x, _, hix⟩ := hna.2.1 i (hq.bound_l hij).1
     balance [inj, ((hqa.value_l hq hna hij).mp hix)]
@@ -69,8 +69,8 @@ theorem ep_arrow_comp_l (hZF : M.Models ZF) {ω κ K L X R F a b c v w B T C V x
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I hc hC
   obtain_dep ⟨g', hg', hgg'⟩ := any y z ((spec y z).mpr ⟨hy, hz, edge⟩) g hg
   obtain_dep ⟨s, hs⟩ := cp0_exists_l (ZF.modelsKP hZF) hq hr
-  exact_pack ⟨m, l, s, f, g', hm, hl, hs.1, hlc, Cp0_d.assoc_l hr hq hs hlc hrb hqa,
-    hf, hg', ep_pull_comp_l (ZF.modelsKP hZF) hq hr hs hfg hgg'⟩
+  exact_pack ⟨m, l, s, f, g', hm, hl, hs.1, hlc, by balance [Cp0_d.assoc_l] ,
+    hf, hg', by balance [ep_pull_comp_l, ZF.modelsKP]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -249,7 +249,7 @@ theorem eg_graphs_l (hZF : M.Models ZF) {ω κ L X J O Z Q : M.Domain}
       ∃ a B C, KPair_d M u a B ∧ KPair_d M v a C ∧ Ep_rel_d Z a B C := by
     simpa only [relation, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, ep_rel_sat_l hZF.1] using! ss u v
-  exact_pack ⟨A, p, T, S, ho, os, fn0_of_function_l (ZF.modelsKP hZF) hp, hj, ⟨Q, hz⟩, node, index, arrows, relations⟩
+  exact_pack ⟨A, p, T, S, ho, os, by balance [fn0_of_function_l] , hj, ⟨Q, hz⟩, node, index, arrows, relations⟩
 
 /-- 传递源直接调用与原关系源共用的图装配。 -/
 theorem ep_graphs_l (hZF : M.Models ZF) {ω κ K L X R F : M.Domain}
@@ -313,7 +313,7 @@ theorem Eg_graph_d.system_l (hZF : M.Models ZF) {ω κ L X J O Z A p T S : M.Dom
     obtain_dep ⟨a, B, huB, hat⟩ := (h.nodes u).mp hu
     obtain_dep ⟨n, hn, hna, ⟨f, hf⟩, fs⟩ := reps a B hat
     obtain_dep ⟨_, _, _, ha⟩ := (h.indices a).mp (h.projection.bound_l ((h.index u a B huB).mpr hu)).2
-    obtain_dep ⟨r, hr, hra⟩ := ec_factor_l hZF hna ⟨fn0_function_l (ZF.modelsKP hZF) hna, ha⟩ (fun i _ hi => ⟨i, hi⟩)
+    obtain_dep ⟨r, hr, hra⟩ := ec_factor_l hZF hna ⟨by balance [fn0_function_l] , ha⟩ (fun i _ hi => ⟨i, hi⟩)
     have fixed i j (hij : Rd_entry_d i j r) : i = j := by
       obtain_dep ⟨x, _, hix⟩ := hna.2.1 i (hr.bound_l hij).1
       balance [ha, ((hra.value_l hr hna hij).mp hix)]
@@ -335,8 +335,8 @@ theorem Eg_graph_d.system_l (hZF : M.Models ZF) {ω κ L X J O Z A p T S : M.Dom
     subst n'
     obtain_dep ⟨s, hs⟩ := cp0_exists_l (ZF.modelsKP hZF) hr ht
     exact (h.arrow_l hu hw).mpr ⟨(bounds u v huv).1, (bounds v w hvw).2, m, l, s, f, g',
-      hm, hl, hs.1, hlc, Cp0_d.assoc_l ht hr hs hlc htb hra, hf, hg',
-      ep_pull_comp_l (ZF.modelsKP hZF) hr ht hs pull pull'⟩
+      hm, hl, hs.1, hlc, by balance [Cp0_d.assoc_l] , hf, hg',
+      by balance [ep_pull_comp_l, ZF.modelsKP]⟩
   · intro u a b hua hab
     obtain_dep ⟨B, hu, hat⟩ := label u a hua
     obtain_dep ⟨j, c, C, V, d, D, W, hac, hbd, hc, hd, hj, _, spec, _⟩ := maps a b hab
@@ -1022,7 +1022,7 @@ theorem ep_formula_system_l {ω κ K L X R F J O Z A p T S q c C W b Y V d j : M
         ep_component_pair_l I hZF.1 family (m₀ a c hac) (m₁ a d had)
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hca old.code.1
       exact_pack ⟨d, C₀, S₁, had, new.code.1, hB⟩
-    exact ⟨move hz hz' models models', move hz' hz models' models⟩
+    exact ⟨by balance [move] , by balance [move]⟩
   have nodes u : M.mem u A ↔ ∃ a B, KPair_d M u a B ∧ Ep_at_d Z' a B := by
     refine (h.nodes u).trans (exists_congr fun a => exists_congr fun B => ?_)
     exact and_congr Iff.rfl (carrier a B)
@@ -1066,7 +1066,7 @@ theorem ep_formula_system_l {ω κ K L X R F J O Z A p T S q c C W b Y V d j : M
       obtain_dep ⟨B, hu, _⟩ := h.toEp_graph_d.label_l hua
       obtain_dep ⟨D, hv, _⟩ := h.toEp_graph_d.label_l hva
       exact ⟨(h.projection.bound_l hua).1, (h.projection.bound_l hva).1, a, B, D, hu, hv,
-        (relation u v a B D hu hv (h.projection.bound_l hua).1 (h.projection.bound_l hva).1).mp huv⟩,
+        by balance [Iff.mp, relation, (h.projection.bound_l hua).1, (h.projection.bound_l hva).1]⟩,
       fun ⟨huA, hvA, a, B, D, hu, hv, hr⟩ => (relation u v a B D hu hv huA hvA).mpr hr⟩ }
   exact_pack ⟨Q, U, Z', S', e, W', hQ, hU, qs, us, ⟨graph, diagram, h.representatives⟩, newLimit, newModel, jr⟩
 
@@ -1102,7 +1102,7 @@ theorem ep_ultrapower_l (hZF : M.Models ZF) {ω κ K L X R F : M.Domain}
   obtain_dep ⟨u, hu⟩ := I.total z B
   have huA := (h.nodes u).mpr ⟨z, B, hu, d, D, W, hzd, hm.code.1, hBD⟩
   obtain_dep ⟨c, q, C, V, limit, model⟩ := di_model_exists_l hZF h.diagram ⟨u, huA⟩
-  exact_pack ⟨J, O, Z, A, p, T, S, q, c, C, V, h, limit, model, h.toEp_graph_d.elementary_l hZF source hF coherent⟩
+  exact_pack ⟨J, O, Z, A, p, T, S, q, c, C, V, h, limit, model, by balance [h.toEp_graph_d.elementary_l]⟩
 
 /-- 同一扩展器图在子集一致的另一源上生成实际完整初等超幂。 -/
 theorem ep_apply_l (hZF : M.Models ZF) {ω κ K L N X R F : M.Domain}

@@ -27,7 +27,7 @@ theorem Ep_source_d.finite_space_l {ω κ K Z S A b : M.Domain}
   refine ⟨E, hEZ, fun f => (spec f).trans ?_⟩
   have sat : φ.denote ρ f ↔ Fn0_d b A f := readₛ fn0_sat_l hZF.1 ..
   exact (and_congr_right fun _ => sat).trans ⟨fun h => fn0_function_l (ZF.modelsKP hZF) h.2,
-    fun hf => ⟨(hJ f).mpr ⟨b, hb, hf⟩, fn0_of_function_l (ZF.modelsKP hZF) hf⟩⟩
+    fun hf => ⟨(hJ f).mpr ⟨b, hb, hf⟩, by balance [fn0_of_function_l]⟩⟩
 
 theorem Ep_source_d.program_l {ω κ K Z S n F : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S) (hF : Sfm_d I ω n F) :
@@ -43,10 +43,10 @@ theorem Ep_source_d.program_l {ω κ K Z S n F : M.Domain}
     have hr := source.omega.transitive (ZF.modelsKP hZF) n hF.1 r ((hF.2.1.2.2 r).mpr ⟨c, hc⟩)
     rcases hF.2.2 r c hc with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ |
       ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
-    · exact op hs hi hj
-    · exact op hs hi hj
-    · exact op hs (source.omega.transitive (ZF.modelsKP hZF) r hr i hi) (source.omega.transitive (ZF.modelsKP hZF) r hr j hj)
-    · exact op hs hi (source.omega.transitive (ZF.modelsKP hZF) r hr j hj)
+    · balance [op]
+    · balance [op]
+    · balance [op, source.omega.transitive, ZF.modelsKP]
+    · balance [op, source.omega.transitive, ZF.modelsKP]
   have fn : M.IsSetFunctionFromTo I F n Z := ⟨hF.2.1.2.1, hF.2.1.2.2, fun r hr =>
     ((hF.2.1.2.2 r).mp hr).imp fun c hc => ⟨row r c hc, hc⟩⟩
   obtain_dep ⟨c, hc⟩ := source.code
@@ -55,7 +55,7 @@ theorem Ep_source_d.program_l {ω κ K Z S n F : M.Domain}
   obtain_dep ⟨_, L, hLZ, hfL⟩ := source.function_l hZF
     hFZ (fn0_of_function_l (ZF.modelsKP hZF) fn)
   obtain_dep ⟨b, hb, bound⟩ := sbound_exists_l I hZF source.omega hF
-  exact ⟨hFZ, b, L, hLZ, fb_program_of_l (ZF.modelsKP hZF) hF hb bound hfL⟩
+  exact ⟨hFZ, b, L, hLZ, by balance [fb_program_of_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -91,7 +91,7 @@ theorem Ep_source_d.finite_evaluation_l {ω κ K Z S b A R E n L F : M.Domain}
     simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
   have rows r (hr : M.mem r n) : ∀ Y, Rd_entry_d r Y H → M.mem Y Z := by
-    apply (sat r).mp (sfm_induction_l I hZF hF φ ρ ?_ hr)
+    refine_balance [Iff.mp, sat, sfm_induction_l]
     intro r hr ih
     apply (sat r).mpr
     intro Y hrY
@@ -164,7 +164,7 @@ theorem Ep_source_d.finite_evaluation_l {ω κ K Z S b A R E n L F : M.Domain}
   have hHZ := sc_finite_function_l (ZF.modelsKP hZF) hω source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair (source.algebra_l (ZF.modelsKP hZF)).union source.omega_mem
     (fun _ h => h) hF.1 fnZ
   obtain_dep ⟨_, C', hC'Z, fn'⟩ := source.function_l hZF hHZ fnZ
-  exact ⟨C', H, hC'Z, hHZ, fv_eval_of_l hZF hω program hE hH fn'⟩
+  exact ⟨C', H, hC'Z, hHZ, by balance [fv_eval_of_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -313,10 +313,10 @@ theorem Ep_source_d.finite_witness_l {ω κ K Z W c A R J u a i s x : M.Domain}
       source.transitive ω source.omega_mem l program.2.1, hLZ, hFZ, hEZ, hCZ, hHZ,
       source.transitive E hEZ t htE, source.transitive ω source.omega_mem r
         (source.omega.transitive (ZF.modelsKP hZF) l program.2.1 r code.2.2),
-      hn, fn0_of_function_l (ZF.modelsKP hZF) hs, code.1, code.2.2, program,
+      hn, by balance [fn0_of_function_l] , code.1, code.2.2, program,
       (fv_space_l (ZF.modelsKP hZF) program.1 hJ).mpr hE, ev,
       (fw_env_read_l (ZF.modelsKP hZF) sub fill update gf (fn0_of_function_l (ZF.modelsKP hZF) tf)).mpr agree,
-      (ev.truth_l hZF source.omega program hE code.2.2).mpr (same.mp truth)⟩
+      by balance [Iff.mpr, ev.truth_l, source.omega, code.2.2, same.mp]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -389,14 +389,14 @@ theorem Ep_source_d.sequences_sat_l {ω κ K Z W : M.Domain} (source : Ep_source
     constructor
     · intro hf
       obtain_dep ⟨n, hn, hs⟩ := (h ⟨f, source.transitive _ (J.eval ρ).property f hf⟩).mp hf
-      exact ⟨n.val, hw ▸ hn, fn0_function_l (ZF.modelsKP hZF) hs⟩
+      exact ⟨n.val, hw ▸ hn, by balance [fn0_function_l]⟩
     · rintro ⟨n, hn, hf⟩
       exact (h ⟨f, source.transitive L hL f ((space f).mpr ⟨n, hn, hf⟩)⟩).mpr
-        ⟨⟨n, source.transitive ω source.omega_mem n hn⟩, hw.symm ▸ hn, fn0_of_function_l (ZF.modelsKP hZF) hf⟩
+        ⟨⟨n, source.transitive ω source.omega_mem n hn⟩, hw.symm ▸ hn, by balance [fn0_of_function_l]⟩
   · intro h f
     exact (h f.val).trans ⟨fun ⟨n, hn, hf⟩ =>
-      ⟨⟨n, source.transitive ω source.omega_mem n hn⟩, hw.symm ▸ hn, fn0_of_function_l (ZF.modelsKP hZF) hf⟩,
-      fun ⟨n, hn, hf⟩ => ⟨n.val, hw ▸ hn, fn0_function_l (ZF.modelsKP hZF) hf⟩⟩
+      ⟨⟨n, source.transitive ω source.omega_mem n hn⟩, hw.symm ▸ hn, by balance [fn0_of_function_l]⟩,
+      fun ⟨n, hn, hf⟩ => ⟨n.val, hw ▸ hn, by balance [fn0_function_l]⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -484,11 +484,11 @@ theorem sh_hull_relative_l (hKP : M.Models KP) {Z : M.Domain} (hZ : M.Transitive
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   constructor
   · rintro ⟨hU, hN, hc, minimal⟩
-    refine ⟨hU, hN, (sh_closed_relative_l hKP hZ hz ρ ω A J T D K N hJ hD hK hN).mp hc, ?_⟩
+    refine ⟨hU, hN, by balance [Iff.mp, sh_closed_relative_l] , ?_⟩
     intro B hB hUB hBA hc
     exact minimal ⟨B, hB⟩ hUB hBA ((closed ⟨B, hB⟩ hBA).mpr hc)
   · rintro ⟨hU, hN, hc, minimal⟩
-    refine ⟨hU, hN, (sh_closed_relative_l hKP hZ hz ρ ω A J T D K N hJ hD hK hN).mpr hc, ?_⟩
+    refine ⟨hU, hN, by balance [Iff.mpr, sh_closed_relative_l] , ?_⟩
     intro B hUB hBA hc
     balance [minimal B.val B.property, ((closed B hBA).mp hc)]
 
@@ -568,7 +568,7 @@ theorem Ep_source_d.skolem_sat_l {ω κ K₀ Z W c : M.Domain} (source : Ep_sour
   rw [source.codes_sat_l hZF hz ρ w C hw, source.sequences_sat_l hZF hz ρ w A J hw]
   exact ⟨fun ⟨hu, hC, hJ, hT, hD, hK, hs⟩ => (source.select_sat_l hZF hz ρ w A R u C J T D K hw hm
     hu hC hJ hT hD (fn0_function_l (ZF.modelsKP hZF) hK)).mp hs,
-    fun h => ⟨h.point, h.codes, h.params, h.labels, h.domain, fn0_of_function_l (ZF.modelsKP hZF) h.graph,
+    fun h => ⟨h.point, h.codes, h.params, h.labels, h.domain, by balance [fn0_of_function_l, h.graph] ,
       (source.select_sat_l hZF hz ρ w A R u C J T D K hw hm h.point h.codes h.params h.labels h.domain h.graph).mpr h⟩⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -624,7 +624,7 @@ theorem Ep_source_d.skolem_output_l {ω κ K₀ Z W c : M.Domain} (source : Ep_s
   · rintro ⟨u, C, J, T, D, K, N, f, h⟩
     exact_pack ⟨u.val, C.val, J.val, T.val, D.val, K.val, N.val, f.val,
       u.property, C.property, J.property, T.property, D.property, K.property, N.property, f.property,
-      (read u C J T D K N f).mp h⟩
+      by balance [Iff.mp, read]⟩
   · rintro ⟨u, C, J, T, D, K, N, f, hu, hC, hJ, hT, hD, hK, hN, hf, h⟩
     exact_pack ⟨⟨u, hu⟩, ⟨C, hC⟩, ⟨J, hJ⟩, ⟨T, hT⟩, ⟨D, hD⟩, ⟨K, hK⟩, ⟨N, hN⟩, ⟨f, hf⟩,
       (read ⟨u, hu⟩ ⟨C, hC⟩ ⟨J, hJ⟩ ⟨T, hT⟩ ⟨D, hD⟩ ⟨K, hK⟩ ⟨N, hN⟩ ⟨f, hf⟩).mpr h⟩
@@ -682,6 +682,6 @@ theorem Ep_source_d.skolem_successor_l {ω κ K X R c d N W j μ : M.Domain}
     (hj : Smap_d I ω c d X N j) (hμ : M.mem μ N) (hωμ : M.MemberSubset ω μ) (small : Rf_small_d (kp_pair_l (ZF.modelsKP hZF)) N W μ) :
     ∃ L, Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ L N W ∧ Sh_source_d (ZF.modelsKP hZF) ω N := by
   obtain_dep ⟨L, target⟩ := source.successor_l hZF hm hn hN hj hμ hωμ small
-  exact ⟨L, target, (sh_source_iff_l hZF source target hm hn hj).mp h⟩
+  exact ⟨L, target, by balance [Iff.mp, sh_source_iff_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

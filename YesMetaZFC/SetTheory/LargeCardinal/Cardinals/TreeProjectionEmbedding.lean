@@ -28,7 +28,7 @@ theorem Tp_projection_d.smap_l {ω c d X R Y S j A A' F F' T T' x : M.Domain}
     fn0_function_l (ZF.modelsKP Z) ((fn0_of_function_l (ZF.modelsKP Z) typed).retarget_l (fun _ _ => into))
   obtain_dep ⟨q',fq',rec⟩ := ZF.fseq_compose_l I Z fn fq
   refine ⟨q',fq',?_,proj.1,?_⟩
-  · apply (tree_branch_l I Z hw space' fq').mpr
+  · refine_balance [Iff.mpr, tree_branch_l]
     intro n hn
     obtain_dep ⟨s,hs,rs⟩ := (tree_branch_l I Z hw space fq).mp branch n hn
     obtain_dep ⟨t,_,st⟩ := map.1.1.2.2 s (tx T (map.1.1.input_mem_of_pairMember tt) s hs)
@@ -100,10 +100,10 @@ theorem Tp_chart_d.external_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ h => Subtype.ext h
   have full := smem_full_l I src tr
   obtain_dep ⟨wn,pair,words,tree⟩ := chart
-  refine ⟨image_fseq_l ZN Z Subtype.val inj full wn hw words,fun x fx => ?_⟩
+  refine ⟨by balance [image_fseq_l] ,fun x fx => ?_⟩
   have fn := fn0_function_l (ZF.modelsKP ZN) ((smem_fn0_l I Z.1 src tr w w x).mpr fx)
-  exact ⟨Tp_projection_d.image_l ZN Z Subtype.val inj full pair,
-    tp_projection_reflect_l ZN Z Subtype.val inj full wn hw (ZFC.dc_l J C wn) pair words tree fn⟩
+  exact ⟨by balance [Tp_projection_d.image_l] ,
+    by balance [tp_projection_reflect_l, ZFC.dc_l]⟩
 
 /-- 原模型拥有的实数被初等图固定，且树在该实数处的外部投影双向保持。 -/
 theorem Tp_chart_d.real_image_l {ω c X R d Y S j : M.Domain}

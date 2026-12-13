@@ -155,7 +155,7 @@ theorem co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ ν
   obtain_dep ⟨S,finite,read⟩ := ZF.finite_params_l I Z hw hs
   have sub : M.MemberSubset S H := fun x hx => by
     obtain ⟨i,rfl⟩ := (read x).mp hx
-    exact trH C cH _ (memC i)
+    balance [trH, memC]
   obtain ⟨h⟩ := mh_family_collapse_l CM hw rΘ wΘ hH dst dst₀ reg.isLimitOrdinal hC dst₁ lim χθ hK
     kH cK wC qK pH bK sub (ZF.finite_countable_l I Z hw finite) family smallW uH smallU pair words reals
     trees pool repr inf μσ νσ smallB smallC
@@ -201,7 +201,7 @@ theorem co_family_history_l {ω Ω χ C a V θ K b U Θ H d E W P Q F B μ σ ν
   have steps' : Il_input_successors_d Z ω (v' 4) (v' 6) (v' 7) z κ J (v' 11) := by
     simpa only [s.zero,s.kappa,s.ideal] using steps
   exact_pack ⟨⟨S,h,q,t,p,q',t',p',pow,ns,ord,concrete,cut,size,px,pC,nS,budget,tc,pq,qj,tj,pj,ql,tl,pl,
-    a₀,v',wa,Rt_tuple_d.members_l (k := 28) code h.trD wa,code,cert',(pins 0).trans s.omega,
+    a₀,v',wa,by balance [Rt_tuple_d.members_l, h.trD] ,code,cert',(pins 0).trans s.omega,
     ⟨(pins 4).trans s.zero,(pins 6).trans s.kappa,(pins 7).trans s.ideal,(pins 5).trans s.root,(pins 8).trans s.param⟩,
     κj',big κj',s.ns ▸ images 19,p₀,p₀code,eq.symm ▸ p₀v,eq.symm ▸ s.support,count,pin,program,
     diag,line,steps',last,s.zero ▸ jLast,endMap,co_ns_trace0_iff_l.mpr trace,

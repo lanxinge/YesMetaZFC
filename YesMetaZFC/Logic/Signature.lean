@@ -1,4 +1,4 @@
-import Lean.Elab.Command
+import YesMetaZFC.Tactic.Balance
 /-!
 # 通用逻辑签名
 这一层只描述对象语言的符号表，不携带任何章节语义。

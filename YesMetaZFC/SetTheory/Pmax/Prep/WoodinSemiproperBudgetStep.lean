@@ -248,8 +248,8 @@ theorem lcoll_drop_cond_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZFC.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨e₀, he₀, he₀ω⟩ := hω.1.1
-  have he₀η : M.mem e₀ η := hRegη.isCardinal.1.transitive ω hωη e₀ he₀ω
-  have he₀V : M.mem e₀ V_η := ZF.v_ordinal_mem_l I hZF hVη he₀η
+  have he₀η : M.mem e₀ η := by balance [hRegη.isCardinal.1.transitive]
+  have he₀V : M.mem e₀ V_η := by balance [ZF.v_ordinal_mem_l]
   obtain_dep ⟨γ, hγη, hκγ, hDrop⟩ := lcoll_nice_sub_drop_l hZFC hω hωη hRegη hStrη hVη hColη (e₀ := e₀) hκη
     he₀V (fun x hw => (he₀ x hw).elim) hpB
   refine ⟨γ, hγη, hκγ, fun B_γ R_γ hColγ => ?_⟩
@@ -664,8 +664,7 @@ set_predicate Lcoll_sub_B_d / lcoll_sub_B_m (B_η ξ B_ξ) in M :=
 @[simp] theorem lcoll_sub_B_closed_l {d} (B_η ξ B_ξ : Term d)
     (hB : B_η.freeSupport = []) (hξ : ξ.freeSupport = []) (hS : B_ξ.freeSupport = []) :
     (lcoll_sub_B_m B_η ξ B_ξ).FreeClosed := by
-  have hw6 : ξ.weaken.weaken.weaken.weaken.weaken.weaken.freeSupport = [] :=
-    bs_fs_w1 (bs_fs_w1 (bs_fs_w1 (bs_fs_w1 (bs_fs_w1 (bs_fs_w1 hξ)))))
+  have hw6 : ξ.weaken.weaken.weaken.weaken.weaken.weaken.freeSupport = [] := by balance [bs_fs_w1]
   dsimp only [lcoll_sub_B_m]
   exact ⟨⟨rfl, bs_fs_w1 hS⟩, ⟨rfl, bs_fs_w1 hB⟩, ⟨rfl, rfl⟩,
     kpair_m_freeClosed _ _ _ rfl rfl rfl,
@@ -767,11 +766,11 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         lcoll_sub_B_closed_l _ _ _ rfl rfl rfl,
         lcoll_sub_B_closed_l _ _ _ rfl rfl rfl,
         ⟨rfl, rfl⟩, Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl,
-        ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, lcoll_nice_sub_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
-        force_at_closed_l _ _ _ _ _ _ (oc_stationary_m_freeClosed _ _ rfl rfl) heStatS rfl rfl rfl rfl,
+        ⟨rfl, rfl⟩, ⟨rfl, rfl⟩, by balance [lcoll_nice_sub_m_freeClosed, Eq.refl] ,
+        by balance [force_at_closed_l, oc_stationary_m_freeClosed, Eq.refl] ,
         ⟨rfl, rfl⟩, Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl,
-        ⟨rfl, rfl⟩, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-        force_at_closed_l _ _ _ _ _ _ (ns_inter_stat_closed_l _ _ _ rfl rfl rfl) heInterS rfl rfl rfl rfl⟩] .conj (.mem (.bound 1) .newest)
+        ⟨rfl, rfl⟩, by balance [below_m_freeClosed, Eq.refl] ,
+        by balance [force_at_closed_l, ns_inter_stat_closed_l, Eq.refl]⟩] .conj (.mem (.bound 1) .newest)
       (.conj (.mem (.bound 8) .newest)
       (.existsE (.existsE (.existsE
         (.conj (v_m kpair_convention_l (.bound 4) (.bound 2))
@@ -814,7 +813,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hSubBξ : Lcoll_sub_B_d B_η ξ B_ξ := lcoll_sub_B_of_lcoll_l hZF hSubξ hColξ hColη
     obtain ⟨hBξV, _⟩ := (lcoll_on_inacc_v_mem_l hZFC hω hωη hRegη hStrη hκη hVη).2 ξ ξ B_ξ R_ξ hξη (fun _ h => h) hColξ
     have hVξV : M.mem V_ξ V_η := by balance [ZF.v_mem_l]
-    have hωV : M.mem ω V_η := ZF.v_ordinal_mem_l I hZF hVη hωη
+    have hωV : M.mem ω V_η := by balance [ZF.v_ordinal_mem_l]
     obtain_dep ⟨BV, hBV⟩ := ZF.exists_cartesianProduct hZF I B_ξ V_ξ
     have hBV_V : M.mem BV V_η := by balance [ZFC.h_product_l]
     obtain_dep ⟨Cand, hCand⟩ := ZF.exists_cartesianProduct hZF I ω BV
@@ -839,13 +838,13 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         refine ⟨kpair_m_freeClosed _ _ _ rfl rfl rfl,
           kpair_m_freeClosed _ _ _ rfl rfl rfl,
           ⟨⟨Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl,
-            lcoll_nice_sub_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
-            force_at_closed_l _ _ _ _ _ _ (oc_stationary_m_freeClosed _ _ rfl rfl) heStatW rfl rfl rfl rfl⟩,
+            by balance [lcoll_nice_sub_m_freeClosed, Eq.refl] ,
+            by balance [force_at_closed_l, oc_stationary_m_freeClosed, Eq.refl]⟩,
           Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl,
           lcoll_sub_B_closed_l _ _ _ rfl rfl rfl,
           ⟨rfl, rfl⟩, Formula.orderedPairMem_freeClosed _ _ _ _ rfl rfl rfl,
-          ⟨rfl, rfl⟩, below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-          force_at_closed_l _ _ _ _ _ _ (ns_inter_stat_closed_l _ _ _ rfl rfl rfl) heInterW rfl rfl rfl rfl⟩⟩] .existsE (.existsE (.existsE (.existsE
+          ⟨rfl, rfl⟩, by balance [below_m_freeClosed, Eq.refl] ,
+          by balance [force_at_closed_l, ns_inter_stat_closed_l, Eq.refl]⟩⟩] .existsE (.existsE (.existsE (.existsE
         (.conj (kpair_m (.bound 5) (.bound 3) (.bound 2))
         (.conj (kpair_m (.bound 2) (.bound 1) .newest)
         (.imp (.existsE (.conj (Formula.orderedPairMem kpair_convention_l (.bound 4) .newest (.bound 9))
@@ -890,7 +889,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         have hBBη : M.MemberSubset B_ξ B_η := (lcoll_on_sub_l hKP hSubξ hColξ hColη).1
         have hpBη : M.mem p B_η := hBBη p hp
         have hpne : p ≠ B_η := fun hEq => KP.mem_irrefl_d hKP B_η (hEq ▸ hpBη)
-        have hσNiceη : Lcoll_nice_sub_d M e₀ κ B_η σ := lcoll_on_sub_nice_l hKP hBBη hσNiceξ
+        have hσNiceη : Lcoll_nice_sub_d M e₀ κ B_η σ := by balance [lcoll_on_sub_nice_l]
         obtain_dep ⟨c_κ', A_n, hcκ', hFam, hRowForce⟩ := (hArr.2.2.2.2 n F_n hnFn).2.2.2
         have hcEq : c_κ' = c_κ := by balance [check_unique_l, check_ind_l, hZF.1]
         subst c_κ'
@@ -955,7 +954,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hKps' hKps''
     obtain_dep ⟨F_n', B_α, q, β, τ, hnFn', hSubBα, hβα, hβτ, hqBα, hqp, hqForce⟩ :=
       hImpl ⟨F_n, hnFn, hσNice, hForceP⟩
-    have hEqF : F_n' = F_n := hArr.1.2 n F_n' F_n hnFn' hnFn
+    have hEqF : F_n' = F_n := by balance [hArr.1.2]
     subst F_n'
     have hαBound : M.mem α α₀ ∨ α = α₀ := (hRgBound α ((hRg α).mpr ⟨x, hxα⟩)).symm
     have hαSubY : M.MemberSubset α y := (hOrdη.mem hyη).transitive.memberSubset (hMemY hα₀y hαBound)
@@ -969,7 +968,7 @@ theorem budget_predense_step_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   refine ⟨hξyMem, hκyMem, fun V_ξ B_ξ R_ξ n F_n p σ hVξ hColξ hnω hnFn hpB hσV hσNice hForceP => ?_⟩
   have hξη : M.mem ξ η := hF₂Fn.input_mem_of_pairMember hξy
   have hyη : M.mem y η := hF₂Fn.output_mem_of_pairMember hξy
-  have hEqV : V_ξ' = V_ξ := ZF.v_unique_l I hZF hVξ' hVξ
+  have hEqV : V_ξ' = V_ξ := by balance [ZF.v_unique_l]
   subst V_ξ'
   have hSubBξ : Lcoll_sub_B_d B_η ξ B_ξ := by balance [lcoll_sub_B_of_lcoll_l, hOrdη.transitive.memberSubset]
   have hEqB : B_ξ' = B_ξ := hZF.1.eq_of_same_members B_ξ' B_ξ fun q => (hSubBξ' q).trans (hSubBξ q).symm

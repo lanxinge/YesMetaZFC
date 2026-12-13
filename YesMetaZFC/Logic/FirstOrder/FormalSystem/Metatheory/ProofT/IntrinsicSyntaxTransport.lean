@@ -175,8 +175,7 @@ universe u v w
         exact Term.instantiateTop_weakenBound
           witness (boundSubstitution previous)
   · intro resultSort entry
-    exact Term.instantiateTop_weakenBound
-      witness (freeSubstitution entry)
+    balance [Term.instantiateTop_weakenBound]
 
 end ProofT
 end FormalSystem

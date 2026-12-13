@@ -70,7 +70,7 @@ theorem wf_least_descent_l (ext : Extensional M) (sep : Sep_schema_d M)
     have kv := oν.transitive j jv k kj
     rcases min k ((d k).mpr ⟨kv,c,cY,kc,cb⟩) with eq | jk
     · exact oν.wellOrder.linear.irrefl j jv (ext.eq_of_same_members j k eq ▸ kj)
-    · exact oν.wellOrder.linear.irrefl j jv (oν.wellOrder.linear.trans j jv k kv j jv jk kj)
+    · balance [oν.wellOrder.linear.irrefl j, oν.wellOrder.linear.trans]
   have unique b x y (hx : Wld_pick_d Y R ν L b x) (hy : Wld_pick_d Y R ν L b y) : x = y := by
     obtain_dep ⟨xY,xb,i,iv,ix,im⟩ := hx
     obtain_dep ⟨yY,yb,j,jv,jy,jm⟩ := hy

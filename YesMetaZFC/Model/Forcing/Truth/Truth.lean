@@ -71,11 +71,11 @@ theorem force_code_closed_l {a n} (φ : Formula a n) (h : φ.FreeClosed) : (forc
   case mem s t => exact mem_code_m_freeClosed s t h.1 h.2
   case atom r _ ts =>
     cases r
-    · exact eq_code_m_freeClosed _ _ (h 0) (h 1)
+    · balance [eq_code_m_freeClosed, h]
     · exact all_code_m_freeClosed _ (imp_code_m_freeClosed _ _
         (mem_code_m_freeClosed _ _ rfl (by simpa using h 0))
         (mem_code_m_freeClosed _ _ rfl (by simpa using h 1)))
-  case neg φ ih => exact neg_code_m_freeClosed _ (ih h)
+  case neg φ ih => balance [neg_code_m_freeClosed, ih]
   case conj φ ψ ih jh => exact ⟨ih h.1, jh h.2⟩
   case disj φ ψ ih jh =>
     apply neg_code_m_freeClosed
@@ -84,7 +84,7 @@ theorem force_code_closed_l {a n} (φ : Formula a n) (h : φ.FreeClosed) : (forc
   case imp φ ψ ih jh => exact imp_code_m_freeClosed _ _ (ih h.1) (jh h.2)
   case iff φ ψ ih jh =>
     exact ⟨imp_code_m_freeClosed _ _ (ih h.1) (jh h.2), imp_code_m_freeClosed _ _ (jh h.2) (ih h.1)⟩
-  case forallE φ ih => exact all_code_m_freeClosed _ (ih h)
+  case forallE φ ih => balance [all_code_m_freeClosed, ih]
   case existsE φ ih => balance [neg_code_m_freeClosed, all_code_m_freeClosed, ih]
 
 variable (M : SetTheory.Structure.{u})
@@ -223,7 +223,7 @@ theorem regular_neg_witness_l {P : M.Domain → Prop} (h : Regular_d M B R z P)
   classical
   apply Classical.byContradiction
   intro he
-  apply hn (h.2 p hp hz ?_)
+  refine_balance [hn, h.2]
   intro q hq
   by_cases hq' : ∃ r, Below_d M B R z r q ∧ P r
   · exact hq'
@@ -239,8 +239,8 @@ theorem eval_neg_sep_l (ext : Extensional M) (sep : Sep_schema_d M)
   ⟨regular_neg_l O h.1.1, (generic_neg_sep_l O ext sep hU hD h.1.1).trans (not_congr h.2)⟩
 
 theorem eval_neg_l {P : M.Domain → Prop} {Q : Prop} (hD : Defined_d M P)
-    (h : Eval_d M B R z U P Q) : Eval_d M B R z U (Neg_d M B R z P) (¬ Q) :=
-  eval_neg_sep_l O hU hZF.1 (ZF.separates_l hZF) hD h
+    (h : Eval_d M B R z U P Q) : Eval_d M B R z U (Neg_d M B R z P) (¬ Q) := by
+  balance [eval_neg_sep_l, ZF.separates_l, hZF.1]
 
 omit O hZF in
 theorem eval_conj_l {P Q : M.Domain → Prop} {A C : Prop}
@@ -338,7 +338,7 @@ private theorem code_eval_conj_l {n} {C D : Formula 1 (n + 4)} {ρ : Env M n} {P
   have he : Code_d M B R z (.conj C D) ρ = (fun p => Code_d M B R z C ρ p ∧ Code_d M B R z D ρ p) :=
     funext fun _ => propext (Formula.satisfies_conj_iff _ C D)
   rw [he]
-  exact eval_conj_l hU h k
+  balance [eval_conj_l]
 
 private theorem code_eval_imp_l {n} {C D : Formula 1 (n + 4)} {ρ : Env M n} {P Q : Prop}
     (hC : C.FreeClosed) (hD : D.FreeClosed)
@@ -349,7 +349,7 @@ private theorem code_eval_imp_l {n} {C D : Formula 1 (n + 4)} {ρ : Env M n} {P 
   have hc := code_eval_conj_l hU h hn
   have hCD : (Definitional.Formula.conj C (neg_code_m D)).FreeClosed := by
     simp only [Definitional.Formula.FreeClosed]; exact ⟨hC, neg_code_m_freeClosed _ hD⟩
-  apply eval_congr_l (code_eval_neg_l O ext sep hU hCD hc)
+  refine_balance [eval_congr_l, code_eval_neg_l]
   classical
   simp only [not_and, Classical.not_not]
 
@@ -425,7 +425,7 @@ private theorem code_eval_eq_l {n} (s t : Term n) {ρ : Env M n} {η : Env E n}
     (hρ : Val_env_d V ρ η) :
     Eval_d M B R z U (Code_d M B R z (eq_code_m s t) ρ) (s.eval η = t.eval η) := by
   rw [funext fun p => propext (code_eq_l M ext B R z s t ρ p)]
-  exact rd.eq_eval (hρ s) (hρ t)
+  balance [rd.eq_eval, hρ]
 
 /-- 同时核验正则性及全部连接词、量词的求值真值。 -/
 theorem formula_eval_core_l (eE : Extensional E) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
@@ -469,10 +469,10 @@ theorem formula_eval_core_l (eE : Extensional E) {n} (φ : Formula 1 n) (hφ : �
           code_eval_mem_l O ext rd .newest (ts 1).weaken (val_env_push_l hρ hx))
   case neg φ ih =>
     simp only [force_code_m, Formula.satisfies_neg_iff]
-    exact code_eval_neg_l O ext sep hU (force_code_closed_l φ hφ) (ih hφ ρ η hρ)
+    balance [code_eval_neg_l, (force_code_closed_l φ hφ), (ih hφ ρ η hρ)]
   case conj φ ψ ih jh =>
     simp only [force_code_m, Formula.satisfies_conj_iff]
-    exact code_eval_conj_l hU (ih hφ.1 ρ η hρ) (jh hφ.2 ρ η hρ)
+    balance [code_eval_conj_l, ih, hφ.1, jh, hφ.2]
   case disj φ ψ ih jh =>
     have hφ' := force_code_closed_l φ hφ.1
     have hψ' := force_code_closed_l ψ hφ.2
@@ -480,14 +480,14 @@ theorem formula_eval_core_l (eE : Extensional E) {n} (φ : Formula 1 n) (hφ : �
       (code_eval_neg_l O ext sep hU hψ' (jh hφ.2 ρ η hρ))
     have hc : (Definitional.Formula.conj (neg_code_m (force_code_m φ)) (neg_code_m (force_code_m ψ))).FreeClosed := by
       simp only [Definitional.Formula.FreeClosed]; exact ⟨neg_code_m_freeClosed _ hφ', neg_code_m_freeClosed _ hψ'⟩
-    apply eval_congr_l (code_eval_neg_l O ext sep hU hc h)
+    refine_balance [eval_congr_l, code_eval_neg_l]
     classical
     simp only [Formula.satisfies_disj_iff, not_and, Classical.not_not]
     exact Classical.or_iff_not_imp_left.symm
   case imp φ ψ ih jh =>
     simp only [force_code_m, Formula.satisfies_imp_iff]
-    exact code_eval_imp_l O ext sep hU
-      (force_code_closed_l φ hφ.1) (force_code_closed_l ψ hφ.2) (ih hφ.1 ρ η hρ) (jh hφ.2 ρ η hρ)
+    balance [code_eval_imp_l, (force_code_closed_l φ hφ.1), (force_code_closed_l ψ hφ.2),
+      (ih hφ.1 ρ η hρ), (jh hφ.2 ρ η hρ)]
   case iff φ ψ ih jh =>
     simp only [force_code_m, Formula.satisfies_iff_iff]
     have h := code_eval_imp_l O ext sep hU (force_code_closed_l φ hφ.1) (force_code_closed_l ψ hφ.2)
@@ -504,7 +504,7 @@ theorem formula_eval_core_l (eE : Extensional E) {n} (φ : Formula 1 n) (hφ : �
     have h := code_eval_all_l O ext sep hU rd (neg_code_m_freeClosed _ hc)
       (fun t _ x hx => code_eval_neg_l O ext sep hU hc
         (ih hφ (ρ.push t) (η.push x) (val_env_push_l hρ hx)))
-    apply eval_congr_l (code_eval_neg_l O ext sep hU (all_code_m_freeClosed _ (neg_code_m_freeClosed _ hc)) h)
+    refine_balance [eval_congr_l, code_eval_neg_l, all_code_m_freeClosed, neg_code_m_freeClosed]
     classical
     simp only [Formula.satisfies_exists_iff, Classical.not_forall, Classical.not_not]
 
@@ -592,7 +592,7 @@ theorem formula_eval_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     cover := value_name_l
     unique := qval_unique_l
     mem_truth := qval_mem_forcing_l O hZF hU
-    eq_eval hx hy := ⟨regular_eq_l O hZF (qval_name_l hx) (qval_name_l hy),qval_eq_l O hZF hU hx hy⟩ }
+    eq_eval hx hy := ⟨by balance [regular_eq_l, qval_name_l] ,by balance [qval_eq_l]⟩ }
   balance [formula_eval_core_l, hZF.1, ZF.separates_l, extension_ext_l]
 
 theorem forcing_truth_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)

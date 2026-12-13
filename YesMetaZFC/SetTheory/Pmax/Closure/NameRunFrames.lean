@@ -20,7 +20,7 @@ private theorem cl_name_hc_truth_l (ext : Extensional M) {n d} (φ : Kh_form_m n
       Kh_truth_d (A.eval ρ) (Kh_counted_d (ω.eval ρ)) φ (fun i => (v i).eval ρ) := by
   induction φ generalizing d with
   | falsum => exact Formula.satisfies_falsum_iff ..
-  | equal i j => exact Formula.satisfies_extensionalEq_iff_eq ext ρ ..
+  | equal i j => balance [Formula.satisfies_extensionalEq_iff_eq]
   | member i j => exact Formula.satisfies_mem_iff ..
   | holds i => exact Formula.satisfies_mem_iff ..
   | neg _ ih => exact (Formula.satisfies_neg_iff ..).trans (not_congr (ih ρ v ω A))
@@ -113,7 +113,7 @@ theorem cl_name_run_schema_sat_l (ρ : Env M 10) (F r : M.Domain) :
       (ρ.bound 2) (ρ.bound 3) (ρ.bound 4) (ρ.bound 5) (ρ.bound 6) (ρ.bound 7) (ρ.bound 8)
       (ρ.bound 9) F r := by
   simp only [cl_name_run_schema_l, schema_read]
-  balance [cl_name_run_step_sat_l, ρ.push]
+  balance [cl_name_run_step_sat_l]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_NameRunSyntax
@@ -213,8 +213,8 @@ theorem Co_prepared_q_d.name_short_columns_l {ω Ω A z X p₀ u x H : M.Domain}
     obtain_dep ⟨p,ip⟩ := (cf.2.2 i).mp ((ef.2.2 i).mpr ⟨e,ie⟩)
     obtain_dep ⟨r,ir,tag⟩ := (read i p e).mpr ⟨ip,ie⟩
     exact (hc ir tag).2
-  exact_pack ⟨C,E,cf,ef,Q.name_run_seq_counted_l CM hw zero hΩ hH βκ cf xh,
-    Q.name_run_seq_counted_l CM hw zero hΩ hH βκ ef yh,read⟩
+  exact_pack ⟨C,E,cf,ef,by balance [Q.name_run_seq_counted_l] ,
+    by balance [Q.name_run_seq_counted_l] ,read⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_NameRunFrames

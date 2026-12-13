@@ -200,7 +200,7 @@ theorem co_woodin_bad_master_false_l
   let p : E.Domain := ⟨p₂,strong.transitive P' pN p₂ p₂q.1⟩
   let τ₀ : E.Domain := ⟨τ,strong.cover τ τV⟩
   let a₀ : E.Domain := ⟨a,strong.transitive v.val v.property a (vκ.symm ▸ aκ)⟩
-  let c₀ : E.Domain := ⟨c,strong.cover c (WVL c (oldCheck a c aκ ca))⟩
+  let c₀ : E.Domain := ⟨c,by balance [strong.cover, WVL, oldCheck]⟩
   have rowEq : (ξ.bound 4).val = α' := map.1.1.1.2 α _ _ (ex 4) row
   have row₀ : Entry_d M τ₀.val t₀.val (ξ.bound 4).val := rowEq.symm ▸ rowτ
   have q'P : M.mem q'.val P' := mem.1

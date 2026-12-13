@@ -71,7 +71,7 @@ theorem Tg_past_events_d.map_l (hZF : M.Models ZF)
   intro m i U T μ K η D L V q row
   obtain_dep ⟨v, code, trace⟩ := events m i U T μ K η D L V q row
   obtain_dep ⟨im,it,iτ,iw⟩ := fixed m i U T μ K η D L V q row v code trace
-  exact ⟨v, code, trace.map_l I hZF hw mx my map iω iC ic ie ia im ih it iτ iw⟩
+  exact ⟨v, code, by balance [trace.map_l]⟩
 
 /-- 本次真实回答追加一行，旧行继续使用搬运并延长后的同一历史。 -/
 theorem Tg_past_events_d.push_l (hZF : M.Models ZF) {ω n H n' H' X T b C c e a h i Y R μ K η D L V q : M.Domain}

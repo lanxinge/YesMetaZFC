@@ -56,7 +56,7 @@ theorem lookup_accept (table : List Nat) (index output : Nat) (hLookup : table[i
           intro premise hPremise
           have hPremise := List.mem_singleton.mp hPremise
           subst premise
-          exact ih index hLookup)
+          balance [ih index])
 
 theorem index_accept (table : List Nat) (cutoff index output : Nat)
     (hLookup : (lifted cutoff table)[index]? = some output) :

@@ -71,8 +71,8 @@ theorem mem_wf : WellFounded (fun x y : SG_set.{u} => x ∈ y) := by
         refine Acc.intro _ ?_
         intro y hy
         obtain ⟨b, hb, rfl⟩ := (mem_mk (G.at_node a) y).mp hy
-        exact ih b hb
-      exact h G.root
+        balance [ih]
+      balance [h]
 
 noncomputable def empty : SG_set.{u} := mk WF_graph.empty
 

@@ -47,7 +47,7 @@ theorem cohen_not_ch_l {M : SetTheory.Structure.{u}} {B R : M.Domain} {U : M.Dom
     hν (ccc_cardinal_reflect_l O hZFC hU hω hc hκInf hb e hi he hv h))
   refine ⟨hE.1, fun s hs => ?_⟩
   rcases hs with hs | rfl
-  · exact hE.2 s hs
+  · balance [hE.2]
   · rw [SetTheory.Structure.satisfiesSentence_iff]
     intro f
     apply (Formula.satisfies_neg_iff (⟨Fin.elim0, f⟩ : Env E 0) (ch_m kpair_convention_l)).mpr

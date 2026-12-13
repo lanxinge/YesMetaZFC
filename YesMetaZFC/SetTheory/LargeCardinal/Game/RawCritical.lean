@@ -99,7 +99,7 @@ theorem Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h' k
     obtain_dep ⟨n,y,hin,hxy,val⟩ := (graph i x hi hx).mp value
     obtain_dep ⟨n',_,hin'⟩ := target.injection.1.2.2 i (hk i hi)
     obtain_dep ⟨y',_,iyy⟩ := map.1.1.2.2 y (val.bounds_l I).2.1
-    exact ⟨n', y', hin', comp x y y' hxy iyy, by balance [val.map_l, numbers]⟩
+    exact ⟨n', y', hin', by balance [comp] , by balance [val.map_l, numbers]⟩
   · rintro ⟨n',y',hin',hxy',val⟩
     obtain_dep ⟨n,_,hin⟩ := source.injection.1.2.2 i (hk i hi)
     obtain_dep ⟨y,hy,hxy⟩ := letters x hx
@@ -107,7 +107,7 @@ theorem Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h' k
     have same := function.2 x v y' (comp x y v hxy iyv) hxy'
     have iyy : M.PairMember I y y' j := same ▸ iyv
     exact (graph i x hi hx).mpr ⟨n,y,hin,hxy,
-      val.pull_l I hZF hΩ mx my map (numbers i n n' hin hin') iyy iss⟩
+      by balance [val.pull_l, numbers]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -313,7 +313,7 @@ theorem It_extension_d.raw_critical_apply_l (hKP : M.Models KP)
   · obtain_dep ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
       old i a μ ν H ((extension.2.2.2.2.2 i a eq).mp event) pay
     exact_pack ⟨c,X,R,C,q,γ,V,t,extension.2.2.1 i c node,model,
-      (extension.2.2.2.1 o i q (domain i c node)).mpr origin,slice,lower⟩
+      by balance [Iff.mpr, extension.2.2.2.1, domain] ,slice,lower⟩
 
 /-- 实际恒等操作没有扩展器 payload，故只保持已有原根下界。 -/
 theorem It_extension_d.raw_critical_pad_l
@@ -332,6 +332,6 @@ theorem It_extension_d.raw_critical_pad_l
   · obtain_dep ⟨c,X,R,C,q,γ,V,t,node,model,origin,slice,lower⟩ :=
       old i p κ L F ((extension.2.2.2.2.2 i p eq).mp event) pay
     exact_pack ⟨c,X,R,C,q,γ,V,t,extension.2.2.1 i c node,model,
-      (extension.2.2.2.1 o i q (domain i c node)).mpr origin,slice,lower⟩
+      by balance [Iff.mpr, extension.2.2.2.1, domain] ,slice,lower⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

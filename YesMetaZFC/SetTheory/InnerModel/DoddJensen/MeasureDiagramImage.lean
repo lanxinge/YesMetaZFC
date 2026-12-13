@@ -19,10 +19,10 @@ theorem kp_domain_image_l {D F : M.Domain} (h : M.IsDomainOf (kp_pair_l k) D F) 
   · intro hx
     obtain_dep ⟨a, ha, rfl⟩ := (full D x).mp hx
     obtain_dep ⟨b, ab⟩ := (h a).mp ha
-    exact ⟨e b, KP.kp_edge_image_l k l e ei full ab⟩
+    exact ⟨e b, by balance [KP.kp_edge_image_l]⟩
   · rintro ⟨y, xy⟩
     obtain_dep ⟨a, b, ab, rfl, _⟩ := image_entry_pull_l k l.1 e ei full xy
-    exact (image_member_l e ei full).mpr ((h a).mpr ⟨b, ab⟩)
+    balance [Iff.mpr, image_member_l, ((h a).mpr ⟨b, ab⟩)]
 
 theorem dj_linear_order_image_l {α L : M.Domain} (h : It_order_d α L)
     (linear : ∀ i j, M.mem i α → M.mem j α → Rd_entry_d i j L ∨ Rd_entry_d j i L) :
@@ -71,13 +71,13 @@ theorem it_rel_diagram_image_l {α L Q G : M.Domain} (h : It_rel_diagram_d (kp_p
   · intro i c ic
     obtain_dep ⟨a, b, ab, _, rfl⟩ := (image_entries_l e full h.model_function.1 _ _).mp ic
     obtain_dep ⟨X, R, m⟩ := h.models a b ab
-    exact ⟨e X, e R, image_smdl_l e ei full k l m⟩
+    exact ⟨e X, e R, by balance [image_smdl_l]⟩
   · intro i j f c X R d Y S ij ic jd sx sy
     obtain_dep ⟨i₀, j₀, f₀, ij₀, rfl, rfl, rfl⟩ := it_map_pull_l k l e ei full ij
     obtain_dep ⟨a, c₀, X₀, R₀, ac, sx₀, ea, rfl, rfl, rfl⟩ := model ic sx
     obtain_dep ⟨b, d₀, Y₀, S₀, bd, sy₀, eb, rfl, rfl, rfl⟩ := model jd sy
     obtain_dep ⟨fn, rep⟩ := h.relation i₀ j₀ f₀ c₀ X₀ R₀ d₀ Y₀ S₀ ij₀ (ei ea ▸ ac) (ei eb ▸ bd) sx₀ sy₀
-    refine ⟨KP.kp_injection_image_l k l e ei full fn, fun x y z t xz yt => ?_⟩
+    refine ⟨by balance [KP.kp_injection_image_l] , fun x y z t xz yt => ?_⟩
     obtain_dep ⟨x₀, z₀, h₁, rfl, rfl⟩ := (image_entries_l e full fn.1.1.1 _ _).mp xz
     obtain_dep ⟨y₀, t₀, h₂, rfl, rfl⟩ := (image_entries_l e full fn.1.1.1 _ _).mp yt
     exact read.symm.trans ((rep x₀ y₀ z₀ t₀ h₁ h₂).trans read)

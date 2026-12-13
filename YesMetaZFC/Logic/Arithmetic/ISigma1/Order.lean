@@ -22,8 +22,8 @@ theorem le_image_m (s t : Term σ Γ Δ N) : formula_m (Arithmetic.le_m s t) = Z
     (.equal (Z2.add_m (term_m (s.weakenFree N)) (.fvar .here)) (term_m (t.weakenFree N))) = _
   rw [term_wk_m, term_wk_m]
 
-theorem lt_image_m (s t : Term σ Γ Δ N) : formula_m (Arithmetic.lt_m s t) = Z2.lt_m (term_m s) (term_m t) :=
-  le_image_m (Arithmetic.succ_m s) t
+theorem lt_image_m (s t : Term σ Γ Δ N) : formula_m (Arithmetic.lt_m s t) = Z2.lt_m (term_m s) (term_m t) := by
+  balance [le_image_m]
 
 noncomputable def all_lt_m (t : Term σ Γ Δ N) (φ : Formula σ (N :: Γ) Δ) : Formula σ Γ Δ :=
   .forallE N (.imp (Arithmetic.lt_m (.bvar .here) (t.weakenBound N)) φ)

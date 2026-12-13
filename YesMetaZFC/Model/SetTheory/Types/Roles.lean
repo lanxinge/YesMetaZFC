@@ -147,7 +147,7 @@ theorem tr_roles_build_l (hZF : M.Models ZF) {ω k : M.Domain} (hω : M.IsOmega 
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       sfm_sat_l I hZF.1, Formula.satisfies_mem_iff, tr_prog_sat_l I hZF.1]; rfl
   have built : φ.denote ρ k := by
-    apply hω.induction (fun n => φ.denote ρ n) (ZF.separation_exists_d hZF φ ρ ω) ?_ ?_ k hk
+    refine_balance [hω.induction, ZF.separation_exists_d]
     · intro e he
       have heω := num_mem_l hZF.1 hω (show Num_d 0 e from he)
       have empty : Sfm_d I ω e e := ⟨heω, Structure.IsSequenceOfLength.empty I he,
@@ -256,7 +256,7 @@ theorem tt_roles_query_l {ω n k U D : M.Domain} (hω : M.IsOmega ω) (hn : M.me
     · exact (hZF.1.eq_of_same_members x i hx).symm ▸ hi
   have read i x (hi : M.mem i n) : M.PairMember I i x f ↔ M.PairMember I i x s :=
     (fill.2 i x).trans ⟨fun h => h.2.elim And.right (fun h => (h.1 hi).elim),
-      fun h => ⟨hω.transitive (ZF.modelsKP hZF) n hn i hi, Or.inl ⟨hi, h⟩⟩⟩
+      fun h => ⟨by balance [hω.transitive, ZF.modelsKP] , Or.inl ⟨hi, h⟩⟩⟩
   have roles : Tr_roles_d I k f ↔ Tr_roles_d I k s :=
     ⟨fun h i j q hi hs hq => h i j q hi hs ((read j q (bound hi hs)).mpr hq),
       fun h i j q hi hs hq => h i j q hi hs ((read j q (bound hi hs)).mp hq)⟩

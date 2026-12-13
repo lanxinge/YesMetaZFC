@@ -71,12 +71,12 @@ theorem il_ideal_image_l (e : L.Domain → K.Domain) (ei : Function.Injective e)
     refine ⟨⟨⟨?_,⟨e o,(empty o).mpr ho,mem.mpr oJ⟩,?_,?_⟩,fun h => proper (mem.mp h)⟩,?_⟩
     · intro a aJ
       obtain ⟨a,ha,rfl⟩ := (full J a).mp aJ
-      exact sub.mpr (bounded a ha)
+      balance [sub.mpr, bounded]
     · intro A B aJ ba
       obtain ⟨a,ha,rfl⟩ := (full J A).mp aJ
       have bk : K.MemberSubset B (e κ) := fun y hy => sub.mpr (bounded a ha) y (ba y hy)
       obtain ⟨b,rfl⟩ := cover B bk
-      exact mem.mpr (down a b ha (sub.mp ba))
+      balance [mem.mpr, down, sub.mp]
     · intro A B aJ bJ
       obtain ⟨a,ha,rfl⟩ := (full J A).mp aJ
       obtain ⟨b,hb,rfl⟩ := (full J B).mp bJ

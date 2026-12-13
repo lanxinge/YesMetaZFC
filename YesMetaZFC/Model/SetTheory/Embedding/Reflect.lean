@@ -36,7 +36,7 @@ theorem image_smdl_l (hM : M.Models KP) (hN : N.Models KP) {c A R : M.Domain}
 
 theorem image_smem_l (hM : M.Models KP) (hN : N.Models KP) {c A R : M.Domain}
     (h : Smem_d (kp_pair_l hM) c A R) : Smem_d (kp_pair_l hN) (e c) (e A) (e R) := by
-  refine ⟨image_smdl_l e inj full hM hN h.1,fun a b => ⟨?_,?_⟩⟩
+  refine ⟨by balance [image_smdl_l, h.1] ,fun a b => ⟨?_,?_⟩⟩
   · intro ab
     obtain_dep ⟨x,y,xy,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 a b).mp ab
     obtain_dep ⟨hx,hy,mem⟩ := (h.2 x y).mp xy
@@ -98,7 +98,7 @@ theorem image_smap_l {ω c d A R B S j : M.Domain} (hw : M.IsOmega ω) (hw' : N.
   have right' := image_smdl_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) right
   have injection := image_injection_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full map.1
   obtain_dep ⟨C,codes,_⟩ := map.2
-  refine ⟨injection,e C,image_scode_l e inj full hM hN hw hw' codes,?_⟩
+  refine ⟨injection,e C,by balance [image_scode_l] ,?_⟩
   intro a f g ha hf hg assign
   obtain ⟨a₀,ha₀,rfl⟩ := (full C a).mp ha
   obtain_dep ⟨n,F,r,code,program,root⟩ := (codes a₀).mp ha₀
@@ -172,7 +172,7 @@ theorem image_spred_l (hM : M.Models KP) (hN : N.Models KP) {c X A R : M.Domain}
     (h : Spred_d (kp_pair_l hM) c X A R) :
     Spred_d (kp_pair_l hN) (e c) (e X) (e A) (e R) := by
   have mem {a b : M.Domain} : N.mem (e a) (e b) ↔ M.mem a b := image_member_l e inj full
-  refine ⟨image_smdl_l e inj full hM hN h.1,(image_subset_iff_l e inj full).mpr h.2.1,fun x y => ⟨?_,?_⟩⟩
+  refine ⟨by balance [image_smdl_l, h.1] ,(image_subset_iff_l e inj full).mpr h.2.1,fun x y => ⟨?_,?_⟩⟩
   · intro xy
     obtain_dep ⟨a,b,ab,rfl,rfl⟩ := (image_entries_l e full h.1.2.2.1 x y).mp xy
     obtain_dep ⟨ha,hb,edge⟩ := (h.2.2 a b).mp ab
@@ -199,7 +199,7 @@ theorem reflect_smap_l {ω c d X R Y S j : M.Domain} (hw : M.IsOmega ω) (hw' : 
     ((delta0_image_l e inj full (fn0_delta_l ..) ρ).mpr
       ((fn0_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2)).mpr
         (fn0_of_function_l (ZF.modelsKP hN) map.1.1)))
-  have ji : M.IsSetInjectionFromTo I j X Y := ⟨fn0_function_l (ZF.modelsKP hM) fn,
+  have ji : M.IsSetInjectionFromTo I j X Y := ⟨by balance [fn0_function_l] ,
     fun a b z az bz => inj (map.1.2 (e a) (e b) (e z) ((entry a z j).mp az) ((entry b z j).mp bz))⟩
   obtain_dep ⟨C,codes⟩ := scode_exists_l I hM hw
   obtain_dep ⟨E,space⟩ := ZF.exists_functionSpace hM I ω X

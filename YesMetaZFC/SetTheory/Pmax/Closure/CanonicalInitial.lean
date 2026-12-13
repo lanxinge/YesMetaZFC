@@ -124,7 +124,7 @@ theorem cl_canonical_initial_in_l {X κ γ p U R G c P C T g b : M.Domain}
   · intro x _ y _ a _ d _ xa yd
     obtain_dep ⟨_,aγ,f,fG,cf,fx⟩ := (tab x a).mp xa
     obtain_dep ⟨_,dγ,h,hG,ch,hy⟩ := (tab y d).mp yd
-    balance [compare aγ dγ]
+    balance [compare]
 
 /-- 由工作行与正规滤基造出实际共同原商及其一个完整规范初段。 -/
 theorem cl_canonical_initial_l {X κ γ p U : M.Domain}

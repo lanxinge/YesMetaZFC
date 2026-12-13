@@ -39,10 +39,10 @@ theorem il_archive_some_forces_l {B R z : M.Domain} (O : Cond_order_d M B R z)
   · rintro ⟨U,g,η,values,h⟩
     let K := kpair_interpretation_l (ext_structure_l N U) (ext_extensional_l N U)
       (val_pair_l kp wf (ground_setlike_l M) empty g)
-    exact ⟨U,g,η,values,(il_archive_sat_l (ext_extensional_l N U) K η ω P I J E S fixed).mp h⟩
+    exact ⟨U,g,η,values,by balance [Iff.mp, il_archive_sat_l, ext_extensional_l]⟩
   · rintro ⟨U,g,η,values,h⟩
     let K := kpair_interpretation_l (ext_structure_l N U) (ext_extensional_l N U)
       (val_pair_l kp wf (ground_setlike_l M) empty g)
-    exact ⟨U,g,η,values,(il_archive_sat_l (ext_extensional_l N U) K η ω P I J E S fixed).mpr h⟩
+    exact ⟨U,g,η,values,by balance [Iff.mpr, il_archive_sat_l, ext_extensional_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

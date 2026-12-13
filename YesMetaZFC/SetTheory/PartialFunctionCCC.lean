@@ -75,7 +75,7 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
       obtain_dep ⟨f, hf⟩ := (hA.1 p hp).2
       intro x hx
       obtain_dep ⟨y, hy, _⟩ := hf.1.2.2 x hx
-      exact hn y hy
+      balance [hn]
     exact subsingleton_countable_l I hZFC hω (fun p q hp hq =>
       hZF.1.eq_of_same_members p q (fun x => iff_of_false (he p hp x) (he q hq x)))
   · intro n hn ih s hs A ⟨hA, hanti⟩
@@ -134,7 +134,7 @@ theorem fn_bounded_countable_l (hY : M.CardinalLessOrEqual I Y ω) :
                 (agree_restore_l I ha (hA q ((hd q).mp hq).1).1.1 (hA q' ((hd q').mp hq').1).1.1
                   (had q hq) (had q' hq') hqr hqt hrt)
               subst q'
-              exact heq hqr hqt
+              balance [heq]
           obtain_dep ⟨f, hf⟩ := ih E hEb
           balance [ZF.exists_compositionInjection]
         · intro q hq

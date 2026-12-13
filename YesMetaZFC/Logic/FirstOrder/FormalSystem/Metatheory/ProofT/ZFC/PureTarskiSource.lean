@@ -53,7 +53,7 @@ theorem predicate_satisfies_m {ℳ : Structure.{0,0,0,x} ℒ}
   unfold predicate_m ReducedTarski.Parameters.predicate_m sourceTemplate_m
   rw [translate_satisfies_m hℳ, Formula.satisfies_instantiateFreeTop, quote_eval_m,
     ← sourceEnv_push_m]
-  exact embed_canonical_m hℳ _ P
+  balance [embed_canonical_m]
 
 theorem liar_fixed_point_m (P : Candidate_m parameters) :
     Derives PureModel.theory [] (.iff (liarFormula_m P) (.neg (predicate_m P (sourceLiar_m P)))) :=
@@ -83,7 +83,7 @@ theorem undefinable_syntax_m (parameters : SetContext)
     (hT : Derives.Consistent PureModel.theory ([] : Context ℒ [])) :
     ¬ ∃ P : Candidate_m parameters, TruthSchema_m P := by
   rintro ⟨P, h⟩
-  exact biconditional_unprovable_m P hT (h (sourceLiar_m P))
+  balance [biconditional_unprovable_m, h, sourceLiar_m]
 
 noncomputable def DefinesSatisfaction_m {ℳ : Structure.{0,0,0,x} ℒ}
     (env : Env ℳ [] (pureContext_m parameters)) (P : Candidate_m parameters) : Prop :=

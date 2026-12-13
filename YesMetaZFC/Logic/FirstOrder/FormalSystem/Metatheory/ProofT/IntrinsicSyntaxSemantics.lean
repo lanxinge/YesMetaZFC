@@ -162,7 +162,7 @@ theorem related_formula_code_at_definition_instance_derives
                 (related_term_set_definition_axiom ∧ₘ
                   related_formula_set_definition_axiom)))
             hRest₁)
-      exact FirstOrder.Derives.conj_elim_left (left := Formula.fromSentence related_formula_code_at_definition_axiom) hRest₂
+      balance [FirstOrder.Derives.conj_elim_left (left := Formula.fromSentence related_formula_code_at_definition_axiom)]
     exact hPart
   have hInstance := Metatheory.Derives.forall_close_elim_args_m
     (Γ := Γ) body (.cons code (.cons depth (.cons symbols .nil))) hClosed

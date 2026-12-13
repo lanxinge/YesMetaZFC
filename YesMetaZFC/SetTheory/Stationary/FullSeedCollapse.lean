@@ -41,7 +41,7 @@ theorem ft_seed_extensional_l {X : M.Domain} {s : Ft_rep_m I G} (seed : Ft_seed_
   have points := ft_points_l hZFC generic refines
   obtain_dep ⟨x, hx, jx⟩ := (exactSeed a).mp ha
   obtain_dep ⟨y, hy, jy⟩ := (exactSeed b).mp hb
-  apply (ft_image_eq_l Z order generic points jx jy).mpr
+  refine_balance [Iff.mpr, ft_image_eq_l]
   have agree z (hz : M.mem z X) : M.mem z x ↔ M.mem z y := by
     obtain_dep ⟨c, jc⟩ := ft_image_total_l Z order generic z
     have hc := (exactSeed c).mpr ⟨z, hz, jc⟩
@@ -85,10 +85,9 @@ theorem ft_seed_iso_copy_l {X : M.Domain} {s : Ft_rep_m I G} {B F : (N).Domain}
       have hp' := (iso.function.bound_l edge').1
       obtain_dep ⟨y, _, image'⟩ := (exactSeed p').mp hp'
       have member := (iso.member p' p v q edge' edge).mpr hvq
-      exact ⟨y, (ft_image_member_l Z order generic points image' image).mp member, p', image', edge'⟩
+      exact ⟨y, by balance [Iff.mp _ member, ft_image_member_l] , p', image', edge'⟩
     · rintro ⟨y, hyx, p', image', edge'⟩
-      exact (iso.member p' p v q edge' edge).mp
-        ((ft_image_member_l Z order generic points image' image).mpr hyx)
+      balance [Iff.mp, iso.member, Iff.mpr, ft_image_member_l]
 
 /-- 真正执行种子坍塌；副本的所有前驱都由地面成员穷尽。 -/
 theorem ft_seed_copy_l {X : M.Domain} {s : Ft_rep_m I G} (seed : Ft_seed_d I X s)
@@ -128,7 +127,7 @@ theorem ft_rank_copy_l (hδ : M.IsLimitOrdinal δ) {X : M.Domain}
       intro q copy
       refine Acc.intro q (fun v hv => ?_)
       obtain_dep ⟨y, hyx, image⟩ := (pred x q copy v).mp hv
-      exact ih y hyx v image
+      balance [ih]
   refine_pack ⟨B, F, trans, total, onto, pred, transfer, fun accessible => ?_⟩
   refine Acc.intro B (fun q hq => ?_)
   obtain_dep ⟨x, hx, copy⟩ := onto q hq

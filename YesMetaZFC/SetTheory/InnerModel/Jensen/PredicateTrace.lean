@@ -77,7 +77,7 @@ theorem ja_value_congr_l (K : M.Models KPi) {A B a Y : M.Domain}
     apply ja_step_congr_l K hw
     intro x hx t ht
     exact hab t ((ja_value_equation_l K hy t).mpr
-      ⟨c, hba c hc, V, hv, W, hw, ja_step_trans_l K (ja_value_trans_l K hv) hw x hx t ht⟩)
+      ⟨c, hba c hc, V, hv, W, hw, by balance [ja_step_trans_l, ja_value_trans_l]⟩)
   exact ja_value_of_prior_l K hx (fun _ hc _ _ hv hw => ⟨before hc hv,step hc hv hw⟩)
 
 theorem ja_value_trace_l (K : M.Models KPi) {A B a Y : M.Domain}

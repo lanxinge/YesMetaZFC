@@ -63,7 +63,7 @@ private theorem variable_matched (isFree : Bool) (bound free : SetContext) (inpu
 mutual
 theorem term_reject (bound free : SetContext) (input : Tree) (hBad : SyntaxDecode.term bound free input = none) :
     Rejection rules (termRow bound.length free.length input) := by
-  apply Rejection.of_tagged heads_tagged 0 [bound.length, free.length, treeValue input]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead hGuards
   rw [rulesFor_zero] at hRule
   simp only [termRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hRule
@@ -90,7 +90,7 @@ termination_by sizeOf input
 theorem arguments_reject (bound free sorts : SetContext) (input : List Tree)
     (hBad : SyntaxDecode.argumentsList bound free sorts input = none) :
     Rejection rules (argumentRow bound.length free.length sorts.length input) := by
-  apply Rejection.of_tagged heads_tagged 1 [bound.length, free.length, sorts.length, listValue (input.map treeValue)]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_one] at hRule
   rcases List.mem_cons.mp hRule with rfl | hRule

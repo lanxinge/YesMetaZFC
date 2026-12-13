@@ -125,7 +125,7 @@ theorem nmap_eq_pull_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   have symm {u a b} (hab : Rel_d M K u a b) : Rel_d M K u b a := by
     obtain_dep ⟨hu, ha, hb, v, x, y, hax, hby, he, hr⟩ := (hk u a b).mp hab
     exact (hk u b a).mpr ⟨hu, hb, ha, v, y, x, hby, hax,
-      eq_force_symm_l hZF (names hax) (names hby) he, hr⟩
+      by balance [eq_force_symm_l, names] , hr⟩
   have forth (u a b) (hab : Rel_d M K u a b) : Match_d M false P R z K u a b := by
     obtain_dep ⟨_, haW, hbW, v, x, y, hax, hby, he, hred⟩ := (hk u a b).mp hab
     intro c d hcd r hr hrd

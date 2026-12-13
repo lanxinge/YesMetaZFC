@@ -1,5 +1,4 @@
 import YesMetaZFC.Logic.Syntax.Core
-import YesMetaZFC.Tactic.Balance
 
 /-!
 # 内在语法的替换、结构合同与新鲜性
@@ -1398,9 +1397,9 @@ end VariableSubstitution
         cases entry with
         | here => rfl
         | there previous =>
-            balance [Term.substituteMapped_weakenBound, innerBound]
+            balance [Term.substituteMapped_weakenBound]
       · intro resultSort entry
-        balance [Term.substituteMapped_weakenBound, innerFree]
+        balance [Term.substituteMapped_weakenBound]
   | .existsE sort body => by
       apply congrArg (Formula.existsE sort)
       refine (Formula.substituteMapped_comp (VariableSubstitution.liftBound sort outerBound)
@@ -1412,9 +1411,9 @@ end VariableSubstitution
         cases entry with
         | here => rfl
         | there previous =>
-            balance [Term.substituteMapped_weakenBound, innerBound]
+            balance [Term.substituteMapped_weakenBound]
       · intro resultSort entry
-        balance [Term.substituteMapped_weakenBound, innerFree]
+        balance [Term.substituteMapped_weakenBound]
 
 /-- 连续公式替换先复合变量像，因此只需一次 AST 遍历。 -/
 @[simp] theorem Formula.substitute_comp {σ : Signature.{u, v, w}}

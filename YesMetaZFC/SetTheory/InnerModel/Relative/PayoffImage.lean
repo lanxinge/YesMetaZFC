@@ -25,8 +25,8 @@ theorem Jp_d.image_l {φ : Formula 1 4} (hc : φ.FreeClosed) {S B a c A : M.Doma
   have params x : (fun i => e (Fin.cases B (Fin.cases a (Fin.cases q (Fin.cases x Fin.elim0))) i)) =
       Fin.cases (e B) (Fin.cases (e a) (Fin.cases (e q) (Fin.cases (e x) Fin.elim0))) :=
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
-  refine_pack ⟨e γ,e q,e U,oc_pair_image_l hM hN e ei ef code,
-    ⟨(image_ordinal_kp_iff_l e ei ef (ZF.modelsKP hM) (ZF.modelsKP hN)).mp layer.1,ja_value_image_l e ei ef layer.2⟩,
+  refine_pack ⟨e γ,e q,e U,by balance [oc_pair_image_l] ,
+    ⟨by balance [Iff.mp, image_ordinal_kp_iff_l, ZF.modelsKP, layer.1] ,ja_value_image_l e ei ef layer.2⟩,
     mem.mpr hB,mem.mpr ha,mem.mpr hq,fun y => ⟨?_,?_⟩⟩
   · intro hy
     obtain ⟨x,hx,rfl⟩ := (ef A y).mp hy

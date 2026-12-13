@@ -24,7 +24,7 @@ theorem Internal.selem_high_hull_l {𝒞 : OrderedPairConvention} (I : 𝒞.Inte
     obtain_dep ⟨_, self⟩ := ZF.exists_identityBijection Z I ω
     obtain_dep ⟨_, small⟩ := ZF.countable_product_l I Z hw (scode_countable_l I Z hw h.codes) ⟨_, self.1⟩ h.labels
     obtain_dep ⟨_, inc⟩ := inf.2
-    have tm : M.CardinalLessOrEqual I T μ := ZF.exists_compositionInjection Z I small inc
+    have tm : M.CardinalLessOrEqual I T μ := by balance [ZF.exists_compositionInjection]
     obtain_dep ⟨N, an, nx, nm, closed, trace⟩ := ZFC.fc_high_hull_l I C hw inf wm tr ax am h.graph tm
     obtain_dep ⟨d, S, sub, elem⟩ := selem_of_skolem_l I Z hw hm h.codes nx
       (h.point_mem_l I Z hw hm closed) (h.closed_l I nx closed)

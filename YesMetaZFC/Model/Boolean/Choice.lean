@@ -129,7 +129,7 @@ theorem foundation (G : BV_graph.{u, u} B) :
           apply (𝔹.le_iInf_iff _ _).mpr
           intro K
           apply (𝔹.le_imp_neg_iff _ _ _).mp
-          exact 𝔹.le_trans hb (𝔹.iInf_le _ K)
+          balance [𝔹.le_trans, 𝔹.iInf_le]
         have hd : 𝔹.le (𝔹.meet c (bv_mem 𝔹 (H.at_node a) G)) d :=
           𝔹.le_trans (𝔹.le_meet (𝔹.meet_le_right _ _) (𝔹.le_trans (𝔹.meet_le_left _ _) hm))
             (𝔹.le_iSup (fun K : BV_graph.{u, u} B =>
@@ -137,7 +137,7 @@ theorem foundation (G : BV_graph.{u, u} B) :
         apply (𝔹.le_imp_iff _ _ _).mpr
         have hz := 𝔹.le_meet hd (𝔹.meet_le_left c (bv_mem 𝔹 (H.at_node a) G))
         simpa only [c, BA_alg.meet_neg] using hz
-    exact ha H.root
+    balance [ha]
   apply (𝔹.le_iff_meet_neg _ _).mpr
   rw [𝔹.meet_comm, nonempty_value, 𝔹.meet_iSup, 𝔹.iSup_le_iff]
   exact fun H => (𝔹.le_imp_iff _ _ _).mp (h H)
@@ -188,8 +188,7 @@ theorem choice (G : BV_graph.{u, u} B) (c : B)
     (fun H : BV_graph.{u, u} B => bv_mem 𝔹 H (F i)) (stable_elem 𝔹 (F i)))
   let C := root_sum 𝔹.toSup_order f q
   have hqc (i) : 𝔹.le (q i) c := 𝔹.le_trans (hq i) (𝔹.meet_le_left _ _)
-  have hqG (i) : 𝔹.le (q i) (bv_mem 𝔹 (F i) G) :=
-    𝔹.le_trans (hq i) (𝔹.le_trans (𝔹.meet_le_right _ _) (mem_root 𝔹 G i))
+  have hqG (i) : 𝔹.le (q i) (bv_mem 𝔹 (F i) G) := by balance [𝔹.le_trans, hq, 𝔹.meet_le_right, mem_root]
   have hfi (i) : 𝔹.le (q i) (bv_mem 𝔹 (f i) (F i)) := by
     rw [hf i]
     exact 𝔹.imp_use (𝔹.le_trans (hqc i) (𝔹.le_trans hn (𝔹.iInf_le _ (F i)))) (hqG i)

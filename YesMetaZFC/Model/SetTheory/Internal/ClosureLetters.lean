@@ -84,7 +84,7 @@ theorem cl_branch_closed_l {ω X T Q D J K e u : M.Domain} (hw : M.IsOmega ω)
   have fs := fn0_of_function_l (ZF.modelsKP hZF) fs
   obtain_dep ⟨q,cq⟩ := cp0_exists_l (ZF.modelsKP hZF) fs fi
   obtain_dep ⟨v,vpair⟩ := (I).total t q
-  have vD := (tasks v).mpr ⟨t,ht,q,(space q).mpr ⟨m,hm,fn0_function_l (ZF.modelsKP hZF) cq.1⟩,vpair⟩
+  have vD := (tasks v).mpr ⟨t,ht,q,(space q).mpr ⟨m,hm,by balance [fn0_function_l, cq.1]⟩,vpair⟩
   obtain_dep ⟨k,hk,vk⟩ := index.2.1 v vD
   obtain_dep ⟨l,hl,kl⟩ := fu.2.1 k hk
   -- 全部输入位置、任务编号及指定输出位置有共同的内部自然数界。
@@ -153,7 +153,7 @@ theorem cl_witness_l {ω X T Q D J L E K N e : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨p,pp⟩ := (I).total t s
     have hp := (domain p).mpr ⟨t,ht,s,(params s).mpr ⟨m,hm,fn0_function_l (ZF.modelsKP hZF) (comp.1.mono_target_l sub)⟩,pp⟩
     obtain_dep ⟨x,_,px⟩ := operations.2.2 p hp
-    have hx := closed x ⟨m,s,t,p,hm,fn0_function_l (ZF.modelsKP hZF) comp.1,ht,pp,px⟩
+    have hx := closed x ⟨m,s,t,p,hm,by balance [fn0_function_l, comp.1] ,ht,pp,px⟩
     obtain_dep ⟨l,_,xl⟩ := fi.2.1 x hx
     exact ⟨l,(sat v l).mpr ⟨t,q,m,s,p,x,pair,hm,fq,cp0_mono_l sub comp,pp,px,xl⟩⟩
   have unique v l l' (hl : φ.denote ρ v l) (hl' : φ.denote ρ v l') : l = l' := by
@@ -169,7 +169,7 @@ theorem cl_witness_l {ω X T Q D J L E K N e : M.Domain} (hw : M.IsOmega ω)
     subst p'
     have ex := operations.1.2 p x' x px' px
     subst x'
-    exact inj.1.1.2 x l l' xl xl'
+    balance [inj.1.1.2]
   obtain_dep ⟨F,ff,entries⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ (source := D) (target := ω)
     total (fun v _ => unique v) (fun v l _ hl => by
       obtain_dep ⟨_,_,_,_,_,x,_,_,_,_,_,_,xl⟩ := (sat v l).mp hl
@@ -194,8 +194,8 @@ theorem cl_witness_l {ω X T Q D J L E K N e : M.Domain} (hw : M.IsOmega ω)
     exact (fn0_function_l (ZF.modelsKP hZF) fe).1.2 l y x (section' y l yl) lx ▸ py
   · obtain_dep ⟨z,_,hz⟩ := hw.1.1
     obtain_dep ⟨u,fu,_⟩ := ZF.exists_constantFunction hZF I (source := ω) hz
-    refine ⟨u,fn0_of_function_l (ZF.modelsKP hZF) fu,fun m t q v _ _ _ _ _ hm ht fq pair _ _ _ _ _ _ _ => ?_⟩
-    exact (inhabited ⟨v,(tasks v).mpr ⟨t,ht,q,(space q).mpr ⟨m,hm,fn0_function_l (ZF.modelsKP hZF) fq⟩,pair⟩⟩).elim
+    refine ⟨u,by balance [fn0_of_function_l] ,fun m t q v _ _ _ _ _ hm ht fq pair _ _ _ _ _ _ _ => ?_⟩
+    exact (inhabited ⟨v,(tasks v).mpr ⟨t,ht,q,(space q).mpr ⟨m,hm,by balance [fn0_function_l]⟩,pair⟩⟩).elim
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -231,13 +231,13 @@ theorem cl_tree_exists_l {ω X T J K Y d h F : M.Domain}
     change (M.mem p F ∧ φ.denote ρ p) ↔ _
     rw [sat p]
     exact ⟨And.right,fun ⟨n,e,u,fp,de,hu,node⟩ =>
-      ⟨(space p).mpr ⟨n,node.natural,fn0_function_l (ZF.modelsKP hZF) fp⟩,n,e,u,fp,de,hu,node⟩⟩
+      ⟨(space p).mpr ⟨n,node.natural,by balance [fn0_function_l]⟩,n,e,u,fp,de,hu,node⟩⟩
   refine ⟨A,⟨fun p hp => ((sep p).mp hp).1,fun p hp q hq sub => ?_⟩,nodes⟩
   obtain_dep ⟨n,e,u,_,de,hu,node⟩ := (nodes p).mp hp
   obtain_dep ⟨m,hm,fq⟩ := (space q).mp hq
   obtain_dep ⟨e',fe',de'⟩ := ZF.fseq_compose_l I hZF fd fq
   obtain_dep ⟨u',fu',hu'⟩ := ZF.fseq_compose_l I hZF fh fq
-  exact (nodes q).mpr ⟨m,e',u',fn0_of_function_l (ZF.modelsKP hZF) fq,de',hu',
+  exact (nodes q).mpr ⟨m,e',u',by balance [fn0_of_function_l] ,de',hu',
     node.prefix_l hm (fn0_of_function_l (ZF.modelsKP hZF) fe') (fn0_of_function_l (ZF.modelsKP hZF) fu')
       (de'.mono_l I de sub) (hu'.mono_l I hu sub)⟩
 
@@ -264,7 +264,7 @@ theorem cl_tree_closed_l {ω X T Q D J K Y d h F A f : M.Domain} (hw : M.IsOmega
       (ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) node.witnesses) fu.1).mpr (hq.mono_l I hu sub)⟩
   obtain_dep ⟨N,range,sub,count,closed⟩ := cl_branch_closed_l hZF hw params tasks index operations
     (fn0_of_function_l (ZF.modelsKP hZF) fe) (fn0_of_function_l (ZF.modelsKP hZF) fu) finite
-  exact_pack ⟨e,u,N,fn0_of_function_l (ZF.modelsKP hZF) fe,fn0_of_function_l (ZF.modelsKP hZF) fu,de,hu,range,sub,count,closed⟩
+  exact_pack ⟨e,u,N,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,de,hu,range,sub,count,closed⟩
 
 /-- 已完成的两个总图的每个有限前缀都通过原树检查。 -/
 theorem cl_tree_branch_l {ω X T J K Y d h F A f e u : M.Domain}
@@ -277,8 +277,8 @@ theorem cl_tree_branch_l {ω X T J K Y d h F A f e u : M.Domain}
   obtain_dep ⟨n,hn,fp⟩ := (space p).mp hp
   obtain_dep ⟨g,fg,dg⟩ := ZF.fseq_compose_l I hZF fd fp
   obtain_dep ⟨v,fv,hv⟩ := ZF.fseq_compose_l I hZF fh fp
-  exact (nodes p).mpr ⟨n,g,v,fn0_of_function_l (ZF.modelsKP hZF) fp,dg,hv,hn,
-    fn0_of_function_l (ZF.modelsKP hZF) fg,fn0_of_function_l (ZF.modelsKP hZF) fv,
+  exact (nodes p).mpr ⟨n,g,v,by balance [fn0_of_function_l] ,dg,hv,hn,
+    by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
     run.prefix_l (fn0_of_function_l (ZF.modelsKP hZF) fe) (fn0_of_function_l (ZF.modelsKP hZF) fg)
       (dg.mono_l I de sub) (hv.mono_l I hu sub)⟩
 
@@ -305,7 +305,7 @@ theorem cl_pair_maps_l {X W Y : M.Domain} (pair : M.IsCartesianProduct I Y X W) 
     cases b <;> simp only [φ,schema_eval,Formula.satisfies_exists_iff,Bool.false_eq_true,↓reduceIte,kpair0_sat_l hZF.1] <;> rfl
   have make b : ∃ d, M.IsSetFunctionFromTo I d Y (if b then X else W) ∧
       ∀ v x, Rd_entry_d v x d ↔ M.mem v Y ∧ (φ b).denote ρ v x := by
-    apply ZF.exists_setFunctionFromTo_of_denote hZF I (φ b) ρ
+    refine_balance [ZF.exists_setFunctionFromTo_of_denote]
     · intro v hv
       obtain_dep ⟨x,_,y,_,xy⟩ := (pair v).mp hv
       cases b
@@ -354,7 +354,7 @@ theorem cl_pair_word_l {X W Y d h n e u : M.Domain} (pair : M.IsCartesianProduct
       have ex := (fn0_function_l (ZF.modelsKP hZF) fe).1.2 i y x iy ix
       have el := (fn0_function_l (ZF.modelsKP hZF) fu).1.2 i k l ik il
       subst y k
-      exact kpair_unique_l M hZF.1 pv pw)
+      balance [kpair_unique_l, hZF.1])
     (fun i v _ hv => by
       obtain_dep ⟨x,l,ix,il,pv⟩ := (sat i v).mp hv
       exact (pair v).mpr ⟨x,(fe.bound_l ix).2,l,(fu.bound_l il).2,pv⟩)

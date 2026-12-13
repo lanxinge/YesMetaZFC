@@ -110,10 +110,7 @@ private theorem exists_diagonalFunction
           rcases ZF.exists_inclusionInjection
               hZF 𝕀 hStageSubset with
             ⟨stageToκ, hStageToκ⟩
-          have hEquinumerous :=
-            ZF.equinumerous_of_injections
-              hZF 𝕀 hStageToκ hκToStage
-          balance [hκ.2]
+          balance [hκ.2, ZF.equinumerous_of_injections]
         have hMissing :
             ∃ value,
               ℳ.mem value κ ∧
@@ -185,8 +182,7 @@ private theorem exists_diagonalFunction
             balance [hκ.1.wellOrder.linear.irrefl, hLeastData.1]
           · have hSelf : ℳ.mem least least := (hκ.1.mem hLeastData.1).transitive
                 earlier hEarlier least hLeastEarlier
-            exact hκ.1.wellOrder.linear.irrefl
-              least hLeastData.1 hSelf) (by
+            balance [hκ.1.wellOrder.linear.irrefl, hLeastData.1]) (by
         intro index _ first second hFirst hSecond
         rw [Definitional.Project.Formula.denote_leastUnusedDiagonalValue_iff
           𝕀] at hFirst hSecond

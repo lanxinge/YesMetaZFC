@@ -275,7 +275,7 @@ theorem Fp_at_d.snoc_l {ω A n m q κ s : M.Domain} (hw : M.IsOmega ω)
   refine ⟨t,⟨ft.1,ft.2.1,?_⟩,ending⟩
   intro i p ip
   rcases (ending.entries_l I hZF.1 fq.domain i p).mp ip with ip | ⟨rfl,rfl⟩
-  · exact fq.coordinates i p ip
+  · balance [fq.coordinates]
   · obtain_dep ⟨k,hk,fs⟩ := fs
     exact ⟨κ,k,alphabet,hk,fs⟩
 
@@ -379,10 +379,10 @@ theorem Fp_at_d.splice_l {ω A n m p q : M.Domain} (fp : Fp_at_d I ω A m p)
   have unique i s t (hs : φ.denote ρ i s) (ht : φ.denote ρ i t) : s = t := by
     rcases (read i s).mp hs with ⟨hin,is⟩ | ⟨hin,is⟩ <;>
       rcases (read i t).mp ht with ⟨hin',it⟩ | ⟨hin',it⟩
-    · exact fq.function.2 i s t is it
+    · balance [fq.function.2]
     · exact (hin' hin).elim
     · exact (hin hin').elim
-    · exact fp.function.2 i s t is it
+    · balance [fp.function.2]
   obtain_dep ⟨V,range⟩ := ZF.exists_functionalImage hZF φ ρ m total unique
   obtain_dep ⟨r,fn,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total
     (fun i _ => unique i) (fun i s hi hs => (range s).mpr ⟨i,hi,hs⟩)

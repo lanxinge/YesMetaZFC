@@ -37,7 +37,7 @@ theorem converse_spec (hℳ : Theory.Models ℳ theory) (output relation domain 
     balance [Iff.mpr _ hCode, PureOmegaAndReverse.reverse_correct]
   · rintro ⟨_, original, hOriginal, hReverse⟩
     obtain_dep ⟨left, right, hCode⟩ := hRelation original hOriginal
-    exact_pack ⟨right, left, (PureOmegaAndReverse.reverse_correct hℳ hCode element).mp hReverse,
+    exact_pack ⟨right, left, by balance [Iff.mp, PureOmegaAndReverse.reverse_correct] ,
       original, hCode, hOriginal⟩
 
 /-- 原复合规格中的母集与两投影；函数槽遵循 `second ∘ first`。 -/

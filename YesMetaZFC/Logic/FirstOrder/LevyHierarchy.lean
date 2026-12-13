@@ -98,8 +98,8 @@ theorem pair_arguments_substituteMapped
   rw [← Formula.substituteMapped_of_renaming]
   rw [membership_substituteMapped]
   congr 1
-  · balance [Term.substituteMapped_of_renaming, VariableRenaming.weaken]
-  · balance [Term.substituteMapped_of_renaming, VariableRenaming.weaken]
+  · balance [Term.substituteMapped_of_renaming]
+  · balance [Term.substituteMapped_of_renaming]
 
 /-- 标准有界全称量词 `∀ x ∈ set, body`。 -/
 noncomputable def boundedForall {σ : Signature.{u, v, w}} (ℬ : LevyBound σ)
@@ -265,27 +265,17 @@ theorem substituteMapped
       exact IsDelta0.rel relation
         (arguments.substituteMapped boundSubstitution freeSubstitution)
   | equal left right =>
-      exact IsDelta0.equal
-        (left.substituteMapped boundSubstitution freeSubstitution)
-        (right.substituteMapped boundSubstitution freeSubstitution)
+      balance [IsDelta0.equal]
   | neg hBody ih =>
-      exact IsDelta0.neg (ih boundSubstitution freeSubstitution)
+      balance [IsDelta0.neg, ih]
   | conj hLeft hRight ihLeft ihRight =>
-      exact IsDelta0.conj
-        (ihLeft boundSubstitution freeSubstitution)
-        (ihRight boundSubstitution freeSubstitution)
+      balance [IsDelta0.conj, ihLeft, ihRight]
   | disj hLeft hRight ihLeft ihRight =>
-      exact IsDelta0.disj
-        (ihLeft boundSubstitution freeSubstitution)
-        (ihRight boundSubstitution freeSubstitution)
+      balance [IsDelta0.disj, ihLeft, ihRight]
   | imp hLeft hRight ihLeft ihRight =>
-      exact IsDelta0.imp
-        (ihLeft boundSubstitution freeSubstitution)
-        (ihRight boundSubstitution freeSubstitution)
+      balance [IsDelta0.imp, ihLeft, ihRight]
   | iff hLeft hRight ihLeft ihRight =>
-      exact IsDelta0.iff
-        (ihLeft boundSubstitution freeSubstitution)
-        (ihRight boundSubstitution freeSubstitution)
+      balance [IsDelta0.iff, ihLeft, ihRight]
   | bounded_forall set hBody ih =>
       simpa [LevyBound.boundedForall, Formula.substituteMapped,
         LevyBound.membership_substituteMapped,

@@ -36,7 +36,7 @@ theorem bbasic_unique_l (hE : Extensional M) {s c d} (h : Bbasic_d I s c) (k : B
   subst p'
   have e := hF.eq hE hF'
   subst F'
-  exact bpack_ext_l I hc hd
+  balance [bpack_ext_l]
 
 theorem bbasic_correct_l (hZF : M.Models ZF) {ω A S s c} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hs : M.mem s S) (h : Bbasic_d I s c) :
@@ -76,7 +76,7 @@ theorem bcode_basic_l (hZF : M.Models ZF) {ω A S s} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (hs : M.mem s S) :
     ∃ c, Bcode_d I ω A S c ∧ ∀ x, Bsat_d I ω A S c x ↔ M.MemberSubset s x := by
   obtain_dep ⟨c, hc⟩ := bbasic_exists_l I (ZF.modelsKP hZF) s
-  exact ⟨c, bbasic_correct_l I hZF hω hA hs hc⟩
+  exact ⟨c, by balance [bbasic_correct_l]⟩
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -244,7 +244,7 @@ theorem bcode_open_l (hZF : M.Models ZF) {ω A S B U} (hω : M.IsOmega ω)
   · rintro ⟨hxB, hx⟩
     obtain_dep ⟨i, d, hi, hx⟩ := (hv x).mp hx
     obtain_dep ⟨s, hs, _, hu, hd⟩ := (pair i d).mp hi
-    exact hu x hxB (((bbasic_correct_l I hZF hω hA hs hd).2 x).mp hx)
+    balance [hu, (((bbasic_correct_l I hZF hω hA hs hd).2 x).mp hx)]
 
 set_predicate Borel_d / borel_m (ω A S B K) in M using I :=
   ⟪∃ c, Bcode_d(ω, A, S, c) ∧ Bden_d(ω, A, S, B, c, K)⟫
@@ -320,7 +320,7 @@ theorem baire_cantor_borel_l (hZF : M.Models ZF) : ∃ ω D B C A S,
   have body {P Y} (hp : M.CardinalLessOrEqual I P ω) (T : M.Domain) :
       ∃ K, Body_d P Y T K ∧ Borel_d I ω A P Y K := by
     obtain_dep ⟨K, hK⟩ := tree_body_exists_l (ZF.modelsKP hZF) P Y T
-    exact ⟨K, hK, tree_body_borel_l I hZF hB.1 hA hp hK⟩
+    exact ⟨K, hK, by balance [tree_body_borel_l, hB.1]⟩
   exact_pack ⟨ω, D, B, C, A, S, hB, ⟨hB.1, D, hD, hC⟩, hA, hS,
     fun _ h => bcode_open_l I hZF hB.1 hA ha h, fun _ h => bcode_open_l I hZF hB.1 hA hs h,
     body ha, body hs⟩

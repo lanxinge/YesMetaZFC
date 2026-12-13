@@ -34,6 +34,6 @@ theorem mh_defined_colors_l (z : M.Models ZF) {J S P : M.Domain} (power : M.IsPo
     (fun j _ C D hC hD => z.1.eq_of_same_members C D
       (fun s => ((read j C).mp hC s).trans (((read j D).mp hD s).symm)))
     (fun j C _ hc => (power C).mpr (fun s hs => (((read j C).mp hc s).mp hs).1))
-  exact ⟨F,fn0_of_function_l (ZF.modelsKP z) ff,fun j C => (spec j C).trans (and_congr_right fun _ => read j C)⟩
+  exact ⟨F,by balance [fn0_of_function_l] ,fun j C => (spec j C).trans (and_congr_right fun _ => read j C)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

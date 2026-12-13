@@ -81,7 +81,7 @@ noncomputable def intersection_exists {bound free : SetContext}
       intersection_spec (family.weakenFree introduced)
         (candidate.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [intersection_spec_renameMapped, VariableRenaming.weaken]
+  balance [intersection_spec_renameMapped]
 
 /-- 交集存在式与 free 重命名自然交换。 -/
 @[simp] theorem intersection_exists_renameMapped
@@ -236,8 +236,7 @@ theorem intersection_member_condition_elim
         intersection_member_condition family element :: Γ) ⊢ₘ[T]
           (member ∈ₘ family) ⟶ₘ (element ∈ₘ member) := by
     simpa [intersection_member_condition] using! hAt
-  exact FirstOrder.Derives.imp_elim hImplication
-    (FirstOrder.Derives.assumption List.mem_cons_self)
+  balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.assumption, List.mem_cons_self]
 
 /-- 交集规格在任意元素处的点态实例。 -/
 theorem intersection_spec_membership_iff
@@ -441,7 +440,7 @@ theorem intersection_spec_implies_exists
     (intersection_exists family).weakenFree introduced =
       intersection_exists (family.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [intersection_exists_renameMapped, VariableRenaming.weaken]
+  balance [intersection_exists_renameMapped]
 
 /-- 已知族中一个成员时，分离构造给出交集存在。 -/
 theorem intersection_exists_of_member

@@ -140,8 +140,7 @@ theorem co_lcoll_woodin_semiproper_l {ω κ η E P Q b k A ν : M.Domain}
   have dst : Formula.satisfies σ ψ := (co_safe_window_sat_l J ne σ (.bound 0) (.bound 1) (.bound 2)
     (.bound 3) (.bound 6) (.bound 7) (.bound 8) (.bound 9)).mpr
     (co_safe_window_countable_l CN enum onto hw' hk' wd' rk' hν' col' empty' ck' array')
-  exact (co_safe_window_sat_l I Z.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)
-    (.bound 6) (.bound 7) (.bound 8) (.bound 9)).mp ((move ψ ψc).mpr dst)
+  balance [Iff.mp, co_safe_window_sat_l, Z.1, Iff.mpr, move]
 
 /-- 在实际首段泛型中，安全窗口的规范名称逐行给出预稠密的半适当族，
     且它的所有成员都来自原行在首段内的同一份名称。 -/

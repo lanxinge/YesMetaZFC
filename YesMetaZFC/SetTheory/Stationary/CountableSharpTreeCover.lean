@@ -126,7 +126,7 @@ theorem Smem_d.hereditary_real_names_l {ω κ H c X R : M.Domain}
     exact (sqW v).mpr ⟨a,ha,d,hd,pair⟩
   obtain_dep ⟨τ,hτ,value⟩ := pool.represent_l Z O' hbP check gen (jc D.val t check) sub
   have bounded := (pool τ).mp hτ
-  let τ₀ : N.Domain := ⟨τ,contains τ (ck_bound_small_l zC hw reg above hered pH hbP dH bounded)⟩
+  let τ₀ : N.Domain := ⟨τ,by balance [contains, ck_bound_small_l]⟩
   have boundN := (image_ck_bound_l native Z Subtype.val inj full).mpr (show Ck_bound_d P.val b.val D.val τ₀.val from bounded)
   exact ⟨τ₀,boundN.real_pull_l native Z Subtype.val inj full square O g gen (fun _ => Iff.rfl) hb k ground value real⟩
 
@@ -204,7 +204,7 @@ theorem Nr_link_d.hereditary_cover_l
     link'.complete_l zWC source' trans' (f ω) (f P) (f V) (f p₀) (f b₀) (f τ)
       hw' certificate' O'' g sh' gn' joint' params' ((trace p₀).mpr g₀) ((trace b₀).mpr gb)
       real (values ω τ x named)
-  refine_pack ⟨q',fn0_of_function_l (ZF.modelsKP ZW) fq',branch',fun i v => (cols.query.2 i v).trans ?_,
+  refine_pack ⟨q',by balance [fn0_of_function_l] ,branch',fun i v => (cols.query.2 i v).trans ?_,
     N,cN,H',B,π,h,cB,RB,P',V',U',collapse,ev,hp⟩
   constructor
   · rintro ⟨z,iz,zv⟩
@@ -319,7 +319,7 @@ theorem cr_signed_extension_cover_l
       hb k check zv value).mpr sat
     obtain_dep ⟨q,fq,br,read⟩ := tree.extension_complete_l zC (cr_tree_root_closed_l s) source trans ω P V σ a₀ p b τ
       hw certificate O gen j ji jf ground sh gn joint link params hp hb real ⟨k,y,value,check,typed,graph⟩ name force
-    exact ⟨q,fn0_function_l (ZF.modelsKP ZW) fq,br,⟨fn0_function_l (ZF.modelsKP ZW) real,read⟩⟩
+    exact ⟨q,by balance [fn0_function_l] ,br,⟨by balance [fn0_function_l] ,read⟩⟩
   by_cases hx : Cr_real_query_d ZU (k ω) (k a₀) y
   · exact .inl (branch true positive pos ((cr_tree_root_sat_l ZU true ρ).mpr hx))
   · exact .inr (branch false negative neg ((cr_tree_root_sat_l ZU false ρ).mpr hx))

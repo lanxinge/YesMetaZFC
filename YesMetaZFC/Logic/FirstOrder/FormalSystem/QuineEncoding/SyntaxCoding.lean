@@ -63,8 +63,7 @@ private theorem variable_index_injective {S : Type}
       | here => cases hIndex
       | there previous' =>
           apply congrArg Variable.there
-          apply ih
-          exact Nat.succ.inj hIndex
+          refine_balance [ih, Nat.succ.inj]
 
 noncomputable def function_symbol_code (symbol : FunctionSymbol) : Nat :=
   symbol.ctorIdx
@@ -224,7 +223,7 @@ theorem formula_code_injective {bound free : SetContext} :
       cases target with
       | equal left' right' =>
           injection hCode with hLeft hRight
-          exact equality_formula_eq_of_codes hLeft hRight
+          balance [equality_formula_eq_of_codes]
       | _ => cases hCode
   | neg body ih =>
       intro right hCode

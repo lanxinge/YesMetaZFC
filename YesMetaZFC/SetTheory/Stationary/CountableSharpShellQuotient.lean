@@ -47,7 +47,7 @@ theorem cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
     apply (filter q).trans
     constructor
     · rintro ⟨t,ct,hit⟩
-      exact (qval_mem_forcing_l O z g (ic q t ct) ty).mp hit
+      balance [Iff.mp, qval_mem_forcing_l, ic]
     · intro hq
       obtain_dep ⟨t,ct,_,_⟩ := zf_check_l M z (g.proper b gb).1 q
       exact ⟨t,ct,(qval_mem_forcing_l O z g (ic q t ct) ty).mpr hq⟩
@@ -94,7 +94,7 @@ theorem cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
   have sm := basis₀.size_l z ZE ki kf (fun p hp => (nh.cone.1 p hp).1) size
   have ord := image_ordinal_l k ki kf z.1 (internal_foundation_l OQ z small) oκ
   exact_pack ⟨c,hc,k,ki,kf,kc,fun a => (gval_check_map_l OQ z small hc k kc a (k a)).mpr rfl,
-    D,U,k C,A₀,_,OU,hU,ht,top,dense,ZF.ordinal_image_bound_l J₀ ZE ord sm f sur,iso.symm_l⟩
+    D,U,k C,A₀,_,OU,hU,ht,top,dense,by balance [ZF.ordinal_image_bound_l] ,iso.symm_l⟩
 
 variable (zC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l zC
@@ -161,7 +161,7 @@ theorem cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
   have ωF := image_omega_kp_l i ii ifull Z (ZF.modelsKP ZF₀) hw
   have ωV := image_omega_kp_l e ei ef ZE (ZF.modelsKP ZV) ωE
   have cardE : E.IsUncountableCardinal (kp_pair_l (ZF.modelsKP ZE)) (k ω) (k κ) :=
-    ⟨small_cardinal_l OQ zC small hw card.2 hμ qsize hc k ki kf kc card.1,
+    ⟨by balance [small_cardinal_l, card.2, card.1] ,
       (image_member_l k ki kf).mpr card.2⟩
   have funE : E.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZE)) (k η) (k ω) (k W) :=
     image_function_l k ki kf height
@@ -174,7 +174,7 @@ theorem cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
   have pV := pE.ground_image_l ZE ZV e ei ef ωE ωV funE
   have emptyE x (hx : E.mem x (k o)) : False := by
     obtain_dep ⟨a,ha,_⟩ := (kf o x).mp hx
-    exact empty a ha
+    balance [empty]
   have rowE := (image_entry_iff_l k ki kf (KP.exists_pair (ZF.modelsKP Z)) ZE.1 o κ η).mp row
   obtain_dep ⟨n,hn⟩ := rp_name_exists_l ZE ωE funE pE
   obtain_dep ⟨m,hm⟩ := rp_name_exists_l ZF₀ ωF funF pF
@@ -182,7 +182,7 @@ theorem cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
   let ρ : Env V 4 := ⟨fun j => [e (k ω),e (k η),e (k B),u].get j,fun _ => u⟩
   have huF : Rp_name_d ZF₀ (i ω) (i η) (i B) (f u) := by
     let ψ := rp_name_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-    have a : Formula.satisfies ρ ψ := (rp_name_sat_l ZV ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr hu
+    have a : Formula.satisfies ρ ψ := by balance [Iff.mpr, rp_name_sat_l]
     have sat := (rp_name_sat_l ZF₀ (image_env_l f ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
       ((formula_image_l f fo fm ψ ρ).mp a)
     change Rp_name_d ZF₀ (f (e (k ω))) (f (e (k η))) (f (e (k B))) (f u) at sat

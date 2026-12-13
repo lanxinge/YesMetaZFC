@@ -77,7 +77,7 @@ theorem two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Surjec
     (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hy)),
     (two_step_le_l h hy hx hyq hxp).mpr ⟨hqp, har⟩⟩
   exact_pack ⟨N, y, (fun a ha => hE₁N a ((h₁ a).mpr (Or.inl ha))), hN, hBelow,
-    two_step_master_l O hZFC hω hχ hωχ hH hJ.2 hSub hElem hBN hRN hzN h L hT hy hyq hm hμ hForce⟩
+    by balance [two_step_master_l, hJ.2]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Selection

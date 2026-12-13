@@ -39,7 +39,7 @@ theorem weak_ordinal_val_old_l (K : M.Models KP) (sep : Sep_schema_d M)
       obtain_dep ⟨v,hv,rv⟩ := (kpair_union_l M tag r).mpr (Or.inl rfl)
       have rT := tr v (tr h (tr s sT h hs) v hv) r rv
       obtain_dep ⟨γ,γθ,rγ⟩ := fn.2.1 r rT
-      have γβ : V.mem (i γ) (i β) := (image_member_l (N := V) i inj full).mpr (dec r s γ β rγ sβ rs)
+      have γβ : V.mem (i γ) (i β) := by balance [Iff.mpr, image_member_l, dec]
       rcases subset (oy.mem zy) (old (oθ.mem γθ)) (ih r rs rT γ rγ z rz (oy.mem zy)) with eq | lt
       · exact eq.symm ▸ γβ
       · exact (old (oθ.mem (fn.bound_l sβ).2)).transitive (i γ) γβ z lt

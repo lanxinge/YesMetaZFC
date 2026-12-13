@@ -101,7 +101,7 @@ theorem nu_rank_transitive_copy_l : ∃ B : (N).Domain,
   refine ⟨B, copy, fun q hq r hr => ?_⟩
   obtain_dep ⟨x, hx, image⟩ := (copy q).mp hq
   obtain_dep ⟨y, hy, jy⟩ := (nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank hx image r).mp hr
-  exact (copy r).mpr ⟨y, v_transitive_l I rank x hx y hy, jy⟩
+  exact (copy r).mpr ⟨y, by balance [v_transitive_l] , jy⟩
 
 /-- 真实双向幂集覆盖，并非仅地面子集向超幂的单向包含。 -/
 theorem nu_rank_power_l : ∃ P B Q, M.IsPowerSetOf P V ∧ Nu_copy_d hZFC hU V B ∧
@@ -149,6 +149,6 @@ theorem nu_rank_copy_member_l {A C : M.Domain} (sub : M.MemberSubset C V)
     have xc : Nu_copy_d hZFC hU x q := nu_rank_pred_l Z hZFC hω hωκ hκ hU hn complete rank (sub x hx) image
     exact (qa.source_unique_l hZFC hU xc).symm ▸ hx
   · intro h
-    exact (rc q).mpr ⟨A, h, nu_rank_copy_image_l hZFC hU hω hωκ hκ hn complete rank (sub A h) qa⟩
+    exact (rc q).mpr ⟨A, h, by balance [nu_rank_copy_image_l, sub]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

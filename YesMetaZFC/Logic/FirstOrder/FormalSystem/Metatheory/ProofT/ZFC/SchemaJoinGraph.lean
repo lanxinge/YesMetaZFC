@@ -92,7 +92,7 @@ theorem table_bound (which : SchemaRename.Site) (n : Nat) :
 theorem core_le_close (count core : Nat) : core ≤ ObjectUnaryIteration.value 9 count core := by
   induction count with
   | zero => exact Nat.le_refl _
-  | succ count ih => exact Nat.le_trans ih (node_field_le 9 _ _ List.mem_cons_self)
+  | succ count ih => balance [Nat.le_trans, node_field_le, List.mem_cons_self]
 
 theorem body_le_core (kind : SchemaTemplate.Kind) (n : Nat) (input : Tree) (bodies : Fin 3 → Tree)
     (h : CorrectInputs kind n input bodies) (i : Fin 3) :
@@ -161,10 +161,10 @@ theorem matrix_delta0 {bound free : SetContext} (kind : SchemaTemplate.Kind) (en
   intro φ hφ
   simp only [checks, List.mem_append, List.mem_ofFn, List.mem_cons, List.not_mem_nil, or_false] at hφ
   rcases hφ with (⟨i, rfl⟩ | ⟨i, rfl⟩) | (rfl | rfl)
-  · exact SchemaTable.condition_delta0 _ _ _
+  · balance [SchemaTable.condition_delta0]
   · balance [SchemaObjectGraph.Rename.condition_delta0]
-  · exact SchemaTemplate.condition_delta0 _ _ _
-  · exact SchemaClosure.condition_delta0 _ _ _
+  · balance [SchemaTemplate.condition_delta0]
+  · balance [SchemaClosure.condition_delta0]
 
 @[simp] theorem matrix_substituteMapped {sb sf tb tf : SetContext} (kind : SchemaTemplate.Kind)
     (env : Fin 7 → SetTerm sb sf) (n input output : SetTerm sb sf)

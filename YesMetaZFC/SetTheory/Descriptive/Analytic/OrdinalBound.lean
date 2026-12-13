@@ -305,8 +305,7 @@ theorem Ab_rank_d.bounds_l {ω L P J one B U δ F f β h : M.Domain} (hw : M.IsO
         exact e ▸ order x y b a yx yb xa
       obtain_dep ⟨s',t',n',m',v,r',n'ω,m'ω,ms,sF',tF',sf',gt',mb,pair,vr,rr⟩ :=
         push nω mω sF tF sf gt bω tag ur last
-      have sub := ih y yx yβ s' t' n' m' m b v r' n'ω m'ω ms sF' tF' sf' gt' yb mb pair vr
-      balance [ordinal_down_l K, ord.mem, rank.ordinal.mem, (rank.function.bound_l ur).2]
+      balance [ordinal_down_l K, ord.mem, rank.ordinal.mem, (rank.function.bound_l ur).2, ih]
   obtain_dep ⟨z,zero,zω⟩ := hw.1.1
   have zF := fn0_of_function_l K (ds_empty_fun_l I (X := ω) zero)
   have zL := (words z).mpr ⟨z,zω,fn0_function_l K zF⟩
@@ -319,8 +318,7 @@ theorem Ab_rank_d.bounds_l {ω L P J one B U δ F f β h : M.Domain} (hw : M.IsO
     obtain_dep ⟨a,aω,xa⟩ := num.2.1 x xβ
     obtain_dep ⟨s,t,n,m,v,b,nω,mω,ms,sF,tF,sf,gt,za,pair,vb,br⟩ :=
       push zω zω zF zF sf gt aω tag ur (fun i _ si _ => (zero i si.predecessor_mem).elim)
-    have low := lower x xβ s t n m z a v b nω mω ms sF tF sf gt xa za pair vb
-    balance [ordinal_down_l K, ord.mem, rank.ordinal.mem]
+    balance [ordinal_down_l K, ord.mem, rank.ordinal.mem, lower]
   balance [ordinal_down_l K, rank.ordinal]
 
 end Rank
@@ -354,7 +352,7 @@ theorem Ab_rank_d.image_l {ω L P J one B U δ F : N.Domain} (h : Ab_rank_d ω L
   refine ⟨fun u => ⟨?_,?_⟩,(image_ordinal_kp_iff_l e ei ef K K').mp h.ordinal,fn,?_⟩
   · intro hu
     obtain ⟨v,vU,rfl⟩ := (ef U u).mp hu
-    exact (node v).mp ((h.node v).mp vU)
+    balance [Iff.mp, node, h.node]
   · rintro ⟨s,sL,t,tL,tag,check⟩
     obtain ⟨s₀,_,rfl⟩ := (ef L s).mp sL
     obtain ⟨t₀,_,rfl⟩ := (ef L t).mp tL

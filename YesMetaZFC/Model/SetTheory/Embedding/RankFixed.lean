@@ -119,7 +119,7 @@ theorem Smap_d.finite_fixed_l {ω c d X R Y S q n f : M.Domain}
   have hf' := (hq.function_l hZF hω hX hY hm hn (natural n hnω) (hq.omega_l I hZF hω hX hY hm hn hωX) hff).mp hf
   have eq := hf'.ext_l hZF.1 hf (fun i hi => by
     obtain_dep ⟨x, hx, hix⟩ := hf.2.1 i hi
-    exact ⟨x, (hq.entry_l hZF hω hX hY hm hn (natural i (hω.transitive (ZF.modelsKP hZF) n hnω i hi)) (natural x hx) hff).mp hix, hix⟩)
+    exact ⟨x, by balance [Iff.mp, hq.entry_l, natural, hω.transitive, ZF.modelsKP] , hix⟩)
   exact eq ▸ hff
 
 theorem Smap_d.finite_injection_l {ω c d X R Y S q n A A' f f' : M.Domain}
@@ -263,8 +263,8 @@ theorem Smap_d.countable_preimage_l {ω c d X R Y S j A B ι : M.Domain}
     simp only [schema_read, φ, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, sc_index_sat_l (ZF.modelsKP hZF)]; rfl
   obtain_dep ⟨f, hf, spec⟩ := (hj.exists_delta_l hZF hω hX hY hm hn φ (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
     (.conj (fn0_delta_l ..) (sc_index_delta_l ..)) (ρ A) (ρ B) (Fin.cases hAB (fun _ => fix))).mpr
-      ⟨ι, hι, (read B ι).mpr ⟨fn0_of_function_l (ZF.modelsKP hZF) inj.1,
-        Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) inj⟩⟩
+      ⟨ι, hι, (read B ι).mpr ⟨by balance [fn0_of_function_l, inj.1] ,
+        by balance [Sc_index_d.of_injection_l, ZF.modelsKP, hω.isOrdinal]⟩⟩
   obtain_dep ⟨fn, idx⟩ := (read A f).mp spec
   obtain_dep ⟨g, _, hfg⟩ := hj.1.1.2.2 f hf
   have gn := (hj.function_l hZF hω hX hY hm hn hAB fix hfg).mp fn
@@ -274,7 +274,7 @@ theorem Smap_d.countable_preimage_l {ω c d X R Y S j A B ι : M.Domain}
     ⟨Fin.cases g (Fin.cases B (fun _ => ω)), fun _ => ω⟩ (Fin.cases hfg (Fin.cases hAB (fun _ => fix)))
   have gidx : Sc_index_d ω B g := (sc_index_sat_l (ZF.modelsKP hZF) ..).mp
     (tr.mp ((sc_index_sat_l (ZF.modelsKP hZF) ..).mpr idx))
-  refine ⟨f, hf, ⟨fn0_function_l (ZF.modelsKP hZF) fn, fun a b n ha hb =>
+  refine ⟨f, hf, ⟨by balance [fn0_function_l] , fun a b n ha hb =>
     idx.injective a (fn.bound_l ha).1 b (fn.bound_l hb).1 n (fn.bound_l ha).2 ha hb⟩, fun b hb => ?_⟩
   obtain_dep ⟨n, hnω, hbn⟩ := gn.2.1 b hb
   have hnfix := hj.natural_l hZF hω hX hY hm hn hωX n hnω
@@ -338,9 +338,9 @@ theorem Smap_d.countable_fixed_l {ω c d X R Y S j A ι : M.Domain}
     ⟨Fin.cases η (Fin.cases B (fun _ => ω)), fun _ => ω⟩ (Fin.cases hi (Fin.cases hAB (fun _ => fix)))
   simp only [schema_read, φ, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
     Formula.satisfies_subset_iff, fn0_sat_l hZF.1, sc_index_sat_l (ZF.modelsKP hZF)] at tr
-  obtain_dep ⟨hBt, fn, idx⟩ := tr.mp ⟨hAt, fn0_of_function_l (ZF.modelsKP hZF) inj.1,
-    Sc_index_d.of_injection_l (ZF.modelsKP hZF) (hω.isOrdinal (ZF.modelsKP hZF)) inj⟩
-  have count : M.IsSetInjectionFromTo I η B ω := ⟨fn0_function_l (ZF.modelsKP hZF) fn,
+  obtain_dep ⟨hBt, fn, idx⟩ := tr.mp ⟨hAt, by balance [fn0_of_function_l, inj.1] ,
+    by balance [Sc_index_d.of_injection_l, ZF.modelsKP, hω.isOrdinal]⟩
+  have count : M.IsSetInjectionFromTo I η B ω := ⟨by balance [fn0_function_l] ,
     fun a b n ha hb => idx.injective a (fn.bound_l ha).1 b (fn.bound_l hb).1 n (fn.bound_l ha).2 ha hb⟩
   obtain_dep ⟨_, _, _, cover⟩ := hj.countable_preimage_l hZF hω hX hY hm hn hωX hAB hη count
   have rel x y u v (hx : Rd_entry_d x u j) (hy : Rd_entry_d y v j) : M.mem x y ↔ M.mem u v :=
@@ -515,10 +515,10 @@ theorem Smap_d.fixed_fseq_l {ω c d X R Y S j A F : M.Domain}
     (Fin.cases (map.omega_l I hZF hw tx ty source target hω) (Fin.cases ha (fun _ => fg)))
   have bound := (sat G).mp (moved.mp ((sat F).mpr (fun s hs => by
     obtain_dep ⟨n,hn,fn⟩ := (space s).mp hs
-    exact ⟨n,hn,fn0_of_function_l (ZF.modelsKP hZF) fn⟩)))
+    exact ⟨n,hn,by balance [fn0_of_function_l]⟩)))
   have eq : G = F := hZF.1.eq_of_same_members G F (fun s => ⟨fun hs => by
     obtain_dep ⟨n,hn,fn⟩ := bound s hs
-    exact (space s).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fn⟩,fun hs => by
+    exact (space s).mpr ⟨n,hn,by balance [fn0_function_l]⟩,fun hs => by
       have rel := map.relation_l I hZF hw source.1 target.1 (finite s hs) fg
       exact ((target.2 s G).mp (rel.mp ((source.2 s F).mpr ⟨tx F hF s hs,hF,hs⟩))).2.2⟩)
   exact ⟨eq ▸ fg,finite⟩

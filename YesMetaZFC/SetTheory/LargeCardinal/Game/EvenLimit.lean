@@ -17,7 +17,7 @@ theorem Tg_sequence_d.limit_values_l {ω c o C γ Z A D f B d N W P : M.Domain} 
     (branch : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 64) f (U 0) x)
     (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B (U 1) (U 2) d N W P) (a : Fin 46) :
     ∃ F, Fn0_d ω N F ∧ ∀ i x, Rd_entry_d i x F ↔ Tg_limit_value_d (7 : Fin 64) (Fin.natAdd 18 a) f P i x := by
-  apply cone.record_values_l hZF (7 : Fin 64) (Fin.natAdd 18 a) h.function
+  refine_balance [cone.record_values_l, h.function]
   · intro i s hs
     obtain_dep ⟨_,_,v,code,_⟩ := h.rows i s hs
     exact ⟨v,code⟩
@@ -186,7 +186,7 @@ theorem Tg_sequence_d.even_illfounded_l {ω c o C γ Z A D f B : M.Domain} {U : 
   obtain_dep ⟨J, jf, js⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E, wf, edges⟩ := wf_membership_l hZF α
-  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i k a b succ ha hb
   obtain_dep ⟨_, x, hx, xa⟩ := (js i a).mp ha
   obtain_dep ⟨_, y, hy, yb⟩ := (js k b).mp hb

@@ -194,8 +194,8 @@ private theorem ka_paired_branch_l {ω P Q F G T U D A Γ : M.Domain}
     obtain_dep ⟨c,_,jc⟩ := fh.2.2 j jw
     obtain_dep ⟨s,st,t,tu,v,vt,w,wu,bst,cvw,sv,tw⟩ := ((edges b c).mp (chain i j b c ij ib jc)).2.2
     exact_pack ⟨s,t,v,w,(views ib bst).1,(views ib bst).2,(views jc cvw).1,(views jc cvw).2,
-      (tb_step_l Z hw space (tree.1 s st) (tree.1 v vt)).mp sv,
-      (tb_step_l Z hw space' (tree'.1 t tu) (tree'.1 w wu)).mp tw⟩
+      by balance [Iff.mp, tb_step_l, tree.1] ,
+      by balance [Iff.mp, tb_step_l, tree'.1]⟩
   obtain_dep ⟨f,ff,pf⟩ := ds_path_run_l I Z hw (fun s st => (space s).mp (tree.1 s st)) fJ ho
     (fun z hz => (views (zero z hz) pt).1) (fun i j s v ij is jv => by
       obtain_dep ⟨s',t,v',w,is',_,jv',_,sv,_⟩ := next_both ij (fJ.input_mem_of_pairMember is) (fJ.input_mem_of_pairMember jv)
@@ -225,7 +225,7 @@ private theorem ka_paired_branch_l {ω P Q F G T U D A Γ : M.Domain}
     obtain_dep ⟨r,rp,hr⟩ := ip
     obtain_dep ⟨w,wq,hw⟩ := iq
     exact_pack ⟨p,q,a,b,c,⟨r,rp,(pf j s js).2 r hr⟩,⟨w,wq,(pg j t jt).2 w hw⟩,pab,qac⟩
-  refine ⟨x,⟨f,ff,branch fJ ff space pf,xf⟩,⟨g,fg,branch fK fg space' pg,xf.1,fun i a => ?_⟩⟩
+  refine ⟨x,⟨f,ff,by balance [branch] ,xf⟩,⟨g,fg,by balance [branch] ,xf.1,fun i a => ?_⟩⟩
   constructor
   · intro ia
     obtain_dep ⟨p,q,a',b,c,ip,iq,pb,qc⟩ := both i (xf.1.input_mem_of_pairMember ia)
@@ -265,7 +265,7 @@ theorem ka_paired_rank_l {ω P Q F G T U Γ : M.Domain}
       intro stop
       exact bad ⟨p,pa,fun q qa qp => stop ⟨q,qa,((edges q p).mp qp).2.2⟩⟩
     obtain_dep ⟨x,pos,neg⟩ := ka_paired_branch_l Z hw dc pair space space' tree tree' nodes sub ne next
-    exact no x pos neg
+    balance [no]
   obtain_dep ⟨α,H,oα,fn,onto,rank⟩ := wr_exists_l I Z good
   exact_pack ⟨D,α,H,nodes,oα,fn,onto,fun p q a b pa qb e =>
     ((rank.2.2 p a pa).2 b).mpr ⟨q,b,fn.input_mem_of_pairMember qb,

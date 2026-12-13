@@ -82,9 +82,9 @@ theorem gl_sat {b f} (φ : Formula ℒ b f) (ρ : Env.{u} b f) :
         (gl_mem _ _).trans (sat_mem t s ρ).symm)
   | neg _ ih => exact not_congr (ih ρ)
   | conj _ _ ih ik => exact and_congr (ih ρ) (ik ρ)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih ρ) (ik ρ))
-  | imp _ _ ih ik => exact imp_congr (ih ρ) (ik ρ)
-  | iff _ _ ih ik => exact st_iff_congr (ih ρ) (ik ρ)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE s φ ih =>
     cases s
     constructor
@@ -145,9 +145,9 @@ theorem gl_abs {b f} (φ : Formula ℒ b f) (a : V.{u}) (ρ : Env.{u} b f) :
           (sat_weaken (s := SetSort.set) (.rel .membership (.cons t (.cons s .nil))) ρ a).symm))
   | neg _ ih => exact not_congr (ih ρ)
   | conj _ _ ih ik => exact and_congr (ih ρ) (ik ρ)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih ρ) (ik ρ))
-  | imp _ _ ih ik => exact imp_congr (ih ρ) (ik ρ)
-  | iff _ _ ih ik => exact st_iff_congr (ih ρ) (ik ρ)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE s φ ih =>
     cases s
     constructor

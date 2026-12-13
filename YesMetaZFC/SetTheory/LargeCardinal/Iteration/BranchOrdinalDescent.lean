@@ -51,7 +51,7 @@ theorem It_ordinal_trace_d.cut_l {ω B Q G f q O V : M.Domain} (hw : M.IsOmega �
   have no : ¬ It_wp_d O V a := fun p => by
     obtain_dep ⟨b,hb,least⟩ := it_cut_min_l Z lim.linear sub ha p
     obtain_dep ⟨c,hc,cb⟩ := descending b hb
-    exact least c hc cb
+    balance [least]
   refine_pack ⟨W,D,fun x => (ws x).trans (and_congr_right fun _ => sat x),read,
     ⟨a,(read a).mpr ⟨sub a ha,no⟩⟩,?_,?_⟩
   · intro a b aD bO ab
@@ -171,7 +171,7 @@ theorem It_ordinal_cut_d.progress_l {ω T Q G B q O V W D : M.Domain}
   have mono i j g x y t (hx : Rd_entry_d i x F) (hy : Rd_entry_d j y F) (hg : It_map_d G i j g)
       (xt : Rd_entry_d x t g) : y = t ∨ M.mem y t := by
     obtain_dep ⟨_,⟨a,aD,xa⟩,_⟩ := (first i x).mp hx
-    exact minimum hy ⟨a,aD,lim.move i j g x t a ((first j y).mp hy).1 hg xt xa⟩
+    exact minimum hy ⟨a,aD,by balance [lim.move, ((first j y).mp hy).1]⟩
   have limits i x (ix : Rd_entry_d i x F) : M.IsLimitOrdinal x := by
     obtain_dep ⟨hi,⟨a,aD,xa⟩,least⟩ := (first i x).mp ix
     obtain_dep ⟨b,bD,ba⟩ := cut.down a aD

@@ -124,7 +124,7 @@ theorem bl_centered_orth_l (Z : M.Models ZFC) {ω P N b μ A B C} (hw : M.IsOmeg
   obtain ⟨C', cc, read⟩ := ZF.exists_compositionFunction h I sf blocks.1
   have reindexed : Bl_seq_d I ω P C' := ⟨cc, fun m U mu => by
     obtain ⟨_, n, mn, nu⟩ := (read m U).mp mu
-    exact blocks.2.1 n U nu,
+    balance [blocks.2.1] ,
     fun i j U V iu jv ne => by
       obtain ⟨_, m, im, mu⟩ := (read i U).mp iu
       obtain ⟨_, n, jn, nv⟩ := (read j V).mp jv

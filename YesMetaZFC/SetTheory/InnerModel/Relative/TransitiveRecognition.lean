@@ -25,7 +25,7 @@ private theorem ja_jh_up_l {M : Structure.{u}} {C : M.Domain} (tr : M.Transitive
   let τ : Env M 0 := image_env_l Subtype.val ρ
   have hs : jh_step_s.schema.denote ρ Y T := (jh_step_sat_l hc ρ Y T).mpr h
   have up : jh_step_s.schema.denote τ Y.val T.val := @ja_s1_up_l M C tr nc 0 jh_step_s ρ Y T hs
-  exact (jh_step_sat_l (M := M) hm τ Y.val T.val).mp up
+  balance [Iff.mp, jh_step_sat_l, Y.val, T.val]
 
 theorem ja_local_equation_l {M : Structure.{u}} (hZF : M.Models ZF) {C α : M.Domain}
     (tr : M.TransitiveSet C) (nc : Nonempty {x // M.mem x C})
@@ -48,7 +48,7 @@ theorem ja_local_equation_l {M : Structure.{u}} (hZF : M.Models ZF) {C α : M.Do
     obtain ⟨Y₀,y₀⟩ := Relative.ja_value_exists_l S kq a₀
     obtain ⟨T₀,t₀⟩ := jh_step_exists_l kq Y₀
     have y₁ : Relative.Ja_value_d (M := M) S.val a Y₀.val := @ja a₀ Y₀ y₀
-    have eY : Y₀.val = Y := Relative.ja_value_unique_l S.val kp y₁ y
+    have eY : Y₀.val = Y := by balance [Relative.ja_value_unique_l]
     have t₁ : Jh_step_d (M := M) Y₀.val T₀.val := @jh Y₀ T₀ t₀
     rw [eY] at t₁
     have eT : T₀.val = T := jh_step_unique_l kp t₁ t
@@ -71,8 +71,8 @@ theorem ja_level_class_l {M : Structure.{u}} (hZF : M.Models ZF) {C α Y : M.Dom
   refine ⟨?_,fun x => ⟨?_,?_⟩⟩
   · intro x hx
     rcases (eqn x).mp hx with hs | ⟨_,_,_,V,_,_,hv⟩
-    · exact tr S.val S.property x hs
-    · exact tr V.val V.property x hv
+    · balance [tr S.val S.property]
+    · balance [tr V.val V.property]
   · intro hx
     rcases (eqn x.val).mp hx with hs | ⟨a,ha,U,V,u,v,hv⟩
     · obtain ⟨o,ho⟩ := KP.exists_empty kq
@@ -110,8 +110,8 @@ theorem la_model_all_l {M : Structure.{u}} (hZF : M.Models ZF) {S : M.Domain} (t
   intro x
   obtain_dep ⟨a,V,⟨oa,hV⟩,xV⟩ := x.property
   let a₀ : N.Domain := ⟨a,la_ordinal_l S hM ts oa⟩
-  have ord : N.IsOrdinal a₀ :=
-    (Model.Forcing.Internal.image_ordinal_kp_iff_l e inj full (ZF.modelsKP native) (ZF.modelsKP hZF)).mpr oa
+  have ord : N.IsOrdinal a₀ := by
+    balance [Iff.mpr, Model.Forcing.Internal.image_ordinal_kp_iff_l, ZF.modelsKP]
   obtain ⟨U,hU⟩ := ja_value_exists_l S₀ (ZF.models_kpi_l native) a₀
   have up : Ja_value_d (M := M) S a U.val := by balance [ja_value_image_l]
   have eq := ja_value_unique_l S hM hV up

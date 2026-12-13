@@ -21,8 +21,8 @@ theorem oa_seq_decode_l (hZF : M.Models ZF) {ω A s} (hω : M.IsOmega ω) : Oa_s
     ∃ n, M.mem n ω ∧ M.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hZF)) s n A := by
   constructor
   · rintro ⟨v, n, hv, hn, hf⟩
-    exact ⟨n, hv.2 ω hω.1 n hn, fn0_function_l (ZF.modelsKP hZF) hf⟩
-  · exact fun ⟨n, hn, hf⟩ => ⟨ω, n, hω, hn, fn0_of_function_l (ZF.modelsKP hZF) hf⟩
+    exact ⟨n, hv.2 ω hω.1 n hn, by balance [fn0_function_l]⟩
+  · exact fun ⟨n, hn, hf⟩ => ⟨ω, n, hω, hn, by balance [fn0_of_function_l]⟩
 
 variable (hE : Extensional M) (k : Bool) in
 set_predicate Oa_param_d / oa_param_m (A p) in M using hE :=
@@ -112,7 +112,7 @@ theorem oa_common_l (hZF : M.Models ZF) (k : Bool) {A p q : M.Domain}
         exact (fs_tail_sat_l I hZF.1 (ρ.push g) (.bound 2) (.bound 3) (.bound 1) .newest).trans
           ⟨fun hg => fs_tail_unique_l I hZF.1 hg hT, fun he => he.symm ▸ hT⟩)
     exact ⟨r, ⟨F, (oa_seq_decode_l hZF hω).mpr ⟨l, hl, hF⟩, hr⟩,
-      ob_pair_l hZF r ha hso hp, ob_pair_l hZF r ha hto hq⟩
+      by balance [ob_pair_l] , by balance [ob_pair_l]⟩
 
 theorem oa_finite_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} (v : Fin n → M.Domain)
     (hv : ∀ i, Oa_d k A (v i)) : ∃ p, Oa_param_d k A p ∧ ∀ i, Ob_d p (v i) := by
@@ -129,13 +129,13 @@ theorem oa_finite_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} (v : Fin n
 theorem oa_unique_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {n} (φ : UnarySchema n)
     (ρ : Env M n) (hρ : ∀ i, Oa_d k A (ρ.bound i)) {x} (hx : ∀ y, φ.denote ρ y ↔ y = x) : Oa_d k A x := by
   obtain_dep ⟨p, hp, h⟩ := oa_finite_l hZF k A ρ.bound hρ
-  exact ⟨p, hp, ob_closed_l hZF p φ ρ h hx⟩
+  exact ⟨p, hp, by balance [ob_closed_l]⟩
 
 theorem oa_parameter_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) : Oa_d k A A :=
   oa_of_ob_l hZF k (ob_parameter_l hZF A)
 
-theorem oa_ordinal_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {x} (hx : M.IsOrdinal x) : Oa_d k A x :=
-  oa_of_ob_l hZF k (ob_ordinal_l hZF A hx)
+theorem oa_ordinal_l (hZF : M.Models ZF) (k : Bool) (A : M.Domain) {x} (hx : M.IsOrdinal x) : Oa_d k A x := by
+  balance [oa_of_ob_l, ob_ordinal_l]
 
 /-- A 的每个成员都能作为圆括号参数：用实际单项序列保存它。 -/
 theorem op_member_l (hZF : M.Models ZF) {A a : M.Domain} (ha : M.mem a A) : Op_d A a := by

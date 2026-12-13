@@ -71,7 +71,7 @@ theorem gi_exists_l {ω A X D K r a f : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨_,_,_,p,_,_,_,ht⟩ := (sat q t).mp ht
     exact (fn.bound_l ht).2)
   obtain_dep ⟨H,hf,hz,steps⟩ := ZF.indexed_iteration_l I hZF hw ep lf hr
-  refine ⟨H,fn0_of_function_l (ZF.modelsKP hZF) hf,hz,fun i j s t succ hs ht => ?_⟩
+  refine ⟨H,by balance [fn0_of_function_l] ,hz,fun i j s t succ hs ht => ?_⟩
   obtain_dep ⟨q,pair,qt⟩ := steps i j s t succ hs ht
   obtain_dep ⟨i',s',x,p,pair',inp,px,pt⟩ := (sat q t).mp ((ls q t).mp qt).2
   obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
@@ -114,7 +114,7 @@ theorem Gi_d.prefix_l {ω X K r a f g H G n : M.Domain} (hw : M.IsOmega ω)
     (kf : M.IsSetFunction I K) (ff : M.IsSetFunction I f) (h : Gi_d hZF b ω X K r a f H)
     (g' : Gi_d hZF b ω X K r a g G) (hn : M.mem n ω) (cut : M.IsRestrictionOf I g f n) :
     ∀ s t, Rd_entry_d n s H → Rd_entry_d n t G → s = t := by
-  apply h.agree_l hZF hw kf ff g' hn
+  refine_balance [h.agree_l hZF]
   intro i hi x
   have ent y : Rd_entry_d i y g ↔ Rd_entry_d i y f := (cut.2 i y).trans (and_iff_right hi)
   simp only [Gi_input_d,ent]

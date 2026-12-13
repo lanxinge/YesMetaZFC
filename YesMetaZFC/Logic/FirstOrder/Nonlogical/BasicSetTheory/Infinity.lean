@@ -199,11 +199,8 @@ theorem infinity_omega_definition_instance_derives
 theorem infinity_omega_inductive_derives
     {free : SetContext} {Γ : Context signature free} :
     Γ ⊢ₘ[infinity_theory] is_inductive_set_formula ωₘ := by
-  have hSpec : Γ ⊢ₘ[infinity_theory] omega_spec ωₘ :=
-    FirstOrder.Derives.iff_elim_left
-      (infinity_omega_definition_instance_derives ωₘ)
-      (Metatheory.Derives.equality_refl ωₘ)
-  exact FirstOrder.Derives.conj_elim_left hSpec
+  balance [FirstOrder.Derives.conj_elim_left, FirstOrder.Derives.iff_elim_left,
+    infinity_omega_definition_instance_derives, Metatheory.Derives.equality_refl]
 
 /-- `ω` 的归纳闭包展开为零和后继两部分。 -/
 theorem infinity_omega_inductive_condition_derives

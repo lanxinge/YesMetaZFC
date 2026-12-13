@@ -84,7 +84,7 @@ theorem oc_shelah_candidates_l (Z : M.Models ZF) {ω χ κ ν T G R z i}
     · obtain ⟨C,empty⟩ := KP.exists_empty kp
       refine finish (Or.inl ⟨at',empty⟩) ?_
       rintro D (⟨_,de⟩ | ⟨yes,_⟩)
-      · exact Z.1.eq_of_empty_l de empty
+      · balance [Z.1.eq_of_empty_l]
       · exact (at' yes).elim
   obtain ⟨H,run⟩ := ZF.recursiveSequenceIn_exists Z I ρ φ no no (Or.inl rfl)
     (fun F below => (exists' F below).imp fun C h => ⟨h.1,h.2.2⟩)

@@ -24,7 +24,7 @@ theorem mh_h_coded_theory_l {ω θ H c R : M.Domain} (hw : M.IsOmega ω)
   refine ⟨fun E F n r i f A _ _ _ _ _ aH => ?_,(sc_algebra_mem_l I kp src tr).mpr ?_⟩
   · obtain_dep ⟨B,sep⟩ := ssep_exists_l I Z H R E F n r i f A
     have bH := ZF.h_subsets_l I Z lim hH aH B (fun x hx => ((sep x).mp hx).1)
-    exact ⟨B,bH,(ssep_relation_l I tr src aH bH).mpr sep⟩
+    exact ⟨B,bH,by balance [Iff.mpr, ssep_relation_l]⟩
   refine ⟨?_,?_,?_,?_,?_⟩
   · intro a b aH bH
     obtain_dep ⟨p,hp⟩ := KP.exists_pair kp a b
@@ -36,7 +36,7 @@ theorem mh_h_coded_theory_l {ω θ H c R : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨p,hp⟩ := KP.kprod_exists_l kp a b
     have op : Rd_fun_d .prod a b a p := fun t => (hp t).trans
       ⟨fun ⟨a,ha,b,hb,h⟩ => ⟨a,b,ha,hb,h⟩,fun ⟨a,b,ha,hb,h⟩ => ⟨a,ha,b,hb,h⟩⟩
-    exact ⟨p,closed .prod a b a aH bH aH p op,hp⟩
+    exact ⟨p,by balance [closed] ,hp⟩
   · intro A B R _ _ rH total
     obtain_dep ⟨f,fn,sub⟩ := sc_choice_graph_l CM total
     exact ⟨f,ZF.h_subsets_l I Z lim hH rH f sub,fn,sub⟩

@@ -33,7 +33,7 @@ theorem cp_cert_total_l (hKP : M.Models KP) {n} (p : Cp_code n) (ρ : Env M n) :
     let φ := cp_graph_s q
     have total z : ∃ v, φ.schema.denote ρ z v := by
       obtain_dep ⟨v, T, hv⟩ := jh (ρ.push z)
-      exact ⟨v, (φ.sat_l ρ z v).mpr ⟨T, (cp_matrix_sat_l hKP q ρ z v T).mpr hv⟩⟩
+      exact ⟨v, (φ.sat_l ρ z v).mpr ⟨T, by balance [Iff.mpr, cp_matrix_sat_l]⟩⟩
     obtain ⟨B, hb⟩ := KP.s1_collection_l hKP φ ρ X (fun z _ => total z)
     obtain ⟨R, hr⟩ := KP.s1_image_l hKP φ ρ X (fun z _ => total z)
       (fun z _ v w hv hw => cp_eval_unique_l hKP.1 q (ρ.push z)
@@ -68,6 +68,6 @@ theorem cp_graph_sat_l (hKP : M.Models KP) {n} (p : Cp_code (n + 1)) (ρ : Env M
     (cp_graph_s p).schema.denote ρ x y ↔ Cp_eval_d p (ρ.push x) y := by
   refine ⟨cp_graph_sound_l hKP p ρ, fun hy => ?_⟩
   obtain ⟨T, ht⟩ := cp_cert_complete_l hKP hy
-  exact ((cp_graph_s p).sat_l ρ x y).mpr ⟨T, (cp_matrix_sat_l hKP p ρ x y T).mpr ht⟩
+  exact ((cp_graph_s p).sat_l ρ x y).mpr ⟨T, by balance [Iff.mpr, cp_matrix_sat_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

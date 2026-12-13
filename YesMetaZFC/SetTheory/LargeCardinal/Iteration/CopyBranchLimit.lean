@@ -311,7 +311,7 @@ theorem Ic_history_d.rank_analysis_l (CM : M.Models ZFC)
     subst z₀
     obtain_dep ⟨_,_,S₁,_,_,K,_,_,m₁,_,work,_,_,_,_⟩ := row
     obtain ⟨rfl,rfl⟩ := smdl_unique_l J m₁.1 m.1
-    exact ⟨K,work.source,closed i X₀ A₀ π₀ c W₀ α₀ iw here⟩
+    exact ⟨K,work.source,by balance [closed]⟩
   have capture i u c X R (iu : Rd_entry_d i u U) (ic : Rd_entry_d i c Q') (m : Smem_d J c X R) :
       ∃ D f, KPair_d M u D f ∧ M.mem f X := by
     obtain_dep ⟨_,src,cl⟩ := node i c X R ic m
@@ -391,6 +391,6 @@ theorem It_copyable_d.rank_copy_l (CM : M.Models ZFC)
   obtain_dep ⟨L,_,levels,build⟩ := copy
   obtain_dep ⟨H,Q',G',hist,first⟩ := build o X A π z W α ho row
   exact_pack ⟨η,W,z,L,H,Q',G',own 0,own 4,αη,reg,rW,hist,first,
-    hist.rank_analysis_l Z CM tree first levels ho budget⟩
+    by balance [hist.rank_analysis_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

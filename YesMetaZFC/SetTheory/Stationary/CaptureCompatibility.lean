@@ -57,6 +57,6 @@ theorem ft_capture_lower_l {ω δ κ V K U c e r : M.Domain} (hw : M.IsOmega ω)
   refine ⟨t,ts,fun x => ⟨fun hx => ⟨hit.1 x hx,(union x).mpr (hit.2.1 x hx)⟩,?_⟩⟩
   rintro ⟨xw,xQ⟩
   obtain_dep ⟨b,bs,xb⟩ := (union x).mp xQ
-  exact hit.2.2 b bs x xb xw
+  balance [hit.2.2]
 
 end YesMetaZFC.SetTheory.Stationary

@@ -56,8 +56,8 @@ theorem fe_mad_iff_max_l (Z : M.Models ZF) {ω E} : Fe_mad_d I ω E ↔
       intro A ha B hb ne
       rcases (add A).mp ha with ha | rfl <;> rcases (add B).mp hb with hb | rfl
       · balance [hE.2]
-      · exact fe_orth_symm_l I (ho A ha)
-      · exact ho B hb
+      · balance [fe_orth_symm_l, ho]
+      · balance [ho]
       · exact (ne rfl).elim
     have he := h F hF (fun A ha => (add A).mpr (Or.inl ha)) X ((add X).mpr (Or.inr rfl))
     obtain ⟨U, hU, hu⟩ := ho X he
@@ -114,7 +114,7 @@ theorem fe_subset_trans_l (Z : M.Models ZF) {ω X Y T} (hω : M.IsOmega ω)
   obtain ⟨F, hF, hf⟩ := h
   obtain ⟨G, hG, hg⟩ := k
   obtain ⟨U, hU⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) F G
-  exact ⟨U, ZF.finite_union_l I Z hω hF hG hU, fun x hx => (hf x hx).elim
+  exact ⟨U, by balance [ZF.finite_union_l] , fun x hx => (hf x hx).elim
     (fun hy => (hg x hy).imp_right (fun h => (hU x).mpr (Or.inr h)))
     (fun h => Or.inr ((hU x).mpr (Or.inl h)))⟩
 
@@ -138,7 +138,7 @@ theorem fe_fin_ideal_l (Z : M.Models ZF) {ω} (hω : M.IsOmega ω) (D : M.Domain
     obtain ⟨hb, hg⟩ := (read B).mp hb
     obtain ⟨U, hU⟩ := KP.exists_unionOfTwo K A B
     exact ⟨U, (read U).mpr ⟨fun x hx => ((hU x).mp hx).elim (ha x) (hb x),
-      ZF.finite_union_l I Z hω hf hg hU⟩, hU⟩
+      by balance [ZF.finite_union_l]⟩, hU⟩
 
 /-- 真正的有限正交在任意包含载体有限子集的理想中给出小迹。 -/
 theorem fe_orth_trace_l (Z : M.Models ZF) {ω D J X Y}

@@ -112,8 +112,8 @@ theorem td_control_query_read_l {ω η C : M.Domain} (hω : M.IsOmega ω)
   have limit := (rt_limit_l fs.transitive nc (ZF.modelsKP hZF) (key.bound 1)).mp
     ((Formula.satisfies_isLimitOrdinal_iff ..).mp req.1)
   obtain_dep ⟨actualArity,hd,hq,hn,hm⟩ := td_arity_source_l hZF hω fs nc (key.bound 2) d q n m hk arity
-  have relative : Vr_d C (key.bound 1).val B.val :=
-    (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc _ _ _).mp base
+  have relative : Vr_d C (key.bound 1).val B.val := by
+    balance [Iff.mp, vr_sat_l, ZF.modelsKP, fs.transitive]
   have actualRank := relative.absolute_l (ZF.modelsKP hZF) fs.transitive B.property
     (fun A D hA sub => v_subset_mem_l I rank hA sub)
   have actualConstants := (tt_constants0_sat_l hZF.1 ..).mp

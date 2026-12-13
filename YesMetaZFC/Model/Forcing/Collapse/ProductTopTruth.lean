@@ -76,7 +76,7 @@ theorem fs_swap_exists_l {ω X p q n s : M.Domain}
       obtain_dep ⟨a,ia,az⟩ := (sat i z).mp hz
       have eq := hs.1.2 i x a ix ia
       subst a
-      exact Fs_val_d.unique_l hp.1.2 hq.1.2 xy az)
+      balance [Fs_val_d.unique_l hp.1.2 hq.1.2])
     (by
       intro i y _ hy
       obtain_dep ⟨x,ix,xy⟩ := (sat i y).mp hy
@@ -111,8 +111,8 @@ theorem fseq_swap_l {ω X B R p q : M.Domain} (hw : M.IsOmega ω)
       ∀ e, (∀ x, ¬ M.mem x e) → Entry_d M e e F := by
   have pfn {s} (hs : M.mem s B) : Pfn_d I ω X s := by
     obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
-    exact ⟨fs.1,fun i x ix => ⟨hw.transitive (ZF.modelsKP hZF) n hn i
-      (fs.input_mem_of_pairMember ix),fs.output_mem_of_pairMember ix⟩⟩
+    exact ⟨fs.1,fun i x ix => ⟨by
+      balance [hw.transitive, ZF.modelsKP, fs.input_mem_of_pairMember],fs.output_mem_of_pairMember ix⟩⟩
   have swap := fun {n s} (fs : M.IsSetFunctionFromTo I s n X) =>
     fs_swap_exists_l hZF (pfn hp) (pfn hq) fs
   have inverse := fun {n s t} (fs : M.IsSetFunctionFromTo I s n X) (h : Fs_swap_d p q s t) =>
@@ -209,7 +209,7 @@ theorem fseq_whom_l {ω X B R : M.Domain} (hw : M.IsOmega ω)
     · exact Or.inr ((hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive m gt)
   refine ⟨F,s,aut,ps,?_⟩
   rcases compare with nm | mn
-  · exact ⟨q,subset_below_l hZF order hs hq (sub fs fq agree nm),
+  · exact ⟨q,by balance [subset_below_l, sub] ,
       (order q q).mpr ⟨hq,hq,fun _ h => h⟩⟩
   · exact ⟨s,subset_below_l hZF order hs hs (fun _ h => h),
       (order s q).mpr ⟨hs,hq,sub fq fs (fun i x y ix iy => (agree i y x iy ix).symm) mn⟩⟩
@@ -373,7 +373,7 @@ set_predicate Fc_swap_d / fc_swap_m (i a b s t) in M :=
 theorem Fc_row_d.unique_l (hE : Extensional M) {i a b k s t u : M.Domain}
     (h : Fc_row_d i a b k s t) (g : Fc_row_d i a b k s u) : t = u := by
   rcases h with ⟨eq,h⟩ | ⟨ne,h⟩ <;> rcases g with ⟨eq',g⟩ | ⟨ne',g⟩
-  · exact h.unique_l hE g
+  · balance [h.unique_l]
   · exact (ne' eq).elim
   · exact (ne eq').elim
   · exact h.trans g.symm
@@ -570,7 +570,7 @@ theorem Ft_row_d.unique_l {s t u : M.Domain} (h : Ft_row_d n p q i s t) (k : Ft_
   · have ec := fp i c a active'.2.1 active.2.1
     have ed := fq i d b active'.2.2 active.2.2
     subst c d
-    exact swap.unique_l hE swap'
+    balance [swap.unique_l]
   · exact (no' ⟨a,b,active⟩).elim
   · exact (no ⟨c,d,active'⟩).elim
   · exact eq.trans eq'.symm
@@ -601,7 +601,7 @@ private theorem ft_parameters_l {i a b κ : M.Domain} (active : Ft_active_d n p 
     obtain_dep ⟨δ,j,iδ,hj,fn⟩ := f.coordinates i a ia
     have eq := fa.2 i δ κ iδ iκ
     subst δ
-    exact ⟨fn.1,fun v x vx => ⟨hw.transitive (ZF.modelsKP hZF) j hj v (fn.input_mem_of_pairMember vx),fn.output_mem_of_pairMember vx⟩⟩
+    exact ⟨fn.1,fun v x vx => ⟨by balance [hw.transitive, ZF.modelsKP, fn.input_mem_of_pairMember] ,fn.output_mem_of_pairMember vx⟩⟩
   exact ⟨read fp active.2.1,read fq active.2.2⟩
 
 theorem ft_row_exists_l {i κ m s : M.Domain} (iκ : Entry_d M i κ A) (fs : M.IsSetFunctionFromTo I s m κ) :
@@ -812,7 +812,7 @@ theorem Fp_tail_d.prefix_names_l {ω A P R F n C S b : M.Domain}
     exact eq.symm ▸ pq
   obtain_dep ⟨G,_,_,entries,restrict⟩ := tail.1.restrict_l hZF product stage hn
   have identity p q : Entry_d M p q G ↔ M.mem p C ∧ q = p := (entries p q).trans
-    ⟨fun ⟨hp,pq⟩ => ⟨hp,tail.1.aut.functional p q p pq (point p hp)⟩,
+    ⟨fun ⟨hp,pq⟩ => ⟨hp,by balance [tail.1.aut.functional, point]⟩,
       fun ⟨hp,eq⟩ => ⟨hp,eq.symm ▸ point p hp⟩⟩
   exact fun s ns => (restrict s s ns).mpr (nmap_identity_l hZF identity ns)
 
@@ -852,7 +852,7 @@ theorem Rp_name_d.coordinate_swap_l {ω A P R r i κ a b n : M.Domain} (name : R
     ∃ F, Fp_tail_d I n P R F ∧ Nmap_d M F r r ∧
       ∀ s t, Entry_d M s t F ↔ M.mem s P ∧ Fc_swap_d i a b s t := by
   obtain_dep ⟨F,aut,edges,_,tails⟩ := fp_coordinate_swap_l hZF fa alphabet pa pb product
-  exact ⟨F,tails n outside,name.aut_fixed_l hZF product aut,edges⟩
+  exact ⟨F,tails n outside,by balance [name.aut_fixed_l] ,edges⟩
 
 /-- 从两条原乘积条件的实际尾坐标自动恢复交换参数，无需另给局部力迫实例。 -/
 theorem Rp_name_d.swap_l {ω A P R r i p q a b n : M.Domain} (name : Rp_name_d hZF ω A P r)
@@ -867,9 +867,9 @@ theorem Rp_name_d.swap_l {ω A P R r i p q a b n : M.Domain} (name : Rp_name_d h
   have eq := fa.2 i δ κ iδ iκ
   subst δ
   have pa : Pfn_d I ω κ a := ⟨ga.1,fun v x vx =>
-    ⟨hw.transitive (ZF.modelsKP hZF) l hl v (ga.input_mem_of_pairMember vx),ga.output_mem_of_pairMember vx⟩⟩
+    ⟨by balance [hw.transitive, ZF.modelsKP, ga.input_mem_of_pairMember] ,ga.output_mem_of_pairMember vx⟩⟩
   have pb : Pfn_d I ω κ b := ⟨gb.1,fun v x vx =>
-    ⟨hw.transitive (ZF.modelsKP hZF) j hj v (gb.input_mem_of_pairMember vx),gb.output_mem_of_pairMember vx⟩⟩
+    ⟨by balance [hw.transitive, ZF.modelsKP, gb.input_mem_of_pairMember] ,gb.output_mem_of_pairMember vx⟩⟩
   exact name.coordinate_swap_l hZF product fa iκ pa pb outside
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -913,7 +913,7 @@ theorem Rp_name_d.tail_reduce_l {ω A P R r n C S b p a : M.Domain} (name : Rp_n
       exact ft.1.2 j x y ⟨c,pair,eq ▸ sv c hc⟩ jy
     obtain_dep ⟨F,s,tail,ps,v,vs,vq⟩ := fp_tail_homogeneous_l hZF hw fa product hp qa.1 agree
     have transported := (name.tail_forces_l hZF product stage hn tail φ closed ρ params ps).mp forced
-    exact ⟨v,⟨vs.1,vs.2.1,vq⟩,regular.1 s v (tail.1.aut.domain p s ps).2 vs transported⟩
+    exact ⟨v,⟨vs.1,vs.2.1,vq⟩,by balance [regular.1, (tail.1.aut.domain p s ps).2]⟩
   · exact regular.1 a p (sub a ha) ⟨hp,nz hp,pa⟩
 
 /-- 真值的证据总可取自已固定的前缀滤子，尾部泛型不再参与判定。 -/
@@ -944,7 +944,7 @@ theorem Rp_name_d.prefix_truth_l {ω A P R r n C S b W : M.Domain} (name : Rp_na
   have regular := forces_closed_regular_l O hZF φ closed ρ
     (fun i => (params i).elim (fun eq => eq.symm ▸ name.name) (name_conditions_mono_l sub))
   have forceu := regular.1 p u (generic.proper p hp).1 ⟨(generic.proper u hu).1,(generic.proper u hu).2,up⟩ forced
-  exact ⟨c,hc,cg,(name.tail_reduce_l hZF hw fa.1 product stage hn φ closed ρ params (generic.proper u hu).1 hc cut).mp forceu⟩
+  exact ⟨c,hc,cg,by balance [Iff.mp, name.tail_reduce_l, fa.1, (generic.proper u hu).1]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -1010,7 +1010,7 @@ theorem Rp_name_d.top_force_l {ω A P R r o : M.Domain} (name : Rp_name_d hZF ω
       (fun eq => eq.symm ▸ name.aut_fixed_l hZF product tail.1)
       (fun ⟨x,check⟩ => aut_check_fixed_l hZF tail.1.aut fixed check)
     have transported := (aut_forces_closed_l hZF tail.1.aut φ closed ρ ρ names parameters ps).mp forced
-    exact ⟨v,⟨vs.1,vs.2.1,vq⟩,regular.1 s v (tail.1.aut.domain p s ps).2 vs transported⟩
+    exact ⟨v,⟨vs.1,vs.2.1,vq⟩,by balance [regular.1, (tail.1.aut.domain p s ps).2]⟩
   · exact regular.1 o p ho ⟨hp,nz hp,top p hp⟩
 
 theorem Rp_name_d.top_decides_l {ω A P R r o : M.Domain} (name : Rp_name_d hZF ω A P r)
@@ -1034,7 +1034,7 @@ theorem Rp_name_d.top_truth_l {ω A P R r o : M.Domain} (name : Rp_name_d hZF ω
   constructor
   · intro forced
     obtain_dep ⟨p,hp⟩ := generic.inhabited
-    exact truth.mp ⟨p,hp,(name.top_force_l hZF hw fa product empty φ closed ρ params p (generic.proper p hp).1).mpr forced⟩
+    exact truth.mp ⟨p,hp,by balance [Iff.mpr, name.top_force_l, (generic.proper p hp).1]⟩
   · intro valid
     obtain_dep ⟨p,hp,forced⟩ := truth.mpr valid
     balance [Iff.mp _ forced, name.top_force_l, (generic.proper p hp).1]

@@ -53,7 +53,7 @@ theorem Td_mark_work_d.seed_edge_l {ω L h H Q' G' T Q G E n m u v a b i j : M.D
   · have uv := fh.2 n u v nu mv
     have ij := (kpair_injective_l M (uv ▸ ui) vj).2
     subst i
-    exact order.refl j jw
+    balance [order.refl]
   · exact (cut.edges n m u v a b i j lt nu mv ui vj).2
 
 /-- 用同一个集合递归读取全部内部有限坐标，并由末标记模型的连续统闭性收进整列。 -/

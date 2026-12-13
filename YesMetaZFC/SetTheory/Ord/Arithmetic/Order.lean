@@ -28,7 +28,7 @@ theorem isSetCodedLinearOrder
       hValueLeft | hValueRight
     · rcases (hRelation value value).mp hSelf with
         hInsideLeft | hInsideRight | hAcross
-      · exact hLeft.2.1.1 value hValueLeft hInsideLeft.2.2
+      · balance [hLeft.2.1.1, hInsideLeft.2.2]
       · exact hDisjoint value
           ⟨hValueLeft, hInsideRight.1⟩
       · exact hDisjoint value
@@ -37,7 +37,7 @@ theorem isSetCodedLinearOrder
         hInsideLeft | hInsideRight | hAcross
       · exact hDisjoint value
           ⟨hInsideLeft.1, hValueRight⟩
-      · exact hRight.2.1.1 value hValueRight hInsideRight.2.2
+      · balance [hRight.2.1.1, hInsideRight.2.2]
       · exact hDisjoint value
           ⟨hAcross.1, hAcross.2⟩
   · intro left hLeftCarrier middle hMiddleCarrier
@@ -159,8 +159,8 @@ theorem isSetCodedLinearOrder
       hLeftCarrier hRightCarrier hLeftCarrier hRightCarrier).mp
       hSelf with
       hRightSelf | ⟨_, hLeftSelf⟩
-    · exact hRight.2.1.1 right hRightCarrier hRightSelf
-    · exact hLeft.2.1.1 left hLeftCarrier hLeftSelf
+    · balance [hRight.2.1.1]
+    · balance [hLeft.2.1.1]
   · intro firstPair hFirstPair secondPair hSecondPair
       thirdPair hThirdPair hFirstSecond hSecondThird
     rcases (hCarrier firstPair).mp hFirstPair with
@@ -212,9 +212,7 @@ theorem isSetCodedLinearOrder
         exact (lex_iff hFirstCode hThirdCode
           hFirstLeft hFirstRight hThirdLeft hThirdRight).mpr <| Or.inr
           ⟨fun _ => Iff.rfl,
-            hLeft.2.1.2 firstLeft hFirstLeft
-              secondLeft hSecondLeft thirdLeft hThirdLeft
-              hFirstEqual.2 hSecondEqual.2⟩
+            by balance [hLeft.2.1.2, hFirstEqual.2, hSecondEqual.2]⟩
   · intro firstPair hFirstPair secondPair hSecondPair
     rcases (hCarrier firstPair).mp hFirstPair with
       ⟨firstLeft, hFirstLeft, firstRight, hFirstRight, hFirstCode⟩

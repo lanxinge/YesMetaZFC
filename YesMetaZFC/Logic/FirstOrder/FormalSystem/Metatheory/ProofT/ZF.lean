@@ -85,8 +85,8 @@ noncomputable def zf_certificate_check_l (c : ZFClosedProofCertificate)
   c.check_with_l (formula_encode pure_symbols_l) (fo_sentence s)
 
 theorem zf_certificate_sound_l {c : ZFClosedProofCertificate}
-    {s : Project.Sentence} (h : zf_certificate_check_l c s = true) : Project.Derives SetTheory.ZF s :=
-  ClosedProofCertificate.check_with_sound_l (formula_encode_injective pure_symbols_l) h
+    {s : Project.Sentence} (h : zf_certificate_check_l c s = true) : Project.Derives SetTheory.ZF s := by
+  balance [ClosedProofCertificate.check_with_sound_l, formula_encode_injective]
 
 theorem zf_derives_iff_certificate_l (s : Project.Sentence) :
     Project.Derives SetTheory.ZF s ↔

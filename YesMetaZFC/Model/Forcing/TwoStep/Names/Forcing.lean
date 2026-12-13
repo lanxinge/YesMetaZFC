@@ -23,8 +23,8 @@ theorem curry_forces_name_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     (.conj (name_m (.bound 2) .newest) (curry_m (.bound 9) (.bound 2) .newest (.bound 10)))
   have hα : α.FreeClosed := by
     simp only [α, Definitional.Formula.FreeClosed]
-    exact ⟨two_step_m_freeClosed _ _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl rfl rfl,
-      name_m_freeClosed _ _ rfl rfl, curry_m_freeClosed _ _ _ _ rfl rfl rfl rfl⟩
+    exact ⟨by balance [two_step_m_freeClosed, Eq.refl] ,
+      name_m_freeClosed _ _ rfl rfl, by balance [curry_m_freeClosed, Eq.refl]⟩
   let e : Fin 2 → Term 12 := fun i => .bound ⟨i.val + 10, by omega⟩
   let ρ₀ : Env M 2 := (⟨fun _ => A, fun _ => A⟩ : Env M 1).push t
   let ρ := ((((((fenv_l ρ₀ B R z p).push b).push T).push W).push C).push S).push x
@@ -41,9 +41,9 @@ theorem curry_forces_name_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
     have hx' := (name_sat_l N hN.1 η _ _).mp hh.1
     have ht' := (curry_sat_l N hN.1 η _ _ _ _).mp hh.2
     let E := extension_l N hN (η.bound 9) (η.bound 8) (η.bound 7) U
-    exact (name_sat_l E (extension_ext_l L hN hU) ξ (.bound 1) .newest).mpr
-      (curry_second_name_l L hN hU hstep hx' ht' (hξ 1) (hξ 0))
-  · exact (Formula.satisfies_conj_iff ρ _ _).mpr ⟨(two_step_sat_l hZF.1 ρ _ _ _ _ _ _ _ _ _).mpr h,
+    balance [Iff.mpr, name_sat_l, extension_ext_l,
+      (curry_second_name_l L hN hU hstep hx' ht' (hξ 1) (hξ 0))]
+  · exact (Formula.satisfies_conj_iff ρ _ _).mpr ⟨by balance [Iff.mpr, two_step_sat_l, hZF.1] ,
       (Formula.satisfies_conj_iff ρ _ _).mpr ⟨(name_sat_l M hZF.1 ρ _ _).mpr hx, (curry_sat_l M hZF.1 ρ _ _ _ _).mpr ht⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal

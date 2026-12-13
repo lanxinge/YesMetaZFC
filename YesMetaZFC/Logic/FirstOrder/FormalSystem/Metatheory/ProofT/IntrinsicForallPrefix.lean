@@ -74,7 +74,7 @@ theorem forall_prefix_step_condition_delta0
     {bound free : SetContext}
     (trace index : SetTerm bound free) :
     Formula.IsDelta0 set_levy_bound
-      (forall_prefix_step_condition trace index) := by balance [Formula.IsDelta0.equal, trace]
+      (forall_prefix_step_condition trace index) := by balance [Formula.IsDelta0.equal]
 
 noncomputable def forall_prefix_trace_body {bound free : SetContext}
     (binderCount core code trace : SetTerm (SetSort.set :: bound) free) :
@@ -131,11 +131,11 @@ theorem forall_prefix_trace_body_delta0
     Formula.LevyBound.boundedForall set_levy_bound
       binderCount stepBody
   have hValueBody : Formula.IsDelta0 set_levy_bound valueBody := by
-    balance [forall_prefix_formula_code_condition_delta0, traceTwo]
+    balance [forall_prefix_formula_code_condition_delta0]
   have hStepBody : Formula.IsDelta0 set_levy_bound stepBody := by
-    exact forall_prefix_step_condition_delta0 traceTwo index
+    balance [forall_prefix_step_condition_delta0]
   have hValue : Formula.IsDelta0 set_levy_bound valueCondition := by
-    exact Formula.IsDelta0.bounded_forall (domₘ(trace)) hValueBody
+    balance [Formula.IsDelta0.bounded_forall]
   have hStep : Formula.IsDelta0 set_levy_bound stepCondition := by
     balance [Formula.IsDelta0.bounded_forall]
   have hRight : Formula.IsDelta0 set_levy_bound

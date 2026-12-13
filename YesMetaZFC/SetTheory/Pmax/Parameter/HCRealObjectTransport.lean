@@ -68,9 +68,9 @@ theorem kc_index_in_source_l {ω θ K X a R d S l L J : M.Domain}
   · intro ij
     obtain_dep ⟨kw,iw⟩ := h.1.bound_l ij.1
     have jw := (h.2.1.bound_l ij.2).2
-    exact (table i j k).mp ((h.2.2 k kw i iw j jw).mp ij)
+    balance [Iff.mp, table, h.2.2]
   · rintro ⟨iw,jw,code⟩
-    exact (h.2.2 k (oc_pair_natural_l I Z hw iw jw code) i iw j jw).mpr ((table i j k).mpr ⟨iw,jw,code⟩)
+    balance [Iff.mpr, h.2.2, oc_pair_natural_l, ((table i j k).mpr ⟨iw,jw,code⟩)]
 
 /-- 沿已有模板图使用的同一套种子，一次固定每个迭代行的两列实参数。 -/
 theorem kc_stage_codes_l {ω θ K d S X a R Y e U l j A B L J : M.Domain}
@@ -123,8 +123,8 @@ theorem kc_coding_hmem_l {ω θ X z f g : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨b,D,F,bin,cert⟩ := kc_object_encode_l Z hw zw index cover
   have wX := ZF.h_ordinal_l I Z lim hX wθ
   have dX := ZF.h_subsets_l I Z lim hX wX D cert.1
-  exact_pack ⟨b,kq_function_hmem_l Z hw lim wθ hX wX wX (fn0_function_l kp bin.1),bin.1,D,dX,F,
-    kq_function_hmem_l Z hw lim wθ hX dX tX (fn0_function_l kp cert.fn_l),cert⟩
+  exact_pack ⟨b,by balance [kq_function_hmem_l, fn0_function_l, bin.1] ,bin.1,D,dX,F,
+    by balance [kq_function_hmem_l, fn0_function_l, cert.fn_l] ,cert⟩
 
 private noncomputable def kc_coding_m : Formula 1 4 :=
   let core : Formula 1 10 := kc_iso_m (.bound 6) (.bound 7) (.bound 8) (.bound 9)

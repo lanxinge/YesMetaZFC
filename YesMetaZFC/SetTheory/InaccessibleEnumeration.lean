@@ -28,7 +28,7 @@ theorem inaccessible_enumeration_l (hZFC : M.Models ZFC) {ω κ B : M.Domain}
     exact ⟨W, hW, ZF.v_unique_l I hZF hV (history α W hαW) ▸ hxV⟩,
     fun ⟨V, hvA, hxV⟩ => by
       obtain_dep ⟨α, hα, hαV⟩ := onto V hvA
-      exact v_transitive_l I hB V (ZF.v_mem_l I hZF (history α V hαV) hB hα) x hxV⟩
+      balance [v_transitive_l, ZF.v_mem_l, history]⟩
   have hAκ := ZF.ordinal_image_bound_l I hZF hr.isCardinal.1
     (ZF.exists_inclusionInjection hZF I (fun _ h => h)) fn onto
   have bound : M.CardinalLessOrEqual I B κ := infinite_union_l I hZFC hω
@@ -36,7 +36,7 @@ theorem inaccessible_enumeration_l (hZFC : M.Models ZFC) {ω κ B : M.Domain}
       obtain_dep ⟨α, hα, hαV⟩ := onto V hv
       obtain_dep ⟨μ, hμ, g, hg⟩ := inaccessible_level_small_l I hZFC hω hωκ hr hs hα (history α V hαV)
       obtain ⟨r, hr'⟩ := ZF.exists_inclusionInjection hZF I (hr.isCardinal.1.transitive μ hμ)
-      exact ZF.exists_compositionInjection hZF I hg hr')
+      balance [ZF.exists_compositionInjection])
   balance [ZF.equinumerous_of_cardinalLessOrEqual, ZF.exists_inclusionInjection, ZF.v_ordinal_subset_l]
 
 end YesMetaZFC.SetTheory.ZFC

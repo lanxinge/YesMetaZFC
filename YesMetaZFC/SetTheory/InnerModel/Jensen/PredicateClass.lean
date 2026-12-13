@@ -134,7 +134,7 @@ private theorem jp_op_func_l (Z : M.Models ZF) (φ : UnarySchema n) (ρ : Env M 
   obtain_dep ⟨R', P', hr', hp', hw⟩ := (jp_op_schema_l h φ ρ F W).mp hw
   have e := rd_fun_unique_l h.1 hr' hr; subst R'
   have e := h.1.eq_of_same_members P' P (fun x => (hp' x).trans (image x).symm); subst P'
-  exact rd_fun_unique_l h.1 hw hy
+  balance [rd_fun_unique_l h.1]
 
 private theorem jp_op_equation_l (h : M.Models KP) {F Y : M.Domain} (hy : (jp_op_s φ).denote ρ F Y) (t : M.Domain) :
     M.mem t Y ↔ ∃ b X W, Rd_entry_d b X F ∧ Jp_step_d φ ρ X W ∧ M.mem t W := by
@@ -237,7 +237,7 @@ theorem jp_value_equation_l (K : M.Models KPi) {a Y : M.Domain} (oa : M.IsOrdina
       Jp_step_d φ ρ X W := by
     refine ⟨A, hw, fun x hx' t ht => ha t ?_⟩
     exact (ja_value_equation_l K hy t).mpr
-      ⟨b, hb, X, hx, W, hw, ja_step_trans_l K (ja_value_trans_l K hx) hw x hx' t ht⟩
+      ⟨b, hb, X, hx, W, hw, by balance [ja_step_trans_l, ja_value_trans_l]⟩
   rw [ja_value_equation_l K hy t]
   constructor
   · rintro ⟨b, hb, X, hx, W, hw, ht⟩
@@ -285,7 +285,7 @@ end
 
 theorem lp_transitive_l (K : M.Models KPi) {x y : M.Domain} (hx : Lp_d φ ρ x) (hy : M.mem y x) : Lp_d φ ρ y := by
   obtain_dep ⟨a, Y, oa, ⟨A, hY, hA⟩, hx⟩ := hx
-  exact ⟨a, Y, oa, ⟨A, hY, hA⟩, ja_value_trans_l K hY x hx y hy⟩
+  exact ⟨a, Y, oa, ⟨A, hY, hA⟩, by balance [ja_value_trans_l]⟩
 
 theorem lp_ordinal_l (Z : M.Models ZF) {a : M.Domain} (oa : M.IsOrdinal a) : Lp_d φ ρ a := by
   let h := ZF.modelsKP Z

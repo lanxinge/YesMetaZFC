@@ -27,12 +27,12 @@ private theorem Ra_md_enum_d.bij_l (k : M.Models KP) {n P f : M.Domain} (h : Ra_
   refine ⟨⟨fn,?_⟩,fun x hx => (h.2.2 x hx).imp fun i hi => ⟨hi.1,hi.2.1⟩⟩
   intro i j x ix jx
   obtain_dep ⟨a,_,_,one⟩ := h.2.2 x (fn.output_mem_of_pairMember ix)
-  exact (one i (fn.input_mem_of_pairMember ix) ix).trans (one j (fn.input_mem_of_pairMember jx) jx).symm
+  balance [Eq.trans, one, fn.input_mem_of_pairMember, (one j (fn.input_mem_of_pairMember jx) jx).symm]
 
 private theorem ra_md_enum_of_l (Z : M.Models ZF) {ω n P f : M.Domain} (hw : M.IsOmega ω) (nw : M.mem n ω)
     (h : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) f n P) : Ra_md_enum_d n P f := by
   obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
-  refine ⟨(nat n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw),fn0_of_function_l (ZF.modelsKP Z) h.1.1,?_⟩
+  refine ⟨(nat n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw),by balance [fn0_of_function_l, h.1.1] ,?_⟩
   intro x hx
   obtain_dep ⟨i,in',ix⟩ := h.2 x hx
   exact ⟨i,in',ix,fun j _ jx => h.1.2 j i x jx ix⟩
@@ -154,7 +154,7 @@ theorem Ra_mc_d.not_mem_of_generated_l (Z : M.Models ZF) {ω A α e Y R ρ u Q :
     by_cases ne : ∃ x, M.mem x P
     · obtain_dep ⟨a,ap,mx⟩ := ZF.finite_max_l I Z hw lim.1 ⟨v,vw,len⟩ small ne
       obtain_dep ⟨b,ab⟩ := KP.exists_successor k a
-      refine ⟨b,oc_succ_in_lim_l k lim (small a ap) ab,fun x xp => ?_,.inr ⟨a,ap,ab⟩⟩
+      refine ⟨b,by balance [oc_succ_in_lim_l, small] ,fun x xp => ?_,.inr ⟨a,ap,ab⟩⟩
       exact (ab x).mpr ((mx x xp).elim Or.inl (fun e => .inr (e ▸ fun _ => Iff.rfl)))
     · obtain_dep ⟨o,oe,ow⟩ := hw.1.1
       exact ⟨o,ωρ o ow,fun x xp => (ne ⟨x,xp⟩).elim,.inl oe⟩

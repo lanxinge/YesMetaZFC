@@ -130,12 +130,10 @@ theorem ordinalAddition_two_iff
     hTwoSuccessor]
   constructor
   · rintro ⟨middle, hMiddle, hSum⟩
-    exact ⟨middle, (ordinalAddition_one_iff
-        hZF 𝕀 hOne).mp hMiddle,
+    exact ⟨middle, by balance [Iff.mp, ordinalAddition_one_iff] ,
       hSum⟩
   · rintro ⟨middle, hMiddle, hSum⟩
-    exact ⟨middle, (ordinalAddition_one_iff
-        hZF 𝕀 hOne).mpr hMiddle,
+    exact ⟨middle, by balance [Iff.mpr, ordinalAddition_one_iff] ,
       hSum⟩
 /-- 对每个 `n ∈ ω`，`one + n` 都是 `n` 的后继。 -/
 theorem ordinalAddition_one_isSuccessor_on_omega
@@ -164,7 +162,7 @@ theorem ordinalAddition_one_isSuccessor_on_omega
     have hSumEq := (ordinalAddition_zero_iff
         hZF 𝕀 hEmpty).mp hSum
     rcases hOne with ⟨oneZero, hOneZero, hOneSuccessor⟩
-    have hZeroEq : oneZero = empty := hZF.1.eq_of_empty_l hOneZero hEmpty
+    have hZeroEq : oneZero = empty := by balance [hZF.1.eq_of_empty_l]
     simpa [hSumEq, hZeroEq] using hOneSuccessor
   · intro predecessor hPredecessorOmega hPredecessorProperty
       successor hSuccessor sum hSum
@@ -281,7 +279,7 @@ theorem ordinalMultiplication_two_bounded_on_omega
         hZF 𝕀 hTwoOrdinal hEmpty).mp hProduct
     refine ⟨hω.empty_mem_l hZF.1 hProductEmpty, Or.inl ?_⟩
     intro value
-    exact iff_of_false (hEmpty value) (hProductEmpty value)
+    balance [iff_of_false, hEmpty, hProductEmpty]
   · intro predecessor hPredecessor hPrevious
       successor hSuccessor product hProduct
     have hPredecessorOrdinal :=
@@ -391,7 +389,7 @@ theorem ordinalMultiplication_two_omega
     have hValueSuccessor : ℳ.mem value successor := (hSuccessor value).mpr (Or.inr fun _ => Iff.rfl)
     have hValueSuccessorValue : ℳ.mem value successorValue := by
       rcases hSuccessorData.2 with hSame | hMember
-      · exact (hSame value).mp hValueSuccessor
+      · balance [Iff.mp, hSame]
       · exact (ordinalMultiplication_isOrdinal
             hZF 𝕀 hTwoOrdinal
             hSuccessorOrdinal hSuccessorValue).transitive
@@ -449,7 +447,7 @@ theorem ordinalMultiplication_omega_two_eq_addition
   subst omegaTimesOne
   rcases ordinalAddition_existsUnique hZF 𝕀
       ω hωOrdinal with ⟨_, _, hUnique⟩
-  exact (hUnique product hProductAddition).trans (hUnique sum hSum).symm
+  balance [Eq.trans, hUnique, (hUnique sum hSum).symm]
 /-- 乘法在 `two` 与 `ω` 上不交换。 -/
 theorem ordinalMultiplication_not_commutative_at_omega
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)

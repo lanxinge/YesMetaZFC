@@ -16,7 +16,7 @@ theorem total_m (b c i : Term signature_m [] Δ .num) :
   apply Derives.theory_weaken hPA
   apply Completeness.derives_m
   intro ℳ hℳ η
-  exact (domain_sat_m η b c i).mpr (Beta.total_m hℳ _ _ _)
+  balance [Iff.mpr, domain_sat_m, Beta.total_m]
 
 theorem unique_m (b c i a d : Term signature_m [] Δ .num) :
     Derives T Γ (.imp (Logic.Arithmetic.Beta.graph_m b c i a)
@@ -36,6 +36,6 @@ theorem sequence_m (φ : OpenFormula signature_m (.num :: .num :: Δ)) (n : Term
   rw [Formula.satisfies_instantiateFreeTop]
   simp only [Formula.satisfies, FiniteRange.segment_sat_m _ _ _ lt_m lt_l lt_sat_m,
     Sequence.code_sat_m _ _ _ lt_m Logic.Arithmetic.Beta.graph_m lt_l graph_l lt_sat_m graph_sat_m]
-  balance [Beta.sequence_m, n.eval]
+  balance [Beta.sequence_m]
 
 end YesMetaZFC.Model.Arithmetic.PA.Beta.Provability

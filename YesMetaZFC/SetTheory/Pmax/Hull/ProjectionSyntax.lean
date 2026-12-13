@@ -96,6 +96,6 @@ theorem mh_projection_hmem_l {ω θ K Q F T x : M.Domain} (hw : M.IsOmega ω)
   refine ⟨fun ⟨q,_,h⟩ => ⟨q,(mh_branch_iff_l Z hw space).mp h⟩, ?_⟩
   rintro ⟨q,h⟩
   have br := (mh_branch_iff_l Z hw space).mpr h
-  exact ⟨q,br.hmem_l Z hw lim rank tK,br⟩
+  exact ⟨q,by balance [br.hmem_l] ,br⟩
 
 end YesMetaZFC.SetTheory.Pmax

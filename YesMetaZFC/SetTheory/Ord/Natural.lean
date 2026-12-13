@@ -58,15 +58,14 @@ theorem induction {ℳ : Structure.{u}} {ω : ℳ.Domain} (hω : ℳ.IsOmega ω)
     constructor
     · rcases hω.1.1 with ⟨empty, hEmptySet, hEmptyOmega⟩
       exact ⟨empty, hEmptySet, (hPropertySet empty).mpr
-          ⟨hEmptyOmega, hEmpty empty hEmptySet⟩⟩
+          ⟨hEmptyOmega, by balance [hEmpty]⟩⟩
     · intro predecessor hPredecessor
       have hPredecessorData := (hPropertySet predecessor).mp hPredecessor
       rcases hω.1.2 predecessor hPredecessorData.1 with
         ⟨successor, hSuccessorOf, hSuccessorOmega⟩
       exact ⟨successor, hSuccessorOf, (hPropertySet successor).mpr
           ⟨hSuccessorOmega,
-            hSuccessor predecessor hPredecessorData.1
-              hPredecessorData.2 successor hSuccessorOf⟩⟩
+            by balance [hSuccessor, hPredecessorData.1, hPredecessorData.2]⟩⟩
   intro value hValue
   exact (hPropertySet value).mp (hω.2 propertySet hPropertySetInductive value hValue) |>.2
 end IsOmega
@@ -397,11 +396,9 @@ theorem subset_limitOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
     rcases KP.ordinal_trichotomy_l hKP hSuccessorOrdinal hLargerOrdinal with
       rfl | hSuccessorLarger | hLargerSuccessor
     · exact ⟨successor, hSuccessor, hLarger⟩
-    · exact ⟨successor, hSuccessor, hα.1.transitive larger hLarger successor hSuccessorLarger⟩
+    · exact ⟨successor, hSuccessor, by balance [hα.1.transitive]⟩
     · rcases (hSuccessor larger).mp hLargerSuccessor with hLargerPredecessor | hLargerEqPredecessor
-      · have hSelf : ℳ.mem predecessor predecessor :=
-          hα.1.wellOrder.linear.trans predecessor hPredecessor larger hLarger
-            predecessor hPredecessor hPredecessorLarger hLargerPredecessor
+      · have hSelf : ℳ.mem predecessor predecessor := by balance [hα.1.wellOrder.linear.trans]
         exact False.elim <| hα.1.wellOrder.linear.irrefl predecessor hPredecessor hSelf
       · have hEq := hKP.1.eq_of_same_members larger predecessor hLargerEqPredecessor
         exact False.elim <| hα.1.wellOrder.linear.irrefl predecessor hPredecessor (hEq ▸ hPredecessorLarger)
@@ -496,10 +493,8 @@ theorem ordinalMultiplication_mem_omega
               ℳ.mem value ω
       rfl
     · intro empty hEmpty value hValue
-      have hValueEmpty := (ordinalMultiplication_zero_iff
-          hZF 𝕀 (hω.members_areOrdinals (ZF.modelsKP hZF) left hLeft)
-          hEmpty).mp hValue
-      exact hω.empty_mem_l hZF.1 hValueEmpty
+      balance [hω.empty_mem_l, hZF.1, Iff.mp, ordinalMultiplication_zero_iff, hω.members_areOrdinals,
+        ZF.modelsKP]
     · intro predecessor hPredecessor hPredecessorClosed
         successor hSuccessor value hValue
       have hLeftOrdinal :=
@@ -509,9 +504,7 @@ theorem ordinalMultiplication_mem_omega
       rcases (ordinalMultiplication_successor_iff
           hZF 𝕀 hLeftOrdinal hPredecessorOrdinal hSuccessor).mp hValue with
         ⟨previous, hPrevious, hValueAddition⟩
-      have hPreviousOmega :=
-        hPredecessorClosed previous hPrevious
-      balance [ordinalAddition_mem_omega]
+      balance [ordinalAddition_mem_omega, hPredecessorClosed]
   balance [hClosed]
 /-- 两个自然数的序数幂值仍是自然数。 -/
 theorem ordinalExponentiation_mem_omega
@@ -565,9 +558,7 @@ theorem ordinalExponentiation_mem_omega
       rcases (ordinalExponentiation_successor_iff
           hZF 𝕀 hBaseOrdinal hPredecessorOrdinal hSuccessor).mp hValue with
         ⟨previous, hPrevious, hValueSuccessor⟩
-      have hPreviousOmega :=
-        hPredecessorClosed previous hPrevious
-      balance [ordinalMultiplication_mem_omega]
+      balance [ordinalMultiplication_mem_omega, hPredecessorClosed]
   balance [hClosed]
 end ZF
 end SetTheory

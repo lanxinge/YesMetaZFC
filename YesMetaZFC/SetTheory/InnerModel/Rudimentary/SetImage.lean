@@ -76,7 +76,7 @@ theorem rd_fun_enclosed_l (hKP : M.Models KP) {C a b c v : M.Domain} (hC : Rd_cl
     intro x hx; simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     exact hx.elim (fun h => h ▸ hb) (fun h => h ▸ hc))
   obtain ⟨T, ht⟩ := rd_step_exists_l hKP B
-  exact ⟨T, rd_step_closed_l hKP hC hBC hbt ht, rd_step_transitive_l hKP.1 hbt ht,
+  exact ⟨T, by balance [rd_step_closed_l] , rd_step_transitive_l hKP.1 hbt ht,
     (ht v).mpr (Or.inr ⟨k, a, b, c, ab a haA, hL b (by simp), hL c (by simp), hv⟩)⟩
 
 end YesMetaZFC.SetTheory.InnerModel

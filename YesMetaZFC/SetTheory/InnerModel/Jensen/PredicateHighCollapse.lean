@@ -59,7 +59,7 @@ private theorem witness_l : ∀ a, M.mem a X → Ra_witness_d B X R a := by
   have cl := (ja_value_closed_l K h.limit.1 h.level).1
   intro a ax
   apply (sat a).mp
-  apply wf_rel_ind_l Z wf φ ρ _ a ax
+  refine_balance [wf_rel_ind_l Z]
   intro x xx ih
   apply (sat x).mpr
   let η : Env M 2 := ⟨Fin.cases x (fun _ => R), fun _ => x⟩

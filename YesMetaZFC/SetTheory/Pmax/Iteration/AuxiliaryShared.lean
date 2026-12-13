@@ -126,8 +126,8 @@ theorem il_aux_shared_l (kp : M.Models KP) (kn : N.Models KP) (sep : Sep_schema_
     obtain_dep ⟨o,ho⟩ := KP.exists_empty k
     exact ⟨o,name_empty_l L (KP.exists_pair k) P o ho⟩
   obtain_dep ⟨k,ki,kf,kval⟩ := il_weak_extension_image_l kp kn wf wn j ji jf B G
-  have full (a : M.Domain) (x : F.Domain) : F.mem x (k (e a)) ↔ ∃ b, M.mem b a ∧ k (e b) = x :=
-    image_full_comp_l e k ef kf a x
+  have full (a : M.Domain) (x : F.Domain) : F.mem x (k (e a)) ↔ ∃ b, M.mem b a ∧ k (e b) = x := by
+    balance [image_full_comp_l]
   have ωF := il_aux_omega_image_l kp wf (ext_extensional_l T G) (k ∘ e) (ki.comp ei) full hw
   have θF := image_ordinal_l k ki kf (ext_extensional_l Q U) (ext_foundation_l T G) θE
   have sub {d : E.Domain} (h : E.MemberSubset d (e ω)) : F.MemberSubset (k d) (k (e ω)) := by

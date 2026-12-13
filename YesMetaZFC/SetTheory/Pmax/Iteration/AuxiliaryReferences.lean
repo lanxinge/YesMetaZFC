@@ -109,7 +109,7 @@ theorem il_aux_omega_image_l {E : Structure.{v}} (kp : M.Models KP)
   have empty {n : M.Domain} (h : ∀ x, ¬ M.mem x n) : ∀ x, ¬ E.mem x (e n) := by
     rintro x hx
     obtain_dep ⟨a,ha,_⟩ := (full n x).mp hx
-    exact h a ha
+    balance [h]
   have succ {i j : M.Domain} (h : M.SuccessorOf j i) : E.SuccessorOf (e j) (e i) :=
     image_successor_l (hEN := ext) e ei full kp.1 h
   have mem {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei full
@@ -132,7 +132,7 @@ theorem il_aux_omega_image_l {E : Structure.{v}} (kp : M.Models KP)
           exact eq.symm ▸ zT
         · obtain_dep ⟨s,js,sT⟩ := hT.2 (e j) (ih j ns.predecessor_mem jw)
           exact (Structure.SuccessorOf.eq ext (succ ns) js).symm ▸ sT
-    exact all n nw
+    balance [all]
 
 /-- 原有限初段坍缩的实际解释扩张中同时产生两份副本。
     两张图用同一条泛型满射的最早坐标，所需平方界本身是地面集合的检查像。 -/

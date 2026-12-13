@@ -24,11 +24,11 @@ theorem Structure.IsWellOrderCollapseValue.end_l {R S X Y p c}
   have pred : M.IsPredecessorSet I P S Y p := by
     intro x
     exact (hP x).trans ⟨fun ⟨h, hxp⟩ => ⟨hx.1 x h, (hr x p h hp).mp hxp⟩,
-      fun ⟨h, hxp⟩ => ⟨hx.2 p hp x h hxp, (hr x p (hx.2 p hp x h hxp) hp).mpr hxp⟩⟩
+      fun ⟨h, hxp⟩ => ⟨hx.2 p hp x h hxp, by balance [Iff.mpr, hr, hx.2]⟩⟩
   refine ⟨P, F, pred, ⟨hF.1, hF.2.1, ⟨fun x h => hx.1 x (hPX x h), ?_⟩, ?_⟩, hc⟩
   · intro x hxp y hy hyx
     have hyX := hx.2 x (hPX x hxp) y hy hyx
-    exact hF.2.2.1.2 x hxp y hyX ((hr y x hyX (hPX x hxp)).mpr hyx)
+    balance [hF.2.2.1.2, Iff.mpr, hr, hPX]
   · intro x hxp y hxy z
     exact (hF.2.2.2 x hxp y hxy z).trans (exists_congr fun a => and_congr_right fun ha =>
       and_congr (hr a x (hPX a ha) (hPX x hxp)) Iff.rfl)
@@ -132,7 +132,7 @@ theorem oc_at_function_l (hZF : M.Models ZF) {a b X R F p c} (ha : M.IsOrdinal a
     (hp : M.mem p X) (hc : Oc_at_d I b p c) : M.PairMember I p c F := by
   obtain_dep ⟨d, hd⟩ := (hf.2.1 p).mp hp
   have eq := oc_at_unique_l I hZF hc ⟨ha, X, R, hr, hp,
-    hf.collapseValue_of_pairMember hZF I (hr.isSetCodedWellOrder hZF ha) hp hd⟩
+    by balance [hf.collapseValue_of_pairMember, hr.isSetCodedWellOrder]⟩
   exact eq.symm ▸ hd
 
 theorem oc_at_value_l (hZF : M.Models ZF) {a b X R p c} (ha : M.IsOrdinal a)
@@ -187,7 +187,7 @@ theorem oc_pair_injective_l (hZF : M.Models ZF) {a b x y c}
   have hpc := oc_at_function_l I hZF hu hT hf px ⟨ht, X, R, hr, hpx, hc⟩
   have hqc := oc_at_function_l I hZF hu hT hf qy ⟨hs, Y, S, hS, hqy, hd⟩
   have eq := hf.isSetInjective hZF I ho p q c hpc hqc; subst q
-  exact I.injective hp hq
+  balance [I.injective]
 
 /-- 〈0,0〉是典范序的首项，其代码恰为 0。 -/
 theorem oc_pair_zero_l (hZF : M.Models ZF) {e} (he : ∀ z, ¬ M.mem z e) : Oc_pair_d I e e e := by

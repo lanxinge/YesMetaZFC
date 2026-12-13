@@ -34,7 +34,7 @@ theorem fv_eval_rank_l {ω α V b A R E n L F : M.Domain}
     obtain_dep ⟨r,Y,pair⟩ := fn.1.1 p hp
     exact ⟨r,nd r (fn.input_mem_of_pairMember ⟨p,pair,hp⟩),Y,
       cd Y (fn.output_mem_of_pairMember ⟨p,pair,hp⟩),pair⟩)
-  exact ⟨C,H,hc,hh,fv_eval_of_l hZF hw program space eval (fn0_of_function_l (ZF.modelsKP hZF) fn)⟩
+  exact ⟨C,H,hc,hh,by balance [fv_eval_of_l, fn0_of_function_l, ZF.modelsKP]⟩
 
 variable (hKP : M.Models KP) in
 set_predicate Fv_pack_formula_d / fv_pack_m (b A R E n L F q) in M using hKP, hKP.1 satisfies fv_pack_read_l :=
@@ -187,8 +187,8 @@ theorem Rf_hull_d.program_fixed_l (hω : M.mem ω P) {n F : M.Domain} (program :
       exact ⟨(codes a).mpr ⟨o,ho,p,(prod p).mpr ⟨i,hi,z,hz,pair⟩,code⟩,
         h.pair_fixed_l hZF hw code (nat o ho) (h.pair_fixed_l hZF hw pair (nat i hi) (nat z hz))⟩
     rcases program.2.2 r a edge with ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩ | ⟨i,j,op,hi,hj⟩
-    · exact finish op hi hj
-    · exact finish op hi hj
+    · balance [finish]
+    · balance [finish]
     · balance [finish, old]
     · balance [finish, old]
   have fn : M.IsSetFunctionFromTo I F n L := ⟨program.2.1.2.1,program.2.1.2.2,fun r hr => by

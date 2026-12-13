@@ -67,7 +67,7 @@ theorem value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
     check_ground_val_l M kp sep wf (g.proper b gb).1 gb check
   constructor
   · rintro ⟨p,hp,a,s,c,check,forces⟩
-    exact ⟨i a,image_kpair_l (N := SmallGraph.sg_structure) i full c,
+    exact ⟨i a,by balance [image_kpair_l] ,
       (val_mem_forcing_l O kp sep g (eval check) val).mp ⟨p,hp,forces⟩⟩
   · rintro ⟨a,c,h⟩
     obtain_dep ⟨d,dc⟩ := (kp_pair_l kp).total x y
@@ -107,7 +107,7 @@ theorem ccc_fiber_l (hZFC : M.Models ZFC) {ω}
     obtain_dep ⟨w, hwq, hwr⟩ := hqr
     have hqp := (hgq hy).1
     have hrp := (hgq hv).1
-    apply hn w (below_trans_l O hp hwq hqp)
+    refine_balance [hn w, below_trans_l]
     exact_pack ⟨x, y, v, hx, ((hD y).mp (hg.input_mem_of_pairMember hy)).1,
       ((hD v).mp (hg.input_mem_of_pairMember hv)).1, hyv,
       value_lower_l O b f y x q w hqp.1 hwq (hgq hy).2,
@@ -185,7 +185,7 @@ theorem ccc_set_cover_l {μ κ X A W b} {T : (E).Domain}
           fun h => ⟨(hY y).mpr ⟨h.1, x, hx, (hφ x y).mpr h.2⟩, h.2⟩⟩
       obtain_dep ⟨g, hg⟩ := ccc_fiber_l O hZFC hc (hU.proper p hp).1 hx hn hd
       obtain_dep ⟨k, hk⟩ := hμκ
-      exact ZF.exists_compositionInjection hZF I hg hk
+      balance [ZF.exists_compositionInjection]
     · exact fun y hy => ((hY y).mp hy).2
   refine ⟨Y, fun y hy => ((hY y).mp hy).1, hbound, fun y hy => ?_⟩
   obtain ⟨x, hx, rfl⟩ := (he X y).mp (hT y hy)
@@ -211,7 +211,7 @@ theorem ccc_injection_bound_l {ω κ X Y W b}
   obtain_dep ⟨G, hG⟩ := ZF.exists_inclusionInjection hZF I (show M.MemberSubset Y A from
     fun y hy => (image_member_l e hi he).mp (hYA (e y) ((image_member_l e hi he).mpr hy)))
   obtain_dep ⟨K, hK⟩ := hA
-  exact ZF.exists_compositionInjection hZF I hG hK
+  balance [ZF.exists_compositionInjection]
 
 /-- 可数链条件反射到任意旧无限基数的基数上界。 -/
 theorem ccc_cardinal_reflect_l {ω κ Y b} (hω : M.IsOmega ω) (hc : Ccc_d M I ω B R z)
@@ -228,7 +228,7 @@ theorem ccc_cardinal_reflect_l {ω κ Y b} (hω : M.IsOmega ω) (hc : Ccc_d M I 
   obtain_dep ⟨k, hk⟩ := ZF.cartesianSquare_cardinalLessOrEqual_of_selfMultiplication hZF I
     ⟨hκ.1, Structure.Equinumerous.refl hZF I κ⟩ hW
     (ZF.infiniteCardinal_selfMultiplication hZF I hω (ZF.omega_cardinal_l I hZF hω) hκ)
-  exact ZF.exists_compositionInjection hZF I hg hk
+  balance [ZF.exists_compositionInjection]
 
 /-- 保持每个旧无限基数；有限候选由扩张自己的 ω 基数性排除。 -/
 theorem ccc_infinite_cardinal_l {ω κ b} (hω : M.IsOmega ω) (hc : Ccc_d M I ω B R z)
@@ -255,9 +255,8 @@ theorem ccc_infinite_cardinal_l {ω κ b} (hω : M.IsOmega ω) (hc : Ccc_d M I �
   by_cases hωμ : M.CardinalLessOrEqual I ω μ
   · obtain_dep ⟨r, hr⟩ := ccc_cardinal_reflect_l O hZFC hU hω hc ⟨hμ.1, hωμ⟩ hb e hi he hv hκμE
     obtain_dep ⟨s, hs⟩ := hμ.2
-    have hκα := ZF.exists_compositionInjection hZF I hr hs.1
-    have hακ' := ZF.exists_inclusionInjection hZF I (hκ.1.1.transitive α hακ)
-    exact hκ.1.2 α hακ (ZF.equinumerous_of_cardinalLessOrEqual hZF I hακ' hκα)
+    balance [hκ.1.2, ZF.equinumerous_of_cardinalLessOrEqual, ZF.exists_inclusionInjection,
+      hκ.1.1.transitive, ZF.exists_compositionInjection, hs.1]
   · have hμω : M.mem μ ω := by
       rcases hμ.1.1.trichotomy hZF.1 (hω.isOrdinal (ZF.modelsKP hZF)) (KP.difference_exists_d (ZF.modelsKP hZF))
           (KP.intersection_exists_d (ZF.modelsKP hZF) μ ω) with heq | hμω | hωμ'

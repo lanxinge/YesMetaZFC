@@ -82,6 +82,6 @@ theorem fs_lift_exists_l (hZFC : M.Models ZFC) {ω X Y S A : M.Domain}
   obtain ⟨T, hT⟩ := ZF.fseq_space_exists_l I hZF hω Y
   obtain ⟨Q, power⟩ := ZF.exists_powerSet hZF Y
   obtain ⟨B, lift⟩ := sp_lift_exists_l hZF X Q A
-  exact_pack ⟨T, Q, B, power, lift, fs_lift_stationary_l I hZFC hω hA sub hT power lift⟩
+  exact_pack ⟨T, Q, B, power, lift, by balance [fs_lift_stationary_l]⟩
 
 end YesMetaZFC.SetTheory.Stationary

@@ -68,11 +68,9 @@ theorem Pattern.evaluate {T : SetTheory} (C : CertificateCore T)
   | literal value => exact Metatheory.Derives.equality_refl _
   | first => exact Metatheory.Derives.equality_refl _
   | second => exact Metatheory.Derives.equality_refl _
-  | successor body ih => exact successor_term_congr_of_equality _ _ ih
+  | successor body ih => balance [successor_term_congr_of_equality]
   | pairing left right ihLeft ihRight =>
-      exact Metatheory.Derives.equality_trans
-        (IntrinsicPairing.pair_congr_of_equalities _ _ _ _ ihLeft ihRight)
-        (C.pair_value _ _)
+      balance [Metatheory.Derives.equality_trans, IntrinsicPairing.pair_congr_of_equalities, C.pair_value]
 
 noncomputable def inner {bound free : SetContext} (pattern : Pattern)
     (raw first : SetTerm bound free) : SetFormula bound free :=
@@ -186,7 +184,7 @@ theorem unary_positive {T : SetTheory} (C : CertificateCore T)
     (pattern : Pattern) (scope raw index : Nat)
     (hIndex : index < scope) (hValue : raw = pattern.eval index 0) :
     Derives T [] (unaryGraph pattern (numₘ(scope)) (numₘ(raw) : Code)) := by
-  apply bounded_exists_intro _ _ (numₘ(index)) (numeral_mem_of_lt hSuccessor hIndex)
+  refine_balance [bounded_exists_intro, numeral_mem_of_lt]
   simp only [Formula.instantiateTop_equal, Term.instantiateTop_weakenBound,
     Pattern.term_instantiateTop]
   rw [hValue]

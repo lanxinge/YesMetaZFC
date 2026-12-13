@@ -194,7 +194,7 @@ theorem fe_pos_diag_extract_l (Z : M.Models ZFC) {ω P N Y E κ a J} (hω : M.Is
   obtain ⟨_, R, _, hR, retain, orth⟩ := fe_diag_union_l I z hω hP hN hC hb hκ ha hE (by
     intro e he i Q hiQ
     obtain ⟨_, _, _, _, h⟩ := row i Q hiQ
-    exact h e he)
+    balance [h])
   let ψ : BinarySchema 2 := {code := closedₛ (fe_inter_row_m (𝒞 := 𝒞)
     (.bound 3) (.bound 2) (.bound 1) .newest)}
   let η := (⟨fun _ => Y, fun _ => Y⟩ : Env M 1).push R
@@ -216,7 +216,7 @@ theorem fe_pos_diag_extract_l (Z : M.Models ZFC) {ω P N Y E κ a J} (hω : M.Is
     have fin := ZF.finite_subset_l I z (ZF.finite_union_l I z hω hT hF hU) hqu
     obtain ⟨b, hb, bound⟩ := (fe_fin_iff_bound_l I z hω ((hP Q).mp hQ)).mp fin
     obtain ⟨x, hx, hn⟩ := cof b hb
-    exact hn (bound x hx)
+    balance [hn, bound]
   have de i j A A' (hij : M.mem i j) (hiA : M.PairMember I i A S) (hjA' : M.PairMember I j A' S) :
       M.MemberSubset A' A := by
     obtain ⟨U, hu, hU⟩ := inter i A hiA

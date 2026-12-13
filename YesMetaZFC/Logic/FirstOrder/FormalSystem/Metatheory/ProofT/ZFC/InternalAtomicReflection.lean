@@ -54,8 +54,8 @@ theorem atomic_transport_derives {free : SetContext} (membership positive : Bool
   apply Derives.imp_intro
   let Γ : Context signature (.set :: .set :: free) :=
     [atomicPremise membership positive, atomicRight right, atomicLeft left]
-  have hLeft : Derives intrinsic_zfc_theory Γ (atomicLeft left) :=
-    Derives.assumption (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
+  have hLeft : Derives intrinsic_zfc_theory Γ (atomicLeft left) := by
+    balance [Derives.assumption, List.mem_cons_of_mem, List.mem_cons_self]
   have hRight : Derives intrinsic_zfc_theory Γ (atomicRight right) :=
     Derives.assumption (List.mem_cons_of_mem _ List.mem_cons_self)
   let firstBody : SetFormula [.set] (.set :: .set :: free) :=
@@ -139,7 +139,7 @@ theorem atomic_reflection (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     · intro h
       balance [transfer true, (equal h𝒩 hl.1 hf hs hFirst hSecond h)]
     · intro h
-      exact transfer false left right hl hr hf hs hFirst hSecond (unequal h𝒩 hl.1 hr.1 hf hs hFirst hSecond h)
+      balance [transfer false left, unequal, hl.1, hr.1]
   | true =>
     have hOrder := order h𝒩 hl.1 hr.1 hf hs hFirst hSecond
     exact ⟨fun h => transfer true left right hl hr hf hs hFirst hSecond (hOrder.1 h),

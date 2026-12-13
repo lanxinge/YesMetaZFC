@@ -84,12 +84,12 @@ theorem Ex_strength_d.map_l (hZF : M.Models ZF) {ω c d X R Y S j κ κ' L L' F 
   obtain_dep ⟨Q', _, hQQ⟩ := hj.1.1.2.2 Q hQ
   obtain_dep ⟨B', hB', hBB⟩ := hj.1.1.2.2 B hB
   obtain_dep ⟨e', _, hee⟩ := hj.1.1.2.2 e he
-  exact_pack ⟨hj.1.1.output_mem_of_pairMember (hj.omega_l I hZF hω hX hY hm hn hωX),
+  exact_pack ⟨by balance [hj.1.1.output_mem_of_pairMember, hj.omega_l] ,
     hj.1.1.output_mem_of_pairMember hκ, hj.1.1.output_mem_of_pairMember hL, hj.1.1.output_mem_of_pairMember hF,
-    hj.ordinal_l hZF hω hX hY hm hn hL ho, K', P', A', Q', B', e', hK', hP', hB',
+    by balance [hj.ordinal_l] , K', P', A', Q', B', e', hK', hP', hB',
     hj.sequences_l hZF hω hX hY hm hn theory hωX hκ hKK seq,
     hj.power_l hZF hω hX hY hm hn hκ hPP power,
-    collapse.map_l hZF hω hX hY hm hn hj theory hωX hκ hL hKK hPP hF hAA hQQ hBB hee,
+    by balance [collapse.map_l] ,
     (es_strength_map_l hZF hω hX hY hm hn hj hL hBB).mp strength⟩
 
 /-- 源内证书读取指定实际超幂的最大强度，不要求它在背景中不可达。 -/
@@ -389,6 +389,6 @@ theorem Er_exact_d.comp_l {X R N S C W D t s v U H L ρ : M.Domain}
   · obtain_dep ⟨x, hx, sub, missing⟩ := h.2.2
     exact ⟨x, hx, sub, fun F rep => by
       obtain_dep ⟨E, old⟩ := (read sub).mpr ⟨F, rep⟩
-      exact missing E old⟩
+      balance [missing]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

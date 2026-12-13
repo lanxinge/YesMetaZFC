@@ -200,7 +200,7 @@ theorem pc_rank_unique_l (hM : M.Models KPi) {h c x y : M.Domain}
     have hu := agree ha ha'; subst u'
     have hv := agree hb hb'; subst v'
     have hw := agree hd hd'; subst w'
-    exact rd_fun_unique_l hKP.1 hx hy
+    balance [rd_fun_unique_l hKP.1]
 
 theorem pc_eval_unique_l (hM : M.Models KPi) {c x y : M.Domain} (hx : Pc_eval_d c x) (hy : Pc_eval_d c y) : x = y :=
   hx.elim fun _ hx => pc_rank_unique_l hM hx hy

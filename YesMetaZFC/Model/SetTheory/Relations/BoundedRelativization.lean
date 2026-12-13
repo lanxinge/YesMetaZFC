@@ -60,7 +60,7 @@ theorem rr0_rel_delta_l {n d} (φ : Formula 1 n) (X R : Term d) (e : Fin n → T
     cases r <;> simp -implicitDefEqProofs [rr0_rel_m, Formula.forallMem, Definitional.Formula.FreeClosed, hX, hR, h0, h1]
   case neg φ ih => exact ih hφ X R e hX hR he
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
-    exact ⟨ih hφ.1 X R e hX hR he, jh hφ.2 X R e hX hR he⟩
+    exact ⟨by balance [ih hφ.1] , by balance [jh hφ.2]⟩
   case existsE φ ih | forallE φ ih =>
     exact ⟨⟨rfl, by simpa using hX⟩, ih hφ X.weaken R.weaken _ (by simpa using hX)
       (by simpa using hR) (Fin.cases rfl (fun i => by simpa using he i))⟩
@@ -81,9 +81,9 @@ theorem rr0_rel_sat_l {n d} (φ : Formula 1 n) (ρ : Env M d) (X R : Term d) (e 
       Formula.satisfies_imp_iff,rd_entry0_sat_l kp.1,Formula.satisfies_orderedPairMem_iff I]; rfl)
   | neg _ ih => exact not_congr (ih ..)
   | conj _ _ ih jh => exact and_congr (ih ..) (jh ..)
-  | disj _ _ ih jh => exact or_congr (ih ..) (jh ..)
-  | imp _ _ ih jh => exact imp_congr (ih ..) (jh ..)
-  | iff _ _ ih jh => exact iff_congr (ih ..) (jh ..)
+  | disj _ _ ih jh => balance [or_congr, ih, jh]
+  | imp _ _ ih jh => balance [imp_congr, ih, jh]
+  | iff _ _ ih jh => balance [iff_congr, ih, jh]
   | existsE _ ih =>
     simp only [rr0_rel_m,rr_rel_m,Formula.satisfies_existsMem_iff]
     exact exists_congr fun x => and_congr_right fun _ => ih (ρ.push x) ..

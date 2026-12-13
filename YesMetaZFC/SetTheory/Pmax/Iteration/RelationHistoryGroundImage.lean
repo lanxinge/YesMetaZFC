@@ -132,7 +132,7 @@ theorem il_iteration_image_l {ω α T Q G z κ J H c X R : M.Domain}
     obtain_dep ⟨i₀,a₀,A₀,U₀,ia₀,ma,rfl,rfl,rfl,rfl⟩ := row ia src'
     obtain_dep ⟨j₀,b₀,B₀,V₀,jb₀,mb,rfl,rfl,rfl,rfl⟩ := row jb dst'
     obtain ⟨g,ig,rfl⟩ := oldLeg ij
-    exact image_smap_l e ei ef Z W hw hw' ma mb (diag.elementary i₀ j₀ g a₀ A₀ U₀ b₀ B₀ V₀ ig ia₀ jb₀ ma mb))
+    balance [image_smap_l, diag.elementary])
   let σ : Env M 3 := ⟨fun k => [α,Q,G].get k,fun _ => α⟩
   have limit' := (il_input_limits0_iff_l W).mp
     ((il_input_limits0_sat_l W.1 L (image_env_l e σ) (.bound 0) (.bound 1) (.bound 2)).mp
@@ -190,10 +190,10 @@ theorem il_bad_window_image_l {ω α z κ J i η c X R : M.Domain}
   refine_pack ⟨e T,e Q,e G,e H,e b,e B,e S,e j,e y,e f,d,lin,(image_member_l e ei ef).mpr zα,?_,
     (entry z c Q).mp root,succ,lim,image_successor_l (hEN := W.1) e ei ef Z.1 end',
     ⟨e p,image_kpair_l e ef pr,(entry p j G).mp pj⟩,(entry i b Q).mp last,
-    image_smdl_l e ei ef K L model,(entry η y j).mp ηy,down'⟩
+    by balance [image_smdl_l] ,(entry η y j).mp ηy,down'⟩
   intro x hx
   obtain_dep ⟨a,ha,_⟩ := (ef z x).mp hx
-  exact empty a ha
+  balance [empty]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_RelationHistoryGroundImage

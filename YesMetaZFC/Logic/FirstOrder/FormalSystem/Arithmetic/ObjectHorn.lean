@@ -66,11 +66,11 @@ theorem Expr.variable_le {n : Nat} (expr : Expr n) (env : Fin n → Nat)
     cases h with
     | head => exact Nat.le_refl _
     | tail _ h => cases h
-  | succ body ih => exact Nat.le_trans (ih h) (Nat.le_succ _)
+  | succ body ih => balance [Nat.le_trans, ih, Nat.le_succ]
   | pair left right ihLeft ihRight =>
     cases append_cases left.variables right.variables h with
-    | inl h => exact Nat.le_trans (ihLeft h) (ProofCode.left_le_godel_pair_value _ _)
-    | inr h => exact Nat.le_trans (ihRight h) (ProofCode.right_le_godel_pair_value _ _)
+    | inl h => balance [Nat.le_trans, ihLeft, ProofCode.left_le_godel_pair_value]
+    | inr h => balance [Nat.le_trans, ihRight, ProofCode.right_le_godel_pair_value]
 
 @[simp] theorem Expr.term_substituteMapped {n : Nat} (expr : Expr n)
     {sb sf tb tf : SetContext} (env : Fin n → SetTerm sb sf)
@@ -101,10 +101,9 @@ theorem Expr.evaluate {T : SetTheory} (C : CertificateCore T)
     Derives T [] ((expr.term (fun index => numₘ(env index)) : Code) ≐ₘ numₘ(expr.eval env)) := by
   induction expr with
   | literal _ | var _ => exact Metatheory.Derives.equality_refl _
-  | succ body ih => exact successor_term_congr_of_equality _ _ ih
+  | succ body ih => balance [successor_term_congr_of_equality]
   | pair left right ihLeft ihRight =>
-      exact Metatheory.Derives.equality_trans
-        (IntrinsicPairing.pair_congr_of_equalities _ _ _ _ ihLeft ihRight) (C.pair_value _ _)
+      balance [Metatheory.Derives.equality_trans, IntrinsicPairing.pair_congr_of_equalities, C.pair_value]
 
 noncomputable def allOf {bound free : SetContext} : List (SetFormula bound free) → SetFormula bound free
   | [] => .truth
@@ -163,7 +162,7 @@ theorem quantify_delta0 {free : SetContext} (count : Nat) (bound : SetOpenTerm f
     Formula.IsDelta0 set_levy_bound (quantify count bound body) := by
   induction count with
   | zero => exact h
-  | succ n ih => exact ih _ (Formula.IsDelta0.bounded_exists _ h)
+  | succ n ih => balance [ih, Formula.IsDelta0.bounded_exists]
 
 structure Rule where
   arity : Nat

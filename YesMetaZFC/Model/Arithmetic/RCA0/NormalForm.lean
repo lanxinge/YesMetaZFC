@@ -51,7 +51,7 @@ theorem collect_iff_m (φ : Matrix_m Δ) : (collect_m φ).TrueIn L ↔ ∀ (η :
     · exact fun _ => rfl
     · intro s i; cases i <;> rfl
   rw [← e]
-  exact (eval η _).mpr (h η _)
+  balance [Iff.mpr, eval, h]
 
 private theorem cap_sat_m (φ : Matrix_m Δ) (η : Env L [] Δ) (K n : D) :
     (cap_m φ).satisfies ((η.pushFree K).pushFree n) ↔ ∃ b : D, ∀ i : D, Z2.lt_l i n → Z2.lt_l i K →

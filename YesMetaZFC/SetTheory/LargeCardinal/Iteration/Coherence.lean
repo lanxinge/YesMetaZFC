@@ -38,7 +38,7 @@ theorem Pn_agree_d.trans_l {X Y π N Z σ D P τ ρ φ μ ψ : M.Domain}
       (ca : Vr_d A L C) (cb : Vr_d B L C) (hW : M.mem W A) (wa : Vr_d A α W) :
       M.mem W B ∧ Vr_d B α W ∧ M.MemberSubset W C := by
     obtain ⟨hw, rank⟩ := ca.rank_l hZF hA hC limit (ca.ordinal_subset_l hZF hA hC α hα) hW wa
-    exact ⟨hB C hC' W hw, cb.of_rank_l hB hC' hw rank, (ca.transitive_l hA hC) W hw⟩
+    exact ⟨hB C hC' W hw, by balance [cb.of_rank_l] , (ca.transitive_l hA hC) W hw⟩
   obtain_dep ⟨W, wx, wn, xw, nw, maps⟩ := a.source_rank
   obtain_dep ⟨U, un, ud, nu, du, maps'⟩ := b.source_rank
   obtain_dep ⟨wd, dw, wu⟩ := transfer a.source_right b.source_right b.source_limit hρ un ud nu du wn nw

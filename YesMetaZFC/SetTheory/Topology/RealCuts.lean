@@ -59,7 +59,7 @@ theorem rd_cut_rational_l (h : M.Models ZF) {ω z o Q q : M.Domain}
     ⟨q,qq,fun qr => rd_dy_irrefl_l I w d qq ((read q).mp qr).2⟩,?_,?_⟩,read⟩
   · intro p pq x xr px
     obtain ⟨xq,xlt⟩ := (read x).mp xr
-    exact (read p).mpr ⟨pq,rd_dy_trans_l I w h.1 d pq xq qq px xlt⟩
+    exact (read p).mpr ⟨pq,by balance [rd_dy_trans_l, h.1]⟩
   · intro p pr
     obtain ⟨pq,plt⟩ := (read p).mp pr
     exact (rd_dy_dense_l I h hω d pq qq plt).imp fun s hs => ⟨(read s).mpr ⟨hs.1,hs.2.2⟩,hs.2.1⟩
@@ -113,8 +113,8 @@ theorem rd_real_line_l (h : M.Models ZF) {ω z o Q : M.Domain}
         ∀ r, Rd_below_d I z Q r t → Rd_below_d I z Q r b ∧ Rd_below_d I z Q r d₀ := by
       rcases rd_dy_cmp_l I h w d bq dq with e | lt | gt
       · exact ⟨b,bq,yb,fun r rb => ⟨rb,e ▸ rb⟩⟩
-      · exact ⟨b,bq,yb,fun r rb => ⟨rb,rd_below_mono_l I h.1 w d bq dq lt rb⟩⟩
-      · exact ⟨d₀,dq,yd,fun r rd => ⟨rd_below_mono_l I h.1 w d dq bq gt rd,rd⟩⟩
+      · exact ⟨b,bq,yb,fun r rb => ⟨rb,by balance [rd_below_mono_l, h.1]⟩⟩
+      · exact ⟨d₀,dq,yd,fun r rd => ⟨by balance [rd_below_mono_l, h.1] ,rd⟩⟩
     exact ⟨l,t,lq,tq,ly,yt,fun r rr lr rt =>
       (ww r).mpr ⟨u r rr (low r rr lr).1 (high r rt).1,v r rr (low r rr lr).2 (high r rt).2⟩⟩
   · intro D ds

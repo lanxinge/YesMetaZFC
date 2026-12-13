@@ -432,13 +432,13 @@ theorem monotone_exponent_of_nonempty {ℳ : Structure.{u}} (hZF : ℳ.Models Se
           ⟨input, hInput⟩
         rcases hSetFunction.2.2 input hInput with
           ⟨output, hOutput, _⟩
-        exact hFirstBaseEmpty output hOutput
+        balance [hFirstBaseEmpty]
       let emptyEnv : Env ℳ 0 := {
         bound := Fin.elim0
         free := fun _ => Classical.choice ℳ.nonempty
       }
-      apply ZF.exists_setInjectionFromTo_of_denote
-          hZF 𝕀 Definitional.Project.BinarySchema.identityValue emptyEnv
+      refine_balance [ZF.exists_setInjectionFromTo_of_denote,
+        Definitional.Project.BinarySchema.identityValue]
       · intro input hInput
         exact False.elim <| hFirstSpaceEmpty input hInput
       · intro input hInput
@@ -477,7 +477,7 @@ theorem zero_exponent {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     intro value hValue
     rcases hExponentMap.1.1.2.2 value hValue with
       ⟨image, hImage, _⟩
-    exact hZeroSet image hImage
+    balance [hZeroSet]
   have hSpaceToOneSet :=
     ZF.equinumerous_functionSpaceFromEmpty
       hZF 𝕀 hSpace hExponentSetEmpty hOneSet

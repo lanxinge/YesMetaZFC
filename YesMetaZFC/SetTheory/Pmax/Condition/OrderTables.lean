@@ -117,7 +117,7 @@ private theorem co_tail_rows_l {ω α T N G l J c E R : M.Domain}
     obtain_dep ⟨d,X,R,id,sm⟩ := diag.model_l Z iα
     have il : Rd_entry_d i l T := by
       rcases (hα i).mp iα with lt | eq
-      · exact linear i l hα.predecessor_mem lt
+      · balance [linear, hα.predecessor_mem]
       · exact (Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l hα.predecessor_mem
     obtain_dep ⟨f,hf⟩ := diag.map_l Z il
     obtain_dep ⟨p,ip,pf⟩ := (read i d f).mpr ⟨iα,id,hf⟩
@@ -262,7 +262,7 @@ theorem co_strength_filter_table_inside_l {ω α T N G l b W S J A Θ z c X R κ
     have cut x (xΘ : M.mem x Θ) : M.mem x a ↔ Rd_entry_d t x A := by
       constructor
       · intro xa
-        exact (images t x).mpr ⟨tα,r,x,rt,fixed t l r a x rt af xa⟩
+        exact (images t x).mpr ⟨tα,r,x,rt,by balance [fixed]⟩
       · intro ta
         obtain_dep ⟨_,g,y,hg,yx⟩ := (images t x).mp ta
         have yx : Rd_entry_d y x r := (diag.map_unique_l Z hg rt) ▸ yx

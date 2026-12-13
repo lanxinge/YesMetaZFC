@@ -65,7 +65,7 @@ theorem Dj_history_d.generator_range_l (Z : M.Models ZF)
   obtain ⟨finite,mem⟩ := f₀.finite_image_l Z hw src.2 dst.2 tx ty (ja_value_closed_l Kp os hY).1 nt pq fin
   have ord' y (hy : M.mem y q) : M.IsOrdinal y := by
     obtain_dep ⟨x,hx,xy⟩ := (mem y).mp hy
-    exact (f₀.ordinal_l k src.2 dst.2 tx ty xy).mp (ord x hx)
+    balance [Iff.mp, f₀.ordinal_l, src.2, dst.2, ord]
   exact ⟨q,A,β,J,T,H,F,h.fixed_l Z ij si.1 rh,pq,finite,ord',dst.1,oβ,hJ,hT,hH,ran,eq ▸ iso,inv⟩
 
 end YesMetaZFC.SetTheory.InnerModel

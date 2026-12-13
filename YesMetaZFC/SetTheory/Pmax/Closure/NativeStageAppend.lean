@@ -135,7 +135,7 @@ theorem cl_native_run_append_l {ω Ω z E α T Qs Gs H As L P β b F' N' J' V C 
     obtain_dep ⟨Q,G,r,_,v,iq₀,ig₀,ir,tag,ia,dst,_,_,qr,_,_⟩ := cols i Q' G' iq ig
     rcases (lr t s f).mp tf with tf | ⟨hs,⟨ht,eq⟩ | tf₀⟩
     · obtain_dep ⟨ht,hs⟩ := bound ord ld tf
-      exact carrier i Q t s f c X R d Y S iq₀ tf ((keep ht (qr t c)).mp tc) ((keep hs (qr s d)).mp sd) sx sy
+      balance [carrier, Iff.mp, keep, qr]
     · subst t s f
       have ac : Rd_entry_d α (v 0) Q' := (qr α (v 0)).mpr (.inr ⟨rfl,rfl⟩)
       obtain_dep ⟨_,ex,_⟩ := map_entry iq tc ac sx dst

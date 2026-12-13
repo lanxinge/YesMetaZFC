@@ -157,7 +157,7 @@ theorem Ag_game_d.image_l {ω X Q T D P A F R : M.Domain}
     (game : Ag_game_d hM ω X Q T D P A F R) (hw : M.IsOmega ω) (hw' : N.IsOmega (j ω)) :
     Ag_game_d hN (j ω) (j X) (j Q) (j T) (j D) (j P) (j A) (j F) (j R) := by
   refine_pack ⟨?_,(image_member_l j inj full).mpr game.full,image_product_l j inj full game.pair,
-    ?_,image_fseq_l hM hN j inj full hw hw' game.space,?_⟩
+    ?_,by balance [image_fseq_l, game.space] ,?_⟩
   · intro E hE
     obtain ⟨D,hD,rfl⟩ := (full _ E).mp hE
     balance [image_global_dense_l, game.dense, hN.1]
@@ -179,12 +179,12 @@ theorem Ag_game_d.image_l {ω X Q T D P A F R : M.Domain}
       obtain ⟨h,hh,rfl⟩ := (full R s).mp hs
       obtain_dep ⟨hf,legal⟩ := (game.legal h).mp hh
       obtain_dep ⟨_,_,fn⟩ := (game.space h).mp hf
-      exact ⟨(image_member_l j inj full).mpr hf,(ag_pos_image_l hM hN j inj full hw fn.1.1).mp legal⟩
+      exact ⟨(image_member_l j inj full).mpr hf,by balance [Iff.mp, ag_pos_image_l, fn.1.1]⟩
     · rintro ⟨hf,legal⟩
       obtain ⟨h,hf₀,rfl⟩ := (full F s).mp hf
       obtain_dep ⟨_,_,fn⟩ := (game.space h).mp hf₀
-      exact (image_member_l j inj full).mpr ((game.legal h).mpr
-        ⟨hf₀,(ag_pos_image_l hM hN j inj full hw fn.1.1).mpr legal⟩)
+      balance [Iff.mpr, image_member_l,
+        ((game.legal h).mpr ⟨hf₀,(ag_pos_image_l hM hN j inj full hw fn.1.1).mpr legal⟩)]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -362,7 +362,7 @@ theorem Ag_game_d.enumeration_strategy_l {ω X Q T D P A F R e : M.Domain}
       obtain_dep ⟨_,_,_,_,_,_,_,_,kd⟩ := (sat h d).mp hd
       exact (game.alphabet d).mpr (Or.inr (ef.bound_l kd).2))
   have read h d := (graph h d).trans (and_congr_right fun _ => sat h d)
-  refine ⟨τ,⟨⟨O,own,fn0_of_function_l (ZF.modelsKP hZF) fn⟩,?_⟩,?_⟩
+  refine ⟨τ,⟨⟨O,own,by balance [fn0_of_function_l]⟩,?_⟩,?_⟩
   · intro h d hd
     obtain_dep ⟨ho,n,k,j,hn,fh,hk,add,succ,kd⟩ := (read h d).mp hd
     obtain_dep ⟨hr,n',_,fh',odd⟩ := (own h).mp ho
@@ -464,7 +464,7 @@ theorem Ag_game_d.coordinates_l {ω X Q T D P A F R f : M.Domain}
       exact (game.pair a).mpr ⟨x,hx,p,hp,pair⟩)
   obtain_dep ⟨x,q,fx,fq,coords⟩ := ZF.function_coords_l I hZF fg
     (fun a ha => ((game.pair a).mp ha).elim fun x h => h.2.elim fun p hp => ⟨x,p,h.1,hp.1,hp.2⟩)
-  exact ⟨x,q,fn0_of_function_l (ZF.modelsKP hZF) fx,fn0_of_function_l (ZF.modelsKP hZF) fq,
+  exact ⟨x,q,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
     fun k n a y p hk add na pair => coords k a y p ((graph k a).mpr ⟨hk,(sat k a).mpr ⟨n,add,na⟩⟩) pair⟩
 
 /-- 任一指定轮的两个坐标来自该轮实际偶数落子。 -/
@@ -520,7 +520,7 @@ theorem Ag_game_d.round_l (game : Ag_game_d hZF ω X Q T D P A F R) (hw : M.IsOm
   subst r'
   obtain_dep ⟨E,_,mE⟩ := ff.2.1 m hm
   have result := hit m E sm mE
-  exact_pack ⟨n,m,E,add,sn,mE,result.1,result.2 n a y p sn na pair⟩
+  exact_pack ⟨n,m,E,add,sn,mE,result.1,by balance [result.2]⟩
 
 theorem Ag_game_d.chain_meets_l {e : M.Domain}
     (game : Ag_game_d hZF ω X Q T D P A F R) (hw : M.IsOmega ω)

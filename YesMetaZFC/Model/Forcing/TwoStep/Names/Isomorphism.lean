@@ -75,7 +75,7 @@ theorem two_step_iso_l (hb : U b) : ∃ e : (F).Domain → (N).Domain,
       obtain_dep ⟨s, c, hsc, hc, hsw⟩ := (curry_value_mem_l O hZF hU K hH h hv).mp hw
       obtain_dep ⟨d, hd⟩ := name_value_l (R := S) (z := C) (U := V) (name_entry_l M (qval_name_l ht) hsc).1
       exact ⟨d, (qval_mem_l L hZF hV ht).mpr ⟨s, c, hsc, hc, hd⟩,
-        curry_value_unique_l hZF (val d s hd) hsw⟩
+        by balance [curry_value_unique_l, val]⟩
     · rintro ⟨d, hd, heq⟩
       obtain_dep ⟨s, c, hsc, hc, hsd⟩ := (qval_mem_l L hZF hV ht).mp hd
       exact (curry_value_mem_l O hZF hU K hH h hv).mpr ⟨s, c, hsc, hc, heq ▸ val d s hsd⟩
@@ -91,8 +91,7 @@ theorem two_step_iso_l (hb : U b) : ∃ e : (F).Domain → (N).Domain,
     obtain_dep ⟨x, _, hxa⟩ := value_name_l a
     obtain_dep ⟨f, hf⟩ := flat_exists_l M hZF B R z C x
     obtain_dep ⟨v, hfv⟩ := name_value_l (R := S) (z := C) (U := V) (flat_name_l M hZF hf)
-    exact ⟨v, curry_value_unique_l hZF (val v f hfv)
-      (flat_value_l O hZF hU h L hb hA hT hJ K hH hf hxa haw)⟩
+    exact ⟨v, by balance [curry_value_unique_l, val, flat_value_l]⟩
   refine ⟨e, val, fun a d => ?_, inj, surj⟩
   constructor
   · intro had

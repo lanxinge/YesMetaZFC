@@ -42,7 +42,7 @@ private theorem omega_nonempty_of_numeral_member
         (Γ := Γ)
         (numₘ(number) : SetOpenTerm free)
         (ωₘ : SetOpenTerm free))
-  exact FirstOrder.Derives.imp_elim hImp hNumber
+  balance [FirstOrder.Derives.imp_elim]
 
 private theorem nat_sequence_code_step_condition_instantiateTop
     {free : SetContext}
@@ -84,7 +84,7 @@ private theorem standard_nat_sequence_space
       S elements ωₘ hLengthOmega hOmegaNonempty (by
         intro element hElement
         rcases List.mem_map.mp hElement with ⟨number, _, rfl⟩
-        exact hNumeralOmega number)
+        balance [hNumeralOmega])
   simpa [elements, nat_sequence_graph_term, standard_sequence] using hSpace
 
 private theorem standard_nat_sequence_value
@@ -219,8 +219,7 @@ theorem nat_sequence_code_condition_intro_standard
     exact FirstOrder.Derives.context_weaken (Γ := []) (by simp)
       (numeral_mem_of_lt R.toArithmeticSupport.contains_successor
         (mem_lt_nat_sequence_code_value hNumber))
-  have hTraceSpace : Γ ⊢ₘ[T] trace ∈ₘ seq_spaceₘ(ωₘ) := by
-    balance [standard_nat_sequence_space, nat_sequence_code_trace]
+  have hTraceSpace : Γ ⊢ₘ[T] trace ∈ₘ seq_spaceₘ(ωₘ) := by balance [standard_nat_sequence_space]
   have hTraceDomain : Γ ⊢ₘ[T]
       domₘ(trace) ≐ₘ Sₘ(domₘ(sequence)) :=
     standard_sequence_trace_domain R.toFiniteSequenceGraphSupport

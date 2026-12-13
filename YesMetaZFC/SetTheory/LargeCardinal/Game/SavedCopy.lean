@@ -260,17 +260,13 @@ theorem Tg_continue_raw_d.saved_copy_l
   -- 先指定最终见证，再在确定的两步复制命题中核验应用，避免重推完整结论类型。
   refine_pack ⟨Xc,Kc,jc,Lc,Fc,e₁,Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₁,N₁,S₁,j₁,q₁,p₁,D₁,t₁,
     (η₁.bound 0).val,ηP,CP,savedP.context,nc₁,ρ₁,θ₁,recordPoints,?_⟩
-  exact factory.copy_history_l hZFC mx mn hN vn wn (ν.bound 1).val Lc Fc βc Xc Kc jc
-    (ν.bound 2).val Rc A₁ Q₁ B₁ e₁ pool₁ domain₁ ft₁.1.1.1 present₁ nn sourcec rankc
-    height locc strongc cardc root tree hist hnω hm qi qn origin ai an lf levels
-    bound above iV hWA rA rB same.limit square image small (saved.control_l I hZF.1 code)
-    (oldLinks 2) omegaOld right currentOrigin numbers ic id current nd ν ι seed issued treeName hwν rfl
-    linksν arity hτL heightN layerN rankN limitN lowerN omegaN lettersN baseCurrent baseOld
-    ε reply replyω replyNum replyLt replyMem empty savedP.context iwP iηP iCP nc₁ ρ₁ θ₁
-    round₁ subtype₁ compiled₁ prior₁ programs (recordPoints 15) oldTree
-    s_old t_old k_old play short size labels
-    (Fin.cases ⟨v 40,oldPoints 0,recordPoints 40⟩
-      (Fin.cases ⟨v 41,oldPoints 1,recordPoints 41⟩ (fun j => Fin.elim0 j))) pointsν
+  refine_balance [Er_rank_cut_at_d.copy_history_l hZFC mx mn hN vn wn (ν.bound 1).val Lc Fc βc Xc Kc jc
+    (ν.bound 2).val Rc factory A₁ Q₁ B₁ e₁ pool₁ domain₁ ft₁.1.1.1 present₁
+    (hη := same.limit) (record := saved.control_l I hZF.1 code) (candidate := oldLinks 2)
+    (seed_height := rfl) (ε₀ := ε) (restored := savedP.context)
+    (old_height := recordPoints 15) (s_old := s_old) (t_old := t_old) (k_old := k_old)]
+  exact Fin.cases ⟨v 40,oldPoints 0,recordPoints 40⟩
+    (Fin.cases ⟨v 41,oldPoints 1,recordPoints 41⟩ (fun j => Fin.elim0 j))
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -541,8 +537,7 @@ theorem Tg_saved_d.prepare_l
     obtain_dep ⟨g,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hx J ord fn onto
     apply (rf_small_native_l I mx.2.1 b₀).mpr
     simp only [sc_small_m, Formula.satisfies_exists_iff]
-    exact ⟨μ,g,(sc_index_sat_l (ZF.modelsKP hx) _ (.bound 1) (.bound 2) .newest).mpr
-      (Sc_index_d.of_injection_l (ZF.modelsKP hx) ord inj)⟩
+    exact ⟨μ,g,by balance [Iff.mpr, sc_index_sat_l, Sc_index_d.of_injection_l]⟩
   let wn : Nn.Domain := ⟨w',current.omega_mem⟩
   have hwν : (ν.bound 0).val = wn := Subtype.ext
     ((congrArg (fun x => x.val.val) (oldEq 0)).trans hwθ)
@@ -625,7 +620,7 @@ theorem Tg_saved_d.prepare_l
       (Fin.cases ((graph _ _).mpr il) (fun j => Fin.elim0 j))), labels₁, first₁, last₁,
     ε₁, reply, fun j => (graph _ _).mpr (replyPoints j), rw₀, rn₀, rl₀, rh₀, re₀,
     ν,seedν,resultν,oldEq,typeEq,arity,newEq,labelsSub,congrArg (fun x => x.val.val) boundEq,candidateLower,
-    αc,βc,cutHeight,cutLayer,memberν,cutLimit,cutRank,least _ limitν lowerν,raw,
+    αc,βc,cutHeight,cutLayer,memberν,cutLimit,cutRank,by balance [least] ,raw,
     finish⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

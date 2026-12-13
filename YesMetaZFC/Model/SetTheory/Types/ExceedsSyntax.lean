@@ -38,7 +38,7 @@ theorem tp_extend_l {n m ψ : M.Domain} (included : M.MemberSubset n m)
       · exact ⟨i,(sat i i).mpr (Or.inr ⟨hi,rfl⟩)⟩)
     (fun i _ x y hx hy => by
       rcases (sat i x).mp hx with hx | ⟨hi,ex⟩ <;> rcases (sat i y).mp hy with hy | ⟨hj,ey⟩
-      · exact bij.1.1.1.2 i x y hx hy
+      · balance [bij.1.1.1.2]
       · exact (hj (bij.1.1.input_mem_of_pairMember hx)).elim
       · exact (hi (bij.1.1.input_mem_of_pairMember hy)).elim
       · exact ex.trans ey.symm)
@@ -255,7 +255,7 @@ theorem tx_exceeds_sat_l {d} (ρ : Env M d) (ω δ κ n U D u τ m V W w : Term 
       (ω.eval ρ) (δ.eval ρ) (κ.eval ρ) (n.eval ρ) (U.eval ρ) (D.eval ρ) (u.eval ρ)
       (τ.eval ρ) (m.eval ρ) (V.eval ρ) (W.eval ρ) (w.eval ρ) := by
   rw [tx_exceeds_m, Formula.satisfies_bind]
-  exact tx_exceeds0_formula_l hZF _
+  balance [tx_exceeds0_formula_l]
 
 
 end YesMetaZFC.SetTheory.Internal

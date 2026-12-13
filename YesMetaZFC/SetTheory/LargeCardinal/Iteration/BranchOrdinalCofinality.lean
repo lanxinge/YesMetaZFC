@@ -37,7 +37,7 @@ theorem It_active_d.ordinal_cofinal_l {ω c d b j p κ ℓ F X R Y S N T K K' : 
     constant rep hB hn ha space bounded value
   have yB' := ((mt.2 y B').mp rel).2.2
   have rank' := (map.hierarchy_l Z source.omega source.transitive tr my mt αβ BB').mp rank
-  exact_pack ⟨α,β,hα,rank.ordinal_l hB,αβ,rank'.ordinal_height_l Z tr hB' ord yB'⟩
+  exact_pack ⟨α,β,hα,rank.ordinal_l hB,αβ,by balance [rank'.ordinal_height_l]⟩
 
 set_predicate It_ord_cofinal_d / it_ord_cofinal_m (Q i j f) in M using Z.1 :=
   ⟪∀ c d X R Y S, rd_entry0_sat_l(i,c,Q) → rd_entry0_sat_l(j,d,Q) →

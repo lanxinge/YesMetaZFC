@@ -66,7 +66,7 @@ theorem sv_max_rank_l (a : (N).Domain) : Sv_max_d a ↔ a.val = ν := by
   · intro eq
     have av : a = v := Subtype.ext eq
     subst a
-    exact ⟨rt_ordinal_l trans (Nonempty.intro (Subtype.mk ω hωY)) v ho, fun b hb x hx => bound b hb x.val hx⟩
+    exact ⟨by balance [rt_ordinal_l] , fun b hb x hx => bound b hb x.val hx⟩
 
 include hω
 

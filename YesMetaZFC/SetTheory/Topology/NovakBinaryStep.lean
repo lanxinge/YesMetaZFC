@@ -131,7 +131,7 @@ theorem nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
           · have eq := h.1.eq_of_same_members k n ke
             subst k
             exact vf.1.2 n a x va vx ▸ wa
-        exact ⟨transfer tf st su ta ub, transfer uf su st ub ta⟩)⟩
+        exact ⟨by balance [transfer] , by balance [transfer]⟩)⟩
   refine ⟨j, L, F, ij, jl, inj, fun t C tc => ?_, fun s B t C sb tc st => ?_⟩
   · obtain ⟨_, _, _, _, _, _, _, cb⟩ := decode ((edge t C).mp tc).2
     exact cb.2

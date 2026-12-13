@@ -42,12 +42,12 @@ theorem injective_m {m n : Nat} (h : value_l (ℳ := ℳ) m = value_l n) : m = n
 
 theorem add_m (m n : Nat) : add_l (value_l (ℳ := ℳ) m) (value_l n) = value_l (m + n) := by
   induction n with
-  | zero => exact Q.add_zero_m hQ _
+  | zero => balance [Q.add_zero_m]
   | succ n ih => exact (Q.add_succ_m hQ _ _).trans (congrArg succ_l ih)
 
 theorem mul_m (m n : Nat) : mul_l (value_l (ℳ := ℳ) m) (value_l n) = value_l (m * n) := by
   induction n with
-  | zero => exact Q.mul_zero_m hQ _
+  | zero => balance [Q.mul_zero_m]
   | succ n ih =>
     exact (Q.mul_succ_m hQ _ _).trans
       ((congrArg (fun x => add_l x (value_l m)) ih).trans (add_m hQ _ _))

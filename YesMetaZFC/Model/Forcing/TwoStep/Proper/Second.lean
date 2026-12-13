@@ -172,8 +172,7 @@ theorem two_step_master_second_l {ω χ H c J d N K v q t μ} (hω : M.IsOmega �
       ⟨O, ⟨hω, hχ, hωχ, hH, ⟨hSub.source, hJ⟩, hSub, hElem, hB, hR, hz, hC, hS⟩, h, L, hT, hvq, hm, hμ⟩)
   obtain_dep ⟨O', ⟨hω', hχ', hωχ', hH', hM', hSub', hElem', hB', hR', hz', hC', hS'⟩,
     h', L', hT', hvq', hm', hμ'⟩ := (raw X hX η).mp hp
-  exact (result X hX.1 η).mpr (countable_second_l O' hX e he hω' hχ' hωχ' hH' hM'.2
-    hSub' hElem' hB' hR' hz' hC' hS' h' L' hT' hvq' hm' hμ')
+  balance [Iff.mpr, result, hX.1, countable_second_l, hM'.2]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Second

@@ -159,7 +159,7 @@ theorem dj_core_zf_l (hw : M.IsOmega ω) : N.Models ZF := by
   have ta := lift a ((ins a).mpr (.inl ((pair a).mpr (.inl rfl)))) ha
   have tb := lift b ((ins b).mpr (.inl ((pair b).mpr (.inr rfl)))) hb
   have tc' := lift c ((ins c).mpr (.inr rfl)) hc
-  exact ⟨r, A, h, T, tc, Relative.la_closed_l T K₀ g ta tb tc' val⟩
+  exact ⟨r, A, h, T, tc, by balance [Relative.la_closed_l, K₀]⟩
 
 end
 

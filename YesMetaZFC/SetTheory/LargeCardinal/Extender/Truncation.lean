@@ -97,7 +97,7 @@ theorem es_normal_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F : M.Domain}
     (hSY b ((hS b).mpr ⟨m, hm, hb⟩)) (fn0_of_function_l (ZF.modelsKP hZF) hb)
   have hbB := (transfer.mp (fun s hs => (spec s).trans ⟨And.right, fun hh => ⟨hs, hh⟩⟩) b hbH).mpr
     ⟨a, haA, hab, β, hβk, haβ, endb.last_value⟩
-  exact_pack ⟨m, b, V, β, B, hm, endb.length_successor, fn0_of_function_l (ZF.modelsKP hZF) hb,
+  exact_pack ⟨m, b, V, β, B, hm, endb.length_successor, by balance [fn0_of_function_l] ,
     hab, endb.last_value, hβα, hbV, (hv B).mpr ⟨fun s hs => ((spec s).mp hs).1, B', hjB, hbB⟩,
     fun s hs => ((spec s).mp hs).2⟩
 
@@ -173,7 +173,7 @@ theorem ed_bounded_function_fixed_l {n f : M.Domain} (hn : M.mem n κ) (hf : Fn0
   have hg := (spred_function_l I hZF hω h ht hY (hc.fixed n hn) hc.image hjf).mp hf
   have eq := (hf.mono_target_l hκk).ext_l hZF.1 hg fun i hi => by
     obtain_dep ⟨x, hx, hix⟩ := hf.2.1 i hi
-    exact ⟨x, hix, (spred_entry_l I hZF hω h ht hY (hc.fixed i (hc.ordinal.transitive n hn i hi)) (hc.fixed x hx) hjf).mp hix⟩
+    exact ⟨x, hix, by balance [Iff.mp, spred_entry_l, hc.fixed, hc.ordinal.transitive]⟩
   exact eq.symm ▸ hjf
 
 theorem es_atoms_l (hL : M.MemberSubset L k)
@@ -325,7 +325,7 @@ theorem ex_bp_exists_l (hZF : M.Models ZF) (κ n i A : M.Domain) : ∃ B, Ex_bp_
   let φ : UnarySchema 4 := { code := closedₛ .existsE (ex_bp_at_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   obtain_dep ⟨B, hb⟩ := ZF.separation_exists_d hZF φ ρ D
   refine ⟨B, fun s => (hb s).trans (and_congr ?_ ?_)⟩
-  · exact (hD s).trans ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩
+  · exact (hD s).trans ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩
   · simp only [schema_read, φ, Formula.satisfies_exists_iff, ex_bp_at_sat_l hZF.1]; rfl
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -403,11 +403,11 @@ theorem ex_bounded_projection_l (hZF : M.Models ZF) {ω κ L F S n m i A B A' B'
       have eq := ex_append_unique_l hZF.1 hsucc (hBt t ht) ((hD' s).mp (hV.1.1 T hTV s hs))
         (hA u huA) hts htu hnx hnu
       exact eq.symm ▸ huA
-    have hbA := (heA b).mpr ⟨(hS b).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) hb⟩, V, T, hbV, hTV, sub⟩
+    have hbA := (heA b).mpr ⟨(hS b).mpr ⟨m, hm, by balance [fn0_function_l]⟩, V, T, hbV, hTV, sub⟩
     exact_pack ⟨ha, β, (hb.bound_l hnβ).2, b, hbA, hab, hnβ, α, hα, hiα, hβα⟩
   · rintro ⟨ha, β, hβ, b, hbA, hab, hnβ, α, hα, hiα, hβα⟩
     have hb := ex_value_type_l hZF.1 hF hA heA b hbA
-    have haS := (hS a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ha⟩
+    have haS := (hS a).mpr ⟨n, hn, by balance [fn0_function_l]⟩
     have hbS := ((heA b).mp hbA).1
     obtain_dep ⟨U, haU⟩ := hF.total n a hn ha
     obtain_dep ⟨V, hbV⟩ := hF.total m b hm hb
@@ -434,7 +434,7 @@ theorem ex_bounded_projection_l (hZF : M.Models ZF) {ω κ L F S n m i A B A' B'
       have htB := (hB t).mpr ⟨fn0_of_function_l (ZF.modelsKP hZF) htf, x, hx, s, hsA, hts, hnx, y, hy, hiy, hxy⟩
       exact (hz s).mpr ⟨hsFn, t, htB, hts⟩
     have hZ := hV.1.2.2.1 G Z hG sub (fun s hs => (hD s).mpr (((hz s).mp hs).1))
-    exact (ex_value_at_l hZF.1 hF haS ha haU hBt heB).mpr (hZV.mp hZ)
+    balance [Iff.mpr, ex_value_at_l, hZF.1, hZV.mp]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -500,7 +500,7 @@ theorem ex_derived_l {K E : M.Domain} (hK : Fseq_space_d I ω κ K) (he : Ex_ope
   have hKX := v_relations_mem_l I hX hδ hc.source (T := K) (fun f hf p hp => by
     obtain_dep ⟨n, hn, hfn⟩ := (hK f).mp hf
     obtain_dep ⟨i, hi, x, hx, hp⟩ := (fn0_of_function_l (ZF.modelsKP hZF) hfn).1 p hp
-    exact ⟨i, hc.ordinal.transitive ω hωκ i (hω.transitive (ZF.modelsKP hZF) n hn i hi), x, hx, hp⟩)
+    exact ⟨i, by balance [hc.ordinal.transitive] , x, hx, hp⟩)
   obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF K
   intro A B hab
   obtain_dep ⟨sub, value⟩ := he.at_l hab
@@ -559,10 +559,10 @@ theorem es_pre_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F : M.Domain}
     (v_power_mem_l I hX hδ hc.source hP)
   have hcard := ed_cardinal_l I hZF hc.ordinal hu hn
     (ed_complete_l I hZF hω h hY hX hδ hc hc.image (hLk κ hκL) hU)
-  refine_pack ⟨hω, hcard, hωκ, hL, hκL, hF.1, es_measures_l hZF hω hX hδ h hY hc hLk hS hSY hF,
-    es_coherent_l I hZF hω hX hδ h hY hc hLk hSY hF, ?_,
-    es_atoms_l hZF hω hX hδ h hY hc hLk hSY hF,
-    es_normal_l hZF hω hX hδ h hY hc hL hLk hS hSY hF,
+  refine_pack ⟨hω, hcard, hωκ, hL, hκL, hF.1, by balance [es_measures_l] ,
+    by balance [es_coherent_l] , ?_,
+    by balance [es_atoms_l] ,
+    by balance [es_normal_l] ,
     fun n a U hn ha hu => es_principal_l hZF hω hX hδ h hY hc hF (hc.ordinal.transitive ω hωκ n hn) ha hu,
     fun a U i α hu hi hα => es_nonprincipal_l hZF hω hX hδ h hY hc hF hu hi hα hS⟩
   intro n a U D ha hu hd
@@ -580,8 +580,8 @@ theorem ex_countable_l (hZF : M.Models ZF) {ω κ L F K S E H f : M.Domain}
   refine ⟨hf.1, fun n hn => ?_⟩
   obtain_dep ⟨A, B, a, hA, hab, haB, ha, sub⟩ := hf.2 n hn
   obtain_dep ⟨U, haU⟩ := h.measures.total n a hn ha
-  have haS := (hS a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ha⟩
-  exact_pack ⟨A, a, U, hA, ha, sub, haU, (ex_value_at_l hZF.1 h.measures haS ha haU (hH.2 n A hA) (he.at_l hab).2).mp haB⟩
+  have haS := (hS a).mpr ⟨n, hn, by balance [fn0_function_l]⟩
+  exact_pack ⟨A, a, U, hA, ha, sub, haU, by balance [Iff.mp, ex_value_at_l, hZF.1, h.measures, hH.2, (he.at_l hab).2]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -724,7 +724,7 @@ theorem ex_restrict_l (hZF : M.Models ZF) {ω κ L F μ : M.Domain}
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF h.omega μ
   obtain_dep ⟨G, hg⟩ := ZF.exists_restriction hZF I F S
   have good a : M.mem a S ↔ ∃ n, M.mem n ω ∧ Fn0_d n μ a := (hS a).trans
-    (exists_congr fun n => and_congr_right fun _ => ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩)
+    (exists_congr fun n => and_congr_right fun _ => ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩)
   have spec a U : Rd_entry_d a U G ↔ (∃ n, M.mem n ω ∧ Fn0_d n μ a) ∧ Rd_entry_d a U F :=
     (hg.2 a U).trans (and_congr_left fun _ => good a)
   have old a U (ha : Rd_entry_d a U G) := ((spec a U).mp ha).2

@@ -40,7 +40,7 @@ private theorem prefix_large_l (U : Filter Nat) (P : Nat → Nat → Prop) (k : 
     apply U.upward (U.inter_mem (ih (fun j hj => h j (Nat.lt_succ_of_lt hj))) (h k (Nat.lt_succ_self k)))
     intro i hi j hj
     rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with lt | rfl
-    · exact hi.1 j lt
+    · balance [hi.1]
     · exact hi.2
 
 theorem sequence_realize_l {U : Filter Nat} (u : U.IsUltrafilter) (tail : ∀ k, U.sets (fun i => k ≤ i))
@@ -166,8 +166,8 @@ theorem gh_ccsm_exists_l (T : Theory ℒ) (hc : Derives.Consistent T (free := []
   let P := Ultrapower.structure_m M U
   obtain ⟨a⟩ := P.nonempty .set
   obtain_dep ⟨A, elem, _, sat, enum⟩ := gh_countable_hull_l P (gh_power_saturated_l M u tail) (fun _ => a)
-  exact ⟨A.structure_m, (A.models_iff_m elem T).mpr
-    ((Ultrapower.models_iff_m M U u (Ultrapower.choice_witness_l M U) T).mpr model), sat, enum⟩
+  exact ⟨A.structure_m, by
+    balance [Iff.mpr, A.models_iff_m, Ultrapower.models_iff_m, Ultrapower.choice_witness_l], sat, enum⟩
 
 end YesMetaZFC.SetTheory.Multiverse
 end _merged_1_SaturatedModels

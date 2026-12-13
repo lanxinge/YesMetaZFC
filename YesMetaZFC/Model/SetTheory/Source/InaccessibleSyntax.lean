@@ -71,9 +71,9 @@ theorem sr_rel_anchor_sat_l {n d}
       term ρ X e (ts 0) (closed 0), term ρ X e (ts 1) (closed 1)]
   | neg φ ih => exact not_congr (ih ρ X e closed)
   | conj φ ψ ih jh => exact and_congr (ih ρ X e closed.1) (jh ρ X e closed.2)
-  | disj φ ψ ih jh => exact or_congr (ih ρ X e closed.1) (jh ρ X e closed.2)
-  | imp φ ψ ih jh => exact imp_congr (ih ρ X e closed.1) (jh ρ X e closed.2)
-  | iff φ ψ ih jh => exact iff_congr (ih ρ X e closed.1) (jh ρ X e closed.2)
+  | disj φ ψ ih jh => balance [or_congr, ih, closed.1, jh, closed.2]
+  | imp φ ψ ih jh => balance [imp_congr, ih, closed.1, jh, closed.2]
+  | iff φ ψ ih jh => balance [iff_congr, ih, closed.1, jh, closed.2]
   | existsE φ ih | forallE φ ih =>
     let f : Fin (_+1) → Term (d+1) := Fin.cases .newest (fun i => (e i).weaken)
     have row x : (fun i => (f i).eval (ρ.push x)) = Fin.cases x (fun i => (e i).eval ρ) :=
@@ -123,7 +123,7 @@ theorem sr_rel_sat_l {X : M.Domain} (nx : Nonempty {x // M.mem x X}) {n d} (φ :
       Formula.satisfies_atom_subset_iff, Definitional.Term.eval_weaken, Definitional.Term.eval_newest,
       term ρ θ e he (ts 0) (hφ 0), term ρ θ e he (ts 1) (hφ 1), hT]
     all_goals exact ⟨fun h x => h x.val x.property, fun h x hx => h ⟨x, hx⟩⟩
-  case neg φ ih => exact not_congr (ih hφ ρ θ T e hT he)
+  case neg φ ih => balance [not_congr, ih]
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     simp only [sr_rel_m, Formula.satisfies_conj_iff, Formula.satisfies_disj_iff, Formula.satisfies_imp_iff,
       Formula.satisfies_iff_iff, ih hφ.1 ρ θ T e hT he, jh hφ.2 ρ θ T e hT he]

@@ -20,9 +20,9 @@ noncomputable def Row_iteration_d (I : kpair_convention_l.Interpretation M) (k :
 noncomputable def row_iteration_s {n} (φ : BinarySchema (n+4)) (k : Bool) : BinarySchema (n+3) := {
   code := closedₛ[by
     simp only [Definitional.Formula.FreeClosed]
-    exact ⟨row_system_m_freeClosed _ _ _ _ rfl rfl rfl rfl,
+    exact ⟨by balance [row_system_m_freeClosed, Eq.refl] ,
       row_system_supp_m_freeClosed _ _ _ rfl rfl, row_history_m_freeClosed _ _ _ rfl rfl rfl,
-      Formula.isRecursiveSequence_freeClosed _ _ _ _ _ (Definitional.TermVector.boundParameters_freeClosed _ _) rfl rfl⟩] .conj (row_system_m (.bound 2) (.bound 1) .newest (.bound 3))
+      by balance [Formula.isRecursiveSequence_freeClosed, Definitional.TermVector.boundParameters_freeClosed, Eq.refl]⟩] .conj (row_system_m (.bound 2) (.bound 1) .newest (.bound 3))
     (.conj (row_system_supp_m k (.bound 4) (.bound 1))
       (.existsE (.conj (row_history_m .newest (.bound 2) (.bound 1))
         (Formula.isRecursiveSequence kpair_convention_l (row_op_s φ k)
@@ -47,7 +47,7 @@ theorem row_op_class_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {ρ : E
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro S _
   obtain_dep ⟨c, hc, hu⟩ := row_op_total_l hZF (e := e) hω hRule S
-  exact ⟨c, (row_op_denote_l I hZF.1 φ ρ k ω e S c).mpr hc,
+  exact ⟨c, by balance [Iff.mpr, row_op_denote_l, hZF.1] ,
     fun c' h' => hu c' ((row_op_denote_l I hZF.1 φ ρ k ω e S c').mp h')⟩
 
 /-- 整个阶段系统实际存在；输入是后继规则及内部长度，无需预先给出阶段族。 -/
@@ -102,8 +102,8 @@ theorem row_iteration_step_l (hZF : M.Models ZF) {n} {φ : BinarySchema (n+4)} {
   obtain_dep ⟨D, V, hdv, ha, _⟩ := row_op_extend_l hZF hω hRule hg hc
   obtain ⟨hb, hr⟩ := kpair_injective_l M hbr hdv
   subst D; subst V
-  exact_pack ⟨A, C, row_part_restrict_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ht hh.1 hg.2.1.1,
-    row_part_restrict_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ht hh.2 hg.2.1.2,
+  exact_pack ⟨A, C, by balance [row_part_restrict_l, hZF.1, hh.1, hg.2.1.1] ,
+    by balance [row_part_restrict_l, hZF.1, hh.2, hg.2.1.2] ,
     ⟨hg.2.2.1, hg.2.2.2, T, hg.2.1, hT⟩, ha⟩
 
 /-- 在实际非零极限阶段，自动提取准确前缀及支撑极限规格。 -/

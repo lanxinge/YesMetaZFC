@@ -268,7 +268,7 @@ theorem cl_successor_ordinal_extension_l {ω c X R κ J H a Y S j ζ F : M.Domai
       | h v ih =>
         by_cases h : ∃ w, M.mem w v ∧ good w
         · obtain_dep ⟨w,wv,hw⟩ := h
-          exact ih w wv hw
+          balance [ih]
         · exact ⟨v,hv,fun w wv hw => h ⟨w,wv,hw⟩⟩
     obtain_dep ⟨v,hv⟩ := candidate
     obtain_dep ⟨v,⟨f,hf,fv⟩,min⟩ := least v hv
@@ -278,7 +278,7 @@ theorem cl_successor_ordinal_extension_l {ω c X R κ J H a Y S j ζ F : M.Domai
     exact min w ((compare g f w v gw fv).mp lt) ⟨g,hx,gw⟩
   let U := fun p : L.Domain => M.mem p.val H
   let N := il_weak_names_l kp wfL Q
-  have kE : E.Models KP := il_weak_kp_l kp sep wfL O gen
+  have kE : E.Models KP := by balance [il_weak_kp_l]
   have sE : Sep_schema_d E := val_separation_l kp sep wfL (ground_setlike_l L) empty O gen
   obtain_dep ⟨θ,G,gf,gr,ran,tθ⟩ := wc_collapse_l kE sE well
   let i := ground_map_l M wf

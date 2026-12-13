@@ -59,8 +59,8 @@ theorem Qs_tree_d.branch_l {φ : Formula 1 4}
       obtain_dep ⟨y,_,p,pair,hp⟩ := fq₀.2.2 i hi
       exact fq.input_mem_of_pairMember ⟨p,pair,sub p hp⟩
     exact (tree.nodes q₀).mpr ⟨branch q₀ hq₀ sub,n,x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,e₀,f₀,hn,
-      fn0_of_function_l (ZF.modelsKP hZF) fq₀,cols₀,se₀,sf₀,
-      check.prefix_l bound (se₀.mono_l I se ss) (sf₀.mono_l I sf ss) vv ww⟩
+      by balance [fn0_of_function_l] ,cols₀,se₀,sf₀,
+      by balance [check.prefix_l, se₀.mono_l, sf₀.mono_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -105,7 +105,7 @@ theorem Qs_tree_d.complete_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have native := ZFC.models_zf_l (certificate.native_l I hZF hw)
   have nτ : Name_d U P τ := by
     obtain_dep ⟨_,_,value,_⟩ := named
-    exact qval_name_l value
+    balance [qval_name_l]
   obtain_dep ⟨N,cN,RN,H',q,q',h',t',z',u',v',w',B,π,j,cB,RB,P',V',G,
       fq',branch',cols,fq,branch,hull,collapse,code,accept,constants,e,f,q₀,se,sf,_,below,baseIndex,nameIndex,zero⟩ :=
     link.complete_l hZFC source trans ω P V p₀ b₀ τ hw certificate O generic sh gn joint params hp₀ hb real named
@@ -165,7 +165,7 @@ theorem Qs_tree_d.extension_complete_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have O' := image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val ni nf O
   have hUZFC := preserves_zfc_l O' hZFC generic
   have hU := ZFC.models_zf_l hUZFC
-  have hw' : U.IsOmega (j ω.val) := image_omega_kp_l j ji jf hZF (ZF.modelsKP hU) hw
+  have hw' : U.IsOmega (j ω.val) := by balance [image_omega_kp_l, ZF.modelsKP, hZF]
   obtain_dep ⟨source',trans',native',G,_,e,point,onto,elem,trace,g,values⟩ :=
     Smem_d.extension_source_l hZF source trans native O generic j ji jf ground
   let N' := smdl_structure_l (kp_pair_l (ZF.modelsKP hU)) (R := j R) source'.1.2.1

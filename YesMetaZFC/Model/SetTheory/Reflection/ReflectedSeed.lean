@@ -127,8 +127,7 @@ theorem Rf_hull_d.pair_mem_l {a b : M.Domain} (ha : M.mem a P) (hb : M.mem b P) 
     ∃ p, M.mem p P ∧ Pair_d M p a b := by
   let N := smdl_structure_l I (R := R) h.model.1.2.1
   obtain_dep ⟨p,pair⟩ := h.pairs_l hZF hw ⟨a,ha⟩ ⟨b,hb⟩
-  exact ⟨p.val,p.property,image_pair_l (M := N) (N := M) Subtype.val
-    (smem_full_l I h.model h.transitive) pair⟩
+  exact ⟨p.val,p.property,by balance [image_pair_l, smem_full_l, h.model, h.transitive]⟩
 
 theorem Rf_hull_d.union_mem_l {A : M.Domain} (ha : M.mem A P) :
     ∃ U, M.mem U P ∧ M.IsUnionOf U A := by
@@ -179,12 +178,12 @@ theorem Rf_hull_d.fseq_image_l (hω : M.mem ω P) {A A' K K' : M.Domain}
   simp only [schema_read, φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,Formula.satisfies_existsMem_iff,
     fn0_sat_l hZF.1] at tr
   have read := tr.mp (fun f _ => (space f).trans (exists_congr fun b => and_congr_right fun _ =>
-    ⟨fn0_of_function_l (ZF.modelsKP hZF),fn0_function_l (ZF.modelsKP hZF)⟩))
+    ⟨by balance [fn0_of_function_l] ,by balance [fn0_function_l]⟩))
   intro f
   constructor
   · intro hf
     obtain_dep ⟨b,hb,fn⟩ := (read f (vt K' (h.map.1.1.output_mem_of_pairMember kk) f hf)).mp hf
-    exact ⟨b,hb,fn0_function_l (ZF.modelsKP hZF) fn⟩
+    exact ⟨b,hb,by balance [fn0_function_l]⟩
   · rintro ⟨b,hb,fn⟩
     -- 有限图也受整个 ω×A' 的关系界控制，故属于极限秩层。
     have hf : M.mem f V := by
@@ -194,7 +193,7 @@ theorem Rf_hull_d.fseq_image_l (hω : M.mem ω P) {A A' K K' : M.Domain}
         obtain_dep ⟨x,y,pair⟩ := fn.1.1 p hp
         exact ⟨x,wd x (hw.transitive (ZF.modelsKP hZF) b hb x (fn.input_mem_of_pairMember ⟨p,pair,hp⟩)),
           y,ad y (fn.output_mem_of_pairMember ⟨p,pair,hp⟩),pair⟩)
-    exact (read f hf).mpr ⟨b,hb,fn0_of_function_l (ZF.modelsKP hZF) fn⟩
+    exact (read f hf).mpr ⟨b,hb,by balance [fn0_of_function_l]⟩
 
 /-- 指定内部有限长度后，同时构造源、像两侧的真实完整赋值空间。 -/
 theorem Rf_hull_d.finite_space_l (hω : M.mem ω P) {b A A' : M.Domain}
@@ -222,7 +221,7 @@ theorem Rf_hull_d.finite_space_l (hω : M.mem ω P) {b A A' : M.Domain}
     (Fin.cases ee (Fin.cases bb (Fin.cases aa (fun _ => kk))))
   simp only [schema_read, φ,fv_space_sat_l hZF.1] at copied
   exact_pack ⟨E,E',he,ee,(fv_space_l (ZF.modelsKP hZF) hb space).mp fe,
-    (fv_space_l (ZF.modelsKP hZF) hb space').mp (copied.mp fe)⟩
+    by balance [Iff.mp, fv_space_l, ZF.modelsKP, copied.mp]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -413,7 +412,7 @@ theorem rg_graph_sat_l (hE : Extensional M) {n} (φ : Delta0BinarySchema n) (ρ 
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code pair
       exact ⟨hx,hy,(rule x hx y hy).mp ⟨p,pair,hp⟩⟩
     · rintro ⟨ha,hb,hφ⟩
-      exact (rule a ha b hb).mpr hφ
+      balance [Iff.mpr, rule]
   · rintro ⟨shape,rule⟩
     exact ⟨shape,fun a ha b hb => (rule a b).trans ((and_iff_right ha).trans (and_iff_right hb))⟩
 
@@ -507,7 +506,7 @@ theorem oh_countable_l {P ω : M.Domain} (pt : M.TransitiveSet P) (count : M.Car
   obtain_dep ⟨β,ordinal,cut⟩ := oh_cut_exists_l (ZF.modelsKP hZF) pt
   obtain_dep ⟨f,inc⟩ := ZF.exists_inclusionInjection hZF I (fun α hα => ((cut α).mp hα).1)
   obtain_dep ⟨g,small⟩ := count
-  exact ⟨β,⟨ordinal,fun α hα oα => (cut α).mpr ⟨hα,oα⟩⟩,ZF.exists_compositionInjection hZF I inc small⟩
+  exact ⟨β,⟨ordinal,fun α hα oα => (cut α).mpr ⟨hα,oα⟩⟩,by balance [ZF.exists_compositionInjection]⟩
 
 theorem Rf_hull_d.height_l {ω T α V d S P c R π Y : M.Domain} {Φ : List Lr_formula}
     {n} {v : Fin n → M.Domain} (h : Rf_hull_d hZF ω T Φ v α V d S P c R π)
@@ -577,10 +576,9 @@ theorem Rf_hull_d.real_image_l {B : M.Domain} (hB : M.mem B P) (reals : Rb_reals
   have read := tr.mp (fun x hx => (reals x).trans (and_iff_right hx))
   refine ⟨C,bc,hw,fun x => ⟨?_,?_⟩⟩
   · intro hx
-    exact fn0_function_l (ZF.modelsKP hZF) ((read x (vt C hC x hx)).mp hx)
+    balance [fn0_function_l, ZF.modelsKP, Iff.mp, read, vt]
   · intro fn
-    have fx := fn0_of_function_l (ZF.modelsKP hZF) fn
-    exact (read x (owned x fx)).mpr fx
+    balance [Iff.mpr, read, owned, fn0_of_function_l]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -668,7 +666,7 @@ theorem Rf_hull_d.counterexample_l {ω T α V d S P c R π : M.Domain} {Φ : Lis
   have vt := v_transitive_l I h.rank
   have fixed := h.map.omega_l I hZF hw h.transitive vt h.model h.target hω
   have zeroImage : Rd_entry_d (y 0) ω π := by rw [← ew]; exact images 0
-  have sw : y 0 = ω := h.map.1.2 _ _ _ zeroImage fixed
+  have sw : y 0 = ω := by balance [h.map.1.2]
   let ρ : Env M 18 := ⟨y,fun _ => ω⟩
   let η : Env M 18 := ⟨x,fun _ => ω⟩
   have transfer := smap_delta_l I hZF hw h.transitive vt h.model h.target h.map

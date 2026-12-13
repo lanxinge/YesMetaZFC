@@ -82,7 +82,7 @@ theorem Co_prepared_q_d.name_prefix_chain_l {ω Ω A z X p₀ u x β t C H : M.D
     have wk := (smem_member_l I Q.src.1 Q.src.2 Q.w Q.k).mp
       (cl_omega_below_hartogs_l Q.kpD Q.omega Q.height)
     have wκ : M.mem ω Q.k.val := Eq.mp (congrArg (fun t => M.mem t Q.k.val) Q.omega_eq) wk
-    exact co_below_height_counted_l CM P wκ
+    balance [co_below_height_counted_l]
   let v : Fin 5 → M.Domain := fun j => [ω,β,z,t,C].get j
   have own : ∀ j, Kh_counted_in_d Q.D ω (v j) :=
     Fin.cases ωH (Fin.cases βH (Fin.cases (ωH.transitive_l ow) (Fin.cases (βH.transitive_l tβ)

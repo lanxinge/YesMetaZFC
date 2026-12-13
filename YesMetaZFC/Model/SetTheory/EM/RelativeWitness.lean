@@ -129,7 +129,7 @@ theorem bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
     intro x hx
     simp only [Wt_term_m.ord_support,List.mem_flatten,List.mem_ofFn] at hx
     obtain_dep ⟨a,⟨i,rfl⟩,hx⟩ := hx
-    exact hs i x hx
+    balance [hs]
   have zero l : Bp_supported_d I L (.app l 0 empty) := app l empty (fun i => Fin.elim0 i)
   have bs : Bp_supported_d I L bt := app lB (fun _ => wt) (fun _ => zero l₀)
   have qs : Bp_supported_d I L qt := app l args (Fin.cases (zero l₀) (Fin.cases bs (fun i => (t i).property)))

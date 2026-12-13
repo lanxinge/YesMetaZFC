@@ -48,7 +48,7 @@ theorem gforce_change_base_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (hf : Forces_d M B R z φ ρ p) : Gforce_d M B R z φ v := by
   obtain_dep ⟨η, hη, _⟩ := check_env_l hZF hp.1 v
   exact_pack ⟨p, η, hp.1, hp.2.1, hη,
-    (check_forces_bases_l O hZF φ hφ v ρ η hb hp.1 hρ hη hp (O.refl p hp.1)).mp hf⟩
+    by balance [Iff.mp, check_forces_bases_l, hp.1, O.refl]⟩
 
 /-- 弱齐性排除同一地参数正文的相反判定，包括没有最大条件的偏序。 -/
 theorem whom_consistent_l (hH : Whom_d M B R z) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
@@ -141,7 +141,7 @@ theorem gforce_of_truth_l {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
 theorem whom_ground_truth_l (hH : Whom_d M B R z) {n} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (v : Fin n → M.Domain) (η : Env E n) (hη : ∀ i, e (v i) = η.bound i) :
     Gforce_d M B R z φ v ↔ Formula.satisfies η φ := by
-  refine ⟨fun h => ?_, gforce_of_truth_l O hZF hU hb e hv φ hφ v η hη⟩
+  refine ⟨fun h => ?_, by balance [gforce_of_truth_l]⟩
   apply Classical.byContradiction
   intro hn
   exact whom_consistent_l O hZF hH φ hφ v h

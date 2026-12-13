@@ -92,7 +92,7 @@ theorem cs_regular_reflect_l (zN : N.Models ZF) (zF : F.Models ZF)
     · have eqF : j μ = j δ := congrArg Subtype.val eq.symm
       have h : F.mem (j μ) (j δ) := mem.mpr hμ
       rw [eqF] at h
-      exact KP.mem_irrefl_d f (j δ) h
+      balance [KP.mem_irrefl_d]
     · exact KP.mem_irrefl_d f (j μ)
         ((limitF.1.mem (mem.mpr hμ)).transitive (j δ) less (j μ) (mem.mpr hμ))
   refine ⟨⟨limit.1,?_⟩,limit.hasCofinalOrdinalSequence_self zN I,?_⟩
@@ -128,7 +128,7 @@ theorem cs_height_above_l (z : N.Models ZFC) {ω a b : N.Domain} (hw : N.IsOmega
   let I := kp_pair_l kp
   have bound x (ox : N.IsOrdinal x) : ∃ d, N.IsRegularCardinal I d ∧ N.mem ω d ∧ N.mem x d := by
     obtain_dep ⟨d,V,reg,above,rank,hx⟩ := ZFC.v_regular_cover_l I z hw x
-    exact ⟨d,reg,above,ZF.v_ordinal_height_l zf rank ox hx⟩
+    exact ⟨d,reg,above,by balance [ZF.v_ordinal_height_l]⟩
   rcases oa.trichotomy zf.1 ob (KP.difference_exists_d kp) (KP.intersection_exists_d kp a b) with eq | lt | gt
   · have eq := zf.1.eq_of_same_members _ _ eq
     obtain_dep ⟨d,reg,above,bd⟩ := bound b ob
@@ -248,8 +248,8 @@ theorem cs_tower_height_l (zF : F.Models ZF)
   let trb := v_transitive_l J rank
   have db := (rel.left δ).mpr ⟨y,dy⟩
   let l (p : B.Domain) : E.Domain := Classical.choose ((rel.left p.val).mp p.property)
-  have cv (p : B.Domain) : Cr_rank_copy_d hZFC h e q j f p.val (l p) :=
-    Classical.choose_spec ((rel.left p.val).mp p.property)
+  have cv (p : B.Domain) : Cr_rank_copy_d hZFC h e q j f p.val (l p) := by
+    balance [Classical.choose_spec]
   have li : Function.Injective l := fun a b eq => Subtype.ext ((rel.compare _ _ _ _ (cv a) (cv b)).1.mpr eq)
   have lf (a : B.Domain) x : E.mem x (l a) ↔ ∃ b, B.mem b a ∧ l b = x := by
     constructor

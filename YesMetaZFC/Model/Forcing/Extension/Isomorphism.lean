@@ -118,12 +118,12 @@ theorem qval_mem_l {t x y} (ht : Qval_d M B R z U t x) : y ∈ x ↔
   · rintro ⟨s, b, hs, hb, hsv⟩
     have hbB := (hU.proper b hb).1
     exact (qval_mem_forcing_l O hZF hU hsv ht).mp
-      ⟨b, hb, mem_force_entry_l O hZF hbB (qval_name_l hsv) hbB hs (O.refl b hbB)⟩
+      ⟨b, hb, by balance [mem_force_entry_l, qval_name_l, O.refl]⟩
 
 omit O hU in
 theorem zf_name_exists_l : ∃ t, Name_d M B t := by
   obtain_dep ⟨e, he⟩ := KP.exists_empty (ZF.modelsKP hZF)
-  exact ⟨e, name_empty_l M (KP.exists_pair (ZF.modelsKP hZF)) B e he⟩
+  exact ⟨e, by balance [name_empty_l, KP.exists_pair, ZF.modelsKP]⟩
 
 noncomputable abbrev extension_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF)
     (B R z : M.Domain) (U : M.Domain → Prop) : SetTheory.Structure.{u} where
@@ -139,7 +139,7 @@ private theorem qwit_mem_l (k : Bool) {s t x y}
     have haN := (name_entry_l M (qval_name_l ht) ha).1
     obtain_dep ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) haN
     have heq : x = v := by
-      apply (qval_eq_l O hZF hU hs hv).mp
+      refine_balance [Iff.mp, qval_eq_l]
       refine ⟨p, hp, ?_⟩
       cases k
       · exact he
@@ -162,7 +162,7 @@ theorem extension_ext_l : Extensional (extension_l M hZF B R z U) where
     intro x y hxy
     obtain_dep ⟨s, hs, hsx⟩ := value_name_l x
     obtain_dep ⟨t, ht, hty⟩ := value_name_l y
-    apply (qval_eq_l O hZF hU hsx hty).mp
+    refine_balance [Iff.mp, qval_eq_l]
     apply Classical.byContradiction
     intro hn
     obtain_dep ⟨p, hp, hn⟩ := (generic_decide_l O hZF hU (eq_force_defined_l M hZF.1 B R z s t)).elim

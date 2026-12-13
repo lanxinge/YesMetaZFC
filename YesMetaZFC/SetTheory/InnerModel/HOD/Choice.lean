@@ -24,10 +24,10 @@ theorem hod_choice_set_l (hZF : M.Models ZF) {A : M.Domain} (hA : Hod_d A)
     refine_balance [hod_bounded_l, ZF.modelsKP]
     intro x hx
     obtain_dep ⟨a, ha, hp⟩ := (hC x).mp hx
-    exact ht a (ht A hAT a ha) x hp.1
+    balance [ht a, ht, hp.1]
   refine ⟨C, hH, fun a ha => ?_⟩
   obtain ⟨x, hp⟩ := od_pick_exists_l I hZF ((hn a ha).imp fun x hx =>
-    ⟨hx, hod_od_l (hod_transitive_l (hod_transitive_l hA ha) hx)⟩)
+    ⟨hx, by balance [hod_od_l, hod_transitive_l]⟩)
   refine ⟨x, ⟨(hC x).mpr ⟨a, ha, hp⟩, hp.1⟩, fun y hy => ?_⟩
   obtain_dep ⟨b, hb, hpy⟩ := (hC y).mp hy.1
   have eq : a = b := Classical.byContradiction (fun he => hd a ha b hb he ⟨y, hy.2, hpy.1⟩)

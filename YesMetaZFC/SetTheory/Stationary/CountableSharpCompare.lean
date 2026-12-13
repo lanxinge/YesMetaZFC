@@ -71,7 +71,7 @@ theorem sh12_rank_budget_l {ω η L ρ m W α U P R σ A : M.Domain}
     balance [ZF.exists_compositionInjection Z]
   have sub := ZF.v_mono_l I Z rU rW (meas.1.1.transitive.memberSubset αm)
   exact ⟨ν',S,⟨hw,fn,woodin,inc,lim,bound,below,rW,meas,prod,name,sub _ pU,sub _ r₀,ba,wα,αm,reg,hν',
-    comp (comp pi pn) nn,comp (comp ai an) nn,supp,sub _ sU,sσ,comp si sn⟩⟩
+    by balance [comp] ,by balance [comp] ,supp,sub _ sU,sσ,comp si sn⟩⟩
 
 /-- 从地面 Woodin 序列和原偏序的实际秩界构造完整的扩张预算。 -/
 theorem sh12_extension_budget_l {ω η L ρ m α V P R Q T z b μ θ U₀ : M.Domain}
@@ -140,7 +140,7 @@ theorem sh12_extension_budget_l {ω η L ρ m α V P R Q T z b μ θ U₀ : M.Do
     exact cr_small_woodin_l zC hw (woodin i a ia') rv (acc.inv am) (sub _ q₀) (sub _ t₀) (sub _ z₀) O g gb e ei ef ec
   obtain_dep ⟨ν,S,budget⟩ := sh12_rank_budget_l CE ωE fnE woodinE incE rho boundE (em.mpr below)
     mE rW αE wE regE strongE rU (old P pV) (old R rV) product' rname reals
-  exact_pack ⟨W,A,ν,S,image_rank_acc_l ZE e ef acc rW,budget⟩
+  exact_pack ⟨W,A,ν,S,by balance [image_rank_acc_l] ,budget⟩
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CountableSharpExtensionBudget

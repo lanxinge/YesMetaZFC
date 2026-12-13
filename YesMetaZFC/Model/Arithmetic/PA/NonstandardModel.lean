@@ -24,7 +24,7 @@ private noncomputable def outside_d (p : Types.Unary_m) : Prop := ∃ n, p = out
 
 private theorem finite_outside_m {M : Structure.{0,0,0,u} σ} (inj : Function.Injective (Numeral.value_l (ℳ := M))) :
     Types.Finite_d M outside_d := by
-  apply Types.finite_instances_m M outside_m
+  refine_balance [Types.finite_instances_m]
   intro k
   exact ⟨Numeral.value_l k, fun i hi => (outside_sat_m M i _).mpr (fun e => Nat.ne_of_lt hi (inj e).symm)⟩
 

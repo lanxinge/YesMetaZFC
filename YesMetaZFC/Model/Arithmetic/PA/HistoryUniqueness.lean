@@ -133,7 +133,7 @@ theorem total_m (hR : ∀ x, ∃ a, R x a) (hS : ∀ x i a, ∃ d, S x i a d) (x
     exact ⟨a, zero_m R S hPA ha⟩
   · rintro i ⟨a, ha⟩
     obtain ⟨d, hd⟩ := hS x i a
-    exact ⟨d, step_m R S hPA ha hd⟩
+    exact ⟨d, by balance [step_m]⟩
 
 end YesMetaZFC.Model.Arithmetic.PA.History
 end _merged_1_History
@@ -175,15 +175,14 @@ theorem unique_m {R : num_l ℳ → num_l ℳ → Prop}
     (fun i => le_l i n → ∀ p q, Beta.graph_l b c i p → Beta.graph_l d e i q → p = q) hφ
     (by
       intro _ p q hp hq
-      exact (Beta.unique_m hPA hp ha).trans ((hR x a v hRa hRv).trans (Beta.unique_m hPA hv hq)))
+      balance [Eq.trans, Beta.unique_m, hR])
     (by
       intro i hi hin p q hp hq
       obtain_dep ⟨r, s, hr, hs, hS₁⟩ := h₁ i hin
       obtain_dep ⟨t, w, ht, hw, hS₂⟩ := h₂ i hin
       have hrt := hi (lt_le_m (PA.qf_models_m hPA) hin) r t hr ht
       subst t
-      exact (Beta.unique_m hPA hp hs).trans
-        ((hS x i r s w hS₁ hS₂).trans (Beta.unique_m hPA hw hq)))
+      balance [Eq.trans, Beta.unique_m, ((hS x i r s w hS₁ hS₂).trans (Beta.unique_m hPA hw hq))])
   balance [h n, le_refl_m, PA.q_models_m]
 
 end YesMetaZFC.Model.Arithmetic.PA.History

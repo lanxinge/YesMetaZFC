@@ -96,7 +96,7 @@ theorem cl_stage_run_image_l (CM : M.Models ZFC) (k : W.Models KP) (e : W.Domain
     obtain_dep ⟨i,Q,iq₀,rfl,rfl⟩ := pull iq
     obtain ⟨G,ig₀,rfl⟩ := val ig
     let d := h.diagram i Q G iq₀ ig₀
-    apply cl_diagram_image_l K k e ei full d ord'
+    refine_balance [cl_diagram_image_l K]
     intro t s f c X R b Y S tf tc sb sm sn
     obtain_dep ⟨A,sa⟩ := space iq₀ ig₀ tc sm
     obtain_dep ⟨B,sb'⟩ := space iq₀ ig₀ sb sn
@@ -109,7 +109,7 @@ theorem cl_stage_run_image_l (CM : M.Models ZFC) (k : W.Models KP) (e : W.Domain
     intro i Q iq
     obtain_dep ⟨i,Q,iq₀,rfl,rfl⟩ := pull iq
     obtain_dep ⟨c,Y,R,iy,tc,sm⟩ := charts i Q iq₀
-    exact_pack ⟨e c,e Y,e R,(rd i Y N).mp iy,(rd t c Q).mp tc,image_smem_l e ei full k K sm⟩
+    exact_pack ⟨e c,e Y,e R,(rd i Y N).mp iy,(rd t c Q).mp tc,by balance [image_smem_l]⟩
   · intro i l Q G Q' G' iq ig lq lg t s f g tf tg
     obtain_dep ⟨i,Q,iq₀,rfl,rfl⟩ := pull iq
     obtain_dep ⟨l,Q',lq₀,rfl,rfl⟩ := pull lq

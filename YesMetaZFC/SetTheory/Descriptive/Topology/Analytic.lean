@@ -47,7 +47,7 @@ theorem pw_noisolated_l (hZF : M.Models ZF) {ω A B J U L R a x s} (hB : Baire_d
   have ey := pw_pre_l I hZF hB.1 hs he py
   have by' := pw_prepend_l I hZF hB hA hJ hs hy child py
   have uy := (pre_iff_l I hZF.1 hJ pb).mp (pw_pre_l I hZF hB.1 hs hb by')
-  exact ⟨y, hy, pw_ancestor_l I hZF hB hA hJ hs ha n hn b x y hy wb by',
+  exact ⟨y, hy, by balance [pw_ancestor_l] ,
     fun p hp => uy p (sub p hp), fun eqn => bad (eqn ▸ ey)⟩
 
 theorem splitting_perfect_l (hZF : M.Models ZF) {ω A B J U T} (hB : Baire_d I ω B)

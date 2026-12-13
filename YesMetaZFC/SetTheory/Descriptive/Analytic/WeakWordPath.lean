@@ -150,10 +150,10 @@ theorem aw_path_union_l (ext : Extensional M) (sep : Sep0_schema_d M)
     · obtain_dep ⟨n,_,g⟩ := word t (path.bound_l kt).2
       obtain_dep ⟨p,c,hp⟩ := is
       have h : Rd_entry_d i x t := ⟨p,c,st p hp⟩
-      exact g.2.2 i (g.bound_l h).1 x (g.bound_l h).2 y (g.bound_l it).2 h it
+      balance [g.2.2, (g.bound_l h).1, (g.bound_l h).2, (g.bound_l it).2]
     · obtain_dep ⟨n,_,g⟩ := word s (path.bound_l js).2
       obtain_dep ⟨p,c,hp⟩ := it
       have h : Rd_entry_d i y s := ⟨p,c,ts p hp⟩
-      exact g.2.2 i (g.bound_l is).1 x (g.bound_l is).2 y (g.bound_l h).2 is h
+      balance [g.2.2, (g.bound_l is).1, (g.bound_l is).2, (g.bound_l h).2]
 
 end YesMetaZFC.SetTheory.Descriptive

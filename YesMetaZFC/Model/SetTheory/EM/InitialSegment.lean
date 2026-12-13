@@ -46,7 +46,7 @@ theorem bp_initial_exists_l (hZF : M.Models ZF) {κ H e α : M.Domain}
     exact ⟨i, ff.input_mem_of_pairMember hi, hi⟩
   · refine ⟨⟨⟨hα, ff.1, ff.2.1⟩, ?_⟩, ?_⟩
     · intro i hi x hx
-      exact inc.1.2 i (sub i hi) x ((restrict.2 i x).mp hx).2
+      balance [inc.1.2, sub, ((restrict.2 i x).mp hx).2]
     · intro i hi j hj hij x y hx hy
       balance [inc.2, sub, ((restrict.2 i x).mp hx).2, ((restrict.2 j y).mp hy).2]
 

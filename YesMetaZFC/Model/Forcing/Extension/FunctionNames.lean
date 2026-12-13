@@ -56,7 +56,7 @@ theorem function_names_l {B R z b D X : M.Domain} (O : Cond_order_d M B R z)
     (family s).mpr ⟨pool.right,fallback⟩,family,?_⟩
   intro U generic d x y td wx fy
   let E := extension_l M hZF B R z U
-  have hE : E.Models ZF := preserves_zf_l O hZF generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨p,hp⟩ := generic.inhabited
   obtain_dep ⟨j,checks,full,inj⟩ := check_map_l O hZF generic (generic.upward p b hp hb (top p (generic.proper p hp).1))
   have dt := qval_unique_l (checks D t ht) td

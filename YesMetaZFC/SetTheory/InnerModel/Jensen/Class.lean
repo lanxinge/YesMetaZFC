@@ -83,6 +83,6 @@ theorem l_bound_l (hM : M.Models KPi) {X : M.Domain} (hx : ∀ x, M.mem x X → 
   obtain_dep ⟨a, Y, ha, hb⟩ := l_bound_witness_l hM B
   refine ⟨a, Y, ha, fun x hx => ?_⟩
   obtain_dep ⟨_, _, T, hT, hw⟩ := hB x hx
-  exact hb T hT x ((l_s_matrix_l hKP (jh_env_l X) x _ T).mp hw)
+  balance [hb, Iff.mp, l_s_matrix_l, jh_env_l]
 
 end YesMetaZFC.SetTheory.InnerModel

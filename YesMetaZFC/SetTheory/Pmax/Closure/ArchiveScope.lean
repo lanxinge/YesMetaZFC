@@ -42,7 +42,7 @@ theorem cl_restrict_entry_l {F A B r i x : M.Domain} (cut : Res0_d r F A B) :
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag ab
     exact ⟨ha,hb,p,tag,cut.1 p pr⟩
   · rintro ⟨ha,hb,ix⟩
-    exact (cut.2.2 i ha x hb).mpr ix
+    balance [Iff.mpr, cut.2.2]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_ArchiveCut
@@ -77,7 +77,7 @@ theorem cl_archive_arrow_l (K : M.Models KP) {B α T N G H z κ J i j c X R d Y 
   obtain_dep ⟨ja,db,yb,sb,_⟩ := cl_archive_chart_l K h jd dst
   obtain_dep ⟨p,_,pf⟩ := it_map0_iff_l.mp leg
   have fb := (h.1.2.2.1.bound_l pf).2
-  exact h.2.2.1 i ia j ja c cb X xb R rb d db Y yb S sb f fb ic src jd dst leg
+  balance [h.2.2.1]
 
 /-- 原检查的复合律适用于实际箭头上的全部取值，包括落在末行的值。 -/
 theorem cl_archive_comp_l (K : M.Models KP)
@@ -96,8 +96,7 @@ theorem cl_archive_comp_l (K : M.Models KP)
     exact (cert.1.2.2.1.bound_l pf).2
   have bf := (cl_archive_arrow_l K cert ic src jd mid ij).1.bound_l xy
   have bg := (cl_archive_arrow_l K cert jd mid kb dst jk).1.bound_l yv
-  exact cert.1.2.2.2.2.2 i ia j ja k ka f (bound ij) g (bound jk) h (bound ik) ij jk ik
-    x (sx x bf.1) y (sy y bf.2) v (sv v bg.2) xy yv
+  balance [cert.1.2.2.2.2.2, (bound ij), (bound jk), (bound ik), (sx x bf.1), (sy y bf.2), (sv v bg.2)]
 
 /-- 从原线性序和原函数表取得每一对有序阶段的实际箭头。 -/
 theorem cl_archive_leg_l (K : M.Models KP) {B α T N G H z κ J i j : M.Domain}
@@ -238,7 +237,7 @@ theorem cl_prefix_scope_l {W R B H H₀ ε : M.Domain} (ne : ∃ x, M.mem x W)
     have g_value {p f : N.Domain} (pt : N.mem p t) (pf : Rd_entry_d p f (w 4)) :
         Cl_support_d W R A 2 p.val ∧ Cl_support_d W R A 3 f.val := by
       obtain_dep ⟨i,j,hi,hj,tag⟩ := t_key pt
-      exact ⟨cl_support_pair_l Z ne (n := 0) tag (early hi) (early hj),
+      exact ⟨by balance [cl_support_pair_l, early] ,
         any_arrow hi hj (it_map0_iff_l.mpr ⟨p,tag,pf⟩)⟩
     have bs : Cl_support_d W R A 6 b.val := by
       refine ⟨b.property,fun x xw xb => ?_⟩

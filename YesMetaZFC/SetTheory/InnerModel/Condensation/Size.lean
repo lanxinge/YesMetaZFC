@@ -29,7 +29,7 @@ theorem jh_index_injection_l (hM : M.Models KPi) {a B : M.Domain} (ha : M.IsOrdi
 theorem jc_size_l (hM : M.Models KPi) {b B X F : M.Domain} (hb : J_d b B) (hf : Mc_iso_d X B F) :
     M.CardinalLessOrEqual (kp_pair_l (KPi.models_iff_l.mp hM).1) b X := by
   obtain ⟨G, hg⟩ := jh_index_injection_l hM hb.1 hb.2
-  exact hf.pull_injection_l (KPi.models_iff_l.mp hM).1 hg
+  balance [hf.pull_injection_l]
 
 /-- 任意大小的 Σ₁ 子结构均凝聚，且返回实际高度单射和传递参数的子集固定。 -/
 theorem jc_bounded_condensation_l (hM : M.Models KPi) {a U X : M.Domain} (ha : M.IsOrdinal a)

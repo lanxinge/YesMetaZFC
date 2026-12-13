@@ -58,7 +58,7 @@ theorem rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d M B
   obtain ⟨k,size⟩ : M.CardinalLessOrEqual I B μ := by
     obtain_dep ⟨l,li⟩ := sm_power_condition_bound_l Z names power ⟨o,ow⟩
     obtain_dep ⟨s,si⟩ := bound
-    exact ZF.exists_compositionInjection Z I li si
+    balance [ZF.exists_compositionInjection Z]
   have oκ' := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z gen) oκ
   have card := small_cardinal_l O CM gen hw (budget.cardinal.1.transitive κ budget.above ω wκ)
     (budget.cardinal.1.transitive κ budget.above μ hμ) ⟨k,size⟩ hb e ei ef ec budget.cardinal
@@ -110,7 +110,7 @@ theorem rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d M B
     have fx := fn0_of_function_l kp (tx.elim fun _ h => h.2.2.1)
     intro rx
     obtain_dep ⟨f,ff,check⟩ := (proj x fx).mp rx
-    exact check.not_measured_l Z CM hw words index.1 ff (pool.countably_complete_l wκ) chart ((truth x fx).mp tx)
+    balance [check.not_measured_l, (pool.countably_complete_l wκ), ((truth x fx).mp tx), index.1]
   have disjoint := tp_disjoint_image_l Z ZE e ei ef hw hw' (ZFC.dc_l I CM hw) suite pair support space tree tr' disj
   obtain_dep ⟨_,_,branch⟩ := rq_complement_image_l Z ZE e ei ef hw hw' words index.1 chart charts align number pair space nodes
   intro x fx

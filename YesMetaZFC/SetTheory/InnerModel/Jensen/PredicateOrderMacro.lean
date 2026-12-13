@@ -77,7 +77,7 @@ private theorem ra_order_cut_l (Z : M.Models ZF) {A C : M.Domain}
     intro b hb a hab
     obtain_dep ⟨ob, V, S, hV, hv⟩ := (ix b).mp hb
     obtain_dep ⟨U, R, hu⟩ := ra_order_value_exists_l K A a
-    exact (ix a).mpr ⟨ob.mem hab, U, R, tc V hV U (ra_order_mem_l K ob hab hu hv), hu⟩
+    exact (ix a).mpr ⟨ob.mem hab, U, R, by balance [tc, ra_order_mem_l] , hu⟩
   have oL := KP.ordinal_of_transitive_l k tL (fun b hb => ((ix b).mp hb).1)
   obtain_dep ⟨W, T, hW⟩ := ra_order_value_exists_l K A L
   have ext b (hb : M.mem b L) : ∃ d, M.mem d L ∧ M.mem b d := by

@@ -81,7 +81,7 @@ theorem sl_no_uniform (ρ : Env.{u+1} [] []) :
   rintro ⟨n, hc, hp⟩
   cases n with
   | zero => exact sl_irrefl gl_space ((V.mem_left sl_pool_eq).mp hc)
-  | succ n => exact sl_pair_stage n ρ hp
+  | succ n => balance [sl_pair_stage]
 
 /-- info: 'YesMetaZFC.Model.Zermelo.sl_pair_seed' does not depend on any axioms -/
 #guard_msgs in

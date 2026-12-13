@@ -199,14 +199,14 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
     have down : ∃ (w k : L.Domain), w.val = ω ∧ k.val = k' ∧ L.IsOmega w ∧
         L.IsHartogsNumber (kp_pair_l kpD) k w ∧ Mb_branch_schema_d L k := by
       obtain_dep ⟨w,h⟩ := mb_collapse_hartogs_l CM hw χlim wχ hC hk low src₀ j₀ wj kj kpD
-      exact_pack ⟨_,_,rfl,rfl,w,h,mb_collapse_branch_l CM hw cχ wχ kχ kc hC low src₀ trD j₀ kj⟩
+      exact_pack ⟨_,_,rfl,rfl,w,h,by balance [mb_collapse_branch_l]⟩
     have up : ∃ (w k : M₀.Domain), w.val = ω ∧ k.val = k' ∧ M₀.IsOmega w ∧
         M₀.IsHartogsNumber (kp_pair_l kpN) k w ∧ Mb_branch_schema_d M₀ k := by
       obtain_dep ⟨w,h⟩ := mb_collapse_hartogs_l CM hw lim wθ hK hk high src₁ l₀ wl kl kpN
-      exact_pack ⟨_,_,rfl,rfl,w,h,mb_collapse_branch_l CM hw cθ wθ kθ kt hK high src₁ trN l₀ kl⟩
+      exact_pack ⟨_,_,rfl,rfl,w,h,by balance [mb_collapse_branch_l]⟩
     have uD := mh_collapse_coded_uniform_l CM hw cχ wχ kχ kc hC low src₀ trD j₀ kj
     have uN := mh_collapse_coded_uniform_l CM hw cθ wθ kθ kt hK high src₁ trN l₀ kl
-    exact_pack ⟨k',kf,kg,down,up,uD,uN,mh_collapse_functions_l CM hw cχ wχ kχ kc hC high trK src₁ trN l₀ kl cl⟩
+    exact_pack ⟨k',kf,kg,down,up,uD,uN,by balance [mh_collapse_functions_l]⟩
   have subsets := mh_hereditary_subsets_l Z hw χlim hC high trK src₁ trN l₀ cl
   have smallPower A A' (aa : Rd_entry_d A A' f) (ground : ∃ P, M.mem P C ∧ M.IsPowerSetOf P A) :
       ∃ P, M.mem P D ∧ FilterZF.Source_d D A' P ∧ FilterZF.Source_d N A' P := by
@@ -215,7 +215,7 @@ theorem mh_family_collapse_l {ω Θ H c R χ C a T θ K b U W P Q F Uₜ A S σ 
     have aD := j₀.1.1.input_mem_of_pairMember aj
     obtain_dep ⟨P,pD,_,read⟩ := mh_given_power_collapse_l Z hw low (ZF.h_transitive_l I Z hC) src₀ trD j₀ aj qC pow
     exact ⟨P,pD,read,fun x => (read x).trans ⟨fun ⟨xd,sub⟩ => ⟨DN x xd,sub⟩,
-      fun ⟨xn,sub⟩ => ⟨subsets A' aD x xn sub,sub⟩⟩⟩
+      fun ⟨xn,sub⟩ => ⟨by balance [subsets] ,sub⟩⟩⟩
   have powers (strong : M.IsStrongLimitCardinal I θ) Q (qN : M.mem Q N) : ∃ P, M.mem P N ∧
       (∀ X, M.mem X P ↔ M.mem X N ∧ M.MemberSubset X Q) ∧
       (M.mem Q D → ∀ X, M.mem X P ↔ M.mem X D ∧ M.MemberSubset X Q) := by
@@ -316,7 +316,7 @@ theorem mh_tree_family_hmem_l {ω θ K Q F W : M.Domain}
     intro p ps
     obtain_dep ⟨i,y,c⟩ := fn.1.1 p ps
     have edge : Rd_entry_d i y s := ⟨p,c,ps⟩
-    exact (prod p).mpr ⟨i,hw.transitive kp n nw i (fn.input_mem_of_pairMember edge),y,fn.output_mem_of_pairMember edge,c⟩
+    exact (prod p).mpr ⟨i,by balance [hw.transitive, fn.input_mem_of_pairMember] ,y,fn.output_mem_of_pairMember edge,c⟩
   obtain_dep ⟨B,bpow⟩ := ZF.exists_powerSet Z F
   have bK := mh_power_hmem_l Z lim strong hK fK bpow
   exact ⟨fK,ZF.h_subsets_l I Z lim hK bK W fun t ht => (bpow t).mpr (trees t ht).1⟩

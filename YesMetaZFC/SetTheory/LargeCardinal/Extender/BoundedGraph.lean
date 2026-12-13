@@ -68,8 +68,8 @@ theorem eb_edge_iff_l {ω κ K L X R₀ R F J O Z A p T S q C W B V R' a f b g D
     have vy := (pg.2.2 s v sf tv y).mp sy
     have hx := (ff.bound_l ux).2
     have hyB := (gg.bound_l vy).2
-    exact_pack ⟨u, ((source.finite_l (ZF.modelsKP hZF)) u).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) ru.1⟩,
-      v, ((source.finite_l (ZF.modelsKP hZF)) v).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) tv.1⟩,
+    exact_pack ⟨u, ((source.finite_l (ZF.modelsKP hZF)) u).mpr ⟨m, hm, by balance [fn0_function_l, ru.1]⟩,
+      v, ((source.finite_l (ZF.modelsKP hZF)) v).mpr ⟨n, hn, by balance [fn0_function_l, tv.1]⟩,
       x, hx, y, hyB, ru, tv, ux, vy, (relation x y hx hyB).mpr xy⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -132,7 +132,7 @@ theorem eb_projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B D : M.Domain
     obtain_dep ⟨_, _, _, v, _, _, _, hvE⟩ := (sat u E).mp he
     exact (limit.projection.bound_l hvE).2
   obtain_dep ⟨e, he, spec⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique bounded
-  exact ⟨e, fn0_of_function_l (ZF.modelsKP hZF) he, fun u E => (spec u E).trans (and_congr_right fun _ => sat u E)⟩
+  exact ⟨e, by balance [fn0_of_function_l] , fun u E => (spec u E).trans (and_congr_right fun _ => sat u E)⟩
 
 /-- 给定实际节点池的投影覆盖全部 B 值代表，并精确读取原极限关系。 -/
 theorem Eb_pool_d.projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B R' P G D V Q : M.Domain}
@@ -148,7 +148,7 @@ theorem Eb_pool_d.projection_l {ω κ K X R₀ R L F J O Z A p T S q C W B R' P 
   obtain_dep ⟨e, he, values⟩ := eb_projection_l hZF source family system limit hB (fun u hu => by
     obtain_dep ⟨n, a, D', f, hn, ha, fn, space, hf, ff, pair⟩ := pool.read_l (ZF.modelsKP hZF) (source.finite_l (ZF.modelsKP hZF)) hu
     exact_pack ⟨a, ha, f, hf, pair, n, hn, D', source.space_mem_l hZF hn space, fn,
-      (eb_space_iff_l (ZF.modelsKP hZF) (source.finite_l (ZF.modelsKP hZF)) hn).mpr space, ff⟩)
+      by balance [Iff.mpr, eb_space_iff_l, ZF.modelsKP, source.finite_l] , ff⟩)
   refine ⟨e, he, values, ?_, ?_⟩
   · intro u v E H hu hv
     obtain_dep ⟨hud, a', f', up', fv⟩ := (values u E).mp hu

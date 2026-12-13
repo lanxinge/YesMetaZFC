@@ -58,13 +58,13 @@ theorem smem_step_hits_l (B R z F x : (L).Domain) (hF : Name_d M B.val F.val)
   constructor
   · rintro ⟨p, s, hx, hf⟩
     have hx' := (smem_kpair_l I hM hJ htr x p s).mp hx
-    exact ⟨p.val, s.val, hx', (smem_mem_force_l hZFC hω hχ.isLimitOrdinal hωχ hH hM hJ B R z p s F (hn _ _ hx') hF).mp hf⟩
+    exact ⟨p.val, s.val, hx', by balance [Iff.mp, smem_mem_force_l, hχ.isLimitOrdinal, hn]⟩
   · rintro ⟨p, s, hx, hf⟩
     have hc := trans_kpair_l htr x.property hx
     let p' : (L).Domain := ⟨p, hc.1⟩
     let s' : (L).Domain := ⟨s, hc.2⟩
     exact ⟨p', s', (smem_kpair_l I hM hJ htr x p' s').mpr hx,
-      (smem_mem_force_l hZFC hω hχ.isLimitOrdinal hωχ hH hM hJ B R z p' s' F (hn _ _ hx) hF).mpr hf⟩
+      by balance [Iff.mpr, smem_mem_force_l, hχ.isLimitOrdinal, hn]⟩
 
 theorem smem_step_dec_l (B R z C S F D : (L).Domain) (hF : Name_d M B.val F.val)
     (hn : ∀ x, M.mem x C.val → ∀ p s, KPair_d M x p s → Name_d M B.val s) :

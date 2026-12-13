@@ -76,14 +76,14 @@ private theorem ct_holds_eq_l {T : M.Domain → Prop} (r s : Ft_rep_m I T) (o : 
   · rintro ⟨a,ha,cover,truth⟩
     exact ⟨a,ha,cover 0,cover 1,fun z hz => by
       obtain_dep ⟨w,values,eq⟩ := truth z hz
-      exact ⟨w 0,w 1,values 0,values 1,(st_eq_sat_l hZF.1 _ (.bound 0) (.bound 1)).mp eq⟩⟩
+      exact ⟨w 0,w 1,values 0,values 1,by balance [Iff.mp, st_eq_sat_l, hZF.1]⟩⟩
   · rintro ⟨a,ha,hr,hs,eq⟩
     refine ⟨a,ha,Fin.cases hr (Fin.cases hs (fun i => Fin.elim0 i)),fun z hz => ?_⟩
     obtain_dep ⟨x,y,hx,hy,eq⟩ := eq z hz
     let v : Fin 2 → M.Domain := Fin.cases x (Fin.cases y Fin.elim0)
     let ρ : Env M 2 := ⟨v,fun _ => o⟩
     exact ⟨v,Fin.cases hx (Fin.cases hy (fun i => Fin.elim0 i)),
-      (st_eq_sat_l hZF.1 ρ (.bound 0) (.bound 1)).mpr eq⟩
+      by balance [Iff.mpr, st_eq_sat_l, hZF.1]⟩
 
 include hω rank carrier full lowOrder low highOrder high in
 theorem ct_factor_injective_l :
@@ -104,7 +104,7 @@ theorem ct_factor_injective_l :
         funext (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))
       have holds := (ct_factor_holds_l hZF lowOrder low highOrder high hω rank carrier full
         φ (st_eq_closed_l _ _ rfl rfl) f o).mpr (ef.symm ▸ highTruth)
-      exact (ft_class_eq_l hZF lowOrder low ..).mpr ((ct_holds_eq_l hZF r s o).mp holds)
+      balance [Iff.mpr, ft_class_eq_l, Iff.mp, ct_holds_eq_l]
 
 include hω rank carrier full lowOrder low highOrder high in
 theorem ct_factor_member_l (q p : Ft_raw_m hZF lowOrder low) :
@@ -195,11 +195,11 @@ theorem ct_factor_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClo
         rw [map i,map j]
         balance [ct_factor_member_l]
   case atom s h ts => exact (Nat.not_lt_zero _ h).elim
-  case neg φ ih => exact not_congr (ih closed ρ η map)
+  case neg φ ih => balance [not_congr, ih]
   case conj φ ψ ih jh => exact and_congr (ih closed.1 ρ η map) (jh closed.2 ρ η map)
-  case disj φ ψ ih jh => exact or_congr (ih closed.1 ρ η map) (jh closed.2 ρ η map)
-  case imp φ ψ ih jh => exact imp_congr (ih closed.1 ρ η map) (jh closed.2 ρ η map)
-  case iff φ ψ ih jh => exact iff_congr (ih closed.1 ρ η map) (jh closed.2 ρ η map)
+  case disj φ ψ ih jh => balance [or_congr, ih, closed.1, jh, closed.2]
+  case imp φ ψ ih jh => balance [imp_congr, ih, closed.1, jh, closed.2]
+  case iff φ ψ ih jh => balance [iff_congr, ih, closed.1, jh, closed.2]
   case existsE φ ih =>
     change (∃ x, Definitional.Semantics.satisfies Semantics.interpretation (η.push x) φ) ↔
       (∃ y, Definitional.Semantics.satisfies Semantics.interpretation (ρ.push y) φ)
@@ -207,9 +207,9 @@ theorem ct_factor_elementary_l {n : Nat} (φ : Formula 0 n) (closed : φ.FreeClo
     · intro truth
       obtain_dep ⟨y,hy⟩ := ct_factor_witness_l hZFC hω rank upper carrier full lowOrder low highOrder high
         φ closed ρ η map truth
-      exact ⟨y,(ih closed (ρ.push y) (η.push ((k) y)) (Fin.cases rfl map)).mp hy⟩
+      exact ⟨y,by balance [Iff.mp, ih, ρ.push, η.push, Fin.cases, Eq.refl]⟩
     · rintro ⟨y,hy⟩
-      exact ⟨(k) y,(ih closed (ρ.push y) (η.push ((k) y)) (Fin.cases rfl map)).mpr hy⟩
+      exact ⟨(k) y,by balance [Iff.mpr, ih, ρ.push, η.push, Fin.cases, Eq.refl]⟩
   case forallE φ ih =>
     classical
     change (∀ x, Definitional.Semantics.satisfies Semantics.interpretation (η.push x) φ) ↔

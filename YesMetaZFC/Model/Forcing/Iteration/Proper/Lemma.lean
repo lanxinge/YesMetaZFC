@@ -51,7 +51,7 @@ theorem row_pil_value_l (hZF : M.Models ZF) {α B R b D V N τ p K}
   have hqτN := (regular_mem_l L τ ν).1 p q (k.mem p hm.1) ⟨hq, hqm.2.1, k.below q p hq hpre⟩
     ((row_mem_force_l hZF h.order L k hm.1 hτ hνn).mp hτN)
   exact_pack ⟨q, γ, ν, hq, hpre, hqm, hl, hγ, hν,
-    row_quot_accept_l hZF h.order L k hτ hq hpre hK hτK hγ hl, hqτN⟩
+    by balance [row_quot_accept_l, h.order] , hqτN⟩
 
 /-- 两个已证明区间的迭代引理复合；中间商名称与所有投影均自动构造。 -/
 theorem row_pil_comp_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b β E T D V}
@@ -77,6 +77,6 @@ theorem row_pil_comp_l (hZF : M.Models ZF) {ω χ H c J d N S α B R b β E T D 
   obtain_dep ⟨K'', hK'', hτ', hτK'⟩ := row_quot_transfer_l hZF h L k hq hpq hf hF hK hτ hσ hτK hτσ hγ hσγ
   obtain_dep ⟨r, hr, hqr, hrm, hl'⟩ := hQ τ q K'' hK'' hτ' hτK' hqm
   exact ⟨r, hr, hpq.comp_l hqr hαβ, hrm,
-    row_quot_lower_comp_l hZF hω hχ hH hJ hSub hElem hβN hαβ h L k hf happ hτ hq hpq hqr hl hl'⟩
+    by balance [row_quot_lower_comp_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

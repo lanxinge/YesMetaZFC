@@ -36,7 +36,7 @@ theorem Cba_d.order_iso_l {B R z C S w F : M.Domain} (source : Cba_d I B R z)
       exact eq ▸ (order c z v w cv zero).mpr (all c hc)
     · intro all c hc
       obtain_dep ⟨v,_,cv⟩ := fn.2.2 c hc.1
-      exact (order c z v w cv zero).mp (all v (meet e a c d x v ed ax cv hc))
+      balance [Iff.mp, order, all, meet]
   · intro A a x sub sup ax
     refine ⟨fun b y hb by' => (order b a y x by' ax).mpr (sup.2.1 b hb),fun d hd upper => ?_⟩
     obtain_dep ⟨e,he,ed⟩ := bij.2 d hd
@@ -44,6 +44,6 @@ theorem Cba_d.order_iso_l {B R z C S w F : M.Domain} (source : Cba_d I B R z)
     apply sup.2.2 e he
     intro b hb
     obtain_dep ⟨y,_,by'⟩ := fn.2.2 b (sub b hb)
-    exact (order b e y d by' ed).mp (upper b y hb by')
+    balance [Iff.mp, order, upper]
 
 end YesMetaZFC.SetTheory.BooleanZF

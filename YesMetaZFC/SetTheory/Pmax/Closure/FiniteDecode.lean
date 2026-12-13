@@ -21,7 +21,7 @@ theorem cl_support_mono_l {W R H : M.Domain} (init : Cl_initial_d H W R)
     {m n : Nat} (mn : m ≤ n) {x : M.Domain} (hx : Cl_support_d W R H m x) : Cl_support_d W R H n x := by
   induction mn with
   | refl => exact hx
-  | step _ ih => exact cl_support_step_l init ih
+  | step _ ih => balance [cl_support_step_l]
 
 variable (Z : M.Models ZF)
 local_alias "K" => ZF.modelsKP Z
@@ -58,7 +58,7 @@ theorem cl_support_set_l {W R H : M.Domain} (init : Cl_initial_d H W R) (wf : Wf
     by_cases hA : ∃ y, M.mem y A
     · obtain_dep ⟨y,ya,min⟩ := well A (fun x xa => ((cap x).mp xa).2) hA
       obtain_dep ⟨yu,yd⟩ := (cap y).mp ya
-      exact ⟨y,yu,fun x xu xy => min x ((cap x).mpr ⟨xu,initial.2 y yd x (down.1 x (uE x xu)) xy⟩) xy⟩
+      exact ⟨y,yu,fun x xu xy => min x ((cap x).mpr ⟨xu,by balance [initial.2, down.1, uE]⟩) xy⟩
     · obtain_dep ⟨y,yu⟩ := ne
       exact ⟨y,yu,fun x xu xy =>
         hA ⟨x,(cap x).mpr ⟨xu,((e y).mp (uE y yu)).2 x (down.1 x (uE x xu)) xy⟩⟩⟩

@@ -27,7 +27,7 @@ theorem jt_params_l {ω X Q T B : M.Domain} (hw : M.IsOmega ω) (hQ : M.mem Q X)
   obtain_dep ⟨B',fb',first⟩ := cons_omega_l I hZF hw empty hT (fn0_function_l (ZF.modelsKP hZF) fb)
   obtain_dep ⟨C,fc,second⟩ := cons_omega_l I hZF hw empty hQ fb'
   obtain_dep ⟨one,succ,_⟩ := hw.1.2 o ho
-  refine ⟨C,⟨fn0_of_function_l (ZF.modelsKP hZF) fc,⟨o,(second.2 o Q).mpr (Or.inl ⟨rfl,rfl⟩)⟩,
+  refine ⟨C,⟨by balance [fn0_of_function_l] ,⟨o,(second.2 o Q).mpr (Or.inl ⟨rfl,rfl⟩)⟩,
     ⟨one,(second.2 one T).mpr (Or.inr ⟨o,(first.2 o T).mpr (Or.inl ⟨rfl,rfl⟩),succ⟩)⟩⟩,?_⟩
   intro i x ix
   obtain_dep ⟨j,next,hj⟩ := hw.1.2 i (fb.bound_l ix).1
@@ -53,7 +53,7 @@ theorem jt_params_finite_l {ω X Q T B : M.Domain} (hw : M.IsOmega ω) (hQ : M.m
       have next {i x} (ix : Rd_entry_d i x C) : ∃ k, Rd_entry_d k x D := by
         obtain_dep ⟨k,succ,_⟩ := hw.1.2 i (fc.bound_l ix).1
         exact ⟨k,(cons.2 k x).mpr (Or.inr ⟨i,ix,succ⟩)⟩
-      exact ⟨D,fn0_of_function_l (ZF.modelsKP hZF) fd,
+      exact ⟨D,by balance [fn0_of_function_l] ,
         Fin.cases ⟨o,(cons.2 o (s 0)).mpr (Or.inl ⟨rfl,rfl⟩)⟩ (fun i => (points i).elim fun _ edge => next edge),
         fun i x ix => (old i x ix).elim fun _ edge => next edge⟩
   obtain_dep ⟨D,fd,points,old⟩ := prepend n s inside

@@ -51,7 +51,7 @@ theorem Ra_r1_gen_d.recode_l (Z : M.Models ZF) {ω A α e Y R ρ u v a i s n F r
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg ar pr_swt_m).mpr pr_swt_closed_l)
   let φ : Formula 1 3 := rt_exists_m 5 (rt_exists_m 12 ψ)
   have hφ : Pr_sigma1_d φ := (hψ.rt_exists_l (n := 12)).rt_exists_l (n := 5)
-  have cφ : φ.FreeClosed := (rt_exists_closed_l _).mpr ((rt_exists_closed_l _).mpr cψ)
+  have cφ : φ.FreeClosed := by balance [Iff.mpr, rt_exists_closed_l]
   have test (x : N.Domain) :
       Formula.satisfies (⟨fun j => [x,⟨P,pY⟩,⟨u,uY⟩].get j,fun _ => ⟨u,uY⟩⟩ : Env N 3) φ ↔
         Ssk_wit_d I ω e Y v a i s x.val := by
@@ -123,7 +123,7 @@ theorem Ra_mc_d.bounded_section_l (Z : M.Models ZF) {ω A α e Y R ρ u Q ξ D :
   have zw := sc_num_natural_l I Z hw num
   obtain_dep ⟨j,idx⟩ := oc_pair_exists_l I Z ((hw.isOrdinal k).mem zw) ((hw.isOrdinal k).mem iw)
   obtain_dep ⟨t,kt⟩ := I.total j S
-  exact ⟨j,S,t,n,oc_pair_natural_l I Z hw zw iw idx,nw,fS,kt,fun x =>
+  exact ⟨j,S,t,n,by balance [oc_pair_natural_l] ,nw,fS,kt,fun x =>
     (cut x).trans (and_congr_right fun hx => (read x (low x (sub x hx))).symm.trans
       ((code.section_l Z hw kt nw fS iw idx num hb).trans (and_iff_right (sub x hx))).symm)⟩
 

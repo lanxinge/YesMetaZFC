@@ -128,7 +128,7 @@ theorem cl_history_archive_end_l (CM : M.Models ZFC)
       obtain_dep ⟨r,rr⟩ := (kp_pair_l K').total (u 0) ⟨q,qW⟩
       exact ⟨r.val,r.property,q,image_kpair_l Subtype.val (smem_full_l I₀ sw tw) rr,tq⟩
   obtain_dep ⟨r,rW,rc⟩ := pack 18 (fun i => ⟨w i,(img i).1⟩)
-  refine_pack ⟨cl_condition_height_image_l Z hw P ty sy jm kj,cl_condition_height_image_l Z hw Q tw sw fm kf,
+  refine_pack ⟨by balance [cl_condition_height_image_l] ,by balance [cl_condition_height_image_l] ,
     ⟨h',h'W,hY.symm ▸ hh'⟩,count,hα.symm ▸ (img 1).1,hT.symm ▸ (img 2).1,hN.symm ▸ (img 3).1,hG.symm ▸ (img 4).1,
     hH.symm ▸ (img 5).1,he.symm ▸ (img 11).1,hY.symm ▸ (img 12).1,hV.symm ▸ (img 13).1,hj.symm ▸ (img 14).1,
     w 15,w 18,?_,v18 ▸ (img 18).2,hY.symm ▸ trace,r,w,rW,rc,checked,hα.symm,hT.symm,hN.symm,hG.symm,hH.symm,hY.symm,hj.symm,rfl⟩

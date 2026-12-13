@@ -130,7 +130,7 @@ theorem co_pmax_name_run_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
     obtain_dep ⟨s,is,tag⟩ := (columns i r a).mpr ⟨ir',ia⟩
     obtain_dep ⟨_,_,_,p₁,a₁,_,_,_,_,_,tag',small,_,_⟩ := cl_name_run_at_l k₀ run is
     obtain ⟨rfl,rfl⟩ := kpair_injective_l W₀ tag tag'
-    exact (Q.name_counted_iff_l CM r).mp small
+    balance [Iff.mp, Q.name_counted_iff_l]
   obtain_dep ⟨D,dD,read⟩ := sep C.val C.property
   let D₀ : W₀.Domain := ⟨D,dD⟩
   let Pq := Q.condition_l CM (p := q) code

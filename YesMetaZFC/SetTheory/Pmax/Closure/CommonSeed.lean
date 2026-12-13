@@ -81,7 +81,7 @@ theorem cl_seed_below_l {ω δ X U G P C R c T f d : M.Domain}
         simp only [schema_read, φ]
         exact rd_entry0_delta_l ..) ρ (fun _ => own g (by simp)) (own A (by simp)) work.kappa_mem (fun i hi => by
         obtain_dep ⟨n,ni,ig⟩ := restrict i hi
-        exact ⟨n,work.limit.1.transitive i (u.base.bounds A au i hi) n ni,(sat i n).mpr ig⟩)
+        exact ⟨n,by balance [work.limit.1.transitive, u.base.bounds] ,(sat i n).mpr ig⟩)
     obtain_dep ⟨n,nδ,B,bu,_,hit⟩ := norm A r au (into r rW) rf (fun i n ir => by
       obtain_dep ⟨m,mi,ig⟩ := restrict i (rf.bound_l ir).1
       exact (fn0_function_l K (model.map.functions g gg)).1.2 i m n ig ((sat i n).mp (read i n ir)) ▸ mi)
@@ -167,7 +167,7 @@ theorem cl_seed_collapse_l {δ X U R G c P C T f d V e : M.Domain}
         · intro an
           have aδ := ord.transitive n nδ a an
           obtain_dep ⟨r,old⟩ := constants aδ
-          exact ⟨r,range old,(cl_const_mem_l Z u rel model old const).mpr an,ih a an aδ r old⟩
+          exact ⟨r,range old,by balance [Iff.mpr, cl_const_mem_l] ,ih a an aδ r old⟩
       exact eq ▸ qv
   refine ⟨?_,fixed⟩
   obtain_dep ⟨v,_,dv⟩ := iso.function.2.1 d dc

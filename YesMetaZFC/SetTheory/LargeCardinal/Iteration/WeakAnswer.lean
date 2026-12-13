@@ -37,7 +37,7 @@ theorem Wi_state_d.extend_l {ω α ξ T Q G a A S P c X R d N W π j σ : M.Doma
     apply (us i α).mpr
     refine Or.inr ⟨rfl,Or.inr ?_⟩
     rcases (hα i).mp hi with hi | eq
-    · exact h.linear i ξ hα.predecessor_mem hi
+    · balance [h.linear, hα.predecessor_mem]
     · exact (hZF.1.eq_of_same_members i ξ eq).symm ▸ h.diagram.order.refl ξ hα.predecessor_mem
   have squares i f k (hf : Rd_entry_d i f P) (hk : It_map_d G' i α k) : It_comp_d k σ f := by
     rcases (gs i α k).mp hk with hk | ⟨_,⟨eq,_⟩ | ⟨g,hg,comp⟩⟩
@@ -213,7 +213,7 @@ theorem Wi_history_d.union_l {ω a A S α D H : M.Domain} (hist : Wi_history_d h
       · exact owned.2.1
       · exact owned.2.2.1
       · exact owned.2.2.2
-    exact zt _ hk x hx
+    balance [zt _ hk]
   have graphs (k : Fin 3) {C} (cs : ∀ x, M.mem x C ↔ Wi_union_d k H x) : M.IsSetFunction I C ∧
       ∀ x y, Rd_entry_d x y C ↔ ∃ i s T Q G P, Rd_entry_d i s H ∧ Rd_quad_d s T Q G P ∧ Rd_entry_d x y (wi_pick Q G P k) := by
     have entries x y : Rd_entry_d x y C ↔ ∃ i s T Q G P, Rd_entry_d i s H ∧ Rd_quad_d s T Q G P ∧ Rd_entry_d x y (wi_pick Q G P k) := by
@@ -316,7 +316,7 @@ theorem Wi_history_d.union_l {ω a A S α D H : M.Domain} (hist : Wi_history_d h
   have sources i c (hc : Rd_entry_d i c Q) : ∃ X R K, Smem_d I c X R ∧ Ep_source_d I ω ω K X R := by
     obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hc⟩ := (qe i c).mp hc
     obtain_dep ⟨_, _, st⟩ := read hs pack
-    exact st.sources i c hc
+    balance [st.sources]
   have diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G := by
     refine_pack ⟨order, qf, qdom, fun i c hc => ?_, gf, gdom, ?_, ?_, ?_⟩
     · obtain_dep ⟨X, R, _, mx, _⟩ := sources i c hc
@@ -325,7 +325,7 @@ theorem Wi_history_d.union_l {ω a A S α D H : M.Domain} (hist : Wi_history_d h
       obtain_dep ⟨β, U, Q', G', P', hβ, hj', st⟩ := stage j (bounds hf).2.1
       have edge := gold hj' st hβ.predecessor_mem hf
       have hi := (st.diagram.order.bound i j (st.diagram.map_bound_l hZF edge)).1
-      exact st.diagram.elementary i j f c X R d Y W edge ((qold hj' st hi).mp hc) ((qold hj' st hβ.predecessor_mem).mp hd) mx my
+      balance [st.diagram.elementary, Iff.mp, qold, hβ.predecessor_mem]
     · intro i f hf x y hxy
       obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hf⟩ := (edge i i f).mp hf
       obtain_dep ⟨_, _, st⟩ := read hs pack
@@ -345,12 +345,12 @@ theorem Wi_history_d.union_l {ω a A S α D H : M.Domain} (hist : Wi_history_d h
     balance [st.count]
   · intro i f c X R hf hc mx
     obtain_dep ⟨β, U, Q', G', P', hβ, hi', st⟩ := stage i ((pdom i).mpr ⟨f, hf⟩)
-    exact st.returns.elementary i f c X R ((pold hi' st hβ.predecessor_mem).mp hf) ((qold hi' st hβ.predecessor_mem).mp hc) mx
+    balance [st.returns.elementary, Iff.mp, pold, hβ.predecessor_mem, qold]
   · intro i j f u v hf hu hv x y z hxy hyz
     obtain_dep ⟨β, U, Q', G', P', hβ, hj', st⟩ := stage j (bounds hf).2.1
     have edge := gold hj' st hβ.predecessor_mem hf
     have hi := (st.diagram.order.bound i j (st.diagram.map_bound_l hZF edge)).1
-    exact st.returns.commute i j f u v edge ((pold hj' st hi).mp hu) ((pold hj' st hβ.predecessor_mem).mp hv) x y z hxy hyz
+    balance [st.returns.commute i j, Iff.mp, pold, hβ.predecessor_mem]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -444,7 +444,7 @@ theorem Wi_history_d.last_keep_l {ω a A S α D H ξ T Q G P : M.Domain}
     obtain_dep ⟨t, ht, pt⟩ := last
     have eq := (fn0_function_l (ZF.modelsKP hZF) hist.function).1.2 ξ s t hs ht
     obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := (eq ▸ ps).unique_l pt
-    exact Wi_keep_d.refl_l Q' G' P'
+    balance [Wi_keep_d.refl_l]
 
 theorem wi_answer_root_l {ω a A S o s₀ α D H t T Q G P : M.Domain}
     (ho : ∀ x, ¬ M.mem x o) (hα : M.SuccessorOf α o) (pack : Rd_quad_d s₀ T Q G P)

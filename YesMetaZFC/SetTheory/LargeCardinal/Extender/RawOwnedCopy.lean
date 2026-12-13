@@ -133,7 +133,7 @@ theorem Eb_collapse_d.unique_l {ω κ L K X B F A Q Y e A' Q' Y' e' : M.Domain}
     (shape' p hp).elim fun u hu => hu.2.elim fun v hv => ⟨u, v, hv.2⟩
   have eqQ := relation.eq_of_pairMember_iff hZF.1 relation' (fun u v => (edges u v).trans (edges' u v).symm)
   subst Q'
-  exact ⟨rfl, rfl, collapse.unique_l hZF collapse', collapse.graph_unique_l hZF collapse'⟩
+  exact ⟨rfl, rfl, collapse.unique_l hZF collapse', by balance [collapse.graph_unique_l]⟩
 
 theorem Eb_pool_d.rank_small_l {ω κ K X R L B J P G A V : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (pool : Eb_pool_d ω κ L X B J K P G A)
@@ -147,7 +147,7 @@ theorem Eb_pool_d.rank_small_l {ω κ K X R L B J P G A V : M.Domain}
     (fun f hf p hp => by
       obtain_dep ⟨n, hn, fn⟩ := ((source.finite_l (ZF.modelsKP hZF)) f).mp hf
       obtain_dep ⟨i, hi, x, hx, pair⟩ := (fn0_of_function_l (ZF.modelsKP hZF) fn).1 p hp
-      exact ⟨i, source.omega.transitive (ZF.modelsKP hZF) n hn i hi, x, hx, pair⟩)
+      exact ⟨i, by balance [source.omega.transitive, ZF.modelsKP] , x, hx, pair⟩)
   have sub u (hu : M.mem u A) : M.mem u V := by
     obtain_dep ⟨n, a, D, f, hn, _, ha, hd, hf, fn, pair⟩ := pool.read_l (ZF.modelsKP hZF) (source.finite_l (ZF.modelsKP hZF)) hu
     have haV := sc_finite_function_l (ZF.modelsKP hZF) source.omega trans (theory.algebra_l _ (ZF.modelsKP hZF) trans code).pair (theory.algebra_l _ (ZF.modelsKP hZF) trans code).union hω
@@ -418,7 +418,7 @@ theorem Eb_pool_d.rank_l {ω κ K X α V L B J P G A : M.Domain}
   have hJ := rank.relations_mem_l hX hV hα hw hL pool.indices (fun a ha p hp => by
     obtain_dep ⟨n, hn, fn, _⟩ := (indices a).mp ha
     obtain_dep ⟨i, hi, x, hx, pair⟩ := fn.1 p hp
-    exact ⟨i, hω.transitive (ZF.modelsKP hZF) n hn i hi, x, hx, pair⟩)
+    exact ⟨i, by balance [hω.transitive, ZF.modelsKP] , x, hx, pair⟩)
   have hP := rank.subsets_mem_l hX hV hα hK pool.powers
     (fun x hx => ((pool.subsets x).mp hx).2)
   have hG := rank.relations_mem_l hX hV hα hK hB pool.functions
@@ -470,9 +470,9 @@ theorem Eb_pool_d.of_rank_l {ω κ K X α V L B J P G A : M.Domain}
   refine_pack ⟨inside J pool.indices, inside P pool.powers, inside G pool.functions, inside A pool.carrier,
     fun x => ?_, fun f => ?_, pool.nodes⟩
   · exact ⟨fun hx => ⟨inside x ((pool.subsets x).mp hx).1, ((pool.subsets x).mp hx).2⟩,
-      fun ⟨hx, sub⟩ => (pool.subsets x).mpr ⟨rank.subset_mem_l hX hV hK hx sub, sub⟩⟩
+      fun ⟨hx, sub⟩ => (pool.subsets x).mpr ⟨by balance [rank.subset_mem_l] , sub⟩⟩
   · exact ⟨fun hf => ⟨inside f ((pool.graphs f).mp hf).1, ((pool.graphs f).mp hf).2⟩,
-      fun ⟨hf, bound⟩ => (pool.graphs f).mpr ⟨rank.relation_mem_l hX hV hα hK hB hf bound, bound⟩⟩
+      fun ⟨hf, bound⟩ => (pool.graphs f).mpr ⟨by balance [rank.relation_mem_l] , bound⟩⟩
 
 omit hZF in
 /-- 同一个有界呈示及塌缩在大源中保持；无需再次构造商或选择新的求值图。 -/
@@ -481,7 +481,7 @@ theorem Eb_collapse_d.of_rank_l {ω κ K X α V L B A Q Y e F : M.Domain}
     (hK : M.mem K V) (hB : M.mem B V) (collapse : Eb_collapse_d ω κ L K V B F A Q Y e) :
     Eb_collapse_d ω κ L K X B F A Q Y e := by
   obtain_dep ⟨J, P, G, U, R, pool, indices, hU, hR, hQ, he, rest⟩ := collapse
-  exact_pack ⟨J, P, G, U, R, pool.of_rank_l hX hV rank hα hK hB, indices,
+  exact_pack ⟨J, P, G, U, R, by balance [pool.of_rank_l] , indices,
     hX V hV U hU, hX V hV R hR, hX V hV Q hQ, hX V hV e he, rest⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

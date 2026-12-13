@@ -81,7 +81,7 @@ theorem rs_formula_l {ω c X R D P U o G p C T f g B H : M.Domain}
   · rintro ⟨x, y, hx, hy, hs⟩
     obtain_dep ⟨u, hu, eval⟩ := pe_value_exists_l I hZF ext he htf (fun _ h => h) (hX D hD v hvD)
       ((hm.2 v D).mpr ⟨hX D hD v hvD, hD, hvD⟩) (ev.repr_l I tf.1)
-    exact ⟨u, hu, eval, (point u hu eval x y hx hy).mpr hs⟩
+    exact ⟨u, hu, eval, by balance [Iff.mpr, point]⟩
 
 /-- 原测度可能含源外集合；用否定公式及共同细化消去对源内测度限制的依赖。 -/
 theorem rs_formula_relation_l {ω c X R D U o G p C T Q f g B H : M.Domain}

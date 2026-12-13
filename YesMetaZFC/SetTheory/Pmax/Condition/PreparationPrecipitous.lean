@@ -126,7 +126,7 @@ theorem co_levy_ma_preparation_l {ω κ η V B R : M.Domain} (hw : M.IsOmega ω)
     (forces_env_l Z.1 _ co_ma_tail_s.code.closed _ _ (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))) b).mpr force⟩
   refine_pack ⟨C,S,d,b,a,T,W,w,k,t,L,⟨dC,dtop⟩,eq,cut,cert,empty,ca,step,nT,force,?_,
-    co_levy_ma_extension_l CM hw wη hκ κη reg strong rank coll cw ck ca ct step L nT force⟩
+    by balance [co_levy_ma_extension_l]⟩
   intro χ H rχ ηχ hH
   have wχ := rχ.isCardinal.1.transitive η ηχ ω wη
   have bH := ZF.h_transitive_l I Z hH η (ZF.h_ordinal_l I Z rχ.isLimitOrdinal hH ηχ) b bη
@@ -318,7 +318,7 @@ theorem co_lcoll_precipitous_l {ω κ η V B R b : M.Domain}
   have dv₀ := check_map_change_l O Z g pg bg d dv
   have de x : d x = e x := by
     obtain_dep ⟨c,cc,_,_⟩ := zf_check_l M Z bB x
-    balance [qval_unique_l, (dv₀ x c cc), ev]
+    balance [qval_unique_l, dv₀, ev]
   have je x : j (a x) = e x := (ground x).trans (de x)
   have ns₁ := earlier δ B₀ R₀ rδ.isCardinal.1 νδ early
   have nsName := lcoll_nice_sub_name_l Z bB₀ ns₁
@@ -347,7 +347,7 @@ theorem co_lcoll_precipitous_l {ω κ η V B R b : M.Domain}
     obtain_dep ⟨_,_,m,V₀,mω,rfl,mV,read₀⟩ := read n U nU
     obtain_dep ⟨β,τ,βδ,βτ,vx⟩ := (read₀ x).mp xU
     obtain_dep ⟨x',vx'⟩ := name_value_l (R := R) (z := B) (U := G) (mono.2.2.2.2 τ (qval_name_l vx))
-    have eqv : j x = x' := value τ x x' vx vx'
+    have eqv : j x = x' := by balance [value]
     rw [je,eqv,js]
     balance [exactRow, (sub β βδ)]
   obtain_dep ⟨T,branch⟩ := co_reflected_partition_branch_l CD ZE wa ka sp add rH model lf
@@ -411,18 +411,17 @@ theorem co_levy_ma_order_precipitous_l {ω κ η C S : M.Domain} (wd : Woodin_d 
   let φ : Formula 1 3 := .conj (ns_ideal_m (.bound 1) (.bound 2))
     (id_precipitous_m (.bound 0) (.bound 1) (.bound 2))
   have stmt : Formula.satisfies σ φ := (Formula.satisfies_conj_iff ..).mpr
-    ⟨(ns_ideal_sat_l σ (.bound 1) (.bound 2)).mpr ns₁,
-      (id_precipitous_sat_l Z₁.1 σ (.bound 0) (.bound 1) (.bound 2)).mpr prec₁⟩
-  have transported : Formula.satisfies (image_env_l j σ) φ :=
-    (formula_image_l j jo jm φ σ).mp stmt
+    ⟨by balance [Iff.mpr, ns_ideal_sat_l] ,
+      by balance [Iff.mpr, id_precipitous_sat_l, Z₁.1]⟩
+  have transported : Formula.satisfies (image_env_l j σ) φ := by balance [Iff.mp, formula_image_l]
   have parts := (Formula.satisfies_conj_iff (image_env_l j σ) (ns_ideal_m (.bound 1) (.bound 2))
     (id_precipitous_m (.bound 0) (.bound 1) (.bound 2))).mp transported
   have ground x : Gval_d E₀ (e η) J (e η) H (e x) (e₁ (e x)) := by
     obtain_dep ⟨c,cc,_,_⟩ := zf_check_l E₀ Z₀ (g₁.proper s₁ hs₁).1 (e x)
     exact ⟨s₁,c,hs₁,cc,hv _ _ cc⟩
   exact_pack ⟨j (e₁ (e ω)),j (e₁ (e κ)),j NS₁,(over ω _).mp (ground ω),(over κ _).mp (ground κ),
-    (ns_ideal_sat_l (image_env_l j σ) (.bound 1) (.bound 2)).mp parts.1,
-    (id_precipitous_sat_l (preserves_zf_l L Z g).1 (image_env_l j σ) (.bound 0) (.bound 1) (.bound 2)).mp parts.2⟩
+    by balance [Iff.mp, ns_ideal_sat_l, image_env_l, parts.1] ,
+    by balance [Iff.mp, id_precipitous_sat_l, (preserves_zf_l L Z g).1, parts.2]⟩
 
 /-- 大小恰为 Woodin 高度的同一个实际偏序给出 MA 与真实 NS 的 precipitous 性。
     两个结论共用原二步泛型和同一组规范检查坐标。 -/

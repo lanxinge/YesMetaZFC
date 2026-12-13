@@ -47,7 +47,7 @@ theorem dj_copy_record_union_l (Z : M.Models ZF)
     · intro p hp
       obtain_dep ⟨F,fC,pF⟩ := (hJ p).mp hp
       obtain_dep ⟨γ,_,r⟩ := (record F).mp fC
-      exact r.1.1.1 p pF
+      balance [r.1.1.1]
     · intro i f g if' ig
       obtain_dep ⟨γ,F,hγ,r,if'⟩ := spec.mp if'
       obtain_dep ⟨δ,H,hδ,r',ig⟩ := spec.mp ig

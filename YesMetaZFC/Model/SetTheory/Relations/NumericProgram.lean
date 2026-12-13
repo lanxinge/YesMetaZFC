@@ -117,9 +117,9 @@ theorem nr_program_read_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
     have right := jh v a h₂ r (fun r hr => pass r (.tail _ (List.mem_append_right _ hr))) e ep
     cases b
     · exact and_congr left right
-    · exact or_congr left right
-    · exact imp_congr left right
-    · exact iff_congr left right
+    · balance [or_congr]
+    · balance [imp_congr]
+    · balance [iff_congr]
   | @ex n φ ih =>
     obtain_dep ⟨⟨s,c⟩,w⟩ := c
     have hh : n + (φ.height_l+1) ≤ d := height

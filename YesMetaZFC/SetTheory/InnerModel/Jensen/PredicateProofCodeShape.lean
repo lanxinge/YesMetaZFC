@@ -78,7 +78,7 @@ private theorem Ra_si_row_d.fields_l (k : M.Models KP) {n F R i h c x j d y : M.
   obtain_dep ⟨q, _, iq, hq⟩ := v
   have eq := (fn0_function_l k r).1.2 i p q ip iq
   subst q
-  exact pc_triple_inj_l hp hq
+  balance [pc_triple_inj_l]
 
 private theorem Ra_si_trace_d.decode_l (Z : M.Models ZF)
     {A n m S L T F R t X η P i h c x : M.Domain}
@@ -88,7 +88,7 @@ private theorem Ra_si_trace_d.decode_l (Z : M.Models ZF)
   obtain_dep ⟨cert, sq, fn, ls, fs, read⟩ := g
   obtain_dep ⟨h', _, c', _, x', _, z, _, r', iz, q, hq, a, ha, b, hb, d, hd, tuple, step⟩ := read i hi
   obtain ⟨rfl, rfl, rfl⟩ := r.fields_l (ZF.modelsKP Z) fn r'
-  exact ⟨z, q, a, b, d, iz, sq.quad_l Z hq ha hb hd tuple, step⟩
+  exact ⟨z, q, a, b, d, iz, by balance [sq.quad_l] , step⟩
 
 private theorem Ra_si_rule_d.equal_l (k : M.Models KP)
     {T F R U G V L m n h l c e q a b d : M.Domain} (ls : Fn0_d m T L)
@@ -102,7 +102,7 @@ private theorem Ra_si_rule_d.equal_l (k : M.Models KP)
     ⟨g, _, rg, u', _, v', _, w', _, he, hu', hv', hw'⟩
   · have eq := (fn0_function_l k ls).1.2 a α β aα aβ
     subst β
-    exact pc_leaf_unique_l k.1 hc he
+    balance [pc_leaf_unique_l k.1]
   · exact ((by decide : ¬ (0 : Nat) = 14) (num_injective_l k q0 r14)).elim
   · exact ((Nat.ne_of_gt (pc_tag_pos_l g)).symm (num_injective_l k q0 rg)).elim
   · exact ((by decide : ¬ (14 : Nat) = 0) (num_injective_l k q14 r0)).elim
@@ -118,7 +118,7 @@ private theorem Ra_si_rule_d.equal_l (k : M.Models KP)
   · have eq := pc_tag_inj_l (num_injective_l k qf rg)
     subst g
     rw [← child a u u' hu hu', ← child b v v' hv hv', ← child d w w' hw hw'] at he
-    exact pc_node_unique_l k.1 hc he
+    balance [pc_node_unique_l k.1]
 
 private set_predicate Ra_si_agree_d / ra_si_agree_m (n F R G V h) in M :=
   ⟪∀ i ∈ n, ∀ c x l d y, Ra_si_row_d(F, R, i, h, c, x) → Ra_si_row_d(G, V, i, l, d, y) →

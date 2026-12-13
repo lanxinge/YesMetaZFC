@@ -41,7 +41,7 @@ theorem two_step_chain_bound_l (h : Two_step_d M B R z b A T W C S)
     refine ⟨hH.1, hH.2.1, fun i s his => ?_, fun i j s t hij his hjt => ?_⟩
     · obtain_dep ⟨x, q, hix, hxq⟩ := part his
       obtain_dep ⟨hs, hq, hqs⟩ := (two_step_mem_l h hxq).mp (hf.1.output_mem_of_pairMember hix)
-      exact ⟨hn s hs, (regular_mem_l O s A).1 q p hq.1 ⟨hp.1, hp.2.1, hpf i x q s hix hxq⟩ hqs⟩
+      exact ⟨hn s hs, (regular_mem_l O s A).1 q p hq.1 ⟨hp.1, hp.2.1, by balance [hpf]⟩ hqs⟩
     · obtain_dep ⟨x, q, hix, hxq⟩ := part his
       obtain_dep ⟨y, r, hjy, hyr⟩ := part hjt
       have hx := hf.1.output_mem_of_pairMember hix
@@ -50,7 +50,7 @@ theorem two_step_chain_bound_l (h : Two_step_d M B R z b A T W C S)
       have ht := (two_step_mem_l h hyr).mp hy
       have hts := ((two_step_le_l h hy hx hyr hxq).mp (chain_lower_l L hZF hω hf i j x y hij hix hjy)).2
       exact (rel_force_regular_l O hZF hT (hn t ht.1) (hn s hs.1)).1 r p ht.2.1.1
-        ⟨hp.1, hp.2.1, hpf j y r t hjy hyr⟩ hts
+        ⟨hp.1, hp.2.1, by balance [hpf]⟩ hts
   obtain_dep ⟨t, ht⟩ := nseq_exists_l M hZF h.base hH (fun _ s his => hn s (hH.output_mem_of_pairMember his))
   obtain_dep ⟨v, hv, hvA, hvH⟩ := nchain_bound_name_l O hZFC h.base hp hChain ht hw hA hT hc
   obtain_dep ⟨s, y, hs, hyp, hy, hsv⟩ := two_step_represent_l O hZF h hW hv hp hvA
@@ -59,7 +59,7 @@ theorem two_step_chain_bound_l (h : Two_step_d M B R z b A T W C S)
   obtain_dep ⟨q, t, hxq, ht, _, _⟩ := (h.conditions x).mp hx
   have hst := (rel_force_congr_l O hZF hT (hn s hs) (hn t ht) hv (hn t ht) hp.1 hp.2.1
     hsv (eq_force_refl_l O hZF hp.1 (hn t ht))).mpr (hvH i t (hcoords i x q t hix hxq).2)
-  exact (two_step_le_l h hy hx hyp hxq).mpr ⟨⟨hp.1, hp.2.1, hpf i x q t hix hxq⟩, hst⟩
+  exact (two_step_le_l h hy hx hyp hxq).mpr ⟨⟨hp.1, hp.2.1, by balance [hpf]⟩, hst⟩
 
 /-- 首阶段可数闭且迫使后继可数闭，则实际混合闭库二步偏序可数闭。 -/
 theorem two_step_closed_l (h : Two_step_d M B R z b A T W C S)

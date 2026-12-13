@@ -88,7 +88,7 @@ theorem il_pair_successor_insert_l {ω α ξ T Q G Q' G' A F
         subst n
         rcases split i ((a'.2.2 i).mpr ⟨m,im⟩) with hi | hi
         · obtain_dep ⟨k,ik,comp⟩ := tip_map hi large gt ig
-          exact (comp.2 m b).mpr ⟨a,h.marker_move i ξ k m a ik (old hi as im) ia,ab⟩
+          exact (comp.2 m b).mpr ⟨a,by balance [h.marker_move, old] ,ab⟩
         · subst i
           have em := tip h.marker_domain as im
           subst m

@@ -65,7 +65,7 @@ theorem nm_inaccessible_reflect_l {ω κ U : M.Domain}
   obtain_dep ⟨C,sep,refl⟩ := nu_reflect_l CM hU φ closed a b (fun _ => iw) id
   have large := refl.mp ((read NZ (b.push k)).mpr new)
   exact ⟨C,large,fun α => (sep α).trans (and_congr_right fun _ => read Z (a.push α)),
-    nm_large_unbounded_l Z hk hU hn complete large⟩
+    by balance [nm_large_unbounded_l Z]⟩
 
 /-- 由原可测性选取严格无界的不可达基数，供小泛型的比较高度使用。 -/
 theorem measurable_inaccessible_reflect_l {ω κ : M.Domain}

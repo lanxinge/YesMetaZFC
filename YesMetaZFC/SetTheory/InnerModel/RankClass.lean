@@ -151,7 +151,7 @@ theorem reflection_l (Φ : Lr_family) {n} (v : Fin n → N.Domain) :
   have av := tr P pv A (all A (List.mem_cons_self ..)).2
   obtain_dep ⟨U, cut⟩ := h.cut r V rank
   refine ⟨U, fun x xu y yx => (cut y).mpr (tr _ ((cut x).mp xu) _ ((h.full x _).mpr ⟨y, yx, rfl⟩)),
-    fun i => (cut _).mpr (tr P pv _ (all _ ?_).2), lift V U av cut close⟩
+    fun i => (cut _).mpr (tr P pv _ (all _ ?_).2), by balance [lift]⟩
   exact List.mem_cons_of_mem _ (List.mem_ofFn.mpr ⟨i, rfl⟩)
 
 theorem collection_l {n} (φ : BinarySchema n) (ρ : Env N n) (X : N.Domain)

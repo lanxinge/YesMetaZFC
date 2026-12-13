@@ -142,7 +142,7 @@ private theorem ra_generation_uniform_l (Z : M.Models ZF) {ω C A a B : M.Domain
   have same v (hv : M.mem v T) : M.mem v A ↔ M.mem v D :=
     (((ra_cut_iff_l.mp cut) v).trans (and_iff_right hv)).symm
   exact ⟨⟨b, inC b hbY⟩, ⟨X, inC X hXY⟩, ⟨H, inC H hHY⟩, ⟨n, inC n hnY⟩,
-    ⟨F, inC F hFY⟩, ⟨T, inC T hTY⟩, ⟨D, inC D (closed.2 T hTY D cut)⟩, cut,
+    ⟨F, inC F hFY⟩, ⟨T, inC T hTY⟩, ⟨D, by balance [inC, closed.2]⟩, cut,
     fun t tm => ⟨ht, hxT, ra_history_congr_l Z hH (fun v hv => same v (ht X hxT v hv)),
       (ra_prefix_congr_l h ht same).mp hF, i, hi, U, hU, ei, tm.elim (fun e => e.symm ▸ hBU) (tu B hBU t)⟩⟩
 

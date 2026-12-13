@@ -102,7 +102,7 @@ theorem expr_eval {bound free : SetContext} (env : Env 𝒩 bound free) {n : Nat
     (terms : Fin n → SetTerm bound free) (expr : Expr n) :
     (expr.term terms).eval env = exprValue 𝒩 (fun i => (terms i).eval env) expr := by
   induction expr with
-  | literal number => exact numeral_eval env number
+  | literal number => balance [numeral_eval]
   | var i => rfl
   | succ body ih => exact congrArg (fun value => 𝒩.funcInterp .successor (.cons value .nil)) ih
   | pair left right ihLeft ihRight =>

@@ -78,7 +78,7 @@ theorem co_value_hc_iff_l {ω χ U c Q : M.Domain} (hw : M.IsOmega ω)
       obtain_dep ⟨a,d,p⟩ := sm.1.2.2.1 q hq
       obtain_dep ⟨ha,hd,_⟩ := (sm.2 a d).mp ⟨q,p,hq⟩
       exact ⟨a,ha,d,hd,p⟩)
-    let b₁ : N.Domain := ⟨b,ZFC.h_kpair_l CM hw reg wχ layer sm.1.1 T.property rU⟩
+    let b₁ : N.Domain := ⟨b,by balance [ZFC.h_kpair_l, sm.1.1, T.property]⟩
     let R₁ : N.Domain := ⟨R,rU⟩
     let y₁ : N.Domain := ⟨y,tr _ T.property y yT⟩
     obtain_dep ⟨J,jU,seq⟩ := ZFC.h_fseq_l CM hw reg wχ layer T.property
@@ -281,7 +281,7 @@ theorem kh_rr_truth_iff_l {U d Q : M.Domain} (src : Smem_d I d U Q) (tr : M.Tran
       ⟨⟨⟨a.val,tr X.val X.property a.val a.property⟩,(mem _ X).mpr a.property⟩,Subtype.ext rfl⟩
     have edges (a b : L.Domain) : L.mem a b ↔ L'.mem (f a) (f b) :=
       image_entry_iff_l e ei full (KP.exists_pair K₀) Z.1 a.val b.val R
-    exact formula_image_l f onto edges φ _
+    balance [formula_image_l f]
   exact ⟨fun ⟨h,t⟩ => ⟨fun i => (mem (v i) X).mp (h i),(read h).mp t⟩,
     fun ⟨h,t⟩ => ⟨fun i => (mem (v i) X).mpr (h i),(read (fun i => (mem (v i) X).mpr (h i))).mpr t⟩⟩
 
@@ -351,7 +351,7 @@ theorem co_native_hc_iff_l {ω χ U d Q P : M.Domain} (hw : M.IsOmega ω)
     have words := (word D).mp seq
     have hn : Rr_truth_d I X.val R.val co_native_fields_m _ := fields ▸ native.mp nt
     exact_pack ⟨tag.mp tp,chart,⟨f.val,(inj f).mp fi⟩,we ▸ (mem w X).mp wX,(mem k X).mp kX,(mem J X).mp jX,
-      (mem a X).mp aX,⟨fixed.mp fx,(co_sep_hc_iff_l CM hw reg wχ layer src K₀ w X R D L we words pair letters).mp sep,
+      (mem a X).mp aX,⟨fixed.mp fx,by balance [Iff.mp, co_sep_hc_iff_l] ,
         (co_branch_hc_iff_l CM hw reg wχ layer src K₀ w X R k D L E we words pair letters
           ((product E).mp pr) (tX k.val ((mem k X).mp kX))).mp branch⟩,trans.mp tc,cover.mp col,hn,bound.mp bd⟩
   · rintro ⟨tp,ch,⟨f,fi⟩,wX,kX,jX,aX,⟨fx,sep,branch⟩,tc,col,nt,bd⟩
@@ -361,11 +361,11 @@ theorem co_native_hc_iff_l {ω χ U d Q P : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨D,dU,words⟩ := ZFC.h_fseq_l CM hw reg wχ layer X.property
     let D₁ : N.Domain := ⟨D,dU⟩
     obtain_dep ⟨E,pr⟩ := ZF.exists_cartesianProduct Z I X.val X.val
-    let E₁ : N.Domain := ⟨E,ZFC.h_product_l CM hw reg wχ layer X.property X.property pr⟩
+    let E₁ : N.Domain := ⟨E,by balance [ZFC.h_product_l, X.property]⟩
     exact_pack ⟨tag.mpr tp,root.mpr ch,⟨f₁,(inj f₁).mpr fi⟩,(mem w X).mpr (we.symm ▸ wX),
       (mem k X).mpr kX,(mem J X).mpr jX,(mem a X).mpr aX,fixed.mpr fx,trans.mpr tc,cover.mpr col,
       native.mpr (fields.symm ▸ nt),bound.mpr bd,D₁,E₁,(word D₁).mpr words,(product E₁).mpr pr,
-      (co_sep_hc_iff_l CM hw reg wχ layer src K₀ w X R D₁ L we words pair letters).mpr sep,
+      by balance [Iff.mpr, co_sep_hc_iff_l] ,
       (co_branch_hc_iff_l CM hw reg wχ layer src K₀ w X R k D₁ L E₁ we words pair letters pr (tX _ kX)).mpr branch⟩
 
 private noncomputable def co_base_hc_body_m : Formula 1 9 :=

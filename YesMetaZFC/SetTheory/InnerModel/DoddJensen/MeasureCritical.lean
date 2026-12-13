@@ -79,7 +79,7 @@ theorem dj_ordinal_predecessor_l (Z : M.Models ZF) {κ X U R c G p C T B E x : M
       (oκ.mem (hU.base.bounds L hL i hi)).transitive x (hs i (hLS i hi)) z (below i (hLA i hi) z hiz))
   obtain_dep ⟨W, hW, wA, wV⟩ := hU.base.meet A V hA hV
   obtain_dep ⟨i, hi⟩ := hU.proper W hW
-  exact ⟨y, below i (wA i hi) y (val i (wV i hi)), hj⟩
+  exact ⟨y, by balance [below, wA, val, wV] , hj⟩
 
 /-- 任何实际传递坍塌都逐点固定 κ 以下的常值类。 -/
 theorem dj_fixed_below_l (Z : M.Models ZF) {κ X U R c G p C T Y F : M.Domain}

@@ -72,7 +72,7 @@ theorem strong_limit_cover_l (CM : M.Models ZFC) {a σ : M.Domain}
   have within i (hi : M.mem i σ) d (id : M.PairMember I i d f) : M.mem d θ := by
     obtain_dep ⟨j,hj,ij⟩ := reg.isLimitOrdinal.2.2 i hi
     obtain_dep ⟨e,je⟩ := (hf.1.2.2 j).mp hj
-    exact (un d).mpr ⟨e,(r e).mpr ⟨j,je⟩,inc.2 i hi j hj ij d e id je⟩
+    exact (un d).mpr ⟨e,(r e).mpr ⟨j,je⟩,by balance [inc.2]⟩
   obtain_dep ⟨i,hi⟩ := reg.isLimitOrdinal.2.1
   obtain_dep ⟨d,id⟩ := (hf.1.2.2 i).mp hi
   obtain_dep ⟨g,_,step⟩ := at_stage hi id

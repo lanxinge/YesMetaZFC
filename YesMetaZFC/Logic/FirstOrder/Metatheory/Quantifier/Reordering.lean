@@ -70,7 +70,7 @@ private theorem exists_exchange_payload {σ : Signature.{u, v, w}}
                 (second :: first :: free)) =
         (fun formula : OpenFormula σ (first :: second :: free) => formula) := by
       funext formula
-      exact Formula.renameFree_swapTop_swapTop formula
+      balance [Formula.renameFree_swapTop_swapTop]
     rw [hFunction]
     simp
   rw [hContext] at hBack
@@ -156,9 +156,7 @@ theorem forall_exchange_imp {σ : Signature.{u, v, w}}
     simp [FreshVariable.extendContext, List.map_map,
       Function.comp_def]
   rw [hContext] at hSwapped
-  exact FirstOrder.Derives.forall_intro
-    (FirstOrder.Derives.forall_intro
-      (by simpa [Formula.swapFreeTop] using hSwapped))
+  balance [FirstOrder.Derives.forall_intro]
 
 /-- 两个相邻全称量词交换顺序的双向形式。 -/
 theorem forall_exchange_iff {σ : Signature.{u, v, w}}

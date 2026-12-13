@@ -51,7 +51,7 @@ theorem nm_fibers_ground_l (hZFC : M.Models ZFC)
   obtain_dep ⟨v,w,av,aw,eq⟩ := val a.val ha'
   have wy := q.function.2 a.val w y aw (cq a.val (measure.ultra.1.1 A hA a.val ha'))
   have row : Rd_entry_d a.val y f.val := (eq.trans wy) ▸ av
-  exact (rd a y₀ f).mpr row
+  balance [Iff.mpr, rd]
 
 /-- 低秩纤维性质是原成员语言的全称句，沿同一正规序数图的常值映射传递。 -/
 theorem nm_fibers_map_l {ω c d X R Y S j : M.Domain}
@@ -142,7 +142,7 @@ theorem nm_seed_fiber_value_l {ω c d X R Y S j D u a f f' x x' C : M.Domain}
     (.forallMem _ (rd_entry0_delta_l ..)) ⟨Fin.cases C (Fin.cases x (fun _ => f)),fun _ => C⟩
     ⟨Fin.cases C' (Fin.cases x' (fun _ => f')),fun _ => C'⟩ (Fin.cases cc (Fin.cases xx (fun _ => ff)))
   simp only [φ,Formula.satisfies_forallMem_iff,rd_entry0_sat_l Z.1] at tr
-  exact tr.mp fiber a ac
+  balance [tr.mp]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasuredTailFibers

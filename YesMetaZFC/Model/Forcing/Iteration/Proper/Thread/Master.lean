@@ -51,12 +51,12 @@ theorem row_pr_total_l {k ω δ F G b β D V γ P T F' G' N A E X Q q α B R τ 
     exact ⟨B, (hF.2 ξ B).mpr ⟨hw.subset ξ ((hw.domain ξ).mpr ⟨r, hr⟩), hB⟩, hrB⟩, hw.coherent⟩
   have final := row_cut_fusion_l hZF part hl v l hα hw' hq hpq (fun ξ r hr => by
     obtain_dep ⟨i, x, σ, _, hi, hx, hr⟩ := (edge ξ r).mp hr
-    exact hpre i x ξ r σ hx hi hr) (by
+    balance [hpre]) (by
       intro ξ r S hr hSS
       obtain_dep ⟨i, x, σ, hji, hi, hx, hxr⟩ := (edge ξ r).mp hr
       obtain_dep ⟨B, hB, _⟩ := hw.conditions ξ r hr
-      exact low i x ξ B S r σ hji hx hi hB ((hG.2 ξ S).mp hSS).2 hxr)
-  exact ⟨hpq, row_cut_total_l hZF l v hq hpq final hbound⟩
+      balance [low, ((hG.2 ξ S).mp hSS).2])
+  exact ⟨hpq, by balance [row_cut_total_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_Realization
@@ -119,7 +119,7 @@ theorem row_pr_master_l {k ω δ F G b β D V γ P T F' G' N A E X Q q}
   -- 在给定加强的原前缀之下决定稠密名称，反射得到同一个 N 中的真实稠密条件。
   obtain_dep ⟨v, hvB, hvr⟩ := k.restrict r hr.1
   have hvp : Below_d M B R B v p := ⟨hvB,
-    (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hvB)), k.mono r q v p hr.1 hqD hvr hpq hr.2.2⟩
+    (fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hvB)), by balance [k.mono, hr.1, hr.2.2]⟩
   obtain_dep ⟨c, hcv, u, v', ρ, hDec⟩ := row_quot_decide_l hK hσK v hvp
   have hcp := below_trans_l a.order hσK.1 hcv hvp
   have hDec' := hDec
@@ -163,7 +163,7 @@ theorem row_pr_master_fusion_l {ω δ F G b β D V γ P T F' G' N A E X Q}
       ∀ i x ξ r σ, Entry_d M i x Q → Entry_d M i ξ A → KPair_d M x r σ → M.IsRestrictionOf I r q ξ := by
   have hγδ := h.conditions.1.transitive.memberSubset ((h.conditions.2.2 γ).mpr ⟨P, hP⟩)
   obtain_dep ⟨q, hq, hpre⟩ := row_pr_fuse_l hZFC hω h hγδ hF hG hS hl hc hQ hv hs
-  exact ⟨q, hq, row_pr_master_l hZF hω h hD hV hP hT hγβ hF hG hl hc hQ hv hs hE he hbound hq hpre, hpre⟩
+  exact ⟨q, hq, by balance [row_pr_master_l hZF] , hpre⟩
 
 end
 end YesMetaZFC.Model.Forcing.Internal

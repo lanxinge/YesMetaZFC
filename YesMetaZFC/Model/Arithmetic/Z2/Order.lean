@@ -26,6 +26,6 @@ theorem le_sat_m {ℳ : Structure.{0, 0, 0, u} signature_m}
 
 theorem lt_sat_m {ℳ : Structure.{0, 0, 0, u} signature_m}
     {Γ Δ : SortContext signature_m} (η : Env ℳ Γ Δ) (s t : Term signature_m Γ Δ .num) :
-    (lt_m s t).satisfies η ↔ lt_l (s.eval η) (t.eval η) := le_sat_m η (succ_m s) t
+    (lt_m s t).satisfies η ↔ lt_l (s.eval η) (t.eval η) := by balance [le_sat_m]
 
 end YesMetaZFC.Model.Arithmetic.Z2

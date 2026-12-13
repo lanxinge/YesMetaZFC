@@ -30,7 +30,7 @@ theorem lo_delta1_l (hM : M.Models KPi) {x y : M.Domain} (hx : L_d x) (hy : L_d 
   constructor
   · intro h g
     rcases g with rfl | g
-    · exact lo_irrefl_l hM x h
+    · balance [lo_irrefl_l]
     · balance [lo_irrefl_l, lo_trans_l]
   · intro hn
     exact (lo_compare_l hM hx hy).elim (fun h => (hn (Or.inl h)).elim) (fun h => h.elim id (fun h => (hn (Or.inr h)).elim))
@@ -46,7 +46,7 @@ theorem lo_table_exists_l (hM : M.Models KPi) {X : M.Domain} (hx : ∀ x, M.mem 
     intro p hpP
     obtain_dep ⟨x, hxX, y, hyX, hpair⟩ := (hp p).mp hpP
     rw [pn_pair_at_l hKP lo_lt_s ρ hxX hyX hpair, pn_pair_at_l hKP lo_not_lt_s ρ hxX hyX hpair]
-    exact lo_delta1_l hM (hx x hxX) (hx y hyX) (jh_env_l p))
+    balance [lo_delta1_l, hx, jh_env_l])
   refine ⟨R, fun p => ?_⟩
   rw [hr p, pn_pair_sat_l hKP lo_lt_s]
   simp only [lo_lt_sat_l hM]
@@ -130,8 +130,7 @@ theorem lo_initial_in_l_l (hM : M.Models KPi) {x : M.Domain} (hx : L_d x) : ∃ 
   let ρ : Env (l_model_l hM) 0 := jh_env_l a
   have hp := (lo_initial_sat_l (l_model_kpi_l hM) ρ a Y).mpr hy
   have hq := l_sigma1_up_l hM lo_initial_s ρ (x := a) (y := Y) hp
-  exact ⟨Y.val, Y.property, (lo_initial_sat_l hM
-    (image_env_l (M := l_model_l hM) (N := M) Subtype.val ρ) x Y.val).mp hq⟩
+  exact ⟨Y.val, Y.property, by balance [Iff.mp, lo_initial_sat_l, image_env_l]⟩
 
 /-- J 内任意集合自动获得由统一公式定义的实际良序关系表。 -/
 theorem lo_l_order_table_l (hM : M.Models KPi) (X : (l_model_l hM).Domain) :

@@ -68,7 +68,7 @@ theorem Co_prepared_q_d.archive_stage_hc_l {ω Ω A z X p a x q s : M.Domain} {v
   have native : Co_trans_history_d Z ω z Q.c Q.k.val Q.J.val (t 1) (t 2) (t 3) (t 4) (t 5) := by
     simpa only [sameC,sameK,sameJ] using h
   obtain_dep ⟨A',_,aa,_,elem⟩ := Q.trans_stage_hc_l CM hw bounded native last.predecessor_mem tip tr sm g
-  exact_pack ⟨tr,sm,native.diagram.elementary _ _ _ _ _ _ _ _ _ g native.first tip Q.src.1 sm.1,
+  exact_pack ⟨tr,sm,by balance [native.diagram.elementary, native.first, Q.src.1, sm.1] ,
     sameK ▸ κg,A',aa,elem⟩
 
 /-- 将同一 C3 证书应用到原根处的真实恒等历史。 -/

@@ -118,7 +118,7 @@ theorem dj_history_copy_root_l (Z : M.Models ZF) {z a X U c A R b Y V d B S f : 
   have index {a X U L Q G K V b : M.Domain} (h : Dj_history_d k a X U β L Q G K V)
       (zb : Rd_entry_d z b K) : b = a := by
     obtain_dep ⟨b',Y,W,e,S,at'⟩ := h.at_l hβ.predecessor_mem
-    exact (h.index_function.2 z b b' zb at'.1).trans (h.root z b' Y W e S zero at').1
+    balance [Eq.trans, h.index_function.2, at'.1, (h.root z b' Y W e S zero at').1]
   refine ⟨β,L,Q₀,G₀,K₀,U₀,Q,G,K,U',J,hβ,dj_copy_order_l k sd td ▸ p,t,
     ⟨seq.2.1,seq.2.2,?_,?_,?_⟩,(js z f).mpr (.inr ⟨rfl,rfl⟩)⟩
   · intro i j c₀ X₀ A₀ R₀ c₁ X₁ A₁ R₁ ij ic id' s' t'
@@ -185,7 +185,7 @@ theorem dj_history_copy_successor_l (Z : M.Models ZF)
     intro x y z w xy xz yw
     obtain_dep ⟨u,xu,uz⟩ := (comp₀.2 x z).mp xz
     obtain_dep ⟨v,yv,vw⟩ := (comp.2 y w).mp yw
-    exact tip u v z w (h.square i ξ j h₀ p₀ q₀ ij hξ ip₀ iq₀ x y u v xy xu yv) uz vw
+    balance [tip, (h.square i ξ j h₀ p₀ q₀ ij hξ ip₀ iq₀ x y u v xy xu yv)]
   obtain_dep ⟨J',copy,restr,entry⟩ := h.append_l k sd td s' t' hβ src.2 dst.2 cf crit qs₀ qs ks₀ ks gs₀ gs leg
   have sub : M.MemberSubset α β := fun i hi => (hβ i).mpr (.inl hi)
   have p₀ := H₀.compare_prefix_l Z s sub

@@ -64,10 +64,10 @@ theorem ch_forcing_l (hZFC : M.Models ZFC) :
   have hCH := ZFC.continuum_bound_l K hE hωE hAE hκE hsmall (ZFC.surjection_bound_l K hE hF hs)
   refine ⟨hE.1, fun s hs => ?_⟩
   rcases hs with hs | rfl
-  · exact hE.2 s hs
+  · balance [hE.2]
   · rw [SetTheory.Structure.satisfiesSentence_iff]
     intro f
-    exact (ch_sat_l K hE.1 (⟨Fin.elim0, f⟩ : Env E 0)).mpr hCH
+    balance [Iff.mpr, ch_sat_l, hE.1]
 
 /-- 从任意可数地模型自动构造偏序、泛型滤子及 ZFC＋CH 扩张。 -/
 theorem ch_extension_l (hZFC : M.Models ZFC)

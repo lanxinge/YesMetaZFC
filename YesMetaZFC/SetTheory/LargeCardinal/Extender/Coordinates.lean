@@ -211,13 +211,13 @@ theorem ee_nodes_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z D p
   have any u a E y f (hp : KPair_d M u a E) (hy : Rd_entry_d u y e) (hf : M.mem f E) : Ee_value_d j a f y := by
     obtain_dep ⟨_, _, _, t, _, _, hE, _, ts, all, _⟩ := atMap a E (system.toEp_graph_d.at_l (he.input_mem_of_pairMember hy) hp)
     exact all E y f ((ts E y).mpr ⟨hE, (ee_node_pair_l hp).mp ((spec u y).mp hy).2⟩) hf
-  refine_pack ⟨e, fn0_of_function_l (ZF.modelsKP hZF) he, spec, ?_, ?_, any⟩
+  refine_pack ⟨e, by balance [fn0_of_function_l] , spec, ?_, ?_, any⟩
   · intro u v y z huv huy hvz
     obtain_dep ⟨a, E, hu, _⟩ := (system.nodes u).mp (he.input_mem_of_pairMember huy)
     obtain_dep ⟨b, H, hv, _⟩ := (system.nodes v).mp (he.input_mem_of_pairMember hvz)
     obtain_dep ⟨f, hf, hfy⟩ := (ee_node_pair_l hu).mp ((spec u y).mp huy).2
     obtain_dep ⟨m, n, q, g, hm, hn, hq, hnb, hqa, hg, pull⟩ := system.representatives u v a b E H hu hv huv f hf
-    have haY : M.mem a Y := hSY a ((hS a).mpr ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) hqa.1⟩)
+    have haY : M.mem a Y := hSY a ((hS a).mpr ⟨m, hm, by balance [fn0_function_l, hqa.1]⟩)
     have hbY : M.mem b Y := hSY b ((hS b).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) hnb⟩)
     have hfX : M.mem f X := by
       obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h
@@ -234,7 +234,7 @@ theorem ee_nodes_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z D p
     · exact kpair_unique_l M hZF.1 hu ((ht.2 E H z (eq ▸ hEy) hHz).symm ▸ hv)
     · exact (system.toEp_graph_d.relation_l hu hv).trans ((and_congr_right fun _ => and_congr_right fun _ =>
         ep_rel_read_l hZ hac code.1).trans ⟨fun hr => (rel E H y z hEy hHz).mp hr.2.2,
-          fun hr => ⟨he.input_mem_of_pairMember huy, he.input_mem_of_pairMember hvz, (rel E H y z hEy hHz).mpr hr⟩⟩)
+          fun hr => ⟨he.input_mem_of_pairMember huy, he.input_mem_of_pairMember hvz, by balance [Iff.mpr, rel]⟩⟩)
 
 /-- 整个极限到原目标的实际因子；每个商元素的所有代表都读同一个值。 -/
 theorem ee_factor_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z D p T V q C W : M.Domain}
@@ -329,7 +329,7 @@ theorem ee_ordinal_node_l (hZF : M.Models ZF) {ω δ X A Y B j κ k L S F R J O 
   obtain_dep ⟨a, ha, as⟩ := ZF.exists_constantFunction hZF I (source := one) hα
   have singleton i (hi : M.mem i one) : i = zero := ((hs i).mp hi).elim
     (fun he => (hz i he).elim) (hZF.1.eq_of_same_members i zero)
-  have haJ := (system.indices a).mpr ⟨one, h1ω, fn0_of_function_l (ZF.modelsKP hZF) ha,
+  have haJ := (system.indices a).mpr ⟨one, h1ω, by balance [fn0_of_function_l] ,
     fun i r x hi hr => (singleton i (ha.input_mem_of_pairMember hi)).trans (singleton r (ha.input_mem_of_pairMember hr)).symm⟩
   obtain_dep ⟨_, hZ⟩ := system.codes
   have models := system.components

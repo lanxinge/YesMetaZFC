@@ -93,7 +93,7 @@ theorem pure_models_pa_m (h : Theory.Models M PureModel.theory) :
   let hN := PureZFCModels.models h
   intro θ ax
   cases ax with
-  | robinson ax => exact q_models_m hN _ ax
+  | robinson ax => balance [q_models_m]
   | @induction Δ φ =>
     apply (forall_close_iff (Logic.Arithmetic.PA.induction_m φ)).mpr
     intro ρ

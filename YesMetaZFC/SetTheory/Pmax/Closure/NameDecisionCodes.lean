@@ -70,8 +70,8 @@ theorem co_name_decisions_l (Z : M.Models ZF) {B R z t κ : M.Domain}
     have sN := check_name_l M (check_range_l M Z) pB cs
     have uN := check_name_l M (check_range_l M Z) qB cu
     have e := check_force_bases_l ord Z pB qB cs cu rB rp rq
-    exact ⟨mem_force_left_l ord Z sN uN name e,
-      mem_force_left_l ord Z uN sN name (eq_force_symm_l Z sN uN e)⟩
+    exact ⟨by balance [mem_force_left_l] ,
+      by balance [mem_force_left_l, eq_force_symm_l]⟩
   have positive {p α} (h : Rd_entry_d p α V) :
       ∃ a, Check_d M p α a ∧ Mem_force_d M B R z p a t := ((readV p α).mp h).2.2.2
   have negative {p α} (h : Rd_entry_d p α W) :
@@ -139,9 +139,9 @@ theorem co_name_decisions_l (Z : M.Models ZF) {B R z t κ : M.Domain}
     refine ⟨⟨fun h => ⟨r,gr,dec.resolve_right (fun rw => no gr rw h)⟩,?_⟩,
       ⟨fun h => ⟨r,gr,dec.resolve_left (fun rv => h (yes gr rv))⟩,?_⟩⟩
     · rintro ⟨p,gp,pv⟩
-      exact yes gp pv
+      balance [yes]
     · rintro ⟨p,gp,pw⟩
-      exact no gp pw
+      balance [no]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_NameDecisions
@@ -282,7 +282,7 @@ theorem co_lr_name_real_codes_l {ω Ω B₀ K₀ : M.Domain}
   obtain_dep ⟨f,g,ind⟩ := kc_index_exists_l Z hw
   let f₀ : N.Domain := ⟨f,lr_real_l Z baire ((baire.2 f).mpr (fn0_function_l K ind.fst))⟩
   let g₀ : N.Domain := ⟨g,lr_real_l Z baire ((baire.2 g).mpr (fn0_function_l K ind.snd))⟩
-  let ℝ : N.Domain := ⟨B₀,(lr_iff_l Z seed _).mpr (lr_reals_in_seed_l Z seed)⟩
+  let ℝ : N.Domain := ⟨B₀,by balance [Iff.mpr, lr_iff_l, lr_reals_in_seed_l]⟩
   obtain_dep ⟨A,hA⟩ := co_name_real_set_image_l Z.1 N₀ e ei ef
     (ℝ := ℝ) (H := H) (ω := w) (z := z₀) (o := o₀) (t := t₀)
     (f := f₀) (g := g₀) (V := V) (W := W) (R := R)

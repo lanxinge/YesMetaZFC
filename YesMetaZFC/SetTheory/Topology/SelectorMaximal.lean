@@ -115,8 +115,8 @@ theorem bl_selector_max_l (Z : M.Models ZFC) {ω P C D L} (hC : Bl_seq_d I ω P 
     intro A ha B hb ne
     rcases (hT A).mp ha with ha | rfl <;> rcases (hT B).mp hb with hb | rfl
     · balance [hR.2]
-    · exact fe_orth_symm_l I (new A ha)
-    · exact new B hb
+    · balance [fe_orth_symm_l, new]
+    · balance [new]
     · exact (ne rfl).elim
   have hwr := max T hTQ (fun x hx => (hT x).mpr (Or.inl hx)) W ((hT W).mpr (Or.inr rfl))
   obtain ⟨F, hf, hf'⟩ := new W hwr

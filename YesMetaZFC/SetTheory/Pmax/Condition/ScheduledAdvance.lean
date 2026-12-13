@@ -189,7 +189,7 @@ theorem co_scheduled_advance_seed_l
     have uU := (hread α U).mpr (.inr ⟨rfl,rfl⟩)
     have sched := co_seed_leg_append_l Z diag sk.predecessor_mem gr er uU kg grow fix request trace
     have result : Co_history_d Z ω Ω z c₀ κ₀ J₀ S β T' Q' G' H' E' ∧ Co_keeps_d α Q G H E Q' G' H' E' := by
-      refine finish hβ out lin ss ll qr gr hr er ef' ?_ ?_ qa yt dst ?_ ?_
+      refine_balance [finish hβ out]
       · intro i b ib
         rcases (eread i b).mp ib with ⟨iα,old⟩ | ⟨e,_⟩
         · exact ⟨(hβ i).mpr (.inl iα),(ebound i b old).2⟩
@@ -219,7 +219,7 @@ theorem co_scheduled_advance_seed_l
         subst d
         obtain_dep ⟨ye,we⟩ := kpair_injective_l M si.1.1 code
         subst Y W
-        exact rowCount i c X R (limΩ.1.transitive α aΩ i iα) ic si)
+        balance [rowCount, limΩ.1.transitive])
     have hb' i U (iU : Rd_entry_d i U H) : M.mem i β ∧ ∃ k, M.SuccessorOf i k :=
       ⟨(hβ i).mpr (.inl (hbound i U iU).1),(hbound i U iU).2⟩
     have tip ξ (sk : M.SuccessorOf α ξ) : False := it_successor_not_limit_l Z.1 (lim.1.mem sk.predecessor_mem) sk lim

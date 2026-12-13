@@ -198,7 +198,7 @@ theorem row_cl_fuse_l (hZFC : M.Models ZFC) {ω δ F G b β F' G' D V f A X Q}
     obtain_dep ⟨j, hjξ, hjq⟩ := (hφ ξ q).mp hq
     have he := hAI.2 i j ξ hiξ hjξ
     subst j
-    exact hQ.1.2 i p q hip hjq) (by
+    balance [hQ.1.2]) (by
     intro ξ p _ hp
     obtain_dep ⟨_, _, hip⟩ := (hφ ξ p).mp hp
     exact hQ.output_mem_of_pairMember hip)
@@ -220,7 +220,7 @@ theorem row_cl_fuse_l (hZFC : M.Models ZFC) {ω δ F G b β F' G' D V f A X Q}
     fun ξ ζ p q hp hq hξζ => by
       obtain_dep ⟨i, hiξ, hip⟩ := (edge ξ p).mp hp
       obtain_dep ⟨j, hjζ, hjq⟩ := (edge ζ q).mp hq
-      exact coh i j ξ ζ p q hiξ hjζ hip hjq hξζ⟩
+      balance [coh]⟩
   have part := row_system_restrict_l hZFC.1 (KP.exists_pair (ZF.modelsKP hZF)) h hA.1.1
     (h.conditions.1.transitive.memberSubset hβδ) hF hG
   obtain_dep ⟨q, hq, _, hpre, _⟩ := row_fusion_l hZFC part hω

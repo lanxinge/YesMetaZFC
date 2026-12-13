@@ -47,12 +47,12 @@ theorem image_fp_at_l {ω A n p : M.Domain} :
       exact ⟨e s,(edge i₀ s p).mp is⟩
     · rintro ⟨s,is⟩
       obtain_dep ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
-      exact (image_member_l e inj full).mpr ((block.domain i₀).mpr ⟨s₀,is₀⟩)
+      balance [Iff.mpr, image_member_l, ((block.domain i₀).mpr ⟨s₀,is₀⟩)]
     · intro i s is
       obtain_dep ⟨i₀,s₀,is₀,rfl,rfl⟩ := image_entry_pull_l hM hN.1 e inj full is
       obtain_dep ⟨κ,m,ia,hm,fs⟩ := block.coordinates i₀ s₀ is₀
       exact ⟨e κ,e m,(edge i₀ κ A).mp ia,(image_member_l e inj full).mpr hm,
-        (fp_function_image_l hM hN e inj full).mp fs⟩
+        by balance [Iff.mp, fp_function_image_l]⟩
   · intro block
     refine ⟨⟨?_,?_⟩,fun i => ⟨?_,?_⟩,?_⟩
     · intro v hv
@@ -66,12 +66,12 @@ theorem image_fp_at_l {ω A n p : M.Domain} :
       obtain_dep ⟨i₀,s₀,is₀,eq,_⟩ := image_entry_pull_l hM hN.1 e inj full is
       exact ⟨s₀,inj eq ▸ is₀⟩
     · rintro ⟨s,is⟩
-      exact (image_member_l e inj full).mp ((block.domain (e i)).mpr ⟨e s,(edge i s p).mp is⟩)
+      balance [Iff.mp, image_member_l, ((block.domain (e i)).mpr ⟨e s,(edge i s p).mp is⟩)]
     · intro i s is
       obtain_dep ⟨κ,m,ia,hm,fs⟩ := block.coordinates (e i) (e s) ((edge i s p).mp is)
       obtain_dep ⟨i₀,κ₀,ia₀,eq,rfl⟩ := image_entry_pull_l hM hN.1 e inj full ia
       obtain ⟨m₀,hm₀,rfl⟩ := (full ω m).mp hm
-      exact ⟨κ₀,m₀,inj eq ▸ ia₀,hm₀,(fp_function_image_l hM hN e inj full).mpr fs⟩
+      exact ⟨κ₀,m₀,inj eq ▸ ia₀,hm₀,by balance [Iff.mpr, fp_function_image_l]⟩
 
 theorem image_fp_le_l {p q : M.Domain} :
     Fp_le_d (kp_pair_l hM) p q ↔ Fp_le_d (kp_pair_l hN) (e p) (e q) := by
@@ -82,7 +82,7 @@ theorem image_fp_le_l {p q : M.Domain} :
     obtain_dep ⟨t,it,sub⟩ := le i₀ s₀ is₀
     refine ⟨e t,(edge i₀ t p).mp it,fun y hy => ?_⟩
     obtain ⟨x,hx,rfl⟩ := (full s₀ y).mp hy
-    exact (image_member_l e inj full).mpr (sub x hx)
+    balance [Iff.mpr, image_member_l, sub]
   · intro le i s is
     obtain_dep ⟨t,it,sub⟩ := le (e i) (e s) ((edge i s q).mp is)
     obtain_dep ⟨i₀,t₀,it₀,eq,rfl⟩ := image_entry_pull_l hM hN.1 e inj full it

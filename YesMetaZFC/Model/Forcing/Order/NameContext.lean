@@ -49,10 +49,10 @@ theorem Nr_tree_d.decode_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh
   have checks := nr_branch_l hZF hw (fun n hn => by
     obtain_dep ⟨_,e₀,f₀,x₀,u₀,v₀,w₀,_,check,_,ce,cf,cx,cu,cv,cw⟩ := prefixes n hn
     exact_pack ⟨e₀,f₀,x₀,u₀,v₀,w₀,check,ce,cf,cx,cu,cv,cw⟩)
-  exact_pack ⟨x,h,t,z,s,u,v,w,e,f,cols,fn0_of_function_l (ZF.modelsKP hZF) fx,fs,
-    fn0_of_function_l (ZF.modelsKP hZF) fu,fn0_of_function_l (ZF.modelsKP hZF) fv,
-    fn0_of_function_l (ZF.modelsKP hZF) fw,fn0_of_function_l (ZF.modelsKP hZF) fe,
-    fn0_of_function_l (ZF.modelsKP hZF) ff,base,se,sf,checks⟩
+  exact_pack ⟨x,h,t,z,s,u,v,w,e,f,cols,by balance [fn0_of_function_l] ,fs,
+    by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
+    by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
+    by balance [fn0_of_function_l] ,base,se,sf,checks⟩
 
 theorem Nr_tree_d.of_data_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S x s u v w e f : M.Domain}
     (tree : Nr_tree_d hZF ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx dh F S)
@@ -73,9 +73,9 @@ theorem Nr_tree_d.of_data_l {ω X Q T A F₀ A₀ de df Z W H a b c d l r Y dx d
     intro i hi
     obtain_dep ⟨y,_,p,pair,hp⟩ := fq₀.2.2 i hi
     exact fq.input_mem_of_pairMember ⟨p,pair,sub p hp⟩
-  exact (tree.nodes q₀).mpr ⟨n,x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,e₀,f₀,hn,fn0_of_function_l (ZF.modelsKP hZF) fq₀,cols₀,
+  exact (tree.nodes q₀).mpr ⟨n,x₀,h₀,t₀,z₀,s₀,u₀,v₀,w₀,e₀,f₀,hn,by balance [fn0_of_function_l] ,cols₀,
     branch s₀ ((tree.base_space s₀).mpr ⟨n,hn,fs₀⟩) ss,se₀,sf₀,
-    run.prefix_l bound (se₀.mono_l I se ss) (sf₀.mono_l I sf ss) xx uu vv ww⟩
+    by balance [run.prefix_l, se₀.mono_l, sf₀.mono_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 

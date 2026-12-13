@@ -97,13 +97,13 @@ private theorem dj_row_map0_iff_l (k : M.Models KP) {α L Q G j : M.Domain}
   constructor
   · intro h i f c X R d Y S ij ic jd sx sy
     have fn := (D.relation i j f c X R d Y S ij ic jd sx sy).1.1
-    exact (dj_pmap_iff_l k p cp sx sy fn).mp
-      (h i f c X R d Y S ij ic jd ((smdl0_iff_l k).mpr sx) ((smdl0_iff_l k).mpr sy))
+    balance [Iff.mp, dj_pmap_iff_l,
+      (h i f c X R d Y S ij ic jd ((smdl0_iff_l k).mpr sx) ((smdl0_iff_l k).mpr sy))]
   · intro h i f c X R d Y S ij ic jd sx sy
     have s := (smdl0_iff_l k).mp sx
     have t := (smdl0_iff_l k).mp sy
     have fn := (D.relation i j f c X R d Y S ij ic jd s t).1.1
-    exact (dj_pmap_iff_l k p cp s t fn).mpr (h i f c X R d Y S ij ic jd s t)
+    balance [Iff.mpr, dj_pmap_iff_l, h]
 
 private noncomputable def dj_row_fragment_m {d} (A : List (Σ n, Formula 1 n)) (j Q G : Term d) :
     Formula 1 d :=

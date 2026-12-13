@@ -64,9 +64,9 @@ private theorem quote_hilbert_abstract_free_top_last_of_shape
         (formula.abstractFreeTopLast bound introduced)
   apply syntax_transform_intro .formula .abstractFreeTop
     bound.length 0 (numₘ(0))
-  · exact quote_hilbert_code_mem_expression formula
-  · balance [quote_hilbert_code_mem_expression, formula.abstractFreeTopLast]
-  · exact finite_numeral_mem_expression (Γ := []) 0
+  · balance [quote_hilbert_code_mem_expression]
+  · balance [quote_hilbert_code_mem_expression]
+  · balance [finite_numeral_mem_expression]
   · balance [formula_abstract_free_top_scope]
   · exact hShape
 
@@ -365,29 +365,26 @@ theorem quote_hilbert_abstract_free_top_last
         relation arguments => by
       intro tail head hFree
       cases hFree
-      exact quote_hilbert_relation_abstract_free_top_last relation arguments)
+      balance [quote_hilbert_relation_abstract_free_top_last])
     (fun {currentBound currentFree}
         {sort} left right => by
       intro tail head hFree
       cases hFree
-      exact quote_hilbert_equality_abstract_free_top_last left right)
+      balance [quote_hilbert_equality_abstract_free_top_last])
     (fun {currentBound currentFree} body ih => by
       intro tail head hFree
       cases hFree
-      exact quote_hilbert_neg_abstract_free_top_last
-        body (ih tail head rfl))
+      balance [quote_hilbert_neg_abstract_free_top_last, ih, Eq.refl])
     (fun {currentBound currentFree}
         left right ihLeft ihRight => by
       intro tail head hFree
       cases hFree
-      exact quote_hilbert_imp_abstract_free_top_last
-        left right (ihLeft tail head rfl) (ihRight tail head rfl))
+      balance [quote_hilbert_imp_abstract_free_top_last, ihLeft, Eq.refl, ihRight])
     (fun {currentBound currentFree}
         sort body ih => by
       intro tail head hFree
       cases hFree
-      exact quote_hilbert_all_abstract_free_top_last
-        body (ih tail head rfl))
+      balance [quote_hilbert_all_abstract_free_top_last, ih, Eq.refl])
     formula free introduced rfl
   simpa only [Formula.abstractFreeTopLast, ← Formula.hilbertize_substitute, quote_hilbert_hilbertize] using h
 

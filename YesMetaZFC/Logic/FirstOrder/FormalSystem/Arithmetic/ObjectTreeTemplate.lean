@@ -54,7 +54,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) {n : Nat}
     (h : shape.expr.eval inputs = output) :
     Derives T [] (shape.condition (fun i => numₘ(inputs i)) (numₘ(output) : Code)) := by
   rw [← h]
-  exact shape.expr.evaluate C inputs
+  balance [shape.expr.evaluate]
 
 theorem negative {T : SetTheory} (C : CertificateCore T) {n : Nat}
     (shape : Template n) (inputs : Fin n → Nat) (output : Nat)
@@ -66,8 +66,7 @@ theorem negative {T : SetTheory} (C : CertificateCore T) {n : Nat}
   have hNumeric := Metatheory.Derives.equality_trans
     (Metatheory.Derives.equality_symm
       (FirstOrder.Derives.context_weaken_cons (shape.expr.evaluate C inputs))) hEq
-  exact FirstOrder.Derives.neg_elim hNumeric
-    (FirstOrder.Derives.context_weaken_cons (C.numeral_ne h))
+  balance [FirstOrder.Derives.neg_elim, (FirstOrder.Derives.context_weaken_cons (C.numeral_ne h))]
 
 theorem positive_at_tree {T : SetTheory} {n : Nat}
     (shape : Template n) (inputs : Fin n → Tree) (output : Tree)
@@ -151,7 +150,7 @@ theorem graph_positive {T : SetTheory} {n : Nat} (program : List (Nat × Templat
     (hEntry : (tag, shape) ∈ program) (h : Derives T [] (shape.condition inputs output)) :
     Derives T [] (graph program (numₘ(tag)) inputs output) := by
   apply anyOf_intro (map_member_intro _ hEntry)
-  exact FirstOrder.Derives.conj_intro (Metatheory.Derives.equality_refl _) h
+  balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl]
 
 /-- 负向覆盖所有匹配分支；未知标签不需要关于正文的任何假设。 -/
 theorem graph_negative {T : SetTheory} (C : CertificateCore T) {n : Nat}

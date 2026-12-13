@@ -40,7 +40,7 @@ private theorem fb_eval_conj_l {n} {C D : Formula 1 (n+6)} {ρ : Env M n} {A T :
   have e : W (.conj C D) ρ = fun p => W C ρ p ∧ W D ρ p :=
     funext fun _ => propext (Formula.satisfies_conj_iff _ _ _)
   rw [e]
-  exact eval_conj_l g h k
+  balance [eval_conj_l]
 
 include O kp sep g in
 private theorem fb_eval_imp_l {n} {C D : Formula 1 (n+6)} {ρ : Env M n} {A T : Prop}
@@ -85,7 +85,7 @@ private theorem fb_eval_all_l {n} {C : Formula 1 (n+7)} {ρ : Env M n} {A : (E).
     exact ⟨⟨x,t,ht,hx⟩,ht,hx⟩
   have eval : Eval_d M B R z U (fun p => ∀ t, M.mem t S → W C (ρ.push t) p)
       (∀ t, M.mem t S → ∃ x, V t x ∧ A x) := by
-    apply eval_all_sep_l O g kp.1 sep hd hc
+    refine_balance [eval_all_sep_l, kp.1]
     intro t ht
     obtain_dep ⟨x,vx⟩ := value t ht
     exact eval_congr_l (h t x vx) ⟨fun a => ⟨x,vx,a⟩,
@@ -160,7 +160,7 @@ private theorem fb_eval_l (ext : Extensional E) {n} (C : Formula 1 n) (c : C.Fre
     balance [fb_eval_neg_l, (fb_code_closed_l C c), (ih c ρ η v)]
   case conj C D ih jh =>
     simp only [fb_code_m,Formula.satisfies_conj_iff]
-    exact fb_eval_conj_l g (ih c.1 ρ η v) (jh c.2 ρ η v)
+    balance [fb_eval_conj_l, ih, c.1, jh, c.2]
   case disj C D ih jh =>
     simp only [fb_code_m,Formula.satisfies_disj_iff]
     have nc := fb_neg_m_freeClosed _ (fb_code_closed_l C c.1)

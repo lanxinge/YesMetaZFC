@@ -1,4 +1,5 @@
 import Lean.Elab.Tactic.Omega
+import YesMetaZFC.Tactic.Balance
 
 /-!
 # 自然数二进制配对
@@ -91,10 +92,7 @@ theorem le_pair_right (left start : Nat) :
     start ≤ pair left start := by
   have hLinear : start ≤ 2 * start + 1 := by
     omega
-  have hScale :
-      2 * start + 1 ≤ 2 ^ left * (2 * start + 1) :=
-    Nat.le_mul_of_pos_left _ (Nat.two_pow_pos left)
-  exact Nat.le_trans hLinear hScale
+  balance [Nat.le_trans, Nat.le_mul_of_pos_left, Nat.two_pow_pos]
 
 end NatPairing
 end FirstOrder

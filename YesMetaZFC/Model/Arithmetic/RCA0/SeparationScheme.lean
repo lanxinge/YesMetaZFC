@@ -45,7 +45,7 @@ theorem omega_separation_iff_m (hF : ∃ X, F X) : Theory.Models (omega_l hF) Se
     | false => rfl
     | true => exact ((hA n).2 ((eq n).mpr s) ((eD n).mpr e)).elim
   · rintro ⟨hI, sep⟩ θ (h | ⟨φ, ψ, hp, hq⟩)
-    · exact ideal_models_m hI θ h
+    · balance [ideal_models_m]
     · apply (Automation.ModelClosure.forall_close_iff _).mpr
       intro η
       apply (separate_sat_m φ ψ η).mpr

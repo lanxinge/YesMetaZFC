@@ -173,7 +173,7 @@ theorem cl_constant_section_l {ω δ X U R G c P C T a e g b : M.Domain}
     (fun _ _ _ _ h h' => (same h h').1 rfl)
     (fun x y xd h => by
       obtain_dep ⟨f,fx,cf⟩ := (sat x y).mp h
-      exact (hit fx gb cf ca).mp ((below x).mp xd).2)
+      balance [Iff.mp, hit, ((below x).mp xd).2])
   have read x y : Rd_entry_d x y F ↔ M.mem x D ∧ M.mem y a ∧
       ∃ f, Rd_entry_d f x P ∧ ∀ i, M.mem i δ → Rd_entry_d i y f := by
     exact ⟨fun h => ⟨((tab x y).mp h).1,fF.output_mem_of_pairMember h,(sat x y).mp ((tab x y).mp h).2⟩,

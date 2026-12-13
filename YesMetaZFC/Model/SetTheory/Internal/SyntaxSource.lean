@@ -33,10 +33,10 @@ theorem rt_sfm_node_l (ω r c : (N).Domain) :
         ∃ i j, Sop_d I k c.val i j ∧ M.mem i A.val ∧ M.mem j B.val := by
     constructor
     · rintro ⟨i, j, hs, hi, hj⟩
-      exact ⟨i.val, j.val, (rt_sop_l hE hP hZ nz pair ..).mp hs, hi, hj⟩
+      exact ⟨i.val, j.val, by balance [Iff.mp, rt_sop_l] , hi, hj⟩
     · rintro ⟨i, j, hs, hi, hj⟩
       exact ⟨⟨i, hZ A.val A.property i hi⟩, ⟨j, hZ B.val B.property j hj⟩,
-        (rt_sop_l hE hP hZ nz pair ..).mpr hs, hi, hj⟩
+        by balance [Iff.mpr, rt_sop_l] , hi, hj⟩
   balance [or_congr, step]
 end Pairing
 
@@ -51,11 +51,9 @@ theorem rt_sfm_l (ω n F : (N).Domain) : Sfm_d J ω n F ↔ Sfm_d I ω.val n.val
   constructor
   · intro h r c hrc
     have rc := rd_entry_transitive_l hZ F.property hrc
-    exact (rt_sfm_node_l hKP.1 (KP.exists_pair hKP) hZ nz pair ..).mp
-      (h ⟨r, rc.1⟩ ⟨c, rc.2⟩ ((rt_entry_l hZ nz hKP.1 ..).mpr hrc))
+    balance [Iff.mp, rt_sfm_node_l, hKP.1, (h ⟨r, rc.1⟩ ⟨c, rc.2⟩ ((rt_entry_l hZ nz hKP.1 ..).mpr hrc))]
   · intro h r c hrc
-    exact (rt_sfm_node_l hKP.1 (KP.exists_pair hKP) hZ nz pair ..).mpr
-      (h r.val c.val ((rt_entry_l hZ nz hKP.1 ..).mp hrc))
+    balance [Iff.mpr, rt_sfm_node_l, hKP.1, (h r.val c.val ((rt_entry_l hZ nz hKP.1 ..).mp hrc))]
 
 theorem rt_sformula_l (ω a n F k : (N).Domain) :
     Sformula_d J ω a n F k ↔ Sformula_d I ω.val a.val n.val F.val k.val :=

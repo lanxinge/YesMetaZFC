@@ -64,7 +64,7 @@ theorem fe_corresponds_backward_l {ω : M.Domain}
   obtain_dep ⟨x,xB⟩ := (quot.range B).mp hB
   obtain ⟨r,hr,rfl⟩ := (quot.representatives x).mp (quot.function.bound_l xB).1
   have h : Fe_corresponds_d hZF order generic e V q (ft_class_l hZF order generic r) B := ⟨r,hr,rfl,xB⟩
-  exact ⟨_,h.source_l hZF order generic carrier image,h⟩
+  exact ⟨_,by balance [h.source_l] ,h⟩
 
 end YesMetaZFC.SetTheory.Stationary
 
@@ -91,7 +91,7 @@ include hω above regular strong rank carrier quot
 theorem fe_corresponds_forward_l {jV p} (image : Ft_image_d Z order generic V jV)
     (hp : (N).mem p jV) : ∃ B, E.mem B C ∧ Fe_corresponds_d Z order generic e V q p B := by
   obtain_dep ⟨r,eq,_,hr,fn⟩ := ft_rank_representative_l hZFC hω above regular strong rank carrier order generic image hp
-  have bounded : Fe_bounded_d Z V r := ⟨hr,fn0_of_function_l (ZF.modelsKP Z) fn⟩
+  have bounded : Fe_bounded_d Z V r := ⟨hr,by balance [fn0_of_function_l]⟩
   obtain_dep ⟨B,hB,rB⟩ := quot.function.2.1 (e r.graph) ((quot.representatives _).mpr ⟨r,bounded,rfl⟩)
   exact_pack ⟨B,hB,r,bounded,eq,rB⟩
 
@@ -107,9 +107,9 @@ theorem fe_quotient_extensional_l {jV} (image : Ft_image_d Z order generic V jV)
   constructor
   · intro sp
     obtain_dep ⟨F,hF,sF⟩ := fe_corresponds_forward_l hZFC hω above regular strong rank carrier order generic quot image (trans p hp s sp)
-    exact (sF.member_l Z order generic quot rD).mpr ((same F hF).mp ((sF.member_l Z order generic quot pB).mp sp))
+    balance [Iff.mpr, sF.member_l, Iff.mp, same]
   · intro sr
     obtain_dep ⟨F,hF,sF⟩ := fe_corresponds_forward_l hZFC hω above regular strong rank carrier order generic quot image (trans r hr s sr)
-    exact (sF.member_l Z order generic quot pB).mpr ((same F hF).mpr ((sF.member_l Z order generic quot rD).mp sr))
+    balance [Iff.mpr, sF.member_l, ((same F hF).mpr ((sF.member_l Z order generic quot rD).mp sr))]
 
 end YesMetaZFC.SetTheory.Stationary

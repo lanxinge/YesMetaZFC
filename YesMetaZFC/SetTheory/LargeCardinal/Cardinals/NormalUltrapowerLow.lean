@@ -64,7 +64,7 @@ theorem nu_rank_pred_l (hZFC : M.Models ZFC) {ω κ U V x : M.Domain}
     {q : Nu_raw_m I hU.1} (image : Nu_image_d I hU.1 x q) :
     ∀ p, nu_member_d I hU.1 p q ↔ ∃ y, M.mem y x ∧ Nu_image_d I hU.1 y p := by
   have measurable : Measurable_d I κ :=
-    ⟨ed_cardinal_l I hZF hκ hU hn complete, ω, U, hω, hωκ, hU, hn, complete⟩
+    ⟨by balance [ed_cardinal_l] , ω, U, hω, hωκ, hU, hn, complete⟩
   have regular := measurable.regular_l I hZF
   obtain_dep ⟨α, W, hα, hW, hxW⟩ := (ZF.v_limit_mem_l I hZF rank regular.isLimitOrdinal.2.2 x).mp hx
   obtain_dep ⟨μ, hμ, e, he⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωκ regular

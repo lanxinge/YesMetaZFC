@@ -12,8 +12,8 @@ theorem cl_seval_native_l (K : W.Models KP) (sep : Sep_schema_d W) {κ X R E F n
     (lim : W.IsLimitOrdinal κ) (branch : Mb_branch_schema_d W κ) (hn : W.mem n κ) :
     ∃ H, Seval_d (kp_pair_l K) X R E F n H := by
   let ρ := seval_env_l X R E F
-  have op : (seval_s (𝒞 := kpair_convention_l)).denote ρ = Seval_step_d (kp_pair_l K) X R E F :=
-    seval_op_l (kp_pair_l K) K.1 ρ
+  have op : (seval_s (𝒞 := kpair_convention_l)).denote ρ = Seval_step_d (kp_pair_l K) X R E F := by
+    balance [seval_op_l, K.1]
   obtain ⟨H,run⟩ := cl_branch_recursive_l K lim branch seval_s ρ (by
     rw [op]
     exact fun _ P _ _ => seval_step_of_sep_l (kp_pair_l K) K.1 sep X R E F P)
@@ -51,7 +51,7 @@ private theorem cl_env_update_kp_l (K : W.Models KP) {ω X f i x : W.Domain}
     · rfl
     · exact (he' he).elim
     · exact (he he').elim
-    · exact hf.1.2 j y z hy hz)
+    · balance [hf.1.2])
   have fg := fn0_function_l K fn
   refine ⟨g,⟨fg.1.1,fun j y => (read j y).trans ((and_congr_right fun _ => hφ j y).trans ?_)⟩,fg⟩
   exact ⟨And.right,fun h => ⟨h.elim (fun h => h.1.symm ▸ hi) (fun h => hf.input_mem_of_pairMember h.2),h⟩⟩
@@ -147,8 +147,8 @@ theorem cl_seval_image_l (K : W.Models KP) (L : M.Models KP) (e : W.Domain → M
       constructor
       · rintro ⟨U,jU,x,g,hx,up,truth⟩
         obtain rfl := run.1.2.1.2 j U T jU jT
-        exact_pack ⟨T',jT',e x,e g,mem.mpr hx,image_update_l e ei full K L fn hi hx up,
-          (tf g (up.function_l _ fn hi hx)).mp truth⟩
+        exact_pack ⟨T',jT',e x,e g,mem.mpr hx,by balance [image_update_l] ,
+          by balance [Iff.mp, tf, up.function_l]⟩
       · rintro ⟨U,jU,x',g',hx',up',truth⟩
         obtain rfl := lift.1.2.1.2 (e j) U T' jU jT'
         obtain ⟨x,hx,rfl⟩ := (full X x').mp hx'

@@ -149,7 +149,7 @@ theorem cl_chain_archive_read_l {ω Ω z p q P₀ : M.Domain}
   rw [hz,hκ,hJ] at hist
   rw [hz,hc] at init
   obtain_dep ⟨tr,target⟩ := (co_member0_iff_l K₀).mp chart
-  exact_pack ⟨fun i => hd ▸ own i,hi,hb,hu,co_history_eval_transitive_l Z hw init root hist,hi ▸ last,hi ▸ tip,
+  exact_pack ⟨fun i => hd ▸ own i,hi,hb,hu,by balance [co_history_eval_transitive_l] ,hi ▸ last,hi ▸ tip,
     tr,target,hz ▸ hi ▸ it_map0_iff_l.mp arrow,hi ▸ kj,ha ▸ hb ▸ param⟩
 
 /-- 实际严格加强的指定箭头等于同一加强的标准档案末箭头。 -/
@@ -320,7 +320,7 @@ theorem cl_chain_archive_collect_l {ω z c κ J a A : M.Domain}
     (fun q qa x y hx hy => by
       obtain_dep ⟨v,av,ex⟩ := (sat q x).mp hx
       obtain_dep ⟨w,aw,ey⟩ := (sat q y).mp hy
-      exact ex.symm.trans ((unique q qa av aw).trans ey))
+      balance [ex.symm.trans, Eq.trans, unique])
     (fun q y qa h => by
       obtain_dep ⟨v,⟨D,code,own,_,_⟩,eq⟩ := (sat q y).mp h
       have dB : M.mem D B := Rt_tuple_d.members_l code trB (trB A aB q qa) 0
@@ -364,7 +364,7 @@ theorem cl_chain_archive_column_l (CM : M.Models ZFC) {ω Ω z p A : M.Domain}
       exact ⟨v,av⟩)
     (fun q qa _ _ a b => by
       obtain_dep ⟨Q,_⟩ := upper q qa
-      exact cl_chain_archive_column_unique_l ambient wf hw zero P Q root a b k hk)
+      balance [cl_chain_archive_column_unique_l])
 
 /-- 比较有界档案和原加强复合给出的记录。末高度和末参数固定时，逐阶段确定原表。 -/
 theorem cl_chain_archive_identify_l (CM : M.Models ZFC) {ω Ω z p q P₀ : M.Domain}

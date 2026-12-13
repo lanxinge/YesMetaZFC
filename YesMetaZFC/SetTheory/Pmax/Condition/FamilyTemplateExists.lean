@@ -57,7 +57,7 @@ theorem kq_normalized_tree_l {ω Ω Λ A T : M.Domain}
     have p := pull'.projection_l ZE (pf_map_image_l Z ZE e ei ef map) ba.1
       (image_fseq_l Z ZE e ei ef hw ba.1 d.real_words) (image_fseq_l Z ZE e ei ef hw ba.1 d.words)
       (image_product_l (hEN := ZE.1) (hPN := KP.exists_pair KE) e ei ef d.pair) raw.real_l.1 pack.1.1 ev
-    exact p.trans (kq_value_iff_l ZE ws pack)
+    balance [p.trans, kq_value_iff_l]
 
 theorem Kq_template_d.value_l {k : Nat} {ω A B Q F U : M.Domain} {ψ : Rt_form_m k}
     (repr : Kq_template_d I ω A B Q F U ψ) (v : Fin k → M.Domain) (vB : ∀ i, M.mem (v i) B) :
@@ -135,11 +135,11 @@ theorem co_family_template_exists_l {ω Ω Λ A T S W τ : M.Domain} {n : Nat} {
   constructor
   · rintro ⟨y,r,fy,pair,h⟩
     have fr := fn0_of_function_l KE (rp_type_l J ZE digits (fn0_function_l KE fx) (fn0_function_l KE fy) pair)
-    exact ⟨y,(ba.2 y).mpr (fn0_function_l KE fy),(se E ZE e ei ef ba _ r (make' fy fr pair)).mp h⟩
+    exact ⟨y,(ba.2 y).mpr (fn0_function_l KE fy),by balance [Iff.mp, se, make']⟩
   · rintro ⟨y,yC,h⟩
     have fy := (ba.2 y).mp yC
     obtain_dep ⟨r,fr,pair⟩ := rp_exists_l J ZE digits (fn0_function_l KE fx) fy
     exact ⟨y,r,fn0_of_function_l KE fy,pair,
-      (se E ZE e ei ef ba _ r (make' (fn0_of_function_l KE fy) (fn0_of_function_l KE fr) pair)).mpr h⟩
+      by balance [Iff.mpr, se, make', fn0_of_function_l]⟩
 
 end YesMetaZFC.SetTheory.Pmax

@@ -70,9 +70,9 @@ theorem Td_run_d.branch_table_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domai
       obtain_dep ⟨leftCode,_,il⟩ := rows.sequence.2.1 i hi
       obtain_dep ⟨left,cl⟩ := decode i leftCode il
       obtain_dep ⟨right,cr⟩ := decode k r kr
-      have en : right.i = n := cn.read_l right.values_d cr
-      have ed : right.depth = d := cd.read_l right.values_d cr
-      have et : right.ancestors = T := ct.read_l right.values_d cr
+      have en : right.i = n := by balance [cn.read_l]
+      have ed : right.depth = d := by balance [cd.read_l]
+      have et : right.ancestors = T := by balance [ct.read_l]
       rw [← en,← ed,← et]
       have prior := ih leftCode left.i left.depth left.ancestors il
         ⟨left.values_d,cl,rfl⟩ ⟨left.values_d,cl,rfl⟩ ⟨left.values_d,cl,rfl⟩
@@ -170,7 +170,7 @@ theorem Td_run_d.cover_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domain}
   -- 当前调度与已运输表项具有同一索引，函数唯一性给出精确命中。
   have chosen := sourceNext.chosen.hit_l hZF (fn0_function_l (ZF.modelsKP hZF) table).1
     hd he code (depth.symm ▸ succ) pair value
-  exact_pack ⟨m',s,next,j,entry',pack,run.archive_index_l hZF u base next entry entry' tuple pack later,
+  exact_pack ⟨m',s,next,j,entry',pack,by balance [run.archive_index_l] ,
     member',later,map,chosen.symm ▸ yz⟩
 
 theorem Td_run_d.bookkeeping_l {g : Fin 10 → M.Domain} {X K r a f H : M.Domain}
@@ -307,7 +307,7 @@ theorem Td_run_d.archive_root_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
   obtain_dep ⟨v,i,s,hs,pack,hq⟩ := (u.columns 5 q).mp hq
   obtain_dep ⟨_,edge,_⟩ := (run.read_l hZF hs pack).links m p row ⟨q,pair,hq⟩ code
   obtain_dep ⟨z,pair,entry⟩ := edge
-  exact ⟨z,pair,u.entry_l hZF hs pack 2 entry⟩
+  exact ⟨z,pair,by balance [u.entry_l]⟩
 
 theorem Td_run_d.alphabet_same_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZF g H U)
     {b d N W P m n p q l k : M.Domain} (branch : It_branch_d (g 0) (U 0) b)
@@ -544,7 +544,7 @@ theorem Td_run_d.branch_values_l (run : Td_run_d hZF g X K r a f H) (u : Td_unio
     {b d N W P start r₀ A J F : M.Domain} (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) (g 0) b (U 1) (U 2) d N W P)
     (rows : Td_branch_rows_d I (g 0) (U 5) (U 0) (U 2) b start r₀ A J F) (a : Fin 62) :
     ∃ G, Fn0_d (g 0) N G ∧ ∀ i x, Rd_entry_d i x G ↔ Tg_limit_value_d (62 : Fin 73) (a.castAdd 11) F P i x := by
-  refine_balance [cone.record_values_l, a.castAdd, rows.sequence]
+  refine_balance [cone.record_values_l, rows.sequence]
   · intro i s hs
     obtain_dep ⟨_,_,m,entry,_⟩ := rows.records i s hs
     obtain_dep ⟨row,code⟩ := run.archive_decode_l hZF u entry
@@ -1051,6 +1051,6 @@ theorem Td_run_d.wf_projection_l (run : Td_run_d hZF g X K r a f H) (u : Td_unio
     have rightCut := td_graph_cut_l hZF node.2.2.1 (fn0_function_l (ZF.modelsKP hZF) fb).1 (keep 1 b' ub)
     exact_pack ⟨w 25,w 44,w 45,w 46,(node.2.1.2 n).mpr ⟨z,nz⟩,finite,realCut,leftCut,rightCut,sameTree ▸ node⟩
   exact_pack ⟨d,N,W,P,j,S,Y,E,x,A,B,target,nt,cone,rootLeg,treeImage,comp,space,tree,alphabet,
-    td_projection_of_nodes_l hZF hw (fn0_of_function_l (ZF.modelsKP hZF) fx) fa onto fb space tree nodes⟩
+    by balance [td_projection_of_nodes_l, fn0_of_function_l, ZF.modelsKP]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

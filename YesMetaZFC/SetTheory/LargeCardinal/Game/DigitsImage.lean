@@ -145,7 +145,7 @@ theorem tg_digits_exists_l {c r n A h : M.Domain} (hc : M.IsOrdinal c) (fn : M.I
     (fun i v hi hv => by
       obtain_dep ⟨w, hw, event⟩ := values i hi
       exact (event.unique_l hZF hc fn ((sat i v).mp hv)) ▸ hw)
-  exact ⟨x, fn0_of_function_l (ZF.modelsKP hZF) fx, fun i v hi =>
+  exact ⟨x, by balance [fn0_of_function_l] , fun i v hi =>
     (graph i v).trans ((and_iff_right hi).trans (sat i v))⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -187,7 +187,7 @@ theorem Tg_digits_d.image_l {ω c b n A h z r : M.Domain} (hw : M.IsOmega ω) (h
   obtain_dep ⟨v, _, iv⟩ := digits.1.2.1 i₀ hi₀
   have ev : Tg_event_d J (e c) (e i₀) (e b) (e h) (e v) := by
     obtain_dep ⟨j, clock, jv⟩ := (digits.2 i₀ v hi₀).mp iv
-    exact ⟨e j, image_nat_div_l hM hN e hi he hw hc (hw.transitive (ZF.modelsKP hM) n hn i₀ hi₀) clock,
+    exact ⟨e j, by balance [image_nat_div_l, hw.transitive, ZF.modelsKP] ,
       (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 j v h).mp jv⟩
   have iv' := (image_entry_iff_l e hi he (KP.exists_pair (ZF.modelsKP hM)) hN.1 i₀ v z).mp iv
   exact ⟨fun iy => ((fn0_function_l (ZF.modelsKP hN) fz).1.2 (e i₀) (e v) y iv' iy) ▸ ev,

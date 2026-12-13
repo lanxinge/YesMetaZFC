@@ -29,8 +29,7 @@ theorem ro_neg_antitone_l {D E : P → Prop} (h : ∀ p, D p → E p) :
 theorem ro_reg_mono_l {D E : P → Prop} (h : ∀ p, D p → E p) :
     ∀ p, R.ro_reg_l D p → R.ro_reg_l E p := by balance [R.ro_neg_antitone_l]
 
-theorem ro_reg_lower_l (D : P → Prop) : R.Lower_l (R.ro_reg_l D) :=
-  R.ro_neg_lower_l (R.ro_neg_l D)
+theorem ro_reg_lower_l (D : P → Prop) : R.Lower_l (R.ro_reg_l D) := by balance [R.ro_neg_lower_l]
 
 /-- 正则化扩张向下集；对任意谓词不作这一断言。 -/
 theorem ro_reg_intro_l {D : P → Prop} (hD : R.Lower_l D) {p : P} (h : D p) :

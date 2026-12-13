@@ -71,7 +71,7 @@ theorem Dj_short_run_d.read_l {θ s : N.Domain} {t : M.Domain}
   have ux : M.MemberSubset U.val X.val := fun x hx => sub ⟨x, h.trans U.val U.property x hx⟩ hx
   have it := dj_lr_mouse_l Z hw h code sx ux st mouse
   obtain_dep ⟨β, L, T, ob, ord, seed, hull⟩ := run.read_l Z h.trans h.ne_l l hw
-  have fin : Finite_d I ω p.val := ⟨n.val, nw, f.val, KP.kp_injection_image_l l k e ei full inj⟩
+  have fin : Finite_d I ω p.val := ⟨n.val, nw, f.val, by balance [KP.kp_injection_image_l]⟩
   have ords x (hx : M.mem x p.val) : M.IsOrdinal x := by
     let y : N.Domain := ⟨x, h.trans p.val p.property x hx⟩
     exact (rt_ordinal_iff_l h.trans h.ne_l k y).mp (op y hx)

@@ -54,7 +54,7 @@ theorem project_bound_variable_sort
       cases entry with
       | here => rfl
       | there previous =>
-          exact project_bound_variable_sort previous
+          balance [project_bound_variable_sort]
 
 /-- 单排序内在变量对应的 Project `Fin` 位置。 -/
 noncomputable def project_bound_index
@@ -188,7 +188,7 @@ theorem project_term_bind_bound
               _root_.YesMetaZFC.SetTheory.Definitional.Term.freeSupport_bind_of_closed
                 (.bound ∘ indexMap)
                 (by intro entry; rfl) term
-            exact hSupport.trans hClosed) =
+            balance [hSupport.trans]) =
       (project_term term hClosed).renameMapped
         (project_bound_renaming indexMap) VariableRenaming.id := by
   change project_term (Project.Term.rename indexMap term) _ = _

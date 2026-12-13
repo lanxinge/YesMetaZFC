@@ -119,7 +119,7 @@ theorem eq_refl (G : BV_graph.{u, v} B) : bv_eq 𝔹 G G = 𝔹.top := by
             (𝔹.le_meet (𝔹.le_refl _) (𝔹.le_trans (𝔹.le_top _) (ih b b.2)))
             (mem_intro 𝔹 (G.at_node b) (G.at_node a) b)
         exact (le_eq_iff 𝔹 (G.at_node a) (G.at_node a) 𝔹.top).mpr ⟨hm, hm⟩
-  exact h G.root
+  balance [h]
 
 theorem mem_root (G : BV_graph.{u, v} B) (a : G.Child G.root) :
     𝔹.le (G.val a G.root) (bv_mem 𝔹 (G.at_node a) G) := by

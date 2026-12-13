@@ -87,14 +87,13 @@ theorem function_apply
       operations.supremum (fun predecessor :
             Recursion.Predecessor E current =>
           operations.successor (function hE operations predecessor.1)) := by
-  balance [functionOfWellFounded_apply, wf_of_min_exists_l]
+  balance [functionOfWellFounded_apply]
 /-- 纸面定义下的任意秩函数都等于规范秩函数。 -/
 theorem eq_function
     {P : Type u} {OrdinalValue : Type v}
     {E : P → P → Prop} (hE : HasMinimalElements E) (operations : SuccessorSupremum.{u, v} OrdinalValue)
     {ρ : P → OrdinalValue} (hρ : IsRankFunction E operations ρ) :
-    ρ = function hE operations :=
-  eq_functionOfWellFounded (wf_of_min_exists_l hE) operations hρ
+    ρ = function hE operations := by balance [eq_functionOfWellFounded]
 /-- Lean 良基关系具有唯一的秩函数。 -/
 theorem existsUnique_of_wellFounded
     {P : Type u} {OrdinalValue : Type v}

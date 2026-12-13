@@ -1,4 +1,5 @@
 import Lean.Parser
+import YesMetaZFC.Tactic.Balance
 /-!
 # 项目集合论纸面语法
 文法独立于 Lean 普通 `term`，避免全局污染。集合论公式使用无类型一元变量；

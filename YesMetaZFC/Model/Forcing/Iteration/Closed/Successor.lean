@@ -56,14 +56,14 @@ theorem row_next_chain_bound_l (hZFC : M.Models ZFC) {α B R b A T t D V ω w f 
     obtain_dep ⟨_, a', s', hc', happ⟩ := (hcode c r).mp hcr
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hca hc'
     have ha := ((two_step_mem_l hs hca).mp hc).2.1.1
-    exact ⟨(h.rows a ha).graph, row_append_prefix_l (KP.mem_irrefl_d (ZF.modelsKP hZF) α) (h.rows a ha) happ⟩
+    exact ⟨(h.rows a ha).graph, by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩
   obtain_dep ⟨c, s, hcC, hcp, hcg⟩ := two_step_chain_bound_l h.order hZFC hs hW hT LS hω hw hg
     ⟨hp, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) B (he ▸ hp), h.top p hp⟩ (by
       intro i c a s hic hca
       obtain_dep ⟨r, hir, hcr⟩ := (hedge i c).mp hic
-      exact hpf i r a hir (pre c a s r (hg.1.output_mem_of_pairMember hic) hca hcr)) hc
+      balance [hpf, pre, hg.1.output_mem_of_pairMember]) hc
   obtain_dep ⟨q, hq, hcq⟩ := hF.1.1.2.2 c hcC
-  refine ⟨q, hq, pre c p s q hcC hcp hcq, fun i r hir => ?_⟩
+  refine ⟨q, hq, by balance [pre] , fun i r hir => ?_⟩
   obtain_dep ⟨d, _, hid⟩ := hg.1.2.2 i (hf.1.input_mem_of_pairMember hir)
   obtain_dep ⟨r', hir', hdr⟩ := (hedge i d).mp hid
   have he := hf.1.1.2 i r' r hir' hir

@@ -24,7 +24,7 @@ theorem pattern (shape : CodePattern.Pattern) {first second : SetTerm bound free
   | first => exact hf
   | second => exact hs
   | successor body ih => exact successor ih
-  | pairing left right ihl ihr => exact pairing ihl ihr
+  | pairing left right ihl ihr => balance [pairing]
 
 theorem treeTable (entries : List ObjectFiniteTable.Entry) {input output : SetTerm bound free}
     (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
@@ -62,7 +62,7 @@ theorem treeTemplate {n : Nat} (program : List (Nat × ObjectTreeTemplate.Templa
   apply anyOf
   intro formula hf
   obtain ⟨entry, _, rfl⟩ := List.mem_map.mp hf
-  exact conj (equal ht (numeral _)) (equal (expression entry.2.expr inputs hi) ho)
+  balance [conj, equal, numeral, expression, entry.2.expr]
 
 theorem joinMatrix (kind : SchemaTemplate.Kind) {env : Fin 7 → SetTerm bound free}
     {n input output : SetTerm bound free} (he : ∀ i, Natural h𝒩 (env i))
@@ -120,8 +120,8 @@ theorem packetMatrix (tag : Nat) (kind : SchemaTemplate.Kind) {env : Fin 3 → S
   · apply horn _ (node 5 ?_)
     simp only [List.forall_mem_cons]
     exact ⟨hp, he 0, fun _ h => nomatch h⟩
-  · exact equal (he 0) (pattern _ (he 1) (he 2))
-  · exact kernel kind (he 1) (he 2) ho
+  · balance [equal, he, pattern]
+  · balance [kernel, he]
 
 theorem packet {input output : SetTerm bound free} (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
     Stable h𝒩 (SchemaPacket.condition input output) := by
@@ -138,11 +138,11 @@ theorem baseAxiom {input output : SetTerm bound free} (hi : Natural h𝒩 input)
   intro formula hf
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
   rcases hf with rfl | rfl
-  · exact treeTable _ hi ho
-  · exact packet hi ho
+  · balance [treeTable]
+  · balance [packet]
 
 theorem axiomCondition {input output : SetTerm bound free} (hi : Natural h𝒩 input) (ho : Natural h𝒩 output) :
-    Stable h𝒩 (ReducedAxiomNumber.condition input output) := disj (baseAxiom hi ho) (treeTable _ hi ho)
+    Stable h𝒩 (ReducedAxiomNumber.condition input output) := by balance [disj, baseAxiom, treeTable]
 
 theorem axiomTest : PureSourceHorn.UnaryAgreement h𝒩 ReducedAxiomNumber.localTest.condition := by
   balance [binaryTest, axiomCondition, fvar, intrinsic_zfc_arithmetic_support.contains_successor]

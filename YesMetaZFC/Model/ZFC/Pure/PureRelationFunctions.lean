@@ -51,7 +51,7 @@ theorem totalized_functional {ℳ : Structure.{0, 0, 0, x} ℒ}
     ∃ output, (TotalizedGraph.formula body emptyFallback).satisfies (templateEnv (.cons output args)) ∧
       ∀ other, (TotalizedGraph.formula body emptyFallback).satisfies (templateEnv (.cons other args)) → other = output := by
   simp only [templateEnv_cons] at hUnique ⊢
-  balance [TotalizedGraph.functional, templateEnv, fallback_functional]
+  balance [TotalizedGraph.functional, fallback_functional]
 
 theorem totalized_agrees {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters : SortContext ℒ}
     (body : Formula ℒ [] (setSort :: parameters)) (args : Values ℳ.Carrier parameters)
@@ -59,7 +59,7 @@ theorem totalized_agrees {ℳ : Structure.{0, 0, 0, x} ℒ} {parameters : SortCo
     (TotalizedGraph.formula body emptyFallback).satisfies (templateEnv (.cons output args)) ↔
       body.satisfies (templateEnv (.cons output args)) := by
   simp only [templateEnv_cons] at hExists ⊢
-  balance [TotalizedGraph.agrees, templateEnv]
+  balance [TotalizedGraph.agrees]
 
 inductive Primitive : Nonlogical.BasicSetTheory.FunctionSymbol → Type where
   | orderedPair : Primitive .orderedPair
@@ -122,7 +122,7 @@ theorem right_value {ℳ : Structure.{0, 0, 0, x} ℒ} {pair left right : Carrie
     (graph .rightProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔ output = right := by
   have hRight : PureKuratowski.Right ℳ right pair := ⟨left, hCode⟩
   have hAgrees := totalized_agrees rightBody (.cons pair .nil)
-    ⟨right, (right_correct right pair).mpr hRight⟩ output
+    ⟨right, by balance [Iff.mpr, right_correct]⟩ output
   exact hAgrees.trans ((right_correct output pair).trans
     ⟨fun h => PureKuratowski.right_unique h hRight, fun h => h ▸ hRight⟩)
 
@@ -133,7 +133,7 @@ theorem application_value {ℳ : Structure.{0, 0, 0, x} ℒ} {function input val
     (graph .application).satisfies (templateEnv (.cons output (.cons function (.cons input .nil)))) ↔ output = value := by
   have hBody : PureKuratowski.Application ℳ value function input := ⟨hFunction, hValue⟩
   have hAgrees := totalized_agrees applicationBody (.cons function (.cons input .nil))
-    ⟨value, (application_correct value function input).mpr hBody⟩ output
+    ⟨value, by balance [Iff.mpr, application_correct]⟩ output
   exact hAgrees.trans ((application_correct output function input).trans
     ⟨fun h => PureKuratowski.application_unique h hBody, fun h => h ▸ hBody⟩)
 
@@ -147,7 +147,7 @@ theorem left_spec {ℳ : Structure.{0, 0, 0, x} ℒ} {pair : Carrier ℳ}
   constructor
   · intro h
     subst output
-    exact PureKuratowski.code_intersection hCode
+    balance [PureKuratowski.code_intersection]
   · intro h
     exact ((h left).mp ((PureKuratowski.code_intersection hCode left).mpr rfl)).symm
 

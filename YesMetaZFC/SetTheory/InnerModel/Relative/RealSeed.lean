@@ -28,7 +28,7 @@ private theorem cr_reach_free_l (n : Nat) {d} (x A : Term d) (hx : x.freeSupport
 private theorem cr_reach_sat_l (h : Extensional M) (n : Nat) {d} (σ : Env M d) (x A : Term d) :
     Formula.satisfies σ (cr_reach_m n x A) ↔ tc_real_reach_d M n (x.eval σ) (A.eval σ) := by
   induction n generalizing d with
-  | zero => exact Formula.satisfies_extensionalEq_iff_eq h ..
+  | zero => balance [Formula.satisfies_extensionalEq_iff_eq]
   | succ n ih =>
     simp only [cr_reach_m,tc_real_reach_d,Formula.satisfies_disj_iff,Formula.satisfies_extensionalEq_iff_eq h,
       Formula.satisfies_existsMem_iff,ih,Definitional.Term.eval_weaken,Definitional.Term.eval_newest]

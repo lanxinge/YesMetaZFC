@@ -75,7 +75,7 @@ theorem rc_local_extend_l (hKP : M.Models KP) {C A F T y : M.Domain} (hC : Rd_cl
       · subst a; exact ⟨y, hyB, (entry A y).mpr (Or.inr ⟨rfl, rfl⟩)⟩
     · intro a _ z _ v _ hz hv
       rcases (entry a z).mp hz with hz | hz <;> rcases (entry a v).mp hv with hv | hv
-      · exact h.function.2.2 a (h.function.bound_l hz).1 z (h.function.bound_l hz).2 v (h.function.bound_l hv).2 hz hv
+      · balance [h.function.2.2, (h.function.bound_l hz).1, (h.function.bound_l hz).2, (h.function.bound_l hv).2]
       · exact (KP.mem_irrefl_d hKP A (hv.1 ▸ (h.function.bound_l hz).1)).elim
       · exact (KP.mem_irrefl_d hKP A (hz.1 ▸ (h.function.bound_l hv).1)).elim
       · exact hz.2.trans hv.2.symm

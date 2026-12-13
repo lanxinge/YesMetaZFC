@@ -71,7 +71,7 @@ theorem iso_type (hℳ : Theory.Models ℳ theory) {relation carrier ordinal fun
     (hOrdinal : (Project.FirstOrderSemantics.reduct ℳ).IsOrdinal ordinal) (hIso : Iso hℳ relation carrier ordinal function) :
     (Project.FirstOrderSemantics.reduct ℳ).IsWellOrderType (PureKuratowskiProject.interpretation hℳ) relation carrier ordinal := by
   refine ⟨function,⟨hIso.1.1.1.1,hIso.1.1.1.2.1,
-    _root_.YesMetaZFC.SetTheory.Structure.IsRelationInitialSegment.refl (PureKuratowskiProject.interpretation hℳ) relation carrier,?_⟩,?_⟩
+    by balance [_root_.YesMetaZFC.SetTheory.Structure.IsRelationInitialSegment.refl] ,?_⟩,?_⟩
   · intro current hCurrent output hOutput member
     constructor
     · intro hMember
@@ -86,7 +86,7 @@ theorem iso_type (hℳ : Theory.Models ℳ theory) {relation carrier ordinal fun
       obtain_dep ⟨input,_,hPair⟩ := hIso.1.2 output hOutput
       exact ⟨input,hPair⟩
     · rintro ⟨input,hPair⟩
-      exact hIso.1.1.1.output_mem_of_pairMember hPair
+      balance [hIso.1.1.1.output_mem_of_pairMember]
 
 theorem collapse_iso (hℳ : Theory.Models ℳ theory) {relation carrier ordinal function : Carrier ℳ}
     (hOrder : (Project.FirstOrderSemantics.reduct ℳ).IsSetCodedWellOrder (PureKuratowskiProject.interpretation hℳ) relation carrier)
@@ -98,7 +98,7 @@ theorem collapse_iso (hℳ : Theory.Models ℳ theory) {relation carrier ordinal
     intro input hInput
     obtain_dep ⟨output,hPair⟩ := (hFunction.2.1 input).mp hInput
     exact ⟨output,(hRange output).mpr ⟨input,hPair⟩,hPair⟩
-  refine ⟨⟨⟨hMap,hFunction.isSetInjective (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hOrder⟩,?_⟩,?_⟩
+  refine ⟨⟨⟨hMap,by balance [hFunction.isSetInjective, project_modelsZF, PureKuratowskiProject.interpretation]⟩,?_⟩,?_⟩
   · intro output hOutput
     obtain_dep ⟨input,hPair⟩ := (hRange output).mp hOutput
     exact ⟨input,(hFunction.2.1 input).mpr ⟨output,hPair⟩,hPair⟩
@@ -161,7 +161,7 @@ theorem natural_type_exists (hℳ : Theory.Models ℳ theory) {relation carrier 
   have hOrdinal := hType.isOrdinal (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hOrder
   obtain_dep ⟨function,hFunction,hRange⟩ := hType
   have hIso := collapse_iso hℳ hOrder hFunction hRange
-  exact ⟨ordinal,type_natural hℳ hOrdinal hIso hGreatest,function,hIso⟩
+  exact ⟨ordinal,by balance [type_natural] ,function,hIso⟩
 
 theorem natural_type_unique (hℳ : Theory.Models ℳ theory) {relation carrier first second f g : Carrier ℳ}
     (hLinear : Linear relation carrier) (hLeast : Extremes relation carrier false)

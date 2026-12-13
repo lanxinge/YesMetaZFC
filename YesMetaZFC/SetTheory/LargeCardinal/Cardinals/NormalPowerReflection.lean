@@ -210,8 +210,8 @@ theorem nm_power_subset_l (hZFC : M.Models ZFC)
   have b : Rd_entry_d s (ζ.bound 1).val u := rows 1
   have eq := (fn0_function_l kp (old.map.functions u (old.map.projection.input_mem_of_pairMember up))).1.2
     s (ζ.bound 1).val κ b (const s (ultra.1.1 H hH s hs))
-  have basis : M.MemberSubset (ζ.bound 0).val (ζ.bound 1).val :=
-    (Formula.satisfies_subset_iff ..).mp ((smem_delta_image_l I src tx delta ζ).mp truth)
+  have basis : M.MemberSubset (ζ.bound 0).val (ζ.bound 1).val := by
+    balance [Iff.mp, Formula.satisfies_subset_iff, smem_delta_image_l]
   exact ⟨_,rows 0,eq ▸ basis⟩
 
 /-- 旧测度几乎处处的常值截面，在真实旧坍塌中仍是同一个常值函数。 -/

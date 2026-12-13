@@ -295,16 +295,12 @@ theorem forces_congr_below_l {a n p} (φ : Formula a n) (ρ η : Env M n)
   | mem s t =>
     intro q hq
     rw [forces_mem_l hZF.1, forces_mem_l hZF.1]
-    exact mem_congr_l O hZF (hρ s) (hρ t) (hη s) (hη t)
-      (eq_force_lower_l O hZF (hρ s) (hη s) p q hp hq (he s))
-      (eq_force_lower_l O hZF (hρ t) (hη t) p q hp hq (he t))
+    balance [mem_congr_l, hρ, hη, eq_force_lower_l, he]
   | atom r _ ts =>
     cases r
     · intro q hq
       simp only [Forces_d, force_code_m, code_eq_l M hZF.1]
-      exact eq_congr_l O hZF (hρ (ts 0)) (hρ (ts 1)) (hη (ts 0)) (hη (ts 1))
-        (eq_force_lower_l O hZF (hρ (ts 0)) (hη (ts 0)) p q hp hq (he (ts 0)))
-        (eq_force_lower_l O hZF (hρ (ts 1)) (hη (ts 1)) p q hp hq (he (ts 1)))
+      balance [eq_congr_l, hρ, ts, hη, eq_force_lower_l, he]
     · intro q hq
       simp only [Forces_d, force_code_m, code_all_l M hZF.1, imp_code_m, code_neg_l M hZF.1,
         Neg_d, code_conj_l, code_mem_l M hZF.1, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]
@@ -372,7 +368,7 @@ theorem bounded_witness_l {a n} (φ : Formula a (n + 1)) (ρ : Env M n)
       cases v with
       | free i => exact eq_force_refl_l O hZF hr.1 (hρ (.free i))
       | bound i => exact Fin.cases he (fun i => eq_force_refl_l O hZF hr.1 (hρ (.bound i))) i)
-  exact_pack ⟨r, hr, s, hsW, mem_force_entry_l O hZF hr.1 hs hb hsA hrb,
+  exact_pack ⟨r, hr, s, hsW, by balance [mem_force_entry_l, hr.1] ,
     (hc r (below_refl_l O hr.1 hr.2.1)).mp hφr⟩
 
 /-- 固定有限参数时，在原公式中替换一个被迫相等的名称；自由默认值无需名称假设。 -/
@@ -521,7 +517,7 @@ theorem forces_order_l {a n} (φ : Formula a n) (ρ : Env M n)
     cases r
     · intro p _
       simp only [Forces_d, force_code_m, code_eq_l M hZF.1]
-      exact eq_force_order_l hR hZF (hρ (ts 0)) (hρ (ts 1))
+      balance [eq_force_order_l, hρ, ts]
     · intro p hp
       simp only [Forces_d, force_code_m, code_all_l M hZF.1, imp_code_m, code_neg_l M hZF.1,
         Neg_d, code_conj_l, code_mem_l M hZF.1, Definitional.Term.eval_newest, Definitional.Term.eval_weaken]

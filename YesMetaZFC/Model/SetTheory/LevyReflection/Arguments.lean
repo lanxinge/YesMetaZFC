@@ -29,9 +29,9 @@ theorem lr_rel_arguments_l {n d k} (φ : Formula 1 n) (closed : φ.FreeClosed)
       Definitional.TermVector.get_bind,term ρ η e f same (ts 0) (closed 0),term ρ η e f same (ts 1) (closed 1)]
   | neg φ ih => exact not_congr (ih closed ρ η X Y e f sameX same)
   | conj φ ψ ih jh => exact and_congr (ih closed.1 ρ η X Y e f sameX same) (jh closed.2 ρ η X Y e f sameX same)
-  | disj φ ψ ih jh => exact or_congr (ih closed.1 ρ η X Y e f sameX same) (jh closed.2 ρ η X Y e f sameX same)
-  | imp φ ψ ih jh => exact imp_congr (ih closed.1 ρ η X Y e f sameX same) (jh closed.2 ρ η X Y e f sameX same)
-  | iff φ ψ ih jh => exact iff_congr (ih closed.1 ρ η X Y e f sameX same) (jh closed.2 ρ η X Y e f sameX same)
+  | disj φ ψ ih jh => balance [or_congr, ih, closed.1, jh, closed.2]
+  | imp φ ψ ih jh => balance [imp_congr, ih, closed.1, jh, closed.2]
+  | iff φ ψ ih jh => balance [iff_congr, ih, closed.1, jh, closed.2]
   | existsE φ ih | forallE φ ih =>
     have body x := ih closed (ρ.push x) (η.push x) X.weaken Y.weaken
       (Fin.cases .newest (fun i => (e i).weaken)) (Fin.cases .newest (fun i => (f i).weaken))

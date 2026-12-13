@@ -154,7 +154,7 @@ theorem nu_pred_elementary_l {n} (φ : Formula 1 n) (closed : φ.FreeClosed)
     obtain_dep ⟨w,hw,yes⟩ := truth i hi
     have same : w = ρ.bound := funext fun j => (r j).function.2 i (w j) (ρ.bound j) (hw j)
       ((hr j).1 i (hU.bounds A hA i hi))
-    exact (source_core_sat_l φ ρ).mp ((pure_closed_env_l ψ core same).mp yes)
+    balance [Iff.mp, source_core_sat_l, pure_closed_env_l]
   · intro yes
     exact ⟨κ,hU.top,fun i hi => ⟨ρ.bound,fun j => (hr j).1 i hi,
       (pure_closed_env_l ψ core (ρ := (⟨ρ.bound,fun _ => o⟩ : Env M n)) (η := ρ) rfl).mpr

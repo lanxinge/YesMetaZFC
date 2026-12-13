@@ -58,7 +58,7 @@ theorem ja_step_unique_l (K : M.Models KPi) {A X Y Z : M.Domain}
   obtain_dep ⟨S, hs, hy⟩ := hy
   obtain_dep ⟨T, ht, hz⟩ := hz
   have e := Structure.SuccessorOf.eq (KPi.models_iff_l.mp K).1.1 hs ht; subst T
-  exact ra_closure_unique_l K hy hz
+  balance [ra_closure_unique_l]
 
 theorem ja_step_spec_l (K : M.Models KPi) {A X Y : M.Domain} (hy : Ja_step_d A X Y) :
     Ra_closed_d A Y ∧ M.MemberSubset X Y ∧ M.mem X Y := by
@@ -116,7 +116,7 @@ private theorem ja_op_det_l (K : M.Models KPi) (A F Y Z : M.Domain)
   obtain_dep ⟨R', P', hr', hp', hz⟩ := (ja_op_sat_l K A F Z).mp hz
   have e := rd_fun_unique_l h.1 hr hr'; subst R'
   have e := h.1.eq_of_same_members P P' (fun t => (hp t).trans (hp' t).symm); subst P'
-  exact rd_fun_unique_l h.1 hy hz
+  balance [rd_fun_unique_l h.1]
 
 set_predicate Ja_value_d / ja_value_m (A a Y) in M :=
   ⟪binary_pred_anchor_l[(rc_value_s ja_op_s).schema] (constₛ(1,A), a, Y, A)⟫
@@ -220,7 +220,7 @@ theorem ja_zero_l (K : M.Models KPi) {A a Y : M.Domain}
     (ha : ∀ b, ¬ M.mem b a) (hy : Ja_value_d A a Y) : ∀ t, ¬ M.mem t Y := by
   intro t ht
   obtain_dep ⟨b, hb, _⟩ := (ja_value_equation_l K hy t).mp ht
-  exact ha b hb
+  balance [ha]
 
 theorem ja_successor_l (K : M.Models KPi) {A a s X Y : M.Domain} (ha : M.IsOrdinal a)
     (hs : M.SuccessorOf s a) (hx : Ja_value_d A a X) (hy : Ja_value_d A s Y) : Ja_step_d A X Y := by

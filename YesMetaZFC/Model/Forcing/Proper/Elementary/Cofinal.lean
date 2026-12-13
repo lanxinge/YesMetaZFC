@@ -35,7 +35,7 @@ theorem selem_cofinal_sequence_l (hZF : M.Models ZF) {ω H c T d N S β α}
       exact and_congr (smem_member_l I hSub.source hT y _) (smem_member_l I hSub.source hT _ y)
     obtain_dep ⟨y, hy, hxy⟩ := hβ.2.2 x hxβ
     obtain ⟨z, hz⟩ := selem_witness_l I hZF hω hSub hElem φ ρ η (Fin.cases rfl (fun _ => rfl))
-      ⟨⟨y, hH β (hSub.subset β hβN) y hy⟩, (hφ _).mpr ⟨hy, hxy⟩⟩
+      ⟨⟨y, by balance [hH, hSub.subset]⟩, (hφ _).mpr ⟨hy, hxy⟩⟩
     exact ⟨z.val, z.property, (hφ _).mp hz⟩
   obtain ⟨A, hA⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N β
   obtain ⟨f, hf⟩ := ZF.exists_inclusionInjection hZF I (fun x hx => ((hA x).mp hx).1)

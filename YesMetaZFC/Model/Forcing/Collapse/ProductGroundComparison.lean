@@ -141,7 +141,7 @@ theorem Fp_prefix_d.bound_l {ω A n C S κ : M.Domain} (stage : Fp_prefix_d hZF 
     refine ⟨s,(rows s).mpr ⟨m,hm,fs.1,fs.2.1,?_⟩,is⟩
     intro j hj
     obtain_dep ⟨x,hx,jx⟩ := fs.2.2 j hj
-    exact ⟨x,bound i α hi ia x hx,jx⟩
+    exact ⟨x,by balance [bound] ,jx⟩
   have id := ZF.exists_inclusionInjection hZF I (fun (x : M.Domain) (hx : M.mem x κ) => hx)
   obtain_dep ⟨f,hf⟩ := ZF.exists_inclusionInjection hZF I sub
   obtain_dep ⟨g,hg⟩ := ZF.fseq_bound_l I hZF hw hκ (ZF.fseq_bound_l I hZF hw hκ id rows) blocks
@@ -174,7 +174,7 @@ theorem Fp_prefix_d.last_certificate_l {ω A n m C S κ : M.Domain} (stage : Fp_
     fun p hp => (((stage.conditions p).mp hp).domain n).mp succ.predecessor_mem,?_,?_,?_,?_⟩
   · intro p hp s ns
     obtain_dep ⟨k,hk,fs⟩ := (space s).mp (row p hp s ns)
-    exact ⟨fs.1,fun a x ax => ⟨hw.transitive (ZF.modelsKP hZF) k hk a (fs.input_mem_of_pairMember ax),
+    exact ⟨fs.1,fun a x ax => ⟨by balance [hw.transitive, ZF.modelsKP, fs.input_mem_of_pairMember] ,
       fs.output_mem_of_pairMember ax⟩⟩
   · intro p q pq s t ns nt
     obtain_dep ⟨r,nr,tr⟩ := ((stage.order p q).mp pq).2.2 n t nt

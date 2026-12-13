@@ -89,7 +89,7 @@ theorem po_height_min_l (hM : M.Models KPi) {h X : M.Domain} (hh : KP.N0_d h)
   obtain_dep ⟨T, U, ht, xt, ux, hun, hs, hm⟩ := po_top_min_l hM (fun c hc => (hx c hc).valid_l) hn
   have inner : Po_min_d Po_lt_d U := by
     rcases hs with hl | ⟨k, hk⟩
-    · exact po_leaf_min_l hM hl hun
+    · balance [po_leaf_min_l]
     · -- 内部自然数非零即为后继；所有子码的高度可统一降到这个前驱。
       rcases hh.2.1 with he | ⟨p, hph, hp⟩
       · obtain_dep ⟨c, hc⟩ := hun
@@ -147,8 +147,7 @@ theorem ps_cert_hull_l (hM : M.Models KPi) {F T a C n c : M.Domain} (hf : Ps_cer
   rcases (hf.at_l hc).2.2.2 with ⟨b, hb, ⟨t, ht, hn, hp⟩, ho⟩ |
     ⟨k, x, _, y, _, z, _, ⟨t, ht, p, _, hn, hp, he⟩, hx, hy, hz⟩
   · balance [closed, tag, inc, ha, rd_opair_value_l, hKP.1]
-  · have hpC := closed .triple x y z (child hx) (child hy) (child hz) p (rd_triple_value_l hKP.1 hp)
-    balance [closed, tag, rd_opair_value_l, hKP.1]
+  · balance [closed, tag, rd_opair_value_l, hKP.1, child, rd_triple_value_l]
 
 theorem po_code_bound_l (hM : M.Models KPi) {c : M.Domain} (hc : Ps_valid_d c) :
     ∃ a C, M.IsOrdinal a ∧ Rd_closure_d a C ∧ M.mem c C := by
@@ -208,7 +207,7 @@ theorem pn_eval_unique_l (hM : M.Models KPi) {v x y : M.Domain} (hx : Pn_eval_d 
   obtain_dep ⟨a, h, c, hv, hx⟩ := hx
   obtain_dep ⟨b, m, d, hw, hy⟩ := hy
   obtain ⟨_, _, rfl⟩ := pc_triple_inj_l hv.1 hw.1
-  exact pc_eval_unique_l hM hx hy
+  balance [pc_eval_unique_l]
 
 theorem pn_cover_l (hM : M.Models KPi) (x : M.Domain) : L_d x ↔ ∃ v, Pn_eval_d v x := by
   constructor

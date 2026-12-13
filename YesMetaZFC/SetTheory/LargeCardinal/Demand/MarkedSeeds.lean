@@ -207,9 +207,9 @@ theorem Td_seed_table_d.rank_tests_l (CM : M.Models ZFC)
     have sT := fn.input_mem_of_pairMember sa
     have tT := fn.input_mem_of_pairMember tb
     exact ((rank.2.2 s a sa).2 b).mpr ⟨t,b,tT,(edges.2 s t).mpr
-      ⟨sT,tT,(tb_step_l Z hw letters.words (tree.1 s sT) (tree.1 t tT)).mp edge⟩,tb,.inl rfl⟩
+      ⟨sT,tT,by balance [Iff.mp, tb_step_l, letters.words, tree.1]⟩,tb,.inl rfl⟩
   have fn' := fn0_of_function_l kp fn
-  exact_pack ⟨α,R,tW,αW,rW,oα,fn',dec,tb_rank_prefix_l Z hw letters.words tree oα fn' dec⟩
+  exact_pack ⟨α,R,tW,αW,rW,oα,fn',dec,by balance [tb_rank_prefix_l, letters.words]⟩
 
 /-- 纤维空间属于根模型。把它的相对函数空间公式送到目标后，
     目标已有的真实函数属于共用字母表的像。 -/
@@ -230,8 +230,8 @@ theorem Td_seed_alphabet_d.image_mem_l
     (by simp -implicitDefEqProofs [φ,Definitional.Formula.FreeClosed])
     (.iff (.mem ..) (fn0_delta_l ..)) ρ η (Fin.cases aa (Fin.cases γβ (fun _ => BB')))
   simp only [schema_read, φ,Formula.satisfies_iff_iff,Formula.satisfies_mem_iff,fn0_sat_l Z.1] at transport
-  have ff := (transport.mp (fun y _ => (space y).trans ⟨fn0_of_function_l (ZF.modelsKP Z),
-    fn0_function_l (ZF.modelsKP Z)⟩) x xV).mpr fn
+  have ff := (transport.mp (fun y _ => (space y).trans ⟨by balance [fn0_of_function_l] ,
+    by balance [fn0_function_l]⟩) x xV).mpr fn
   exact ((map.subset_l Z hw tr tv source target aa UU').mp sub) x ff
 
 /-- 同一有限词的下降函数确实属于末标记的工作模型。

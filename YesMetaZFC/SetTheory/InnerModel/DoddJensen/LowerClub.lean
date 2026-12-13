@@ -33,7 +33,7 @@ theorem Dj_iterable_d.regular_iterate_l (Z : M.Models ZFC) {ω μ κ D X U F : M
   have h := (dj_history0_iff_l k).mp hist
   obtain_dep ⟨Y, W, c, R, sy⟩ := h.at_index_l row
   have move : Dj_iterate_d k D X U κ κ Y W := ⟨α, L, Q, G, K, V, c, R, sa, hist, sy⟩
-  exact ⟨Y, W, move, move.iterable_l z it, move.club_level_l z hw wκ reg lim club⟩
+  exact ⟨Y, W, move, move.iterable_l z it, by balance [move.club_level_l]⟩
 
 /-- κ 预先固定。每个遗传大小小于 κ 的低部对象都能在 κ 上找到实际的 club 层。 -/
 theorem dj_lower_club_l (Z : M.Models ZFC) {ω κ F D X U x : M.Domain}

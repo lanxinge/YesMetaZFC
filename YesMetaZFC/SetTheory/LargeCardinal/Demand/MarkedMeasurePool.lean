@@ -265,9 +265,7 @@ theorem Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
     obtain_dep ⟨g,a,hg,aa,rest⟩ := seq₀.prefix_l Z hw tab.function.1 seeds.function d cut cut tf.1 tf.1
       fs ft st tt st nl mk' nv₀ mv₁ pi pj iz jz m₀ m₁ tr₀ tr₁ b₀.source.omega_mem lw
       (f₀.1.1.output_mem_of_pairMember YY₀) aW₀ seq₁
-    have edge := d.elementary i j g z₀ W₀ r₀ z₁ W₁ r₁ hg iz jz m₀.1 m₁.1
-    exact meas₀.project_l Z hw rank tr₁ mW m₁ f₁ edge (d.comp o i j g₀ g g₁ hg₀ hg hg₁)
-      meas₁ YY₁ YY₀ b₀.source.omega_mem lw tr₀ m₀ aa rest dW₀ dW₁ bD f₀
+    balance [meas₀.project_l, d.comp, b₀.source.omega_mem, d.elementary, m₀.1, m₁.1]
   refine ⟨G,Uₑ,Pₑ,base,⟨base.function,base.members,base.zero,base.countable,base.row,?_,base.project⟩⟩
   intro s U su
   obtain_dep ⟨U₀,l,D₀,P₁,K,R,_,eq,fs,sp,ultra,_,complete,sec,rU⟩ := build s (fg.input_mem_of_pairMember su)

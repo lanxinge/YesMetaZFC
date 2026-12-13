@@ -72,9 +72,9 @@ theorem ep_formula_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V 
     and_congr_right fun _ => ?_)
   constructor
   · intro holds s hs η entries
-    exact (smem_formula_l I code ⟨⟨ω, source.omega_mem⟩⟩ φ η).mpr (holds s hs ⟨η.bound, η.free⟩ entries)
+    balance [Iff.mpr, smem_formula_l, holds]
   · intro holds s hs η entries
-    exact (smem_formula_l I code ⟨⟨ω, source.omega_mem⟩⟩ φ ⟨η.bound, η.free⟩).mp (holds s hs ⟨η.bound, η.free⟩ entries)
+    balance [Iff.mp, smem_formula_l, (holds s hs ⟨η.bound, η.free⟩ entries)]
 
 /-- 传递实现只负责最后的有界绝对性，全部商计算复用关系版本。 -/
 theorem ep_delta_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V q c C W d N S e n D a U : M.Domain}

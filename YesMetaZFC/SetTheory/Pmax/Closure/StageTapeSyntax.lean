@@ -219,7 +219,7 @@ theorem cl_tape_frames_l {ω Ω z E S F α : M.Domain}
     h.linear,h.heights,h.common_keys,h.diagonal,h.small,h.strict⟩⟩
   intro t ht
   obtain_dep ⟨δ,a,F,N,J,X,rows,tk,ta,charts⟩ := h.stage t ht
-  exact_pack ⟨δ,a,F,N,J,X,(cl_countable_rows_iff_l CM wf hw roots).mp rows,tk,ta,charts⟩
+  exact_pack ⟨δ,a,F,N,J,X,by balance [Iff.mp, cl_countable_rows_iff_l] ,tk,ta,charts⟩
 
 end Reading
 

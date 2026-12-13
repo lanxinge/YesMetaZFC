@@ -26,12 +26,12 @@ theorem Di_order_d.image_l {J L : M.Domain} (h : Di_order_d J L) : Di_order_d (e
   refine ⟨?_, ?_, fun _ _ => bound, ?_⟩
   · intro i hi
     obtain_dep ⟨a, ha, rfl⟩ := (full J i).mp hi
-    exact edge.mp (h.refl a ha)
+    balance [edge.mp, h.refl]
   · intro i j m ij jm
     obtain_dep ⟨a, _, rfl⟩ := (full J i).mp (bound ij).1
     obtain_dep ⟨b, _, rfl⟩ := (full J j).mp (bound ij).2
     obtain_dep ⟨c, _, rfl⟩ := (full J m).mp (bound jm).2
-    exact edge.mp (h.trans a b c (edge.mpr ij) (edge.mpr jm))
+    balance [edge.mp, h.trans, edge.mpr]
   · intro i j hi hj
     obtain_dep ⟨a, ha, rfl⟩ := (full J i).mp hi
     obtain_dep ⟨b, hb, rfl⟩ := (full J j).mp hj
@@ -53,15 +53,15 @@ theorem Di_system_d.image_l {J L A p T R : M.Domain} (h : Di_system_d J L A p T 
     obtain_dep ⟨b, _, rfl⟩ := (full A y).mp (idx.bound_l yj).1
     obtain_dep ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
     obtain_dep ⟨j₀, _, rfl⟩ := (full J j).mp (idx.bound_l yj).2
-    exact read.mp (h.forward a b i₀ j₀ (read.mpr xi) (read.mpr yj) (read.mpr xy))
+    balance [read.mp, h.forward, read.mpr]
   · intro x hx
     obtain_dep ⟨a, ha, rfl⟩ := (full A x).mp hx
-    exact read.mp (h.identity a ha)
+    balance [read.mp, h.identity]
   · intro x y z xy yz
     obtain_dep ⟨a, _, rfl⟩ := (full A x).mp (bound xy).1
     obtain_dep ⟨b, _, rfl⟩ := (full A y).mp (bound xy).2
     obtain_dep ⟨c, _, rfl⟩ := (full A z).mp (bound yz).2
-    exact read.mp (h.comp a b c (read.mpr xy) (read.mpr yz))
+    balance [read.mp, h.comp, read.mpr]
   · intro x i j xi ij
     obtain_dep ⟨a, _, rfl⟩ := (full A x).mp (idx.bound_l xi).1
     obtain_dep ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
@@ -117,7 +117,7 @@ theorem Di_limit_d.image_l {A p T R q C S : M.Domain} (h : Di_limit_d A p T R q 
     image_entry_iff_l e ei full (KP.exists_pair k) l.1 x y F
   have pull {x B : N.Domain} (xB : Rd_entry_d x B (e q)) := (image_entries_l e full fn.1.1 x B).mp xB
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
-  refine ⟨fn0_of_function_l l (KP.kp_function_from_to_image_l k l e ei full fn), ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨by balance [fn0_of_function_l, KP.kp_function_from_to_image_l] , ?_, ?_, ?_, ?_, ?_⟩
   · intro B
     refine ⟨fun hB => ?_, fun ⟨x, xB⟩ => ?_⟩
     · obtain_dep ⟨E, hE, rfl⟩ := (full C B).mp hB

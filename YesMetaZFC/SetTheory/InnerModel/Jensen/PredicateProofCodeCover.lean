@@ -48,17 +48,17 @@ theorem ra_pc_cover_l (Z : M.Models ZF) {ω A a C : M.Domain} (hw : M.IsOmega ω
   have sub t (ht : M.mem t V) : M.mem t D := by
     obtain_dep ⟨c, h⟩ := (sat b).mp (ih b hb) (oa.mem hb) V hV t ht
     exact (memD t).mpr ⟨tr V vC t ht, c, h.mono_l (tr V vC)⟩
-  have vD := (memD V).mpr ⟨vC, ra_pc_leaf_local_l Z hw oa hC (oa.mem hb) hV vC⟩
+  have vD := (memD V).mpr ⟨vC, by balance [ra_pc_leaf_local_l, oa.mem]⟩
   have closed : Ra_closed_d A D := by
     constructor
     · intro f u v w hu hv hw' t val
       obtain_dep ⟨uC, c, hc⟩ := (memD u).mp hu
       obtain_dep ⟨vC, d, hd⟩ := (memD v).mp hv
       obtain_dep ⟨wC, e, he⟩ := (memD w).mp hw'
-      exact (memD t).mpr ⟨cl.1 f u v w uC vC wC t val, ra_pc_apply_local_l Z hw oa hC f hc hd he val⟩
+      exact (memD t).mpr ⟨by balance [cl.1] , by balance [ra_pc_apply_local_l]⟩
     · intro u hu v cut
       obtain_dep ⟨uC, c, hc⟩ := (memD u).mp hu
-      exact (memD v).mpr ⟨cl.2 u uC v cut, ra_pc_cut_local_l Z hw oa hC hc cut⟩
+      exact (memD v).mpr ⟨cl.2 u uC v cut, by balance [ra_pc_cut_local_l]⟩
   exact ((memD x).mp (ja_step_le_l K sub vD closed hY x hxY)).2
 
 variable (k : M.Models KP) in
@@ -75,7 +75,7 @@ noncomputable def pr_pc_m : Formula 1 2 := .existsE (.existsE pr_pc_body_m)
 
 theorem pr_pc_closed_l : pr_pc_m.FreeClosed := by
   change pr_pc_body_m.FreeClosed
-  exact ⟨pr_cut_closed_l _ _ rfl rfl, pr_base_closed_l _ (ra_pc_matrix_m_freeClosed _ _ _ _ rfl rfl rfl rfl)⟩
+  exact ⟨pr_cut_closed_l _ _ rfl rfl, by balance [pr_base_closed_l, ra_pc_matrix_m_freeClosed, Eq.refl]⟩
 
 theorem pr_pc_sigma1_l : Pr_sigma1_d pr_pc_m :=
   .existsE (.existsE (.bounded (.conj (.cut ..) (.pure (ra_pc_matrix_delta_l ..)))))

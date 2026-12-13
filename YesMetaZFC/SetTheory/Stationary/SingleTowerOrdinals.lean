@@ -69,13 +69,13 @@ theorem ct_ordinal_dominates_l
       ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,fun r hr => (fw r hr).imp fun _ hy => hy.2,bk,py⟩⟩
   have oVal {a y : (E).Domain} (ay : Rd_entry_d a y H) : (E).IsOrdinal y := by
     obtain_dep ⟨b,p,hb,_,ip,rfl⟩ := trace a y ay
-    exact (abs p).mp (old b (oβ.mem hb) p ip)
+    balance [Iff.mp, abs, old, oβ.mem]
   have mono {a b v w : (E).Domain} (av : Rd_entry_d a v H) (bw : Rd_entry_d b w H) (ab : (E).mem a b) :
       (E).mem v w := by
     obtain_dep ⟨c,p,_,rfl,ip,rfl⟩ := trace a v av
     obtain_dep ⟨d,t,_,rfl,it,rfl⟩ := trace b w bw
     have cd := (image_member_l e ei ef).mp ab
-    exact (image_member_l π pi pf).mpr ((ft_image_member_l Z order generic ne ip it).mpr cd)
+    balance [Iff.mpr, image_member_l, ft_image_member_l]
   let η : Env (E) 1 := ⟨fun _ => H,fun _ => H⟩
   let ψ : Formula 1 2 := .existsE (.conj (rd_entry0_m (.bound 1) .newest (.bound 2))
     (.neg (Formula.subset (.bound 1) .newest)))

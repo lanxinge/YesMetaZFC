@@ -93,14 +93,14 @@ theorem ft_extensional_l : Extensional (N) := by
       have holds := (ft_los_l hZFC hω hV carrier order generic φ (st_eq_closed_l _ _ rfl rfl) r ρ
         (fun _ => rfl) o).mp raw
       obtain_dep ⟨a, ha, cover, truth⟩ := holds
-      apply Quotient.sound (s := ft_setoid_l hZF order generic)
+      refine_balance [Quotient.sound]
       refine ⟨a, ha, cover 0, cover 1, fun z hz => ?_⟩
       obtain_dep ⟨w, hw, h⟩ := truth z hz
       exact ⟨w 0, w 1, hw 0, hw 1, (st_eq_sat_l hZF.1 (⟨w, fun _ => o⟩ : Env M 2) (.bound 0) (.bound 1)).mp h⟩
 
 /-- 原始全塔商实际满足地面 ZFC；此结论不以任何 N 模型性为输入。 -/
 theorem ft_models_zfc_l : (N).Models ZFC := by
-  refine ⟨ft_extensional_l hZFC hω hV carrier order generic, ?_⟩
+  refine ⟨by balance [ft_extensional_l] , ?_⟩
   intro sentence hs free
   obtain ⟨o⟩ := M.nonempty
   let r : Fin 0 → Ft_rep_m I G := Fin.elim0
@@ -136,7 +136,7 @@ theorem ft_elementary_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     obtain_dep ⟨w, hw, ht⟩ := truth z hz
     have same : w = ρ.bound := funext fun i =>
       (r i).eval_unique_l I hZF.1 (hw i) ((hr i).1.eval_l hZF (cover i) hz)
-    exact (pure_closed_env_l φ hφ same).mp ht
+    balance [Iff.mp, pure_closed_env_l]
   · intro ht
     obtain_dep ⟨a, ha, cover⟩ := ft_common_reps_l hZF order generic r
     exact ⟨a, ha, cover, fun z hz => ⟨ρ.bound,

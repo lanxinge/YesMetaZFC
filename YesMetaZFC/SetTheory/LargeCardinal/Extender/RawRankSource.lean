@@ -100,7 +100,7 @@ theorem ex_strength_sat_l {d K₀ R} (ρ : Env M d) (ω κ L X F : Term d)
     obtain_dep ⟨H₀, hH₀, seq⟩ := (source.sequences_l hKP).1 (L.eval ρ) hL
     have eqH := (identify seq hH₀).mp space
     subst H
-    exact (core H₀ seq).mp matrix
+    balance [Iff.mp, core]
   · intro strength
     have hL := strength.2.2.1
     obtain_dep ⟨H, hH, seq⟩ := (source.sequences_l hKP).1 (L.eval ρ) hL
@@ -809,7 +809,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
       (prior : Tg_anchor_d I γ B Y S q) : Tg_anchor_d I γ B C W q' := by
     let a₀ : N₀.Domain := ⟨a, height₀.member⟩
     let V₀ : N₀.Domain := ⟨V, layer₀.member⟩
-    have rk : V_d KpN a₀ V₀ := (rr_rank_native_l I nx hN a₀ V₀).mp rank₀
+    have rk : V_d KpN a₀ V₀ := by balance [Iff.mp, rr_rank_native_l]
     have lo : N₀.MemberSubset a₀ ξ := fun x hx => bound₀ x.val hx
     have sub := (KP.v_compare_l hN rk rankP lo).1
     have haβ := v_subset_mem_l KpN rankB hξB lo
@@ -862,7 +862,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
   have sourceTheory : Sc_theory_d KpN w U R_U := by
     refine ⟨certificate.schemas.separation, fun _ ρ => ?_⟩
     let σ : Env (rt_model_l U nu) 0 := ⟨ρ.bound, ρ.free⟩
-    exact (smem_formula_l KpN mu nu sc_algebra_m σ).mp (sc_algebra_models_l nativeCut σ)
+    balance [Iff.mp, smem_formula_l, (sc_algebra_models_l nativeCut σ)]
   obtain_dep ⟨nativeFinite, cutExt, cutAlgebra, cutFinite⟩ := er_cut_closure_l I nx hN U ℓ w hu
     regular.isLimitOrdinal source.omega hwU (sourceTheory.algebra_l KpN hN (v_transitive_l KpN hu) mu) dc cut read
   have cutTheory := rr_cut_models_l I nx U nu cut.2.1 dc read ZFC nativeCut
@@ -891,9 +891,8 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
   -- 有界可数列先在所属模型中实现；原规则的实际收集界把整张图回收到同一 U。
   have ownExt : Rf_ext_d I N S₀ := fun x hx y hy same =>
     congrArg Subtype.val (hN.1.eq_of_same_members (⟨x, hx⟩ : N₀.Domain) ⟨y, hy⟩ (fun v => same v.val v.property))
-  have countable (close : Sc_bounded_omega_closed_d I ω N S₀) : Sc_omega_closed_d I ω D R_D :=
-    close.cut_l (ZF.modelsKP hZF) hω nx KpN ownExt w ℓ U numbers hu regular.isLimitOrdinal
-      rangeBound hwU dc read nextNumbers
+  have countable (close : Sc_bounded_omega_closed_d I ω N S₀) : Sc_omega_closed_d I ω D R_D := by
+    balance [close.cut_l, regular.isLimitOrdinal]
   -- 两侧自然数图由同一个原坐标图复合；固定证书保证原超幂边上的交换式。
   have oldValue n x (hnx : Rd_entry_d n x z) : M.mem x Γ := by
     have hx := numbers.injection.1.output_mem_of_pairMember hnx
@@ -987,7 +986,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
     have image := coordinate m b₀ d₀ ha hn hnm code fb space dc₀ ft₀ rt₀ repr
     obtain_dep ⟨F, _, hfF⟩ := embed.1.1.2.2 f (ff.mem_l I)
     exact_pack ⟨b₀.val, y₀, f, a₁, F, fi.1.input_mem_of_pairMember image, ff, image, hfF,
-      law f g E F ff graph value hfF⟩
+      by balance [law]⟩
 
   let C₀ := smdl_structure_l I (R := W) next.2.1
   let η : Env C₀ 0 := ⟨Fin.elim0, fun _ => ⟨w₁, newNumbers.member⟩⟩
@@ -1007,7 +1006,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
       system.application_l hZF hω model ext parentTheory parentCollection nx hN U₀ w ξ ℓ e
         numbers finite powers carrier₀ oc fk image₀ pred₀ closed currentSmall hξU₀ length diagram limit next constants ha ownerLocal
     exact_pack ⟨n, m, b₀, d₀, D₀, t₀, y₀, a₁, hn, hnm, code, fb, space, dc₀, ft₀, rt₀, hdy, repr,
-      coordinate m b₀ d₀ ha hn hnm code fb space dc₀ ft₀ rt₀ repr, law, seed, bounded⟩
+      by balance [coordinate] , law, seed, bounded⟩
   · intro close ownerClose
     have hwH := (full w₁).mpr ⟨w.val, (dc w.val).mpr ⟨w.property, hwU⟩, hww₁⟩
     have uniform := targetCollection.uniform_l I (targetSmall w₁ newNumbers.member hwH)
@@ -1056,7 +1055,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
         it_apply_l hZF active tree step owned parent ready
       have square : It_comp_d q j q' := ⟨root.1.1.1.1, fun x E => (rootGraph x E).trans
         ⟨And.right, fun ⟨y, hxy, hyE⟩ => ⟨hq.1.1.input_mem_of_pairMember hxy, y, hxy, hyE⟩⟩⟩
-      refine_pack ⟨β, T₁, Q₁, G₁, E₁, nextTree, extension, node, edge, operation, compose o₀ q q' origin square, ?_⟩
+      refine_pack ⟨β, T₁, Q₁, G₁, E₁, nextTree, extension, node, edge, operation, by balance [compose] , ?_⟩
       intro γ lower previous
       exact extension.critical_bound_l I previous
         (it_payload_bound_l I (ZF.modelsKP hZF) nextTree.move_function operation payload
@@ -1073,7 +1072,7 @@ theorem It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁ : M.Do
       exact build K core
     · intro theory
       obtain_dep ⟨K, core⟩ := (nextTheory theory).source_l hZF hω newNumbers
-      exact build K core
+      balance [build]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -1210,8 +1209,7 @@ theorem It_local_d.raw_self_l {ω c₁ N S₀ : M.Domain}
     obtain_dep ⟨g,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal native J ord fn onto
     apply (rf_small_native_l I nx b₀).mpr
     simp only [sc_small_m,Formula.satisfies_exists_iff]
-    exact ⟨μ,g,(sc_index_sat_l hN _ (.bound 1) (.bound 2) .newest).mpr
-      (Sc_index_d.of_injection_l hN ord inj)⟩
+    exact ⟨μ,g,by balance [Iff.mpr, sc_index_sat_l, Sc_index_d.of_injection_l]⟩
   exact_pack ⟨β,Γ,k,rankB,carrier,graph,small,loc.raw_rank_source_l hZFC hω nx ground
     X' w ξ L F α β δ X' K' R' δ cN dN N' T' jN θ owner root owner map numbers rank height
     carrier inj image pred closed small hβ hκ ha rankB hαL source rank height mx my ultra card strong crit bound⟩

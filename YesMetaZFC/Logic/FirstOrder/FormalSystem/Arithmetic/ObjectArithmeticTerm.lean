@@ -32,7 +32,7 @@ theorem power_congr {T : SetTheory} {left right a b : Code}
     (a.weakenBound SetSort.set ^ₘ (.bvar .here : SetTerm [SetSort.set] [])) hb
   simp only [Term.instantiateTop_app, Arguments.instantiateTop_cons, Arguments.instantiateTop_nil,
     Term.instantiateTop_weakenBound] at hl hr
-  exact Metatheory.Derives.equality_trans hl hr
+  balance [Metatheory.Derives.equality_trans]
 
 /-- 长度 n+2、元素不超过 n+8 的结构表的统一初等界。 -/
 noncomputable def tableBound {bound free : SetContext} (n : SetTerm bound free) : SetTerm bound free :=

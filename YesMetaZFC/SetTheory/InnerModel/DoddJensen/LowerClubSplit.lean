@@ -95,7 +95,7 @@ theorem dj_club_of_stationary_l {ω κ F a X U : M.Domain}
       refine ⟨fun i hi => (fn.bound_l ((fiber i).mp hi)).1, fun C hc => ?_⟩
       obtain_dep ⟨i, it, ic⟩ := ((ns_pos_iff_stationary_l ns T).mp tp).2 C hc
       exact ⟨i, (fiber i).mpr ((res.2 i y).mp ((row i).mp it).2).2, ic⟩
-    exact ⟨y, B, yk, cut.2 B bx (dec B bx stat), fun i => (fiber i).mp⟩
+    exact ⟨y, B, yk, by balance [cut.2, dec] , fun i => (fiber i).mp⟩
   · intro x xk
     let φ : Delta0UnarySchema 1 := {code := closedₛ .mem (.bound 1) .newest, delta0 := deltaₛ .mem ..}
     obtain_dep ⟨B, bx, read⟩ := ja_separation_l z oa lev kx φ

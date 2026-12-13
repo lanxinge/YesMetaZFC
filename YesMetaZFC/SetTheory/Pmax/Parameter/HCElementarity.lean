@@ -21,16 +21,16 @@ theorem kh_truth_restrict_l {A A' : M.Domain} {P Q : M.Domain → Prop}
   | falsum => rfl
   | equal _ _ => rfl
   | member _ _ => rfl
-  | holds i => exact trace (v i) (pv i)
-  | neg _ ih => exact not_congr (ih v pv)
+  | holds i => balance [trace, v, pv]
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih jh => exact and_congr (ih v pv) (jh v pv)
   | existsE φ ih =>
     constructor
     · rintro ⟨x,px,h⟩
-      exact ⟨x,sub x px,(ih (Fin.cases x v) (Fin.cases px pv)).mp h⟩
+      exact ⟨x,sub x px,by balance [Iff.mp, ih, Fin.cases]⟩
     · intro yes
       obtain_dep ⟨x,px,h⟩ := recover φ v pv yes
-      exact ⟨x,px,(ih (Fin.cases x v) (Fin.cases px pv)).mpr h⟩
+      exact ⟨x,px,by balance [Iff.mpr, ih, Fin.cases]⟩
 
 variable (Z : M.Models ZF)
 local_alias "kp" => ZF.modelsKP Z
@@ -104,6 +104,6 @@ theorem kc_hc_stage_l {ω X a R Y e U l j A A' B C C' L J : M.Domain}
   have names : ∀ i, Kh_name_d ω z (u' p.succ) (u' q.succ) (u' (τ' i)) (w' i) :=
     Fin.cases (show Kh_name_d ω z f g c x from ⟨D,T,F,cert⟩) (fun i => (br i).2.2)
   exact ⟨x,⟨T,tY,h,hY,cover⟩,
-    (kc_hc_compile_truth_l Z hw dc hz zw Breal subA ψ p.succ q.succ τ' u' w' idx names).mp y.2⟩
+    by balance [Iff.mp, kc_hc_compile_truth_l, q.succ, y.2]⟩
 
 end YesMetaZFC.SetTheory.Pmax

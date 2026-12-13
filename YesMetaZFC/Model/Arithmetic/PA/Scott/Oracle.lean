@@ -97,7 +97,7 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
     · rintro a x y z ⟨v,w,hv,hw,hy⟩ ⟨p,q,hp,hq,hz⟩
       obtain rfl := uF a x v p hv hp
       obtain rfl := uG a x w q hw hq
-      exact Pairing.unique_m hy hz
+      balance [Pairing.unique_m]
     · exact fun a ha i => ⟨_,_,nF a ha i,nG a ha i,Numeral.pair_m h _ _⟩
   | @prec f g _ _ hf hg =>
     obtain_dep ⟨F,R,hF,uF,nF⟩ := hf
@@ -115,7 +115,7 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
       rfl
     · rintro a x y z ⟨v,k,hv,hy⟩ ⟨w,j,hw,hz⟩
       obtain ⟨rfl,rfl⟩ := Pairing.injective_m (PA.delta_models_m h) v k w j hv hw
-      apply History.unique_m h (uF a) _ hy hz
+      refine_balance [History.unique_m, uF]
       rintro p i b d e ⟨q,r,hq,hr,hd⟩ ⟨q',r',hq',hr',he⟩
       obtain rfl := Pairing.unique_m hq hq'
       obtain rfl := Pairing.unique_m hr hr'
@@ -123,7 +123,7 @@ private theorem prim_m {X : Nat → Bool} {f : Nat → Nat} (hf : Oracle.Prim X 
     · intro a ha i
       have step (v k : Nat) : History.graph_l (R a) (T a) (N v) (N k) (N (run_l f g v k)) := by
         induction k with
-        | zero => balance [History.zero_m, T, nF]
+        | zero => balance [History.zero_m, nF]
         | succ k ih =>
           refine_balance [History.step_m]
           exact ⟨_,_,Numeral.pair_m h _ _,Numeral.pair_m h _ _,nG a ha _⟩

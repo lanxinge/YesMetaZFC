@@ -88,7 +88,7 @@ theorem source_replace_correct (𝒩 : Structure.{0,0,0,x} S) {bound free : Sort
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ sourceRelations 𝒩 (state.eval env) symbol (args.eval env) := by
   revert symbol
-  refine atom_m selected env (replace state) (sourceRelations 𝒩 (state.eval env)) ?_ ?_ ?_
+  refine_balance [atom_m selected]
   · rfl
   · rfl
   · refine ⟨?_, ?_⟩ <;> intro args
@@ -145,7 +145,7 @@ theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
     (kind : Kind) (carrier interpretation symbols assignment length code result : Carrier ℳ) :
     Condition hℳ first kind carrier interpretation symbols assignment length code result → Condition hℳ second kind carrier interpretation symbols assignment length code result := by
-  apply positive_m selected (relations hℳ first) (relations hℳ second) ?_ ?_ _ _ (positive kind)
+  refine_balance [positive_m, relations, positive]
   · rfl
   · exact ⟨fun _ => hSubset _, fun _ => hSubset _⟩
 
@@ -171,7 +171,7 @@ theorem branch_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (carrier 
       ((((templateEnv (.cons output (.cons state (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))))) : Env (E hℳ).model [] [s,s,s,s,s,s]).pushBound length).pushBound code).pushBound result) ↔ _
     rw [tuple_eval hℳ]; rfl
   · apply (PredicateExpansion.expand_correct replace (relations hℳ) (replace_correct hℳ) _ _ _).trans
-    exact PredicateExpansion.evaluate_applyTemplate (relations hℳ state) _ _ _
+    balance [PredicateExpansion.evaluate_applyTemplate]
 
 theorem body_correct (hℳ : Theory.Models ℳ theory) (carrier interpretation symbols assignment state output : Carrier ℳ) :
     PureLeastFixedPoint.Holds body (.cons carrier (.cons interpretation (.cons symbols (.cons assignment .nil)))) state output ↔ Step hℳ carrier interpretation symbols assignment state output := by
@@ -196,7 +196,7 @@ theorem body_mono (hℳ : Theory.Models ℳ theory) (carrier interpretation symb
   intro h
   obtain_dep ⟨kind,length,code,result,hEqual,h⟩ := (body_correct hℳ carrier interpretation symbols assignment first output).mp h
   exact (body_correct hℳ carrier interpretation symbols assignment second output).mpr
-    ⟨kind,length,code,result,hEqual,condition_mono hℳ hSubset kind carrier interpretation symbols assignment length code result h⟩
+    ⟨kind,length,code,result,hEqual,by balance [condition_mono]⟩
 
 noncomputable def resultRange (hℳ : Theory.Models ℳ theory) (carrier : Carrier ℳ) : Carrier ℳ :=
   (E hℳ).function .binaryUnion (.cons carrier (.cons (omega hℳ) .nil))
@@ -234,8 +234,8 @@ theorem condition_bounded (hℳ : Theory.Models ℳ theory) (state : Carrier ℳ
     change (length = (E hℳ).function .emptySet .nil ∧ (_ ∧ ((membership ℳ code ((E hℳ).function .relatedTermSet (.cons symbols .nil)) ∧ membership ℳ result carrier) ∧ _))) at h
     have hLength := h.1
     rw [zero_eq hℳ] at hLength
-    exact ⟨hLength.symm ▸ zero_mem hℳ,term_set_bounded hℳ symbols code h.2.2.1.1,
-      (resultRange_correct hℳ carrier result).mpr (Or.inl h.2.2.1.2)⟩
+    exact ⟨hLength.symm ▸ zero_mem hℳ,by balance [term_set_bounded, h.2.2.1.1] ,
+      by balance [Iff.mpr, resultRange_correct, (Or.inl h.2.2.1.2)]⟩
   case termList =>
     change ((length = (E hℳ).function .emptySet .nil ∧ (code = (structural_nil_code_term : Term S [] [] s).eval (templateEnv .nil : Env (E hℳ).model [] []) ∧ result = (structural_nil_code_term : Term S [] [] s).eval (templateEnv .nil : Env (E hℳ).model [] []))) ∨
       ∃ previous head tail headValue tailValues, (((membership ℳ previous ((E hℳ).function .omega .nil) ∧ length = (E hℳ).function .successor (.cons previous .nil)) ∧

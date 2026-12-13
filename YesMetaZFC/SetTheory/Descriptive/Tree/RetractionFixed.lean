@@ -55,7 +55,7 @@ theorem hr_run_exists_l {ω A X D K r f : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨_,_,_,p,_,_,_,ht⟩ := (sat q t).mp ht
     exact (fn.bound_l ht).2)
   obtain_dep ⟨H,hf,hz,steps⟩ := ZF.indexed_iteration_l I hZF hw ep lf hr
-  refine ⟨H,fn0_of_function_l (ZF.modelsKP hZF) hf,hz,fun i j s t succ hs ht => ?_⟩
+  refine ⟨H,by balance [fn0_of_function_l] ,hz,fun i j s t succ hs ht => ?_⟩
   obtain_dep ⟨q,pair,qt⟩ := steps i j s t succ hs ht
   obtain_dep ⟨i',s',x,p,pair',inp,px,pt⟩ := (sat q t).mp ((ls q t).mp qt).2
   obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
@@ -98,7 +98,7 @@ theorem Hr_run_d.prefix_l {ω X K r f g H G n : M.Domain} (hw : M.IsOmega ω)
     (kf : M.IsSetFunction I K) (ff : M.IsSetFunction I f) (h : Hr_run_d ω X K r f H)
     (g' : Hr_run_d ω X K r g G) (hn : M.mem n ω) (cut : M.IsRestrictionOf I g f n) :
     ∀ s t, Rd_entry_d n s H → Rd_entry_d n t G → s = t := by
-  apply h.agree_l hZF hw kf ff g' hn
+  refine_balance [h.agree_l hZF]
   intro i hi x
   have ent y : Rd_entry_d i y g ↔ Rd_entry_d i y f := (cut.2 i y).trans (and_iff_right hi)
   exact (ent x).symm
@@ -147,13 +147,13 @@ theorem hr_eval_table_l {F D a : M.Domain} (hw : M.IsOmega ω) (space : Fseq_spa
     obtain_dep ⟨f,ff,cut,_⟩ := ds_extend_l I hZF hw hn fs ha
     obtain_dep ⟨H,run⟩ := hr_run_exists_l hZF hw product fn initial (fn0_of_function_l (ZF.modelsKP hZF) ff)
     obtain_dep ⟨t,_,nt⟩ := run.1.2.1 n hn
-    exact ⟨t,(sat s t).mpr ⟨n,f,H,hn,fn0_of_function_l (ZF.modelsKP hZF) ff,cut,run,nt⟩⟩) (by
+    exact ⟨t,(sat s t).mpr ⟨n,f,H,hn,by balance [fn0_of_function_l] ,cut,run,nt⟩⟩) (by
     intro s _ x y hx hy
-    exact Hr_eval_d.unique_l hZF hw (fn0_function_l (ZF.modelsKP hZF) fn).1 ((sat s x).mp hx) ((sat s y).mp hy)) (by
+    balance [Hr_eval_d.unique_l, (fn0_function_l (ZF.modelsKP hZF) fn).1, Iff.mp, sat]) (by
     intro s t _ ht
     obtain_dep ⟨_,_,_,_,_,_,run,nt⟩ := (sat s t).mp ht
     exact (run.1.bound_l nt).2)
-  exact ⟨π,fn0_of_function_l (ZF.modelsKP hZF) ff,fun s t =>
+  exact ⟨π,by balance [fn0_of_function_l] ,fun s t =>
     (values s t).trans (and_congr_right fun _ => sat s t)⟩
 
 /-- 已知某次完整运行时，有限求值就是其在该长度的状态。 -/
@@ -169,7 +169,7 @@ theorem Hr_eval_d.zero_l (hw : M.IsOmega ω) (empty : ∀ x, ¬ M.mem x s)
   have fs := cut.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) ff) (hw.transitive (ZF.modelsKP hZF) n hn)
   have en i (hi : M.mem i n) : False := by
     obtain_dep ⟨_,_,p,_,hp⟩ := fs.2.2 i hi
-    exact empty p hp
+    balance [empty]
   exact (fn0_function_l (ZF.modelsKP hZF) run.1).1.2 n t r nt (run.2.1 n en)
 
 theorem Hr_eval_d.step_l (hw : M.IsOmega ω) (fk : M.IsSetFunction I K) {s' t' x : M.Domain}
@@ -226,7 +226,7 @@ theorem history_ind_l {ω A F : M.Domain} (hw : M.IsOmega ω) (space : Fseq_spac
         obtain_dep ⟨i,a,pair⟩ := (fn0_function_l (ZF.modelsKP hZF) fs).1.1 p hp
         exact empty i (fs.bound_l ⟨p,pair,hp⟩).1
       have heω := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
-      exact (bs s).mpr ⟨(space s).mpr ⟨e,heω,fn0_function_l (ZF.modelsKP hZF) fs⟩,base s hs⟩
+      exact (bs s).mpr ⟨(space s).mpr ⟨e,heω,by balance [fn0_function_l]⟩,base s hs⟩
     · intro n hn ih m succ t ft
       have ff := fn0_function_l (ZF.modelsKP hZF) ft
       obtain_dep ⟨s,cut⟩ := ZF.exists_restriction hZF I t n
@@ -239,7 +239,7 @@ theorem history_ind_l {ω A F : M.Domain} (hw : M.IsOmega ω) (space : Fseq_spac
       have htF := (space t).mpr ⟨m,hm,ff⟩
       have end' : Fseq_end_d I ω t s a := ⟨m,n,⟨hm,hw.members_areOrdinals (ZF.modelsKP hZF) m hm,ff.1,ff.2.1⟩,
         hn,succ,⟨hn,hw.members_areOrdinals (ZF.modelsKP hZF) n hn,fs.1,fs.2.1⟩,cut,na⟩
-      exact (bs t).mpr ⟨htF,step s t a hsF htF ha end' ((bs s).mp (ih s (fn0_of_function_l (ZF.modelsKP hZF) fs))).2⟩
+      exact (bs t).mpr ⟨htF,by balance [step, ((bs s).mp (ih s (fn0_of_function_l (ZF.modelsKP hZF) fs))).2]⟩
   intro s hs
   obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
   exact ((bs s).mp (all n hn s (fn0_of_function_l (ZF.modelsKP hZF) fs))).2
@@ -308,7 +308,7 @@ theorem tree_correction_l {ω A F R : M.Domain}
     intro p t _ ht
     obtain_dep ⟨s,_,_,ht⟩ := (sat p t).mp ht
     exact ht.elim And.left (fun ht => fd.output_mem_of_pairMember ht.2))
-  refine_pack ⟨D,K,product,fn0_of_function_l (ZF.modelsKP hZF) fk,?_,?_⟩
+  refine_pack ⟨D,K,product,by balance [fn0_of_function_l] ,?_,?_⟩
   · intro s a p t pair pt
     obtain_dep ⟨s',a',pair',cases⟩ := (sat p t).mp ((values p t).mp pt).2
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
@@ -498,8 +498,8 @@ theorem Tr_retract_d.branch_l (retract : Tr_retract_d I ω A F R π) (hw : M.IsO
     obtain_dep ⟨b,_,end'⟩ := retract.end_l hZF space su tv end'
     exact ⟨b,end'⟩
   obtain_dep ⟨y,fy,actual⟩ := ds_path_run_l I hZF hw (fun t ht => (space t).mp (tree.1 t ht)) fh empty hz step
-  refine ⟨y,fn0_of_function_l (ZF.modelsKP hZF) fy,?_,?_⟩
-  · apply (tree_branch_l I hZF hw space fy).mpr
+  refine ⟨y,by balance [fn0_of_function_l] ,?_,?_⟩
+  · refine_balance [Iff.mpr, tree_branch_l]
     intro n hn
     obtain_dep ⟨t,ht,nt⟩ := fh.2.2 n hn
     exact ⟨t,ht,(ds_restrict_iff_l I (actual n t nt).1 fy.1).mpr (actual n t nt).2⟩
@@ -581,7 +581,7 @@ theorem rs_table_l (b : Bool) (hw : M.IsOmega ω) (space : Fseq_space_d I ω A F
     obtain_dep ⟨s',a',pair',hu⟩ := (sat p u).mp hu
     obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
     rcases ht with ht | ht <;> rcases hu with hu | hu
-    · exact ht.unique_l hZF ss hu
+    · balance [ht.unique_l]
     · exact (hu.1 ⟨t,ht⟩).elim
     · exact (ht.1 ⟨u,hu⟩).elim
     · exact fseq_end_rebuild_l I hZF.1 ht.2 hu.2) (by
@@ -594,7 +594,7 @@ theorem rs_table_l (b : Bool) (hw : M.IsOmega ω) (space : Fseq_space_d I ω A F
       obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
       obtain_dep ⟨m,u,hm,fu,ending⟩ := ZF.fseq_end_exists_l I hZF hw hn fs ha
       exact fseq_end_rebuild_l I hZF.1 ending end' ▸ (space u).mpr ⟨m,hm,fu⟩)
-  refine ⟨D,K,product,fn0_of_function_l (ZF.modelsKP hZF) fk,?_⟩
+  refine ⟨D,K,product,by balance [fn0_of_function_l] ,?_⟩
   intro s a p t pair pt
   obtain_dep ⟨s',a',pair',step⟩ := (sat p t).mp ((values p t).mp pt).2
   obtain ⟨rfl,rfl⟩ := (I).injective pair pair'
@@ -664,7 +664,7 @@ theorem Rs_sim_d.path_l {b : Bool} {ω A F R π σ e D K H f G : M.Domain}
       intro i j s t succ hs ht
       obtain_dep ⟨a,p,_,pair,pt⟩ := run.2.2 i j s t succ hs ht
       exact (sim.step s a p t pair pt).end_l hZF)
-  exact ⟨x,fn0_of_function_l (ZF.modelsKP hZF) fx,fun n s ns =>
+  exact ⟨x,by balance [fn0_of_function_l] ,fun n s ns =>
     ⟨fn0_of_function_l (ZF.modelsKP hZF) (actual n s ns).1,
       (ds_restrict_iff_l I (actual n s ns).1 fx.1).mpr (actual n s ns).2⟩⟩
 
@@ -718,7 +718,7 @@ theorem Rs_sim_d.strategy_l {b : Bool} {ω A F R π σ e D K H : M.Domain}
     obtain_dep ⟨_,_,q,t,_,_,_,qt,_,_,ending⟩ := (sat r b).mp hb
     obtain_dep ⟨_,_,ft⟩ := (space t).mp (tree.1 t (retract.function.bound_l qt).2)
     exact ft.output_mem_of_pairMember ending.last_value)
-  refine ⟨τ,fn0_of_function_l (ZF.modelsKP hZF) fn,fun r b =>
+  refine ⟨τ,by balance [fn0_of_function_l] ,fun r b =>
     (values r b).trans (and_congr_right fun _ => sat r b),?_⟩
   intro r b rb
   obtain_dep ⟨_,_,q,t,_,_,_,qt,end'⟩ := (sat r b).mp ((values r b).mp rb).2
@@ -819,7 +819,7 @@ theorem Tr_retract_d.strategy_l {b : Bool} {ω A F R π σ e a : M.Domain}
   refine ⟨x,fx,?_,mapped⟩
   intro n hn turn s rest a na
   have fs := rest.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) fx) (hw.transitive (ZF.modelsKP hZF) n hn)
-  have hsO := (turns s).mpr ⟨(space s).mpr ⟨n,hn,fs⟩,n,hn,fn0_of_function_l (ZF.modelsKP hZF) fs,turn⟩
+  have hsO := (turns s).mpr ⟨(space s).mpr ⟨n,hn,fs⟩,n,hn,by balance [fn0_of_function_l] ,turn⟩
   exact ((fullValues s a).mp (played n hn turn s rest a na)).2.elim And.right (fun no => (no.1 hsO).elim)
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -844,7 +844,7 @@ theorem gt_battle_l {ω A F R e σ τ : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨Ot,ot,ft⟩ := second.strategy
   have he := num_mem_l hZF.1 hw (show Num_d 0 e from empty)
   have fe := fn0_of_function_l (ZF.modelsKP hZF) (ds_empty_fun_l I (X := A) empty)
-  obtain_dep ⟨a,ha,_⟩ := fs.2.1 e ((os e).mpr ⟨root,e,he,fe,gm_even_zero_l I hZF hw empty⟩)
+  obtain_dep ⟨a,ha,_⟩ := fs.2.1 e ((os e).mpr ⟨root,e,he,fe,by balance [gm_even_zero_l]⟩)
   obtain_dep ⟨s,ss,sval⟩ := Gm_strategy_d.totalize_l hZF (F := F) fs ha
   obtain_dep ⟨t,tt,tval⟩ := Gm_strategy_d.totalize_l hZF (F := F) ft ha
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
@@ -856,13 +856,13 @@ theorem gt_battle_l {ω A F R e σ τ : M.Domain} (hw : M.IsOmega ω)
   have first_read {n h x} (hn : M.mem n ω) (hh : M.mem h R)
       (cut : M.IsRestrictionOf I h f n) (nx : Rd_entry_d n x f) (even : Gm_even_d I ω n) : Rd_entry_d h x σ := by
     have fh := cut.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP hZF) n hn)
-    have own := (os h).mpr ⟨hh,n,hn,fn0_of_function_l (ZF.modelsKP hZF) fh,even⟩
+    have own := (os h).mpr ⟨hh,n,hn,by balance [fn0_of_function_l] ,even⟩
     have value := ((sval h x).mp (left n hn ((turns n).mpr ⟨hn,even⟩) h cut x nx)).2
     exact value.elim And.right (fun no => (no.1 own).elim)
   have second_read {n h x} (hn : M.mem n ω) (hh : M.mem h R)
       (cut : M.IsRestrictionOf I h f n) (nx : Rd_entry_d n x f) (odd : ¬ Gm_even_d I ω n) : Rd_entry_d h x τ := by
     have fh := cut.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP hZF) n hn)
-    have own := (ot h).mpr ⟨hh,n,hn,fn0_of_function_l (ZF.modelsKP hZF) fh,odd⟩
+    have own := (ot h).mpr ⟨hh,n,hn,by balance [fn0_of_function_l] ,odd⟩
     have value := ((tval h x).mp (right n hn (fun h => odd ((turns n).mp h).2) h cut x nx)).2
     exact value.elim And.right (fun no => (no.1 own).elim)
   let η : Env M 2 := ⟨Fin.cases f (fun _ => R),fun _ => ω⟩
@@ -891,7 +891,7 @@ theorem gt_battle_l {ω A F R e σ τ : M.Domain} (hw : M.IsOmega ω)
         exact fseq_end_rebuild_l I hZF.1 end'' end' ▸ hh'
       · obtain_dep ⟨h',hh',end''⟩ := second.legal q x (second_read hn (ih q cq) cq nx even)
         exact fseq_end_rebuild_l I hZF.1 end'' end' ▸ hh'
-  refine ⟨f,fn0_of_function_l (ZF.modelsKP hZF) ff,?_,?_,?_⟩
+  refine ⟨f,by balance [fn0_of_function_l] ,?_,?_,?_⟩
   · intro h hh sub
     obtain_dep ⟨n,hn,fh⟩ := (space h).mp hh
     exact all n hn h ((ds_restrict_iff_l I fh ff.1).mpr sub)
@@ -922,7 +922,7 @@ theorem Tr_retract_d.fixed_l {ω c d X E Y H j A F R π : M.Domain}
     (space : Fseq_space_d I ω A F) (sub : M.MemberSubset R F) :
     Rd_entry_d F F j ∧ Rd_entry_d R R j ∧ Rd_entry_d π π j := by
   obtain_dep ⟨fixed,finite⟩ := map.fixed_fseq_l hZF hw tx ty source target hω ha letters hF space
-  exact ⟨fixed,map.fixed_subset_l hZF hw tx ty source target fixed finite hR sub,
+  exact ⟨fixed,by balance [map.fixed_subset_l] ,
     map.fixed_function_l hZF hw tx ty source target fixed finite hR hπ retract.function
       (fun _ t st => finite t (sub t (retract.function.bound_l st).2))⟩
 

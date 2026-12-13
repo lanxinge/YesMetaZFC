@@ -37,6 +37,6 @@ theorem check_omega_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b ω
     have hwE := image_omega_kp_l e hi he hN (ZF.modelsKP hE) hω'
     have ht := qval_unique_l (hv _ _ hw') (hξ 0)
     rw [ht] at hwE
-    exact (Formula.satisfies_isOmega_iff ξ .newest).mpr hwE
+    balance [Iff.mpr, Formula.satisfies_isOmega_iff]
 
 end YesMetaZFC.Model.Forcing.Internal

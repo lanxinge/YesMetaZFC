@@ -95,7 +95,7 @@ theorem Tg_saved_code_d.inj_l (I : kpair_convention_l.Interpretation M) (hE : Ex
     (a : Tg_saved_code_d Y R ω V q v) (b : Tg_saved_code_d Y R ω' V' q w) :
     (Fin.cases ω (Fin.cases V v) : Fin 56 → M.Domain) = Fin.cases ω' (Fin.cases V' w) := by
   obtain_dep ⟨ext, a⟩ := (tg_saved_code_read_l I hE).mp a
-  exact a.inj_l I ext ((tg_saved_code_read_l I hE).mp b).2
+  balance [a.inj_l, ((tg_saved_code_read_l I hE).mp b).2]
 
 theorem Tg_saved_code_d.values_l (I : kpair_convention_l.Interpretation M) (hE : Extensional M)
     {Y R ω V q : M.Domain} {v : Fin 54 → M.Domain} (h : Tg_saved_code_d Y R ω V q v) :

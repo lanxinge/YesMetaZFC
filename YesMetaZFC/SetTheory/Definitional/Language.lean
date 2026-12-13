@@ -55,14 +55,13 @@ def freeSupport {depth : Nat} : Term depth → List FreeVarId
     (term.rename indexMap).freeSupport = term.freeSupport := by
   cases term <;> rfl
 @[simp] theorem freeSupport_weaken {depth : Nat} (term : Term depth) :
-    term.weaken.freeSupport = term.freeSupport :=
-  freeSupport_rename Fin.succ term
+    term.weaken.freeSupport = term.freeSupport := by balance [freeSupport_rename]
 /-- 不引入自由变量的 substitution 保持项的自由变量支持。 -/
 theorem freeSupport_bind_of_closed {sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth)
     (hClosed : ∀ entry, (substitution entry).freeSupport = []) (term : Term sourceDepth) : (term.bind substitution).freeSupport = term.freeSupport := by
   cases term with
   | bound entry =>
-      exact hClosed entry
+      balance [hClosed]
   | free id =>
       rfl
 /-- lifting 保持“不引入自由变量”合同。 -/
@@ -195,8 +194,7 @@ instance {count depth : Nat} (terms : TermVector count depth) :
   rfl
 /-- 参数向量穿过 binder 时保持自由闭合性。 -/
 @[simp] theorem freeClosed_weaken {count depth : Nat} (terms : TermVector count depth) :
-    terms.weaken.FreeClosed ↔ terms.FreeClosed :=
-  freeClosed_rename Fin.succ terms
+    terms.weaken.FreeClosed ↔ terms.FreeClosed := by balance [freeClosed_rename]
 /-- 参数向量的项节点数。集合论项只有变量节点，因此等于参数数量。 -/
 def size {count depth : Nat} (_terms : TermVector count depth) : Nat :=
   count
@@ -334,7 +332,7 @@ termination_by structural formula => formula
       exact ⟨fun e => ⟨h ▸ e.1, k ▸ e.2⟩, fun e => ⟨h.symm ▸ e.1, k.symm ▸ e.2⟩⟩
   | atom symbol hStage arguments =>
       balance [TermVector.freeClosed_bind_iff_of_closed]
-  | neg formula ih => exact ih substitution hClosed
+  | neg formula ih => balance [ih]
   | conj left right ihLeft ihRight
   | disj left right ihLeft ihRight
   | imp left right ihLeft ihRight
@@ -342,7 +340,7 @@ termination_by structural formula => formula
       exact and_congr (ihLeft substitution hClosed) (ihRight substitution hClosed)
   | forallE body ih
   | existsE body ih =>
-      exact ih (Term.liftSubstitution substitution) (Term.liftSubstitution_closed substitution hClosed)
+      balance [ih, Term.liftSubstitution, Term.liftSubstitution_closed]
 /-- 按 `Fin` 映射重命名公式中的 bound 变量。 -/
 def rename {σ : AtomSignature.{u}}
     {availableStage sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fin targetDepth) (formula : Formula σ .named availableStage sourceDepth) :
@@ -362,8 +360,7 @@ def weaken {σ : AtomSignature.{u}} {availableStage depth : Nat} (formula : Form
 /-- 公式穿过 binder 时保持自由闭合性。 -/
 @[simp] theorem freeClosed_weaken {σ : AtomSignature.{u}}
     {availableStage depth : Nat} (formula : Formula σ .named availableStage depth) :
-    formula.weaken.FreeClosed ↔ formula.FreeClosed :=
-  freeClosed_rename Fin.succ formula
+    formula.weaken.FreeClosed ↔ formula.FreeClosed := by balance [freeClosed_rename]
 /-- 用一个项实例化公式最顶部的 bound 变量。 -/
 def instantiateTop {σ : AtomSignature.{u}} {availableStage depth : Nat} (replacement : Term depth) (body : Formula σ .named availableStage (depth + 1)) :
     Formula σ .named availableStage depth :=
@@ -379,7 +376,7 @@ termination_by structural depth _ => depth
   induction depth with
   | zero =>
       rfl
-  | succ depth ih => exact ih (.forallE formula)
+  | succ depth ih => balance [ih]
 /-- 公式的粗略节点数；定义原子只计自身和参数，不展开定义体。 -/
 def size {σ : AtomSignature.{u}} :
     {availableStage depth : Nat} → Formula σ .named availableStage depth → Nat

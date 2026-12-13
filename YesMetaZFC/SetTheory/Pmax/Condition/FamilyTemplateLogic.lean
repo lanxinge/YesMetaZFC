@@ -48,7 +48,7 @@ theorem co_family_template_exclude_l {ω Ω Λ A T S U : M.Domain} {C : E.Domain
   obtain_dep ⟨x,raw⟩ := kq_raw_encode_l ZE (kq_digits_image_l Z ZE e ei ef d.n_pair) v
     (fun i => fn0_of_function_l KE ((ba.2 _).mp (vC i)))
   exact dis x ((ext E ZE e ei ef ba.1 x).mpr
-    ⟨(t' E ZE e ei ef ba v x raw).mpr h₁,(s' E ZE e ei ef ba v x raw).mpr h₂⟩)
+    ⟨by balance [Iff.mpr, t'] ,by balance [Iff.mpr, s']⟩)
     ((u' E ZE e ei ef ba v x raw).mpr h₃)
 
 /-- 同一对补树的逐列关系直接应用到该列的规范载荷。 -/
@@ -132,7 +132,7 @@ theorem co_family_template_conj_l {ω Ω Λ A : M.Domain} {C : E.Domain} {n : Na
     (fun v hv ht _ => (p 2 v hv).mp ((same v hv).mp ht).2)
   have reverse := co_family_template_exclude_l CM ZE e ei ef d hw ba (tf 1) (tf 2) (sf 0)
     (fun v hv ht hu => (p 0 v hv).mp ((same v hv).mpr ⟨ht,hu⟩))
-  exact fun v hv => ⟨fun ht => ⟨(pe 1 v hv).mpr (one v hv ht ht),(pe 2 v hv).mpr (two v hv ht ht)⟩,
+  exact fun v hv => ⟨fun ht => ⟨by balance [Iff.mpr, pe, one] ,by balance [Iff.mpr, pe, two]⟩,
     fun ⟨ht,hu⟩ => (pe 0 v hv).mpr (reverse v hv ht hu)⟩
 
 include ei ef in
@@ -172,6 +172,6 @@ theorem co_family_template_member_l {ω Ω Λ A T : M.Domain} {C : E.Domain} {n 
       (fn0_of_function_l K ((d.baire.2 _).mp (h j))))
   intro v h
   have f k := fn0_of_function_l KE ((ba.2 _).mp (h k))
-  exact iff_of_false (no v h) (kq_real_nonmember_l ZE ba.1 (f i) (f j))
+  balance [iff_of_false, no, kq_real_nonmember_l, ba.1, f]
 
 end YesMetaZFC.SetTheory.Pmax

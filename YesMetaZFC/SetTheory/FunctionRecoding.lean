@@ -18,7 +18,7 @@ theorem fn_recode_l (hZF : M.Models ZF) {A B F : M.Domain}
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   have read x y : φ.denote ρ x y ↔ M.PairMember I x y F := by
     simp only [schema_eval, φ]
-    exact Formula.satisfies_orderedPairMem_iff I ..
+    balance [Formula.satisfies_orderedPairMem_iff]
   obtain_dep ⟨G, fn, graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF J φ ρ
     (fun x hx => (h.2.2 x hx).imp fun y hy => (read x y).mpr hy.2)
     (fun x _ y z hy hz => h.1.2 x y z ((read x y).mp hy) ((read x z).mp hz))

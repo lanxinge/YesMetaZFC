@@ -27,8 +27,7 @@ theorem npair_forces_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {a b t p}
   · intro N hN η L _ _ _ hα U hU _ ξ hξ
     let E := extension_l N hN (η.bound 3) (η.bound 2) (η.bound 1) U
     have hn := (npair_sat_l N hN.1 η _ _ _ _).mp hα
-    exact (pair_sat_l E (extension_ext_l L hN hU) ξ .newest (.bound 2) (.bound 1)).mpr
-      (npair_val_l L hN hU hn (hξ 2) (hξ 1) (hξ 0))
+    balance [Iff.mpr, pair_sat_l, extension_ext_l, (npair_val_l L hN hU hn (hξ 2) (hξ 1) (hξ 0))]
   · exact Fin.cases (npair_name_l M hZF ha hb ht) (Fin.cases hb (fun _ => ha))
 
 theorem nkpair_forces_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {a b t p}
@@ -44,8 +43,7 @@ theorem nkpair_forces_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {a b t p}
   · intro N hN η L _ _ _ hα U hU _ ξ hξ
     let E := extension_l N hN (η.bound 3) (η.bound 2) (η.bound 1) U
     have hn := (nkpair_sat_l N hN.1 η _ _ _ _).mp hα
-    exact (kpair_sat_l E (extension_ext_l L hN hU) ξ .newest (.bound 2) (.bound 1)).mpr
-      (nkpair_val_l L hN hU hn (hξ 2) (hξ 1) (hξ 0))
+    balance [Iff.mpr, kpair_sat_l, extension_ext_l, (nkpair_val_l L hN hU hn (hξ 2) (hξ 1) (hξ 0))]
   · exact Fin.cases (nkpair_name_l M hZF ha hb ht) (Fin.cases hb (fun _ => ha))
 
 end YesMetaZFC.Model.Forcing.Internal

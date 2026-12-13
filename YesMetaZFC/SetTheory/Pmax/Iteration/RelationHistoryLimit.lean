@@ -95,7 +95,7 @@ theorem il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P : M.Domain}
         have eb := tip h.marker_domain as jb
         subst b
         rcases split i ((a'.2.2 i).mpr ⟨a,ia⟩) with hi | hi
-        · exact marks i a g (old hi as ia) (tip_map hi large maps₂ ig)
+        · balance [marks, old, tip_map]
         · subst i
           have ea := tip h.marker_domain as ia
           subst a
@@ -112,7 +112,7 @@ theorem il_pair_limit_insert_l {ω α T Q G Q' G' A F c X R P : M.Domain}
         have eb := tip h.factor_domain fs jb
         subst b
         rcases split i ((f'.2.2 i).mpr ⟨a,ia⟩) with hi | hi
-        · exact (vals y w).mpr ⟨i,g,k,a,x,z,tip_map hi small maps₁ ig,tip_map hi large maps₂ ik,old hi fs ia,xy,xz,zw⟩
+        · exact (vals y w).mpr ⟨i,g,k,a,x,z,by balance [tip_map] ,by balance [tip_map] ,old hi fs ia,xy,xz,zw⟩
         · subst i
           have ea := tip h.factor_domain fs ia
           subst a

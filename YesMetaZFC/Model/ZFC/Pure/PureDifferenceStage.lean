@@ -47,8 +47,8 @@ theorem functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ the
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 
-theorem realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) :=
-  expansion_realizes (functional hℳ)
+theorem realizes {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by
+  balance [expansion_realizes]
 
 theorem transfer_from_sequence {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
     {parameters : SortContext S} (spec : Formula S [] parameters)
@@ -68,13 +68,13 @@ theorem function_preserved {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models
       (changed := fun f => decide (f = .minimumDifference)) ?_ symbol ?_
     · rfl
     · simp [hSymbol]
-  exact function_regraph _ _ _ _ (PureSequenceStage.realizes hℳ) _ (realizes hℳ) symbol hGraph args
+  balance [function_regraph, PureSequenceStage.realizes, realizes]
 
 theorem relation_preserved {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)
     (symbol : Nonlogical.BasicSetTheory.RelationSymbol)
     (args : Values (expansion hℳ).model.Carrier (S.relDomain symbol)) :
     (expansion hℳ).relation symbol args ↔ (PureSequenceStage.expansion hℳ).relation symbol args := by
-  exact relation_regraph _ _ _ _ (PureSequenceStage.realizes hℳ) _ (realizes hℳ) symbol rfl args
+  balance [relation_regraph, PureSequenceStage.realizes, realizes, Eq.refl]
 
 /-- 新的选择值在原 guard 下逐参数满足原最小差异点规格。 -/
 theorem minimum_specification {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory)

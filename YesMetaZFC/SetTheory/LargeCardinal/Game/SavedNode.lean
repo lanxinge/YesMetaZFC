@@ -123,7 +123,7 @@ theorem Tg_saved_d.membership_l (hE : Extensional M) {ω Y R η C L V q c : M.Do
   obtain_dep ⟨nd, σ, code, valid, hw, hτ, hU, hD, hv⟩ := h.read_l I hE
   let C₀ : (smdl_structure_l I (R := R) model.1.2.1).Domain := ⟨C, h.context.member⟩
   let ρ := model.slice_env_d I C₀ nd nc σ
-  exact_pack ⟨ρ, code, (model.slice_formula_l I C₀ inside nd nc tg_round0_m σ).mp valid, hw,
+  exact_pack ⟨ρ, code, by balance [Iff.mp, model.slice_formula_l] , hw,
     ((model.2 _ V).mp hτ).2.2, ((model.2 _ V).mp hU).2.2,
     ((model.2 _ V).mp hD).2.2, ((model.2 _ V).mp hv).2.2⟩
 
@@ -189,7 +189,7 @@ theorem Tg_saved_d.limit_l (hKP : M.Models KP) {ω Y R η C L V q c : M.Domain}
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨L, m 0⟩⟩
   let a : (rt_model_l Y ny).Domain := ⟨L, m 0⟩
   have truth := (smem_formula_l I model ny _ (⟨fun _ => a, fun _ => a⟩ : Env (rt_model_l Y ny) 1)).mpr valid
-  exact (rt_limit_l trans ny hKP a).mp ((Formula.satisfies_isLimitOrdinal_iff ..).mp truth)
+  balance [Iff.mp, rt_limit_l, ((Formula.satisfies_isLimitOrdinal_iff ..).mp truth)]
 
 end Native
 
@@ -212,7 +212,7 @@ theorem Tg_context_d.save_round_l {ω Y R μ K η C L V : M.Domain}
   let f : Fin 10 → Term 54 := fun i => [.bound 16, .bound 15, .bound 24, .bound 14, .bound 13,
     .bound 12, .bound 6, .bound 5, .bound 4, .bound 3].get i
   let ε := Definitional.Env.substitute ρ f
-  have language : Formula.satisfies ε ee_language0_m := (Formula.satisfies_bind ρ f ee_language0_m).mp language
+  have language : Formula.satisfies ε ee_language0_m := by balance [Iff.mp, Formula.satisfies_bind]
   have facts := language
   simp only [ee_language0_m, Formula.satisfies_conj_iff] at facts
   have fs := (context.read_l hZF source).1
@@ -414,7 +414,7 @@ theorem Tg_past_d.transfer_l {ω n H X b N L W : M.Domain}
   have hζ := ordinal_down_l (ZF.modelsKP hZF) (old.ordinal_l hV) limit.1 sub below
   obtain_dep ⟨hVW, inner⟩ := rank.rank_l hZF xt hW limit (rank.ordinal_subset_l hZF xt hW ζ hζ) hV old
   exact_pack ⟨i, Y, R, μ, K, η, C, ζ, V, q, cell, source, saved, nt W hW' V hVW,
-    next.of_rank_l nt hW' hVW inner, sub⟩
+    by balance [next.of_rank_l] , sub⟩
 
 /-- 临界点高于历史界的偶数边逐点固定全部旧回答所在层。 -/
 theorem Tg_past_d.fixed_l {ω n H X b κ W j : M.Domain}
@@ -532,7 +532,7 @@ theorem Tg_context_d.past_update_l {ω X κ i Y R μ K η C θ U L V N κ' j W Q
   have critical := fixedRank.ordinal_l hW
   exact_pack ⟨n', H', q, finite, succ, updated, saved, code, newest, entries,
     past.fixed_l hZF xt hW fixedRank (critical.transitive b hb) fixed,
-    updated.links_push_l hZF succ newest entries links keep node model⟩
+    by balance [updated.links_push_l]⟩
 
 /-- 由层的逐点固定性得到原回答的固定性；配对见证来自原反射层。 -/
 theorem Tg_saved_d.answer_fixed_l {ω Y R η C L V q j c : M.Domain}
@@ -678,8 +678,8 @@ theorem tg_round_parts_l (hKP : M.Models KP) {ω C : M.Domain}
   obtain_dep ⟨_,_,_,_,_,_,language,_,elastic,replyLanguage,_,_,heightMember,_⟩ := data
   let f : Fin 10 → Term 54 := fun j => [.bound 16,.bound 15,.bound 24,.bound 14,.bound 13,
     .bound 12,.bound 6,.bound 5,.bound 4,.bound 3].get j
-  have language : Formula.satisfies (Definitional.Env.substitute ρ f) ee_language0_m :=
-    (Formula.satisfies_bind ρ f ee_language0_m).mp language
+  have language : Formula.satisfies (Definitional.Env.substitute ρ f) ee_language0_m := by
+    balance [Iff.mp, Formula.satisfies_bind]
   simp only [ee_elastic_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at elastic
   have seed := ((tg_round0_sat_l ρ).mp round).1
   simp only [tg_seed0_m,tg_seed_m,Formula.satisfies_conj_iff] at seed

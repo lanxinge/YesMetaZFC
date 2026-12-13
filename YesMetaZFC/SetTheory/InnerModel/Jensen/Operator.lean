@@ -45,7 +45,7 @@ theorem jh_step_unique_l (hM : M.Models KPi) {X Y Z : M.Domain}
   obtain_dep ⟨S, hs, hy⟩ := hy
   obtain_dep ⟨T, ht, hz⟩ := hz
   have he := Structure.SuccessorOf.eq (KPi.models_iff_l.mp hM).1.1 hs ht; subst T
-  exact rd_closure_unique_l hM hy hz
+  balance [rd_closure_unique_l]
 
 noncomputable def jh_op_s : S1_binary 0 := (rd_unary_s .range).comp (jh_step_s.image.comp (rd_unary_s .union))
 
@@ -75,6 +75,6 @@ theorem jh_op_unique_l (hM : M.Models KPi) (ρ : Env M 0) (F Y Z : M.Domain)
   obtain_dep ⟨R', P', hr', hp', hz⟩ := (jh_op_sat_l hM ρ F Z).mp hz
   have he := rd_fun_unique_l (KPi.models_iff_l.mp hM).1.1 hr hr'; subst R'
   have he := (KPi.models_iff_l.mp hM).1.1.eq_of_same_members P P' (fun t => (hp t).trans (hp' t).symm); subst P'
-  exact rd_fun_unique_l (KPi.models_iff_l.mp hM).1.1 hy hz
+  balance [rd_fun_unique_l, (KPi.models_iff_l.mp hM).1.1]
 
 end YesMetaZFC.SetTheory.InnerModel

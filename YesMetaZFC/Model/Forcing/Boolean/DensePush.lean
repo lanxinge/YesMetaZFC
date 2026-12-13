@@ -94,14 +94,14 @@ theorem Dmap_at_d.push_generic_l (ha : M.mem a Q) {G : M.Domain → Prop}
     obtain_dep ⟨x,px⟩ := h.total p (generic.proper p hp).1 (generic.proper p hp).2
     exact_pack ⟨x,(h.domain p x px).2.2.1,p,x,hp,px,L.refl x (h.domain p x px).2.2.1⟩
   · rintro q r ⟨hq,p,x,hp,px,xq⟩ hr qr
-    exact_pack ⟨hr,p,x,hp,px,L.trans x q r (h.domain p x px).2.2.1 hq hr xq qr⟩
+    exact_pack ⟨hr,p,x,hp,px,by balance [L.trans, (h.domain p x px).2.2.1]⟩
   · rintro q r ⟨hq,p,x,hp,px,xq⟩ ⟨hr,t,y,ht,ty,yr⟩
     obtain_dep ⟨s,hs,sp,st⟩ := generic.directed p t hp ht
     obtain_dep ⟨v,sv⟩ := h.total s (generic.proper s hs).1 (generic.proper s hs).2
     have hv := (h.domain s v sv).2.2.1
     exact ⟨v,⟨hv,s,v,hs,sv,L.refl v hv⟩,
-      L.trans v x q hv (h.domain p x px).2.2.1 hq (h.mono s p v x sv px sp) xq,
-      L.trans v y r hv (h.domain t y ty).2.2.1 hr (h.mono s t v y sv ty st) yr⟩
+      by balance [L.trans, (h.domain p x px).2.2.1, h.mono] ,
+      by balance [L.trans, (h.domain t y ty).2.2.1, h.mono]⟩
   · rintro q ⟨hq,p,x,hp,px,xq⟩ D dense
     let ρ : Env M 4 := ⟨fun i => [F,D,S,Q].get i,fun _ => D⟩
     let φ : UnarySchema 4 := { code := closedₛ .existsE (.existsE (.conj

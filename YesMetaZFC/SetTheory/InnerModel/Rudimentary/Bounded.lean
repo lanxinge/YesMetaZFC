@@ -131,7 +131,7 @@ theorem ri_total_l (hKP : M.Models KP) (k : Ri_sym) (x a b : M.Domain)
   | last => obtain_dep ⟨p, q, hp⟩ := h; exact (triple p q b).imp (fun w hw => ⟨p, q, hp, hw⟩)
   | range => obtain_dep ⟨p, q, hp⟩ := h; exact ⟨q, p, hp⟩
   | mem => exact (I.total a b).imp (fun _ hw => ⟨h, hw⟩)
-  | fibers => exact rd_fiber_exists_l hKP x a
+  | fibers => balance [rd_fiber_exists_l]
 
 theorem ri_unique_l (hE : Extensional M) {k : Ri_sym} {x a b v w : M.Domain}
     (h : Ri_value_d k x a b v) (g : Ri_value_d k x a b w) : v = w := by
@@ -147,7 +147,7 @@ theorem ri_unique_l (hE : Extensional M) {k : Ri_sym} {x a b v w : M.Domain}
     obtain_dep ⟨p, q, hp, hv⟩ := h
     obtain_dep ⟨r, s, hr, hw⟩ := g
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hr
-    exact triple hv hw
+    balance [triple]
   | range => obtain_dep ⟨p, hp⟩ := h; obtain_dep ⟨q, hq⟩ := g; exact (kpair_injective_l M hp hq).2
   | mem => exact kpair_unique_l M hE h.2 g.2
   | fibers => exact hE.eq_of_same_members v w (fun t => (h t).trans (g t).symm)

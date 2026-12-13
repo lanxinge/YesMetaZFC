@@ -30,7 +30,7 @@ private theorem tp_fork_map_l {A Γ Λ D B C : M.Domain}
       obtain_dep ⟨a',b',s',r',ws',sr',pab',_⟩ := (at₀ w p').mp h'
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M ws ws'
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M sr sr'
-      exact kpair_unique_l M Z.1 pab pab')
+      balance [kpair_unique_l, Z.1])
     (fun w p _ h => by
       obtain_dep ⟨_,_,_,_,_,_,_,hp⟩ := (at₀ w p).mp h
       exact hp)
@@ -57,7 +57,7 @@ private theorem tp_fork_right_map_l {A Γ Λ D B C : M.Domain}
       obtain_dep ⟨a',b',s',r',ws',sr',pab',_⟩ := (at₀ w p').mp h'
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M ws ws'
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M sr sr'
-      exact kpair_unique_l M Z.1 pab pab')
+      balance [kpair_unique_l, Z.1])
     (fun w p _ h => by
       obtain_dep ⟨_,_,_,_,_,_,_,hp⟩ := (at₀ w p).mp h
       exact hp)
@@ -70,7 +70,7 @@ private theorem tp_zip_decode_l {ω Γ Λ D w : M.Domain} (prod : M.IsCartesianP
   obtain_dep ⟨u,fu,wu⟩ := ZF.fseq_compose_l I Z ff (fn0_function_l K fw)
   obtain_dep ⟨v,fv,wv⟩ := ZF.fseq_compose_l I Z fg (fn0_function_l K fw)
   exact ⟨u,v,fn0_of_function_l K fu,fn0_of_function_l K fv,
-    td_zip_of_recode_l Z prod ff fg read (fn0_function_l K fw) wu wv⟩
+    by balance [td_zip_of_recode_l, fn0_function_l]⟩
 
 private theorem tp_fork_recode_l {ω Γ Λ D Y C f g x u v s w p q : M.Domain}
     (ff : M.IsSetFunctionFromTo I f Y C) (fg : M.IsSetFunctionFromTo I g Y D)
@@ -181,7 +181,7 @@ theorem tp_projection_inter_l {ω A Γ Λ Y C F G T S : M.Domain}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M sb sb'
     exact ⟨(readf w p).mpr ⟨wL,a,b,s,c,wa,sb,pa,(pair p).mpr ⟨a,aA,b,bΓ,pa⟩⟩,
       (readg w q).mpr ⟨wL,a,b,s,c,wa,sb,qa,(pair' q).mpr ⟨a,aA,c,cΛ,qa⟩⟩⟩
-  refine_pack ⟨D,L,H,W,prod,space,tree_inter_l (pu.tree_l I Z ff space ws ht) (pv.tree_l I Z fg space ws' hs) iv,
+  refine_pack ⟨D,L,H,W,prod,space,by balance [tree_inter_l, pu.tree_l, pv.tree_l] ,
     fun x => tp_inter_read_l Z hw pair pair' supports prod space ws ws' ff fg read pu pv iv,?_⟩
   intro N ZN e ei ef hw'
   let KN := ZF.modelsKP ZN

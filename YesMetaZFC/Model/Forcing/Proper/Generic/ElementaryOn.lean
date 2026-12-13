@@ -65,7 +65,7 @@ theorem ng_elementary_club_l {ω X C b} (hω : M.IsOmega ω) (hb : M.mem b B)
   have ent := extension_ext_l O hZF g
   have eqZ : Z' = Z := ent.eq_of_same_members _ _ (fun x => (hz x).trans (readZ x).symm)
   have eqv : v' = v := hv.eq_l ent vω
-  exact_pack ⟨Y,Z,v,c,T',d,S',readY,readZ,vω,ng_transitive_l O hZF g hX readY,eqZ ▸ eqv ▸ sz,hc,hs,he⟩
+  exact_pack ⟨Y,Z,v,c,T',d,S',readY,readZ,vω,by balance [ng_transitive_l] ,eqZ ▸ eqv ▸ sz,hc,hs,he⟩
 
 /-- 自动构造内部初等 N、主加强，以及每个泛型中的可数初等 N[G]；不交付未实现的闭包参数。 -/
 theorem ng_elementary_on_l {ω A p X} (hω : M.IsOmega ω) (hP : Proper_d I ω B R z)

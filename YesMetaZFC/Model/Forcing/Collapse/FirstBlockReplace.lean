@@ -264,7 +264,7 @@ theorem fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s₀ :
       (ord u p hu hp).mpr ((fr_order_l Z cu cx).mpr ⟨((first.order x₁ x).mp xl).2.2,fun i a hi ia => by
         obtain_dep ⟨b,ib,ab⟩ := tail i a hi ia
         exact ⟨b,(fr_join_tail_l Z (domain le.1) ju i b hi).mp ib,ab⟩⟩)
-    exact ⟨u,⟨hu,nz hu,lower pp cut le.2.2 tx⟩,lower pp' cut' le' tx'⟩
+    exact ⟨u,⟨hu,nz hu,lower pp cut le.2.2 tx⟩,by balance [lower]⟩
   have dense v (hv : Below_d M U V U v d) :
       ∃ p w, Entry_d M p w g ∧ Entry_d M w v V := by
     obtain_dep ⟨q,hq,r,hr,vr⟩ := (joint.pair v).mp hv.1
@@ -285,7 +285,7 @@ theorem fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s₀ :
     have hw' := (joint.pair w).mpr ⟨q',hq',t,ht,wt⟩
     have pw := (graph p w).mpr ⟨hp,Or.inr ⟨x,y',q',s',t,hx,cp,ys',xy',wt,tj⟩⟩
     have tail : Fr_tail_d n p r := fun i a hi ia =>
-      ⟨a,(fr_join_tail_l Z (domain hx) pj i a hi).mp ia,fun _ h => h⟩
+      ⟨a,by balance [Iff.mp, fr_join_tail_l, domain] ,fun _ h => h⟩
     exact ⟨p,w,pw,(moveOrder ht hr hw' hv.1 ys' ys wt vr hy' hy tj (self hr cut)).mpr ⟨yle,tail⟩⟩
   exact ⟨g,dmap_local_l OU hd (fun p hp _ => (fn.2.2 p hp).imp fun _ h => h.2)
     (fun p v pv => ⟨(proper pv).1,nz (proper pv).1,(proper pv).2,nz (proper pv).2⟩)

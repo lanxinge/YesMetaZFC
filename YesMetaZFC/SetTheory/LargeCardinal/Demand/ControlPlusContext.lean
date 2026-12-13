@@ -70,7 +70,7 @@ noncomputable def td_issued_control_m {d} (p : Tg_params_d (Term d)) : Formula 1
 
 @[simp] theorem td_issued_control_closed_l {d} (p : Tg_params_d (Term d))
     (hp : p.closed_l) : (td_issued_control_m p).FreeClosed := by
-  exact td_issued_control_fields_m_freeClosed _ (p.values_closed_l hp)
+  balance [td_issued_control_fields_m_freeClosed, p.values_closed_l]
 
 theorem Td_setup_d.issued_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d)
     (p : Tg_params_d (Term d)) {X : M.Domain}
@@ -79,7 +79,7 @@ theorem Td_setup_d.issued_control_l (hZFC : M.Models ZFC) {d} (ρ : Env M d)
       (p.δ.eval ρ)) :
     Formula.satisfies ρ (td_issued_control_m p) := by
   simp only [td_issued_control_m, td_issued_control_fields_m,Formula.satisfies_conj_iff]
-  exact ⟨td_reset_control_l hZFC ρ p setup woodin,setup.issue_control_l hZFC⟩
+  exact ⟨by balance [td_reset_control_l] ,setup.issue_control_l hZFC⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

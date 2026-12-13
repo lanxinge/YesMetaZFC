@@ -56,7 +56,7 @@ theorem ev_adjoin_basis_l (h : M.Models ZF) {D p A q B μ} (μo : M.IsOrdinal μ
   obtain ⟨W, wc, bw⟩ := fc.2.2 b hb
   exact ⟨W, wc, fun x hx => by
     obtain ⟨xb, xa⟩ := ((sat b W).mp ((read b W).mp bw).2 x).mp hx
-    exact cover x (sb x xb) xa⟩
+    balance [cover, sb]⟩
 
 /-- 低共尾度的固定超滤子，其有限对一投影无法被当前的小滤基决定。 -/
 theorem ev_canjar_avoid_l (Z : M.Models ZFC) {ω N d μ δ U H f p B} (hw : M.IsOmega ω)
@@ -79,12 +79,11 @@ theorem ev_canjar_avoid_l (Z : M.Models ZFC) {ω N d μ δ U H f p B} (hw : M.Is
     apply Classical.byContradiction
     intro no
     have sub : M.MemberSubset V W := fun T ht => Classical.byContradiction (fun hn => no ⟨T, ht, hn⟩)
-    have eq := h.1.eq_of_same_members V W (fun T => ⟨sub T, vh.2.2 W wh wr sub T⟩)
+    have eq := h.1.eq_of_same_members V W (fun T => ⟨sub T, by balance [vh.2.2]⟩)
     obtain ⟨ν, νd, νi, ⟨a, ha⟩, ⟨b, hb⟩⟩ := ZF.common_cardinal_l I h dc.1 wd μd δd
     obtain ⟨g, hg⟩ := ls
     obtain ⟨k, hk⟩ := qs
-    refine ev_small_pi_obstruction_l I Z hw hN hd νd νi (Bases := L) (H := Q) (p := V) ?_
-      (ZF.exists_compositionInjection h I hg ha) cof (ZF.exists_compositionInjection h I hk hb)
+    refine_balance [ev_small_pi_obstruction_l, ZF.exists_compositionInjection]
     have basis : Ev_filter_basis_d V L := eq.symm ▸ lb
     exact ⟨fun T ht => ⟨vh.1.1 T (basis.1 T ht), fun tf => fi_push_free_l I h hw fn fib vp uf tf (basis.1 T ht)⟩,
       fun T ht => (basis.2 T ht).imp fun S ⟨hs, st⟩ => by

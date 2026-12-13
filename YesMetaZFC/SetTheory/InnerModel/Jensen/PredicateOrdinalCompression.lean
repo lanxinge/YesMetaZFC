@@ -54,7 +54,7 @@ theorem ja_tail_into_l (Z : M.Models ZF) {ω A α Y θ ρ : M.Domain} (hw : M.Is
   have ωY : M.mem ω Y := by
     rcases KP.ordinal_trichotomy_l k ow lt.1 with e | lt' | gt
     · exact e.symm ▸ θY
-    · balance [tr θ]
+    · balance [tr]
     · exact (KP.mem_irrefl_d k θ (ωθ θ gt)).elim
   obtain_dep ⟨β,B,ltβ,bY,hB,ht⟩ := ja_en_prefix_layer_l Z hw oa hY lim rY
   have clB := (ja_value_closed_l K (oa.mem ltβ) hB).1

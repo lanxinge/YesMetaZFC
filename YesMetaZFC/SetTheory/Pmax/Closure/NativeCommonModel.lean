@@ -50,7 +50,7 @@ private theorem cl_ultra_image_l (e : W.Domain → M.Domain) (ei : Function.Inje
   refine ⟨⟨?_,m.mpr u.base.top,?_⟩,?_,?_,?_⟩
   · intro A aU
     obtain ⟨a,ha,rfl⟩ := (full U A).mp aU
-    exact s.mpr (u.base.bounds a ha)
+    balance [s.mpr, u.base.bounds]
   · intro A B aU bU
     obtain ⟨a,ha,rfl⟩ := (full U A).mp aU
     obtain ⟨b,hb,rfl⟩ := (full U B).mp bU
@@ -63,7 +63,7 @@ private theorem cl_ultra_image_l (e : W.Domain → M.Domain) (ei : Function.Inje
   · intro A B aU bX bδ ab
     obtain ⟨a,ha,rfl⟩ := (full U A).mp aU
     obtain ⟨b,hb,rfl⟩ := (full X B).mp bX
-    exact m.mpr (u.upward a b ha hb (s.mp bδ) (s.mp ab))
+    balance [m.mpr, u.upward, s.mp]
   · intro A B aX aδ bX comp
     obtain ⟨a,ha,rfl⟩ := (full X A).mp aX
     obtain ⟨b,hb,rfl⟩ := (full X B).mp bX
@@ -152,12 +152,12 @@ theorem cl_common_row_columns_l (K : M.Models KP) {ω z δ a E F N J X V j : M.D
     obtain_dep ⟨Y,_,iy⟩ := fnN.2.1 i (cn.1.bound_l h).1
     exact ⟨Y,iy,(cn.value_l fnN arrow iy).mp h⟩
   · rintro ⟨Y,iy,ya⟩
-    exact (cn.value_l fnN arrow iy).mpr ya
+    balance [Iff.mpr, cn.value_l]
   · intro h
     obtain_dep ⟨L,_,il⟩ := fnJ.2.1 i (cj.1.bound_l h).1
     exact ⟨L,il,(cj.value_l fnJ arrow il).mp h⟩
   · rintro ⟨L,il,la⟩
-    exact (cj.value_l fnJ arrow il).mpr la
+    balance [Iff.mpr, cj.value_l]
 
 /-- 原行可迭代性验证背景中的同一个商。投影、商关系、临界常值类和坍塌在工作模型内实际存在。 -/
 theorem cl_common_collapse_native_l (CM : M.Models ZFC) (k : W.Models KP) (sep : Sep_schema_d W)

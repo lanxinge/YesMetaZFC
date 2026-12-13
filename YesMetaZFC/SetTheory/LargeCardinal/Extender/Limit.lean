@@ -23,8 +23,8 @@ theorem ep_support_cover_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S m a 
     (hω : M.IsOmega ω) (h : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S)
     (hm : M.mem m ω) (ha : Fn0_d m L a) : ∃ b q, M.mem b J ∧ Ei_map_d ω L a b q := by
   obtain_dep ⟨n, b, q, _, hn, hb, hq, hqa, _⟩ := ec_join_l hZF hω hm hm ha ha
-  exact_pack ⟨b, q, (h.indices b).mpr ⟨n, hn, fn0_of_function_l (ZF.modelsKP hZF) hb.1, hb.2⟩,
-    m, n, hm, hn, hq, fn0_of_function_l (ZF.modelsKP hZF) hb.1, hqa⟩
+  exact_pack ⟨b, q, (h.indices b).mpr ⟨n, hn, by balance [fn0_of_function_l, hb.1] , hb.2⟩,
+    m, n, hm, hn, hq, by balance [fn0_of_function_l, hb.1] , hqa⟩
 
 theorem ep_limit_exists_l (hZFC : M.Models ZFC) {ω κ K L X R F : M.Domain}
     (h : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R) (hF : Em_family_d ω κ L F)

@@ -47,7 +47,7 @@ theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
     | h k ih =>
       by_cases q : ∃ v, M.mem v k ∧ p v
       · obtain_dep ⟨v,vk,hv⟩ := q
-        exact ih v vk hv
+        balance [ih]
       · exact ⟨k,h,fun v vk hv => q ⟨v,vk,hv⟩⟩
   let I := kpair_interpretation_l M ext pair
   let ρ : Env M 5 := ⟨fun j => [C,R,μ,L,d].get j,fun _ => d⟩
@@ -102,7 +102,7 @@ theorem wf_enum_rank_l (ext : Extensional M) (memwf : _root_.WellFounded M.mem)
   have same {i j x} (hx : M.mem x C) (ei : Rd_entry_d i x F) (ej : Rd_entry_d j x F) : i = j := by
     have first {i j} (ei : Rd_entry_d i x F) (ej : Rd_entry_d j x F) (ij : M.mem i j) : False := by
       rcases step ej with ⟨_,_,_,h,_⟩ | ⟨e,_⟩
-      · exact h.1.2 i ij ei
+      · balance [h.1.2]
       · exact out (e ▸ hx)
     rcases nu.wellOrder.linear.compare i (fn.input_mem_of_pairMember ei) j (fn.input_mem_of_pairMember ej) with h | h | h
     · exact ext.eq_of_same_members _ _ h

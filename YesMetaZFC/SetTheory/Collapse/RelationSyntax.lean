@@ -121,7 +121,6 @@ theorem wf_rel_ind_sep_l (sep : Sep_schema_d M) {X R} (hw : Wf_rel_d X R) {n}
 theorem wf_rel_ind_l (hZF : M.Models ZF) {X R} (hw : Wf_rel_d X R) {n}
     (φ : UnarySchema n) (ρ : Env M n)
     (h : ∀ a, M.mem a X → (∀ b, M.mem b X → Rd_entry_d b a R → φ.denote ρ b) → φ.denote ρ a) :
-    ∀ a, M.mem a X → φ.denote ρ a :=
-  wf_rel_ind_sep_l (ZF.separates_l hZF) hw φ ρ h
+    ∀ a, M.mem a X → φ.denote ρ a := by balance [wf_rel_ind_sep_l, ZF.separates_l]
 
 end YesMetaZFC.SetTheory

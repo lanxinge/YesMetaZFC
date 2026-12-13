@@ -19,17 +19,17 @@ private theorem kq_truth_restrict_l {A A' B C : M.Domain}
   | falsum => rfl
   | equal i j => rfl
   | member i j => rfl
-  | holds i => exact trace (v i) (vC i)
+  | holds i => balance [trace, v, vC]
   | bounded φ hc _ => exact Formula.closed_env_l φ hc rfl
-  | neg φ ih => exact not_congr (ih v vC)
+  | neg φ ih => balance [not_congr, ih]
   | conj φ ψ ih jh => exact and_congr (ih v vC) (jh v vC)
   | existsR φ ih =>
     constructor
     · rintro ⟨y,yC,truth⟩
-      exact ⟨y,sub y yC,(ih (Fin.cases y v) (Fin.cases yC vC)).mp truth⟩
+      exact ⟨y,sub y yC,by balance [Iff.mp, ih, Fin.cases]⟩
     · intro yes
       obtain_dep ⟨y,yC,truth⟩ := witness φ v vC yes
-      exact ⟨y,yC,(ih (Fin.cases y v) (Fin.cases yC vC)).mpr truth⟩
+      exact ⟨y,yC,by balance [Iff.mpr, ih, Fin.cases]⟩
   | forallR φ ih =>
     constructor
     · intro yes y yB
@@ -38,7 +38,7 @@ private theorem kq_truth_restrict_l {A A' B C : M.Domain}
       obtain_dep ⟨z,zC,bad⟩ := witness (.neg φ) v vC ⟨y,yB,no⟩
       exact bad ((ih (Fin.cases z v) (Fin.cases zC vC)).mp (yes z zC))
     · intro yes y yC
-      exact (ih (Fin.cases y v) (Fin.cases yC vC)).mpr (yes y (sub y yC))
+      balance [Iff.mpr, ih, Fin.cases, (yes y (sub y yC))]
 
 /-- 准备后实际迭代保留任意有限实数量词模板。存在句沿子树回收见证，全称句沿否定子树回收反例。 -/
 theorem kq_stage_truth_l {ω X c R Y e U l j A A' B C C' L J : M.Domain}

@@ -99,7 +99,7 @@ private theorem dj_lim_local_ultra_l {n} (y : Fin n → {z // M.mem z Y}) :
     (φ := φ) (dj_local_ultra_delta_l ..) (dj_local_ultra_m_freeClosed _ _ _ _ rfl rfl rfl rfl)
     (fun A N hp hn => (dj_local_ultra_sat_l (dj_lim_env4_l D B A N) _ _ _ _).mpr
       (dj_local_ultra_l Z tx hB hL st.ultra he hl hp hn))
-  exact ⟨B', A', N', (dj_local_ultra_sat_l (dj_lim_env4_l D' B' A' N') _ _ _ _).mp sat,
+  exact ⟨B', A', N', by balance [Iff.mp, dj_local_ultra_sat_l, dj_lim_env4_l] ,
     fun i => ((h.atoms s _ _ _ _ (rep i) bb).1).mp (box i), ca, sub⟩
 
 theorem dj_lim_ultra_l : Sf_ultra_d Y D' V := by

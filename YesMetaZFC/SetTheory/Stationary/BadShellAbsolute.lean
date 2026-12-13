@@ -26,9 +26,9 @@ theorem bh_elem_native_l (w U Z : (𝒩).Domain) (hω : M.IsOmega w.val) :
   constructor
   · rintro ⟨c,R,d,S,model,sub,elem⟩
     exact_pack ⟨c.val,R.val,d.val,S.val,
-      image_smem_l Subtype.val inj full (ZF.modelsKP native) (ZF.modelsKP hZF) model,
-      image_ssub_l Subtype.val inj full (ZF.modelsKP native) (ZF.modelsKP hZF) sub,
-      (image_selem_iff_l Subtype.val inj full native hZF hw hω sub).mp elem⟩
+      by balance [image_smem_l] ,
+      by balance [image_ssub_l] ,
+      by balance [Iff.mp, image_selem_iff_l, Subtype.val]⟩
   · rintro ⟨c,R,d,S,model,sub,elem⟩
     obtain_dep ⟨a,Q,b,T,ma,sb,eb,_,_⟩ := rt_selem_recover_l hZF trans nn native hω
       w.property U.property Z.property model sub elem

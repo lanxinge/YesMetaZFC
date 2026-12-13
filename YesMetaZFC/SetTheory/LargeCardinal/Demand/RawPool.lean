@@ -348,7 +348,7 @@ theorem Er_rank_cut_at_d.demand_reply_l
   have hWB : Nn.mem W B₁ := ((carrier W.val).mp (ft.1.input_mem_of_pairMember layer)).2
   have data := owned
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,collapse,_⟩ := data
-  have hDwB : Nn.mem Dw B₁ := collapse.transitive W hWB Dw hDwW
+  have hDwB : Nn.mem Dw B₁ := by balance [collapse.transitive]
   obtain_dep ⟨transB,pairB,nb,ρ,values,truth⟩ := td_reply_pool_l native rankX source height loc mx my ultra
     critical κlimit iU iE iu reply rank limit below hU hE hu owned hDwB hq hb hz hσ
   let Hn : (smdl_structure_l I (R := Rp) mt.2.1).Domain := ⟨H,hH⟩

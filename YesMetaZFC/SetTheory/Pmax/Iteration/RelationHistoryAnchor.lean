@@ -28,7 +28,7 @@ theorem il_anchor_exists_l {E S A j D R B k : M.Domain}
   obtain_dep ⟨F,h⟩ := cp0_exists_l kp jB fn
   have values i x (ix : Rd_entry_d i x F) : ∃ a, M.mem a A ∧ Rd_entry_d i a j ∧ Rd_entry_d x a k := by
     obtain_dep ⟨a,_,ia⟩ := ref.function.2.1 i (h.1.bound_l ix).1
-    exact ⟨a,(ref.function.bound_l ia).2,ia,(inv a x).mp ((h.value_l jB fn ia).mp ix)⟩
+    exact ⟨a,(ref.function.bound_l ia).2,ia,by balance [Iff.mp, inv, h.value_l]⟩
   refine ⟨F,⟨h.1,fun i _ x _ ix y yD => ?_⟩,⟨jB,?_⟩⟩
   · obtain_dep ⟨a,aA,ia,xa⟩ := values i x ix
     obtain_dep ⟨b,bB,yb⟩ := code.function.2.1 y yD
@@ -38,8 +38,8 @@ theorem il_anchor_exists_l {E S A j D R B k : M.Domain}
       have ba := edge.mp yx
       have bA := ref.transitive a aA b ba
       obtain_dep ⟨l,lE,lb⟩ := ref.onto b bA
-      exact ⟨l,lE,(ref.member l lE i (ref.function.bound_l ia).1 b bA a aA lb ia).mpr ba,
-        (h.value_l jB fn lb).mpr ((inv b y).mpr yb)⟩
+      exact ⟨l,lE,by balance [Iff.mpr, ref.member, (ref.function.bound_l ia).1] ,
+        by balance [Iff.mpr, h.value_l, inv]⟩
     · rintro ⟨l,lE,li,ly⟩
       obtain_dep ⟨c,cA,lc,yc⟩ := values l y ly
       have eq := (fn0_function_l kp code.function).1.2 y c b yc yb

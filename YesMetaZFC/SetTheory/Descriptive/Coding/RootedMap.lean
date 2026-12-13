@@ -90,7 +90,7 @@ private theorem rc_six_iff_l {n o c d e b S T j : M.Domain} (hn : Num_d 6 n) :
       obtain_dep ⟨i,ik⟩ := (wt_num_members_l z.1 hn k).mp (f.input_mem_of_pairMember h)
       exact ⟨i,ik,f.1.2 k _ x (actual i k ik) h⟩
     · rintro ⟨i,ik,rfl⟩
-      exact actual i k ik
+      balance [actual]
   · rintro ⟨fn,s,rfl,sh,ss⟩
     have slot (i : Fin 6) : ∃ k, Num_d i.val k ∧ Rd_entry_d k (s i) S := by
       obtain_dep ⟨k,ik⟩ := num_exists_l kp i.val

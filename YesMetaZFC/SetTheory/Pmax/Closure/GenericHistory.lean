@@ -92,7 +92,7 @@ theorem co_generic_history_union_l
   have ewf : WellFounded N.mem := Subrelation.wf (fun h => (image_member_l e ei ef).mpr h) (InvImage.wf e wf)
   have zero' a (ha : M.mem a (e z)) : False := by
     obtain_dep ⟨b,bz,_⟩ := (ef z a).mp ha
-    exact zero b bz
+    balance [zero]
   have qualify q := co_condition_absolute_l W e ei ef CM (p := q) wf hw hw' hΩ' cover zero
   obtain ⟨P'⟩ := (qualify p).mp ⟨P⟩
   obtain_dep ⟨_,pc,_,pk,pU,pa⟩ := co_condition_coords_image_l W CM e ei ef P P'
@@ -158,7 +158,7 @@ theorem co_generic_history_union_l
     exact (aRead _).mpr ⟨(hX _).mpr ⟨q,hq,rfl⟩,(entry q p R).mp ((ord.edges p q P Q).mpr (.inr pq)),
       fun eq => Co_pmax_lt_d.irrefl_l W P (by
         obtain rfl := ji eq
-        exact (cl_strength_code_iff_l W P P Q P).mp pq)⟩
+        balance [Iff.mp, cl_strength_code_iff_l])⟩
   let certified n (v : Fin 19 → E.Domain) :=
     Cl_chain_archive_d (j ω) (j z) (j P.c) (j P.k.val) (j P.J.val) (j P.a.val) n v
   have supply n (hn : E.mem n A) : ∃ v, certified n v := by
@@ -204,7 +204,7 @@ theorem co_generic_history_union_l
     obtain_dep ⟨_,_,_,_,history,last,_,_,_,_,_,_⟩ := cl_chain_archive_read_l W hw P Q root av
     refine ⟨(qr _ _).mpr ⟨ha,_,moved,rfl⟩,(fr _ _).mpr ⟨ha,_,moved,rfl⟩,
       (hr _ _).mpr ⟨ha,_,moved,rfl⟩,?_,
-      co_trans_history_image_l W ZE j ji jf hw ow P.src P.kpD.1 history⟩
+      by balance [co_trans_history_image_l, P.src, P.kpD.1]⟩
     intro i iα
     obtain ⟨t,ht,rfl⟩ := (jf (v 1) i).mp iα
     exact member.mpr (((last t).mp ht).elim (hΩ.1.transitive _ (height Q) t)
@@ -440,7 +440,7 @@ theorem co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
       (extension_l N₀ W₀ B R B G).MemberSubset (j Q.a.val) (j Q.k.val) := by
     intro x hx
     obtain ⟨y,hy,rfl⟩ := (jf Q.a.val x).mp hx
-    exact memE.mpr (sub Q y hy)
+    balance [memE.mpr, sub]
   have trace {q r} (Q : Co_pmax_condition_d W₀ w k z₀ q)
       (V : Co_pmax_condition_d W₀ w k z₀ r) (lt : Co_pmax_lt_d W₀ Q V) :
       ∀ x, N₀.mem x Q.k.val → (N₀.mem x Q.a.val ↔ N₀.mem x V.a.val) := by
@@ -479,7 +479,7 @@ theorem co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
     have rank' := co_local_ranks_image_l f onto rel P.kpD.1 kp₀.1 ranks
     have zeroE a (ha : (extension_l N₀ W₀ B R B G).mem a (j z₀)) : False := by
       obtain_dep ⟨t,ht,_⟩ := (jf z₀ a).mp ha
-      exact empty t ht
+      balance [empty]
     have kE := image_ordinal_l j ji jf W₀.1 (fun _ => KP.mem_minimal_exists_d (ZF.modelsKP ZE₀))
       (cl_condition_height_l W₀ P).2.2.1
     obtain_dep ⟨u,Y,terminal⟩ := co_generic_terminal_l ZE₀ ow ok reg zeroE src
@@ -493,7 +493,7 @@ theorem co_pmax_history_lr_l {ω Ω Λ m B₀ K₀ z : M.Domain}
         obtain ⟨y,yΩ,rfl⟩ := (jf k x).mp (aΩ x hx)
         obtain_dep ⟨q,gq,U,lt,yk⟩ := cofinal y yΩ
         obtain_dep ⟨f,zf,kf,af⟩ := marker q gq U lt
-        exact (readA _).mpr ⟨q,gq,U,(aTrace _ f _ _ zf kf af _ (memE.mpr yk)).mp hx⟩
+        exact (readA _).mpr ⟨q,gq,U,by balance [Iff.mp, aTrace, memE.mpr]⟩
       · intro hx
         obtain_dep ⟨q,gq,U,xU⟩ := (readA x).mp hx
         obtain ⟨y,yU,rfl⟩ := (jf U.a.val x).mp xU

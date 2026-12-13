@@ -79,7 +79,7 @@ theorem ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η : M.Doma
     intro x y hx hy hxD sub
     have contained : M.MemberSubset y x := fun s hs => ((ma.2 s x).mp
       (sub s (ta y hy s hs) ((ma.2 s y).mpr ⟨ta y hy s hs, hy, hs⟩))).2.2
-    exact (ma.2 y D).mpr ⟨hy, hD, rank.subset_mem_l ta hD ((ma.2 x D).mp hxD).2.2 hy contained⟩
+    exact (ma.2 y D).mpr ⟨hy, hD, by balance [rank.subset_mem_l, ((ma.2 x D).mp hxD).2.2]⟩
   have agree := er_agree_layer_l I mb.1.2.1 eb w' U' ξ' natural finite' dc layer.injection
     layer.image pred closed' ac hκD
   obtain_dep ⟨θ, fθ, graph⟩ := ZF.exists_compositionFunction hZF I fk.1 copy
@@ -347,7 +347,7 @@ theorem ic_copy_step_l
   have aligned : Ic_agree_d I Ns Ts B σ CP UP A' k ℓ.val l L U₁ V₂ Γ₁ k₁ :=
     ⟨new_common, cut.transitive, ra'.transitive_l next.source.transitive hA',
       card'.limit_l (ZF.modelsKP hZF) cut.transitive (owner.algebra_l (ZF.modelsKP hZF)).pair,
-      ⟨W', hwB, hwA, rwB, rwA, hUW, points U₁ W' V₂ hUW layer⟩, hℓ, end_image,
+      ⟨W', hwB, hwA, rwB, rwA, hUW, by balance [points]⟩, hℓ, end_image,
       fun x x' E hxx hxE => points x x' E hxx ((restrict.2 x E).mp hxE).2⟩
   exact_pack ⟨N, Rₙ, n, j, Kₙ, α', A', S', a', k, K', hn, big, next, hαα, hAA, hl,
     hA', ra', ha', small', hk, commute, wf, ready, zu, up, strong, card_full, points, aligned,

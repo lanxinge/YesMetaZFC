@@ -171,7 +171,7 @@ theorem cl_bounded_compare_l {X κ U R f g : M.Domain}
     obtain_dep ⟨A,aD,read⟩ := il_delta_separate_l Z src tr k φ ρ
       (Fin.cases kD (Fin.cases fD (Fin.cases gD (fun i => Fin.elim0 i)))) kD
     obtain_dep ⟨B,cut⟩ := rd_fun_exists_l K .diff κ A A
-    exact_pack ⟨A,B,sub A aD,sub B (close .diff κ A A kD aD aD B cut),read,cut⟩
+    exact_pack ⟨A,B,sub A aD,by balance [sub, close] ,read,cut⟩
   let lt : Delta0UnarySchema 3 := {
     code := closedₛ cl_less0_m .newest (.bound 1) (.bound 2) (.bound 3)
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.mem ..)))) }

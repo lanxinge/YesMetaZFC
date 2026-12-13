@@ -65,7 +65,7 @@ theorem h_eq_witness_l {B R z p s t} (hB : M.mem B H) (hs : Name_d M B s) (ht : 
   obtain_dep ⟨F, hBound, hF⟩ := rel_separation_bound_l hZF φ ρ B S
   have hf p s t : Rel_d M F p s t ↔ M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Eq_force_d M B R z p s t := by
     simpa only [schema_eval, φ, eq_force_sat_l M hZF.1] using! hF p s t
-  refine ⟨F, h_triple_relation_l hZFC hω lim hωχ hH hB hSH hBound, ?_,
+  refine ⟨F, by balance [h_triple_relation_l] , ?_,
     (hf p s t).mpr ⟨h.1, hsS, htS, h⟩⟩
   intro q a b hab
   obtain_dep ⟨_, ha, hb, hab⟩ := (hf q a b).mp hab
@@ -137,7 +137,7 @@ theorem smem_mem_force_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val) 
     have hab' := (smem_entry_l I hM hT htr a b t).mp hab
     exact_pack ⟨r.val, a.val, b.val, (smem_below_l I hM hT htr B R z r q').mp hr, hab',
       (smem_entry_l I hM hT htr r b R).mp hrb,
-      (smem_eq_force_l hZFC hω hχ hωχ hH hM hT B R z r s a hs (name_entry_l M ht hab').1).mp he⟩
+      by balance [Iff.mp, smem_eq_force_l, (name_entry_l M ht hab').1]⟩
   · rintro ⟨hp, h⟩
     refine ⟨(smem_member_l I hM hT p B).mpr hp, fun q hq => ?_⟩
     obtain_dep ⟨r, a, b, hr, hab, hrb, he⟩ := h q.val ((smem_below_l I hM hT htr B R z q p).mp hq)
@@ -146,7 +146,7 @@ theorem smem_mem_force_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val) 
     let b' : (L).Domain := ⟨b, (trans_entry_l htr t.property hab).2⟩
     exact_pack ⟨r', a', b', (smem_below_l I hM hT htr B R z r' q).mpr hr,
       (smem_entry_l I hM hT htr a' b' t).mpr hab, (smem_entry_l I hM hT htr r' b' R).mpr hrb,
-      (smem_eq_force_l hZFC hω hχ hωχ hH hM hT B R z r' s a' hs (name_entry_l M ht hab).1).mpr he⟩
+      by balance [Iff.mpr, smem_eq_force_l, (name_entry_l M ht hab).1]⟩
 
 theorem smem_wit_l (B R z p s t : (L).Domain) (hs : Name_d M B.val s.val) (ht : Name_d M B.val t.val) :
     Wit_d L false B R z p s t ↔ Wit_d M false B.val R.val z.val p.val s.val t.val := by

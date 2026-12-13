@@ -40,7 +40,7 @@ theorem co_hc_root_count_l {ω Ω z p d D R : M.Domain}
   let A : L.Domain := ⟨C,cQ⟩
   have sub : L.MemberSubset X A := fun x xx => (mem x A).mpr (cover P.D xC x.val ((mem x X).mp xx))
   obtain_dep ⟨e,ei⟩ := co_injection_restrict_l K sub ((co_injection_inside_l Z src tr K cQ wD fQ).mpr fi)
-  exact ⟨e.val,e.property,(co_injection_inside_l Z src tr K xQ wD e.property).mp ei⟩
+  exact ⟨e.val,e.property,by balance [Iff.mp, co_injection_inside_l, e.property]⟩
 
 /-- 严格加强抬高条件的第一不可数序数。遗传可数证书在上方实际模型内把旧高度计数。 -/
 theorem co_strength_height_strict_l {ω Ω z p q : M.Domain}
@@ -58,8 +58,8 @@ theorem co_strength_height_strict_l {ω Ω z p q : M.Domain}
   have ord := (co_condition_ordinal_l Z Q k).mpr ((co_condition_ordinal_l Z P P.k).mp P.height.1)
   obtain_dep ⟨f,fQ,fi⟩ := co_hc_root_count_l Z P Q.src Q.transitive Q.kpD wQ pq.1
   have sub : L.MemberSubset k x := fun a ha => (mem a x).mpr (P.transitive P.k.val P.k.property a.val ((mem a k).mp ha))
-  have size : L.CardinalLessOrEqual (kp_pair_l K) k w := co_injection_restrict_l K sub
-    ((co_injection_inside_l Z Q.src Q.transitive K xQ wQ fQ).mpr fi)
+  have size : L.CardinalLessOrEqual (kp_pair_l K) k w := by
+    balance [co_injection_restrict_l, Iff.mpr, co_injection_inside_l, Q.src, Q.transitive]
   exact (mem k Q.k).mp ((Q.height.2 k ord).mpr (ww ▸ size))
 
 /-- 条件内部对自然数方块的实际编号。使用规范有限方块的图，保留原集合值。 -/

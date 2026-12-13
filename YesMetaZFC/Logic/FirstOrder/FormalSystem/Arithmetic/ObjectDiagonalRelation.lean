@@ -104,7 +104,7 @@ private theorem substitution_checked {parameters : SetContext} (body : Parameter
 theorem numeral_positive {T : SetTheory} (S : Support T) (number : Nat) :
     Derives T [] (numeral (numₘ(number)) (numₘ(0)) (numₘ(ObjectNumeralSyntax.value number) : Code)) := by
   rw [numeral_apply]
-  exact ObjectNumeralSyntax.positive S.certificate S.sequences S.power S.infinity number
+  balance [ObjectNumeralSyntax.positive S.certificate S.sequences, S.power, S.infinity]
 
 theorem numeral_negative {T : SetTheory} (S : Support T) (number output : Nat) (h : ObjectNumeralSyntax.value number ≠ output) :
     Derives T [] (¬ₘ numeral (numₘ(number)) (numₘ(0)) (numₘ(output) : Code)) := by

@@ -35,9 +35,9 @@ theorem tree_rule_accept (tag : Nat) (children : List Tree) (tail : Nat)
   have hChildren : forestCode children ≤ root := Nat.le_trans (right_le_godel_pair_value _ _) (Nat.le_trans (Nat.le_succ _) hInput)
   have hTail : tail ≤ root := field_le 3 (by simp)
   have hOut : output ≤ root := field_le 3 (by simp)
-  have hPayload : payload ≤ root := Nat.le_trans (token_tail_le tag payload) hOut
-  have hCount : children.length ≤ root := Nat.le_trans (token_number_le _ _) hPayload
-  have hMid : mid ≤ root := Nat.le_trans (token_tail_le _ _) hPayload
+  have hPayload : payload ≤ root := by balance [Nat.le_trans, token_tail_le]
+  have hCount : children.length ≤ root := by balance [Nat.le_trans, token_number_le]
+  have hMid : mid ≤ root := by balance [Nat.le_trans, token_tail_le]
   have h := Acceptance.of_rule (rules := rules) treeRule (by table_mem)
     (fun i : Fin 7 => [tag, forestCode children, tail, output, children.length, mid, payload][i])
     (by
@@ -73,12 +73,12 @@ theorem forest_cons_accept (head : Tree) (rest : List Tree) (tail : Nat)
   let output := tree head mid
   let root := nodeValue 4 [forestCode (head :: rest), rest.length + 1, tail, output]
   have hInput : forestCode (head :: rest) ≤ root := field_le 4 (by simp)
-  have hHeadCode : treeValue head ≤ root := Nat.le_trans (forest_head_le head rest) hInput
-  have hRestCode : forestCode rest ≤ root := Nat.le_trans (forest_tail_code_le head rest) hInput
+  have hHeadCode : treeValue head ≤ root := by balance [Nat.le_trans, forest_head_le]
+  have hRestCode : forestCode rest ≤ root := by balance [Nat.le_trans, forest_tail_code_le]
   have hCount : rest.length ≤ root := Nat.le_trans (Nat.le_succ _) (field_le 4 (by simp))
   have hTail : tail ≤ root := field_le 4 (by simp)
   have hOut : output ≤ root := field_le 4 (by simp)
-  have hMid : mid ≤ root := Nat.le_trans (tree_tail_le head mid) hOut
+  have hMid : mid ≤ root := by balance [Nat.le_trans, tree_tail_le]
   have h := Acceptance.of_rule (rules := rules) forestCons (by table_mem)
     (fun i : Fin 6 => [treeValue head, forestCode rest, rest.length, tail, output, mid][i])
     (by
@@ -130,7 +130,7 @@ theorem tree_reject (input : Tree) (tail output : Nat) (hBad : tree input tail �
     Rejection rules (nodeValue 3 [treeValue input, tail, output]) := by
   cases input with
   | node tag children =>
-    apply Rejection.of_tagged heads_tagged 3 [treeValue (.node tag children), tail, output]
+    refine_balance [Rejection.of_tagged heads_tagged]
     intro rule hRule values _ hHead _
     rw [rulesFor_three] at hRule
     have hRule := List.mem_singleton.mp hRule
@@ -145,7 +145,7 @@ theorem tree_reject (input : Tree) (tail output : Nat) (hBad : tree input tail �
     by_cases hForest : values 4 = children.length ∧ forest children (values 2) = values 5
     · by_cases hToken : token (values 4) (values 5) = values 6
       · refine ⟨node (n := 7) 2 [.var 0, .var 6, .var 3] ,
-          List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), ?_⟩
+          by balance [List.mem_cons_of_mem, List.mem_cons_self] , ?_⟩
         apply token_reject
         intro hGood
         apply hBad
@@ -162,7 +162,7 @@ termination_by sizeOf input
 theorem forest_reject (input : List Tree) (count tail output : Nat)
     (hBad : ¬ (count = input.length ∧ forest input tail = output)) :
     Rejection rules (nodeValue 4 [forestCode input, count, tail, output]) := by
-  apply Rejection.of_tagged heads_tagged 4 [forestCode input, count, tail, output]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_four] at hRule
   rcases List.mem_cons.mp hRule with rfl | hRule

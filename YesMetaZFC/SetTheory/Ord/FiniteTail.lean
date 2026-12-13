@@ -57,7 +57,6 @@ theorem ZF.ot_tail_gap_l (hZF : M.Models ZF) {ω n ν μ k β : M.Domain} (hω :
       have mn := ZF.ordinalAddition_left_member_mem_value hZF I ha on ma sa
       exact (KP.mem_irrefl_d (ZF.modelsKP hZF) μ (om.transitive ν lt μ mn)).elim
   have limit : M.IsLimitOrdinal b := zb.elim (fun h => (h a ab).elim) id
-  have nb := ZF.oa_finite_bound_l hZF I hω limit ab hn sa
   balance [ZF.ordinalAddition_left_member_mem_value, ZF.oa_finite_bound_l]
 
 end YesMetaZFC.SetTheory

@@ -42,7 +42,7 @@ theorem finite_numeral_mem_formal_language_encoding_theory
     (U := formal_language_encoding_theory)
     (by
       intro sentence hSentence
-      exact infinity_theory_subset_formal_language_encoding_theory hSentence)
+      balance [infinity_theory_subset_formal_language_encoding_theory])
     (infinity_finite_numeral_mem_omega number)
 
 theorem finite_numeral_mem_of_lt_formal_language_encoding_theory
@@ -66,7 +66,7 @@ theorem successor_mem_omega_formal_language_encoding_theory
     (U := formal_language_encoding_theory)
     (by
       intro sentence hSentence
-      exact infinity_theory_subset_formal_language_encoding_theory hSentence)
+      balance [infinity_theory_subset_formal_language_encoding_theory])
     (FirstOrder.Derives.conj_elim_right
       (infinity_omega_inductive_condition_derives
         (free := free) (Γ := Γ)))
@@ -87,7 +87,7 @@ theorem godel_pair_mem_formal_language_encoding_theory
     (U := formal_language_encoding_theory)
     (by
       intro sentence hSentence
-      exact godel_pairing_core_subset_formal_language_encoding_theory hSentence)
+      balance [godel_pairing_core_subset_formal_language_encoding_theory])
     (godel_pairing_definition_instance_derives
       (Γ := Γ) left right godel_pairₘ(left, right))
   have hIff := FirstOrder.Derives.imp_elim hDefinition
@@ -103,10 +103,8 @@ theorem structural_raw_node_mem_formal_language_encoding_theory
       structural_raw_node_code_term tag payload ∈ₘ ωₘ := by
   have hTag := finite_numeral_mem_formal_language_encoding_theory
     (Γ := Γ) (structural_code_tag tag)
-  have hPair := godel_pair_mem_formal_language_encoding_theory
-    (Γ := Γ) (numₘ(structural_code_tag tag)) payload hTag hPayload
-  exact successor_mem_omega_formal_language_encoding_theory
-    (godel_pairₘ(numₘ(structural_code_tag tag), payload)) hPair
+  balance [successor_mem_omega_formal_language_encoding_theory,
+    godel_pair_mem_formal_language_encoding_theory]
 
 theorem structural_list_code_mem_formal_language_encoding_theory
     {free : SetContext} {Γ : Context signature free}

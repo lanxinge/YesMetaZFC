@@ -30,7 +30,7 @@ theorem order_zero (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have hRule : Derives intrinsic_zfc_theory [] (¬ₘ ((.fvar .here : SetOpenTerm [.set]) ∈ₘ ∅ₘ)) := by
     apply source_complete
     intro 𝒩 h𝒩 env
-    exact empty_spec h𝒩 _
+    balance [empty_spec]
   have h := specialize h𝒩 _ hRule hl hf hFirst
   have hZero := tree_numeral h𝒩 (SyntaxEncode.term (numₘ(0) : SetOpenTerm []))
   change node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []] = numeral 𝒩 ObjectNumeralSyntax.zeroCode at hZero

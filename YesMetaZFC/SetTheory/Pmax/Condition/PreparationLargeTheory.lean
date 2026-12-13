@@ -81,7 +81,7 @@ theorem co_large_slice_theory_collapse_l {ω μ σ θ H c S N d T j : M.Domain}
   let E := ext_structure_l (il_weak_names_l kp wf Q) G
   have send := co_large_slice_sentence_collapse_l CM hw wσ μσ strong cf layer src dst map qj rj zj bj
     O' bQ bz size kp sep wf O g bg
-  refine ⟨⟨ext_extensional_l (il_weak_names_l kp wf Q) G,fun s hs => send s ?_⟩,
+  refine ⟨⟨by balance [ext_extensional_l] ,fun s hs => send s ?_⟩,
     fun φ hφ => send (Axioms.Schema.replacement φ) ?_,?_,?_⟩
   · intro F CF w a Y hw wa lim strong layer ny
     exact (co_large_native_theory_l F CF hw wa lim strong layer ny).1.2 s hs

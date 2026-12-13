@@ -75,8 +75,8 @@ noncomputable def finiteSupport {σ : Signature.{u, v, w}}
         subset := by
           intro sentence hSentence
           rcases List.mem_append.mp hSentence with hAntecedent | hImplication
-          · exact antecedentSupport.subset sentence hAntecedent
-          · exact implicationSupport.subset sentence hImplication
+          · balance [antecedentSupport.subset]
+          · balance [implicationSupport.subset]
         derivation :=
             .modus_ponens
             (antecedentSupport.derivation.theoryWeakening (fun {sentence} hSentence =>
@@ -218,7 +218,7 @@ theorem exists_inconsistent_cons_of_insert
         exact List.mem_cons_self
       · have hFiltered : candidate ∈ Γ' := by
           simp [Γ', hCandidate, hEqual]
-        exact List.mem_cons_of_mem sentence hFiltered) hInconsistent
+        balance [List.mem_cons_of_mem sentence]) hInconsistent
 
 /-- Lindenbaum 二分：闭句或其否定至少一侧保持有限一致。 -/
 theorem extend_or_neg {σ : Signature.{u, v, w}}
@@ -245,8 +245,8 @@ theorem extend_or_neg {σ : Signature.{u, v, w}}
       ⟨negativeBase, hNegativeBase, hNegativeConsFalse⟩
     have hNegSentence : Derives T positiveBase (.neg sentence) :=
       (inconsistent_cons_iff.mp hPositiveConsFalse)
-    have hDoubleNeg : Derives T negativeBase (.neg (.neg sentence)) :=
-      inconsistent_cons_iff.mp hNegativeConsFalse
+    have hDoubleNeg : Derives T negativeBase (.neg (.neg sentence)) := by
+      balance [inconsistent_cons_iff.mp]
     have hSentence : Derives T negativeBase sentence :=
       neg_neg_elim hDoubleNeg
     have hCombinedConsistent :
@@ -254,8 +254,8 @@ theorem extend_or_neg {σ : Signature.{u, v, w}}
       hConsistent _ (by
         intro candidate hCandidate
         rcases List.mem_append.mp hCandidate with hPositiveMem | hNegativeMem
-        · exact hPositiveBase candidate hPositiveMem
-        · exact hNegativeBase candidate hNegativeMem)
+        · balance [hPositiveBase]
+        · balance [hNegativeBase])
     apply hCombinedConsistent
     exact .neg_elim
       (.context_weaken (by

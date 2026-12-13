@@ -154,27 +154,27 @@ theorem exists_output {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Models M Pur
     cases tail with | cons right tail =>
     cases tail
     obtain_dep ⟨output, hOutput⟩ := PureModel.pair hM left right
-    exact ⟨output, (comprehension_correct pairBody _ output).mpr hOutput⟩
+    exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
   | singleton =>
     cases args with | cons input tail =>
     cases tail
     obtain_dep ⟨output, hOutput⟩ := PureModel.singleton hM input
-    exact ⟨output, (comprehension_correct singletonBody _ output).mpr hOutput⟩
+    exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
   | union =>
     cases args with | cons input tail =>
     cases tail
     obtain_dep ⟨output, hOutput⟩ := PureModel.union hM input
-    exact ⟨output, (comprehension_correct unionBody _ output).mpr hOutput⟩
+    exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
   | powerSet =>
     cases args with | cons input tail =>
     cases tail
     obtain_dep ⟨output, hOutput⟩ := PureModel.power hM input
-    exact ⟨output, (comprehension_correct powerBody _ output).mpr hOutput⟩
+    exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
   | successor =>
     cases args with | cons input tail =>
     cases tail
     obtain_dep ⟨output, hOutput⟩ := PureModel.successor hM input
-    exact ⟨output, (comprehension_correct successorBody _ output).mpr hOutput⟩
+    exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
 
 /-- 六种实际基础函数对任意参数都有唯一输出，不依赖支撑理论的一致性或模型。 -/
 theorem functional {M : Structure.{0, 0, 0, x} ℒ} (hM : Theory.Models M PureModel.theory)

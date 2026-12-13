@@ -32,7 +32,7 @@ theorem oc_quad_exists_l (Z : M.Models ZF) {ω a b c d : M.Domain} (hw : M.IsOme
   obtain_dep ⟨x, hx⟩ := oc_pair_exists_l J Z (o.mem hb) (o.mem yw)
   have xw := oc_pair_natural_l J Z hw hb yw hx
   obtain_dep ⟨z, hz⟩ := oc_pair_exists_l J Z (o.mem ha) (o.mem xw)
-  exact ⟨z, oc_pair_natural_l J Z hw ha xw hz, x, y, hy, hx, hz⟩
+  exact ⟨z, by balance [oc_pair_natural_l] , x, y, hy, hx, hz⟩
 
 theorem Oc_quad_d.injective_l (Z : M.Models ZF) {a b c d a' b' c' d' z : M.Domain}
     (e : Oc_quad_d J a b c d z) (f : Oc_quad_d J a' b' c' d' z) :

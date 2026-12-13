@@ -101,7 +101,7 @@ theorem fseq_generic_surjection_l (O : Cond_order_d M F R F) (inh : ∃ x, M.mem
       ∀ x y, Entry_d N x y g ↔ ∃ p, G p ∧ ∃ a c, Entry_d M a c p ∧ e a = x ∧ e c = y := by
   have pf {p} (hp : G p) : Pfn_d I ω X p := by
     obtain_dep ⟨n, hn, fn⟩ := (space p).mp (generic.proper p hp).1
-    exact ⟨fn.1, fun i x ix => ⟨hw.transitive (ZF.modelsKP hZF) n hn i (fn.input_mem_of_pairMember ix), fn.output_mem_of_pairMember ix⟩⟩
+    exact ⟨fn.1, fun i x ix => ⟨by balance [hw.transitive, ZF.modelsKP, fn.input_mem_of_pairMember] , fn.output_mem_of_pairMember ix⟩⟩
   obtain_dep ⟨g, fn, graph⟩ := generic_function_l (hEN := extension_ext_l O hZF generic) (hPN := internal_pair_l O hZF generic)
     O hZF generic hb pf (fun p q h => ((order p q).mp h).2.2)
     (fun _ hi => fseq_generic_input_l hZF hw space order generic inh hi) e hi he hv
@@ -138,7 +138,7 @@ theorem fseq_small_enumeration_l {ω δ B R X b : M.Domain} (O : Cond_order_d M 
     let J := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))
     ∃ e, N.IsSetFunctionFromTo J e (j ω) (j X) ∧ N.IsSetSurjectiveOnto J e (j ω) (j X) := by
   let N := extension_l M hZF B R B G
-  have hN : N.Models ZF := preserves_zf_l O hZF generic
+  have hN : N.Models ZF := by balance [preserves_zf_l]
   let J := kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN))
   obtain_dep ⟨a,ha⟩ := inh
   obtain_dep ⟨f,ff⟩ := bound
@@ -267,7 +267,7 @@ theorem Smem_d.fseq_rank_l {c X R μ V : M.Domain} (xt : M.TransitiveSet X)
       ((smem_delta_image_l I mx xt (fn0_delta_l ..) ρ).mp
         ((fn0_sat_l hA.1 ρ (.bound 2) (.bound 1) .newest).mpr (fn0_of_function_l (ZF.modelsKP hA) fn)))
   obtain_dep ⟨i, hi, a, ha, pair⟩ := fn'.1 p hp
-  exact ⟨i, hw.transitive (ZF.modelsKP hZF) n.val ((mx.2 n.val ω.val).mp hn).2.2 i hi, a, ha, pair⟩
+  exact ⟨i, by balance [hw.transitive, ZF.modelsKP, ((mx.2 n.val ω.val).mp hn).2.2] , a, ha, pair⟩
 
 /-- 原内部有限条件及给定小泛型，自动提升已有初等图并保持同一个滤子。 -/
 theorem Smap_d.collapse_lift_l {ω c d X R Y S j μ ν V : M.Domain}

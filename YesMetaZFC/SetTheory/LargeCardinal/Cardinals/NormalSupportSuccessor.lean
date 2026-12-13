@@ -62,7 +62,7 @@ theorem nm_cmp_color_l {ω κ ℓ U S G X t u L A n e B : M.Domain} (hw : M.IsOm
       intro i hi j hj ij a b ia jb
       obtain_dep ⟨_,c,ic,ca⟩ := (graph i a).mp ia
       obtain_dep ⟨_,d,jd,db⟩ := (graph j b).mp jb
-      exact pi.2 c d a b (ei.2 i hi j hj ij c d ic jd) ca db
+      balance [pi.2 c d, ei.2]
     obtain_dep ⟨x,_,ex⟩ := nm_eval_l Z space funs ht sub fp (cover fp (Or.inl rfl))
     obtain_dep ⟨y,_,ey⟩ := nm_eval_l Z space funs hu sub fp (cover fp (Or.inr rfl))
     have xy := (nm_color_read_l Z space funs ht hu ae.2 (fn0_of_function_l kp (fp.mono_target_l I sub))

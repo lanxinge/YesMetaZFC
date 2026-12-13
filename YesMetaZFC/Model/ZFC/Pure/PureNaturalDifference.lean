@@ -30,7 +30,7 @@ theorem union_successor (hℳ : Theory.Models ℳ theory) {previous : Carrier �
   intro element
   constructor
   · intro hElement
-    exact ⟨previous,(succ_spec hℳ previous previous).mpr (Or.inr rfl),hElement⟩
+    exact ⟨previous,by balance [Iff.mpr, succ_spec, (Or.inr rfl)] ,hElement⟩
   · rintro ⟨member,hMember,hElement⟩
     rcases (succ_spec hℳ previous member).mp hMember with hLess | rfl
     · balance [hOrdinal.transitive member hLess]

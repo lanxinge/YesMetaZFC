@@ -80,9 +80,9 @@ theorem body_correct (hℳ : Theory.Models ℳ theory) (subset output : Carrier 
   constructor
   · rintro ⟨hSubset,hSpec⟩
     have hSubset := hGuard.mp hSubset
-    exact ⟨hSubset,(specification_correct hℳ hSubset output).mp hSpec⟩
+    exact ⟨hSubset,by balance [Iff.mp, specification_correct]⟩
   · rintro ⟨hSubset,hSpec⟩
-    exact ⟨hGuard.mpr hSubset,(specification_correct hℳ hSubset output).mpr hSpec⟩
+    exact ⟨hGuard.mpr hSubset,by balance [Iff.mpr, specification_correct]⟩
 
 theorem exists_body (hℳ : Theory.Models ℳ theory) {subset : Carrier ℳ}
     (hSubset : ∀ input, membership ℳ input subset → membership ℳ input (omega hℳ)) :
@@ -110,7 +110,7 @@ theorem functional (hℳ : Theory.Models ℳ theory) (subset : Carrier ℳ) :
     obtain_dep ⟨hSecond,g,hGIso⟩ := hS.2.2.1 hBounded
     exact natural_type_unique hℳ (epsilon_linear hℳ ((omega_project hℳ).isOrdinal (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ))) hF.1)
       (PureBoundedNaturalOrder.least_on_subset hℳ hF.1) hFirst hSecond hFIso hGIso
-  · exact (hF.2.2.2 hBounded).trans (hS.2.2.2 hBounded).symm
+  · balance [Eq.trans, hF.2.2.2, (hS.2.2.2 hBounded).symm]
 
 theorem agrees (hℳ : Theory.Models ℳ theory) {subset : Carrier ℳ}
     (hSubset : ∀ input, membership ℳ input subset → membership ℳ input (omega hℳ)) (output : Carrier ℳ) :

@@ -45,8 +45,7 @@ theorem iff_exists_smallCardinalityUnionFamily
   · intro hSingular
     rcases hSingular.2 with
       ⟨otherCf, hOtherCfκ, hOtherCofinality⟩
-    have hCfEq : cf = otherCf := by
-      exact hCofinality.eq hOtherCofinality
+    have hCfEq : cf = otherCf := by balance [hCofinality.eq]
     have hCfκ : ℳ.mem cf κ := by
       simpa [hCfEq] using hOtherCfκ
     rcases hCofinality.hasCofinalSequence with

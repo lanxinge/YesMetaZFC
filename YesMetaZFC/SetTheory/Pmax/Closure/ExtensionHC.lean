@@ -53,7 +53,7 @@ private theorem co_distributive_hc_l {ω Ω B R : M.Domain} {G : M.Domain → Pr
     obtain_dep ⟨b,bΩ,tb⟩ := bound T tΩ tn
     exact ⟨j b,mem.mpr bΩ,fun x hx => by
       obtain ⟨a,ha,rfl⟩ := (full T x).mp hx
-      exact mem.mpr (tb a ha)⟩
+      balance [mem.mpr, tb]⟩
   have reg : E.IsRegularCardinal J (j Ω) := by
     refine ⟨card,lim.hasCofinalOrdinalSequence_self ZE J,?_⟩
     intro δ hδ

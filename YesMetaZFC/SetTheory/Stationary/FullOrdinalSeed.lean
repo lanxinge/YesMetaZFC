@@ -53,7 +53,7 @@ theorem ft_ordinal_rep_l {A Y β : M.Domain} (hA : G A) (hY : M.IsUnionOf Y A)
   have native := (source_core_sat_l φ η).mp
     ((ft_los_l hZFC hω hV (Ft_carrier_d.refines_l _ carrier) order generic (source_core_l φ) (source_core_closed_l φ hφ)
       r η (fun _ => rfl) β).mpr holds)
-  exact_pack ⟨t, rfl, graph, hβ, s, seed, (fo_type_sat_l NZ.1 η (.bound 0) (.bound 1)).mp native⟩
+  exact_pack ⟨t, rfl, graph, hβ, s, seed, by balance [Iff.mp, fo_type_sat_l, NZ.1]⟩
 
 /-- 任意给定的真实序型图都表示同一低序数副本，规范表可直接调用。 -/
 theorem ft_ordinal_trace_l {β : M.Domain} {t : Ft_rep_m I G} (hβ : M.IsOrdinal β)

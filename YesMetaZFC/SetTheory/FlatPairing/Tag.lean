@@ -35,7 +35,7 @@ theorem fp_shift_exists_l {ω : M.Domain} (hω : M.IsInductive ω) (x : M.Domain
 theorem Fp_shift_d.unique_l (hE : Extensional M) {ω x y z : M.Domain}
     (h : Fp_shift_d ω x y) (k : Fp_shift_d ω x z) : y = z := by
   rcases h with ⟨hx, hy⟩ | ⟨hx, rfl⟩ <;> rcases k with ⟨hx', hz⟩ | ⟨hx', rfl⟩
-  · exact Structure.SuccessorOf.eq hE hy hz
+  · balance [Structure.SuccessorOf.eq]
   · exact (hx' hx).elim
   · exact (hx hx').elim
   · rfl
@@ -50,7 +50,7 @@ theorem Fp_shift_d.natural_l (hE : Extensional M) {ω x y : M.Domain}
 theorem Fp_shift_d.mem_l {ω x y T : M.Domain} (hT : M.TransitiveSet T)
     (hy : M.mem y T) (h : Fp_shift_d ω x y) : M.mem x T := by
   rcases h with ⟨_, succ⟩ | ⟨_, rfl⟩
-  · exact hT y hy x succ.predecessor_mem
+  · balance [hT, succ.predecessor_mem]
   · exact hy
 
 /-- 平移没有零值，为左右标签保留一个可判别的位置。 -/

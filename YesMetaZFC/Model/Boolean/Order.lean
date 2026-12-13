@@ -1,5 +1,4 @@
-import Init.Classical
-
+import YesMetaZFC.Tactic.Balance
 /-! # 上确界与链完备偏序
 
 序论接口不要求布尔运算；链上的不动点论证只消费链完备性。

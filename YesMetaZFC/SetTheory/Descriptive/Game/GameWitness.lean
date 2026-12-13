@@ -45,7 +45,7 @@ theorem Gs_number_d.image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Model
   · intro sn
     obtain_dep ⟨s₀,n₀,edge,rfl,rfl⟩ := (image_entries_l e ef number.function.1.1.1 s n).mp sn
     exact ⟨(image_member_l e ei ef).mpr ((number.codes s₀ n₀).mp edge).1,
-      oc_seq_image_l hM hN e ei ef hw ((number.codes s₀ n₀).mp edge).2⟩
+      by balance [oc_seq_image_l, ((number.codes s₀ n₀).mp edge).2]⟩
   · rintro ⟨hs,code⟩
     obtain ⟨s₀,hs₀,rfl⟩ := (ef T s).mp hs
     obtain_dep ⟨n₀,_,sn⟩ := number.function.1.2.2 s₀ hs₀
@@ -125,7 +125,7 @@ theorem gs_space_iff_l (hZF : M.Models ZF) {ω B T : M.Domain}
     constructor
     · intro ht
       obtain_dep ⟨n,hn,fn⟩ := h.1 t ht
-      exact ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fn⟩
+      exact ⟨n,hn,by balance [fn0_function_l]⟩
     · rintro ⟨n,hn,fn⟩
       obtain_dep ⟨z,_,hz⟩ := space.1.1.1
       obtain_dep ⟨r,fr,cut,_⟩ := ds_extend_l I hZF space.1 hn fn hz
@@ -133,11 +133,11 @@ theorem gs_space_iff_l (hZF : M.Models ZF) {ω B T : M.Domain}
       have eq := ((ds_restrict_iff_l I (fn0_function_l (ZF.modelsKP hZF) fs) fr.1).mpr sub).eq hZF.1 cut
       exact eq ▸ hs
   · intro finite
-    refine ⟨fun t ht => ((finite t).mp ht).imp fun n h => ⟨h.1,fn0_of_function_l (ZF.modelsKP hZF) h.2⟩,?_⟩
+    refine ⟨fun t ht => ((finite t).mp ht).imp fun n h => ⟨h.1,by balance [fn0_of_function_l, h.2]⟩,?_⟩
     intro r hr n hn
     have fr := (space.2 r).mp hr
     obtain_dep ⟨t,ft,cut,_⟩ := ds_prefix_l I hZF space.1 fr hn
-    exact ⟨t,(finite t).mpr ⟨n,hn,ft⟩,fn0_of_function_l (ZF.modelsKP hZF) ft,(ds_restrict_iff_l I ft fr.1).mp cut⟩
+    exact ⟨t,(finite t).mpr ⟨n,hn,ft⟩,by balance [fn0_of_function_l] ,(ds_restrict_iff_l I ft fr.1).mp cut⟩
 
 set_predicate Gs_index_d / gs_index_m (ω T E) in M :=
   ⟪Fn0_d(T, ω, E) ∧ (∀ s ∈ T, ∀ t ∈ T, ∀ i ∈ ω, rd_entry0_sat_l(s, i, E) → rd_entry0_sat_l(t, i, E) →
@@ -302,7 +302,7 @@ theorem gs_det_iff_l (hZF : M.Models ZF) {ω B T E V A : M.Domain}
       obtain ⟨σ,decode⟩ := gs_decode_l I hZF index.1 ((space.2 r).mp real)
       exact ⟨σ,decode.1,fun x hx follows => all x hx
         ((gs_follows_iff_l (ZF.modelsKP hZF) p space.1 finite index.1 parity decode ((space.2 x).mp hx)).mpr follows)⟩
-  exact or_congr (win true) (win false)
+  balance [or_congr, win]
 
 end YesMetaZFC.SetTheory.Descriptive
 

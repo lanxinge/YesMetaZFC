@@ -187,7 +187,7 @@ theorem Ic_history_d.support_lt_l
   have eq := (smdl_unique_l I mn₀ mn).2
   subst R₀
   have height : Ic_height_d I H Q N R σ n i l :=
-    ⟨same.right_ord_l hZF hω mn mb map,
+    ⟨by balance [same.right_ord_l] ,
       X,A,π,z,Z,α,B,u,U,β,c₁,c,R₁,μ,φ,V₁,V₂,D,t,old,top,qi,qc,mi,mn,same⟩
   obtain_dep ⟨χ',_,hχ⟩ := map.1.1.2.2 χ (bound.ordinal.1 0)
   have high : M.mem χ' ψ :=
@@ -235,7 +235,7 @@ theorem Ic_history_d.past_extend_l
       have eq := (smdl_unique_l I my mn).2
       subst R₂
       have height : Ic_height_d I H Q N R σ n i l :=
-        ⟨previous.right_ord_l hZF hω mn mb map, X, P, π, z, Z, α, B, u, U, β,
+        ⟨by balance [previous.right_ord_l] , X, P, π, z, Z, α, B, u, U, β,
           c₁, c, R₁, ρ, φ, A₀, V₀, F₀, t₀, ai, top, qi, qc, mx, mn, previous⟩
       have lt : Rd_entry_d l μ R := by
         rcases bound.upper i l hin height with lower | eq

@@ -76,9 +76,9 @@ theorem Rc_read_d.image_l {ω b x : M.Domain} (hw : M.IsOrdinal ω) (h : Rc_read
         ((wc_iso_sat_l Z.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr iso))
   refine_pack ⟨(bc_binary_image_l e ei ef Z.1 ZN.1).mp binary,e o,e D,e R,e T,e f,
     (image_member_l e ei ef).mpr ow,fun y hy => ?_,
-    read.image_l Z ZN e ei ef hw,move,?_⟩
+    by balance [read.image_l] ,move,?_⟩
   · obtain_dep ⟨a,ha,_⟩ := (ef o y).mp hy
-    exact empty a ha
+    balance [empty]
   · balance [Iff.mp _ ox, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, ZN.1]
 
 /-- 原实码在源中时，目标的实际解码也已在源中。
@@ -211,7 +211,7 @@ theorem rc_read_on_l {ω T x : M.Domain} (hw : M.IsOmega ω)
     exact KP.mem_irrefl_d (ZF.modelsKP Z) y ((member i i y y iy iy).mp ii)
   obtain_dep ⟨b,binary,read⟩ := wo_encode_l Z hw dw rel irrefl
   have iso : Wc_iso_d D R T g :=
-    ⟨tr,fn0_of_function_l (ZF.modelsKP Z) inv.1.1,inv.2,
+    ⟨tr,by balance [fn0_of_function_l, inv.1.1] ,inv.2,
       fun i _ j _ a _ => inv.1.2 i j a,fun i _ j _ a _ b _ => member i j a b⟩
   exact_pack ⟨b,o,D,R,g,binary,ow,empty,read,iso,(reads o x).mpr xo⟩
 

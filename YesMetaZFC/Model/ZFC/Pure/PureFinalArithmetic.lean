@@ -132,7 +132,7 @@ theorem pairing_axiom (hℳ : Theory.Models ℳ theory) :
     natural_godel_pairing_coordinate_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
-  exact pairing_instance hℳ a b
+  balance [pairing_instance]
 
 theorem exponent_instance (hℳ : Theory.Models ℳ theory) (a b : Carrier ℳ) :
     (natural_exponentiation_index_bound_instance (.fvar (.there .here)) (.fvar .here)).satisfies
@@ -146,7 +146,7 @@ theorem exponent_axiom (hℳ : Theory.Models ℳ theory) :
     natural_exponentiation_index_bound_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   apply close_of_curried
   intro b a
-  exact exponent_instance hℳ a b
+  balance [exponent_instance]
 
 theorem exponent_product_instance (hℳ : Theory.Models ℳ theory) (a b c d : Carrier ℳ) :
     (natural_exponent_product_index_bound_instance (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there .here))) (.fvar (.there .here)) (.fvar .here)).satisfies

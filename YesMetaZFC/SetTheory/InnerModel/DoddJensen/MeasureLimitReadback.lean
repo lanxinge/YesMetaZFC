@@ -64,7 +64,7 @@ theorem Dj_limit_raw_d.readback_l (Z : M.Models ZF)
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M ux uw
       obtain rfl := cone.function.2 i f g if' jg
       obtain_dep ⟨_,_,_,_,_,m⟩ := leg if'
-      exact m.1.1.2 x y z xy wz)
+      balance [m.1.1.2])
     (fun u y _ uy => by
       obtain_dep ⟨i,x,f,ux,if',xy⟩ := (sat u y).mp uy
       obtain_dep ⟨_,_,_,_,_,m⟩ := leg if'

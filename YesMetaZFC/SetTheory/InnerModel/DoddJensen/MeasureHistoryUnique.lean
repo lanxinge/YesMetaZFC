@@ -134,7 +134,7 @@ private theorem dj_id_graph_l {k : M.Models KP} {α L Q G i f c X R : M.Domain}
     ∀ x y, Rd_entry_d x y f ↔ M.mem x X ∧ x = y := by
   have fn := (h.relation i i f c X R c X R ii ic ic sm sm).1.1
   intro x y
-  refine ⟨fun xy => ⟨fn.input_mem_of_pairMember xy, h.identity i f ii x y xy⟩, ?_⟩
+  refine ⟨fun xy => ⟨fn.input_mem_of_pairMember xy, by balance [h.identity]⟩, ?_⟩
   rintro ⟨hx, rfl⟩
   obtain_dep ⟨y, _, xy⟩ := fn.2.2 x hx
   exact (h.identity i f ii x y xy).symm ▸ xy
@@ -214,11 +214,11 @@ theorem Dj_history_d.rows_l (Z : M.Models ZF) {D₀ X₀ U₀ α L Q G K U L' Q'
     · intro hif
       rcases h.diagram.order.forward i j (h.diagram.map_bound_l hif) with rfl | hi
       · exact (diagonal f).mp hif
-      · exact (old i f hi).mp hif
+      · balance [Iff.mp, old]
     · intro gif
       rcases g.diagram.order.forward i j (g.diagram.map_bound_l gif) with rfl | hi
       · exact (diagonal f).mpr gif
-      · exact (old i f hi).mpr gif
+      · balance [Iff.mpr, old]
   let ρ : Env M 8 := ⟨fun i => [Q,G,K,U,Q',G',K',U'].get i, fun _ => α⟩
   let φ : UnarySchema 8 := {
     code := closedₛ (dj_row_eq_m .newest (.bound 1) (.bound 2) (.bound 3) (.bound 4)

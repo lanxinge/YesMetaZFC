@@ -192,8 +192,8 @@ theorem bq_external_wf_l
   constructor
   · apply Subrelation.wf (fun {a b} hab =>
       (bq_member_value_l hZF hω hκ hM hκX hBX hK ext family blueprint ind sub a b).mp hab)
-    balance [InvImage.wf, bq_realize_l]
-  · exact InvImage.wf Subtype.val actual
+    balance [InvImage.wf]
+  · balance [InvImage.wf Subtype.val]
 
 end YesMetaZFC.SetTheory.Internal
 

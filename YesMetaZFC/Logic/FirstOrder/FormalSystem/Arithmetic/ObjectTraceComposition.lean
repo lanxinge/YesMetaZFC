@@ -42,7 +42,7 @@ theorem checked_monotone (rules : List ObjectHorn.Rule) (localCondition : Formul
   change ((ObjectHorn.step rules).body.satisfies (templateEnv (.cons row (.cons left .nil))) ∧
     (localCondition (.fvar .here)).satisfies (templateEnv (.cons row (.cons left .nil)))) at hRow
   change _ ∧ _
-  refine ⟨horn_monotone rules hSubset row hRow.1, ?_⟩
+  refine ⟨by balance [horn_monotone, hRow.1] , ?_⟩
   exact (unary_satisfies localCondition _ _).mpr
     ((unary_satisfies localCondition (templateEnv (.cons row (.cons left .nil)))
       (.fvar .here)).mp hRow.2)

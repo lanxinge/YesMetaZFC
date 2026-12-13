@@ -513,8 +513,8 @@ theorem equinumerous_nestedFunctionSpace
     bound := Fin.cases product <| Fin.cases base Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.uncurryFunctionValue 𝒞) env
+  refine_balance [exists_setBijectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.uncurryFunctionValue]
   · intro input hInput
     have hInputFunction := (hSourceSpace input).mp hInput
     let inputEnv : Env ℳ 1 := {
@@ -557,8 +557,7 @@ theorem equinumerous_nestedFunctionSpace
           have hInnerFunctionMem :=
             hInputFunction.output_mem_of_pairMember hFirstOuter
           have hInnerFunction := (hInnerSpace firstInner).mp hInnerFunctionMem
-          exact hInnerFunction.1.2 firstLeft first second
-            hFirstInner hSecondInner) (by
+          balance [hInnerFunction.1.2]) (by
           intro _ output _ hValue
           rw [Definitional.Project.Formula.denote_uncurriedFunctionValue_iff 𝕀]
             at hValue
@@ -589,8 +588,8 @@ theorem equinumerous_nestedFunctionSpace
               rightValue, hRightValue, hCode⟩,
           leftValue, rightValue, innerFunction,
           hCode, hOuterPair, hInnerPair⟩
-    exact ⟨output, (Definitional.Project.Formula.denote_uncurryFunctionValue_iff
-        𝕀 hZF.1 env input output).mpr hUncurrying⟩
+    exact ⟨output, by
+      balance [Iff.mpr, Definitional.Project.Formula.denote_uncurryFunctionValue_iff, hZF.1]⟩
   · intro input _ first second hFirst hSecond
     rw [Definitional.Project.Formula.denote_uncurryFunctionValue_iff 𝕀 hZF.1]
       at hFirst hSecond
@@ -752,13 +751,12 @@ theorem equinumerous_nestedFunctionSpace
                   ⟨secondProduct, hSecondCode, hSecondPair⟩
                 have hProductEq := 𝕀.unique hFirstCode hSecondCode
                 subst secondProduct
-                exact hOutputFunction.1.2 firstProduct firstValue secondValue
-                  hFirstPair hSecondPair) (by
+                balance [hOutputFunction.1.2]) (by
                 intro _ value _ hValue
                 rw [Definitional.Project.Formula.denote_functionSectionValue_iff 𝕀]
                   at hValue
                 rcases hValue with ⟨_, _, hPair⟩
-                exact hOutputFunction.output_mem_of_pairMember hPair) with
+                balance [hOutputFunction.output_mem_of_pairMember]) with
             ⟨sectionFunction, hSectionFunction, hSectionPairs⟩
           have hSection :
               ℳ.IsFunctionSection 𝕀
@@ -776,8 +774,8 @@ theorem equinumerous_nestedFunctionSpace
               have hLeftEq := (𝕀.injective hCode hSelectedCode).1
               subst selectedLeft
               exact ⟨hSelectedLeft, productValue, hCode, hPair⟩
-          exact ⟨sectionFunction, (Definitional.Project.Formula.denote_functionSection_iff
-              𝕀 hZF.1 sectionEnv rightValue sectionFunction).mpr hSection⟩) (by
+          exact ⟨sectionFunction, by
+            balance [Iff.mpr, Definitional.Project.Formula.denote_functionSection_iff, hZF.1]⟩) (by
           intro rightValue _ firstSection secondSection hFirst hSecond
           rw [Definitional.Project.Formula.denote_functionSection_iff 𝕀 hZF.1]
             at hFirst hSecond
@@ -788,7 +786,7 @@ theorem equinumerous_nestedFunctionSpace
           intro _ sectionFunction _ hValue
           rw [Definitional.Project.Formula.denote_functionSection_iff 𝕀 hZF.1]
             at hValue
-          exact (hInnerSpace sectionFunction).mpr hValue.1) with
+          balance [Iff.mpr, hInnerSpace, hValue.1]) with
       ⟨input, hInputFunction, hInputPairs⟩
     have hInputMem := (hSourceSpace input).mpr hInputFunction
     have hUncurrying :
@@ -820,8 +818,8 @@ theorem equinumerous_nestedFunctionSpace
           ⟨selectedProduct, hSelectedCode, hOutputPair⟩
         have hProductEq := 𝕀.unique hCode hSelectedCode
         simpa [hProductEq] using! hOutputPair
-    exact ⟨input, hInputMem, (Definitional.Project.Formula.denote_uncurryFunctionValue_iff
-        𝕀 hZF.1 env input output).mpr hUncurrying⟩
+    exact ⟨input, hInputMem, by
+      balance [Iff.mpr, Definitional.Project.Formula.denote_uncurryFunctionValue_iff, hZF.1]⟩
 /--
 取值于笛卡尔积的函数集与两个坐标函数集的笛卡尔积等势。
 -/
@@ -841,8 +839,8 @@ theorem equinumerous_functionSpaceIntoProduct
       Fin.cases left <| Fin.cases right Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.splitFunctionCodomainValue 𝒞) env
+  refine_balance [exists_setBijectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.splitFunctionCodomainValue]
   · intro input hInput
     have hInputFunction := (hSourceSpace input).mp hInput
     let inputEnv : Env ℳ 1 := {
@@ -968,7 +966,7 @@ theorem equinumerous_functionSpaceIntoProduct
       rw [hFirstRight.2 argument value, hSecondRight.2 argument value]
     subst secondLeft
     subst secondRight
-    exact 𝕀.unique hFirstCode hSecondCode
+    balance [𝕀.unique]
   · intro input output _ hValue
     rw [Definitional.Project.Formula.denote_splitFunctionCodomainValue_iff 𝕀 hZF.1]
       at hValue
@@ -1096,7 +1094,7 @@ theorem equinumerous_functionSpaceIntoProduct
               hFirstRight hSecondRight
           subst secondLeft
           subst secondRight
-          exact 𝕀.unique hFirstCode hSecondCode) (by
+          balance [𝕀.unique]) (by
           intro _ productValue _ hValue
           rw [Definitional.Project.Formula.denote_combineFunctionCoordinatesValue_iff 𝕀]
             at hValue
@@ -1190,8 +1188,8 @@ theorem equinumerous_functionSpaceOverUnion
     bound := Fin.cases left <| Fin.cases right Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.splitFunctionDomainValue 𝒞) env
+  refine_balance [exists_setBijectionFromTo_of_denote,
+    Definitional.Project.BinarySchema.splitFunctionDomainValue]
   · intro input hInput
     have hInputFunction := (hSourceSpace input).mp hInput
     rcases exists_restriction hZF 𝕀 input left with
@@ -1219,7 +1217,7 @@ theorem equinumerous_functionSpaceOverUnion
       hFirstRight.eq hZF.1 hSecondRight
     subst secondLeft
     subst secondRight
-    exact 𝕀.unique hFirstCode hSecondCode
+    balance [𝕀.unique]
   · intro input output hInput hValue
     rw [Definitional.Project.Formula.denote_splitFunctionDomainValue_iff 𝕀]
       at hValue
@@ -1236,8 +1234,8 @@ theorem equinumerous_functionSpaceOverUnion
         fun value hValue =>
           (hSourceUnion value).mpr <| Or.inr hValue
     exact (hTargetProduct output).mpr
-      ⟨leftFunction, (hLeftSpace leftFunction).mpr hLeftFunction,
-        rightFunction, (hRightSpace rightFunction).mpr hRightFunction,
+      ⟨leftFunction, by balance [Iff.mpr, hLeftSpace] ,
+        rightFunction, by balance [Iff.mpr, hRightSpace] ,
         hOutputCode⟩
   · intro first second output hFirstMem hSecondMem hFirst hSecond
     rw [Definitional.Project.Formula.denote_splitFunctionDomainValue_iff 𝕀]
@@ -1419,7 +1417,7 @@ theorem equinumerous_functionSpaceIntoEmpty_of_nonempty
     rcases hSourceNonempty with ⟨input, hInput⟩
     rcases hSetFunction.2.2 input hInput with
       ⟨output, hOutput, _⟩
-    exact hTargetEmpty output hOutput
+    balance [hTargetEmpty]
   have hEq : space = target := by
     apply hZF.1.eq_of_same_members
     intro member

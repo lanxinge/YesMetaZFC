@@ -338,16 +338,13 @@ theorem object_sequence_code_trace_body_delta0
     object_sequence_code_pointwise_condition sequence trace code
   let traceCode : SetFormula bound free :=
     code ≐ₘ godel_pairₘ(trace ·ₘ domₘ(sequence), domₘ(sequence))
-  have hDomain : Formula.IsDelta0 set_levy_bound traceDomain :=
-    Formula.IsDelta0.equal (domₘ(trace)) (Sₘ(domₘ(sequence)))
+  have hDomain : Formula.IsDelta0 set_levy_bound traceDomain := by balance [Formula.IsDelta0.equal]
   have hBound : Formula.IsDelta0 set_levy_bound traceBound :=
     object_sequence_trace_code_bound_delta0 trace code
-  have hZero : Formula.IsDelta0 set_levy_bound traceZero := by balance [Formula.IsDelta0.equal, trace]
+  have hZero : Formula.IsDelta0 set_levy_bound traceZero := by balance [Formula.IsDelta0.equal]
   have hPointwise : Formula.IsDelta0 set_levy_bound pointwise := by
     balance [object_sequence_code_pointwise_condition_delta0]
-  have hCode : Formula.IsDelta0 set_levy_bound traceCode :=
-    Formula.IsDelta0.equal code
-      (godel_pairₘ(trace ·ₘ domₘ(sequence), domₘ(sequence)))
+  have hCode : Formula.IsDelta0 set_levy_bound traceCode := by balance [Formula.IsDelta0.equal]
   simpa [object_sequence_code_trace_body, traceDomain, traceBound,
     traceZero, pointwise, traceCode] using
     Formula.IsDelta0.conj
@@ -381,14 +378,8 @@ theorem object_sequence_code_condition_delta0
   let prefixFormula : SetFormula bound free :=
     (((sequence ∈ₘ seq_spaceₘ(source)) ∧ₘ (code ∈ₘ ωₘ)) ∧ₘ
       sequence_domain_code_bound sequence code)
-  have hPrefix : Formula.IsDelta0 set_levy_bound prefixFormula :=
-    Formula.IsDelta0.conj
-      (Formula.IsDelta0.conj
-        (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-          RelationSymbol.membership 𝒂ₘ(sequence, seq_spaceₘ(source)))
-        (Formula.IsDelta0.rel (ℬ := set_levy_bound)
-          RelationSymbol.membership 𝒂ₘ(code, ωₘ)))
-      (object_sequence_domain_code_bound_delta0 sequence code)
+  have hPrefix : Formula.IsDelta0 set_levy_bound prefixFormula := by
+    balance [Formula.IsDelta0.conj, Formula.IsDelta0.rel, RelationSymbol.membership]
   have hTrace := object_sequence_code_trace_condition_delta0 sequence code
   simpa [object_sequence_code_condition, prefixFormula] using
     Formula.IsDelta0.conj hPrefix hTrace

@@ -37,7 +37,7 @@ theorem image_ordinal_reflect_l (hEN : Extensional N) {α} (hα : N.IsOrdinal (e
     obtain_dep ⟨y, hy, hm⟩ := hα.wellOrder.least (e X) (by
       intro y hy
       obtain ⟨a, ha, rfl⟩ := (he X y).mp hy
-      exact mem.mpr (hX a ha)) ⟨e x, mem.mpr hx⟩
+      balance [mem.mpr, hX]) ⟨e x, mem.mpr hx⟩
     obtain ⟨a, ha, rfl⟩ := (he X y).mp hy
     exact ⟨a, ha, fun b hb => (hm (e b) (mem.mpr hb)).elim (fun h => Or.inl (eq h)) (fun h => Or.inr (mem.mp h))⟩
 
@@ -55,7 +55,7 @@ theorem image_cofinal_subset_l (hEM : Extensional M)
     exact ⟨e z, mem.mpr hz, mem.mpr hxz⟩
   · intro y hy
     obtain ⟨x, hx, rfl⟩ := (he A y).mp hy
-    exact mem.mpr (hA.2.1 x hx)
+    balance [mem.mpr, hA.2.1]
   · intro y
     constructor
     · intro hy
@@ -248,7 +248,7 @@ theorem extension_wellFounded_l (wf : WellFounded M.mem) : WellFounded (E).mem :
   refine ⟨fun x => ?_⟩
   obtain ⟨ν,rν⟩ := ZF.rk_exists_l J ZE x
   obtain ⟨a,_,rfl⟩ := old rν.ordinal
-  exact accessible a x rν
+  balance [accessible]
 
 omit hb e hv he hi in
 /-- 一次取得实际地嵌入及全部序数的覆盖性。 -/
@@ -257,7 +257,7 @@ theorem check_map_ordinals_l {b} (hb : U b) : ∃ e : M.Domain → (E).Domain,
     (∀ a y, y ∈ e a ↔ ∃ x, M.mem x a ∧ e x = y) ∧ Function.Injective e ∧
     ∀ x, (E).IsOrdinal x ↔ ∃ α, M.IsOrdinal α ∧ e α = x := by
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF hU hb
-  refine ⟨e, hv, he, hi, fun x => ⟨no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi, ?_⟩⟩
+  refine ⟨e, hv, he, hi, fun x => ⟨by balance [no_new_ordinals_l, (hU.proper b hb).1] , ?_⟩⟩
   rintro ⟨α, hα, rfl⟩
   balance [image_ordinal_l, hZF.1, internal_foundation_l]
 

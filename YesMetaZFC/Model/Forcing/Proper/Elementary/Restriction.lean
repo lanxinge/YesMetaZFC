@@ -42,11 +42,11 @@ theorem smem_restriction_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretati
     · intro hg v hv
       let v' : L.Domain := ⟨v, hH A.val A.property v hv⟩
       obtain_dep ⟨i, s, his⟩ := hg v' ((smem_member_l I hM hT v' A).mpr hv)
-      exact ⟨i.val, s.val, (smem_kpair_l I hM hT hH v' i s).mp his⟩
+      exact ⟨i.val, s.val, by balance [Iff.mp, smem_kpair_l]⟩
     · intro hg v hv
       obtain_dep ⟨i, s, his⟩ := hg v.val ((smem_member_l I hM hT v A).mp hv)
       have ht := trans_kpair_l hH v.property his
-      exact ⟨⟨i, ht.1⟩, ⟨s, ht.2⟩, (smem_kpair_l I hM hT hH v _ _).mpr his⟩
+      exact ⟨⟨i, ht.1⟩, ⟨s, ht.2⟩, by balance [Iff.mpr, smem_kpair_l]⟩
   · constructor
     · intro hh i s
       constructor
@@ -55,7 +55,7 @@ theorem smem_restriction_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretati
         let i' : L.Domain := ⟨i, ht.1⟩
         let s' : L.Domain := ⟨s, ht.2⟩
         have h := (hh i' s').mp ((smem_entry_l I hM hT hH i' s' A).mpr his)
-        exact ⟨(smem_member_l I hM hT i' S).mp h.1, (smem_entry_l I hM hT hH i' s' R).mp h.2⟩
+        exact ⟨(smem_member_l I hM hT i' S).mp h.1, by balance [Iff.mp, smem_entry_l, h.2]⟩
       · rintro ⟨hi, his⟩
         have ht := trans_entry_l hH R.property his
         let i' : L.Domain := ⟨i, ht.1⟩

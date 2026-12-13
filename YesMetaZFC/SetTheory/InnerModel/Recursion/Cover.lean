@@ -76,7 +76,7 @@ theorem rc_matrix_anchor_sat_l (hE : Extensional M) {n d} (φ : S1_binary n) (ρ
       ∃ A F, Rc_cert_d φ ⟨fun i => (e i).eval ρ, fun _ => o.eval ρ⟩ A F (T.eval ρ) ∧
         M.mem (x.eval ρ) A ∧ Rd_entry_d (x.eval ρ) (y.eval ρ) F := by
   rw [S1_binary.matrix_anchor_l (rc_value_s φ) ρ e x y T o]
-  exact rc_matrix_sat_l hE φ ⟨fun i => (e i).eval ρ, fun _ => o.eval ρ⟩ (x.eval ρ) (y.eval ρ) (T.eval ρ)
+  balance [rc_matrix_sat_l]
 
 theorem rc_value_sat_l (hE : Extensional M) {n} (φ : S1_binary n) (ρ : Env M n) (x y : M.Domain) :
     (rc_value_s φ).schema.denote ρ x y ↔ Rc_value_d φ ρ x y := by

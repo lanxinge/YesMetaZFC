@@ -153,6 +153,6 @@ theorem Tg_iteration_d.archive_transport_l
   have graph := (common.common.layer_image_l (ZF.modelsKP hZF) source.model.2.1 target.ext
     numbers state.request.numbers trans low).2
   exact_pack ⟨ni'.val,xi'.val,(graph i ni'.val).mpr ⟨n,point,in'⟩,in',ix',
-    (rf_val_native_l I target.model.2.1 ey ni' xi' sn').mpr moved⟩
+    by balance [Iff.mpr, rf_val_native_l, target.model.2.1]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

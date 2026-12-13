@@ -166,8 +166,8 @@ theorem fp_first_coherent_l {ω η κ o n W P R Q T J U b : M.Domain}
   obtain_dep ⟨L,Lmap,Ledges⟩ := fp_first_replace_l Z hw empty hn succ first.stage (Or.inl product) OP OJ
     small joint map ha.1 pair₀ pair₀ hsP cut₀ noTail
   let G := Pull_generic_d M L F
-  have g : Generic_d M P R P G := reg_generic_l OP OJ Z Lmap.toReg_map_d gen
-    (Lmap.toReg_map_d.dense_hit_l Z OJ gen ha.2 Lmap.dense)
+  have g : Generic_d M P R P G := by
+    balance [reg_generic_l, Lmap.toReg_map_d.dense_hit_l, ha.2, Lmap.dense, Lmap.toReg_map_d, Z]
   obtain_dep ⟨f,fval,fmem,fi,fo,fg⟩ := Lmap.toReg_map_d.dense_ground_values_l Z OP OJ Lmap.functional gen ha.2 Lmap.dense
   refine_pack ⟨G,g,f,fmem,fi,fo,fg,?_⟩
   intro m C S t hm pos stage
@@ -244,7 +244,7 @@ theorem fp_first_coherent_l {ω η κ o n W P R Q T J U b : M.Domain}
     obtain_dep ⟨τ,nt,vτ⟩ := value_name_l x
     obtain ⟨σ,ns⟩ := nmap_exists_l M Z L τ
     have n' := (nmap_restriction_l Z restrict nt).mp ns
-    exact qval_unique_l (iv _ _ (ev x τ σ vτ n')) (fval _ _ _ (lv x τ vτ) ns)
+    balance [qval_unique_l, iv, ev, fval, lv]
   refine_pack ⟨D,V,short,OD,h,k,e,em,ei,eo,ec,fun x y => ?_⟩
   have lhs : (∃ τ, Qval_d M C S C H τ x ∧ Qval_d M P R P G τ y) ↔ l x = y := by
     exact ⟨fun ⟨τ,vτ,vy⟩ => qval_unique_l (lv x τ vτ) vy,fun eq => by

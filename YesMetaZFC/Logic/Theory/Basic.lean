@@ -111,8 +111,8 @@ theorem finitely_axiomatized_union
   constructor
   · intro h
     cases h with
-    | inl h => exact List.mem_append_left right ((hLeft sentence).mp h)
-    | inr h => exact List.mem_append_right left ((hRight sentence).mp h)
+    | inl h => balance [List.mem_append_left, Iff.mp, hLeft]
+    | inr h => balance [List.mem_append_right, Iff.mp, hRight]
   · intro h
     have split_mem : ∀ (xs : List (Sentence σ)),
         sentence ∈ xs ++ right → sentence ∈ xs ∨ sentence ∈ right := by

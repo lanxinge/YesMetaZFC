@@ -47,7 +47,7 @@ theorem oc_filtration_bound_l (Z : M.Models ZF) {κ X F Y μ}
   have mr := (rr m).mpr ⟨l,(qr l m).mpr ⟨ld,x,lx,xm⟩⟩
   have mi := (bound m mr).elim (fun e => e.symm ▸ ji) ((ko.mem ik).transitive j ji m)
   obtain ⟨B,mb,xb⟩ := (sat x m).mp (gr x m ((g'r x m).mp xm)).2.2
-  exact fil.2.2.2.1 m i B A mi mb ia x xb
+  balance [fil.2.2.2.1]
 
 private set_predicate Oc_filtration_step_d / oc_filtration_step_m (Y F G i j) in M using I :=
   ⟪∃ A B A' B',

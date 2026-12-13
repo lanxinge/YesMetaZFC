@@ -53,12 +53,12 @@ theorem kq_pair_table_l {ω : M.Domain} (hw : M.IsOmega ω) :
       obtain_dep ⟨a,b,pab,ab⟩ := (sat p k).mp h
       obtain_dep ⟨c,d,pcd,cd⟩ := (sat p k').mp h'
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pcd
-      exact oc_pair_unique_l I Z ab cd)
+      balance [oc_pair_unique_l])
     (fun p k hp h => by
       obtain_dep ⟨a,b,pab,ab⟩ := (sat p k).mp h
       obtain_dep ⟨c,hc,d,hd,pcd⟩ := (prod p).mp hp
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pab pcd
-      exact oc_pair_natural_l I Z hw hc hd ab)
+      balance [oc_pair_natural_l])
   refine ⟨L,J,prod,fn,fun a b k => ⟨?_,?_⟩⟩
   · rintro ⟨p,pl,pab,pk⟩
     obtain_dep ⟨c,hc,d,hd,pcd⟩ := (prod p).mp pl

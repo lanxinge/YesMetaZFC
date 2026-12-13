@@ -31,7 +31,7 @@ theorem ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).
     obtain_dep ⟨r,ir,v,tuple,quad⟩ := (graph i s).mp hs
     obtain_dep ⟨w,tuple',_,_,stage⟩ := run.columns_l hZF.1 model trans ir
     have eq : w = v := rt_tuple_inj_l tuple' tuple
-    exact_pack ⟨r,v,ir,tuple,quad,eq ▸ stage,run.histories i r v ir tuple⟩
+    exact_pack ⟨r,v,ir,tuple,quad,eq ▸ stage,by balance [run.histories]⟩
   have trace {i r : M.Domain} {v : Fin 26 → M.Domain} (ir : Rd_entry_d i r F) (tuple : Rt_tuple_d v r) :
       Wi_at_d H i (v 22) (v 23) (v 24) (v 25) := by
     obtain_dep ⟨s,quad⟩ := rd_quad_exists_l (ZF.modelsKP hZF) (v 22) (v 23) (v 24) (v 25)
@@ -48,7 +48,7 @@ theorem ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.1).
     obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := ps.unique_l quad
     obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := pt.unique_l quad'
     balance [run.keep_l, hZF.1]
-  refine ⟨D,H,⟨hf,?_,wi_chain_past_l hZF hΩ hf quads adjacent⟩,
+  refine ⟨D,H,⟨hf,?_,by balance [wi_chain_past_l]⟩,
     fun _ _ _ ir tuple => trace ir tuple⟩
   intro i s hs
   obtain_dep ⟨_,v,_,_,quad,stage,state⟩ := read hs

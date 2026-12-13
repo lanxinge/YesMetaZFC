@@ -62,7 +62,7 @@ theorem ea_rank_agree_l {ω L K X R K' Y S V W : M.Domain}
     intro x hx
     obtain_dep ⟨_, B, _, _, _, hB, _, _, _, hxB, _⟩ := cover x hx
     balance [target.transitive]
-  apply vr_cross_l hZF source.transitive target.transitive hV hW rank rank' inside
+  refine_balance [vr_cross_l, source.transitive, target.transitive]
   intro A hA t ht sub
   obtain_dep ⟨μ, B, f, hμ, hB, hBY, hf, hfY, trans, hAB, bf⟩ := cover A hA
   obtain_dep ⟨g, bg, inverse⟩ := ZF.exists_inverseBijectionWithPairs hZF I bf
@@ -173,11 +173,11 @@ private theorem er_enumeration_l {ω L K X R W : M.Domain}
       obtain_dep ⟨β, m, f, hβ, hm, hfc, hβf, hmx⟩ := covered x hx
       obtain_dep ⟨s, sf, sz, so⟩ := ep_two_values_l hZF hzo
         ((ht z).mpr (Or.inl ho.predecessor_mem)) ht.predecessor_mem hβ hm
-      have hs := ((source.finite_l (ZF.modelsKP hZF)) s).mpr ⟨t, htω, fn0_function_l (ZF.modelsKP hZF) sf⟩
+      have hs := ((source.finite_l (ZF.modelsKP hZF)) s).mpr ⟨t, htω, by balance [fn0_function_l]⟩
       obtain_dep ⟨i, hi, hsi⟩ := qi.1.2.2 s hs
       exact ⟨i, hi, (decode x i).mpr ⟨β, hβ, m, hm, f, hfc, s, hs, hβf, sz, so, hmx, hsi⟩⟩)
   have inj : M.IsSetInjectionFromTo I e W L := by
-    refine ⟨fn0_function_l (ZF.modelsKP hZF) ef, fun x y i hxi hyi => ?_⟩
+    refine ⟨by balance [fn0_function_l] , fun x y i hxi hyi => ?_⟩
     obtain_dep ⟨β, _, m, _, f, _, s, hs, hβf, sz, so, hmx, hsi⟩ := (decode x i).mp (es x i hxi)
     obtain_dep ⟨β', _, m', _, f', _, s', _, hβf', sz', so', hmy, hsi'⟩ := (decode y i).mp (es y i hyi)
     have eq := qi.2 s' s i hsi' hsi
@@ -190,7 +190,7 @@ private theorem er_enumeration_l {ω L K X R W : M.Domain}
     have eq := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 β f' f hβf' hβf
     subst f'
     obtain_dep ⟨_, _, _, _, _, bij⟩ := (read β f).mp (select β f hβf)
-    exact bij.1.1.1.2 m x y hmx hmy
+    balance [bij.1.1.1.2 m]
   let equal : BinarySchema 0 := { code := closedₛ Formula.extensionalEq (.bound 1) .newest }
   let ε : Env M 0 := ⟨Fin.elim0, fun _ => L⟩
   have eqs a b : equal.denote ε a b ↔ a = b := readₛ Formula.satisfies_extensionalEq_iff_eq hZF.1 ..

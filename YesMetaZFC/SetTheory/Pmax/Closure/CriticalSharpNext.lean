@@ -62,7 +62,7 @@ theorem cl_real_next_l {ω Ω x B S κ : M.Domain} (hw : M.IsOmega ω) (acc : Ac
     obtain_dep ⟨c,cK,bc⟩ := jf.2.2 b bκ
     have oc := ok.mem (club.1.1 c cK)
     have cΩ := (hΩ.2 c oc).mpr (budget b c ω bl bc infω ((hΩ.2 b bl.1).mp bΩ))
-    exact hΩ.1.transitive c cΩ a (inc.2 i (jf.input_mem_of_pairMember ia) b bκ ib a c ia bc)
+    balance [hΩ.1.transitive, (inc.2 i (jf.input_mem_of_pairMember ia) b bκ ib a c ia bc)]
   obtain_dep ⟨a,aK,Ωa⟩ := jf.2.2 Ω Ωκ
   obtain_dep ⟨r,A,hr,hA,un⟩ := normal.2.2 Ω Ωκ a ⟨regΩ.isLimitOrdinal,Ωa⟩
   have aΩ : M.MemberSubset a Ω := by
@@ -70,7 +70,7 @@ theorem cl_real_next_l {ω Ω x B S κ : M.Domain} (hw : M.IsOmega ω) (acc : Ac
     obtain_dep ⟨b,bA,yb⟩ := (un y).mp ya
     obtain_dep ⟨i,ib⟩ := (hA b).mp bA
     obtain ⟨iΩ,ij⟩ := (hr.2 i b).mp ib
-    exact hΩ.1.transitive b (small i b iΩ ij) y yb
+    balance [hΩ.1.transitive, small]
   have fix : a = Ω := by
     rcases (ok.mem (club.1.1 a aK)).trichotomy Z.1 hΩ.1 (KP.difference_exists_d kp)
         (KP.intersection_exists_d kp a Ω) with eq | lt | gt
@@ -113,7 +113,7 @@ theorem cl_real_next_l {ω Ω x B S κ : M.Domain} (hw : M.IsOmega ω) (acc : Ac
     · intro x xΩ h
       have acc : Oc_acc_d K x := ⟨h.1.imp (fun t ht => ⟨ht.1,((c t).mp ht.2).1⟩),
         fun t ht => (h.2 t ht).imp fun y hy => ⟨hy.1,hy.2.1,((c y).mp hy.2.2).1⟩⟩
-      exact (c x).mpr ⟨club.1.2 x (ok.transitive Ω Ωκ x xΩ) acc,xΩ⟩
+      exact (c x).mpr ⟨by balance [club.1.2, ok.transitive] ,xΩ⟩
     · intro y hy
       obtain_dep ⟨b,bA,yb⟩ := (un y).mp (fix.symm ▸ hy)
       obtain_dep ⟨i,ib⟩ := (hA b).mp bA

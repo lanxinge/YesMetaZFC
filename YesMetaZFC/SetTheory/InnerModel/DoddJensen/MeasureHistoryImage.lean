@@ -89,7 +89,7 @@ theorem Dj_history_d.image_l {D X U α L Q G K V : M.Domain} (h : Dj_history_d k
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
   have pull {i a Y W c R : N.Domain} (s : Dj_at_d (e Q) (e K) (e V) i a Y W c R) := dj_at_pull_l k l e ei full s
   have linear i j hi hj := h.linear i hi j hj
-  refine ⟨it_rel_diagram_image_l k l e ei full h.diagram linear,
+  refine ⟨by balance [it_rel_diagram_image_l, h.diagram] ,
     (fun i hi j hj => (dj_linear_order_image_l k l e ei full h.diagram.order linear).2 i j hi hj),
     KP.kp_function_image_l k l e ei full h.index_function, kp_domain_image_l k l e ei full h.index_domain,
     KP.kp_function_image_l k l e ei full h.measure_function, kp_domain_image_l k l e ei full h.measure_domain,
@@ -98,12 +98,12 @@ theorem Dj_history_d.image_l {D X U α L Q G K V : M.Domain} (h : Dj_history_d k
     obtain_dep ⟨i₀, a₀, Y₀, W₀, c₀, R₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
     obtain_dep ⟨stage, P, pr⟩ := h.stages i₀ a₀ Y₀ W₀ c₀ R₀ t
     obtain_dep ⟨β, ob, val⟩ := stage.level
-    exact ⟨(dj_stage_image_iff_l k l e ei full ob val).mp stage, e P, dj_stage_model_image_l k l e ei full pr⟩
+    exact ⟨by balance [Iff.mp, dj_stage_image_iff_l] , e P, by balance [dj_stage_model_image_l]⟩
   · intro i j f a b ij ia jb
     obtain_dep ⟨i₀, j₀, f₀, t, rfl, rfl, rfl⟩ := it_map_pull_l k l e ei full ij
     obtain_dep ⟨_, a₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full ia
     obtain_dep ⟨_, b₀, _, _, rfl⟩ := image_entry_pull_l k l.1 e ei full jb
-    exact read.mp (h.critical i₀ j₀ f₀ a₀ b₀ t (read.mpr ia) (read.mpr jb))
+    balance [read.mp, h.critical, read.mpr]
   · intro i a Y W c R zero s
     obtain_dep ⟨i₀, a₀, Y₀, W₀, c₀, R₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull s
     obtain ⟨hd, hx, hu⟩ := h.root i₀ a₀ Y₀ W₀ c₀ R₀ (fun x hx => zero (e x) (mem.mpr hx)) t
@@ -113,12 +113,12 @@ theorem Dj_history_d.image_l {D X U α L Q G K V : M.Domain} (h : Dj_history_d k
     obtain_dep ⟨j₀, b₀, Y₁, W₁, d₀, S₀, t₀, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull t
     obtain_dep ⟨f, hG, step⟩ := h.successor i₀ j₀ a₀ Y₀ W₀ c₀ R₀ b₀ Y₁ W₁ d₀ S₀
       ((image_successor_iff_l k l.1 e ei full).mpr ij) s₀ t₀
-    exact ⟨e f, map.mp hG, step.image_l k l e ei full⟩
+    exact ⟨e f, map.mp hG, by balance [step.image_l]⟩
   · intro j b Y W d S lim st
     obtain_dep ⟨j₀, b₀, Y₀, W₀, d₀, S₀, t, rfl, rfl, rfl, rfl, rfl, rfl⟩ := pull st
     obtain_dep ⟨L₀, Q₀, G₀, A₀, U₀, P₀, pre, step, leg⟩ := h.limit j₀ b₀ Y₀ W₀ d₀ S₀
       ((KP.kp_limit_image_l k l e ei full).mpr lim) t
-    refine ⟨e L₀, e Q₀, e G₀, e A₀, e U₀, e P₀, dj_prefix_image_l k l e ei full pre,
+    refine ⟨e L₀, e Q₀, e G₀, e A₀, e U₀, e P₀, by balance [dj_prefix_image_l] ,
       step.image_l k l e ei full, fun i f => ⟨?_, ?_⟩⟩
     · intro fi
       obtain_dep ⟨i₀, f₀, fi₀, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full fi
@@ -137,8 +137,8 @@ theorem Dj_history_stop_d.image_l {α L Q G K V : M.Domain} (h : Dj_history_stop
     exact .inl ⟨e i, e a, e X, e U, e c, e R, (image_successor_iff_l k l.1 e ei full).mp suc,
       ⟨read.mp at'.1, read.mp at'.2.1, read.mp at'.2.2.1,
         (smdl0_iff_l l).mpr (image_smdl_l e ei full k l ((smdl0_iff_l k).mp at'.2.2.2))⟩,
-      bad.image_l k l e ei full⟩
-  · exact .inr ⟨(KP.kp_limit_image_l k l e ei full).mp lim, bad.image_l k l e ei full⟩
+      by balance [bad.image_l]⟩
+  · exact .inr ⟨by balance [Iff.mp, KP.kp_limit_image_l] , by balance [bad.image_l]⟩
 
 omit k l in
 theorem Dj_iterable_d.reflect_l (Z : M.Models ZF) (W : N.Models ZF) {D X U : M.Domain}

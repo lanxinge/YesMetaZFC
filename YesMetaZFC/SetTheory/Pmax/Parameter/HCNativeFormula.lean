@@ -75,8 +75,8 @@ theorem Kh_form_m.native_sat_l {D c R : M.Domain} (sm : Smem_d I c D R) (tr : M.
   | falsum => exact Formula.satisfies_falsum_iff ..
   | equal i j =>
     exact (Formula.satisfies_extensionalEq_iff_eq ext ρ ..).trans ⟨congrArg Subtype.val,Subtype.ext⟩
-  | member i j => balance [mem, v]
-  | holds i => exact mem ρ (v i) A
+  | member i j => balance [mem]
+  | holds i => balance [mem]
   | neg _ ih => exact (Formula.satisfies_neg_iff ..).trans (not_congr (ih ρ v ω A))
   | conj _ _ ih jh => exact (Formula.satisfies_conj_iff ..).trans (and_congr (ih ρ v ω A) (jh ρ v ω A))
   | existsE ψ ih =>

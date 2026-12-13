@@ -73,7 +73,7 @@ private theorem ja_order_cut_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep 
     obtain_dep ⟨aθ,U,R,uC,ord⟩ := (cut a).mp ad
     obtain_dep ⟨V,T,old⟩ := ja_order_value_exists_l K s b
     exact (cut b).mpr ⟨oθ.transitive a aθ b ba,V,T,
-      trC U uC V (ja_order_mem_l K wf seed tr wo kind (oθ.mem aθ) ba old ord),old⟩
+      by balance [trC, ja_order_mem_l, oθ.mem] ,old⟩
   have od := KP.ordinal_of_transitive_l kp td (fun a ad => oθ.mem ((cut a).mp ad).1)
   have nl : ∃ a, M.mem a D := by
     obtain_dep ⟨x,xc⟩ := ne
@@ -121,7 +121,7 @@ private theorem ja_order_hull_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep
     obtain_dep ⟨c,oc,sb⟩ := KP.ordinal_successor_l kp ob
     obtain_dep ⟨W,L,w⟩ := ja_order_value_exists_l K s c
     have succ := ja_order_successor_l K wf seed tr wo kind ob sb v w
-    exact_pack ⟨c,W,L,oc,w,rw_successor_carrier_closed_l kp closed vC (ja_order_coherence_l K wf seed tr wo kind b ob v).1 succ,succ⟩
+    exact_pack ⟨c,W,L,oc,w,by balance [rw_successor_carrier_closed_l, And.left, ja_order_coherence_l] ,succ⟩
   have cmp {b c V T W L} (ob : M.IsOrdinal b) (oc : M.IsOrdinal c)
       (v : Ja_order_value_d s b V T) (w : Ja_order_value_d s c W L) : M.MemberSubset V W ∨ M.MemberSubset W V := by
     rcases KP.ordinal_trichotomy_l kp ob oc with eq | bc | cb
@@ -174,7 +174,7 @@ theorem ja_level_order_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_
     · obtain_dep ⟨U,u⟩ := ja_value_exists_l S K b
       obtain_dep ⟨d,R,od,r⟩ := (ih b ab.predecessor_mem ob u).1
       have step := ja_successor_l S K ob ab u level
-      exact ⟨ja_order_hull_l K wf sep seed tr wo kind od r step,fun _ => (jh_step_spec_l K step).1⟩
+      exact ⟨by balance [ja_order_hull_l] ,fun _ => (jh_step_spec_l K step).1⟩
     · have trC := ja_transitive_l S K tr level
       have exists_stage x (xc : M.mem x C) : ∃ b U, M.mem b a ∧ (∃ j, M.mem j b) ∧ Ja_value_d S b U ∧ M.mem x U := by
         obtain_dep ⟨b,ba,U,u,xU⟩ := (ja_limit_l S K lim level x).mp xc
@@ -202,10 +202,10 @@ theorem ja_level_order_l (K : M.Models KPi) (wf : WellFounded M.mem) (sep : Sep_
         exact (ja_limit_l S K lim level t).mpr ⟨l,la,A,ar,tA⟩
       obtain_dep ⟨i,ia⟩ := lim.2.1
       obtain_dep ⟨V,v⟩ := ja_value_exists_l S K i
-      refine ⟨ja_order_cut_l K wf sep seed tr wo kind trC ⟨V,ja_mem_l S K ia v level⟩ ?_,fun _ => closed⟩
+      refine ⟨ja_order_cut_l K wf sep seed tr wo kind trC ⟨V,by balance [ja_mem_l]⟩ ?_,fun _ => closed⟩
       intro x xc
       obtain_dep ⟨b,ba,U,u,xU⟩ := (ja_limit_l S K lim level x).mp xc
       obtain_dep ⟨d,R,od,r⟩ := (ih b ba (oa.mem ba) u).1
-      exact_pack ⟨d,od,U,R,ja_mem_l S K ba u level,xU,r⟩
+      exact_pack ⟨d,od,U,R,by balance [ja_mem_l] ,xU,r⟩
 
 end YesMetaZFC.SetTheory.InnerModel.Relative

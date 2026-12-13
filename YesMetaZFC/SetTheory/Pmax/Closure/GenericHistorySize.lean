@@ -180,6 +180,6 @@ theorem Co_generic_root_d.history_certificate_l {ω Ω z p : M.Domain} {j : M.Do
     refine Fin.cases (cols 5) (Fin.cases (cols 6) (Fin.cases (cols 7) (Fin.cases (cols 9) ?_)))
     exact Fin.cases (rd_entry_transitive_l trC (cols 9) jJ).2
       (Fin.cases (lift _ (tc.1 _ xB _ aX)) (Fin.cases (rd_entry_transitive_l trC (cols 9) root.parameter).2 (fun i => Fin.elim0 i)))
-  exact_pack ⟨r,cl_h_tuple_limit_l Z ow lim wμ layer pack slots,v,pack,cert,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,ku⟩
+  exact_pack ⟨r,by balance [cl_h_tuple_limit_l] ,v,pack,cert,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,ku⟩
 
 end YesMetaZFC.SetTheory.Pmax

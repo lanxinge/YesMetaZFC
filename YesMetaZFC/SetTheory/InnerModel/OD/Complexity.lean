@@ -37,7 +37,7 @@ theorem od_rank_sound_l (hZF : M.Models ZF) {a X q x : M.Domain}
   refine od_of_unique_l hZF φ ρ (Fin.cases h.1 (fun _ => v_ordinal_l I hX)) (fun y => (sat y).trans ?_)
   refine ⟨fun ⟨Y, hy, hym, ht⟩ => ?_, fun he => he.symm ▸ ⟨X, hX, h.2.2.1, (h.2.2.2 x h.2.2.1).mpr rfl⟩⟩
   have eq := ZF.v_unique_l I hZF hy hX; subst Y
-  exact (h.2.2.2 y hym).mp ht
+  balance [Iff.mp, h.2.2.2]
 
 theorem od_rank_complete_l (hZF : M.Models ZF) {x : M.Domain} (h : Od_d x) :
     ∃ a X q, V_d (kp_pair_l (ZF.modelsKP hZF)) a X ∧ Od_rank_d X q x := by

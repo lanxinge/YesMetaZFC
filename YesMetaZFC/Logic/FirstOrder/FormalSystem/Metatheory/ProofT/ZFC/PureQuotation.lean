@@ -123,7 +123,7 @@ theorem specialize_code_m {free : SetContext}
 /-- 真正的自编码恒等式：右侧编码的就是最终生成的纯公式。 -/
 theorem self_code_m {free : SetContext}
     (body : Formula ℒ (pureContext_m [SetSort.set]) (pureContext_m free)) :
-    code_m (bound := []) (free := free) (specialize_m body (code_m body)) = diagonalValue_m (code_m body) :=
-  specialize_code_m body (code_m body)
+    code_m (bound := []) (free := free) (specialize_m body (code_m body)) = diagonalValue_m (code_m body) := by
+  balance [specialize_code_m]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureQuotation

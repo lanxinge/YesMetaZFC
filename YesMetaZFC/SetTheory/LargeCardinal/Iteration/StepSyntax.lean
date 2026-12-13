@@ -79,7 +79,7 @@ theorem it_move_push_l {E ξ p : M.Domain} (hf : M.IsSetFunction I E)
       · exact ⟨r, hr, (he r).mpr (Or.inr ((hb r).mpr rfl))⟩
   refine ⟨E', ⟨fun s hs => ?_, fun i x y hx hy => ?_⟩, read⟩
   · rcases (he s).mp hs with hs | hs
-    · exact hf.1 s hs
+    · balance [hf.1]
     · exact ⟨ξ, p, ((hb s).mp hs).symm ▸ hr⟩
   · rcases (read i x).mp hx with hx | ⟨rfl, rfl⟩
     · rcases (read i y).mp hy with hy | ⟨rfl, _⟩
@@ -226,8 +226,7 @@ theorem it_diagram_pull_l {ω B R b K U S u J C V π T Q G T' Q' G' : M.Domain}
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I ma mx
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I md my
     obtain_dep ⟨g, hg, hfg⟩ := edge hf
-    exact ep_set_map_pull_l hZF source target mb mu hj ma ma' md md' hXX hPP hYY hWW hfg
-      (diagram.elementary i j g a' X' P' d' Y' W' hg ha' hd' ma' md')
+    balance [ep_set_map_pull_l, (diagram.elementary i j g a' X' P' d' Y' W' hg ha' hd' ma' md')]
   · intro i f hf x y hxy
     obtain_dep ⟨g, hg, hfg⟩ := edge hf
     obtain_dep ⟨x', _, hx⟩ := hj.1.1.2.2 x (value hf hxy).1

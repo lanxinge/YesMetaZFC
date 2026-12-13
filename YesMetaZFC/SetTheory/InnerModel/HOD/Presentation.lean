@@ -73,7 +73,7 @@ theorem ob_code_graph_l {A T} (hT : Ob_d A T) (h : ∀ y, M.mem y T → Ob_d A y
   have eqn q y : Rd_entry_d q y F ↔ M.mem q C ∧ Ob_eval_d I q A y :=
     (entry q y).trans (and_congr_right fun _ => hs q y)
   refine_pack ⟨κ, C, F, hκ, fun q hq => ((hC q).mp hq).1, oa_bracket_l.mp hCo,
-    fn0_of_function_l (ZF.modelsKP hZF) hf, eqn, ?_⟩
+    by balance [fn0_of_function_l] , eqn, ?_⟩
   intro y hy
   obtain_dep ⟨q, hqκ, hq⟩ := cover y hy
   exact ⟨q, (eqn q y).mpr ⟨(hC q).mpr ⟨hqκ, y, hy, hq⟩, hq⟩⟩

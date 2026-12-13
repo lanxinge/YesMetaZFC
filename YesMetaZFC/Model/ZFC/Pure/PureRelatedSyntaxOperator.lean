@@ -69,7 +69,7 @@ theorem replace_correct (hℳ : Theory.Models ℳ theory) {bound free : SortCont
     (args : Arguments S bound free (S.relDomain symbol)) :
     (replace state symbol args).satisfies env ↔ relations hℳ (state.eval env) symbol (args.eval env) := by
   revert symbol
-  refine atom_m selected env (replace state) (relations hℳ (state.eval env)) ?_ ?_ ?_
+  refine_balance [atom_m selected]
   · rfl
   · rfl
   · refine ⟨?_, ?_, ?_⟩ <;> intro args
@@ -112,7 +112,7 @@ theorem condition_mono (hℳ : Theory.Models ℳ theory) {first second : Carrier
     (hSubset : ∀ element, membership ℳ element first → membership ℳ element second)
     (kind : Kind) (symbols depth length code : Carrier ℳ) :
     Condition hℳ first kind symbols depth length code → Condition hℳ second kind symbols depth length code := by
-  apply positive_m selected (relations hℳ first) (relations hℳ second) ?_ ?_ _ _ (condition_positive kind)
+  refine_balance [positive_m, relations, condition_positive]
   · rfl
   · exact ⟨fun _ => hSubset _, fun _ => hSubset _, fun _ => hSubset _⟩
 
@@ -146,7 +146,7 @@ theorem branch_correct (hℳ : Theory.Models ℳ theory) (kind : Kind) (symbols 
     rw [tuple_eval hℳ]
     rfl
   · apply (PredicateExpansion.expand_correct replace (relations hℳ) (replace_correct hℳ) _ _ _).trans
-    exact PredicateExpansion.evaluate_applyTemplate (relations hℳ state) _ _ _
+    balance [PredicateExpansion.evaluate_applyTemplate]
 
 theorem body_correct (hℳ : Theory.Models ℳ theory) (symbols state output : Carrier ℳ) :
     body.satisfies (templateEnv (.cons output (.cons state (.cons symbols .nil)))) ↔ Step hℳ symbols state output := by
@@ -170,7 +170,7 @@ theorem body_mono (hℳ : Theory.Models ℳ theory) (symbols first second : Carr
     PureLeastFixedPoint.Holds body (.cons symbols .nil) first output → PureLeastFixedPoint.Holds body (.cons symbols .nil) second output := by
   intro hOutput
   obtain_dep ⟨kind,depth,length,code,hEqual,hCondition⟩ := (body_correct hℳ symbols first output).mp hOutput
-  exact (body_correct hℳ symbols second output).mpr ⟨kind,depth,length,code,hEqual,condition_mono hℳ hSubset kind symbols depth length code hCondition⟩
+  exact (body_correct hℳ symbols second output).mpr ⟨kind,depth,length,code,hEqual,by balance [condition_mono]⟩
 
 theorem condition_bounded (hℳ : Theory.Models ℳ theory) {state : Carrier ℳ} (kind : Kind) {symbols depth length code : Carrier ℳ}
     (hCondition : Condition hℳ state kind symbols depth length code) :

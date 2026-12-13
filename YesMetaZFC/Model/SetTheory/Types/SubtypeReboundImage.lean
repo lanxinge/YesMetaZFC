@@ -93,7 +93,7 @@ theorem Smap_d.type_full_l {ω θ X R Y S c d j n U U' D D' : M.Domain}
     ⟨fun ⟨a, ha, b, hb, cp⟩ => ⟨a, b, ha, hb, cp⟩, fun ⟨a, b, ha, hb, cp⟩ => ⟨a, ha, b, hb, cp⟩⟩) p).trans
     ⟨fun ⟨a, b, ha, hb, cp⟩ => ⟨a, ha, b, hb, cp⟩, fun ⟨a, ha, b, hb, cp⟩ => ⟨a, b, ha, hb, cp⟩⟩
   exact_pack ⟨N, E, N', E', names, seq, prod, hN, hE, names'.mp names,
-    hj.sequences_l hZF hω trans hY hm hn theory hωX hN hE seq, product⟩
+    by balance [hj.sequences_l hZF] , product⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -163,8 +163,8 @@ theorem Smap_d.subtype_rebound_l {ω θ X R Y S c d j n b a z U D t U' D' t' η 
   obtain_dep ⟨C, col, cq⟩ := code'.column_l hZF.1 names'
   obtain_dep ⟨C', col', cq'⟩ := query.column_l hZF.1 names'
   have truth := image κ code'.constants.2.2.2.2.1 ξ hξU τ code'.constants.2.2.2.1 m hmm w code'.constants.1
-    ⟨hκ, hξ, hτ, hτκ, hτξ⟩ C ((seq' C).mpr ⟨b, prog.length, fn0_function_l (ZF.modelsKP hZF) col.1⟩) col
-    C' ((seq' C').mpr ⟨b, prog.length, fn0_function_l (ZF.modelsKP hZF) col'.1⟩) col' q (sub q hq) q' hq' cq cq'
+    ⟨hκ, hξ, hτ, hτκ, hτξ⟩ C ((seq' C).mpr ⟨b, prog.length, by balance [fn0_function_l, col.1]⟩) col
+    C' ((seq' C').mpr ⟨b, prog.length, by balance [fn0_function_l, col'.1]⟩) col' q (sub q hq) q' hq' cq cq'
   exact ⟨hτξ, nm, q', query, truth.mp hq⟩
 
 end YesMetaZFC.SetTheory.Internal

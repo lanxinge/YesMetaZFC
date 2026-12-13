@@ -31,7 +31,7 @@ theorem ssep_relation_l {c X R E F n r i f D A : M.Domain} (hX : M.TransitiveSet
       exact ⟨(mem x D hx hD).mp hd, hs⟩
     · rintro ⟨hd, hs⟩
       have hx := hX D hD x hd
-      exact (mem x A hx hA).mp ((h x hx).mpr ⟨(mem x D hx hD).mpr hd, hs⟩)
+      balance [Iff.mp, mem, ((h x hx).mpr ⟨(mem x D hx hD).mpr hd, hs⟩)]
   · exact fun h x hx => (mem x A hx hA).trans ((h x).trans (and_congr (mem x D hx hD).symm Iff.rfl))
 
 theorem ssep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
@@ -48,7 +48,7 @@ theorem ssep_agree_l (hZF : M.Models ZF) {ω X R E F n r i f g b D A}
       ((hE v).mpr (hv.function_l I ((hE f).mp hf) hi (hD x hx))) ((hE w).mpr hwE)
       (ha.update_l I hv hw)).mp ht⟩
   exact forall_congr' fun x => iff_congr Iff.rfl (and_congr_right fun hx =>
-    ⟨transfer hf hg ha x hx, transfer hg hf (ha.symm_l I) x hx⟩)
+    ⟨transfer hf hg ha x hx, by balance [transfer, ha.symm_l]⟩)
 
 /-- 检查指定 A 的分离方程；A、D 是赋值中的参数。 -/
 theorem sfm_sep_test_l (hZF : M.Models ZF) {ω n F r i s t} (hω : M.IsOmega ω)

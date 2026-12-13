@@ -48,7 +48,7 @@ theorem proper_countable_cover_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d I
     readₛ old_cover_sat_l I hZFC.1 (δ.push q) _ _ _ _ _ _ _ _ _
   obtain_dep ⟨q, hq, A, s, hAX, ha, hs, h⟩ := generic_pick_l hZF hU ⟨8, φ, δ, hφ⟩ hr
     (proper_cover_dense_l O hZFC hω hPr (hU.proper b hb).1 ⟨hr'.1, hr'.2, hrb⟩ hu hw hi)
-  exact ⟨A, hAX, ha, cover_value_l O hZF hU hq h ht (hv X u hu) (hv A s hs)⟩
+  exact ⟨A, hAX, ha, by balance [cover_value_l, hv]⟩
 
 /-- 扩张中的每个新可数子集，均包含于地模型自己的某个可数子集。 -/
 theorem proper_set_cover_l {ω b X} (hω : M.IsOmega ω) (hPr : Proper_d I ω B R z) (hb : U b)

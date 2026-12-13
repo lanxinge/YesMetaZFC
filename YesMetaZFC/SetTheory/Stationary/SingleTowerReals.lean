@@ -96,7 +96,7 @@ theorem ct_reals_l
       obtain ⟨m,mn,rfl⟩ := (ef n b).mp bn
       obtain_dep ⟨v,im⟩ := ft_image_total_l Z order generic m
       have hm := hw.transitive (ZF.modelsKP Z) n hn m mn
-      exact py ▸ (pf p x).mpr ⟨v,(ft_image_member_l Z order generic ne im ip).mpr mn,
+      exact py ▸ (pf p x).mpr ⟨v,by balance [Iff.mpr, ft_image_member_l] ,
         (row m hm v im x).mp bx⟩
   have transω : (E).TransitiveSet (e ω) := by
     intro a ha b hb
@@ -122,7 +122,7 @@ theorem ct_reals_l
       refine ⟨g,fn,?_⟩
       have fy : Fn0_d (e ω) (e ω) (π g) := by
         rw [← omega]
-        exact (fe_fn_image_l ZN.1 ZE.1 π pi pf u u g).mp fn
+        balance [Iff.mp, fe_fn_image_l, ZN.1, ZE.1]
       apply fy.ext_l ZE.1 hy
       intro n hn
       obtain ⟨a,ha,rfl⟩ := (ef ω n).mp hn
@@ -135,16 +135,16 @@ theorem ct_reals_l
         (rd_entry0_sat_l ZN.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
           ((delta0_image_l π pi pf (rd_entry0_delta_l ..) ρ).trans (rd_entry0_sat_l ZE.1 _ _ _ _))
       have rowN := readE.mpr (by simpa only [fixed a p ha ip,fixed c s hc js] using ab)
-      exact ⟨e c,ab,(read a c p s ha hc ip js).mp rowN⟩
+      exact ⟨e c,ab,by balance [Iff.mp, read]⟩
     · rintro ⟨g,fn,rfl⟩
       rw [← omega]
-      exact (fe_fn_image_l ZN.1 ZE.1 π pi pf u u g).mp fn
+      balance [Iff.mp, fe_fn_image_l, ZN.1, ZE.1]
   obtain_dep ⟨B,b⟩ := ZF.exists_functionSpace ZN (kp_pair_l (ZF.modelsKP ZN)) u u
   obtain_dep ⟨C,c⟩ := ZF.exists_functionSpace ZE (kp_pair_l (ZF.modelsKP ZE)) (e ω) (e ω)
   refine_pack ⟨π,pi,pf,copies,u,iu,ωN,omega,fixed,reals,B,C,b,c,ZE.1.eq_of_same_members _ _ ?_⟩
   intro x
   exact (pf B x).trans ((exists_congr fun g => and_congr_left fun _ =>
-    (b g).trans ⟨fn0_of_function_l (ZF.modelsKP ZN),fn0_function_l (ZF.modelsKP ZN)⟩).trans
+    (b g).trans ⟨by balance [fn0_of_function_l] ,by balance [fn0_function_l]⟩).trans
     ((reals x).symm.trans ⟨fun h => (c x).mpr (fn0_function_l (ZF.modelsKP ZE) h),
       fun h => fn0_of_function_l (ZF.modelsKP ZE) ((c x).mp h)⟩))
 

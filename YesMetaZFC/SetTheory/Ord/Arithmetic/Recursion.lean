@@ -55,7 +55,7 @@ theorem eq {ℳ : Structure.{u}} (hExt : Extensional ℳ)
     left = right := by
   rcases hLeft with ⟨leftZero, hLeftEmpty, hLeftSuccessor⟩
   rcases hRight with ⟨rightZero, hRightEmpty, hRightSuccessor⟩
-  have hZeroEq : leftZero = rightZero := hExt.eq_of_empty_l hLeftEmpty hRightEmpty
+  have hZeroEq : leftZero = rightZero := by balance [hExt.eq_of_empty_l]
   subst rightZero
   balance [SuccessorOf.eq]
 end IsOrdinalOne
@@ -86,7 +86,7 @@ theorem not_successorLength {ℳ : Structure.{u}}
       hSuccessorSequence
   subst length
   have hPredecessor : ℳ.mem predecessor zero := hLength.predecessor_mem
-  exact hEmpty predecessor hPredecessor
+  balance [hEmpty]
 /-- 零长度序列不可能同时具有非零极限长度。 -/
 theorem not_limitLength {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
@@ -103,7 +103,7 @@ theorem not_limitLength {ℳ : Structure.{u}}
       hLimitSequence
   subst length
   rcases hLimitOrdinal.2.1 with ⟨value, hValue⟩
-  exact hEmpty value hValue
+  balance [hEmpty]
 end IsZeroLengthSequence
 namespace IsSuccessorLengthSequenceWithLast
 /-- 同一函数序列的后继长度末值唯一。 -/
@@ -129,9 +129,7 @@ theorem last_eq {ℳ : Structure.{u}}
     SuccessorOf.predecessor_eq hExt hFirstOrdinal
       hFirstLength hSecondLength
   subst secondPredecessor
-  exact
-    hFirstSequence.2.1.2 firstPredecessor first second
-      hFirstValue hSecondValue
+  balance [hFirstSequence.2.1.2]
 /-- 后继长度序列不可能同时具有非零极限长度。 -/
 theorem not_limitLength {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
@@ -155,8 +153,7 @@ theorem not_limitLength {ℳ : Structure.{u}}
     ⟨larger, hLargerMember, hPredecessorLarger⟩
   rcases (hLength larger).mp hLargerMember with
     hLargerPredecessor | hSame
-  · have hSelf : ℳ.mem predecessor predecessor := by balance [hPredecessorOrdinal.transitive]
-    balance [hPredecessorOrdinal.wellOrder.linear.irrefl]
+  · balance [hPredecessorOrdinal.wellOrder.linear.irrefl, hPredecessorOrdinal.transitive]
   · have hEq :=
       hExt.eq_of_same_members larger predecessor hSame
     subst larger
@@ -208,7 +205,7 @@ theorem range_iff_recursionValue {ℳ : Structure.{u}}
     have hIndex : ℳ.mem index length := (hSequence.1.2.2 index).mpr ⟨value, hValue⟩
     exact
       ⟨index, hIndex,
-        hSequence.recursionValue_of_pairMember hIndex hValue⟩
+        by balance [hSequence.recursionValue_of_pairMember]⟩
   · rintro ⟨index, hIndex, hValue⟩
     rcases (hSequence.1.2.2 index).mp hIndex with
       ⟨selected, hSelected⟩
@@ -248,7 +245,7 @@ theorem limit_range {ℳ : Structure.{u}}
     ⟨_, _, _, range, hRange, hUnion⟩
   exact
     ⟨range,
-      hSequence.range_iff_recursionValue hRange hUnique,
+      by balance [hSequence.range_iff_recursionValue] ,
       hUnion⟩
 end IsRecursionValue
 end Structure
@@ -303,44 +300,28 @@ theorem successor_isOrdinal {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP
       · intro value hValue hSelf
         rcases (hSuccessor value).mp hValue with
           hValuePredecessor | hSame
-        · exact
-            hPredecessor.wellOrder.linear.irrefl
-              value hValuePredecessor hSelf
+        · balance [hPredecessor.wellOrder.linear.irrefl]
         · have hEq :=
             hKP.1.eq_of_same_members value predecessor hSame
           subst value
-          exact
-            hPredecessor.wellOrder.linear.irrefl
-              predecessor hSelf hSelf
+          balance [hPredecessor.wellOrder.linear.irrefl]
       · intro left _ middle _ right hRight hLeftMiddle hMiddleRight
         rcases (hSuccessor right).mp hRight with
           hRightPredecessor | hSame
         · have hMiddlePredecessor :=
             hPredecessor.transitive right hRightPredecessor
               middle hMiddleRight
-          have hLeftPredecessor :=
-            hPredecessor.transitive middle hMiddlePredecessor
-              left hLeftMiddle
-          exact
-            hPredecessor.wellOrder.linear.trans
-              left hLeftPredecessor
-              middle hMiddlePredecessor
-              right hRightPredecessor
-              hLeftMiddle hMiddleRight
+          balance [hPredecessor.wellOrder.linear.trans, hPredecessor.transitive]
         · have hEq :=
             hKP.1.eq_of_same_members right predecessor hSame
           subst right
-          exact
-            hPredecessor.transitive middle hMiddleRight
-              left hLeftMiddle
+          balance [hPredecessor.transitive]
       · intro left hLeft right hRight
         rcases (hSuccessor left).mp hLeft with
           hLeftPredecessor | hLeftSame
         · rcases (hSuccessor right).mp hRight with
             hRightPredecessor | hRightSame
-          · exact
-              hPredecessor.wellOrder.linear.compare
-                left hLeftPredecessor right hRightPredecessor
+          · balance [hPredecessor.wellOrder.linear.compare]
           · have hEq :=
               hKP.1.eq_of_same_members right predecessor
                 hRightSame
@@ -433,7 +414,7 @@ theorem exists_range_of_setFunction {ℳ : Structure.{u}} (hZF : ℳ.Models SetT
             env input second →
           first = second := by
     intro input _ first second hFirst hSecond
-    apply hFunction.2 input first second
+    refine_balance [hFunction.2 input]
     · have := (Definitional.Project.BinarySchema.denote_setCoded_iff
           𝕀 env input first).mp hFirst
       simpa [env] using this
@@ -499,7 +480,7 @@ theorem zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
     refine ⟨initial, Or.inl ⟨hZeroLength, hInitial⟩, ?_⟩
     intro other hOther
     rcases hOther with hOther | hOther | hOther
-    · exact hInitialUnique other hOther.2
+    · balance [hInitialUnique, hOther.2]
     · rcases hOther with ⟨previous, hPrevious, _⟩
       exact False.elim <|
         hZeroLength.not_successorLength hZF.1 hPrevious
@@ -529,7 +510,7 @@ theorem zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
       have hPreviousEq :=
         hOtherLength.last_eq hZF.1 hSuccessorLength
       subst otherPrevious
-      exact hOutputUnique other hOtherOutput
+      balance [hOutputUnique]
     · exact False.elim <|
         hSuccessorLength.not_limitLength hZF.1 hOther
   · rcases exists_range_of_setFunction hZF 𝕀
@@ -549,7 +530,7 @@ theorem zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences
     · rcases hOther with ⟨previous, hPrevious, _⟩
       exact False.elim <|
         hPrevious.not_limitLength hZF.1 hLimitLength
-    · exact hOther.union_eq hZF.1 hLimitLength
+    · balance [hOther.union_eq hZF.1]
 /-- 固定左参数的序数加法递归步在所有超限序列上全定义且单值。 -/
 theorem ordinalAdditionStep_isClassFunctionOnTransfiniteSequences
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -650,12 +631,12 @@ theorem ordinalMultiplicationStep_isClassFunctionOnTransfiniteSequences
     intro other hOther
     rcases hOther with hOther | hOther
     · exact False.elim <| hOther.1 hLeft
-    · exact hUnique other hOther.2
+    · balance [hUnique, hOther.2]
   · intro sequence _
     refine ⟨zero, Or.inl ⟨hLeft, hZero⟩, ?_⟩
     intro other hOther
     rcases hOther with hOther | hOther
-    · exact hZF.1.eq_of_empty_l hOther.2 hZero
+    · balance [hZF.1.eq_of_empty_l hOther.2]
     · exact False.elim <| hLeft hOther.1
 /--
 乘法递归算子的 schema 解释在所有超限序列上全定义且单值。
@@ -823,7 +804,7 @@ theorem ordinalAddition_zero_iff
     have hLeftOutput :
         ℳ.IsOrdinalAdditionStep 𝕀 left sequence left :=
       Or.inl ⟨hZeroLength, rfl⟩
-    exact (hUnique value hOutput).trans (hUnique left hLeftOutput).symm
+    balance [Eq.trans, hUnique, (hUnique left hLeftOutput).symm]
   constructor
   · exact value_eq
   · intro hEq
@@ -865,7 +846,7 @@ theorem ordinalMultiplication_zero_iff
         left (Structure.IsOrdinal.of_no_members hZero) with
       ⟨selected, hSelected, _⟩
     have hSelectedEmpty := value_empty hSelected
-    have hSelectedEq : selected = product := hZF.1.eq_of_empty_l hSelectedEmpty hProduct
+    have hSelectedEq : selected = product := by balance [hZF.1.eq_of_empty_l]
     simpa [hSelectedEq] using hSelected
 /-- 幂的零步方程：序数底数的零次幂是序数一。 -/
 theorem ordinalExponentiation_zero_iff
@@ -961,7 +942,7 @@ theorem ordinalAddition_successor_iff
     rcases ordinalAddition_existsUnique hZF 𝕀 left
         hPredecessor with
       ⟨_, _, hPreviousUnique⟩
-    have hPreviousEq : selectedPrevious = previous := (hPreviousUnique selectedPrevious hSelectedPrevious).trans (hPreviousUnique previous hPrevious).symm
+    have hPreviousEq : selectedPrevious = previous := by balance [Eq.trans, hPreviousUnique, (hPreviousUnique previous hPrevious).symm]
     subst selectedPrevious
     have hSelectedEq :=
       Structure.SuccessorOf.eq hZF.1 hSelectedSum hSum
@@ -1032,12 +1013,12 @@ theorem ordinalMultiplication_successor_iff
     rcases ordinalMultiplication_existsUnique hZF 𝕀
         left hPredecessor with
       ⟨_, _, hPreviousUnique⟩
-    have hPreviousEq : selectedPrevious = previous := (hPreviousUnique selectedPrevious hSelectedPrevious).trans (hPreviousUnique previous hPrevious).symm
+    have hPreviousEq : selectedPrevious = previous := by balance [Eq.trans, hPreviousUnique, (hPreviousUnique previous hPrevious).symm]
     subst selectedPrevious
     rcases ordinalAddition_existsUnique hZF 𝕀
         previous hLeft with
       ⟨_, _, hProductUnique⟩
-    have hSelectedEq : selected = product := (hProductUnique selected hSelectedProduct).trans (hProductUnique product hProduct).symm
+    have hSelectedEq : selected = product := by balance [Eq.trans, hProductUnique, (hProductUnique product hProduct).symm]
     simpa [hSelectedEq] using hSelected
 /--
 幂的后继步方程：
@@ -1103,12 +1084,12 @@ theorem ordinalExponentiation_successor_iff
     rcases ordinalExponentiation_existsUnique hZF 𝕀
         hBase hPredecessor with
       ⟨_, _, hPreviousUnique⟩
-    have hPreviousEq : selectedPrevious = previous := (hPreviousUnique selectedPrevious hSelectedPrevious).trans (hPreviousUnique previous hPrevious).symm
+    have hPreviousEq : selectedPrevious = previous := by balance [Eq.trans, hPreviousUnique, (hPreviousUnique previous hPrevious).symm]
     subst selectedPrevious
     rcases ordinalMultiplication_existsUnique hZF 𝕀
         previous hBase with
       ⟨_, _, hPowerUnique⟩
-    have hSelectedEq : selected = power := (hPowerUnique selected hSelectedPower).trans (hPowerUnique power hPower).symm
+    have hSelectedEq : selected = power := by balance [Eq.trans, hPowerUnique, (hPowerUnique power hPower).symm]
     simpa [hSelectedEq] using hSelected
 /--
 加法的极限步方程：极限处的值是所有此前加法值组成之集合的并。
@@ -1152,7 +1133,7 @@ theorem ordinalAddition_limit_iff
           at hSecond
       rcases ordinalAddition_existsUnique hZF 𝕀 left (Structure.IsOrdinal.mem hLimit.1 hIndex) with
         ⟨_, _, hUnique⟩
-      exact (hUnique first hFirst).trans (hUnique second hSecond).symm
+      balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
   constructor
   · exact characterize
   · rintro ⟨range, hRange, hUnion⟩
@@ -1161,7 +1142,7 @@ theorem ordinalAddition_limit_iff
       ⟨selected, hSelected, _⟩
     rcases characterize hSelected with
       ⟨selectedRange, hSelectedRange, hSelectedUnion⟩
-    have hRangeEq : range = selectedRange := hZF.1.eq_of_spec_l hRange hSelectedRange
+    have hRangeEq : range = selectedRange := by balance [hZF.1.eq_of_spec_l]
     subst selectedRange
     have hValueEq :=
       Structure.IsUnionOf.eq hZF.1 hUnion hSelectedUnion
@@ -1213,7 +1194,7 @@ theorem ordinalMultiplication_limit_iff
       rcases ordinalMultiplication_existsUnique hZF
           𝕀 left (Structure.IsOrdinal.mem hLimit.1 hIndex) with
         ⟨_, _, hUnique⟩
-      exact (hUnique first hFirst).trans (hUnique second hSecond).symm
+      balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
   constructor
   · exact characterize
   · rintro ⟨range, hRange, hUnion⟩
@@ -1222,7 +1203,7 @@ theorem ordinalMultiplication_limit_iff
       ⟨selected, hSelected, _⟩
     rcases characterize hSelected with
       ⟨selectedRange, hSelectedRange, hSelectedUnion⟩
-    have hRangeEq : range = selectedRange := hZF.1.eq_of_spec_l hRange hSelectedRange
+    have hRangeEq : range = selectedRange := by balance [hZF.1.eq_of_spec_l]
     subst selectedRange
     have hValueEq :=
       Structure.IsUnionOf.eq hZF.1 hUnion hSelectedUnion
@@ -1272,7 +1253,7 @@ theorem ordinalExponentiation_limit_iff
       rcases ordinalExponentiation_existsUnique hZF
           𝕀 hBase (Structure.IsOrdinal.mem hLimit.1 hIndex) with
         ⟨_, _, hUnique⟩
-      exact (hUnique first hFirst).trans (hUnique second hSecond).symm
+      balance [Eq.trans, hUnique, (hUnique second hSecond).symm]
   constructor
   · exact characterize
   · rintro ⟨range, hRange, hUnion⟩
@@ -1281,7 +1262,7 @@ theorem ordinalExponentiation_limit_iff
       ⟨selected, hSelected, _⟩
     rcases characterize hSelected with
       ⟨selectedRange, hSelectedRange, hSelectedUnion⟩
-    have hRangeEq : range = selectedRange := hZF.1.eq_of_spec_l hRange hSelectedRange
+    have hRangeEq : range = selectedRange := by balance [hZF.1.eq_of_spec_l]
     subst selectedRange
     have hValueEq :=
       Structure.IsUnionOf.eq hZF.1 hUnion hSelectedUnion

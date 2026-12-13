@@ -344,7 +344,7 @@ theorem Td_rules_d.aux_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L G
   have ei := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fh).2.1
   have succ : M.SuccessorOf j i := ej ▸ ei ▸ d.length_successor
   exact_pack ⟨a, t, j, ha, value, ⟨m, k, d⟩, hj, succ,
-    fn0_of_function_l (ZF.modelsKP hZF) ft, next,
+    by balance [fn0_of_function_l] , next,
     tg_division_next_l hZF oc div rules.one succ (oc.transitive p.b rules.three.predecessor_mem p.a rules.two.predecessor_mem),
     aux, i, div, ei ▸ d.last_value⟩
 
@@ -409,7 +409,7 @@ theorem Td_rules_d.start_l (hZF : M.Models ZF) {p : Tg_params_d M.Domain} {X F L
     ((oc.mem rules.three.predecessor_mem).transitive p.a rules.two.predecessor_mem p.e rules.one.predecessor_mem)
   have div : M.IsOrdinalDivision I p.e p.c p.e p.e :=
     ⟨rules.omega.members_areOrdinals (ZF.modelsKP hZF) p.e he, ec, p.e,
-      (ZF.ordinalMultiplication_zero_iff hZF I oc rules.empty).mpr rules.empty,
+      by balance [Iff.mpr, ZF.ordinalMultiplication_zero_iff, rules.empty] ,
       (ZF.ordinalAddition_zero_iff hZF I rules.empty).mpr rfl⟩
   have fe : Fn0_d p.e X p.e := ⟨fun x hx => (rules.empty x hx).elim,
     fun x hx => (rules.empty x hx).elim, fun x hx => (rules.empty x hx).elim⟩
@@ -449,7 +449,7 @@ theorem td_start_control_l (hZF : M.Models ZF) {d} (ρ : Env M d) (p : Tg_params
     Formula.satisfies_isOrdinalDivision_iff (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
     tg_event_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,td_move_sat_l hZF.1,
     Definitional.Term.eval_weaken]
-  exact rules.start_l hZF control
+  balance [rules.start_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

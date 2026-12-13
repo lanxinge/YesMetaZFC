@@ -63,7 +63,7 @@ theorem Ee_constraint_d.realize_l (hKP : M.Models KP) {ω κ L X R a f b g c E H
   obtain_dep ⟨t, ht⟩ := cp0_exists_l hKP hp hsfn.1
   obtain_dep ⟨x, _, y, _, hsx, hsy, hxy⟩ := point s hs
   have ev : Ec_eval_d ω κ L H K c s := ⟨l, u, hlu, hu, hsfn⟩
-  exact_pack ⟨r, t, x, y, ec_eval_comp_l hKP hh hk hc hq hqa hr ev, ec_eval_comp_l hKP hh hk hc hp hpb ht ev,
+  exact_pack ⟨r, t, x, y, by balance [ec_eval_comp_l] , by balance [ec_eval_comp_l] ,
     (hf.2.2 s r hsfn.1 hr x).mp hsx, (hg.2.2 s t hsfn.1 ht y).mp hsy, hxy⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -179,7 +179,7 @@ theorem ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V : M
   obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω κ
   have hN := fn0_of_function_l (ZF.modelsKP hZF) hn
   have hNL := hN.mono_target_l (fun a ha => (hL₀ a).mpr (((h.indices a).mp ha).elim
-    fun n hh => ⟨n, hh.1, fn0_function_l (ZF.modelsKP hZF) hh.2.1⟩))
+    fun n hh => ⟨n, hh.1, by balance [fn0_function_l, hh.2.1]⟩))
   let η := ((((((⟨fun _ => κ, fun _ => κ⟩ : Env M 1).push L).push X).push R).push H).push G).push N
   let test : BinarySchema 7 := {
     code := closedₛ ee_test_m (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }

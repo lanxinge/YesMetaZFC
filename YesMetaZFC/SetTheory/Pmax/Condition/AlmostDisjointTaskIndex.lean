@@ -54,7 +54,7 @@ theorem co_pair_count_l (k : L.Models KP) {t ω X U f C H η : L.Domain}
     subst c' d'
     have qe := I.unique pair pair'
     subst q'
-    exact table.1.1.2 q n m qn qm
+    balance [table.1.1.2]
   obtain_dep ⟨J,fn,edge⟩ := s1_function_l k ψ ρ η ω total unique (fun i _ n h => by
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,qn⟩ := (read i n).mp h
     exact table.1.output_mem_of_pairMember qn)
@@ -70,7 +70,7 @@ theorem co_pair_count_l (k : L.Models KP) {t ω X U f C H η : L.Domain}
   subst a' b'
   have pe := I.unique tag tag'
   subst p'
-  exact order.1.1.1.2 p i j pi pj
+  balance [order.1.1.1.2 p]
 
 /-- 传递弱源中的自然数方块带有实际的自然数单射编号。 -/
 theorem co_ad_nat_index_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_schema_d L)
@@ -87,7 +87,7 @@ theorem co_ad_nat_index_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_schema_
     have nat' := (oc_square_image_l e ei ef K k).mp nat
     have im {a b} (h : L.mem a b) := (image_member_l e ei ef).mpr h
     have code := ((nat'.codes_l Z ..).mpr ⟨e p,im pU,image_kpair_l e ef pab,
-      (image_entry_iff_l e ei ef (KP.exists_pair K) k.1 p n N).mp pn⟩).1
+      by balance [Iff.mp, image_entry_iff_l, KP.exists_pair, k.1]⟩).1
     exact (image_member_l e ei ef).mp (oc_pair_natural_l (kp_pair_l k) Z mw (im aw) (im bw) code)
   exact ⟨U,N,nat.2.1,fn0_function_l K (nat.2.2.2.1.mono_target_l nδ),ng.1.2⟩
 

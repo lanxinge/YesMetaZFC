@@ -66,8 +66,8 @@ theorem rw_append_wellorder_l (hKP : M.Models KP) {V R Y S W T : M.Domain}
   · intro x hx h
     rcases h with ⟨hv, hn | he⟩ | ⟨hn, _, he⟩
     · exact hn hv
-    · exact hr.linear.2.1.1 x hv he
-    · exact hs.linear.2.1.1 x (fresh hx hn) he
+    · balance [hr.linear.2.1.1]
+    · balance [hs.linear.2.1.1, fresh]
   · intro x hx y hy z hz h g
     by_cases hxV : M.mem x V
     · refine Or.inl ⟨hxV, ?_⟩
@@ -152,7 +152,7 @@ theorem rw_add_correct_l (hKP : M.Models KP) {k U R P V S W T}
     (hs : M.IsSetCodedWellOrder (kp_pair_l hKP) S V) (h : Rw_add_d k U R P V S W T) :
     M.IsSetCodedWellOrder (kp_pair_l hKP) T W ∧ Rw_end_d V S W T := by
   obtain_dep ⟨Y, Q, hy, hq, hw, ht⟩ := h
-  exact ⟨rw_append_wellorder_l hKP hs (rw_image_wellorder_l hKP hr hp hy hq) hw ht, rw_append_end_l hKP hw ht⟩
+  exact ⟨by balance [rw_append_wellorder_l, rw_image_wellorder_l] , rw_append_end_l hKP hw ht⟩
 
 noncomputable def Rw_fold_d (L : List Rd_sym) (U R P V S W T : M.Domain) : Prop := match L with
   | [] => W = V ∧ T = S
@@ -226,7 +226,7 @@ theorem rw_step_unique_l (hE : Extensional M) {U R V S V' S'} (h : Rw_step_d (M 
   obtain_dep ⟨P, hp, h⟩ := h
   obtain_dep ⟨Q, hq, g⟩ := g
   have he := hE.eq_of_same_members P Q (fun p => (hp p).trans (hq p).symm); subst Q
-  exact rw_fold_unique_l hE h g
+  balance [rw_fold_unique_l]
 
 theorem rw_step_carrier_l (hKP : M.Models KP) {U R V S : M.Domain} (h : Rw_step_d U R V S) : Rd_step_d U V := by
   obtain_dep ⟨P, hp, h⟩ := h
@@ -247,7 +247,7 @@ theorem rw_step_correct_l (hKP : M.Models KP) {U R V S : M.Domain}
     (hb : ∀ x y, Rd_entry_d x y R → M.mem x U ∧ M.mem y U) (h : Rw_step_d U R V S) :
     Rd_step_d U V ∧ M.IsSetCodedWellOrder (kp_pair_l hKP) S V ∧ Rw_end_d U R V S := by
   obtain_dep ⟨P, hp, hf⟩ := h
-  exact ⟨rw_step_carrier_l hKP ⟨P, hp, hf⟩, rw_fold_correct_l hKP hr hp hr hb hf⟩
+  exact ⟨rw_step_carrier_l hKP ⟨P, hp, hf⟩, by balance [rw_fold_correct_l]⟩
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Step

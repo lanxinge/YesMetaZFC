@@ -61,7 +61,7 @@ theorem ra_order_op_unique_l (K : M.Models KP) (ρ : Env M 1) (F p q : M.Domain)
   subst X'
   have e := K.1.eq_of_same_members Y Y' (fun r => (hy r).trans (hy' r).symm)
   subst Y'
-  exact rw_join_unique_l K.1 hp hq
+  balance [rw_join_unique_l K.1]
 
 set_predicate Ra_order_rec_d / ra_order_rec_m (A a p) in M :=
   ⟪binary_pred_anchor_l[(rc_value_s ra_order_op_s).schema] (constₛ(1,A), a, p, A)⟫
@@ -128,7 +128,7 @@ theorem ra_order_value_unique_l (K : M.Models KPi) {A a U R V S : M.Domain}
   obtain_dep ⟨q, hq, g⟩ := g
   have e := ra_order_rec_unique_l K hp hq
   subst q
-  exact kpair_injective_l M h g
+  balance [kpair_injective_l]
 
 theorem ra_order_value_equation_l (K : M.Models KPi) {A a U R : M.Domain} (h : Ra_order_value_d A a U R) :
     ∃ Y, Rp_union_d false Y U ∧ Rp_union_d true Y R ∧ ∀ W T,

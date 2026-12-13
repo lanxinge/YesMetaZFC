@@ -53,13 +53,13 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
     (PureTransformStage.functional hℳ) ?_ ?_
   · rfl
   · refine ⟨?_, ?_, ?_⟩ <;> intro args <;> cases args
-    · exact PureDependentSchemaSets.functional hℳ .specialization
-    · exact PureDependentSchemaSets.functional hℳ .vacuousQuantifier
-    · exact PureDependentSchemaSets.functional hℳ .equalitySubstitution
+    · balance [PureDependentSchemaSets.functional]
+    · balance [PureDependentSchemaSets.functional]
+    · balance [PureDependentSchemaSets.functional]
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
+theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 noncomputable def value (hℳ : Theory.Models ℳ theory) : Kind → Carrier ℳ
   | .specialization => (expansion hℳ).function .specializationAxiomSet .nil
@@ -82,8 +82,8 @@ theorem transform_transfer (hℳ : Theory.Models ℳ theory) {parameters : SortC
 
 theorem transform_translation {parameters : SortContext S} (body : Formula S [] parameters)
     (hCovered : formulaCovered PureTransformStage.functionCovered PureTransformStage.relationCovered body = true) :
-    openFormula interpretation body = openFormula PureTransformStage.interpretation body :=
-  prior_extension.translation body hCovered
+    openFormula interpretation body = openFormula PureTransformStage.interpretation body := by
+  balance [prior_extension.translation]
 
 /-- 本批三种模式的精确成员规格在同一个实际扩张中成立。 -/
 theorem membership_specification (hℳ : Theory.Models ℳ theory) (kind : Kind) (code : Carrier ℳ) :

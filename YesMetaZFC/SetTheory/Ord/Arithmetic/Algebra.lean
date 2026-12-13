@@ -180,9 +180,7 @@ theorem ordinalMultiplication_empty_left
               hPredecessorOrdinal hSuccessor).mp hProduct with
             ⟨previous, hPreviousValue, hProductAddition⟩
           have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-          have hProductEq : product = previous := (ordinalAddition_zero_iff
-              hZF 𝕀 hLeftEmpty).mp
-              hProductAddition
+          have hProductEq : product = previous := by balance [Iff.mp, ordinalAddition_zero_iff]
           simpa [hProductEq] using
             hPrevious predecessor hPredecessorMem
               previous hPreviousValue
@@ -196,8 +194,7 @@ theorem ordinalMultiplication_empty_left
             ⟨member, hMemberRange, hValueMember⟩
           rcases (hRange member).mp hMemberRange with
             ⟨index, hIndex, hMemberValue⟩
-          exact hPrevious index hIndex
-            member hMemberValue value hValueMember)
+          balance [hPrevious])
   intro right hRight product hProduct
   rw [hRelation] at hEmptyValues
   balance [hEmptyValues]
@@ -242,7 +239,7 @@ theorem ordinalAddition_assoc
           subst secondValue
           rcases ordinalAddition_existsUnique hZF 𝕀 (env.bound 0) hMiddle with
             ⟨_, _, hUnique⟩
-          exact (hUnique firstValue hFirstValue).trans (hUnique leftMiddleValue hLeftMiddleValue).symm
+          balance [Eq.trans, hUnique, (hUnique leftMiddleValue hLeftMiddleValue).symm]
         · rcases hSuccessor with
             ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
           rcases (ordinalAddition_successor_iff
@@ -386,7 +383,7 @@ theorem ordinalMultiplication_add
             rcases ordinalMultiplication_existsUnique hZF
                 𝕀 (env.bound 0) hMiddle with
               ⟨_, _, hUnique⟩
-            exact (hUnique firstValue hFirstValue).trans (hUnique leftMiddleValue hLeftMiddleValue).symm
+            balance [Eq.trans, hUnique, (hUnique leftMiddleValue hLeftMiddleValue).symm]
           · rcases hSuccessor with
               ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
             rcases (ordinalAddition_successor_iff
@@ -432,10 +429,7 @@ theorem ordinalMultiplication_add
                     rightPredecessor, hRightPredecessor,
                     hSecondPredecessor⟩)
             subst secondPredecessor
-            exact (ordinalAddition_assoc hZF 𝕀
-              hLeftMiddleValueOrdinal hRightPredecessorOrdinal hLeft
-              hSecondPredecessor hRightAddition
-              hSecondValue hFirstAddition).symm
+            balance [Eq.symm, ordinalAddition_assoc]
           · have hFirstOuter :=
               ordinalMultiplication_isNormalOrdinalFunction
                 hZF 𝕀 hLeft hLeftNonempty
@@ -491,7 +485,7 @@ theorem ordinalMultiplication_add
     have hRightResultEq := (ordinalAddition_zero_iff
         hZF 𝕀 hLeftRightEmpty).mp hRightResult
     subst rightResult
-    exact hZF.1.eq_of_empty_l hLeftResultEmpty hLeftMiddleEmpty
+    balance [hZF.1.eq_of_empty_l]
 /-- 序数乘法满足结合律。 -/
 theorem ordinalMultiplication_assoc
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -587,8 +581,7 @@ theorem ordinalMultiplication_assoc
               rcases ordinalAddition_existsUnique hZF 𝕀
                   firstPredecessor hLeftMiddleValueOrdinal with
                 ⟨_, _, hUnique⟩
-              have hAdditionEq : firstAddition = secondValue := (hUnique firstAddition hFirstAddition).trans (hUnique secondValue hSecondAddition).symm
-              exact hFirstValueEq.trans hAdditionEq
+              balance [hFirstValueEq.trans, Eq.trans, hUnique, (hUnique secondValue hSecondAddition).symm]
             · rcases (ordinalMultiplication_limit_iff
                   hZF 𝕀 (ordinalMultiplication_isOrdinal hZF
                     𝕀 hLeft hMiddle hLeftMiddleValue)
@@ -669,19 +662,7 @@ theorem ordinalMultiplication_assoc
       exact hZF.1.eq_of_empty_l hLeftAssociatedEmpty hRightAssociatedEmpty
   · have hLeftEmpty : ∀ value, ¬ ℳ.mem value left := by
       simpa only [not_exists] using hLeftNonempty
-    have hLeftAssociatedEmpty :=
-      ordinalMultiplication_empty_left hZF 𝕀
-        hLeftEmpty middleRight (ordinalMultiplication_isOrdinal hZF 𝕀
-          hMiddle hRight hMiddleRight)
-        leftAssociated hLeftAssociated
-    have hLeftMiddleEmpty :=
-      ordinalMultiplication_empty_left hZF 𝕀
-        hLeftEmpty middle hMiddle leftMiddle hLeftMiddle
-    have hRightAssociatedEmpty :=
-      ordinalMultiplication_empty_left hZF 𝕀
-        hLeftMiddleEmpty right hRight
-        rightAssociated hRightAssociated
-    exact hZF.1.eq_of_empty_l hLeftAssociatedEmpty hRightAssociatedEmpty
+    balance [hZF.1.eq_of_empty_l, ordinalMultiplication_empty_left, ordinalMultiplication_isOrdinal]
 end ZF
 end SetTheory
 end YesMetaZFC

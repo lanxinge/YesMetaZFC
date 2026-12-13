@@ -27,7 +27,7 @@ theorem Dj_history_d.delta_l (Z : M.Models ZF)
   obtain_dep ⟨_, _, hA⟩ := st.level
   obtain_dep ⟨_, _, hB⟩ := en.level
   have move := (h.elementary_l Z).arrows i j f c A P R d B T S ij si.2.2.1 sj.2.2.1 src.2 dst.2
-  exact spred_s1_delta_l I k src.2 dst.2 move (ja_value_trans_l Kp hA) (ja_value_trans_l Kp hB) dp cp ρ η image
+  balance [spred_s1_delta_l, ja_value_trans_l, src.2, dst.2]
 
 /-- 过渡箭头逐点固定源层中有严格临界点以下界的序数子集。 -/
 theorem Dj_history_d.fixed_subset_l (Z : M.Models ZF)

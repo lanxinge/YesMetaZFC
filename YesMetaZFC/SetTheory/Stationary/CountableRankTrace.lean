@@ -62,14 +62,14 @@ theorem cr_rank_trace_l (hE : E.Models ZF)
     have fnW := Structure.IsSetFunctionFromTo.mono_target_l I fn sub
     obtain_dep ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC h.omega above regular strong h.rank hr
     obtain_dep ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular hμ small hr h.rank fnW
-    have hr' : Fe_bounded_d Z W r := ⟨graph,fn0_of_function_l (ZF.modelsKP Z) fnW⟩
+    have hr' : Fe_bounded_d Z W r := ⟨graph,by balance [fn0_of_function_l]⟩
     have allowed := (quot.representatives _).mpr ⟨r,hr',rfl⟩
     obtain_dep ⟨c,_,fc⟩ := quot.function.2.1 (e r.graph) allowed
     obtain_dep ⟨y,⟨c',yc',pc'⟩,yx⟩ := px
     have relr : Fe_corresponds_d Z h.order h.generic e W q ((k) p) c := ⟨r,hr',er,fc⟩
     have eq := (relr.equality_l Z h.order h.generic quot pc').mp rfl
     exact (hT x).mpr ⟨(lo.function.bound_l yx).2,(read x).mpr ⟨e r.graph,e r.condition,c,y,allowed,
-      (image_member_l e inj full).mpr hr,(fe_fn_image_l Z.1 hE.1 e inj full ..).mp
-        (fn0_of_function_l (ZF.modelsKP Z) fn),fc,eq.symm ▸ yc',yx⟩⟩
+      (image_member_l e inj full).mpr hr,by
+        balance [Iff.mp, fe_fn_image_l, Z.1, hE.1, fn0_of_function_l, ZF.modelsKP] ,fc,eq.symm ▸ yc',yx⟩⟩
 
 end YesMetaZFC.SetTheory.Stationary

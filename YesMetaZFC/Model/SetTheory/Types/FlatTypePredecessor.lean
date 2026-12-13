@@ -118,7 +118,7 @@ theorem rt_sc_flat_l (z G n r : (N).Domain) :
   constructor
   · rintro ⟨a, F, ha, hf, code⟩
     exact ⟨a.val, F.val, (num _ a z hω).mp ha, (syn _ a n F r).mp hf,
-      (rt_sx_program_l hZF hω hV hωZ hδ F G).mp code⟩
+      by balance [Iff.mp, rt_sx_program_l]⟩
   · rintro ⟨a, F, ha, hf, code⟩
     obtain_dep ⟨C, hc⟩ := scode_exists_l I hZF hω
     have hC := scode_rank_mem_l hZF hω hδ hV hωZ hc
@@ -126,7 +126,7 @@ theorem rt_sc_flat_l (z G n r : (N).Domain) :
     let a' : (N).Domain := ⟨a, hA⟩
     let F' : (N).Domain := ⟨F, (hf.1.mem_l M T hA).1⟩
     exact ⟨a', F', (num _ a' z hω).mpr ha, (syn _ a' n F' r).mpr hf,
-      (rt_sx_program_l hZF hω hV hωZ hδ F' G).mpr code⟩
+      by balance [Iff.mpr, rt_sx_program_l]⟩
 
 include hω hδ hV hωZ in
 theorem sc_flat_local_sat_l {d} (ρ : Env M d) (U w z G n r : Term d)
@@ -191,7 +191,7 @@ private theorem sc_lower_values_l (C A z g : (N).Domain) {ξ ν c R f : M.Domain
   have ct := v_transitive_l Q hC
   have hwC := ZF.v_ordinal_mem_l Q hZF hC hωξ
   obtain_dep ⟨e, _, heω⟩ := hω.1.1
-  obtain_dep ⟨b, S, model⟩ := smdl_membership_l K hZF ⟨e, ZF.v_ordinal_mem_l Q hZF hA (hων e heω)⟩
+  obtain_dep ⟨b, S, model⟩ := smdl_membership_l K hZF ⟨e, by balance [ZF.v_ordinal_mem_l, hων]⟩
   have decode (G n r : (N).Domain) (hG : M.mem G.val C.val) (hn : M.mem n.val C.val) (hr : M.mem r.val C.val) :
       Formula.satisfies (((ρ.push G).push n).push r) (sc_flat_local_m (.bound 6) (.bound 7) (.bound 4) (.bound 2) (.bound 1) .newest) ↔
         Sc_flat_d Q K ω z.val G.val n.val r.val :=
@@ -265,9 +265,9 @@ theorem tf_dom_unique_l (hE : Extensional M) {ω Z b k e : M.Domain}
       exact ⟨a, (rd_entry_transitive_l hZ he ha).2, ha⟩⟩
   refine ⟨fun matrix => hE.eq_of_same_members b k (fun i => ⟨?_, ?_⟩), ?_⟩
   · intro hi
-    exact (read i).mp ((matrix i (hω b hb i hi)).mp hi)
+    balance [Iff.mp, read, matrix, hω]
   · intro hi
-    exact (matrix i (hω k hk i hi)).mpr ((read i).mpr hi)
+    balance [Iff.mpr, matrix, hω, read]
   · rintro rfl i _
     exact (read i).symm
 
@@ -465,7 +465,7 @@ private theorem tf_prev_values_l (n h δ p : (N).Domain) {Z c R s U D : M.Domain
   · intro truth
     let η : (N).Domain := ⟨ν, ZF.v_ordinal_mem_l Q hZF hW hs.predecessor_mem⟩
     let A : (N).Domain := ⟨X, (ZF.v_successor_l Q hZF hV hW hs X).mpr (fun _ h => h)⟩
-    let B : (N).Domain := ⟨Z, ZF.v_mem_l Q hZF hZ hW (ZF.v_ordinal_height_l hZF hW hδ.1 δ.property)⟩
+    let B : (N).Domain := ⟨Z, by balance [ZF.v_mem_l, ZF.v_ordinal_height_l, hδ.1, δ.property]⟩
     exact_pack ⟨η, A, B, (sv_max_rank_l Q hZF hV hW hs hωY η).mpr rfl,
       (rt_fp_v_l Q hZF hω hW hωY η A).mpr hV,
       (rt_fp_v_l Q hZF hω hW hωY δ B).mpr hZ,

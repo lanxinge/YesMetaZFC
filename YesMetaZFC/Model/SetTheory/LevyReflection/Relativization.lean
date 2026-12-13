@@ -64,11 +64,11 @@ theorem lr_rel_open_sat_l {n d} (φ : Formula 1 n) (ρ : Env M d) (e : Fin n →
     cases r <;> simp only [lr_rel_m, Lr_env_d, Formula.satisfies_atom_extensionalEq_iff,
       Formula.satisfies_atom_subset_iff, Definitional.TermVector.get_bind, term ρ e (ts 0),
       term ρ e (ts 1)]
-  | neg φ ih => exact not_congr (ih ρ e X)
+  | neg φ ih => balance [not_congr, ih]
   | conj φ ψ ih jh => exact and_congr (ih ρ e X) (jh ρ e X)
-  | disj φ ψ ih jh => exact or_congr (ih ρ e X) (jh ρ e X)
-  | imp φ ψ ih jh => exact imp_congr (ih ρ e X) (jh ρ e X)
-  | iff φ ψ ih jh => exact iff_congr (ih ρ e X) (jh ρ e X)
+  | disj φ ψ ih jh => balance [or_congr, ih, jh]
+  | imp φ ψ ih jh => balance [imp_congr, ih, jh]
+  | iff φ ψ ih jh => balance [iff_congr, ih, jh]
   | existsE φ ih | forallE φ ih =>
     let f : Fin (_+1) → Term (d+1) := Fin.cases .newest (fun i => (e i).weaken)
     have row x : (fun i => (f i).eval (ρ.push x)) = Fin.cases x (fun i => (e i).eval ρ) :=
@@ -104,10 +104,10 @@ theorem lr_rel_delta_l {n d} (φ : Formula 1 n) (U : Term d) (e : Fin n → Term
       (Definitional.Term.freeSupport_bind_of_closed e he t).trans hφ.2⟩
   case atom r hr ts =>
     simp only [lr_rel_m, Definitional.Formula.FreeClosed]
-    exact (Definitional.TermVector.freeClosed_bind_iff_of_closed e he ts).mpr hφ
+    balance [Iff.mpr, Definitional.TermVector.freeClosed_bind_iff_of_closed]
   case neg φ ih =>
     simp only [lr_rel_m, Definitional.Formula.FreeClosed]
-    balance [ih hφ]
+    balance [ih]
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     simp only [lr_rel_m, Definitional.Formula.FreeClosed]
     exact ⟨ih hφ.1 X e hX he, jh hφ.2 X e hX he⟩
@@ -136,7 +136,7 @@ theorem lr_reflect_core_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) {X : M.
       Definitional.TermVector.get_bind, term ρ θ e he (ts 0) (hφ 0), term ρ θ e he (ts 1) (hφ 1)]
   case neg φ ih =>
     rw [lr_rel_m, Formula.satisfies_neg_iff, Formula.satisfies_neg_iff]
-    exact not_congr (ih hφ h ρ θ T e hT he hρ)
+    balance [not_congr, ih]
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
     have hl := ih hφ.1 (fun q hq => h q (List.mem_append_left _ hq)) ρ θ T e hT he hρ
     have hr := jh hφ.2 (fun q hq => h q (List.mem_append_right _ hq)) ρ θ T e hT he hρ
@@ -152,7 +152,7 @@ theorem lr_reflect_core_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) {X : M.
     · intro hx
       obtain_dep ⟨x, hx⟩ := hx
       obtain_dep ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (UnarySchema.read_open φ hφ ρ x).mpr hx⟩
-      exact ⟨y, hyX, (tr y hyX).mp ((UnarySchema.read_open φ hφ ρ y).mp hy)⟩
+      exact ⟨y, hyX, by balance [Iff.mp, tr, UnarySchema.read_open]⟩
     · exact fun ⟨x, hxX, hx⟩ => ⟨x, (tr x hxX).mpr hx⟩
   case forallE φ ih =>
     classical

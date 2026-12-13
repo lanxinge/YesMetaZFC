@@ -42,8 +42,7 @@ theorem nm_target_measure_l {U c S α κ μ : M.Domain} (mt : Smem_d J c U S) (r
   have hm := nm_measure_transitive_l Z₀.1 ut κU μU (fun x h => v_subset_mem_l J rank κU h) measure
   have hμ := (nm_measure_sat_l (rt_model_ext_l Z₀.1 ut nU) ρ (.bound 1) .newest).mpr hm
   have ex := (rf_ext_mem_l J Z₀.1 ut mt).native_l J mt.1.2.1
-  exact (nm_measure_sat_l ex ⟨ρ.bound,ρ.free⟩ (.bound 1) .newest).mp
-    ((smem_formula_l J mt nU (nm_measure_m (.bound 1) .newest) ρ).mp hμ)
+  balance [Iff.mp, nm_measure_sat_l, ((smem_formula_l J mt nU (nm_measure_m (.bound 1) .newest) ρ).mp hμ)]
 
 /-- 读出原机器恰好选中的一轮后继，并在同一记录中加入高层返回与根嵌入。 -/
 theorem Ab_measured_record_d.step_l
@@ -286,7 +285,7 @@ theorem ab_high_images_l {ω cV V W cU U κ μ F E C : M.Domain} (hw : M.IsOmega
         exact fun y hy => advance jk ki jb y ((read k).mp (ih k jk.predecessor_mem) kw i ik A C ia ki y hy)
       · have eq := Z.1.eq_of_same_members i k eq
         subst i
-        exact advance jk ia jb
+        balance [advance]
   intro i j A B ij ia jb
   exact (read j).mp (all j) (hH.input_mem_of_pairMember jb) i ij A B ia jb
 
@@ -452,9 +451,8 @@ theorem ab_measured_run_limit_l
     obtain_dep ⟨l,il⟩ := (cone.domain i).mp ((seq.2.2 i).mpr ⟨p,ip⟩)
     exact ⟨l,il,square i (v 3) l (entries ip ps vr).2 il⟩
   exact_pack ⟨T,Q,G,P,d,N,R,L,η,state,cone,mn,source.transitive,ret,
-    fun i p r s v ip ps vr => ⟨(entries ip ps vr).1,(entries ip ps vr).2,law i p r s v ip ps vr⟩,
-    ab_measured_limit_l hZFC hw mv rankV mt rankU regU regκ measure seq enum rows steps
-      state cone mn source.transitive ret law⟩
+    fun i p r s v ip ps vr => ⟨(entries ip ps vr).1,(entries ip ps vr).2,by balance [law]⟩,
+    by balance [ab_measured_limit_l, source.transitive]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_MeasuredMachineLimit

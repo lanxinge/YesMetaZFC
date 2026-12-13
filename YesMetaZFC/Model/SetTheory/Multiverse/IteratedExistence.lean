@@ -95,7 +95,7 @@ theorem mm_sg_observed_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w) :
       obtain_dep ⟨e,⟨i,o⟩,m⟩ := gh_iso_l W P hv hu (satK K) s
         (fun Q => (gh_coded_ssy_l V ns K W Q).trans (gh_fixed_code_l N M hM Q).symm)
         (countK K) n hT
-      exact ⟨K,hK,gh_sg_reads_l hw N M K e i o m⟩
+      exact ⟨K,hK,by balance [gh_sg_reads_l]⟩
     -- 内部世界的饱和性及标准系统同时由观察者的实际集合码给出。
     · rintro ⟨K,hK,h⟩
       have Z := V.models_l (cert K hK)
@@ -118,7 +118,7 @@ theorem mm_model_exists_l :
   have hn : C N.code := ⟨hN,N,rfl,fun _ => Iff.rfl⟩
   refine ⟨w,hw,fun D => D = C,⟨⟨C,rfl⟩,?_,?_⟩⟩
   · rintro D rfl
-    exact gh_sg_fixed_l hw N hN
+    balance [gh_sg_fixed_l]
   · rintro D rfl
     exact_pack ⟨C,rfl,N,z,hn,h⟩
 

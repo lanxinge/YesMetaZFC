@@ -158,8 +158,8 @@ theorem nm_prefix_elementary_l
       have eq := ek.1.1.1.2 z x y zx zy
       have ab := inj.2 a' b' x ax' (eq.symm ▸ by')
       obtain_dep ⟨w,aw,bw⟩ := (limit.kernel a b a' a' aa (ab.symm ▸ bb)).mp rfl
-      exact sys.injective a b w H ((stage.2.1 a).mp (fu.input_mem_of_pairMember az)).2
-        ((stage.2.1 b).mp (fu.input_mem_of_pairMember bz)).2 aw bw⟩,fun b hb => by
+      balance [sys.injective, ((stage.2.1 a).mp (fu.input_mem_of_pairMember az)).2,
+        ((stage.2.1 b).mp (fu.input_mem_of_pairMember bz)).2]⟩,fun b hb => by
       obtain_dep ⟨x,_,bx⟩ := ek.1.1.2.2 b hb
       obtain_dep ⟨a,ha,ax⟩ := (ranges x).mpr ⟨b,bx⟩
       exact ⟨a,ha,(cu a b).mpr ⟨ha,(sat a b).mpr ⟨x,ax,bx⟩⟩⟩⟩
@@ -281,7 +281,7 @@ theorem nm_limit_ordinal_elementary_l (hZFC : M.Models ZFC)
     intro x _ y z xy xz
     obtain_dep ⟨hy,xy⟩ := (read x y).mp xy
     obtain_dep ⟨hz,xz⟩ := (read x z).mp xz
-    exact sys.unique x y z j ((b.2.1 y).mp hy).2 ((b.2.1 z).mp hz).2 xy xz)
+    balance [sys.unique, ((b.2.1 y).mp hy).2, ((b.2.1 z).mp hz).2])
     (fun x y _ xy => ((read x y).mp xy).1)
   have table x y := (graph x y).trans (and_congr_right fun _ => read x y)
   refine ⟨l,smap_factor_l I Z e₀ e₁ fl (fun x y z xy yz => ?_),table⟩

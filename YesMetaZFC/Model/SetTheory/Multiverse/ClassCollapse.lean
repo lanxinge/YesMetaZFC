@@ -82,7 +82,7 @@ private theorem mv_collapse_extend_l {p w : M.Domain} (hw : M.IsOmega w) (hp : M
     · balance [h.2]
     · exact (KP.mem_irrefl_d K n (((cell i y).mp iy).1 ▸ bound i x ix)).elim
     · exact (KP.mem_irrefl_d K n (((cell i x).mp ix).1 ▸ bound i y iy)).elim
-    · exact f.1.2 i x y ix iy
+    · balance [f.1.2]
   · intro i x ix
     rcases (row i x).mp ix with ip | ic
     · exact (ns i).mpr (.inl (bound i x ip))

@@ -49,8 +49,7 @@ theorem band_unique (hℳ : Theory.Models ℳ theory) {a b output : Carrier ℳ}
   have hImpossible {left right : Carrier ℳ}
       (hLeft : membership ℳ left (omega hℳ)) (hRight : membership ℳ right (omega hℳ))
       (hLT : membership ℳ left right) (hL : Band hℳ left output) (hR : Band hℳ right output) : False := by
-    have hSucc : Le (succ hℳ left) right := (le_iff_succ hℳ _ _).mpr
-      (successor_mem_successor hℳ hRight hLT)
+    have hSucc : Le (succ hℳ left) right := by balance [Iff.mpr, le_iff_succ, successor_mem_successor]
     have hSquares := square_le hℳ (succ_mem hℳ hLeft) hRight hSucc
     exact lt_irrefl hℳ hOutput (lt_le hℳ hOutput hL.2 (le_trans hℳ hOutput hSquares hR.1))
   rcases PureGodelPairing.compare hℳ ha hb with h | h | h

@@ -34,7 +34,7 @@ theorem entails_of_mem {theory : Theory}
     {target : Definitional.Project.Sentence} (hTarget : theory target) :
     SemanticallyEntails.{v} theory target := by
   intro ℳ hModels
-  exact hModels.2 target hTarget
+  balance [hModels.2]
 theorem entails_weaken {strong weak : Theory}
     {target : Definitional.Project.Sentence} (hSubset : ∀ sentence, weak sentence → strong sentence) (hEntails : SemanticallyEntails.{v} weak target) :
     SemanticallyEntails.{v} strong target := by

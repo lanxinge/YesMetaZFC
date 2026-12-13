@@ -170,7 +170,7 @@ theorem ra_liminf_exists_l (Z : M.Models ZF) {θ F : M.Domain}
   have trans : M.TransitiveSet δ := by
     intro γ hγ β lt
     obtain_dep ⟨Y, B, h⟩ := (domain γ).mp hγ
-    exact (domain β).mpr (h.below_l Z lt)
+    balance [Iff.mpr, domain, h.below_l]
   have od := KP.ordinal_of_transitive_l k trans fun β hβ => by
     obtain_dep ⟨_, _, p⟩ := (domain β).mp hβ
     exact p.ordinal_l

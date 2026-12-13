@@ -89,7 +89,7 @@ theorem nonempty_iff_provable {σ : Signature.{u, v, w}} {T : Theory σ} (axioms
   · rintro ⟨certificate⟩
     exact ⟨certificate.replay⟩
   · rintro ⟨proof⟩
-    exact complete axioms proof
+    balance [complete]
 
 end ProofCertificate
 

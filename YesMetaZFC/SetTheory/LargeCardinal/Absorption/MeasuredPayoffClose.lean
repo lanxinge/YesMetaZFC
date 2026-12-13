@@ -196,7 +196,7 @@ theorem nm_payoff_close_l {Ω P γ ℓ c X R H₀ : M.Domain} {y : Fin 18 → M.
   have ep : e a = y 4 := (congrArg f aa).trans ((fixed (ρ.bound 6) (k (ρ.bound 6)) (ground (ρ.bound 6))).trans ea)
   have lift {α : M.Domain} (hα : M.mem α P) (oα : M.IsOrdinal α) :
       ∃ t : D.Domain, D.IsOrdinal t ∧ e t = α := by
-    let u : N.Domain := ⟨α,high α (ol.transitive γ γℓ α (height.bound α hα oα))⟩
+    let u : N.Domain := ⟨α,by balance [high, ol.transitive, height.bound]⟩
     have fu : f (k u) = α := fixed u (k u) (ground u)
     have ofu : M.IsOrdinal (f (k u)) := fu.symm ▸ oα
     have ou : E.IsOrdinal (k u) :=

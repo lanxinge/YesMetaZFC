@@ -92,7 +92,7 @@ theorem ccc_fn_cover_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
   have hCspec : ∀ y, M.mem y C ↔
       M.mem y Y ∧ ∃ q, Below_d M B R z q p ∧ Value_d M B R z b f q y x := fun y =>
     ((hKfiber x C).mp hxC).2 y |>.trans (and_congr_right fun _ => hφ x y)
-  refine ⟨ccc_fiber_l O hZFC hc (hU.proper p hp).1 hxX hneg hCspec, fun y hy => ?_⟩
+  refine ⟨by balance [ccc_fiber_l, (hU.proper p hp).1] , fun y hy => ?_⟩
   obtain ⟨y₀, hy₀Y, rfl⟩ := (he Y y).mp (hF.bound_l hy).2
   have hFTmem : Entry_d E (e y₀) (e x) FT :=
     (specFT (e y₀) (e x)).mpr ⟨(he Y (e y₀)).mpr ⟨y₀, hy₀Y, rfl⟩,
@@ -139,12 +139,12 @@ theorem id_gen_ideal_l {M : Structure.{u}} {N : Structure.{v}} (hZF : N.Models Z
     constructor
     · intro h y hy
       obtain ⟨x, hx, rfl⟩ := (he A y).mp hy
-      exact hmem.mp (h x hx)
+      balance [hmem.mp, h]
     · intro h x hx
-      exact hmem.mpr (h (e x) (hmem.mp hx))
+      balance [hmem.mpr, h, e, hmem.mp]
   have htrace : ∀ A, M.MemberSubset A D → (N.mem (e A) J_G ↔ M.mem A J) := fun A hAD => by
     refine (hGen (e A)).trans ⟨fun ⟨_, B, hBJ, hAB⟩ => ?_, fun hAJ => ?_⟩
-    · exact hId.1.2.2.1 B A hBJ (hsub.mpr hAB)
+    · balance [hId.1.2.2.1, hsub.mpr]
     · exact ⟨hsub.mp hAD, A, hAJ, fun _ h => h⟩
   refine ⟨htrace, ⟨⟨fun X hX => ((hGen X).mp hX).1, ?_, fun X Y hX hYX => ?_,
       fun X Y hX hY => ?_⟩, fun hDG => ?_⟩, fun hnp y hy => ?_⟩
@@ -210,7 +210,7 @@ private theorem countable_ideal_union_l {M : Structure.{u}} (hZF : M.Models ZF)
         · exact ⟨a₀, (hφ n a₀).mpr (Or.inr ⟨hh, rfl⟩)⟩)
       (fun n _ A₁ A₂ h₁ h₂ => by
         rcases (hφ n A₁).mp h₁ with h₁ | h₁ <;> rcases (hφ n A₂).mp h₂ with h₂ | h₂
-        · exact hg.2 A₁ A₂ n h₁.2 h₂.2
+        · balance [hg.2, h₁.2, h₂.2]
         · exact False.elim (h₂.1 ⟨A₁, h₁⟩)
         · exact False.elim (h₁.1 ⟨A₂, h₂⟩)
         · exact h₁.2.trans h₂.2.symm)
@@ -224,7 +224,7 @@ private theorem countable_ideal_union_l {M : Structure.{u}} (hZF : M.Models ZF)
     obtain_dep ⟨A', _, hGA'⟩ := hG.2.2 n hnω
     have hAA' : A' = A := by
       rcases (hφ n A').mp ((hGread n A').mp hGA').2 with h | h
-      · exact hg.2 A' A n h.2 hAn
+      · balance [hg.2, h.2]
       · exact False.elim (h.1 ⟨A, hAC, hAn⟩)
     exact (hB x).mpr ⟨hId.1.1 A (hCJ A hAC) x hx, n, A, hnω, hAA' ▸ hGA', hx⟩
   · obtain_dep ⟨o, ho, hoJ⟩ := hId.1.2.1
@@ -310,16 +310,16 @@ theorem ccc_gen_complete_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
   obtain_dep ⟨C, _, hi₀C⟩ := hK.2.1 i₀ hi₀δ
   obtain_dep ⟨Y, _, hi₀Y⟩ := hΦ_E.2.2 (e i₀) hiδ
   obtain_dep ⟨X', hi₀X', hX'Y⟩ := (hφΦ (e i₀) Y).mp (hΦread (e i₀) Y hi₀Y)
-  have hAX' : A = X' := hFE.2.2 (e i₀) hiδ A (hFE.bound_l hiA).2 X' (hFE.bound_l hi₀X').2 hiA hi₀X'
+  have hAX' : A = X' := by balance [hFE.2.2, e, And.right, hFE.bound_l]
   have hYeC : E.mem Y (e C) := (hKcov i₀ C hi₀δ hi₀C).2 Y hi₀Y
   obtain ⟨A₀, hA₀C, rfl⟩ := (he C Y).mp hYeC
   obtain_dep ⟨B_i, _, hi₀Bi⟩ := hH.2.2 i₀ hi₀δ
   obtain_dep ⟨C', hi₀C', hCiBi⟩ := (hφB i₀ B_i).mp (hHread i₀ B_i hi₀Bi)
-  have hCC' : C = C' := hK.2.2 i₀ hi₀δ C (hK.bound_l hi₀C).2 C' (hK.bound_l hi₀C').2 hi₀C hi₀C'
+  have hCC' : C = C' := by balance [hK.2.2, (hK.bound_l hi₀C).2, (hK.bound_l hi₀C').2]
   have hA₀Bi : M.MemberSubset A₀ B_i := hCiBi A₀ (hCC' ▸ hA₀C)
   obtain ⟨z₀, hz₀A₀, rfl⟩ := (he A₀ x).mp (hX'Y x (hAX' ▸ hxA))
-  exact (he B_tot (e z₀)).mpr ⟨z₀, (hB_tot z₀).mpr ⟨hId.1.1 B_i (hH.output_mem_of_pairMember hi₀Bi)
-    z₀ (hA₀Bi z₀ hz₀A₀), i₀, B_i, hi₀δ, hi₀Bi, hA₀Bi z₀ hz₀A₀⟩, rfl⟩
+  exact (he B_tot (e z₀)).mpr ⟨z₀, (hB_tot z₀).mpr ⟨by
+    balance [hId.1.1, hH.output_mem_of_pairMember, hA₀Bi] , i₀, B_i, hi₀δ, hi₀Bi, hA₀Bi z₀ hz₀A₀⟩, rfl⟩
 
 /-- 在 ω ∈ κ 且 J κ-完备下，生成理想商的泛型滤子沿 e 限制回原理想商的泛型滤子。 -/
 theorem ccc_gen_predense_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
@@ -495,8 +495,7 @@ theorem ccc_gen_predense_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
         have ha𝒟' : M.mem a 𝒟' := ((fn0_of_function_l hKP hH).bound_l haB).1
         obtain_dep ⟨C', haC', hC'B⟩ := (hφB a B).mp (hHread a B haB)
         obtain_dep ⟨C, _, haC⟩ := hK.2.1 a ha𝒟'
-        have hCC' : C = C' :=
-          hK.2.2 a ha𝒟' C (hK.bound_l haC).2 C' (hK.bound_l haC').2 haC haC'
+        have hCC' : C = C' := by balance [hK.2.2, (hK.bound_l haC).2, (hK.bound_l haC').2]
         obtain_dep ⟨Y, _, haY⟩ := hΦ_E.2.2 (e a) ((he 𝒟' (e a)).mpr ⟨a, ha𝒟', rfl⟩)
         have hxY : E.mem (e x) Y := (hφΦ (e a) Y).mp (hΦread (e a) Y haY) (e x) hyX (hmem.mp hxa)
         obtain_dep ⟨c, hcC, heq⟩ := (he C Y).mp ((hKcov a C ha𝒟' haC).2 Y haY)
@@ -680,8 +679,7 @@ theorem ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
         (fun x hxD y₁ y₂ h₁ h₂ => by
           obtain_dep ⟨s₁, hxs₁, hny₁⟩ := (hφgn x y₁).mp h₁
           obtain_dep ⟨s₂, hxs₂, hny₂⟩ := (hφgn x y₂).mp h₂
-          have hs12 : s₁ = s₂ :=
-            hS0.2.2 x hxD s₁ (hS0.bound_l hxs₁).2 s₂ (hS0.bound_l hxs₂).2 hxs₁ hxs₂
+          have hs12 : s₁ = s₂ := by balance [hS0.2.2, (hS0.bound_l hxs₁).2, (hS0.bound_l hxs₂).2]
           have hsfn := (specF s₂).mp (hS0.bound_l hxs₂).2 |>.2
           exact hsfn.2.2 n hnω y₁ (hsfn.bound_l (hs12 ▸ hny₁)).2
             y₂ (hsfn.bound_l hny₂).2 (hs12 ▸ hny₁) hny₂)
@@ -803,15 +801,13 @@ theorem ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     subst v
     obtain_dep ⟨s, _, hxs⟩ := hS0.2.1 x hxD
     obtain_dep ⟨C', hxC', hsfn0, hsonto⟩ := (hφS x s).mp (hSread x s hxs)
-    have hCC' : C = C' :=
-      hK.2.2 x hxD C (hK.bound_l hxC).2 C' (hK.bound_l hxC').2 hxC hxC'
+    have hCC' : C = C' := by balance [hK.2.2, (hK.bound_l hxC).2, (hK.bound_l hxC').2]
     obtain_dep ⟨n₀, hn₀ω, hn₀v₀⟩ := hsonto v₀ (hCC' ▸ hv₀C)
     obtain_dep ⟨g₀, _, hn₀g₀⟩ := hG_seq.2.2 n₀ hn₀ω
     obtain_dep ⟨A, _, hAn₀⟩ := hFA.2.2 (e n₀) ((he ω (e n₀)).mpr ⟨n₀, hn₀ω, rfl⟩)
     have hgspec := (hφGS n₀ g₀).mp (hG_read n₀ g₀ hn₀g₀)
     obtain_dep ⟨s', y', hxs', hxy', hn₀y'⟩ := hgspec.2 x hxD
-    have hss' : s = s' :=
-      hS0.2.2 x hxD s (hS0.bound_l hxs).2 s' (hS0.bound_l hxs').2 hxs hxs'
+    have hss' : s = s' := by balance [hS0.2.2, (hS0.bound_l hxs).2, (hS0.bound_l hxs').2]
     have hy'v₀ : y' = v₀ := by
       have hsfn := (specF s).mp (hS0.bound_l hxs).2 |>.2
       exact hsfn.2.2 n₀ hn₀ω y' (hsfn.bound_l (hss' ▸ hn₀y')).2

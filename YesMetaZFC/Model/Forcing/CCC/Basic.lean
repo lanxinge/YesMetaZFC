@@ -59,6 +59,6 @@ theorem fn_order_ccc_l (hZFC : M.Models ZFC) {ω Y} (hω : M.IsOmega ω)
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain ⟨B, hB⟩ := ZF.fn_set_l I hZF ω X Y
   obtain_dep ⟨R, hR, O, _⟩ := subset_order_l M hZF B
-  exact_pack ⟨B, R, hB, hR, O, fn_ccc_l M hZFC hω hY hB hR⟩
+  exact_pack ⟨B, R, hB, hR, O, by balance [fn_ccc_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

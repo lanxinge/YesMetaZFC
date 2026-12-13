@@ -200,7 +200,7 @@ theorem co_ulam_schedule_core_l {ω Ω J L P : M.Domain}
     · obtain_dep ⟨b,bΩ,cap⟩ := bound νΩ (ef.mono_target_l xp.1)
       have xJ := ideal.1.2.2.1 b X (bounded b bΩ) (fun y yX => by
         obtain_dep ⟨i,_,iy⟩ := bij.2 y yX
-        exact cap i y iy)
+        balance [cap])
       exact (xp.2 xJ).elim
   obtain_dep ⟨ι,id,read⟩ := fn0_identity_l K Ω
   obtain_dep ⟨d,pack⟩ := size
@@ -220,7 +220,7 @@ theorem co_ulam_schedule_core_l {ω Ω J L P : M.Domain}
     exact ⟨i,α,pi,ia,(c₃.value_l c₂.1 gf pa).mp ps⟩
   refine ⟨F,c₃.1,fun p S ps => ?_,?_⟩
   · obtain_dep ⟨_,α,_,_,aS⟩ := source ps
-    exact positive α S aS
+    balance [positive]
   · intro p q S T ps qt ne
     obtain_dep ⟨i,α,pi,ia,aS⟩ := source ps
     obtain_dep ⟨j,β,qj,jb,bT⟩ := source qt
@@ -256,7 +256,7 @@ theorem co_ulam_schedule_relative_l {N : Structure.{u}} (Z : N.Models ZF) (K : M
   obtain_dep ⟨F,fn,pos,disjoint⟩ := co_ulam_schedule_core_l K wΩ hΩ lim (co_injection_restrict_l K sub pack)
     pow ideal bounded normal uniform choice (fun hx g =>
       cl_countable_bound_inside_l Z K sep choice e ei full hw nw hΩ hx g)
-  exact_pack ⟨L,F,prod,fn,fun p S ps => ⟨pos p S ps,co_ulam_pos_stationary_l K lim ideal bounded normal (pos p S ps)⟩,disjoint⟩
+  exact_pack ⟨L,F,prod,fn,fun p S ps => ⟨pos p S ps,by balance [co_ulam_pos_stationary_l, pos]⟩,disjoint⟩
 
 /-- 在实际 ZFC° 模型中构造完整 Ulam 调度。全分离、序数选择、幂集与分支
     都取自条件公理，调度目标是该模型自己的正规有界理想。 -/

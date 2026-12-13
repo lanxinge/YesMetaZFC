@@ -51,7 +51,7 @@ private theorem ev_color_splits_l (h : M.Models ZF) {ω h₀ A X t} (hw : M.IsOm
     have hit := (nt u x).mp ux
     have bv := ha.2.2.2 n j u v nj nu jv u b (Or.inr rfl) ub
     exact ⟨x, hit.1, ev_ord_le_lt_l (o.mem (xw x hit.1)) nu' hit.2.1, j, u, v, nj, nu, jv,
-      Or.inl hit.2.1, ev_ord_le_lt_l (o.mem vw) (dominates u uw notu x b ux ub) bv⟩
+      Or.inl hit.2.1, by balance [ev_ord_le_lt_l, o.mem, dominates]⟩
   have both k (kw : M.mem k ω) : (∃ x, M.mem x X ∧ M.mem k x ∧ M.mem x A) ∧
       ∃ x, M.mem x X ∧ M.mem k x ∧ ¬ M.mem x A := by
     obtain ⟨n, nw, kn, k₀n⟩ : ∃ n, M.mem n ω ∧ Ev_ord_le_d k n ∧ Ev_ord_le_d k₀ n := by
@@ -74,7 +74,7 @@ private theorem ev_color_splits_l (h : M.Models ZF) {ω h₀ A X t} (hw : M.IsOm
     by_cases even : Gm_even_d I ω n
     · exact ⟨⟨x, xx, kx, (pick xx bx).mpr even⟩,
       y, yy, ky, fun hy => ((gm_even_successor_l I h hw nw nj).mp ((pick yy by').mp hy)) even⟩
-    · exact ⟨⟨y, yy, ky, (pick yy by').mpr ((gm_even_successor_l I h hw nw nj).mpr even)⟩,
+    · exact ⟨⟨y, yy, ky, by balance [Iff.mpr, pick, gm_even_successor_l]⟩,
       x, xx, kx, fun hx => even ((pick xx bx).mp hx)⟩
   have avoidF {F} (hf : Finite_d I ω F) : ∃ k, M.mem k ω ∧ ∀ x, M.mem x ω → M.mem k x → ¬ M.mem x F := by
     obtain ⟨D, hD⟩ := KP.intersection_exists_d K F ω
@@ -85,7 +85,7 @@ private theorem ev_color_splits_l (h : M.Models ZF) {ω h₀ A X t} (hw : M.IsOm
   exact ⟨fun ⟨F, hf, cover⟩ => by
     obtain ⟨k, kw, avoid⟩ := avoidF hf
     obtain ⟨x, xx, kx, xa⟩ := (both k kw).1
-    exact avoid x (xw x xx) kx (cover x xx xa), fun ⟨F, hf, cover⟩ => by
+    balance [avoid, xw, cover] , fun ⟨F, hf, cover⟩ => by
     obtain ⟨k, kw, avoid⟩ := avoidF hf
     obtain ⟨x, xx, kx, xa⟩ := (both k kw).2
     exact avoid x (xw x xx) kx ((cover x xx).resolve_left xa)⟩

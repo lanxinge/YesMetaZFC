@@ -65,7 +65,7 @@ private theorem related_term_code_at_free_variable_derives
       (related_term_code_at_definition_instance_derives
         (Γ := Γ) symbols depth code))
   apply FirstOrder.Derives.conj_intro
-  · exact FirstOrder.Derives.conj_intro hDepth hCode
+  · balance [FirstOrder.Derives.conj_intro]
   · apply FirstOrder.Derives.disj_intro_left
     unfold related_term_code_free_condition
     apply FirstOrder.Derives.exists_intro index
@@ -149,9 +149,7 @@ theorem intrinsic_syntax_carrier_formula_mem
   have hSpec := FirstOrder.Derives.iff_elim_left hIff
     (by
       rw [hSetEq]
-      exact Metatheory.Derives.equality_refl
-        (T := intrinsic_syntax_carrier_theory) (Γ := Γ)
-        (RelFormulaCodeₘ(symbols)))
+      balance [Metatheory.Derives.equality_refl (T := intrinsic_syntax_carrier_theory) (Γ := Γ)])
   have hAt := FirstOrder.Derives.forall_elim
     (term := formulaCode) hSpec
   have hAt' : Γ ⊢ₘ[intrinsic_syntax_carrier_theory]
@@ -171,7 +169,7 @@ theorem intrinsic_syntax_carrier_formula_mem
       Γ ⊢ₘ[intrinsic_syntax_carrier_theory]
         related_formula_code_at_condition symbols depth formulaCode := by
     apply FirstOrder.Derives.conj_intro
-    · exact FirstOrder.Derives.conj_intro hDepth hFormulaCode
+    · balance [FirstOrder.Derives.conj_intro]
     · balance [FirstOrder.Derives.disj_intro_left]
   have hFormulaAt :
       Γ ⊢ₘ[intrinsic_syntax_carrier_theory]
@@ -191,7 +189,7 @@ theorem intrinsic_syntax_carrier_formula_mem
       Formula.substituteMapped, Term.substituteMapped,
       Arguments.substituteMapped, VariableSubstitution.instantiateFreeTop,
       VariableSubstitution.boundId] using! hFormulaAt
-  exact FirstOrder.Derives.iff_elim_right hAt' hCondition
+  balance [FirstOrder.Derives.iff_elim_right hAt']
 
 theorem intrinsic_syntax_carrier_formula_code_nonempty
     {free : SetContext} {Γ : Context signature free} :
@@ -211,7 +209,7 @@ theorem intrinsic_syntax_carrier_formula_code_nonempty
           (eq_codeₘ(
             free_var_codeₘ(numₘ(0)),
             free_var_codeₘ(numₘ(0)))) syntax_formula_code_set_term)
-  exact FirstOrder.Derives.imp_elim hImp hMember
+  balance [FirstOrder.Derives.imp_elim]
 
 theorem intrinsic_syntax_carrier_formula_mem_implies_omega
     {T : SetTheory}
@@ -238,8 +236,7 @@ theorem intrinsic_syntax_carrier_formula_mem_implies_omega
     induction free <;> rfl
   have hSpec := FirstOrder.Derives.iff_elim_left hIff (by
     rw [hSetEq]
-    exact Metatheory.Derives.equality_refl
-      (T := T) (Γ := Γ) (RelFormulaCodeₘ(symbols)))
+    balance [Metatheory.Derives.equality_refl (T := T) (Γ := Γ)])
   have hAt := FirstOrder.Derives.forall_elim
     (term := code) hSpec
   have hAt' : Γ ⊢ₘ[T]

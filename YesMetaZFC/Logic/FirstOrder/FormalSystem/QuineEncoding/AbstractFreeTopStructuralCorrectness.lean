@@ -162,10 +162,8 @@ private theorem term_abstract_free_top_there_shape
       structural_list_code_term, structural_node_code_term,
       structural_raw_node_code_term, godel_pairing_term]
     apply FirstOrder.Derives.conj_intro
-    · exact finite_numeral_mem_expression (Γ := []) (previous + 1)
-    · apply FirstOrder.Derives.conj_intro
-      · exact Metatheory.Derives.equality_refl
-          (free_var_codeₘ(Sₘ(numₘ(previous))) : SetOpenTerm [])
+    · balance [finite_numeral_mem_expression, (previous + 1)]
+    · refine_balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl]
       · apply FirstOrder.Derives.disj_intro_right
         apply FirstOrder.Derives.disj_intro_right
         apply FirstOrder.Derives.disj_intro_right
@@ -230,8 +228,8 @@ private theorem quote_term_abstract_free_top_last_of_shape
   apply syntax_transform_intro .term .abstractFreeTop
     bound.length 0 (numₘ(0))
   · exact quote_term_code_mem_expression term
-  · balance [quote_term_code_mem_expression, term.abstractFreeTopLast]
-  · exact finite_numeral_mem_expression (Γ := []) 0
+  · balance [quote_term_code_mem_expression]
+  · balance [finite_numeral_mem_expression]
   · balance [term_abstract_free_top_scope]
   · exact hShape
 
@@ -267,9 +265,9 @@ private theorem quote_arguments_abstract_free_top_last_of_shape
         (arguments.abstractFreeTopLast bound introduced)
   apply syntax_transform_intro .termList .abstractFreeTop
     bound.length 0 (numₘ(0))
-  · exact quote_arguments_code_mem_expression arguments
-  · balance [quote_arguments_code_mem_expression, arguments.abstractFreeTopLast]
-  · exact finite_numeral_mem_expression (Γ := []) 0
+  · balance [quote_arguments_code_mem_expression]
+  · balance [quote_arguments_code_mem_expression]
+  · balance [finite_numeral_mem_expression]
   · balance [term_list_abstract_free_top_scope, finite_numeral_mem_expression]
   · exact hShape
 
@@ -345,9 +343,9 @@ theorem quote_term_abstract_free_top_last
           SetOpenTerm [])) := by
   match term with
   | .bvar entry =>
-      exact quote_bound_variable_abstract_free_top_last entry
+      balance [quote_bound_variable_abstract_free_top_last]
   | .fvar entry =>
-      exact quote_free_variable_abstract_free_top_last entry
+      balance [quote_free_variable_abstract_free_top_last]
   | .app function arguments =>
       have ih := quote_arguments_abstract_free_top_last arguments
       cases hDomain : σ.funcDomain function with

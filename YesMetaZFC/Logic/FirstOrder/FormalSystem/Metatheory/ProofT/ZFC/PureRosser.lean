@@ -71,14 +71,13 @@ noncomputable def comparison : Sentence ℒ :=
 /-- 规范扩张中的源真值与实际纯翻译真值一致。 -/
 theorem translate_truth_iff {ℳ : Structure.{0,0,0,x} ℒ}
     (hℳ : Theory.Models ℳ PureModel.theory) (source : SetSentence) :
-    (translate source).TrueIn ℳ ↔ source.TrueIn (PureCompletedStage.expansion hℳ).model :=
-  RelationalTranslation.sentence_correct
-    (PureCompletedStage.expansion hℳ) (PureCompletedStage.realizes hℳ) source
+    (translate source).TrueIn ℳ ↔ source.TrueIn (PureCompletedStage.expansion hℳ).model := by
+  balance [RelationalTranslation.sentence_correct, PureCompletedStage.realizes]
 
 theorem truth_iff {ℳ : Structure.{0,0,0,x} ℒ}
     (hℳ : Theory.Models ℳ PureModel.theory) :
-    sentence.TrueIn ℳ ↔ ReducedRosser.sentence.TrueIn (PureCompletedStage.expansion hℳ).model :=
-  translate_truth_iff hℳ ReducedRosser.sentence
+    sentence.TrueIn ℳ ↔ ReducedRosser.sentence.TrueIn (PureCompletedStage.expansion hℳ).model := by
+  balance [translate_truth_iff]
 
 /-- 完整公理验证与固定公平调度给出源推导的实际纯 Hilbert 推导。 -/
 theorem translate_derives {source : SetSentence}
@@ -86,14 +85,13 @@ theorem translate_derives {source : SetSentence}
     Derives PureModel.theory [] (translate source) := by
   apply Completeness.strong_completeness PureRosserSchedule.target
   intro ℳ hℳ
-  exact (translate_truth_iff hℳ source).mpr
-    (hDerives.semantically_entails _ (PureZFCModels.models hℳ))
+  balance [Iff.mpr, translate_truth_iff, hDerives.semantically_entails, PureZFCModels.models]
 
 /-- 先在公式参数上验证联结词保持，避免归约具体 quotation。 -/
 theorem translate_fixed_point {source predicate : SetSentence}
     (hFixed : Derives intrinsic_zfc_theory [] (.iff source (.neg predicate))) :
-    Derives PureModel.theory [] (.iff (translate source) (.neg (translate predicate))) :=
-  translate_derives (source := .iff source (.neg predicate)) hFixed
+    Derives PureModel.theory [] (.iff (translate source) (.neg (translate predicate))) := by
+  balance [translate_derives]
 
 /-- 裸 ZFC 证明配置句子等价于其 Rosser 比较式的否定。 -/
 theorem fixed_point :

@@ -77,7 +77,7 @@ theorem mh_task_choice_l {ω χ H c R X₀ P Q F U_t L C σ μ ν k τ J G U : M
       have capture : Mh_capture_d ω P Q T x Y := ⟨b,q,fb,fq,zip,fun n nw => by
         obtain_dep ⟨t,tY,tT,tr⟩ := nodes n nw
         have ft := tr.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP Z) fq) ((hw.isOrdinal (ZF.modelsKP Z)).transitive.memberSubset nw)
-        exact ⟨t,tY,tT,fn0_of_function_l (ZF.modelsKP Z) ft,(ds_restrict_iff_l I ft (fn0_function_l (ZF.modelsKP Z) fq).1).mp tr⟩⟩
+        exact ⟨t,tY,tT,by balance [fn0_of_function_l] ,(ds_restrict_iff_l I ft (fn0_function_l (ZF.modelsKP Z) fq).1).mp tr⟩⟩
       exact ⟨Y,inside good,(sat u Y).mpr ⟨i,X,iu,.inl
         ⟨⟨old,d,S,sub,elem,⟨j,size⟩,trace⟩,good,xy,p,T,x,ip,px,capture⟩⟩⟩
     · exact ⟨X₀,inside base,(sat u X₀).mpr ⟨i,X,iu,.inr ⟨h,rfl⟩⟩⟩)
@@ -199,8 +199,8 @@ private theorem mh_past_hull_l {ω μ c H R C B a g U Y : M.Domain}
         rcases oa.wellOrder.linear.compare i (fn.input_mem_of_pairMember ix) j (fn.input_mem_of_pairMember jy) with he | lt | gt
         · have e := fn.1.2 j X Y ((Z.1.eq_of_same_members i j he) ▸ ix) jy
           exact ⟨Y,yE,fun _ hx => e ▸ hx,fun _ h => h⟩
-        · exact ⟨Y,yE,mono i j X Y lt ix jy,fun _ h => h⟩
-        · exact ⟨X,xE,fun _ h => h,mono j i Y X gt jy ix⟩
+        · exact ⟨Y,yE,by balance [mono i] ,fun _ h => h⟩
+        · exact ⟨X,xE,fun _ h => h,by balance [mono j]⟩
       · exact ⟨X,xE,fun _ h => h,eq.symm ▸ (atlas X xE).1⟩
     · exact ⟨Y,yE,eq.symm ▸ (atlas Y yE).1,fun _ h => h⟩
   obtain_dep ⟨d,S,sub,elem⟩ := mh_elementary_union_l I Z hw model ⟨B,bE⟩ union directed (fun X h => by

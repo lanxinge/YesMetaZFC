@@ -103,7 +103,7 @@ theorem Tg_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
     exact ⟨e κ, (sat n (e κ)).mpr ⟨i, e b, e ℓ, e s, e u, ni, ib, data.image_l e he⟩⟩) (by
     intro n _ κ ν hκ hν
     obtain_dep ⟨i, b, ℓ, s, u, ni, ib, data⟩ := (sat n ν).mp hν
-    exact align ni ib data hκ) (by
+    balance [align]) (by
     intro n κ hn val
     obtain_dep ⟨_, _, _, _, b, i, ℓ, s, κ₀, u, _, _, _, _, _, _, _, data, hκ₀, _, _, ni, ib⟩ := stage n hn
     exact (align ni ib (data.image_l e he) val).symm ▸ (image_member_l e hi he).mpr hκ₀)
@@ -461,7 +461,7 @@ theorem Tg_sequence_d.odd_limit_l {ω c o C γ Z A D f X B b : M.Domain} {U : Fi
   have image : ∀ a, Rd_entry_d (x a) (y' a) j :=
     Fin.cases fixed (Fin.cases iS (Fin.cases is (Fin.cases it (Fin.cases ig (fun a => Fin.elim0 a)))))
   exact_pack ⟨n, S, s', t', g, hn, hS, hs', ht', hg,
-    (leg.tg_node_l hZF hw sy.transitive sn.transitive my mn image).mp smallNode,
+    by balance [Iff.mp, leg.tg_node_l, sy.transitive, sn.transitive] ,
     Y, R, μ, K, η, C, L, V, q, (fun a => (ρ.bound a).val), row, cq, rfl,
     s 21, s 42, s 43, s 44, j, values 21, values 42, values 43, values 44, hjP, iS, is, it, ig⟩
 
@@ -712,7 +712,7 @@ theorem Tg_setup_d.generic_no_branch_l {p : Tg_params_d M.Domain}
       (fun hi => (f₀.2.1 i hi).elim fun y hy => hy.2.elim fun z hz => setup.empty z hz.2) (setup.empty i)); subst k
     have key : Tg_level_key_d hM p X Z v p.e p.e p.e p.ν :=
       ⟨(image_member_l e hi he).mp (c.enumeration.bound_l iv).2, heω, heX, fun x hx => (setup.empty x hx).elim,
-        Or.inr rfl, ℓ, κ, u, p.a, data, hκ, f₀, setup.one, setup.level_reset_l hZFC aux data⟩
+        Or.inr rfl, ℓ, κ, u, p.a, data, hκ, f₀, setup.one, by balance [setup.level_reset_l]⟩
     balance [table.track_l, emptyCut]
   -- 初始重置给出高度 ν，故已捕获高度非空。对实际原公式取内部最小元 α。
   obtain_dep ⟨α, _, tracked, least⟩ := tg_tracked_min_l hN
@@ -856,7 +856,7 @@ theorem tg_collapse_no_root_l (hZF : M.Models ZF) {ω δ A Y T S z a : M.Domain}
     Tg_collapse_win_d hZF ω δ A Y T S := by
   intro C Q _ _ O U generic b hb
   let N := extension_l M hZF C Q C U
-  have hN : N.Models ZF := preserves_zf_l O hZF generic
+  have hN : N.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l O hZF generic hb
   have hw' := image_omega_kp_l e hi he hZF (ZF.modelsKP hN) hw
   exact ⟨e, hi, he, hv, tg_projection_no_root_l hN hw'
@@ -881,7 +881,7 @@ theorem Tg_game_d.collapse_transfer_l {p : Tg_params_d M.Domain}
   obtain_dep ⟨R, order, source, _⟩ := subset_order_l M hM F
   intro C Q collapse ord target U generic b hb
   let N := extension_l M hM C Q C U
-  have hN : N.Models ZF := preserves_zf_l target hM generic
+  have hN : N.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨e, hv, he, hi⟩ := check_map_l target hM generic hb
   have hw := image_omega_kp_l e hi he hM (ZF.modelsKP hN) game.setup.omega
   obtain_dep ⟨g, fg, onto, graph⟩ := fseq_generic_surjection_l hM game.setup.omega collapse ord generic target
@@ -1051,16 +1051,16 @@ theorem Tp_win_d.shift_l {b : Bool} {ω A Γ Y F T S z a : M.Domain}
   have follows (c : Bool) (r f : M.Domain) : Cg_follows_d I c ω J r f ↔ Gm_follows_d I c ω r f := by
     constructor
     · intro h n hn turn s cut v nv
-      apply h n hn ?_ s cut v nv
+      refine_balance [h]
       cases c
       · exact fun nj => turn ((turns n).mp nj).2
       · exact (turns n).mpr ⟨hn, turn⟩
     · intro h n hn turn s cut v nv
-      apply h n hn ?_ s cut v nv
+      refine_balance [h]
       cases c
       · exact fun even => turn ((turns n).mpr ⟨hn, even⟩)
       · exact ((turns n).mp turn).2
-  refine_pack ⟨H, J, B, V, τ, finite, bs, turns, payoff, fn0_of_function_l (ZF.modelsKP hZF) fτ, fun f hf follow => ?_⟩
+  refine_pack ⟨H, J, B, V, τ, finite, bs, turns, payoff, by balance [fn0_of_function_l] , fun f hf follow => ?_⟩
   have ff := (bs f).mp hf
   -- 对任意新服从对局重建旧服从对局，再在同一模型内使用投影等价。
   obtain_dep ⟨g, fg, cons⟩ := cons_omega_l I hZF hw hz ha₀ ff

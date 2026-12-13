@@ -62,6 +62,6 @@ theorem dj_generator_unique_l (Z : M.Models ZF)
         ((agree w (hull₁.2.1.1 w (iso₁.function.bound_l zw).1)).trans
         (k'.measure_iff_l uv su sv ((inv₂ z w).mp zw)).symm)
     exact ⟨fun hz => (measure (subU z hz)).mp hz,fun hz => (measure (subW z hz)).mpr hz⟩
-  exact ⟨read.1.2 δ a b aδ bδ,rfl,eq,read.1.2 r p q ((inv₁ p r).mpr pr) ((inv₂ q r).mpr qr)⟩
+  exact ⟨read.1.2 δ a b aδ bδ,rfl,eq,by balance [read.1.2, Iff.mpr, inv₁, inv₂]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

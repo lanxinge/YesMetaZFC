@@ -58,7 +58,7 @@ theorem Ssk_d.reserve_l {ω c X R u C S T D K f : M.Domain}
     · obtain_dep ⟨t',_,s',hs,ps'⟩ := (ssk.domain p).mp (fn.input_mem_of_pairMember px)
       obtain ⟨_,rfl⟩ := (kp_pair_l (ZF.modelsKP Z)).injective pair ps'
       exact_pack ⟨a,o,t,s,tag,pair,.inl (valid hs (fn.output_mem_of_pairMember px))⟩
-    · exact ssk.select p x edge
+    · balance [ssk.select]
   · intro s p x ps
     constructor
     · intro px

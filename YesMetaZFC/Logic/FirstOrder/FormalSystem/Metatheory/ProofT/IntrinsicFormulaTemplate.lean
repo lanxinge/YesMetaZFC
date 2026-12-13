@@ -117,7 +117,7 @@ theorem instantiate_delta0
         (VariableSubstitution.instantiateTop replacement)
         VariableSubstitution.freeId = term := by
   change (term.weakenBound SetSort.set).instantiateTop replacement = term
-  exact Term.instantiateTop_weakenBound replacement term
+  balance [Term.instantiateTop_weakenBound]
 
 /-- 两层 binder 下替换外层槽位时，内层弱化保持并直接恢复原项。 -/
 @[simp] theorem term_substituteMapped_liftBound_instantiateTop_two_weakenBound
@@ -145,7 +145,7 @@ theorem instantiate_delta0
     _ = term.weakenBound innerSort := by
       congr 1
       change (term.weakenBound outerSort).instantiateTop replacement = term
-      exact Term.instantiateTop_weakenBound replacement term
+      balance [Term.instantiateTop_weakenBound]
 
 noncomputable abbrev Unary := FormulaTemplate [SetSort.set]
 noncomputable abbrev Binary := FormulaTemplate [SetSort.set, SetSort.set]
@@ -263,7 +263,7 @@ noncomputable def apply_four
   rw [← Formula.substituteMapped_of_renaming]
   rw [apply_one_substituteMapped]
   congr 1
-  balance [Term.substituteMapped_of_renaming, VariableRenaming.weaken]
+  balance [Term.substituteMapped_of_renaming]
 
 /-- 双参数模板沿 free 上下文顶部弱化。 -/
 @[simp] theorem apply_two_weakenFree
@@ -278,8 +278,8 @@ noncomputable def apply_four
   rw [← Formula.substituteMapped_of_renaming]
   rw [apply_two_substituteMapped]
   congr 1
-  · balance [Term.substituteMapped_of_renaming, VariableRenaming.weaken]
-  · balance [Term.substituteMapped_of_renaming, VariableRenaming.weaken]
+  · balance [Term.substituteMapped_of_renaming]
+  · balance [Term.substituteMapped_of_renaming]
 
 /-- 单参数模板以顶部 bound 变量为参数时直接执行 β 归约。 -/
 @[simp] theorem apply_one_instantiateTop_bvar
@@ -288,8 +288,7 @@ noncomputable def apply_four
     (replacement : SetOpenTerm free) :
     Formula.instantiateTop replacement
         (template.apply_one (.bvar .here)) =
-      template.apply_one replacement := by
-  balance [apply_one_substituteMapped, VariableSubstitution.instantiateTop]
+      template.apply_one replacement := by balance [apply_one_substituteMapped]
 
 
 /-- 双参数模板的首参数为顶部 bound 变量时直接执行 β 归约。 -/

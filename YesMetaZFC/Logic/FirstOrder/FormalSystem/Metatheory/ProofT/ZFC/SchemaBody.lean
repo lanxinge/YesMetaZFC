@@ -68,7 +68,7 @@ theorem decode_eq_some_iff (depth : Nat) (input : Tree) (result : Project.Formul
   constructor
   · balance [decode_spec]
   · rintro ⟨hClosed, rfl⟩
-    exact ProjectEncode.formula_roundtrip result hClosed
+    balance [ProjectEncode.formula_roundtrip]
 
 /-- 识别实际解码器的成功；没有外部深度或长度截断。 -/
 noncomputable def check (depth : Nat) (input : Tree) : Bool := (ProjectDecode.formula depth input).isSome
@@ -91,7 +91,7 @@ theorem check_eq_true_iff (depth : Nat) (input : Tree) :
   · intro hCheck
     cases h : ProjectDecode.formula depth input with
     | none => simp [check, h] at hCheck
-    | some body => exact ⟨body, (decode_eq_some_iff depth input body).mp h⟩
+    | some body => exact ⟨body, by balance [Iff.mp, decode_eq_some_iff]⟩
   · rintro ⟨body, hClosed, hCode⟩
     unfold check
     rw [(decode_eq_some_iff depth input body).mpr ⟨hClosed, hCode⟩]

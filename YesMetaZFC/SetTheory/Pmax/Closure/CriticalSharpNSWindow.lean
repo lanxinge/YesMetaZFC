@@ -233,7 +233,7 @@ theorem cl_ns_em_window_l {ω Ω κ c X B e j θ₀ ℓ H R₀ K₀ C J Q R : M.
         · exact (KP.mem_irrefl_d K Ω ((Fmem Ω Ω a q FΩ iq).mp gt)).elim
     · rintro (qa | eq)
       · obtain_dep ⟨i,iq⟩ := (Ffrom q).mp (bl.1.transitive a aβ q qa)
-        exact (Fmem i θ₀ q r iq θr).mpr ((s₀ i).mpr (Or.inl ((Fmem i Ω q a iq FΩ).mp qa)))
+        balance [Iff.mpr, Fmem, ((s₀ i).mpr (Or.inl ((Fmem i Ω q a iq FΩ).mp qa)))]
       · exact (nZ.1.eq_of_same_members q a eq).symm ▸ (Fmem Ω θ₀ a r FΩ θr).mpr s₀.predecessor_mem
   have marked := (nZ.1.eq_of_same_members r θ (fun q => (step q).trans (succ q).symm)) ▸ θr
   let A' := nu_pred_class_l I hU A

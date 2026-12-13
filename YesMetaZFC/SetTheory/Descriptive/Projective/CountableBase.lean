@@ -27,7 +27,7 @@ set_predicate Pd_d / pd_m (ω A B J n K) in M using I :=
 
 theorem ps_subset_l {ω A B J n K} (h : Ps_d I ω A B J n K) : M.MemberSubset K B := by
   obtain_dep ⟨_, _, _, _, H, hH, hK⟩ := h
-  exact hH.bound n K hK
+  balance [hH.bound]
 
 theorem ps_zero_l (hZF : M.Models ZF) {ω A B J z K} (hω : M.IsOmega ω) (hz : ∀ x, ¬ M.mem x z) :
     Ps_d I ω A B J z K ↔ Borel_d I ω A A B K := by
@@ -95,8 +95,8 @@ theorem borel_pd_one_l (hZF : M.Models ZF) {ω A B J o K} (hB : Baire_d I ω B)
     (ho : M.IsOrdinalOne o) (hK : Borel_d I ω A A B K) : Pd_d I ω A B J o K := by
   have hKB : M.MemberSubset K B := hK.elim fun c h => fun x hx => ((h.2 x).mp hx).1
   obtain_dep ⟨L, hl, hb⟩ := borel_compl_l I hZF hB.1 hA hK
-  exact ⟨(ps_one_l I hZF hB.1 hA ho).mpr (borel_an_l I hZF hB hA ha hJ hK),
-    (pp_one_l I hZF hB.1 hA ho).mpr ⟨L, borel_an_l I hZF hB hA ha hJ hb, cm_symm_l hKB hl⟩⟩
+  exact ⟨by balance [Iff.mpr, ps_one_l, hB.1, borel_an_l] ,
+    (pp_one_l I hZF hB.1 hA ho).mpr ⟨L, by balance [borel_an_l] , cm_symm_l hKB hl⟩⟩
 
 theorem pd_one_borel_l (hZF : M.Models ZF) {ω A B J o K} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
@@ -127,7 +127,7 @@ theorem plevel_unique_l (hE : Extensional M) {ω A B J n p q}
   subst S'
   have e := hE.eq_of_same_members P P' (fun K => (ht K).trans (ht' K).symm)
   subst P'
-  exact I.unique hp hq
+  balance [I.unique]
 
 theorem plevel_exists_l (hZF : M.Models ZF) (ω A B J n : M.Domain) : ∃ p, Plevel_d I ω A B J n p := by
   obtain_dep ⟨P, hP⟩ := ZF.exists_powerSet hZF B
@@ -235,7 +235,7 @@ theorem pp_mono_l (hZF : M.Models ZF) {ω A B J n m K} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
     (hm : M.mem m ω) (hn : M.mem n m) (hK : Pp_d I ω A B J n K) : Pp_d I ω A B J m K := by
   obtain_dep ⟨L, hl, hc⟩ := hK
-  exact ⟨L, ps_mono_l I hZF hB hA ha hJ m hm n L hn hl, hc⟩
+  exact ⟨L, by balance [ps_mono_l] , hc⟩
 
 theorem pd_mono_l (hZF : M.Models ZF) {ω A B J n m K} (hB : Baire_d I ω B)
     (hA : Fseq_space_d I ω ω A) (ha : M.CardinalLessOrEqual I A ω) (hJ : Npair_d I ω J)
@@ -295,7 +295,7 @@ theorem pden_unique_l (hZF : M.Models ZF) {ω A B J p K L} (hω : M.IsOmega ω)
   · exact hk.symm.trans hl
   · exact (ptag_disjoint_l ht ht').elim
   · exact (ptag_disjoint_l ht' ht).elim
-  · exact cm_unique_l hZF.1 hk hl
+  · balance [cm_unique_l hZF.1]
 
 theorem pden_exists_unique_l (hZF : M.Models ZF) {ω A B J p} (hω : M.IsOmega ω) (hp : Pcode_d I ω A p) :
     ∃ K, Pden_d I ω A B J p K ∧ ∀ L, Pden_d I ω A B J p L → L = K := by
@@ -427,7 +427,7 @@ theorem pedit_unique_l (hE : Extensional M) {b p q r} (h : Pedit_d I b p q) (k :
   subst m'
   have e : u = u' := by
     rcases ht with ⟨ht, hu⟩ | ⟨ht, hu⟩ <;> rcases ht' with ⟨ht', hu'⟩ | ⟨ht', hu'⟩
-    · exact Structure.IsOrdinalOne.eq hE hu hu'
+    · balance [Structure.IsOrdinalOne.eq]
     · exact (ptag_disjoint_l ht ht').elim
     · exact (ptag_disjoint_l ht' ht).elim
     · exact hE.eq_of_same_members u u' (fun x => iff_of_false (hu x) (hu' x))
@@ -564,9 +564,9 @@ theorem pcode_quant_l (hZF : M.Models ZF) {ω A B J n t p K} (hω : M.IsOmega ω
   have out : Pc_d I ω A m u q := ⟨hmω, ht.elim (fun h => Or.inr h.2) (fun h => Or.inl h.2), c, hq', hc'⟩
   rcases ht with ⟨ht, hu⟩ | ⟨ht, hu⟩
   · obtain_dep ⟨L, hl⟩ := all_exists_l I hZF B J K
-    exact_pack ⟨m, u, q, L, hm, out, he, pedit_all_l I hZF hω hc ht he hk hl, Or.inl ⟨ht, hu, hl⟩⟩
+    exact_pack ⟨m, u, q, L, hm, out, he, by balance [pedit_all_l] , Or.inl ⟨ht, hu, hl⟩⟩
   · obtain_dep ⟨L, hl⟩ := pr_exists_l I hZF B J K
-    exact_pack ⟨m, u, q, L, hm, out, he, pedit_proj_l I hZF hω hc ht he hk hl, Or.inr ⟨ht, hu, hl⟩⟩
+    exact_pack ⟨m, u, q, L, hm, out, he, by balance [pedit_proj_l] , Or.inr ⟨ht, hu, hl⟩⟩
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -618,7 +618,7 @@ theorem lift_iter_cont_l (hZF : M.Models ZF) {ω A B J X L f n g} (hB : Baire_d 
       exact hH.1.1.2 z f g (hH.2.1 z hz) hg ▸ hf
     · intro n hn ih m hm g hg
       obtain_dep ⟨f', _, hf'⟩ := hH.1.2.2 n hn
-      exact lift_cont_l I hZF hB hA hJ (ih f' hf') ((hL.2.2 f' g).mp (hH.2.2 n m f' g hm hf' hg)).2
+      balance [lift_cont_l, (ih f' hf'), ((hL.2.2 f' g).mp (hH.2.2 n m f' g hm hf' hg)).2]
   balance [all, hH.1.input_mem_of_pairMember]
 
 theorem pval_pull_l (hZF : M.Models ZF) {ω A B J X L} (hB : Baire_d I ω B)
@@ -652,8 +652,7 @@ theorem pval_pull_l (hZF : M.Models ZF) {ω A B J X L} (hB : Baire_d I ω B)
     have hg' := (iv_shift_l I hZF hB.1 hL.2.1 hn hm hf').mp hg
     obtain_dep ⟨K', hk, hK⟩ := (pval_succ_l I hZF hB.1 hn hm).mp hK
     obtain_dep ⟨V', hv, hV⟩ := (pval_succ_l I hZF hB.1 hn hm).mp hV
-    exact lift_step_l I hZF hB hJ hf.1 hl
-      (ih f' g C D K' V' (lift_cont_l I hZF hB hA hJ hf hl) hg' hip hk hv) hK hV
+    balance [lift_step_l I hZF, ih, lift_cont_l, hf.1]
 
 set_predicate Ppull_d / ppull_m (ω A E X L f n c e) in M using I :=
   ⟪∃ g, Iv_d(ω, X, L, f, n, g) ∧ Bpull_d(ω, A, E, g, c, e)⟫
@@ -684,9 +683,9 @@ theorem ppull_value_l (hZF : M.Models ZF) {ω A B J E X L f n c d C D K V} (hB :
     refine (hD x).trans (and_congr_right fun hx => ⟨?_, ?_⟩)
     · intro hd'
       obtain_dep ⟨y, hy, hxy⟩ := hgc.1.2.2 x hx
-      exact ⟨y, hxy, (hC y).mpr ⟨hy, (bpull_correct_l I hZF hB.1 hA he hgc hc hd x y hxy).mp hd'⟩⟩
+      exact ⟨y, hxy, (hC y).mpr ⟨hy, by balance [Iff.mp, bpull_correct_l, hB.1]⟩⟩
     · rintro ⟨y, hxy, hy⟩
-      exact (bpull_correct_l I hZF hB.1 hA he hgc hc hd x y hxy).mpr ((hC y).mp hy).2
+      balance [Iff.mpr, bpull_correct_l, hB.1, ((hC y).mp hy).2]
   balance [pval_pull_l]
 
 end YesMetaZFC.SetTheory.Descriptive
@@ -734,7 +733,7 @@ theorem pm_succ_l (hZF : M.Models ZF) {ω A B J n m c x} (hω : M.IsOmega ω)
   refine (pm_mem_l I hZF hω hc hv).symm.trans ((hl x).trans (and_congr_right fun _ =>
     exists_congr fun y => exists_congr fun z => and_congr_right fun _ => and_congr_right fun hz => and_congr_right fun _ => ?_))
   exact (hd z).trans ⟨fun h => (not_congr (pm_mem_l I hZF hω hc hk)).mp h.2,
-    fun h => ⟨hz, (not_congr (pm_mem_l I hZF hω hc hk)).mpr h⟩⟩
+    fun h => ⟨hz, by balance [Iff.mpr, not_congr, pm_mem_l]⟩⟩
 
 variable (hE : Extensional M) (b : Bool) in
 set_predicate Aw_d / aw_m (ω A B J n H w) in M using I, hE :=
@@ -824,7 +823,7 @@ theorem aw_step_l (hZF : M.Models ZF) {ω A B J n m H w} (hB : Baire_d I ω B)
       obtain_dep ⟨y, hy, hiy⟩ := row_exists_l I hZF hJ hi ((hB.2 Y).mp hY)
       obtain_dep ⟨z, hz, hxy⟩ := rp_exists_l I hZF hJ ((hB.2 x).mp hx) hy
       exact (pm_succ_l I hZF hB.1 hn hm).mpr ⟨hx, y, z, (hB.2 y).mpr hy, (hB.2 z).mpr hz, hxy,
-        fun hnz => hp ⟨i, c, z, hic, row_pair_l I hJ hix hiy hwp hxy, hnz⟩⟩
+        fun hnz => hp ⟨i, c, z, hic, by balance [row_pair_l] , hnz⟩⟩
 
 theorem aj_step_l (hZF : M.Models ZF) {ω A B J n m H K L} (hB : Baire_d I ω B)
     (hJ : Npair_d I ω J) (hcc : Fcc_d I B H) (hH : Bfam_d I ω A A H)
@@ -895,21 +894,21 @@ theorem array_base_l (hZF : M.Models ZF) {ω A B J H z} (hB : Baire_d I ω B)
     refine ⟨c, hc, fun w hw => (cv w).trans ⟨?_, ?_⟩⟩
     · intro hall i d x hid hr
       obtain_dep ⟨e, _, he'⟩ := hg.2.2 i ((hD i).mpr ⟨d, hid⟩)
-      exact (value i d e w x hid he' hw hr).mp (hall i e he')
+      balance [Iff.mp, value, hall]
     · intro hall i d hid
       obtain_dep ⟨c, f, hic, hf, _⟩ := data i d hid
       obtain_dep ⟨x, _, hfx⟩ := hf.1.2.2 w hw
       have hr := ((hf.2 w x).mp hfx).2
-      exact (value i c d w x hic hid hw hr).mpr (hall i c x hic hr)
+      balance [Iff.mpr, value, (hall i c x hic hr)]
   · obtain_dep ⟨c, hc, cv⟩ := bcode_union_l I hZF hB.1 hA fam
     refine ⟨c, hc, fun w hw => (cv w).trans ⟨?_, ?_⟩⟩
     · rintro ⟨i, d, hid, hd⟩
       obtain_dep ⟨c, f, hic, hf, _⟩ := data i d hid
       obtain_dep ⟨x, _, hfx⟩ := hf.1.2.2 w hw
       have hr := ((hf.2 w x).mp hfx).2
-      exact_pack ⟨i, c, x, hic, hr, (value i c d w x hic hid hw hr).mp hd⟩
+      exact_pack ⟨i, c, x, hic, hr, by balance [Iff.mp, value]⟩
     · rintro ⟨i, c, x, hic, hr, hx⟩
       obtain_dep ⟨d, _, hid⟩ := hg.2.2 i ((hD i).mpr ⟨c, hic⟩)
-      exact ⟨i, d, hid, (value i c d w x hic hid hw hr).mpr hx⟩
+      exact ⟨i, d, hid, by balance [Iff.mpr, value]⟩
 
 end YesMetaZFC.SetTheory.Descriptive

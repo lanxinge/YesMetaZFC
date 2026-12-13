@@ -32,14 +32,14 @@ theorem Rn_d.product_value_l {ω A P R W n C S b r : M.Domain}
   let H : M.Domain → Prop := fun p => M.mem p C ∧ G p
   let D := extension_l M hZF C S C H
   obtain_dep ⟨small,e,ei,ef,keep,base⟩ := stage.stage.extension_l hZF product hw hn fa generic
-  have hD : D.Models ZF := preserves_zf_l (stage.stage.order_l hZF) hZF small
-  have hE : E.Models ZF := preserves_zf_l (product.order_l hZF) hZF generic
+  have hD : D.Models ZF := by balance [preserves_zf_l, stage.stage.order_l]
+  have hE : E.Models ZF := by balance [preserves_zf_l, product.order_l]
   obtain_dep ⟨p,hp⟩ := small.inhabited
   have hb := small.upward p b hp stage.member (stage.top p (small.proper p hp).1)
   obtain_dep ⟨_,_,_,data⟩ := name
   obtain_dep ⟨k,groundK,B,vB,reals⟩ := data.value_l hZF (stage.stage.order_l hZF) small hb
   have commute a : e (k a) = j a := (base a (k a) (groundK a)).unique_l (product.order_l hZF) hZF generic (ground a)
-  have eB : e B = Y := qval_unique_l (keep B r vB) value
+  have eB : e B = Y := by balance [qval_unique_l, keep]
   have function (x : D.Domain) : Fn0_d (k ω) (k ω) x ↔ Fn0_d (j ω) (j ω) (e x) := by
     let ρ : Env D 3 := ⟨fun i => [k ω,k ω,x].get i,fun _ => x⟩
     have tr := (fn0_sat_l hD.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
@@ -101,7 +101,7 @@ theorem Rp_name_d.stages_l {ω A P R W r : M.Domain}
   dsimp only
   let E := extension_l M hZF P R P G
   have O := product.order_l hZF
-  have hE : E.Models ZF := preserves_zf_l O hZF generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨D,f,ff,entries,_⟩ := rp_parts_l hZF hw fa product
   have names n s (hn : M.mem n ω) (part : Rp_part_d hZF ω A n s) : Name_d M P s := by
     obtain_dep ⟨C,S,b,stage,_,_,_,data⟩ := part
@@ -123,7 +123,7 @@ theorem Rp_name_d.stages_l {ω A P R W r : M.Domain}
     exact ⟨Y,(read (j n) Y).mpr ⟨n,s,ns,rfl,vY⟩⟩
   have bound a Y (ay : Entry_d E a Y F) : a ∈ j ω := by
     obtain_dep ⟨n,s,ns,rfl,_⟩ := (read a Y).mp ay
-    exact (image_member_l j inj full).mpr (ff.input_mem_of_pairMember ns)
+    balance [Iff.mpr, image_member_l, ff.input_mem_of_pairMember]
   have unique a Y T (ay : Entry_d E a Y F) (at' : Entry_d E a T F) : Y = T := by
     obtain_dep ⟨n,s,ns,en,vs⟩ := (read a Y).mp ay
     obtain_dep ⟨m,t,mt,em,vt⟩ := (read a T).mp at'
@@ -131,7 +131,7 @@ theorem Rp_name_d.stages_l {ω A P R W r : M.Domain}
     subst m
     have eq := ff.1.2 n s t ns mt
     subst t
-    exact qval_unique_l vs vt
+    balance [qval_unique_l]
   have function : E.IsSetFunction (kp_pair_l (ZF.modelsKP hE)) F := ⟨rel,unique⟩
   have domain : E.IsDomainOf (kp_pair_l (ZF.modelsKP hE)) (j ω) F := fun a => ⟨total a,fun ⟨Y,ay⟩ => bound a Y ay⟩
   obtain_dep ⟨V,range⟩ := ZF.exists_range_of_setFunction hE (kp_pair_l (ZF.modelsKP hE)) function domain
@@ -195,7 +195,7 @@ theorem Rp_name_d.sequence_prefix_l {ω A P R W r : M.Domain}
     ∃ n C S b τ, M.mem n ω ∧ Fp_stage_d hZF ω A n C S b ∧ Name_d M C τ ∧ Qval_d M P R P G τ s := by
   let E := extension_l M hZF P R P G
   have O := product.order_l hZF
-  have hE : E.Models ZF := preserves_zf_l O hZF generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨p,hp⟩ := generic.inhabited
   obtain_dep ⟨j₀,checks,jf,ji⟩ := check_map_l O hZF generic hp
   have same : j₀ = j := funext fun a => (gval_check_map_l O hZF generic hp j₀ checks a (j a)).mp (ground a)
@@ -208,7 +208,7 @@ theorem Rp_name_d.sequence_prefix_l {ω A P R W r : M.Domain}
   let H : M.Domain → Prop := fun p => M.mem p C ∧ G p
   let D := extension_l M hZF C S C H
   obtain_dep ⟨small,e,ei,ef,keep,base⟩ := stage.stage.extension_l hZF product hw hn fa generic
-  have hD : D.Models ZF := preserves_zf_l (stage.stage.order_l hZF) hZF small
+  have hD : D.Models ZF := by balance [preserves_zf_l, stage.stage.order_l]
   obtain_dep ⟨q,hq⟩ := small.inhabited
   have hb := small.upward q b hq stage.member (stage.top q (small.proper q hq).1)
   obtain_dep ⟨l,groundL,B,vB,_⟩ := data.value_l hZF (stage.stage.order_l hZF) small hb
@@ -334,7 +334,7 @@ theorem Rp_name_d.prefix_subset_l {ω A P R W r n C S b : M.Domain}
   refine ⟨σ,ns,fun G generic j ground η values Y sub define => ?_⟩
   let E := extension_l M hZF P R P G
   have O := product.order_l hZF
-  have hE : E.Models ZF := preserves_zf_l O hZF generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   have cP : M.MemberSubset C P := fun p hp => ((stage.stage.product_read_l hZF product hn).1 p).mp hp |>.1
   have small := (stage.stage.extension_l hZF product hw hn fa generic).1
   obtain_dep ⟨p,hp⟩ := small.inhabited
@@ -349,7 +349,7 @@ theorem Rp_name_d.prefix_subset_l {ω A P R W r n C S b : M.Domain}
       obtain_dep ⟨s,q,sq,gq,sy⟩ := (qval_mem_l O hZF generic value).mp hy
       obtain_dep ⟨hs,_,forced⟩ := (edges s q).mp sq
       obtain_dep ⟨a,ha,check⟩ := (checks s).mp hs
-      have ey : j a = y := qval_unique_l (checked a s check) sy
+      have ey : j a = y := by balance [qval_unique_l, checked]
       have trueφ := (forcing_closed_truth_l hZF O generic φ.code.erase φ.code.closed (ρ.push s) (η.push (j a))
         (Fin.cases (checked a s check) values)).mp ⟨q,gq,(sat s q).mp forced⟩
       exact ey ▸ (define a ha).mp ((UnarySchema.denote_iff φ η (j a)).mpr trueφ)
@@ -397,7 +397,7 @@ theorem Rp_name_d.prefix_real_l {ω A P R W r n C S b : M.Domain}
   let H : M.Domain → Prop := fun p => M.mem p C ∧ G p
   let D := extension_l M hZF C S C H
   have O := product.order_l hZF
-  have hE : E.Models ZF := preserves_zf_l O hZF generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨p,hp⟩ := generic.inhabited
   obtain_dep ⟨j₀,checks,full,inj⟩ := check_map_l O hZF generic hp
   have same : j₀ = j := funext fun a => (gval_check_map_l O hZF generic hp j₀ checks a (j a)).mp (ground a)
@@ -408,13 +408,13 @@ theorem Rp_name_d.prefix_real_l {ω A P R W r n C S b : M.Domain}
   have value := all G generic j ground η values x (fun t ht => (productE t).mpr (real.1 t ht))
     (fun a _ => od_member_sat_l φ η define (j a))
   obtain_dep ⟨small,e,ei,ef,keep,base⟩ := stage.stage.extension_l hZF product hw hn fa generic
-  have hD : D.Models ZF := preserves_zf_l (stage.stage.order_l hZF) hZF small
+  have hD : D.Models ZF := by balance [preserves_zf_l, stage.stage.order_l]
   obtain_dep ⟨q,hq⟩ := small.inhabited
   obtain_dep ⟨k,checkK,_,_⟩ := check_map_l (stage.stage.order_l hZF) hZF small hq
   have groundK a := (gval_check_map_l (stage.stage.order_l hZF) hZF small hq k checkK a (k a)).mpr rfl
   have commute a : e (k a) = j a := (base a (k a) (groundK a)).unique_l O hZF generic (ground a)
   obtain_dep ⟨y,vy⟩ := name_value_l (R := S) (z := C) (U := H) ns
-  have eq : e y = x := qval_unique_l (keep y σ vy) value
+  have eq : e y = x := by balance [qval_unique_l, keep]
   let δ : Env D 3 := ⟨fun i => [k ω,k ω,y].get i,fun _ => y⟩
   have formula := (fn0_sat_l hD.1 δ (.bound 0) (.bound 1) (.bound 2)).symm.trans
     ((delta0_image_l e ei ef (fn0_delta_l ..) δ).trans (fn0_sat_l hE.1 _ _ _ _))
@@ -440,7 +440,7 @@ theorem Rp_name_d.prefix_ob_real_l {ω A P R W r n C S b τ q : M.Domain}
     ∃ σ, Name_d M C σ ∧ Qval_d M P R P G σ x ∧ Rp_value_d hZF ω A P R G x := by
   let E := extension_l M hZF P R P G
   have O := product.order_l hZF
-  have hE : E.Models ZF := preserves_zf_l O hZF generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   have small := (stage.stage.extension_l hZF product hw hn fa generic).1
   obtain_dep ⟨a,ha⟩ := small.inhabited
   have hb := small.upward a b ha stage.member (stage.top a (small.proper a ha).1)
@@ -502,7 +502,7 @@ theorem Rp_name_d.decision_l {ω A P R r : M.Domain} (name : Rp_name_d hZF ω A 
     Rp_decision_d hZF ω A P R r := by
   refine ⟨fun _ _ _ => fp_tail_homogeneous_l hZF hw fa product,?_,?_⟩
   · intro o empty k φ closed ρ params
-    exact ⟨name.top_decides_l hZF hw fa product empty φ closed ρ params,
+    exact ⟨by balance [name.top_decides_l] ,
       fun _ generic η values => name.top_truth_l hZF hw fa product empty generic φ closed ρ params η values⟩
   · intro n C S b hn stage H small k φ closed ρ params
     balance [name.prefix_global_l]
@@ -535,7 +535,7 @@ theorem Rp_name_d.parameters_l {ω A P R W r : M.Domain}
   dsimp only
   let E := extension_l M hZF P R P G
   have O := product.order_l hZF
-  have hE : E.Models ZF := preserves_zf_l O hZF generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨b,hb⟩ := generic.inhabited
   obtain_dep ⟨j,checks,full,inj,ordinals⟩ := check_map_ordinals_l O hZF generic hb
   have ground a := (gval_check_map_l O hZF generic hb j checks a (j a)).mpr rfl
@@ -655,7 +655,7 @@ theorem Rp_name_d.minimum_prefix_l {φ : Formula 1 4} (hc : φ.FreeClosed) {ω A
     Dm_prefix_d hZF φ ω A P R r product G a c := by
   let E := extension_l M hZF P R P G
   have O := product.order_l hZF
-  have hE : E.Models ZF := preserves_zf_l O hZF generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨p,hp⟩ := generic.inhabited
   obtain_dep ⟨j,checks,_,_,ordinals⟩ := check_map_ordinals_l O hZF generic hp
   have ground x := (gval_check_map_l O hZF generic hp j checks x (j x)).mpr rfl
@@ -770,7 +770,7 @@ theorem Rp_name_d.counterexample_l {ω A P R W r : M.Domain}
         Dm_prefix_d hZF Relative.lr_payoff_m ω A P R r product G a c := by
   dsimp only
   let E := extension_l M hZF P R P G
-  have hE : E.Models ZF := preserves_zf_l (product.order_l hZF) hZF generic
+  have hE : E.Models ZF := by balance [preserves_zf_l, product.order_l]
   let D := Relative.la_model_l S (ZF.models_kpi_l hE)
   have hD : D.Models ZF := Relative.la_model_zf_l S hE tc.1
   let J := kp_pair_l (ZF.modelsKP hD)
@@ -796,7 +796,7 @@ theorem Rp_name_d.counterexample_l {ω A P R W r : M.Domain}
   have minimum : Relative.Dm_min_d hE Relative.lr_payoff_m Z a.val c.val :=
     ⟨S,tc,b,a,c,eb,rfl,rfl,real,w,s,T,seed.1,seed.2,finite,least⟩
   refine_pack ⟨j,ground,omega,a.val,c.val,?_,bits,minimum,
-    name.minimum_prefix_l hZF Relative.lr_payoff_closed_l hw fa product generic value minimum⟩
+    by balance [name.minimum_prefix_l, Relative.lr_payoff_closed_l]⟩
   exact eb ▸ (show E.mem a.val b.val from real)
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -838,6 +838,6 @@ theorem Rp_name_d.query_top_l {φ : Formula 1 4} (hc : φ.FreeClosed)
       (Fin.cases vZ (Fin.cases (checks a s ca) (Fin.cases (checks q t cq) (fun i => Fin.elim0 i))))).mp ⟨o,go,forced⟩)
   have hw' : E.IsOmega (j ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   have binary' := (bc_binary_image_l j inj full hZF.1 hE.1).mp binary
-  exact ⟨go,qs_cover_l hZF O generic hc go j ground vZ value hw' binary' least ((members x).mpr real)⟩
+  exact ⟨go,by balance [qs_cover_l, Iff.mpr, members]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -44,7 +44,7 @@ private theorem tp_event_hits_l (Z : M.Models ZF) {ω C G} (hω : M.IsOmega ω)
     obtain ⟨k, hk, hik, hjk⟩ := nat_gt_l K hω hi hj
     refine ⟨k, hk, fun n hn hkn U hu => ?_⟩
     rcases (hG U).mp hu with h | rfl
-    · exact hl n hn ((hω.members_areOrdinals K n hn).transitive k hkn i hik) U h
+    · balance [hl, ((hω.members_areOrdinals K n hn).transitive k hkn i hik)]
     · exact hr n hn ((hω.members_areOrdinals K n hn).transitive k hkn j hjk)
 
 private set_predicate Tp_decomp_index_d / tp_decomp_index_m (B n i) in M using I :=
@@ -178,7 +178,7 @@ theorem psi_finite_seq_acc_l (Z : M.Models ZFC) {ω A X τ H σ P R C} (hω : M.
           rcases o.compare_eq_l z.1 hiω hjω with h | h | h
           · exact ne h
           · balance [dis, hec.isIncreasing.2]
-          · exact dis m n W V (hec.isIncreasing.2 j hjω i hiω h m n hjm hin) hmW hnV x hw hx
+          · balance [dis, hec.isIncreasing.2]
       obtain ⟨N, hn, h⟩ := blocks D' block
       have hacc := (vt_acc_iff_basic_l I z hσ (psi_block_mem_l I z hA hΨ hH block) hn).mp h
       refine ⟨N, ((hH N).mp hn).1, fun O ho G hg hG test k hk => ?_⟩
@@ -231,7 +231,7 @@ theorem psi_finite_seq_acc_l (Z : M.Models ZFC) {ω A X τ H σ P R C} (hω : M.
     obtain ⟨i, hiW⟩ := (hr W).mp hW
     exact ⟨i, hU.input_mem_of_pairMember hiW, fun n hn hin => by
       obtain ⟨W', _, hnW'⟩ := hU.2.2 n hn
-      exact ⟨W', hnW', y, mono i n W W' hin hiW hnW' y hyW, hyV⟩⟩)
+      exact ⟨W', hnW', y, by balance [mono] , hyV⟩⟩)
   obtain ⟨n, i, hni, hki⟩ := above k hk
   obtain ⟨j, hj, hb', hn'⟩ := nat_gt_l K hω hb (hJ.input_mem_of_pairMember hni)
   obtain ⟨m, hm, hjm, W, hmW, hWt⟩ := acc O ho G₂ (ZF.finite_subset_l I z hg (fun V hv => ((h₂ V).mp hv).1))

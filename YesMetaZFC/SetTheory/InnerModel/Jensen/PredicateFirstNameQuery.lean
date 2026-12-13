@@ -63,7 +63,7 @@ theorem Ra_r1_d.finite_query_l (Z : M.Models ZF)
   obtain_dep ⟨n, s, nw, _, bij⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) kw le
   obtain_dep ⟨a, m, G, r, ha, read⟩ := pr_s1_finite_param_l I Z hw nw bij.1.1 bij.2 hb sp cp
   obtain_dep ⟨q, qB, qr⟩ := h.native_query_l Z hw ha nw nw (bij.1.1.mono_target_l I sub) br
-  exact ⟨q, qB, qr.trans (read hs tr pC (h.initial P pB) (h.initial b ((h.height b).mp br).1))⟩
+  exact ⟨q, qB, by balance [qr.trans, read, h.initial, ((h.height b).mp br).1]⟩
 
 /-- 对任意内部有限名字，主码的一条对角边判定规范 Skolem 偏函数是否有值。 -/
 theorem Ra_r1_d.name_dom_l (Z : M.Models ZF)
@@ -90,8 +90,8 @@ theorem Ra_r1_d.name_dom_l (Z : M.Models ZF)
   let ρ₀ : Env (smdl_structure_l I (R := S) hs.1.2.1) 4 :=
     ⟨fun j => [⟨p, pC⟩, ⟨a, aC⟩, ⟨i, iC⟩, ⟨s, sC⟩].get j, fun _ => ⟨p, pC⟩⟩
   have sk := ja_skw_l Z hw oa hC hs same ρ₀ ha iw
-  have val (x : {y // M.mem y C}) : Formula.satisfies (ρ₀.push x) pr_skw_m ↔ Ra_sw_val_d k A C L p a i s x.val :=
-    pr_skw_read_l Z oa hC og hL hs same (ρ₀.push x)
+  have val (x : {y // M.mem y C}) : Formula.satisfies (ρ₀.push x) pr_skw_m ↔ Ra_sw_val_d k A C L p a i s x.val := by
+    balance [pr_skw_read_l]
   refine ⟨q, qB, (qr.trans (read hs pC bw fn' (sub e er))).trans ⟨?_, ?_⟩⟩
   · rintro ⟨x, xC, hx⟩
     obtain_dep ⟨y, hy, _⟩ := sk.2 ⟨⟨x, xC⟩, hx⟩

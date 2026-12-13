@@ -31,16 +31,16 @@ theorem rt_fp_pair_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) 
   have tags (b : Bool) (A z : N.Domain) :
       (∃ a : N.Domain, N.mem a A ∧ Fp_tag_d (M := N) b ω a z) ↔
         ∃ a, M.mem a A.val ∧ Fp_tag_d b ω.val a z.val := by
-    refine ⟨fun ⟨a, ha, tag⟩ => ⟨a.val, ha, (rt_fp_tag_l ht nx hZF.1 ω a z hω b).mp tag⟩, ?_⟩
+    refine ⟨fun ⟨a, ha, tag⟩ => ⟨a.val, ha, by balance [Iff.mp, rt_fp_tag_l, hZF.1]⟩, ?_⟩
     rintro ⟨a, ha, tag⟩
     let a' : N.Domain := ⟨a, ht A.val A.property a ha⟩
-    exact ⟨a', ha, (rt_fp_tag_l ht nx hZF.1 ω a' z hω b).mpr tag⟩
+    exact ⟨a', ha, by balance [Iff.mpr, rt_fp_tag_l, hZF.1]⟩
   constructor
   · intro pair z
     constructor
     · intro hz
       let z' : N.Domain := ⟨z, ht p.val p.property z hz⟩
-      exact (or_congr (tags false x z') (tags true y z')).mp ((pair z').mp hz)
+      balance [Iff.mp, or_congr, tags, ((pair z').mp hz)]
     · intro hz
       have hzX : M.mem z X := by
         rcases hz with ⟨a, ha, tag⟩ | ⟨a, ha, tag⟩
@@ -63,7 +63,7 @@ theorem fp_rank_code_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
   have hw := rt_omega_l ht nx hZF.1 w hω
   simp only [FlatPairing.code, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_isOmega_iff, fp_pair_sat_l he, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  refine ⟨?_, fun pair => ⟨w, hw, (rt_fp_pair_l I hZF hV nx w (x.eval ρ) (y.eval ρ) (p.eval ρ) hω).mpr pair⟩⟩
+  refine ⟨?_, fun pair => ⟨w, hw, by balance [Iff.mpr, rt_fp_pair_l, x.eval, y.eval, p.eval]⟩⟩
   rintro ⟨v, hv, pair⟩
   have eq : v = w := hv.eq_l he hw
   exact (rt_fp_pair_l I hZF hV nx w (x.eval ρ) (y.eval ρ) (p.eval ρ) hω).mp (eq ▸ pair)
@@ -77,7 +77,7 @@ noncomputable def fp_rank_interpretation_l {𝒞 : OrderedPairConvention} (I : �
   total x y := by
     obtain_dep ⟨p, hp⟩ := fp_pair_exists_l (ZF.modelsKP hZF) hω.1 x.val y.val
     have hων := (v_ordinal_l I hV).transitive ω (ZF.v_ordinal_height_l hZF hV (hω.isOrdinal (ZF.modelsKP hZF)) hωX)
-    exact ⟨⟨p, hp.rank_mem_l I hZF hω hV hων x.property y.property⟩, hp⟩
+    exact ⟨⟨p, by balance [hp.rank_mem_l, x.property, y.property]⟩, hp⟩
   unique := fun hp hq => Subtype.ext (hp.unique_l hZF.1 hq)
   injective := by
     intro p x y u v hp hq
@@ -131,13 +131,13 @@ theorem rt_fp_function_l (f : (N).Domain) : (N).IsSetFunction J f ↔ M.IsSetFun
   have entry := rt_fp_entry_l I hZF hω hV hωX
   constructor
   · rintro ⟨relation, functional⟩
-    refine ⟨(rt_fp_relation_l I hZF hω hV hωX f).mp relation, fun a b c hab hac => ?_⟩
+    refine ⟨by balance [Iff.mp, rt_fp_relation_l] , fun a b c hab hac => ?_⟩
     have ab := rt_fp_coordinates_l I hZF hω hV f.property hab
     have ac := rt_fp_coordinates_l I hZF hω hV f.property hac
     exact congrArg Subtype.val (functional ⟨a, ab.1⟩ ⟨b, ab.2⟩ ⟨c, ac.2⟩
       ((entry _ _ f).mpr hab) ((entry _ _ f).mpr hac))
   · rintro ⟨relation, functional⟩
-    exact ⟨(rt_fp_relation_l I hZF hω hV hωX f).mpr relation, fun a b c hab hac =>
+    exact ⟨by balance [Iff.mpr, rt_fp_relation_l] , fun a b c hab hac =>
       Subtype.ext (functional a.val b.val c.val ((entry a b f).mp hab) ((entry a c f).mp hac))⟩
 
 theorem rt_fp_function_from_l (f A B : (N).Domain) :
@@ -146,7 +146,7 @@ theorem rt_fp_function_from_l (f A B : (N).Domain) :
   have trans := v_transitive_l I hV
   constructor
   · rintro ⟨hf, domain, total⟩
-    refine ⟨(rt_fp_function_l I hZF hω hV hωX f).mp hf, fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
+    refine ⟨by balance [Iff.mp, rt_fp_function_l] , fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
       obtain_dep ⟨y, hxy⟩ := (domain ⟨x, trans A.val A.property x hx⟩).mp hx
       exact ⟨y.val, (entry _ y f).mp hxy⟩
@@ -156,7 +156,7 @@ theorem rt_fp_function_from_l (f A B : (N).Domain) :
     · obtain_dep ⟨y, hy, hxy⟩ := total ⟨x, trans A.val A.property x hx⟩ hx
       exact ⟨y.val, hy, (entry _ _ f).mp hxy⟩
   · rintro ⟨hf, domain, total⟩
-    refine ⟨(rt_fp_function_l I hZF hω hV hωX f).mpr hf, fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
+    refine ⟨by balance [Iff.mpr, rt_fp_function_l] , fun x => ⟨?_, ?_⟩, fun x hx => ?_⟩
     · intro hx
       obtain_dep ⟨y, hxy⟩ := (domain x.val).mp hx
       exact ⟨⟨y, (rt_fp_coordinates_l I hZF hω hV f.property hxy).2⟩, (entry _ _ f).mpr hxy⟩

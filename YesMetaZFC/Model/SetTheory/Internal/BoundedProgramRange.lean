@@ -63,7 +63,7 @@ theorem sg_trace_build_l (Z : M.Models ZF) {ω D b N F T n : M.Domain}
   have all : ∀ i, M.mem i ω → Sg_build_d I ω D b N F T i := by
     intro j jw
     apply (sat j).mp
-    apply hw.induction (fun i => φ.denote η i) (ZF.separation_exists_d Z φ η ω) ?_ ?_ j jw
+    refine_balance [hw.induction, ZF.separation_exists_d]
     · intro z ze
       have zw := num_mem_l Z.1 hw (show Num_d 0 z from ze)
       obtain_dep ⟨l, zl, _⟩ := hw.1.2 z zw
@@ -138,7 +138,7 @@ theorem Sg_trace_d.read_l (Z : M.Models ZF) {ω D b n m F V r : M.Domain}
   have all : ∀ i, M.mem i ω → Sg_trace_eval_d I D X R E F m V l f x i := by
     intro j jw
     apply (sat j).mp
-    apply hw.induction (fun i => φ.denote η i) (ZF.separation_exists_d Z φ η ω) ?_ ?_ j jw
+    refine_balance [hw.induction, ZF.separation_exists_d]
     · intro e he
       apply (sat e).mpr
       intro _ q eq

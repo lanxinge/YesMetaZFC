@@ -50,7 +50,7 @@ theorem fo_type_exists_l (hZF : M.Models ZF) {β X : M.Domain} (hβ : M.IsOrdina
   obtain_dep ⟨f, collapse, range⟩ := type
   have fn : M.IsSetFunctionFromTo I f X α := ⟨collapse.1, collapse.2.1,
     fun x hx => ((collapse.2.1 x).mp hx).imp fun y hxy => ⟨(range y).mpr ⟨x, hxy⟩, hxy⟩⟩
-  refine ⟨α, ordinal, f, ⟨fn0_of_function_l (ZF.modelsKP hZF) fn,
+  refine ⟨α, ordinal, f, ⟨by balance [fn0_of_function_l] ,
     fun y hy => (range y).mp hy, ?_⟩, collapse.isSetInjective hZF I order⟩
   intro a b x y ha hb
   exact ⟨fun ab => (collapse.relation_iff_mem hZF I order ha hb).mp
@@ -81,7 +81,7 @@ theorem Fo_type_d.cardinal_l (hZF : M.Models ZF) {κ X α : M.Domain}
   rcases type.bound_l hZF hκ.1 sub with eq | lt
   · exact eq
   · obtain_dep ⟨_, f, iso⟩ := type
-    have eqsize : M.Equinumerous I X α := ⟨f, iso.bijection_l (ZF.modelsKP hZF)⟩
+    have eqsize : M.Equinumerous I X α := ⟨f, by balance [iso.bijection_l]⟩
     exact (hκ.2 α lt ((eqsize.symm hZF I).trans hZF I size)).elim
 
 /-- 成员同构在一个点的全部前驱上实际限制，得到该点自身的坍塌图。 -/
@@ -98,13 +98,13 @@ theorem fo_iso_predecessors_l (hZF : M.Models ZF) {X B F a y Y : M.Domain}
     exact (iso.member x a z y hxz edge).mp ((cut x).mp hx).2
   have ff : M.IsSetFunctionFromTo I f Y y := ⟨fn.1, fn.2.1,
     fun x hx => (fn.2.2 x hx).imp fun z hz => ⟨bound x z hz.2, hz.2⟩⟩
-  refine ⟨f, ⟨fn0_of_function_l (ZF.modelsKP hZF) ff, ?_, ?_⟩, ?_⟩
+  refine ⟨f, ⟨by balance [fn0_of_function_l] , ?_, ?_⟩, ?_⟩
   · intro z hz
     obtain_dep ⟨x, hxz⟩ := iso.onto z (trans y (iso.function.bound_l edge).2 z hz)
-    have hx := (cut x).mpr ⟨(iso.function.bound_l hxz).1, (iso.member x a z y hxz edge).mpr hz⟩
+    have hx := (cut x).mpr ⟨(iso.function.bound_l hxz).1, by balance [Iff.mpr, iso.member]⟩
     exact ⟨x, (rest.2 x z).mpr ⟨hx, hxz⟩⟩
   · intro p q v w hp hq
-    exact iso.member p q v w ((rest.2 p v).mp hp).2 ((rest.2 q w).mp hq).2
+    balance [iso.member, ((rest.2 p v).mp hp).2, ((rest.2 q w).mp hq).2]
   · intro p q z hp hq
     exact iso.injective p q z ((rest.2 p z).mp hp).2 ((rest.2 q z).mp hq).2
 
@@ -116,7 +116,7 @@ theorem Fo_trace_d.unique_l (hZF : M.Models ZF) {β z α γ : M.Domain}
   obtain_dep ⟨X, hx, ha⟩ := h
   obtain_dep ⟨Y, hy, hb⟩ := k
   cases hx.unique_l hZF.1 hy
-  exact ha.unique_l hZF hb
+  balance [ha.unique_l]
 
 /-- 已在 β 内的点无需再次取交迹，序型规格与原点的规格一致。 -/
 theorem fo_trace_self_l (hE : Extensional M) {β z α : M.Domain} (sub : M.MemberSubset z β) :

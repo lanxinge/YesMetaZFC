@@ -24,8 +24,8 @@ theorem first_existence :
           SetSort.set ≐ₘ
         Term.newestFree (σ := signature) (bound := []) (free := [])
           SetSort.set).existsFreeTop SetSort.set) := by
-  apply FirstOrder.Derives.free_strengthening
-  balance [FirstOrder.Derives.exists_intro_newest, Metatheory.Derives.equality_refl]
+  balance [FirstOrder.Derives.free_strengthening, FirstOrder.Derives.exists_intro_newest,
+    Metatheory.Derives.equality_refl]
 
 /-- 相等集合具有完全相同的元素。 -/
 theorem equality_implies_membership_agreement
@@ -202,10 +202,7 @@ theorem membership_specification_unique
       (by simpa [leftSpecification, membership_specification] using hLeftAt)
       (Metatheory.Derives.iff_symm
         (by simpa [rightSpecification, membership_specification] using hRightAt))
-  have hExtensionality :=
-    extensionality_instance_derives
-      (Γ := rightSpecification :: leftSpecification :: Γ) left right
-  balance [FirstOrder.Derives.imp_elim]
+  balance [FirstOrder.Derives.imp_elim, extensionality_instance_derives]
 
 /-- 子集理论可在任意两个集合项处实例化子集定义公理。 -/
 theorem subset_definition_instance_derives
@@ -238,7 +235,7 @@ theorem subset_intro
     Γ ⊢ₘ[T] left ⊆ₘ right := by
   have hCondition : Γ ⊢ₘ[T] subset_condition left right := by
     unfold subset_condition
-    exact FirstOrder.Derives.forall_intro hPoint
+    balance [FirstOrder.Derives.forall_intro]
   balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.theory_weaken hSubsetTheory,
     subset_definition_instance_derives]
 

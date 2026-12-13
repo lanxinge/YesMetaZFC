@@ -96,7 +96,7 @@ theorem pr_trace_delta_l {n} {p : Formula 1 n} (dp : Pr_delta_d p) :
     have mem y : M.mem y (ρ.bound i).val ↔ M.mem y (η.bound (r i)) := by rw [(same i).1]
     refine ⟨fun h y hy => ?_, fun h y hy => (body y.val hy).mpr (h y.val ((mem y.val).mp hy))⟩
     have hy' := (mem y).mpr hy
-    exact (body y hy').mp (h ⟨y, root y hy'⟩ hy')
+    balance [Iff.mp, body, h]
   | some s dp ih =>
     intro hc m r T ht
     obtain ⟨i, rfl⟩ := rt_term_l s ((Definitional.Term.freeSupport_weaken s).symm.trans hc.1.1.2)

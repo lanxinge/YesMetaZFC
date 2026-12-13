@@ -47,7 +47,7 @@ theorem it_vector_rank_cover_l (CM : M.Models ZFC) {ω τ D : M.Domain}
   have reg := ZFC.hartogs_regular_l I CM hw inf hη
   obtain_dep ⟨W,rank⟩ := ZF.v_exists_l I Z hη.1
   exact_pack ⟨κ,P,μ,η,W,kinf,τκ,pow,inf,card,hη,reg,hη.1.transitive κ kη ω wκ,rank,
-    ZF.v_mono_l I Z rU rank (hη.1.transitive.memberSubset kη) D du⟩
+    by balance [ZF.v_mono_l, hη.1.transitive.memberSubset]⟩
 
 /-- 将局部函数通过值编码补到固定域。默认值与原值是否碰撞由调用处检查。 -/
 private theorem it_vpad_l {B P e o D f γ β : M.Domain}
@@ -112,7 +112,7 @@ theorem it_vector_size_l {ω γ B C κ P μ η : M.Domain}
         obtain_dep ⟨a,_,ba⟩ := gf.2.1 b hb
         exact ⟨a,ba,(read' b a).mpr ((read b a).mp ba)⟩)
       subst g'
-      exact kpair_unique_l M Z.1 q q')
+      balance [kpair_unique_l, Z.1])
     (fun u v hu hv => by
       obtain_dep ⟨i,f,g,p,q,gf,_⟩ := (code u v).mp hv
       obtain_dep ⟨j,h,D,p',hj,_,_⟩ := (carrier u).mp hu
@@ -144,7 +144,7 @@ theorem it_vector_size_l {ω γ B C κ P μ η : M.Domain}
   obtain_dep ⟨k,ki⟩ := card.2.symm Z I
   have fμ := ZF.exists_compositionInjection Z I hi ki.1
   obtain_dep ⟨r,ri⟩ := ZF.infinite_product_l I Z hw inf inf.2 fμ prod
-  exact ZF.exists_compositionInjection Z I inj ri
+  balance [ZF.exists_compositionInjection]
 
 private set_predicate It_partial_code_d / it_partial_code_m (B P e o f g) in M using Z.1 :=
   ⟪Fn0_d(B,P,g) ∧ (∀ b x, rd_entry0_sat_l(b,x,g) ↔ b ∈ B ∧ It_vpad_d(e,f,o,b,x))⟫
@@ -201,11 +201,11 @@ theorem it_partial_function_size_l {ω γ A B κ P μ η : M.Domain}
         · exact (ei.2 x z y xy zy).symm ▸ bz
         · exact (KP.mem_irrefl_d kp γ ((ei.2 x γ o (yo ▸ xy) go) ▸ (fn.bound_l bx).2)).elim
       exact (fn0_function_l kp ff).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp fh).1.1
-        (fun b x => ⟨pull rf rh dB ff b x,pull rh rf cB fh b x⟩))
+        (fun b x => ⟨by balance [pull] ,by balance [pull]⟩))
   obtain_dep ⟨u,ui⟩ := ZF.power_function_bound_l I Z hw kinf small pow space
   obtain_dep ⟨v,vi⟩ := card.2.symm Z I
   obtain_dep ⟨w,wi⟩ := ZF.exists_compositionInjection Z I ti ui
-  exact ZF.exists_compositionInjection Z I wi vi.1
+  balance [ZF.exists_compositionInjection, vi.1]
 
 /-- 载体与关系只占有限层。秩的值域是一个由载体满射到的序数，故其高度
     严格低于根的 Hartogs 界，秩函数也属于同一个根秩段。 -/
@@ -248,7 +248,7 @@ theorem it_vector_rank_mem_l (CM : M.Models ZFC) {ω T γ B κ P μ η W : M.Dom
     obtain_dep ⟨x,y,xy⟩ := fn.1.1 p hp
     exact ⟨x,cA x (fn.input_mem_of_pairMember ⟨p,xy,hp⟩),
       y,tA y (fn.output_mem_of_pairMember ⟨p,xy,hp⟩),xy⟩)
-  exact_pack ⟨C,R,θ,F,cW,rW,tW,fW,cs,rs,ord,fn0_of_function_l (ZF.modelsKP Z) fn,
+  exact_pack ⟨C,R,θ,F,cW,rW,tW,fW,cs,rs,ord,by balance [fn0_of_function_l] ,
     fun u v a b uv ua vb => ((exactRank.2.2 v b vb).2 a).mpr
       ⟨u,a,(fn.input_mem_of_pairMember ua),uv,ua,Or.inl rfl⟩⟩
 

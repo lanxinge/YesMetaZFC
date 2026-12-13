@@ -195,7 +195,7 @@ theorem bpull_unique_l (hE : Extensional M) {ω A E f c d e}
   subst Q'
   have e := h.2.2.1.eq_of_pairMember_iff hE k.2.2.1 (fun a s => (h.2.2.2 a s).trans (k.2.2.2 a s).symm)
   subst G'
-  exact bpack_ext_l I hd he
+  balance [bpack_ext_l]
 
 theorem bpull_exists_l (hZF : M.Models ZF) {ω A E f c} (hω : M.IsOmega ω)
     (hA : Fseq_space_d I ω ω A) (he : M.IsSetInjectionFromTo I E A ω) (hc : Bcode_d I ω A A c) :
@@ -204,7 +204,7 @@ theorem bpull_exists_l (hZF : M.Models ZF) {ω A E f c} (hω : M.IsOmega ω)
   obtain_dep ⟨U, Q, G, h⟩ := bpex_exists_l I hZF (E := E) (f := f) (F := F) hc.tree.1
   obtain_dep ⟨d, hd⟩ := bpack_exists_l I U Q N G
   exact_pack ⟨d, ⟨T, R, N, F, U, Q, G, hp, hd, h⟩,
-    U, Q, N, G, hd, blext_valid_l I hZF hω hA hc (bpex_blext_l I hZF.1 he h)⟩
+    U, Q, N, G, hd, by balance [blext_valid_l, bpex_blext_l, hZF.1]⟩
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -299,9 +299,9 @@ theorem borel_pull_l (hZF : M.Models ZF) {ω A B f K L} (hω : M.IsOmega ω)
   refine ⟨d, hd', fun x => ⟨?_, ?_⟩⟩
   · intro hx
     obtain_dep ⟨hxB, y, hxy, hy⟩ := (hl x).mp hx
-    exact ⟨hxB, (bpull_correct_l I hZF hω hA he hf hc hd x y hxy).mpr ((hK y).mp hy).2⟩
+    exact ⟨hxB, by balance [Iff.mpr, bpull_correct_l, ((hK y).mp hy).2]⟩
   · rintro ⟨hx, hx'⟩
     obtain_dep ⟨y, hy, hxy⟩ := hf.1.2.2 x hx
-    exact (hl x).mpr ⟨hx, y, hxy, (hK y).mpr ⟨hy, (bpull_correct_l I hZF hω hA he hf hc hd x y hxy).mp hx'⟩⟩
+    exact (hl x).mpr ⟨hx, y, hxy, (hK y).mpr ⟨hy, by balance [Iff.mp, bpull_correct_l]⟩⟩
 
 end YesMetaZFC.SetTheory.Descriptive

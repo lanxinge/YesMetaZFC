@@ -120,7 +120,7 @@ theorem rq_force_pool_l (O : Cond_order_d M B R B) (gen : Generic_d M B R B G)
     · intro vw
       obtain_dep ⟨vx,A,aU,av⟩ := (basis (e V)).mp vw
       obtain ⟨A₀,aU₀,rfl⟩ := (ef U A).mp aU
-      exact u.1.2.2.1 A₀ V aU₀ ((image_subset_iff_l e ei ef).mp av) ((image_subset_iff_l e ei ef).mp vx)
+      balance [u.1.2.2.1, Iff.mp, image_subset_iff_l]
     · intro vU
       exact (basis (e V)).mpr ⟨(image_subset_iff_l e ei ef).mpr (u.1.1 V vU),e V,mem.mpr vU,fun _ h => h⟩
   have pfn : (E₀).IsSetFunctionFromTo K π (e U_t) V_t :=

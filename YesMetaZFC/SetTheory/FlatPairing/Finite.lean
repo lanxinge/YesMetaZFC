@@ -61,7 +61,7 @@ theorem fs_trace_exists_l (hZF : M.Models ZF) {ω X f : M.Domain} (hω : M.IsOme
     subst j'; subst x'
     have eq := I.unique cq' cq
     subst q'
-    exact I.unique cb cc) (by
+    balance [I.unique]) (by
     intro a b ha hb
     obtain_dep ⟨i, hi, p, hp, ca⟩ := (hS a).mp ha
     obtain_dep ⟨i', p', j, q, x, ca', sj, fx, cq, cb⟩ := (read a b).mp hb
@@ -69,7 +69,7 @@ theorem fs_trace_exists_l (hZF : M.Models ZF) {ω X f : M.Domain} (hω : M.IsOme
     subst i'; subst p'
     obtain_dep ⟨j', sj', hj'⟩ := hω.1.2 i hi
     exact (hS b).mpr ⟨j, Structure.SuccessorOf.eq hZF.1 sj' sj ▸ hj', q,
-      closed p x q hp (hf.output_mem_of_pairMember fx) cq, cb⟩)
+      by balance [closed, hf.output_mem_of_pairMember] , cb⟩)
   obtain_dep ⟨z, ez, hzω⟩ := hω.1.1
   obtain_dep ⟨a, ca⟩ := I.total z z
   obtain_dep ⟨G, hG, zero, step⟩ := ZFC.iterate_l I hZF hω hF ((hS a).mpr ⟨z, hzω, z, hz z ez, ca⟩)
@@ -180,7 +180,7 @@ theorem Fs_trace_d.prefix_l (hZF : M.Models ZF) {ω X f g H G n p q : M.Domain} 
         have old := (ih a b ha hb).mp ab
         intro t z ht
         rcases (succ t).mp ht with ht | ht
-        · exact old t z ht
+        · balance [old]
         · have ti := hZF.1.eq_of_same_members t i ht
           subst t
           exact ⟨fun hz => hf.1.2 i z x hz hx ▸ xy.symm ▸ hy,

@@ -129,8 +129,7 @@ theorem rel_force_congr_l {T s t x y p} (hT : Name_d M B T) (hs : Name_d M B s) 
     (hx : Name_d M B x) (hy : Name_d M B y) (hp : M.mem p B) (hz : p ≠ z)
     (hsx : Eq_force_d M B R z p s x) (hty : Eq_force_d M B R z p t y) :
     Rel_force_d M B R z T p s t ↔ Rel_force_d M B R z T p x y := by
-  apply forces_congr_below_l O hZF entry_body_m (rel_env_l M T s t) (rel_env_l M T x y)
-    (rel_env_name_l hT hs ht) (rel_env_name_l hT hx hy) hp ?_ p (below_refl_l O hp hz)
+  refine_balance [forces_congr_below_l, rel_env_name_l, below_refl_l]
   intro a
   cases a with
   | free _ => balance [eq_force_refl_l]
@@ -163,7 +162,7 @@ theorem forced_preord_l {A T p} (hA : Name_d M B A) (hT : Name_d M B T)
     have h := forces_mp_l hZF.1 (forces_regular_l O hZF _ _ (push hρ hs)).1
       (forces_regular_l O hZF _ _ (push hρ hs)) hp hz h
       ((code_mem_l M hZF.1 B R z _ _ _ p).mpr hm)
-    balance [Iff.mp _ h, force_rel_at_l, hZF.1, ((ord_env_l M A T).push s)]
+    balance [Iff.mp _ h, force_rel_at_l, hZF.1]
   · intro s t v hs ht hv hsA htA hvA hst htv
     have h := (forces_all_l hZF.1 _ _ p).mp ((forces_all_l hZF.1 _ _ p).mp
       ((forces_all_l hZF.1 _ _ p).mp htrans s hs) t ht) v hv

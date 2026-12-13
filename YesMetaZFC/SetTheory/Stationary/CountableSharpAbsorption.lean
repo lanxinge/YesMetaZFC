@@ -177,8 +177,8 @@ theorem ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega Ω
     exact (fn0_sat_l ZE.1 τ (.bound 0) (.bound 1) (.bound 2)).mp
       ((delta0_image_l e ei ef (fn0_delta_l ..) τ).mpr ((Formula.closed_env_l φ hφ eχ).mpr
         ((fn0_sat_l Z.1 χ (.bound 0) (.bound 1) (.bound 2)).mpr fx)))
-  have total : Cr_tree_total_d ZE (fun i => [k (r.w 0),k (j Y),k (j F),k (j T),k (j S)].get i) :=
-    cover'.truth_l CN' O g k ground
+  have total : Cr_tree_total_d ZE (fun i => [k (r.w 0),k (j Y),k (j F),k (j T),k (j S)].get i) := by
+    balance [cover'.truth_l]
   have pairN : N'.IsCartesianProduct (kp_pair_l (ZF.modelsKP r.native)) (j Y) (r.w 0) (j J) := pair'
   have pairE := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) k ki kf pairN
   refine ⟨j,elem,read,(total u realE).imp ?_ ?_⟩
@@ -203,8 +203,7 @@ private theorem cr_cover_order_l {N : Structure.{u}} (ZN : N.Models ZF) {B U U' 
     | free _ => exact name 0
   have force₁ : Forces_d N B U B cr_tree_total_m ρ b :=
     (forces_env_l ZN.1 cr_tree_total_m cr_tree_total_m_freeClosed ξ ρ (fun _ => rfl) b).mp force
-  have force₂ : Forces_d N B U' B cr_tree_total_m ρ b :=
-    (forces_order_l (z := B) h ZN cr_tree_total_m ρ namesρ b hb).mp force₁
+  have force₂ : Forces_d N B U' B cr_tree_total_m ρ b := by balance [Iff.mp, forces_order_l]
   exact ⟨τ,names,(forces_env_l ZN.1 cr_tree_total_m cr_tree_total_m_freeClosed ρ ξ (fun _ => rfl) b).mp force₂⟩
 
 /-- 同时保留正负投影、集中完备塔以及原运行的吸收数据。 -/
@@ -451,9 +450,8 @@ theorem Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ : M.Domain}
           balance [sync.path_of_run_l, fn0_function_l, wb.1]
         · rintro ⟨h₀,path⟩
           obtain_dep ⟨K,J,test⟩ := sync.tests_l Z CM tables hw pool number path
-          exact test.projection_l Z tree empty wb.1 r.cone r.target r.transitive r.leg
-            (read (a 4)) (read t) fs tt fx
-      refine_pack ⟨r,g,real,j,elem,read,signed,read_sync (a 6) pos tables₀ sync₀,read_sync (a 7) neg tables₁ sync₁,?_⟩
+          balance [test.projection_l, read, a, wb.1, r.cone, r.target, r.transitive, r.leg]
+      refine_pack ⟨r,g,real,j,elem,read,signed,by balance [read_sync] ,by balance [read_sync] ,?_⟩
       intro C Q' G' limit
       have hp := cr_copy_sign_l CM hw src tr cert dst rW lim map limit r.target r.transitive r.cone r.leg r.map
         elem read ⟨hwN,pair,words,pos⟩ weq (images 4) (images 5) (images 6) fx

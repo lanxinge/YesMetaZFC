@@ -90,7 +90,7 @@ theorem row_pr_limit_thread_l {ω δ F G b β χ H N α B R D V p τ K}
     · exact (h.empty i hi).elim
   exact_pack ⟨γ, A, E, X, Q, x, p₀, α₀, B₀, R₀, hγβ, fun ξ hn hb => hγ.2.1 ξ ((hC ξ).mpr ⟨hn, hb⟩),
     hA.mono_target_l I hγ.2.1, hc, ha, hE, hd, he, hQ, hz, hα₀, hB₀, hR₀, hx, hpre, low, hv, hs,
-    row_pr_coherent_l hZF hω h hA inc hQ hv hs, bounds,
+    by balance [row_pr_coherent_l hZF] , bounds,
     (fun i y ζ C T q σ hy hζ hC hT hyq => original i y ζ C T q σ (zero i (hQ.input_mem_of_pairMember hy)) hy hζ hC hT hyq), hbound⟩
 
 end YesMetaZFC.Model.Forcing.Internal

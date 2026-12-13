@@ -150,7 +150,7 @@ theorem formula_and_line_of_sequence
       line_instance verifier sequence certificates index := by
     simpa [line_instance, lineBody, sequenceOne, certificatesOne,
       indexVariable, Formula.LevyBound.boundedForall] using! hLineRaw
-  exact FirstOrder.Derives.conj_intro hFormula hLine
+  balance [FirstOrder.Derives.conj_intro]
 
 /-- 规范证明行图在有效外部行下标处直接给出 checked 行实例。 -/
 theorem line_of_proof_sequence_graph

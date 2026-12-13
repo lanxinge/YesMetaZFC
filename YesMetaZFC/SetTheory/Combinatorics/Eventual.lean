@@ -46,7 +46,7 @@ theorem ev_space_unbound_l (Z : M.Models ZF) {ω N} (hω : M.IsOmega ω)
     obtain ⟨d, hd, hcd⟩ := (read i c).mp hc
     have he := gf.1.2 i b d hb hd
     subst d
-    exact Structure.SuccessorOf.eq Z.1 hab hcd) (by
+    balance [Structure.SuccessorOf.eq Z.1]) (by
     intro i a _ ha
     obtain ⟨b, hb, hab⟩ := (read i a).mp ha
     obtain ⟨s, hs, hsw⟩ := hω.1.2 b (gf.output_mem_of_pairMember hb)

@@ -80,8 +80,8 @@ theorem qs_tree_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     intro i hi
     obtain_dep ⟨y,_,p,pair,hp⟩ := fq'.2.2 i hi
     exact fq.input_mem_of_pairMember ⟨p,pair,sub p hp⟩
-  exact (nodes q').mpr ⟨base.tree.2 q old q' hq' sub,n,x',h',t',z',s',u',v',w',e',f',hn,
-    fn0_of_function_l (ZF.modelsKP hZF) fq',cols',se',sf',
-    check.prefix_l bound (se'.mono_l I se ss) (sf'.mono_l I sf ss) vv ww⟩
+  exact (nodes q').mpr ⟨by balance [base.tree.2] ,n,x',h',t',z',s',u',v',w',e',f',hn,
+    by balance [fn0_of_function_l] ,cols',se',sf',
+    by balance [check.prefix_l, se'.mono_l, sf'.mono_l]⟩
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -112,8 +112,7 @@ theorem Bk_countable.replete_l {C : Type u} (count : Bk_countable C) :
     have h₁ : k < k + 1 := Nat.lt_succ_self k
     have hn : k + 1 ≤ count.pick c := by omega
     have h₂ : count.pick c ≤ count.pick c * count.pick c + count.pick c + (k + 1) := by
-      exact Nat.le_trans (Nat.le_add_left (count.pick c) (count.pick c * count.pick c))
-        (Nat.le_add_right (count.pick c * count.pick c + count.pick c) (k + 1))
+      balance [Nat.le_trans, Nat.le_add_left, Nat.le_add_right, k]
     constructor
     · dsimp [YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l]
       rw [ite_eq_right h]
@@ -241,7 +240,7 @@ theorem Bk_cover.condensation_l
   obtain_dep ⟨n, hbranch, hmn, htransport⟩ := hz b m c
   refine_pack ⟨n, hbranch, m, c, howner, ?_⟩
   rw [htransport]
-  exact (cover.embed_coherent (Nat.le_of_lt hmn) c).trans howner
+  balance [Eq.trans, cover.embed_coherent, Nat.le_of_lt]
 
 theorem Bk_cover.condensation_countable_l
     {C : Type u} {S : Nat → Type v} {Y : Type w} {B : Type q}

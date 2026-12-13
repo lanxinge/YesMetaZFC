@@ -67,7 +67,7 @@ theorem kq_num_program_l {ω : M.Domain} {n : Nat} (c : Kq_num_domain_d Z ω n)
     | succ j ih =>
       intro p hp
       obtain_dep ⟨s,sw,t,tx,st⟩ := (g.step j p).mp hp
-      balance [pairU, (ih t tx), natV]
+      balance [pairU, ih, natV]
   obtain_dep ⟨P,prodA⟩ := KP.kprod_exists_l K c.V ω
   obtain ⟨Q,prodω⟩ := KP.kprod_exists_l K ω ω
   obtain_dep ⟨dt,rt,t,b,l,hl,distinct,tag⟩ := nr_layout_exists_l Z.1 hw ord φ 0
@@ -124,7 +124,7 @@ noncomputable def Kq_num_program_d.image_m {E' : Structure.{v}} (ZE : E'.Models 
     rw [← Nr_trace.tags_image_l e φ p.root p.tags] at ht
     change t ∈ (p.dt :: p.rt :: nr_tags_l M φ p.root p.tags).map e at ht
     obtain ⟨s,hs,rfl⟩ := List.mem_map.mp ht
-    exact (image_member_l e ei ef).mpr (p.tag_mem s hs)
+    balance [Iff.mpr, image_member_l, p.tag_mem]
   tag_nodup := by
     rw [← Nr_trace.tags_image_l e φ p.root p.tags]
     change ((p.dt :: p.rt :: nr_tags_l M φ p.root p.tags).map e).Nodup
@@ -152,7 +152,7 @@ theorem Kq_num_program_d.cert_l {ω A E k D R : M.Domain} {n : Nat} {φ : Nr_for
     p.naturals p.prodA p.prodω p.grid (d := d) (by omega)
     (fun j _ => p.rows j) (fun j _ t q r tw qx h => p.keys t q r tw (p.rows j q qx) h)
     φ p.root p.tags T c (by omega) p.tag_mem [] (by simp) (by simp) (by simpa using p.tag_nodup) check
-  exact_pack ⟨f,ff,pass,(nr_stores_root_l φ store row rowX).mpr ((t.read_l w wr).mpr truth),dom,edge⟩
+  exact_pack ⟨f,ff,pass,by balance [Iff.mpr, nr_stores_root_l, t.read_l] ,dom,edge⟩
 
 include Z in
 /-- 原程序的任何全长接受证书产生真实载体与边图，并严格解释根位。 -/

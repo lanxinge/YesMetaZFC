@@ -74,7 +74,7 @@ theorem Rt_assign_d.read_l {ω B A X o n s f : M.Domain} {d : Nat} {v : Fin d �
     (c.2 j a).mpr (.inl ⟨num_unique_l z.1 hj empty,rfl⟩)
   have rows (i : Fin (d+2)) : ∀ j, Num_d i.val j → Rd_entry_d j (rt_arguments_l A B v i) u := by
     refine Fin.cases (fun j hj => ?_) (Fin.cases (fun j hj => ?_) (fun l j hj => ?_)) i
-    · exact front au hj
+    · balance [front]
     · exact push au hj (fun _ => front bt)
     · exact push au hj (fun j hj => push bt hj (fun i hi => (s₀.entries i (v l)).mpr ⟨l,hi,rfl⟩))
   refine ⟨fill.function_l I (fn0_function_l kp fu) bX,fun i j nj => ?_⟩

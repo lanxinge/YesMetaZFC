@@ -106,7 +106,7 @@ theorem nm_component_rep_l {ω κ ℓ S G X A n e D t : M.Domain}
     obtain_dep ⟨j,_,ja⟩ := index.2 a (covers g s ts i a ia)
     exact (read j a b ja).symm.trans (read' j a b ja)) (by
     intro z x hz hx
-    exact nm_eval_mem_l Z funs ht ((sat z x).mp hx).choose_spec.2.2)
+    balance [nm_eval_mem_l, ((sat z x).mp hx).choose_spec.2.2])
   exact ⟨f,ff,fun z x => (graph z x).trans (and_congr_right fun _ => sat z x)⟩
 
 /-- 放大支撑时，旧项在新坐标图上的代表就是旧代表沿实际坐标投影的复合。 -/
@@ -232,7 +232,7 @@ theorem nm_component_term_l {ω κ ℓ S G X A n e D f b : M.Domain}
     · exact ⟨b,(sat z b).mpr (Or.inr ⟨hz,rfl⟩)⟩) (by
     intro z _ x y hx hy
     rcases (sat z x).mp hx with hx | hx <;> rcases (sat z y).mp hy with hy | hy
-    · exact ff.1.2 z x y hx hy
+    · balance [ff.1.2]
     · exact (hy.1 (ff.input_mem_of_pairMember hx)).elim
     · exact (hx.1 (ff.input_mem_of_pairMember hy)).elim
     · exact hx.2.trans hy.2.symm) (by
@@ -315,7 +315,7 @@ theorem nm_component_embedding_l
       hn ae ei aℓ (fun w h v eq pp i a ia => by
         rcases eq with rfl | rfl
         · balance [cover]
-        · exact cover ht pp i a ia) full pow
+        · balance [cover]) full pow
       ((ff f).mp (model.map.projection.input_mem_of_pairMember fa))
       ((ff g).mp (model.map.projection.input_mem_of_pairMember gb)) fs gt
   have equal {s t f g a b c d : M.Domain} (fa : Rd_entry_d f a p) (gb : Rd_entry_d g b p)
@@ -372,7 +372,7 @@ theorem nm_component_embedding_l
       obtain_dep ⟨_,_,K,hK,f,v,g,w,sv,tw,read⟩ := (edge s t).mp st
       exact_pack ⟨K,hK,f,v,g,w,sv,tw,fun p pl cs ct x y ex ey => (mem x y).mpr
         ⟨nm_eval_mem_l Z funs ((terms s).mp sA) ex,nm_eval_mem_l Z funs ((terms t).mp tA) ey,
-          read p pl cs ct x y ex ey⟩⟩
+          by balance [read]⟩⟩
   · intro c
     refine ⟨fun ⟨a,ac⟩ => by
       obtain_dep ⟨f,t,fa,tc,ht,ft⟩ := (values a c).mp ac

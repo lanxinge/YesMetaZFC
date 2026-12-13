@@ -44,7 +44,7 @@ theorem Ep_source_d.truth_row_l {ω κ K Z S A R E F n r i j f : M.Domain}
   have hu := res.isSetFunctionFromTo ((hE f).mp hf) (source.omega.transitive (ZF.modelsKP hZF) b hb)
   exact_pack ⟨b, D, u, T, hb, bound, hib, hjb, hD, source.transitive C hC T hT, space, (space u).mpr hu,
     fun k x hk => ⟨fun h => (res.2 k x).mpr ⟨hk, h⟩, fun h => ((res.2 k x).mp h).2⟩,
-    ssat_value_l I hZF (table.seval_l hZF source.omega program space) hrT⟩
+    by balance [ssat_value_l, table.seval_l, source.omega]⟩
 
 theorem Ep_source_d.rank_theory_l {ω κ K Z S α V c R : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S) (hV : M.mem V Z) (rank : Vr_d Z α V)
@@ -104,7 +104,7 @@ theorem Ep_source_d.rank_function_l {ω κ K Z S α V D μ ι f : M.Domain}
     (regular μ (rank.ordinal_height_l hZF hZ hV idx.ordinal hμ)) hf he
     (Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal hi) (fun p hp => by
       obtain_dep ⟨x, hx, y, hy, pair⟩ := fn.1 p hp
-      exact rank.kpair_mem_l hZF hZ hV hα (ht D hD x hx) hy (hZ f hf p hp) pair)
+      balance [rank.kpair_mem_l, ht, hZ])
 
 theorem Ep_source_d.rank_collection_l {ω κ K Z S α V c R : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z S) (hV : M.mem V Z) (rank : Vr_d Z α V)
@@ -142,7 +142,7 @@ theorem Ep_source_d.rank_collection_l {ω κ K Z S α V c R : M.Domain}
       obtain_dep ⟨w, vw, hw⟩ := senv_update_exists_l I hZF hv hjb hy
       exact (read x y).mpr ⟨v, (space v).mpr hv, w, (space w).mpr hw,
         (se_update0_l (ZF.modelsKP hZF) (fn0_of_function_l (ZF.modelsKP hZF) ((space u).mp hu)) hib hx).mpr uv,
-        (se_update0_l (ZF.modelsKP hZF) (fn0_of_function_l (ZF.modelsKP hZF) hv) hjb hy).mpr vw,
+        by balance [Iff.mpr, se_update0_l, fn0_of_function_l] ,
         (truth w).mp ((ssat_spaces_l I hZF hF bound hE space (source.omega.transitive (ZF.modelsKP hZF) b hb) (fun _ h => h)
           hr ((hE h).mpr (gh.function_l I (fg.function_l I ((hE f).mp hf) hi hx) hj hy)) ((space w).mpr hw)
           ((agree.update_l I fg uv).update_l I gh vw)).mp sat)⟩
@@ -180,7 +180,7 @@ theorem Ep_source_d.rank_collapse_l {ω κ K Z S α V : M.Domain}
   have hαZ := sc_function_domain_mem_l hZF source.omega hZ hc source.theory hH (cert V hV).2.1
   have hBV := sc_indexed_transitive_rank_l hZF source.omega hZ hc source.theory hμZ hαZ hα.2.1 hV rank
     (regular μ (rank.ordinal_height_l hZF hZ hV idx.ordinal hμ)) hB iso.transitive hf index
-  exact ⟨B, F, hBV, rank.relation_mem_l hZ hV hα hA hBV hF iso.function.1, iso⟩
+  exact ⟨B, F, hBV, by balance [rank.relation_mem_l, iso.function.1] , iso⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -211,7 +211,7 @@ theorem Ep_source_d.rank_agree_l {ω κ K Z S α V : M.Domain}
   have hD := rank.relations_mem_l source.transitive hV hα hω hκ (source.space_mem_l hZF hn hd)
     (fun f hf p hp => by
       obtain_dep ⟨i, hi, x, hx, pair⟩ := ((hd f).mp hf).1 p hp
-      exact ⟨i, source.omega.transitive (ZF.modelsKP hZF) n hn i hi, x, hx, pair⟩)
+      exact ⟨i, by balance [source.omega.transitive, ZF.modelsKP] , x, hx, pair⟩)
   exact ⟨source.transitive V hV A, fun hA => rank.subset_mem_l source.transitive hV hD hA sub⟩
 
 /-- 严格极限秩段包含其每个字母表的全部内部有限列。 -/
@@ -239,8 +239,8 @@ theorem Ep_source_d.rank_sequences_l {ω κ K Z S α V c R : M.Domain}
   have hμZ := hZ V hV μ hμ
   obtain_dep ⟨f, hf, bound⟩ := (source.sequences_l (ZF.modelsKP hZF)).2 A K μ e (hZ V hV A hA) hkZ hμZ (hZ V hV e he) seq hw idx
   obtain_dep ⟨g, hg, inj⟩ := bound.restrict_l hZF source.omega hZ hc source.theory hkZ hμZ hf
-  exact ⟨g, rank.relation_mem_l hZ hV hα hK hμ hg (fn0_of_function_l (ZF.modelsKP hZF) inj.1).1,
-    Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal inj⟩
+  exact ⟨g, by balance [rank.relation_mem_l, (fn0_of_function_l (ZF.modelsKP hZF) inj.1).1] ,
+    by balance [Sc_index_d.of_injection_l, idx.ordinal]⟩
 
 /-- 内部正则严格秩段自动成为下一次超幂可直接消费的源。 -/
 theorem Ep_source_d.rank_l {ω κ K Z S α V c R μ : M.Domain}
@@ -340,7 +340,7 @@ theorem Ep_source_d.read_source_l (hZF : M.Models ZF) {ω κ K V W : M.Domain}
     fun n A f hn hA hf => sc_finite_function_l (ZF.modelsKP hZF) source.omega source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair (source.algebra_l (ZF.modelsKP hZF)).union
       source.omega_mem hA hn hf, fun A n hA hn => ?_⟩
   obtain_dep ⟨D, hD, space⟩ := source.finite_space_l hZF hA hn
-  exact ⟨D, hD, fun f => (space f).trans ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩⟩
+  exact ⟨D, hD, fun f => (space f).trans ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩⟩
 
 theorem Fs_read_d.rank_l (hZF : M.Models ZF) {ω Z α V : M.Domain}
     (source : Fs_read_d ω Z) (hω₀ : M.IsOmega ω)
@@ -350,7 +350,7 @@ theorem Fs_read_d.rank_l (hZF : M.Models ZF) {ω Z α V : M.Domain}
   have vt := rank.transitive_l source.transitive hV
   have pair a b (ha : M.mem a V) (hb : M.mem b V) : ∃ p, M.mem p V ∧ Pair_d M p a b := by
     obtain_dep ⟨p, hp, code⟩ := source.pair a b (source.transitive V hV a ha) (source.transitive V hV b hb)
-    exact ⟨p, rank.pair_mem_l hZF source.transitive hV hα ha hb hp code, code⟩
+    exact ⟨p, by balance [rank.pair_mem_l, source.transitive] , code⟩
   have un a (ha : M.mem a V) : ∃ p, M.mem p V ∧ M.IsUnionOf p a := by
     obtain_dep ⟨p, hp, code⟩ := union a (source.transitive V hV a ha)
     exact ⟨p, rank.union_mem_l source.transitive hV ha hp code, code⟩
@@ -359,7 +359,7 @@ theorem Fs_read_d.rank_l (hZF : M.Models ZF) {ω Z α V : M.Domain}
   obtain_dep ⟨D, hD, space⟩ := source.spaces A n (source.transitive V hV A hA) hn
   refine ⟨D, rank.relations_mem_l source.transitive hV hα hω hA hD (fun f hf p hp => ?_), space⟩
   obtain_dep ⟨i, hi, x, hx, code⟩ := ((space f).mp hf).1 p hp
-  exact ⟨i, hω₀.transitive (ZF.modelsKP hZF) n hn i hi, x, hx, code⟩
+  exact ⟨i, by balance [hω₀.transitive, ZF.modelsKP] , x, hx, code⟩
 
 theorem Ep_source_d.rank_read_source_l (hZF : M.Models ZF) {ω κ K Z W α V : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Z W) (hV : M.mem V Z) (rank : Vr_d Z α V)
@@ -435,8 +435,7 @@ theorem fs_read0_relative_l (hKP : M.Models KP) {Ω Γ : M.Domain} (hΩ : M.IsOm
     let m : (rt_model_l Γ nc).Domain := ⟨n, trans w.val w.property n hn⟩
     obtain_dep ⟨D, code⟩ := spaces a m hn
     refine ⟨D.val, D.property, fun f => ⟨fun hf => ?_, fun hf => ?_⟩⟩
-    · exact (rt_fn_l trans nc hKP.1 m a ⟨f, trans D.val D.property f hf⟩).mp
-        ((code ⟨f, trans D.val D.property f hf⟩).mp hf)
+    · balance [Iff.mp, rt_fn_l, hKP.1, ((code ⟨f, trans D.val D.property f hf⟩).mp hf)]
     · let g : (rt_model_l Γ nc).Domain := ⟨f, finite (trans A hA) hn hf⟩
       exact (code g).mpr ((rt_fn_l trans nc hKP.1 m a g).mpr hf)
   · rintro ⟨hω, fs, unions⟩
@@ -521,7 +520,7 @@ theorem er_cut_closure_l {N R Γ c S : M.Domain} (nx : ∃ x, M.mem x N)
     refine ⟨trans, above, algebra.pair,
       fun _ _ _ hn hA hf => sc_finite_function_l hN omega trans algebra.pair algebra.union above hA hn hf, ?_⟩
     intro A n hA hn
-    balance [v_fspace_exists_l, (trans w above n hn)]
+    balance [v_fspace_exists_l, trans]
   refine ⟨read, ?_, ?_, ?_⟩
   · intro x hx y hy same
     let x' : N₀.Domain := ⟨x, ((carrier x).mp hx).1⟩
@@ -538,7 +537,7 @@ theorem er_cut_closure_l {N R Γ c S : M.Domain} (nx : ∃ x, M.mem x N)
   · intro η
     let ρ : Env (rt_model_l U nu) 0 := ⟨Fin.elim0, fun _ => ⟨w, above⟩⟩
     have valid : Formula.satisfies ρ (.conj sc_algebra_m sc_power_m) :=
-      ⟨(sc_algebra_sat_l hN trans nu ρ).mpr algebra, (sc_power_sat_l trans nu ρ).mpr power⟩
+      ⟨by balance [Iff.mpr, sc_algebra_sat_l] , by balance [Iff.mpr, sc_power_sat_l]⟩
     have moved := (rr_cut_formula_l I nx U nu model.2.1 carrier relation (.conj sc_algebra_m sc_power_m) ρ).mp valid
     exact (Formula.closed_env_l (.conj sc_algebra_m sc_power_m)
       (by simp -implicitDefEqProofs [sc_algebra_m, Definitional.Formula.FreeClosed])
@@ -630,14 +629,14 @@ theorem sc_sequences_models_l (hZF : M.Models ZF) {w : M.Domain} (hw : M.IsOmega
   intro A
   obtain_dep ⟨K, seq⟩ := ZF.fseq_space_exists_l J hZF hw A
   refine ⟨K, fun f => (seq f).trans (exists_congr fun n => and_congr_right fun _ =>
-    ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩), ?_⟩
+    ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩), ?_⟩
   simp only [sc_seq_index_m, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
     Formula.satisfies_exists_iff, Formula.satisfies_subset_iff, sc_index_sat_l (ZF.modelsKP hZF),
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   intro ν q bound index
   obtain_dep ⟨f, fn⟩ := ZF.fseq_ordinal_bound_l J hZF hw index.ordinal bound
     (index.bound_l (ZF.modelsKP hZF)) seq
-  exact ⟨f, Sc_index_d.of_injection_l (ZF.modelsKP hZF) index.ordinal fn⟩
+  exact ⟨f, by balance [Sc_index_d.of_injection_l, index.ordinal]⟩
 
 /-- 坍塌只在模型内部进行；不要求原关系在背景中良基。 -/
 theorem sc_collapse_models_l (hZF : M.Models ZF) (ρ : Env M 0) : Formula.satisfies ρ sc_collapse_m := by
@@ -671,7 +670,7 @@ theorem fs_collapse_relative_l {𝒞 : OrderedPairConvention} (J₀ : 𝒞.Inter
   intro ny η
   let ρ : Env N 0 := ⟨η.bound, η.free⟩
   apply (smem_formula_l J₀ model nx sc_collapse_m ρ).mp
-  exact sc_collapse_models_l ground ρ
+  balance [sc_collapse_models_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -699,7 +698,7 @@ theorem Zc_model_d.source_l {Ω c X R w z : M.Domain} (hΩ : M.IsOmega Ω)
     refine ⟨a, f, ?_⟩
     exact (sc_index_sat_l (ZF.modelsKP ground) _ (.bound 1) (.bound 2) .newest).mpr
       (Sc_index_d.of_injection_l (ZF.modelsKP ground) (ha.isOrdinal (ZF.modelsKP ground))
-        ⟨fn0_function_l (ZF.modelsKP ground) fn,
+        ⟨by balance [fn0_function_l] ,
           fun x y v hx hy => ((graph x v).mp hx).2.trans ((graph y v).mp hy).2.symm⟩)
   obtain_dep ⟨K, finite⟩ := seq.space_l I numbers.member
   exact ⟨K, Er_source_d.of_layer_l I (ZF.modelsKP hZF) hΩ h.ext numbers small finite
@@ -758,13 +757,13 @@ theorem ep_set_membership_pull_l {ω V R W S c d π a A P b B Q : M.Domain}
   · obtain_dep ⟨hx, hy⟩ := ma.2.2.2 x y hxy
     obtain_dep ⟨x', _, hxx⟩ := value x hx
     obtain_dep ⟨y', _, hyy⟩ := value y hy
-    exact ⟨hx, hy, (hj.member_l I hZF hω mv mw hxx hyy).mpr
-      ((mb.2 x' y').mp ((hj.entry_l hZF hω ht kt mv mw hxx hyy hPQ).mp hxy)).2.2⟩
+    exact ⟨hx, hy, by
+      balance [Iff.mpr, hj.member_l, ((mb.2 x' y').mp ((hj.entry_l hZF hω ht kt mv mw hxx hyy hPQ).mp hxy)).2.2]⟩
   · obtain_dep ⟨x', _, hxx⟩ := value x hx
     obtain_dep ⟨y', _, hyy⟩ := value y hy
     exact (hj.entry_l hZF hω ht kt mv mw hxx hyy hPQ).mpr ((mb.2 x' y').mpr
       ⟨(hj.member_l I hZF hω mv mw hxx hAB).mp hx,
-        (hj.member_l I hZF hω mv mw hyy hAB).mp hy, (hj.member_l I hZF hω mv mw hxx hyy).mp hxy⟩)
+        (hj.member_l I hZF hω mv mw hyy hAB).mp hy, by balance [Iff.mp, hj.member_l]⟩)
 
 theorem ep_set_source_pull_l {ω κ K V R μ K' W S c d π a b B Q J : M.Domain}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K V R) (target : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' W S)
@@ -1049,11 +1048,11 @@ theorem It_local_d.raw_family_l {ω Γ N T H k κ : M.Domain}
     · intro h
       have code := h
       obtain_dep ⟨n, _, _, _, _, _, hn, fa, _⟩ := code
-      exact ⟨(indices a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) fa⟩, (sat a U).mpr h⟩
+      exact ⟨(indices a).mpr ⟨n, hn, by balance [fn0_function_l]⟩, (sat a U).mpr h⟩
   refine_pack ⟨L, F, length, ⟨?_, fun a U V => ff.1.2 a U V, ?_⟩,
-    loc.raw_coherent_l hZF owner closed hN fs algebra w ξ ℓ f hw hκ length graph, graph⟩
+    by balance [loc.raw_coherent_l hZF] , graph⟩
   · intro n a hn fa
-    exact (ff.2.2 a ((indices a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) fa⟩)).imp fun _ h => h.2
+    exact (ff.2.2 a ((indices a).mpr ⟨n, hn, by balance [fn0_function_l]⟩)).imp fun _ h => h.2
   · intro a U ha
     have h := (graph a U).mp ha
     have code := h

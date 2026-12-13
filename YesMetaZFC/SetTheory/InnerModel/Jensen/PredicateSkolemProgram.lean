@@ -144,7 +144,7 @@ theorem Ra_sw_hull_d.program_l (Z : M.Models ZF) {ω A α C L ρ p β B T H x : 
     obtain_dep ⟨c, cB, ok⟩ := compile i y q iy iq
     exact ⟨c, cB, (sat i c).mpr ⟨y, iy, ok⟩⟩)
   obtain_dep ⟨j, _, jx⟩ := bij.2 x xE
-  exact ⟨n, P, R, j, V, nw, rd_finite_seq_mem_l Z hw cl zB nw fp, rB, fp, fr,
+  exact ⟨n, P, R, j, V, nw, by balance [rd_finite_seq_mem_l] , rB, fp, fr,
     bij.1.1.mono_target_l I eH, jx, fun i y q iy iq => by
       obtain_dep ⟨z, iz, ok⟩ := (sat i q).mp (prog i q iq)
       exact bij.1.1.1.2 i z y iz iy ▸ ok⟩

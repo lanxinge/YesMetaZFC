@@ -24,7 +24,7 @@ theorem row_next_represent_l (hZF : M.Models ZF) (h : Row_stage_d M α B R e)
   obtain_dep ⟨s, c, hs, hc, hcC, he⟩ := two_step_represent_l h.order hZF hStep hW hv ⟨hp, hz, h.top p hp⟩ hm
   obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
   exact_pack ⟨s, q, ⟨W, hs, hStep.closed⟩, hq, (hRepr.conditions q).mpr ⟨c, hcC, p, s, hc, hq⟩,
-    ⟨(h.rows p hp).graph, row_append_prefix_l (KP.mem_irrefl_d (ZF.modelsKP hZF) α) (h.rows p hp) hq⟩, he⟩
+    ⟨(h.rows p hp).graph, by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩, he⟩
 
 /-- 从原有界存在公式一次取得后继条件、精确前缀以及满足正文的坐标名称。 -/
 theorem row_next_witness_l (hZFC : M.Models ZFC) (h : Row_stage_d M α B R e) {n}
@@ -41,7 +41,7 @@ theorem row_next_witness_l (hZFC : M.Models ZFC) (h : Row_stage_d M α B R e) {n
   obtain_dep ⟨s, c, hs, hc, hcC, hφ⟩ := two_step_witness_l h.order hZFC φ ρ i hρ hStep hW ⟨hp, hz, h.top p hp⟩ hex
   obtain ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
   exact_pack ⟨s, q, ⟨W, hs, hStep.closed⟩, hq, (hRepr.conditions q).mpr ⟨c, hcC, p, s, hc, hq⟩,
-    ⟨(h.rows p hp).graph, row_append_prefix_l (KP.mem_irrefl_d (ZF.modelsKP hZF) α) (h.rows p hp) hq⟩, hφ⟩
+    ⟨(h.rows p hp).graph, by balance [row_append_prefix_l, KP.mem_irrefl_d, ZF.modelsKP, h.rows]⟩, hφ⟩
 
 /-- 第二坐标的已给加强名称提升为实际后继加强，指定的新前缀 p 原样保留。 -/
 theorem row_next_lower_name_l (hZF : M.Models ZF) (h : Row_stage_d M α B R e)

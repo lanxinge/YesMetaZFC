@@ -83,7 +83,7 @@ private theorem dj_copy_tags_l (Z : M.Models ZF)
       exact I.unique (inj.1.1.2 a b y ab xy ▸ vb) wy)
     (fun u v _ hv => by
       obtain_dep ⟨_,_,_,_,_,vb,hf,ab⟩ := (sat u v).mp hv
-      exact bound vb hf ab)
+      balance [bound])
   have read u v := (edges u v).trans (and_congr_right fun _ => sat u v)
   have label {u v i} (ui : Rd_entry_d u i p₀) (uv : Rd_entry_d u v F) :
       ∃ a b f, KPair_d M u i a ∧ KPair_d M v i b ∧ Rd_entry_d i f J ∧ Rd_entry_d a b f := by
@@ -101,7 +101,7 @@ private theorem dj_copy_tags_l (Z : M.Models ZF)
     exact I.unique (inj.2 a x b ab xy ▸ ua) vx
   · intro u v i ui uv
     obtain_dep ⟨_,b,_,_,vb,_,_⟩ := label ui uv
-    exact (s₁.tags.index v i b vb).mpr (hF.output_mem_of_pairMember uv)
+    balance [Iff.mpr, s₁.tags.index, hF.output_mem_of_pairMember]
   · intro x y u v xy xu yv
     obtain_dep ⟨i,_,xi⟩ := s₀.tags.projection.2.1 x (s₀.system.bound x y xy).1
     obtain_dep ⟨j,_,yj⟩ := s₀.tags.projection.2.1 y (s₀.system.bound x y xy).2

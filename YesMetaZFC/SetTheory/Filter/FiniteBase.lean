@@ -33,7 +33,7 @@ theorem fi_finite_base_inter_l (h : M.Models ZF) {ω D S A B U} (hw : M.IsOmega 
   obtain ⟨E, es, ef, ae⟩ := aa
   obtain ⟨F, fs, ff, bf⟩ := bb
   obtain ⟨H, hh⟩ := KP.exists_unionOfTwo (ZF.modelsKP h) E F
-  exact ⟨H, fun T ht => ((hh T).mp ht).elim (es T) (fs T), ZF.finite_union_l I h hw ef ff hh,
+  exact ⟨H, fun T ht => ((hh T).mp ht).elim (es T) (fs T), by balance [ZF.finite_union_l] ,
     fun x => (uu x).trans ⟨fun ⟨xa, xb⟩ => ⟨((ae x).mp xa).1, fun T ht =>
       ((hh T).mp ht).elim (((ae x).mp xa).2 T) (((bf x).mp xb).2 T)⟩,
       fun ⟨xd, in'⟩ => ⟨(ae x).mpr ⟨xd, fun T te => in' T ((hh T).mpr (Or.inl te))⟩,
@@ -88,7 +88,7 @@ theorem fi_finite_base_l (h : M.Models ZF) {ω D μ S} (hw : M.IsOmega ω)
     obtain ⟨H, hs, fin, meet⟩ := (base U).mp hu
     have hw := (hW H).mpr ⟨hs, fin⟩
     exact ⟨H, hw, (read H U).mpr ⟨hw, (sat H U).mpr meet⟩⟩
-  exact ⟨B, base, ZF.ordinal_image_bound_l I h μi.1.1 ws hg onto⟩
+  exact ⟨B, base, by balance [ZF.ordinal_image_bound_l, μi.1.1]⟩
 
 /-- 有限交闭包生成真滤子，其每个成员都包含一个内部无限基元。 -/
 theorem fi_centered_filter_l (h : M.Models ZF) {ω D S B} (hw : M.IsOmega ω)
@@ -124,7 +124,7 @@ theorem fi_centered_filter_l (h : M.Models ZF) {ω D S B} (hw : M.IsOmega ω)
     obtain ⟨J, js, jf, meet'⟩ := (base C).mp hc
     obtain ⟨L, hL⟩ := KP.exists_unionOfTwo K H J
     obtain ⟨T, ht⟩ := fi_meet_l h D L
-    have tb := (base T).mpr ⟨L, fun x hx => ((hL x).mp hx).elim (hs x) (js x), ZF.finite_union_l I h hw hf jf hL, ht⟩
+    have tb := (base T).mpr ⟨L, fun x hx => ((hL x).mp hx).elim (hs x) (js x), by balance [ZF.finite_union_l] , ht⟩
     have td x (hx : M.mem x T) := ((ht x).mp hx).1
     refine ⟨T, (read T).mpr ⟨td, T, tb, fun _ h => h⟩,
       fun x hx => au x ((meet x).mpr ⟨td x hx, fun t h => ((ht x).mp hx).2 t ((hL t).mpr (Or.inl h))⟩),

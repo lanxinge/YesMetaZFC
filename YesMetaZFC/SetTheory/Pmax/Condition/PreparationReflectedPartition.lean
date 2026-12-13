@@ -189,7 +189,7 @@ theorem co_reflected_partition_branch_l (CM : M.Models ZFC) (ZE : E.Models ZF)
   have subimage {A B : M.Domain} (sub : M.MemberSubset A B) : E.MemberSubset (e A) (e B) := by
     intro x hx
     obtain ⟨y,hy,rfl⟩ := (ef A x).mp hx
-    exact em.mpr (sub y hy)
+    balance [em.mpr, sub]
   apply co_partition_captured_branch_l ZE seq (Y := e Y) (b := e b)
   · intro n P hn nP
     obtain ⟨m,hm,rfl⟩ := (ef ω n).mp hn

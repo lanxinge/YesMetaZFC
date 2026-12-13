@@ -105,7 +105,7 @@ theorem kp_h_transitive_l (sep : Sep_schema_d M) {χ H : M.Domain} (h : H_d I χ
     M.TransitiveSet H := by
   intro x hx y hy
   obtain_dep ⟨T,μ,tc,μχ,count⟩ := (h x).mp hx
-  exact (h y).mpr (kp_hmem_of_transitive_l kp sep tc.1 (tc.1 x tc.2.1 y hy) μχ count)
+  balance [Iff.mpr, h, kp_hmem_of_transitive_l, tc.1, tc.2.1]
 
 /-- 极限指标以下的每个序数都属于弱地面计算的相应片段。 -/
 theorem kp_h_ordinal_l (sep : Sep_schema_d M) {χ H a : M.Domain}
@@ -122,7 +122,7 @@ theorem kp_h_subsets_l (sep : Sep_schema_d M) {χ H B D : M.Domain}
   classical
   obtain_dep ⟨T,μ,tc,μχ,count⟩ := (h B).mp bH
   by_cases dT : M.mem D T
-  · exact (h D).mpr (kp_hmem_of_transitive_l kp sep tc.1 dT μχ count)
+  · balance [Iff.mpr, h, kp_hmem_of_transitive_l, tc.1]
   obtain_dep ⟨γ,γχ,μγ⟩ := lim.2.2 μ μχ
   obtain_dep ⟨ν,oν,s⟩ := KP.ordinal_successor_l kp (lim.1.mem μχ)
   have νγ c (hc : M.mem c ν) : M.mem c γ := ((s c).mp hc).elim
@@ -157,7 +157,7 @@ theorem kp_h_subsets_l (sep : Sep_schema_d M) {χ H B D : M.Domain}
         exact ⟨μ,s.predecessor_mem,(read D μ).mpr (.inr ⟨rfl,rfl⟩)⟩
     · intro a _ b _ c _ ab ac
       rcases (read a b).mp ab with ab | ⟨ea,eb⟩ <;> rcases (read a c).mp ac with ac | ⟨ed,ec⟩
-      · exact inj.1.1.2 a b c ab ac
+      · balance [inj.1.1.2]
       · exact (dT (ed ▸ (old.bound_l ab).1)).elim
       · exact (dT (ea ▸ (old.bound_l ac).1)).elim
       · exact eb.trans ec.symm

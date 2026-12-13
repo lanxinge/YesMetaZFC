@@ -125,7 +125,7 @@ theorem cl_diagram_image_l {ω α T Q G : W.Domain} (d : It_diagram_d I ω α T 
   · intro t c tc
     obtain_dep ⟨t,c,tc₀,rfl,rfl⟩ := pull tc
     obtain_dep ⟨X,R,sm⟩ := d.models t c tc₀
-    exact ⟨e X,e R,image_smdl_l e ei full k K sm⟩
+    exact ⟨e X,e R,by balance [image_smdl_l]⟩
   · intro t s f c X R b Y S tf tc sb sx sy
     obtain_dep ⟨t,s,g,tg,rfl,rfl,rfl⟩ := arrow tf
     obtain_dep ⟨c,X₀,R₀,tc₀,sm,rfl⟩ := chart tc

@@ -69,11 +69,11 @@ theorem ev_common_of_two_l (h : M.Models ZF) {ω P U V f g Q} (hw : M.IsOmega ω
     (fun i _ j k ij ik => by
       rcases (sat i j).mp ij with ⟨ia, ij⟩ | ⟨ib, ij⟩ | ⟨ina, inb, rfl⟩ <;>
         rcases (sat i k).mp ik with ⟨ia', ik⟩ | ⟨ib', ik⟩ | ⟨ina', inb', rfl⟩
-      · exact ff.1.2 i j k ij ik
+      · balance [ff.1.2]
       · exact (dis i ia ib').elim
       · exact (ina' ia).elim
       · exact (dis i ia' ib).elim
-      · exact gf.1.2 i j k ij ik
+      · balance [gf.1.2]
       · exact (inb' ib).elim
       · exact (ina ia').elim
       · exact (inb ib').elim

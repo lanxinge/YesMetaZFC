@@ -166,7 +166,7 @@ private theorem mh_collapse_enum_data_l {ω θ K c R N d S j : M.Domain} (hw : M
     ⟨o,fn0_of_function_l kK bij.1.1,bij.2⟩
   obtain_dep ⟨ν,t,h⟩ := (Formula.satisfies_exists_iff _ _).mp
     (move.mpr ((Formula.satisfies_exists_iff _ _).mpr ⟨ν,(Formula.satisfies_exists_iff _ _).mpr ⟨t,hs⟩⟩))
-  exact ⟨ν,t,(mh_enum_data_sat_l kp ((ρ.push ν).push t) (.bound 2) (.bound 1) .newest).mp h⟩
+  exact ⟨ν,t,by balance [Iff.mp _ h, mh_enum_data_sat_l]⟩
 
 /-- 原坍塌中的任意字母集在背景中都有一个属于该坍塌的序数基数界。 -/
 theorem mh_collapse_ordinal_bound_l {ω θ K c R N d S j A : M.Domain} (hw : M.IsOmega ω)
@@ -216,8 +216,7 @@ theorem mh_collapse_weak_ground_l {ω θ K c R N d S j : M.Domain} (hw : M.IsOme
       intro f
       apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
       intro a
-      exact (Axioms.Schema.separation_sat_iff_d ⟨a,f⟩ φ).mpr
-        (mh_h_separation_l CM lim hK dst φ ⟨a,f⟩)
+      balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, mh_h_separation_l]
     have h := mh_collapse_sentence_l CM hw dst src map _ ground
     have s := (Structure.satisfiesSentence_iff _ _).mp h ρ.free
     exact (Axioms.Schema.separation_sat_iff_d ρ φ).mp

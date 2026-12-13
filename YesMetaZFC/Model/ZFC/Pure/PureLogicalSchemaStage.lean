@@ -66,19 +66,19 @@ theorem functional (hℳ : Theory.Models ℳ theory) : Functional interpretation
     (PureRelatedStage.functional hℳ) ?_ ?_
   · rfl
   · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro args <;> cases args
-    · exact PureLogicalSchemaSets.functional hℳ .implicationDistribution
-    · exact PureLogicalSchemaSets.functional hℳ .selfImplication
-    · exact PureLogicalSchemaSets.functional hℳ .weakening
-    · exact PureLogicalSchemaSets.functional hℳ .contradiction
-    · exact PureLogicalSchemaSets.functional hℳ .classical
-    · exact PureLogicalSchemaSets.functional hℳ .explosion
-    · exact PureLogicalSchemaSets.functional hℳ .caseAnalysis
-    · exact PureLogicalSchemaSets.functional hℳ .quantifierDistribution
-    · exact PureLogicalSchemaSets.functional hℳ .equalityReflexivity
+    · balance [PureLogicalSchemaSets.functional]
+    · balance [PureLogicalSchemaSets.functional]
+    · balance [PureLogicalSchemaSets.functional]
+    · balance [PureLogicalSchemaSets.functional]
+    · balance [PureLogicalSchemaSets.functional]
+    · balance [PureLogicalSchemaSets.functional]
+    · balance [PureLogicalSchemaSets.functional]
+    · balance [PureLogicalSchemaSets.functional]
+    · balance [PureLogicalSchemaSets.functional]
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
-theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := expansion_realizes (functional hℳ)
+theorem realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ) := by balance [expansion_realizes]
 
 noncomputable def value (hℳ : Theory.Models ℳ theory) : Kind → Carrier ℳ
   | .implicationDistribution => (expansion hℳ).function .implicationDistributionAxiomSet .nil

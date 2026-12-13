@@ -21,7 +21,7 @@ theorem countable_parameters_l (M : SetTheory.Structure.{u}) (hE : Extensional M
   refine_pack ⟨A, hA, ?_, ?_, e, he⟩
   · intro i
     simpa only [f, dite_eq_left i.isLt] using ha i.val
-  · exact submodel_extensional_l A hA hE
+  · balance [submodel_extensional_l]
 
 /-- 有限原赋值的全部自由闭合公式及任意原理论，在同一个实际可数模型中反射。 -/
 theorem countable_env_l (M : SetTheory.Structure.{u}) (hE : Extensional M) {n} (ρ : SetTheory.Env M n) :

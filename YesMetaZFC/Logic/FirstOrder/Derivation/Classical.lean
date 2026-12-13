@@ -71,7 +71,7 @@ theorem excluded_middle {σ : Signature.{u, v, w}}
         (.neg (.disj formula (.neg formula))) :=
       assumption (List.mem_cons_of_mem formula List.mem_cons_self)
     balance [neg_elim]
-  exact disj_intro_right hNegFormula
+  balance [disj_intro_right]
 
 end Derives
 end FirstOrder

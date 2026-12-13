@@ -276,7 +276,7 @@ theorem Er_code_d.copy_l
     obtain_dep ⟨B,hB,hfB⟩ := quotient.map.projection.2.2 f hf
     exact ⟨B,hB,lift f g B A ((spec f g).mpr ((ps f g).mp fg)) hfB hgA⟩
   refine_pack ⟨D, E, t, t', y, y', U, V, G, H, p, q, C, C', W, W', K, j, j₀, j₁,
-    fn0_of_function_l (ZF.modelsKP hZF) ft, fn0_of_function_l (ZF.modelsKP hZF) ft', hyy,
+    by balance [fn0_of_function_l] , by balance [fn0_of_function_l] , hyy,
     ⟨n, m, b, d, u, i, frame⟩, ⟨n, m', b', d', u', i', frame'⟩,
     fK, spec, embedding, lift, classes, raw_classes, representatives, embed₀, embed₁, points₀, points₁, ?_, coordinate, ontoClasses⟩
   -- 常值代表的实际复制给出两条原模型嵌入之间的交换方块。

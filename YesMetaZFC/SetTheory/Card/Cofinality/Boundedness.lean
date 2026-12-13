@@ -213,11 +213,7 @@ private theorem exists_leastFamilyBoundFunction
       have hSelf : ℳ.mem least least := by
         simpa [hEq] using hEarlier
       balance [hκ.wellOrder.linear.irrefl, hLeastData.1]
-    · have hSelf : ℳ.mem least least :=
-        hκ.wellOrder.linear.trans
-          least hLeastData.1 earlier hEarlierκ
-          least hLeastData.1 hLeastEarlier hEarlier
-      balance [hκ.wellOrder.linear.irrefl, hLeastData.1]
+    · balance [hκ.wellOrder.linear.irrefl, hLeastData.1, hκ.wellOrder.linear.trans]
   · intro input _ first second hFirst hSecond
     have hFirstData := (Definitional.Project.Formula.denote_leastFamilyBoundValue_iff
           𝕀 hZF.1 env input first).mp hFirst
@@ -253,8 +249,7 @@ theorem bounded_or_cofinalSubset
       apply hBounded
       refine ⟨hα.1, hSubset, value, hValue, ?_⟩
       intro member hMember
-      have hMemberα : ℳ.mem member α :=
-        hSubset member hMember
+      have hMemberα : ℳ.mem member α := by balance [hSubset]
       rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (hα.1.mem hMemberα) (hα.1.mem hValue) with
         hSame | hMemberValue | hValueMember
       · exact Or.inl <|
@@ -298,7 +293,7 @@ theorem bounded_of_cardinality_mem
     intro input hInput
     rcases hBijection.1.1.2.2 input hInput with
       ⟨output, hOutput, hPair⟩
-    exact ⟨output, hSubset output hOutput, hPair⟩
+    exact ⟨output, by balance [hSubset] , hPair⟩
   have hRange :
       ℳ.IsRangeOf 𝕀 set function := by
     intro output
@@ -308,15 +303,14 @@ theorem bounded_of_cardinality_mem
         ⟨input, _, hPair⟩
       exact ⟨input, hPair⟩
     · rintro ⟨input, hPair⟩
-      exact hBijection.1.1.output_mem_of_pairMember hPair
+      balance [hBijection.1.1.output_mem_of_pairMember]
   have hcfLeμ :=
     hCofinality.eq_or_mem_of_cofinalFunctionRange
       hZF 𝕀 hCardinality.1 hFunctionToκ hRange hCofinalSet
   rcases hcfLeμ with hEq | hcfμ
   · subst μ
     balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl]
-  · have hSelf : ℳ.mem cf cf := by balance [hCofinality.isCardinal.1.transitive]
-    balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl]
+  · balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl, hCofinality.isCardinal.1.transitive]
 /-- 引理 3.9(ii)：定义域严格小于 `cf(κ)` 的函数，其值域在 `κ` 中有界。 -/
 theorem range_bounded_of_domain_mem
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -358,7 +352,7 @@ theorem range_bounded_of_domain_mem
     intro output hOutput
     rcases (hRange output).mp hOutput with
       ⟨input, hPair⟩
-    exact hFunction.output_mem_of_pairMember hPair
+    balance [hFunction.output_mem_of_pairMember]
   apply Classical.byContradiction
   intro hNotBounded
   have hκLimit :
@@ -403,8 +397,7 @@ theorem range_bounded_of_domain_mem
   rcases hcfLeν with hEq | hcfν
   · subst ν
     balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl]
-  · have hSelf : ℳ.mem cf cf := by balance [hCofinality.isCardinal.1.transitive]
-    balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl]
+  · balance [hCofinality.isCardinal.1.wellOrder.linear.irrefl, hCofinality.isCardinal.1.transitive]
 /--
 少于 `cf(κ)` 个有界子集的并仍有界。
 集合族、逐点最小上界函数、两个值域及最终并集都由模型内部集合编码。
@@ -503,14 +496,8 @@ theorem finiteFamilyUnion_bounded
     ℳ.IsBoundedSubsetOfOrdinal union κ := by
   rcases hCofinality.hasCofinalSequence with
     ⟨sequence, hSequence⟩
-  have hCfLimit :
-      ℳ.IsLimitOrdinal cf :=
-    hSequence.length_isLimitOrdinal hZF
-  have hLengthCf :
-      ℳ.mem length cf :=
-    hω.subset_limitOrdinal (ZF.modelsKP hZF) hCfLimit
-      length hLengthFinite
-  balance [familyUnion_bounded_of_length_mem]
+  balance [familyUnion_bounded_of_length_mem, hω.subset_limitOrdinal, ZF.modelsKP,
+    hSequence.length_isLimitOrdinal]
 end IsCofinality
 namespace IsBoundedSubsetOfOrdinal
 /-- 两个有界子集的并仍有界；这是引理 3.9(iii) 的二元归纳步。 -/
@@ -528,8 +515,8 @@ theorem unionOfTwo
     intro value hValue
     rcases (hUnion value).mp hValue with
       hValueLeft | hValueRight
-    · exact hLeft.subset value hValueLeft
-    · exact hRight.subset value hValueRight
+    · balance [hLeft.subset]
+    · balance [hRight.subset]
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) (hLeft.isOrdinal.mem hLeftBound) (hRight.isOrdinal.mem hRightBound) with
     hSame | hLeftRight | hRightLeft
   · have hEq :=
@@ -540,8 +527,8 @@ theorem unionOfTwo
     intro value hValue
     rcases (hUnion value).mp hValue with
       hValueLeft | hValueRight
-    · exact hLeftUpper value hValueLeft
-    · exact hRightUpper value hValueRight
+    · balance [hLeftUpper]
+    · balance [hRightUpper]
   · refine ⟨hLeft.isOrdinal, hUnionSubset,
       rightBound, hRightBound, ?_⟩
     intro value hValue
@@ -552,13 +539,13 @@ theorem unionOfTwo
       · exact Or.inr <| by simpa [hEq] using hLeftRight
       · exact Or.inr <| (hRight.isOrdinal.mem hRightBound).transitive
             leftBound hLeftRight value hValueLeftBound
-    · exact hRightUpper value hValueRight
+    · balance [hRightUpper]
   · refine ⟨hLeft.isOrdinal, hUnionSubset,
       leftBound, hLeftBound, ?_⟩
     intro value hValue
     rcases (hUnion value).mp hValue with
       hValueLeft | hValueRight
-    · exact hLeftUpper value hValueLeft
+    · balance [hLeftUpper]
     · rcases hRightUpper value hValueRight with
         hEq | hValueRightBound
       · exact Or.inr <| by simpa [hEq] using hRightLeft

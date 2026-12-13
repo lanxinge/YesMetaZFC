@@ -130,7 +130,7 @@ theorem cl_early_cover_union_l {ω Ω U Q F H S : E.Domain}
     refine (read x).trans ((and_congr_right fun _ => h).trans ⟨And.right,fun a => ⟨?_,a⟩⟩)
     obtain_dep ⟨i,p,B,f,ip,tag,xB⟩ := a
     have pV := (rd_entry_transitive_l tc.1 tc.2.1 ip).2
-    exact tc.1 B (tag.mem_l E tc.1 pV).1 x xB
+    balance [tc.1, (tag.mem_l E tc.1 pV).1]
   have tr : E.TransitiveSet D := by
     intro x xD y yx
     obtain_dep ⟨i,p,B,f,ip,tag,xB⟩ := (cover x).mp xD
@@ -170,7 +170,7 @@ theorem cl_early_cover_union_l {ω Ω U Q F H S : E.Domain}
       obtain rfl := (fn0_function_l K seq).1.2 i p q ip jq
       obtain ⟨rfl,rfl⟩ := kpair_injective_l E tag tag'
       obtain rfl := (full ip tag).1.1.2 x n m xn xm
-      exact kpair_unique_l E Z.1 an bm)
+      balance [kpair_unique_l, Z.1])
     (fun x b _ h => by
       obtain_dep ⟨i,n,p,B,f,xi,ip,tag,xn,pair⟩ := (addr x b).mp h
       exact (pairL b).mpr ⟨i,(fn.bound_l xi).2,n,hΩ.1.transitive ω wΩ n ((full ip tag).1.output_mem_of_pairMember xn),pair⟩)

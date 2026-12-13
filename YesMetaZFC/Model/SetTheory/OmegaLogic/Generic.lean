@@ -85,15 +85,15 @@ theorem ol_valid_generic_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Func
     have notT := (Formula.satisfies_neg_iff η ol_rank_body_m).mp
       ((forcing_closed_truth_l Z L hV (.neg ol_rank_body_m) ol_rank_body_closed_l ρ η
         (fun n => kc _ _ (hρ n))).mp ⟨X, ⟨hX.1, q, uq, qX⟩, (forces_neg_l Z.1 _ _ X).mpr negative⟩)
-    exact notT ((compare hU up i ic hV k kc ol_rank_body_m T).mp hT)
+    balance [notT, Iff.mp, compare]
   have force := valid A S e alg α ord C cA nz top premise
   have hV := ropen_local_generic_l Z O family rel empty cone g ⟨p, gp, pC⟩
   have hit : V G C := ⟨cA, p, gp, pC⟩
   obtain_dep ⟨k, kc, _, _⟩ := check_map_l L Z hV hit
   have check' := check_map_change_l O Z g gb gp j check
   have truth := (ol_force_truth_l L Z hV hit k kc ol_sentence_body_m ol_sentence_body_closed_l ω α a).mp ⟨C, hit, force⟩
-  exact (ol_sentence_sat_l J (preserves_zf_l O Z g).1 _ (.bound 2) (.bound 1) .newest).mp
-    ((compare g gp j check' hV k kc ol_sentence_body_m a).mpr truth)
+  balance [Iff.mp, ol_sentence_sat_l, (preserves_zf_l O Z g).1,
+    ((compare g gp j check' hV k kc ol_sentence_body_m a).mpr truth)]
 
 theorem ol_generic_valid_l (Z : M.Models ZF) (d : Nat → M.Domain) (onto : Function.Surjective d)
     {ω T a : M.Domain} (valid : Ol_generic_d Z ω T a) : Ol_valid_d (kp_pair_l (ZF.modelsKP Z)) ω T a := by

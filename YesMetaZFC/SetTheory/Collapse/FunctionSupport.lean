@@ -24,7 +24,7 @@ theorem kpair_first_l {p q a b x y u : M.Domain} (hp : KPair_d M p a b)
   have rp := (h.member r p v q er edge).mpr vq
   have ar : M.mem a r := ((outer r).mp rp).elim
     (fun eq => eq.symm ▸ (single a).mpr rfl) (fun eq => eq.symm ▸ (pair a).mpr (Or.inl rfl))
-  exact (single' u).mp ((h.member a r u v ea er).mp ar)
+  balance [Iff.mp, single', h.member]
 
 /-- 固定定义域和图本身，便逐点固定图的全部 Kuratowski 成员。 -/
 theorem function_support_l (hE : Extensional M) {D V r : M.Domain} (fr : Fn0_d D V r)
@@ -48,7 +48,7 @@ theorem fixed_of_members_l (hE : Extensional M) {a b : M.Domain} (edge : Rd_entr
   intro x
   constructor
   · intro hx
-    exact (h.member x a x b (fixed x hx) edge).mp hx
+    balance [Iff.mp, h.member, fixed]
   · intro hx
     obtain ⟨y,ey⟩ := h.onto x (ht b (h.function.bound_l edge).2 x hx)
     have hy := (h.member y a x b ey edge).mpr hx

@@ -29,7 +29,7 @@ theorem js_successor_l (hM : M.Models KPi) {a b U R V S : M.Domain} (ha : M.IsOr
   have top B T (h : Rd_entry_d B T Y) : Rw_end_d B T A Q := by
     obtain_dep ⟨c, hc, D, F, hd, h⟩ := (hy B T).mp h
     rcases (hs c).mp hc with hc | hc
-    · exact rw_end_trans_l (hi.2.2 c hc D F B T hd h) he
+    · balance [rw_end_trans_l, hi.2.2]
     · have hc := hKP.1.eq_of_same_members c a hc; subst c
       obtain ⟨rfl, rfl⟩ := js_value_unique_l hM hd hU
       obtain ⟨rfl, rfl⟩ := rw_successor_unique_l hKP.1 h hw

@@ -96,7 +96,7 @@ theorem cc_carrier_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
       obtain rfl := kpair_unique_l E z.1 p₀ (image_kpair_l e full q₀)
       obtain rfl := kpair_unique_l E z.1 p₁ (image_kpair_l e full q₁)
       obtain rfl := kpair_unique_l E z.1 p₂ (image_kpair_l e full q₂)
-      exact (image_member_l e inj full).mpr ((old v₀).mpr ⟨n,C,S,b,D,y₀,t₀,hn,hs,hD,q₂,q₁,q₀⟩)
+      balance [Iff.mpr, image_member_l, ((old v₀).mpr ⟨n,C,S,b,D,y₀,t₀,hn,hs,hD,q₂,q₁,q₀⟩)]
   have sat x : φ.denote σ x ↔ ∃ v, E.mem v (e J) ∧ ∃ n H y C t S D,
       KPair_d E x n H ∧ KPair_d E v n y ∧ KPair_d E y C t ∧ KPair_d E t S D ∧ Gset_d C S C D H := by
     simp only [φ,cc_accept_m,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_existsMem_iff,
@@ -374,10 +374,10 @@ theorem cc_order_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
   have subImage {n m : M.Domain} : E.MemberSubset (e n) (e m) ↔ M.MemberSubset n m := by
     constructor
     · intro sub x hx
-      exact (image_member_l e inj full).mp (sub (e x) ((image_member_l e inj full).mpr hx))
+      balance [Iff.mp, image_member_l, (sub (e x) ((image_member_l e inj full).mpr hx))]
     · intro sub x hx
       obtain ⟨d,hd,rfl⟩ := (full n x).mp hx
-      exact (image_member_l e inj full).mpr (sub d hd)
+      balance [Iff.mpr, image_member_l, sub]
   have order p q : Entry_d E p q V ↔ E.mem p S ∧ E.mem q S ∧
       ∃ (m n C S₀ b : M.Domain) (K H : E.Domain),
         KPair_d E p (e m) K ∧ KPair_d E q (e n) H ∧ M.MemberSubset n m ∧
@@ -546,7 +546,7 @@ theorem cr_common_forcing_l (h : Cr_context_d hZFC ω m W P R a U K η L ρ G)
     obtain_dep ⟨hp,hq⟩ := rel.2 p q ⟨d,pq,hd⟩
     exact ⟨p,hp,q,hq,pq⟩)
   obtain_dep ⟨S,V,poset⟩ := cc_order_l hZFC h z e inj full readH product
-  exact_pack ⟨B,T,S,V,product,bW,tW,poset,cc_top_l hZFC h z e inj full product poset⟩
+  exact_pack ⟨B,T,S,V,product,bW,tW,poset,by balance [cc_top_l]⟩
 
 private set_predicate Cc_union_d / cc_union_m (L T x) in M :=
   ⟪∃ p ∈ L, ∃ n H, kpair0_sat_l(p, n, H) ∧ (∃ r ∈ H, rd_entry0_sat_l(r, x, T))⟫
@@ -671,12 +671,12 @@ theorem Cc_poset_d.union_l (z : E.Models ZF) {e : M.Domain → E.Domain}
       obtain ⟨rfl,rfl⟩ := kpair_injective_l F ph (image_kpair_l j jf pair)
       obtain ⟨r₀,hr₀,rfl⟩ := (jf h₀ r).mp hr
       obtain ⟨r',_,rfl⟩ := (full C r₀).mp (gen₀.proper r₀ hr₀).1
-      exact_pack ⟨p₀,h₀,n₀,r',hp₀,pair,hr₀,(ee r' a T).mpr ((je (e r') (e a) (e T)).mpr ra)⟩
+      exact_pack ⟨p₀,h₀,n₀,r',hp₀,pair,hr₀,by balance [Iff.mpr, ee, je, e]⟩
     · rintro ⟨p,h,n,r,hp,pair,hr,ra⟩
       have aB := ((product.order r a).mp ra).2.1
-      exact (sep _).mpr ⟨(image_member_l j ji jf).mpr ((image_member_l e inj full).mpr aB),
+      exact (sep _).mpr ⟨by balance [Iff.mpr, image_member_l] ,
         (sat _).mpr ⟨j p,(lmem _).mpr ⟨p,hp,rfl⟩,j (e n),j h,image_kpair_l j jf pair,
-          j (e r),(image_member_l j ji jf).mpr hr,(je (e r) (e a) (e T)).mp ((ee r a T).mp ra)⟩⟩
+          j (e r),(image_member_l j ji jf).mpr hr,by balance [Iff.mp, je, e, ee]⟩⟩
   refine_pack ⟨j,ji,jf,ground,H,fun x hx => ((sep x).mp hx).1,read,?_⟩
   intro p h n C R₀ b hp php stage x hx
   obtain ⟨y,hy,rfl⟩ := (jf (e C) x).mp hx
@@ -790,8 +790,8 @@ theorem Cc_poset_d.union_filter_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     have cr := O.trans c d r cB dB rB cd ((ee d r T).mpr vr)
     have cs := O.trans c l s cB lB sB cl ((ee l s T).mpr ws)
     exact ⟨k c,(read c).mpr ⟨t,K,m,c,ht,tk,hu,O.refl c cB⟩,
-      (ke c a T).mp (O.trans c r a cB rB aB cr ra),
-      (ke c b T).mp (O.trans c s b cB sB bB cs sb)⟩
+      by balance [Iff.mp, ke, O.trans] ,
+      by balance [Iff.mp, ke, O.trans]⟩
 
 end YesMetaZFC.SetTheory.Stationary
 

@@ -211,7 +211,7 @@ theorem cs_fresh_l (hZFC : M.Models ZFC) {p : M.Domain} (hω : M.IsOmega ω)
       obtain_dep ⟨a, ha⟩ := J.total i ω
       obtain_dep ⟨v, hv⟩ := J.total a ω
       obtain_dep ⟨T, hT⟩ := KP.exists_insert (ZF.modelsKP hZF) S v
-      refine ⟨T, ZF.finite_insert_l J hZF hω hS hT, fun x hx => (hT x).mpr (Or.inl (hsub x hx)), ?_⟩
+      refine ⟨T, by balance [ZF.finite_insert_l] , fun x hx => (hT x).mpr (Or.inl (hsub x hx)), ?_⟩
       intro j hj
       rcases List.mem_cons.mp hj with rfl | hj
       · exact_pack ⟨v, (hT v).mpr (Or.inr rfl), a, ω, ω, hv, ha⟩
@@ -230,7 +230,7 @@ theorem cs_fresh_l (hZFC : M.Models ZFC) {p : M.Domain} (hω : M.IsOmega ω)
   refine ⟨j, hj, ?_, fun v hv h => hS' v (hpS v hv) ((hφ j v).mpr h)⟩
   intro hj
   obtain_dep ⟨v, hv, hu⟩ := hL j hj
-  exact hS' v hv ((hφ j v).mpr hu)
+  balance [hS', Iff.mpr, hφ]
 
 /-- 若交换表中的目标行未被原条件使用，原条件与交换像有共同加强。 -/
 theorem cs_common_l (hω : M.IsOmega ω)

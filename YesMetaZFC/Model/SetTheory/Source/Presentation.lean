@@ -90,7 +90,7 @@ theorem sc_collapse_mem_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretatio
       ((smem_formula_l I model nx sc_collapse_m ρ).mpr (h model.1.2.1 ⟨ρ.bound, ρ.free⟩))
   · intro h ny η
     let ρ : Env (rt_model_l X nx) 0 := ⟨η.bound, η.free⟩
-    exact (smem_formula_l I model nx sc_collapse_m ρ).mp ((sc_collapse_sat_l hKP trans nx ρ).mpr h)
+    balance [Iff.mp, smem_formula_l, ((sc_collapse_sat_l hKP trans nx ρ).mpr h)]
 
 theorem sc_h_collapse_l (hZFC : M.Models ZFC) {ω χ H : M.Domain}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
@@ -181,7 +181,7 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
           (hx : Rd_entry_d a x e) (hy : Rd_entry_d b y e) (eq : E = H) (hz : M.mem z x) : M.mem z y := by
         obtain_dep ⟨u, _, huz⟩ := onto z (hB x (he.bound_l hx).2 z hz)
         exact (member u b z y huz hy).mp ((right u).mp (eq ▸ (left u).mpr ((member u a z x huz hx).mpr hz)))
-      exact ⟨forward a b E H x y left right hx hy eq, forward b a H E y x right left hy hx eq.symm⟩
+      exact ⟨by balance [forward] , by balance [forward, eq.symm]⟩
     · intro eq
       apply hZF.1.eq_of_same_members E H
       intro u
@@ -204,7 +204,7 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
     (fun E _ x y hx hy => by
       obtain_dep ⟨a, _, haE, hax⟩ := (sat E x).mp hx
       obtain_dep ⟨b, _, hbE, hby⟩ := (sat E y).mp hy
-      exact (kernel a b E E x y haE hbE hax hby).mp rfl)
+      balance [Iff.mp, kernel, Eq.refl])
     (fun _ x _ hx => ((sat _ x).mp hx).elim fun _ ha => (he.bound_l ha.2.2).2)
   have gspec E x := (gs E x).trans (and_congr_right fun _ => sat E x)
   let η : Env M 3 := ⟨Fin.cases Q (Fin.cases q (fun _ => A)), fun _ => A⟩
@@ -221,7 +221,7 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
     η (Fin.cases hQ (Fin.cases hq (fun _ => hA))) hC hC
   have iso : Wc_iso_d C S B g := by
-    refine ⟨hB, fn0_of_function_l (ZF.modelsKP hZF) hg, ?_, ?_, ?_⟩
+    refine ⟨hB, by balance [fn0_of_function_l] , ?_, ?_, ?_⟩
     · intro x hx
       obtain_dep ⟨a, ha, hax⟩ := onto x hx
       obtain_dep ⟨E, hE, haE⟩ := hqf.2.1 a ha
@@ -229,12 +229,12 @@ theorem sc_presentation_l {ω c X R A Q B e : M.Domain}
     · intro E _ H _ x _ he' hh'
       obtain_dep ⟨_, a, _, haE, hax⟩ := (gspec E x).mp he'
       obtain_dep ⟨_, b, _, hbH, hbx⟩ := (gspec H x).mp hh'
-      exact (kernel a b E H x x haE hbH hax hbx).mpr rfl
+      balance [Iff.mpr, kernel, Eq.refl]
     · intro E hE H hH x _ y _ he' hh'
       obtain_dep ⟨_, a, ha, haE, hax⟩ := (gspec E x).mp he'
       obtain_dep ⟨_, b, hb, hbH, hby⟩ := (gspec H y).mp hh'
       rw [ss E H, sat' E H]
-      refine ⟨?_, fun hxy => ⟨hE, hH, a, ha, b, hb, haE, hbH, (member a b x y hax hby).mpr hxy⟩⟩
+      refine ⟨?_, fun hxy => ⟨hE, hH, a, ha, b, hb, haE, hbH, by balance [Iff.mpr, member]⟩⟩
       rintro ⟨_, _, a', ha', b', hb', ha'E, hb'H, edge⟩
       obtain_dep ⟨x', _, ha'x⟩ := he.2.1 a' ha'
       obtain_dep ⟨y', _, hb'y⟩ := he.2.1 b' hb'

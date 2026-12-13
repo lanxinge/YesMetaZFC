@@ -61,7 +61,7 @@ theorem pseq_agree_l (hZF : M.Models ZF) {ω B J C H G} (hω : M.IsOmega ω)
   · obtain_dep ⟨X, hX⟩ := ZF.separation_exists_d hZF φ ρ ω
     exact ⟨X, fun n => (hX n).trans (and_congr_right fun _ => hp n)⟩
   · intro z hz D E hD hE
-    exact (hH.fn.2 z D C hD (hH.zero z hz)).trans (hG.fn.2 z C E (hG.zero z hz) hE)
+    balance [Eq.trans, hH.fn.2, hH.zero, hG.fn.2, hG.zero]
   · intro n hn ih m hmn D E hD hE
     obtain_dep ⟨K, hK⟩ := (hH.dom n).mp hn
     obtain_dep ⟨L, hL⟩ := (hG.dom n).mp hn
@@ -88,7 +88,7 @@ theorem pval_zero_l (hZF : M.Models ZF) {ω B J z C D} (hω : M.IsOmega ω)
     Pval_d I ω B J z C D ↔ D = C := by
   constructor
   · rintro ⟨H, hH, hD⟩
-    exact hH.fn.2 z D C hD (hH.zero z hz)
+    balance [hH.fn.2, hH.zero]
   · intro e
     obtain_dep ⟨H, hH⟩ := pseq_exists_l I hZF (J := J) hω hC
     exact ⟨H, hH, e.symm ▸ hH.zero z hz⟩
@@ -99,7 +99,7 @@ theorem pval_succ_l (hZF : M.Models ZF) {ω B J n m C E} (hω : M.IsOmega ω)
   constructor
   · rintro ⟨H, hH, hE⟩
     obtain_dep ⟨D, hD⟩ := (hH.dom n).mp hn
-    exact ⟨D, ⟨H, hH, hD⟩, hH.step n m D E hm hD hE⟩
+    exact ⟨D, ⟨H, hH, hD⟩, by balance [hH.step]⟩
   · rintro ⟨D, ⟨H, hH, hD⟩, hs⟩
     obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n hn
     have hmω := Structure.SuccessorOf.eq hZF.1 hm' hm ▸ hmω

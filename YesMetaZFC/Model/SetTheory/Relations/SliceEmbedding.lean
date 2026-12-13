@@ -62,7 +62,7 @@ theorem Smap_d.slice_image_l {ω c d X R Y S j : M.Domain}
   have inhabited := nd
   obtain ⟨a⟩ := inhabited
   let σ := (⟨v, fun _ => a⟩ : Env (rt_model_l (M := smdl_structure_l I (R := S) my.2.1) D nd) n)
-  exact ⟨σ, hv, map.slice_l hZF hω mx my C D ct dt nc nd image φ closed ρ σ hv⟩
+  exact ⟨σ, hv, by balance [map.slice_l]⟩
 
 /-- 参数在共同根中有同一原像时，两侧原切片保持完整相对公式。 -/
 theorem smap_slice_peer_l {ω b B R x X S y Y T j k C₀ : M.Domain}

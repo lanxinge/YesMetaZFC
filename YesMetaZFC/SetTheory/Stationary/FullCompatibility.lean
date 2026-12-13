@@ -72,7 +72,7 @@ theorem ft_cond_native_l (w W a : (𝒩).Domain) (hω : M.IsOmega w.val)
   · rintro ⟨haW,U,S,union,stat⟩
     have hUV := ft_support_mem_l I hZF rank ha union
     have hSV := ZF.v_fseq_mem_l I hZF rank limit hω hw hUV stat.1
-    exact ⟨haW,⟨U,cover U hUV⟩,⟨S,cover S hSV⟩,(rt_union_l trans nn _ a).mpr union,
+    exact ⟨haW,⟨U,cover U hUV⟩,⟨S,cover S hSV⟩,by balance [Iff.mpr, rt_union_l] ,
       (stationary _ _ union).mpr stat⟩
 
 end YesMetaZFC.SetTheory.Stationary

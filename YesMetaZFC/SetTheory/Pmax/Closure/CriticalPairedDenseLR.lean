@@ -189,7 +189,7 @@ theorem cl_paired_dense_lr_l {ω Ω Λ m B₀ K₀ A z : M.Domain} {w h z₀ B R
       apply rt_bexists_closed_l _ _ rfl
       refine ⟨rt_tuple0_closed_l _ _ ?_ rfl,co_strength_check0_m_freeClosed _ (fun _ => rfl),
         cl_archive_shape_m_freeClosed _ _ _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl rfl (fun _ => rfl),
-        cl_paired_in_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl⟩
+        by balance [cl_paired_in_m_freeClosed, Eq.refl]⟩
       exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))] cl_paired_pick_m (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest (.bound 7) (.bound 8) }
   obtain_dep ⟨D,read⟩ := ZF.separation_exists_d L φ ρ B
   have cut q := (read q).trans (and_congr_right fun _ => readₛ cl_paired_pick_sat_l k (ρ.push q)
@@ -210,8 +210,8 @@ theorem cl_paired_dense_lr_l {ω Ω Λ m B₀ K₀ A z : M.Domain} {w h z₀ B R
     rcases pr with eq | strict
     · have er := ei eq
       subst r
-      exact (cl_strength_code_iff_l Z R' P' Q Q).mp rq
-    · exact co_pmax_lt_trans_l CM wf hw' zero' P' R' Q strict rq
+      balance [Iff.mp, cl_strength_code_iff_l]
+    · balance [co_pmax_lt_trans_l]
   have ne : p ≠ q₀ := by
     intro eq
     subst q₀

@@ -46,7 +46,7 @@ theorem mh_cut_exists_l (hZF : M.Models ZF) {κ H A f a : M.Domain}
       · exact False.elim (hy.1 ⟨z, hz⟩)
       · exact hy.2.trans hz.2.symm)
     (fun ξ y _ hy => ((read ξ y).mp hy).elim And.left (fun h => h.2 ▸ ha))
-  refine ⟨g, fn0_of_function_l (ZF.modelsKP hZF) hg, ?_, ?_⟩
+  refine ⟨g, by balance [fn0_of_function_l] , ?_, ?_⟩
   · exact fun ξ hξ y hy entry => (spec ξ y).mpr ⟨hξ, (read ξ y).mpr (Or.inl ⟨hy, entry⟩)⟩
   · exact fun ξ hξ h => (spec ξ a).mpr ⟨hξ, (read ξ a).mpr (Or.inr ⟨h, rfl⟩)⟩
 

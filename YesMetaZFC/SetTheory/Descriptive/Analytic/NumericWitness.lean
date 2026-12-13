@@ -41,7 +41,7 @@ theorem an_witness_l (ext : Extensional M) (sep : Sep0_schema_d M)
       have jw := ord.transitive i iw j ji
       rcases min j ((r j).mpr ⟨jw,aj⟩) with eq | ij
       · exact ord.wellOrder.linear.irrefl i iw (eq.symm ▸ ji)
-      · exact ord.wellOrder.linear.irrefl i iw (ord.wellOrder.linear.trans i iw j jw i iw ij ji)
+      · balance [ord.wellOrder.linear.irrefl i, ord.wellOrder.linear.trans]
     · exact ⟨z,zw,.inr ⟨rfl,fun j jw aj => h ⟨j,jw,aj⟩⟩⟩
   let ρ : Env M 4 := ⟨fun j => [ω,R,z,X].get j,fun _ => z⟩
   let φ : Delta0UnarySchema 4 := {

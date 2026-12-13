@@ -71,7 +71,7 @@ private theorem ra_pc_leaves_finite_l (Z : M.Models ZF) {ω T F P : M.Domain} (h
     obtain_dep ⟨n, _, c, _, x, _, t, l⟩ := ((sat p a).mp pa).2
     obtain_dep ⟨m, _, d, _, y, _, s, l'⟩ := ((sat p b).mp pb).2
     obtain ⟨_, rfl, _⟩ := pc_triple_inj_l t s
-    exact pc_leaf_inj_l l l'
+    balance [pc_leaf_inj_l]
   · intro b
     refine (h b).trans ⟨?_, ?_⟩
     · rintro ⟨bT, p, hp, row⟩
@@ -88,7 +88,7 @@ theorem Ra_pc_param_d.bounds_l (Z : M.Models ZF) {ω A C x P : M.Domain} (hw : M
     (tr : M.TransitiveSet C) (h : Ra_pc_param_d (ZF.modelsKP Z) ω A C x P) :
     Finite_d (kp_pair_l (ZF.modelsKP Z)) ω P ∧ ∀ b, M.mem b P → M.mem b C ∧ M.IsOrdinal b := by
   obtain_dep ⟨_, _, T, hT, F, _, n, _, cert, hf, _, leaves⟩ := h
-  refine ⟨ra_pc_leaves_finite_l Z hw hf leaves, fun b hb => ?_⟩
+  refine ⟨by balance [ra_pc_leaves_finite_l] , fun b hb => ?_⟩
   obtain_dep ⟨bT, p, hp, row⟩ := (leaves b).mp hb
   obtain_dep ⟨_, _, ob, _⟩ := row.value_l Z cert hp
   exact ⟨tr T hT b bT, ob⟩

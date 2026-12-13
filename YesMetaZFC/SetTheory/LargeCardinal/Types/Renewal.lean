@@ -131,6 +131,6 @@ theorem tg_renew_l {ω e γ W F δ ν μ κ l n α A c R r B U D P u v b a z χ 
     ⟨κτ, fun i hi => (succ i).mpr (Or.inl hi), α', A', c', R', s', hA', upper, small, η, η', hsη, gap', witness⟩
   exact_pack ⟨τ, C, V, Q, w, η, Y, d, S, q', χξ.elim (fun eq => eq.symm ▸ hξτ) (hτ.1.transitive ξ hξτ χ),
     κτ, hτδ, ⟨α, β, height, step2, step3⟩, hY, lower, lang, realized, el, exceeds,
-    ee_one_step_l hZFC hω prog language hτ hτδ lang.rank lang.constants elastic exceeds⟩
+    by balance [ee_one_step_l, lang.rank, lang.constants]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

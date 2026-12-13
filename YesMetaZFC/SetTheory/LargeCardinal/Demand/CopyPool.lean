@@ -80,7 +80,7 @@ private theorem Td_copy_response_d.aligned_l {g : Fin 10 → M.Domain}
   have sat i : φ.denote ρ i ↔ Td_copy_aligned_d Z g X H G i := readₛ td_copy_aligned_sat_l Z ..
   have ofn := fn0_function_l (ZF.modelsKP Z) orig.1
   have cfn := fn0_function_l (ZF.modelsKP Z) copy.1
-  apply hw.induction (Td_copy_aligned_d Z g X H G)
+  refine_balance [hw.induction]
   · obtain_dep ⟨P,sep⟩ := ZF.separation_exists_d Z φ ρ (g 0)
     exact ⟨P,fun i => (sep i).trans (and_congr_right fun _ => sat i)⟩
   · intro o empty s w os ow
@@ -182,7 +182,7 @@ theorem Td_copy_pool_d.history_l (CM : M.Models ZFC) {g : Fin 10 → M.Domain}
     have st := run.read_l Z is tuple
     obtain_dep ⟨m,su,mw⟩ := hw.1.2 (v 5) st.finite
     exact_pack ⟨v 6,J,S,Q,G',su.eq Z.1 st.successor ▸ mw,run.span_l Z is ⟨v,tuple,rfl⟩,quad,
-      run.copy_original_l Z u is tuple history⟩
+      by balance [run.copy_original_l]⟩
   have chain i j b c (su : M.SuccessorOf j i) (ib : Rd_entry_d i b P) (jc : Rd_entry_d j c P) :
       Ic_extend_d b c := by
     obtain_dep ⟨w,s,iw,wb⟩ := read ib
@@ -209,7 +209,7 @@ theorem Td_copy_pool_d.history_l (CM : M.Models ZFC) {g : Fin 10 → M.Domain}
     obtain_dep ⟨v,J,S,Q,G',tuple,quad,record⟩ := frame ns nw wb
     obtain_dep ⟨a₀,a₁,a₂⟩ := kept n b J S Q G' (enter nw wb) quad
     exact_pack ⟨w,s,b,v,J,S,Q,G',pw,wb,ns,tuple,quad,run.span_l Z ns ⟨v,tuple,rfl⟩,
-      td_work_cut_l Z (run.copy_original_l Z u ns tuple record) full a₀ a₁ a₂⟩
+      by balance [td_work_cut_l, run.copy_original_l]⟩
 
 /-- 表的首个联合状态确实来自所指定的同一个背景根嵌入。 -/
 structure Td_work_pool_d (μ : Td_mark_context_m M) (o X A π z W α t L : M.Domain) : Prop where

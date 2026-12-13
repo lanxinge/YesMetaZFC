@@ -72,14 +72,14 @@ theorem oc_step_total_l (hZF : M.Models ZF) {F} (hf : M.IsSetFunction I F) :
 
 theorem oc_fold_exists_l (hZF : M.Models ZF) {F n} (hf : M.IsSetFunction I F) (hn : M.IsOrdinal n) :
     ∃ c, Oc_fold_d I F n c := by
-  have he : (oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F) = Oc_step_d I F := oc_step_op_l I hZF.1 (oc_env_l F)
+  have he : (oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F) = Oc_step_d I F := by balance [oc_step_op_l, hZF.1]
   have ht : M.IsClassFunctionOnTransfiniteSequences I ((oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F)) :=
     he.symm ▸ oc_step_total_l I hZF hf
   simpa only [he, Oc_fold_d, Surface.sp_cons, Fin.cases_zero] using ZF.recursionValue_exists hZF I (oc_env_l F) (oc_step_s (𝒞 := 𝒞)) ht hn
 
 theorem oc_fold_unique_l (hZF : M.Models ZF) {F n c d} (hf : M.IsSetFunction I F)
     (h : Oc_fold_d I F n c) (g : Oc_fold_d I F n d) : c = d := by
-  have he : (oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F) = Oc_step_d I F := oc_step_op_l I hZF.1 (oc_env_l F)
+  have he : (oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F) = Oc_step_d I F := by balance [oc_step_op_l, hZF.1]
   have ht : M.IsClassFunctionOnTransfiniteSequences I ((oc_step_s (𝒞 := 𝒞)).denote (oc_env_l F)) :=
     he.symm ▸ oc_step_total_l I hZF hf
   exact ZF.recursionValue_unique hZF I (oc_env_l F) (oc_step_s (𝒞 := 𝒞)) ht
@@ -170,7 +170,7 @@ theorem oc_fold_injective_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) :
     have same := ih F G u (hf.mono_l I sub) (hg.mono_l I sub) hu hv
     intro i hi z
     rcases (hs i).mp hi with hin | he
-    · exact same i hin z
+    · balance [same]
     · have eq := hZF.1.eq_of_same_members i n he; subst i
       exact ⟨fun hz => (hf.1.2 n z a hz hfa).symm ▸ hgb,
         fun hz => (hg.1.2 n z a hz hgb).symm ▸ hfa⟩

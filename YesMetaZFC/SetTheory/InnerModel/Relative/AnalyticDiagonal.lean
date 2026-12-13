@@ -37,7 +37,7 @@ theorem lr_nonanalytic_diagonal_l {ω B S : M.Domain} (ba : Baire_d I ω B) (tc 
   have ba' : M.IsOmega (e w) := wval.symm ▸ ba.1
   have id := ZF.exists_identityBijection zL I₀ w
   obtain_dep ⟨A,space,E,enum⟩ := ZF.fseq_countable_space_l I₀ zL hw (id.elim fun f hf => ⟨f,hf.1⟩)
-  have fs : Fseq_space_d I (e w) (e w) (e A) := image_fseq_l zL Z e ei ef hw ba' space
+  have fs : Fseq_space_d I (e w) (e w) (e A) := by balance [image_fseq_l]
   have fe := image_injection_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) e ei ef enum
   have ed (x y f : L.Domain) : Entry_d L x y f ↔ Entry_d M (e x) (e y) (e f) := by
     balance [image_entry_iff_l, KP.exists_pair, Z.1]
@@ -51,13 +51,13 @@ theorem lr_nonanalytic_diagonal_l {ω B S : M.Domain} (ba : Baire_d I ω B) (tc 
   obtain_dep ⟨z,hz,zw⟩ := hw.1.1
   have zz x (hx : M.mem x (e z)) : False := by
     obtain_dep ⟨a,ha,_⟩ := (ef z x).mp hx
-    exact hz a ha
+    balance [hz]
   have zw' : M.mem (e z) (e w) := (ef w (e z)).mpr ⟨z,zw,rfl⟩
   have bM (p : L.Domain) : L.mem p b ↔ M.mem (e p) B := by
     change M.mem p.val b.val ↔ _
     rw [eb]
-  have fx (p : L.Domain) (hp : L.mem p b) : M.IsSetFunctionFromTo I (e p) (e w) (e w) :=
-    image_function_l (hEN := Z.1) (hPN := KP.exists_pair (ZF.modelsKP Z)) e ei ef ((bb p).mp hp)
+  have fx (p : L.Domain) (hp : L.mem p b) : M.IsSetFunctionFromTo I (e p) (e w) (e w) := by
+    balance [image_function_l, Iff.mp, bb]
   have np {a b c : L.Domain} : Np_d I₀ J a b c ↔ Np_d I (e J) (e a) (e b) (e c) := by
     constructor
     · rintro ⟨p,pair,entry⟩

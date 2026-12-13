@@ -60,7 +60,7 @@ theorem rr_rel0_closed_l {n d} (φ : Formula 1 n) (hc : φ.FreeClosed)
     cases r <;> simp -implicitDefEqProofs [rr_rel0_m,Formula.forallMem,Definitional.Formula.FreeClosed,d0,r0,h0,h1]
   case neg φ ih => exact ih hc D R v d0 r0 v0
   case conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
-    exact ⟨ih hc.1 D R v d0 r0 v0,jh hc.2 D R v d0 r0 v0⟩
+    exact ⟨by balance [ih hc.1] ,by balance [jh hc.2]⟩
   case existsE φ ih | forallE φ ih =>
     exact ⟨⟨rfl,by simpa using d0⟩,ih hc D.weaken R.weaken _ (by simpa using d0)
       (by simpa using r0) (Fin.cases rfl (fun i => by simpa using v0 i))⟩
@@ -90,9 +90,9 @@ theorem rr_rel0_sat_l (ext : Extensional M) (I : kpair_convention_l.Interpretati
       term ρ D v (ts 0) (hc 0),term ρ D v (ts 1) (hc 1),entry]
   | neg _ ih => exact not_congr (ih hc ρ D R v)
   | conj _ _ ih jh => exact and_congr (ih hc.1 ρ D R v) (jh hc.2 ρ D R v)
-  | disj _ _ ih jh => exact or_congr (ih hc.1 ρ D R v) (jh hc.2 ρ D R v)
-  | imp _ _ ih jh => exact imp_congr (ih hc.1 ρ D R v) (jh hc.2 ρ D R v)
-  | iff _ _ ih jh => exact iff_congr (ih hc.1 ρ D R v) (jh hc.2 ρ D R v)
+  | disj _ _ ih jh => balance [or_congr, ih, hc.1, jh, hc.2]
+  | imp _ _ ih jh => balance [imp_congr, ih, hc.1, jh, hc.2]
+  | iff _ _ ih jh => balance [iff_congr, ih, hc.1, jh, hc.2]
   | existsE ψ ih | forallE ψ ih =>
     let f : Fin (_+1) → Term (d+1) := Fin.cases .newest (fun i => (v i).weaken)
     have row x : (fun i => (f i).eval (ρ.push x)) = Fin.cases x (fun i => (v i).eval ρ) :=

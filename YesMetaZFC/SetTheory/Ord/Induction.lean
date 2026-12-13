@@ -73,13 +73,8 @@ theorem induction {ℳ : SetTheory.Structure.{u}} {α : ℳ.Domain} (hα : Struc
       ⟨hPredecessorInα, hPredecessorCounterexample⟩
   rcases hLeast predecessor hPredecessorInCounterexamples with
     hSameMembers | hLeastPredecessor
-  · have hSelf : ℳ.mem predecessor predecessor := (hSameMembers predecessor).mp hPredecessor
-    balance [hα.wellOrder.linear.irrefl]
-  · have hSelf : ℳ.mem least least :=
-      hα.wellOrder.linear.trans least hLeastData.1
-        predecessor hPredecessorInα least hLeastData.1
-        hLeastPredecessor hPredecessor
-    balance [hα.wellOrder.linear.irrefl, hLeastData.1]
+  · balance [hα.wellOrder.linear.irrefl, Iff.mp, hSameMembers]
+  · balance [hα.wellOrder.linear.irrefl, hLeastData.1, hα.wellOrder.linear.trans]
 /--
 固定上界内的序数归纳。
 归纳步只需覆盖上界自身及其成员；这适合算子或闭包条件仅在给定序数以下成立的证明。
@@ -115,7 +110,7 @@ theorem inductionWithin {ℳ : SetTheory.Structure.{u}} {α : ℳ.Domain} (hα :
   have hGuarded : guarded α := by
     refine_balance [hα.induction]
     intro β hβ hPrevious hWithin
-    apply hProgressive β hβ hWithin
+    refine_balance [hProgressive]
     intro predecessor hPredecessor
     apply hPrevious predecessor hPredecessor
     rcases hWithin with hEq | hMember
@@ -144,10 +139,10 @@ theorem classify {ℳ : SetTheory.Structure.{u}} {α : ℳ.Domain} (hExt : Exten
         ⟨predecessor, hPredecessor, hGreatest⟩
       apply Or.inr
       apply Or.inl
-      refine ⟨predecessor, mem hα hPredecessor, ?_⟩
+      refine ⟨predecessor, by balance [mem] , ?_⟩
       intro value
       constructor
-      · exact hGreatest value
+      · balance [hGreatest]
       · intro hValue
         rcases hValue with hValuePredecessor | hSameMembers
         · balance [hα.transitive]
@@ -367,12 +362,12 @@ theorem satisfies_inductionCore_of_cases {ℳ : Structure.{u}}
   intro current hCurrent hPredecessors
   rcases Structure.IsOrdinal.classify hExt hCurrent with
     hEmpty | hSuccessor | hLimit
-  · exact hCases.1 current hEmpty
+  · balance [hCases.1]
   · rcases hSuccessor with
       ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
     have hPredecessor : ℳ.mem predecessor current := (hSuccessor predecessor).mpr <| Or.inr fun value => Iff.rfl
-    exact hCases.2.1 predecessor current hPredecessorOrdinal (hPredecessors predecessor hPredecessor) hSuccessor
-  · exact hCases.2.2 current hLimit hPredecessors
+    balance [hCases.2.1, hPredecessors]
+  · balance [hCases.2.2]
 end UnarySchema
 namespace Delta0UnarySchema
 /-- `Δ₀` 一元模式对否定封闭。 -/

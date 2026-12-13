@@ -96,7 +96,7 @@ private theorem td_sync_word_restrict_l {ω L ζ τ J N E X v w l : M.Domain} (h
   have jl := ((su j).mp (fx.bound_l jr).1).elim
     (fun jn => (hw.members_areOrdinals (ZF.modelsKP Z) l lw).transitive n nl j jn)
     (fun eq => (Z.1.eq_of_same_members _ _ eq).symm ▸ nl)
-  exact ⟨u',k',td_sync_at_pull_l Z cut jl found⟩
+  exact ⟨u',k',by balance [td_sync_at_pull_l]⟩
 
 /-- 节点来自同一个实际分离。长度 n+1 的实词查询只读取截至 n 的行。 -/
 private theorem td_sync_tree_l {ω H Y F : M.Domain} (hw : M.IsOmega ω)
@@ -157,10 +157,10 @@ theorem Td_sync_tree_d.branch_iff_l {ω H Y F T w : M.Domain}
     · intro n m a b u v k l nm nu mv
       obtain_dep ⟨_,_,mp,_,_⟩ := show Td_sync_at_d _ _ _ _ _ from mv
       obtain_dep ⟨_,_,su,cut,all,_⟩ := window (fw.input_mem_of_pairMember mp)
-      exact all.2 n m a b u v k l nm (td_sync_at_pull_l Z cut ((su n).mpr (.inl nm)) nu)
-        (td_sync_at_pull_l Z cut su.predecessor_mem mv)
+      balance [all.2, (td_sync_at_pull_l Z cut ((su n).mpr (.inl nm)) nu),
+        (td_sync_at_pull_l Z cut su.predecessor_mem mv)]
   · intro all v vf sub
     obtain_dep ⟨l,lw,fv⟩ := (t.words v).mp vf
-    exact (t.nodes v).mpr ⟨vf,td_sync_word_restrict_l Z hw fv fw.1 sub lw all⟩
+    exact (t.nodes v).mpr ⟨vf,by balance [td_sync_word_restrict_l, fw.1]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

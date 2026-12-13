@@ -26,7 +26,7 @@ private theorem nr_column_tag_l {cs : List (Nr_column M)} (h : (cs.map Nr_column
     · rcases List.mem_cons.mp hd with headD | tailD
       · subst d
         exact (hn (List.mem_map.mpr ⟨c,tailC,eq⟩)).elim
-      · exact ih hs tailC tailD
+      · balance [ih]
 
 private set_predicate Nr_col_row_d / nr_col_row_m (A ω t C G T p) in M :=
   ⟪p ∈ T ∨ ∃ a ∈ A, ∃ x ∈ ω, kpair0_sat_l(p,a,x) ∧
@@ -92,7 +92,7 @@ theorem nr_columns_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
   have value c (hc : c ∈ cs) q (qC : M.mem q c.source) p (code : KPair_d M p c.tag q) x
       (px : Rd_entry_d p x V) : Rd_entry_d q x c.graph := by
     obtain_dep ⟨y,yw,qy⟩ := (fn c hc).2.1 q qC
-    have py := (row p y).mpr ⟨keys c hc q p qC code,yw,c,hc,q,qC,code,qy⟩
+    have py := (row p y).mpr ⟨by balance [keys] ,yw,c,hc,q,qC,code,qy⟩
     obtain_dep ⟨_,_,d,hd,r,_,dr,rx⟩ := (row p x).mp (choose p x px ⟨y,yw,py⟩)
     obtain_dep ⟨eq,qeq⟩ := kpair_injective_l M code dr
     have e := nr_column_tag_l unique hc hd eq

@@ -30,7 +30,7 @@ theorem Reg_map_d.dense_ground_values_l (h : Reg_map_d M P R z Q S w F) (hZF : M
     obtain_dep ⟨t,ht,_,_⟩ := zf_check_l M hZF (generic.proper q hq).1 x
     have mapped := nmap_check_l hZF
       (fun r => ⟨fun pr => functional p r q pr pq,fun eq => eq.symm ▸ pq⟩) hs ht
-    exact ⟨q,t,hq,ht,values a s t sa mapped⟩
+    exact ⟨q,t,hq,ht,by balance [values]⟩
   refine_pack ⟨f,values,mem,inj,onto,fun x a => ⟨over x a,fun ha => ?_⟩⟩
   obtain ⟨d,hd⟩ := gval_exists_l hZF source x
   exact inj ((over x d hd).unique_l L hZF generic ha) ▸ hd

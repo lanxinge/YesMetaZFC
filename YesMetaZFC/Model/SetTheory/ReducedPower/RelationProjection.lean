@@ -45,7 +45,7 @@ theorem rc_representatives_l {ω c Y S D t U o G p C T v : M.Domain}
     have hg := model.map.projection.input_mem_of_pairMember gp
     obtain_dep ⟨fg, Q, f, ff, decode⟩ := (hG g).mp hg
     exact ⟨f.val, f.property, (read i f.val).mpr ⟨(rf_fun_native_l I source.2.1 en d f).mpr ⟨Q, ff⟩,
-      g, hg, B, (rc_graph_native_l I source.2.1 en ft fg f).mpr decode, gp, hiB⟩⟩)
+      g, hg, B, by balance [Iff.mpr, rc_graph_native_l, source.2.1] , gp, hiB⟩⟩)
   refine ⟨a, ha, fun i hi => ?_⟩
   obtain_dep ⟨f, _, hif⟩ := ha.2.2 i hi
   obtain_dep ⟨ff, g, _, B, graph, gp, hiB⟩ := (read i f).mp (select i f hif)
@@ -214,7 +214,7 @@ theorem rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o₁
     have code := pull i F H hi hiF hiH
     exact_pack ⟨H, g', C, hiH, code.1,
       graph.pull_l hZF fu fv ht.1 comm (model₀.map.functions g (hK.input_mem_of_pairMember hgg))
-        code ((liftK g g').mp hgg).2.2, gp', hw i hi B C hiB (lift g g' B C hgg gp gp')⟩
+        code ((liftK g g').mp hgg).2.2, gp', by balance [hw, lift]⟩
   have point s r x y (hsr : Rd_entry_d s r t) (hsx : Rd_entry_d s x v) (hry : Rd_entry_d r y u) f :
       Pe_assign_d I ω d.val Y S a f y ↔ Pe_assign_d I ω e.val Y S b f x := by
     have xy := comm s r x y hsr hsx hry
@@ -241,8 +241,8 @@ theorem rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o₁
     refine ⟨fun ⟨_, r', hr', hsr'⟩ => ?_, fun ⟨f, hf, val, truth⟩ => ?_⟩
     · have eq := (fn0_function_l (ZF.modelsKP hZF) ht.1).1.2 s r' r hsr' hsr
       obtain_dep ⟨f, hf, val, truth⟩ := (trace r y hry).mp (eq ▸ hr')
-      exact ⟨f, hf, (point s r x y hsr hsx hry f).mp val, truth⟩
-    · exact ⟨hs, r, (trace r y hry).mpr ⟨f, hf, (point s r x y hsr hsx hry f).mpr val, truth⟩, hsr⟩
+      exact ⟨f, hf, by balance [Iff.mp, point] , truth⟩
+    · exact ⟨hs, r, (trace r y hry).mpr ⟨f, hf, by balance [Iff.mpr, point] , truth⟩, hsr⟩
   have truth {D P U A t : M.Domain} (hU : Rel_ultra_d D P U) (hA : M.mem A P) (ft : Fn0_d D Y t)
       (φ : M.Domain → Prop) (read : ∀ s x, Rd_entry_d s x t → (M.mem s A ↔ φ x)) :
       M.mem A U ↔ ∃ B, M.mem B U ∧ ∀ s x, M.mem s B → Rd_entry_d s x t → φ x := by
@@ -250,7 +250,7 @@ theorem rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o₁
     apply hU.upward B A hB hA
     intro s hs
     obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (hU.base.bounds B hB s hs)
-    exact (read s x hsx).mpr (holds s x hs hsx)
+    balance [Iff.mpr, read, holds]
   have los₀ := rc_satisfies_l hZF hω source ext current d uniform₀ fu du hP hU hG₀ model₀ hL hZ ((hL a).mpr ha) hw₀ eval₀ hz
   have los₁ := rc_satisfies_l hZF hω source ext current e uniform₁ fv dv hQ hV hG₁ model₁ hL hZ ((hL b).mpr hb) hw₁ eval₁ hz
   exact los₀.trans ((truth hU hA fu _ trace).symm.trans (measure.symm.trans ((truth hV hB fv _ trace').trans los₁.symm)))

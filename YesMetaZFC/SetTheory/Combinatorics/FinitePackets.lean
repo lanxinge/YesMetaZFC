@@ -143,7 +143,7 @@ theorem bl_lift_row_l (z : M.Models ZF) {ω W B P E n k D F} (hω : M.IsOmega ω
     intro X hX
     obtain ⟨_, A, m, hA, _, hp⟩ := (ss X).mp hX
     obtain ⟨size, U, hU, hAU⟩ := hD A hA
-    exact ⟨bl_delete_card_l I z hω hn hk size hp.1 hp.2.2, U, hU,
+    exact ⟨by balance [bl_delete_card_l, hp.1, hp.2.2] , U, hU,
       fun x hx => hAU x ((hp.2.2 x).mp hx).1⟩
   have av : Bl_avoid_d I ω E S := by
     intro G hG fG c hc
@@ -170,7 +170,7 @@ theorem bl_lift_row_l (z : M.Models ZF) {ω W B P E n k D F} (hω : M.IsOmega ω
     obtain ⟨A, hA, h⟩ := h
     obtain ⟨B, hB, k⟩ := k
     obtain ⟨C, hC⟩ := KP.exists_unionOfTwo K A B
-    exact ⟨C, ZF.finite_union_l I z hω hA hB hC, fun x hx he => (hC x).mpr
+    exact ⟨C, by balance [ZF.finite_union_l] , fun x hx he => (hC x).mpr
       (((hU x).mp hx).imp (fun hx => h x hx he) (fun hx => k x hx he))⟩
   by_cases all : ∀ e, M.mem e E → Fe_orth_d I ω Y e
   · obtain ⟨U, hU⟩ := KP.exists_unionOfTwo K Q Y
@@ -280,7 +280,7 @@ private theorem bl_inc_l (Z : M.Models ZF) {ω F U} (hω : M.IsOmega ω)
   let φ : UnarySchema 1 := {code := closedₛ (bl_inc_m (𝒞 := 𝒞) (.bound 1) .newest)}
   let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   have sat j : φ.denote ρ j ↔ Bl_inc_d I F j := readₛ bl_inc_sat_l I _ _ _
-  apply hω.induction (Bl_inc_d I F)
+  refine_balance [hω.induction]
   · obtain ⟨S, hS⟩ := ZF.separation_exists_d Z φ ρ ω
     exact ⟨S, fun j => (hS j).trans (and_congr_right fun _ => sat j)⟩
   · exact fun o ho i hi => (ho i hi).elim
@@ -321,7 +321,7 @@ private theorem bl_packets_step_l (Z : M.Models ZFC) {ω W B P N E κ a n k D} (
       (bl_lift_row_l I z hω hP ad hB hn hk hne ih hD avoid sub fin).resolve_left no
     obtain ⟨H, hH⟩ := KP.exists_insert K F e
     exact ⟨H, (uu H).mpr ⟨fun x hx => ((hH x).mp hx).elim (sub x) (fun h => h.symm ▸ he),
-      ZF.finite_insert_l I z hω fin hH⟩, (sat F H).mpr ⟨Q, e, he, hnF, hH, hQ, many, horth⟩⟩)
+      by balance [ZF.finite_insert_l]⟩, (sat F H).mpr ⟨Q, e, he, hnF, hH, hQ, many, horth⟩⟩)
   obtain ⟨o, ho, how⟩ := hω.1.1
   obtain ⟨F, hF, _, step⟩ := ZFC.iterate_l I z hω hL
     ((uu o).mpr ⟨fun x hx => (ho x hx).elim, ZF.finite_empty_l I z hω ho⟩)
@@ -381,7 +381,7 @@ theorem bl_packets_extract_l (Z : M.Models ZFC) {ω W B P N E κ a} (hω : M.IsO
     (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ := ((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push B).push E
   have sat k : φ.denote ρ k ↔ Bl_extract_d I ω B E k := readₛ bl_extract_sat_l I z.1 ..
-  apply hω.induction (Bl_extract_d I ω B E)
+  refine_balance [hω.induction]
   · obtain ⟨S, hS⟩ := ZF.separation_exists_d z φ ρ ω
     exact ⟨S, fun k => (hS k).trans (and_congr_right fun _ => sat k)⟩
   · exact fun o ho ⟨i, hi⟩ => (ho i hi).elim
@@ -476,7 +476,7 @@ theorem bl_pos_diag_extract_l (Z : M.Models ZFC) {ω W B P N Y E κ a J} (hω : 
   · obtain ⟨A', _, hiA', _, sub, _, _⟩ := read i R hiR
     exact hY.1.2 i A' A hiA' hiA ▸ sub
   · obtain ⟨_, _, _, _, _, _, h⟩ := read i R hiR
-    exact h e he
+    balance [h]
   · obtain ⟨_, k, _, hki, _, h, _⟩ := read i R hiR
     obtain ⟨T, ⟨hTR, ⟨F, hF⟩, V, hV, hTV⟩, hTb⟩ := h b hb
     have hi := hC.input_mem_of_pairMember hiR

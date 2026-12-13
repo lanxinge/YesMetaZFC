@@ -147,7 +147,7 @@ theorem wc_numeric_from_surj_l (ext : Extensional M) (sep : Sep_schema_d M)
       exact ⟨x,xT,(edge i x).mpr ⟨hi,xT,ix⟩⟩
     · have a := ((edge i x).mp ix).2.2
       have b := ((edge i y).mp iy).2.2
-      exact ff.2.2 i (low i hi) x (ff.bound_l a).2 y (ff.bound_l b).2 a b
+      balance [ff.2.2, low, (ff.bound_l a).2, (ff.bound_l b).2]
   have onto x (xT : M.mem x T) : ∃ i, M.mem i D ∧ Rd_entry_d i x g := by
     let σ : Env M 2 := ⟨Fin.cases x (fun _ => f),fun _ => f⟩
     let ψ : UnarySchema 2 := {code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2)}

@@ -78,7 +78,7 @@ theorem exists_body (hℳ : Theory.Models ℳ theory) {left right : Carrier ℳ}
   have hTwo := succ_mem hℳ (succ_mem hℳ (zero_mem hℳ))
   by_cases hLess : membership ℳ left right
   · refine ⟨firstBranch hℳ left right,(body_correct hℳ left right _).mpr ⟨⟨hLeft,hRight⟩,?_,fun _ => rfl,?_⟩⟩
-    · exact arithmetic_closed hℳ .addition (arithmetic_closed hℳ .exponentiation hRight hTwo) hLeft
+    · balance [arithmetic_closed]
     · intro hOther
       exact False.elim (branches_disjoint hℳ hLeft hLess hOther)
   · refine ⟨secondBranch hℳ left right,(body_correct hℳ left right _).mpr ⟨⟨hLeft,hRight⟩,?_,fun h => False.elim (hLess h),fun _ => rfl⟩⟩

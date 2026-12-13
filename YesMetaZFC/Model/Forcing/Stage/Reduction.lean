@@ -36,7 +36,7 @@ theorem red_image_l (L : Cond_order_d M Q S w) (h : Reg_map_d M P R z Q S w F)
     {p x} (hx : Entry_d M p x F) : Red_d M R Q S w F x p := by
   intro q y hy hqp
   have hyQ := (h.domain q y hy).2.2
-  exact ⟨y, ⟨hyQ.1, hyQ.2, h.mono q p y x hy hx hqp⟩, L.refl y hyQ.1⟩
+  exact ⟨y, ⟨hyQ.1, hyQ.2, by balance [h.mono]⟩, L.refl y hyQ.1⟩
 
 /-- 目标条件位于另一阶段像以下时，源约减可与该源界共同加强。 -/
 theorem red_refine_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
@@ -48,7 +48,7 @@ theorem red_refine_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)
   obtain_dep ⟨a, hax, hav⟩ := hr p v hpv (O.refl p hp)
   have hay := L.trans a x y hax.1 hx (h.domain q y hy).2.2.1 hax.2.2 hxy
   obtain_dep ⟨r, hrp, hrq⟩ := h.compat p q v y hpv hy ⟨a, ⟨hax.1, hax.2.1, hav⟩, hay⟩
-  exact ⟨r, hrp, hrq, red_lower_l O h hp hrp hr⟩
+  exact ⟨r, hrp, hrq, by balance [red_lower_l]⟩
 
 /-- 每个阶段像以下的正目标条件，都有位于对应源条件以下的实际约减。 -/
 theorem reg_reduce_below_l (O : Cond_order_d M P R z) (L : Cond_order_d M Q S w)

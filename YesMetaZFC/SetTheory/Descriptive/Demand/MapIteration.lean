@@ -45,7 +45,7 @@ theorem iv_unique_l (hZF : M.Models ZF) {ω X F a n b c} (hω : M.IsOmega ω)
     · obtain_dep ⟨C, hC⟩ := ZF.separation_exists_d hZF φ ρ ω
       exact ⟨C, fun n => (hC n).trans (and_congr_right fun _ => hp n)⟩
     · intro z hz x y hx hy
-      exact (hH.1.1.2 z x a hx (hH.2.1 z hz)).trans (hG.1.1.2 z a y (hG.2.1 z hz) hy)
+      balance [Eq.trans, hH.1.1.2, hH.2.1, hG.1.1.2, hG.2.1]
     · intro n hn ih m hm x y hx hy
       obtain_dep ⟨u, _, hu⟩ := hH.1.2.2 n hn
       obtain_dep ⟨v, _, hv⟩ := hG.1.2.2 n hn
@@ -57,7 +57,7 @@ theorem iv_zero_l (hZF : M.Models ZF) {ω X F a z b} (hω : M.IsOmega ω)
     Iv_d I ω X F a z b ↔ b = a := by
   constructor
   · rintro ⟨H, hH, hb⟩
-    exact hH.1.1.2 z b a hb (hH.2.1 z hz)
+    balance [hH.1.1.2, hH.2.1]
   · rintro rfl
     obtain_dep ⟨H, hH, hz', hs⟩ := ZFC.iterate_l I hZF hω hf ha
     exact ⟨H, ⟨hH, hz', hs⟩, hz' z hz⟩
@@ -68,7 +68,7 @@ theorem iv_succ_l (hZF : M.Models ZF) {ω X F a n m b} (hω : M.IsOmega ω)
   constructor
   · rintro ⟨H, hH, hb⟩
     obtain_dep ⟨c, _, hc⟩ := hH.1.2.2 n hn
-    exact ⟨c, ⟨H, hH, hc⟩, hH.2.2 n m c b hm hc hb⟩
+    exact ⟨c, ⟨H, hH, hc⟩, by balance [hH.2.2]⟩
   · rintro ⟨c, ⟨H, hH, hc⟩, hcb⟩
     obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n hn
     have hmω := Structure.SuccessorOf.eq hZF.1 hm' hm ▸ hmω
@@ -89,7 +89,7 @@ theorem iv_shift_l (hZF : M.Models ZF) {ω X F a a' n m b} (hω : M.IsOmega ω)
       obtain_dep ⟨_, v, hv, hvy⟩ := (eg j y).mp hy
       exact (hf.1.2 u v x (hH.2.2 i j u v hij hu hv) hux) ▸ hvy
     obtain_dep ⟨c, _, hc⟩ := hH.1.2.2 n hn
-    exact ⟨G, it, (eg n b).mpr ⟨hn, c, hc, hH.2.2 n m c b hm hc hb⟩⟩
+    exact ⟨G, it, (eg n b).mpr ⟨hn, c, hc, by balance [hH.2.2]⟩⟩
   refine ⟨shift, fun h => ?_⟩
   obtain_dep ⟨m', hm', hmω⟩ := hω.1.2 n hn
   have hmω := Structure.SuccessorOf.eq hZF.1 hm' hm ▸ hmω

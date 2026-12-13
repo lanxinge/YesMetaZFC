@@ -28,7 +28,7 @@ theorem sp_unsplit_mono_l (Z : M.Models ZF) {ω X Y A} (hω : M.IsOmega ω)
   · obtain ⟨F, hF, hf⟩ := hs
     obtain ⟨G, hG, hg⟩ := ho
     obtain ⟨U, hu⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) F G
-    exact h.1 ⟨U, ZF.finite_union_l I Z hω hF hG hu, fun x hx ha =>
+    exact h.1 ⟨U, by balance [ZF.finite_union_l] , fun x hx ha =>
       (hu x).mpr ((hf x hx).elim (fun hy => Or.inr (hg x hy ha)) Or.inl)⟩
   · have ht : Fe_subset_d I ω Y A := Classical.byContradiction (fun h => hn ⟨ho, h⟩)
     balance [h.2, fe_subset_trans_l]
@@ -113,7 +113,7 @@ theorem sp_fusion_l (Z : M.Models ZFC) {ω P Q C} (hω : M.IsOmega ω)
   obtain ⟨j, s, hj⟩ := hω.1.2 i hi
   obtain ⟨Y, _, hY⟩ := hF.2.2 i hi
   obtain ⟨U, _, hU⟩ := hF.2.2 j hj
-  exact sp_unsplit_mono_l I z hω (h j U hU) ((next i j Y U s hY hU).2 B hB A hA)
+  balance [sp_unsplit_mono_l, (h j U hU), ((next i j Y U s hY hU).2 B hB A hA)]
 
 /-- 可数并中的每一项若小于分裂数，则此并仍留下共同未分裂集。 -/
 theorem sp_countable_union_unsplit_l (Z : M.Models ZFC) {ω P κ Q C} (hω : M.IsOmega ω)
@@ -124,7 +124,7 @@ theorem sp_countable_union_unsplit_l (Z : M.Models ZFC) {ω P κ Q C} (hω : M.I
       ∀ i B, M.PairMember I i B C → ∀ A, M.mem A B → ¬ Sp_split_d I ω X A :=
   sp_fusion_l I Z hω hP hC (fun i B h X hX hx => by
     obtain ⟨a, ha, hba⟩ := small i B h
-    exact sp_small_unsplit_on_l I (ZFC.models_zf_l Z) hω hP hκ hs ha hba hX hx)
+    balance [sp_small_unsplit_on_l, ZFC.models_zf_l])
 
 /-- 共尾 ω 列会把极小分裂族分解为可数个更小的族，与未分裂选择矛盾。 -/
 theorem sp_s_no_omega_cofinal_l (Z : M.Models ZFC) {ω P κ} (hω : M.IsOmega ω)
@@ -179,7 +179,7 @@ theorem sp_s_countable_bounded_l (Z : M.Models ZFC) {ω P κ A} (hω : M.IsOmega
     (hA : M.MemberSubset A κ) (hAc : M.CardinalLessOrEqual I A ω) : M.IsBoundedSubsetOfOrdinal A κ := by
   let z := ZFC.models_zf_l Z
   have hlim := ZF.infiniteCardinal_isLimitOrdinal z I hω (ZF.omega_cardinal_l I z hω)
-    ⟨hκ, ZF.exists_inclusionInjection z I (hκ.1.transitive ω (sp_s_gt_omega_l I Z hω hP hκ hs))⟩
+    ⟨hκ, by balance [ZF.exists_inclusionInjection, hκ.1.transitive, sp_s_gt_omega_l]⟩
   rcases Structure.bounded_or_cofinalSubset z hlim hA with h | h
   · exact h
   · obtain ⟨a, ha⟩ := hlim.2.1

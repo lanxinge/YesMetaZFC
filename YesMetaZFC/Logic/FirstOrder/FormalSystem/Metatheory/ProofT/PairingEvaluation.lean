@@ -43,11 +43,8 @@ private theorem finite_exponentiation_addition_value
       Term.instantiateTop_bvar_here] using!
       Metatheory.Derives.term_context_congr_of_equality
         (T := T) (Γ := ([] : Context signature [])) context hPower
-  have hAddition :=
-    Metatheory.Derives.equality_symm
-      (standard_sequence_finite_numeral_addition
-        S (base ^ exponent) addend)
-  balance [Metatheory.Derives.equality_trans]
+  balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm,
+    standard_sequence_finite_numeral_addition]
 
 private theorem finite_nested_square_add_value
     {T : SetTheory} (S : ArithmeticEvaluationSupport T)
@@ -70,11 +67,8 @@ private theorem finite_nested_square_add_value
       Term.instantiateTop_bvar_here] using!
       Metatheory.Derives.term_context_congr_of_equality
         (T := T) (Γ := ([] : Context signature [])) context hInner
-  have hOuter :=
-    Metatheory.Derives.equality_symm
-      (standard_sequence_finite_numeral_addition
-        S (left ^ 2 + left) right)
-  exact Metatheory.Derives.equality_trans hOuterCongr hOuter
+  balance [Metatheory.Derives.equality_trans, Metatheory.Derives.equality_symm,
+    standard_sequence_finite_numeral_addition]
 
 private theorem finite_numeral_not_mem_of_not_lt
     {T : SetTheory} (S : ArithmeticEvaluationSupport T)
@@ -211,9 +205,7 @@ theorem finite_numeral_godel_pair_value
           (FirstOrder.Derives.context_weaken_cons hNotSecond)
     have hCondition := FirstOrder.Derives.conj_intro hCandidateOmega <|
       FirstOrder.Derives.conj_intro hFirstImp hSecondImp
-    have hCandidatePair :=
-      FirstOrder.Derives.iff_elim_right hContract hCondition
-    exact Metatheory.Derives.equality_symm hCandidatePair
+    balance [Metatheory.Derives.equality_symm, FirstOrder.Derives.iff_elim_right]
   · have hNotFirst : ([] : Context signature []) ⊢ₘ[T]
         ¬ₘ ((numₘ(left) : SetOpenTerm []) ∈ₘ numₘ(right)) :=
       finite_numeral_not_mem_of_not_lt S left right hOrder
@@ -241,9 +233,7 @@ theorem finite_numeral_godel_pair_value
       FirstOrder.Derives.context_weaken_cons hSecondValue
     have hCondition := FirstOrder.Derives.conj_intro hCandidateOmega <|
       FirstOrder.Derives.conj_intro hFirstImp hSecondImp
-    have hCandidatePair :=
-      FirstOrder.Derives.iff_elim_right hContract hCondition
-    exact Metatheory.Derives.equality_symm hCandidatePair
+    balance [Metatheory.Derives.equality_symm, FirstOrder.Derives.iff_elim_right]
 
 end ProofT
 end FormalSystem

@@ -67,7 +67,7 @@ theorem critical_l (om : M.IsOrdinal μ) (hk : M.IsHartogsNumber I δ μ)
       have ub := (h.mem_l Z hw iu ab).mp ia
       exact (h.inj_l iu (fixed u ub)).symm ▸ ub
     · intro ib
-      exact (h.mem_l Z hw (fixed i ib) ab).mpr ib
+      balance [Iff.mpr, h.mem_l, fixed]
   exact eq.symm ▸ ab
 
 end YesMetaZFC.SetTheory.Lr_map_d

@@ -46,7 +46,7 @@ theorem Ct_copy_d.unique_l (ZE : E.Models ZF) {p : (N).Domain} {x y : E.Domain}
         exact ⟨b,rb⟩) px py
   rcases cmp θ η (v_ordinal_l I rW) (v_ordinal_l I rS) with sub | sub
   · balance [dom]
-  · exact (dom sub rS rW ts qu' is' fwd' back' qu is py px).symm
+  · balance [Eq.symm, dom]
 
 variable {ω δ V : M.Domain}
   (hw : M.IsOmega ω)
@@ -80,7 +80,7 @@ theorem ct_collapse_l :
     obtain_dep ⟨y,_,sy⟩ := fw s hs
     exact_pack ⟨x,y,⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,full,bk,px⟩,
       ⟨θ,W,jW,A,q,C,L,U,f,rW,image,tr,qu,is,full,bk,sy⟩,
-      px.equality_l Z order generic qu is sy,px.member_l Z order generic qu is sy⟩
+      by balance [px.equality_l] ,by balance [px.member_l]⟩
   have compare p s x y (px : Ct_copy_d zC order generic i p x) (sy : Ct_copy_d zC order generic i s y) :
       (p = s ↔ x = y) ∧ ((N).mem p s ↔ (FExt).mem x y) := by
     obtain_dep ⟨v,w,pv,sw,h⟩ := together p s
@@ -137,7 +137,7 @@ theorem ct_constant_table_l (ZE : E.Models ZF) (ei : Function.Injective e)
   obtain_dep ⟨K,kFn,kLaw⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ η (source := T) (target := W)
     (fun x hx => by
       obtain_dep ⟨g,gf,read⟩ := ZF.exists_constantFunction Z I (source := D) (v_transitive_l I rW T tW x hx)
-      exact ⟨g,(law x g).mpr ⟨fn0_of_function_l (ZF.modelsKP Z) gf,fun p hp => (read p x).mpr ⟨hp,rfl⟩⟩⟩)
+      exact ⟨g,(law x g).mpr ⟨by balance [fn0_of_function_l] ,fun p hp => (read p x).mpr ⟨hp,rfl⟩⟩⟩)
     (fun x _ g g' hg hg' =>
       ((law x g).mp hg).1.ext_l Z.1 ((law x g').mp hg').1
         (fun p hp => ⟨x,((law x g).mp hg).2 p hp,((law x g').mp hg').2 p hp⟩))

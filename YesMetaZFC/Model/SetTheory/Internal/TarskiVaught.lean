@@ -42,7 +42,7 @@ theorem ssk_full_l (hZF : M.Models ZF) {ω c X R u C N} (hω : M.IsOmega ω)
   have hyt := (ssk_wit_decode_l I hZF.1 hb (hsN.mono_target_l I hN) hFill hq₀).mp hys
   obtain_dep ⟨q, hq, hQ⟩ := senv_update_exists_l I hZF hf hi hy
   exact ⟨y, q, hy, hq,
-    (agree (hQ.mono_target_l I hN) (hQ₀.mono_target_l I hN) (he.update_l I hq hq₀)).mpr hyt⟩
+    by balance [Iff.mpr, agree, hQ.mono_target_l, hQ₀.mono_target_l, he.update_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -136,7 +136,7 @@ theorem stv_of_selem_l (hZF : M.Models ZF) {ω c d X R N S C} (hω : M.IsOmega �
     ((elem b f ((hC b).mpr ⟨m, G, r, hB⟩) hf).mp ((satisfies_decode_l I hZF.1 hS.source hB hE).mpr hTrue))
   obtain_dep ⟨y, h, hy, hh, hs⟩ := (hex N S D f ((hD f).mpr hf)).mp hSmall
   have hFn := hh.function_l I hf hi hy
-  exact ⟨y, h, hy, hh, (elem a h ha hFn).mpr ((satisfies_decode_l I hZF.1 hS.target hA hD).mpr hs)⟩
+  exact ⟨y, h, hy, hh, by balance [Iff.mpr, elem, satisfies_decode_l, hZF.1, hS.target]⟩
 
 theorem selem_iff_tv_l (hZF : M.Models ZF) {ω c d X R N S C} (hω : M.IsOmega ω)
     (hS : Ssub_d I c d X R N S) (hC : Scode_d I ω C) : Selem_d I ω c d ↔ Stv_d I ω c X C N :=

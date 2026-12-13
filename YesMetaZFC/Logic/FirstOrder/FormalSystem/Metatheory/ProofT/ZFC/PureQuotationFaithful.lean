@@ -124,6 +124,6 @@ theorem decode_tree_m {bound free : SetContext}
     (φ : Formula ℒ (pureContext_m bound) (pureContext_m free)) :
     SyntaxDecode.formula bound free (tree_m φ) = some (formula_m φ) := by
   rw [← tree_source_m]
-  exact SyntaxEncode.formula_roundtrip (formula_m φ)
+  balance [SyntaxEncode.formula_roundtrip]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureQuotation

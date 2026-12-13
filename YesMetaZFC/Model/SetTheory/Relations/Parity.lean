@@ -75,8 +75,8 @@ theorem rr_realize_function_l (hM : Extensional M) {Γ Y S k D E t : M.Domain}
     (⟨Fin.cases t' (Fin.cases r' (fun _ => s')), fun _ => D'⟩ : Env (rt_model_l Γ nx) 3)
     (⟨Fin.cases p (Fin.cases y' (fun _ => x')), fun _ => d⟩ : Env (smdl_structure_l I (R := S) ny) 3)
     (Fin.cases ht (Fin.cases hry (fun _ => hsx)))
-  exact (rf_val_native_l I ny en x' y' p).mpr
-    ((rd_entry0_sat_l en ..).mp (read.mp ((rd_entry0_sat_l hM ..).mpr hsr)))
+  balance [Iff.mpr, rf_val_native_l,
+    ((rd_entry0_sat_l en ..).mp (read.mp ((rd_entry0_sat_l hM ..).mpr hsr)))]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -302,7 +302,7 @@ theorem rr_layer_mem_l (hZF : M.Models ZF) {c Y S Γ : M.Domain} (model : Smem_d
     obtain ⟨hx, rfl⟩ := (graph x z).mp hz
     apply (model.2 w x).trans
     exact ⟨fun h => ⟨w, h.2.2, (graph w w).mpr ⟨trans x hx w h.2.2, rfl⟩⟩,
-      fun ⟨y, hy, hw⟩ => ((graph y w).mp hw).2 ▸ ⟨hY Γ hΓ y (trans x hx y hy), hY Γ hΓ x hx, hy⟩⟩
+      fun ⟨y, hy, hw⟩ => ((graph y w).mp hw).2 ▸ ⟨by balance [hY, trans] , hY Γ hΓ x hx, hy⟩⟩
 
 /-- 全量词相对化与低层原真值等价；前驱满性同时处理两个定义原子。 -/
 theorem Rr_layer_d.relative_l {Γ Y S H k : M.Domain} (h : Rr_layer_d I Γ Y S H k)
@@ -353,11 +353,11 @@ theorem Rr_layer_d.relative_l {Γ Y S H k : M.Domain} (h : Rr_layer_d I Γ Y S H
       Formula.satisfies_atom_subset_iff, Definitional.TermVector.get_bind]
     · balance [equal, term, closed]
     · balance [sub, term, closed]
-  case neg φ ih => exact not_congr (ih closed ρ η T a hT params)
+  case neg φ ih => balance [not_congr, ih]
   case conj φ ψ ih jh => exact and_congr (ih closed.1 ρ η T a hT params) (jh closed.2 ρ η T a hT params)
-  case disj φ ψ ih jh => exact or_congr (ih closed.1 ρ η T a hT params) (jh closed.2 ρ η T a hT params)
-  case imp φ ψ ih jh => exact imp_congr (ih closed.1 ρ η T a hT params) (jh closed.2 ρ η T a hT params)
-  case iff φ ψ ih jh => exact iff_congr (ih closed.1 ρ η T a hT params) (jh closed.2 ρ η T a hT params)
+  case disj φ ψ ih jh => balance [or_congr, ih, closed.1, jh, closed.2]
+  case imp φ ψ ih jh => balance [imp_congr, ih, closed.1, jh, closed.2]
+  case iff φ ψ ih jh => balance [iff_congr, ih, closed.1, jh, closed.2]
   case existsE φ ih | forallE φ ih =>
     have next (x : (rt_model_l Γ nc).Domain) (y : (smdl_structure_l I (R := S) ⟨H, h.member⟩).Domain)
         (hy : M.PairMember I x.val y.val k) := ih closed (ρ.push x) (η.push y) T.weaken
@@ -385,7 +385,7 @@ theorem Rr_layer_d.relative_l {Γ Y S H k : M.Domain} (h : Rr_layer_d I Γ Y S H
         change M.PairMember I y.val (T.eval η).val S at hy
         rw [hT] at hy
         obtain_dep ⟨x, hx, hxy⟩ := (h.image y.val).mp hy
-        exact (next ⟨x, hx⟩ y hxy).mp (truth ⟨x, hx⟩)
+        balance [Iff.mp, next, (truth ⟨x, hx⟩)]
       · intro truth x
         obtain_dep ⟨y, hy, hxy⟩ := h.injection.1.2.2 x.val x.property
         apply (next x ⟨y, hy⟩ hxy).mpr (truth ⟨y, hy⟩ ?_)
@@ -701,7 +701,7 @@ theorem Rr_layer_d.omega_pull_l (hZF : M.Models ZF) {Ω c X R d Y S q w v t : M.
   have read n x : φ.denote ρ n x ↔ ∃ y, M.mem y Y ∧ M.PairMember I n y t ∧ M.PairMember I x y q := by
     simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, entry]; rfl
   have all n (hn : M.mem n Ω) : ψ.denote ρ n := by
-    apply hΩ.induction (fun n => ψ.denote ρ n) (ZF.separation_exists_d hZF ψ ρ Ω) ?_ ?_ n hn
+    refine_balance [hΩ.induction, ZF.separation_exists_d]
     · intro e he
       obtain_dep ⟨e₀, he₀, heΩ⟩ := hΩ.1.1
       have eq := hZF.1.eq_of_same_members e₀ e (fun x => iff_of_false (he₀ x) (he x))
@@ -726,8 +726,8 @@ theorem Rr_layer_d.omega_pull_l (hZF : M.Models ZF) {Ω c X R d Y S q w v t : M.
       obtain_dep ⟨b, hb, hab⟩ := map.1.1.2.2 a.val a.property
       let ρ₁ : Env A 2 := ⟨Fin.cases a (fun _ => ⟨x, hx⟩), fun _ => a⟩
       let η₁ : Env B 2 := ⟨Fin.cases ⟨b, hb⟩ (fun _ => ⟨y, hy⟩), fun _ => ⟨b, hb⟩⟩
-      have valid : Formula.satisfies ρ₁ (Formula.isSuccessor .newest (.bound 1)) :=
-        (Formula.satisfies_isSuccessor_iff ρ₁ .newest (.bound 1)).mpr ha
+      have valid : Formula.satisfies ρ₁ (Formula.isSuccessor .newest (.bound 1)) := by
+        balance [Iff.mpr, Formula.satisfies_isSuccessor_iff]
       have next : B.SuccessorOf ⟨b, hb⟩ ⟨y, hy⟩ := (Formula.satisfies_isSuccessor_iff η₁ .newest (.bound 1)).mp
         ((smap_source_l I hZF hΩ mx my map (Formula.isSuccessor .newest (.bound 1))
           (by simp -implicitDefEqProofs) ρ₁ η₁ (Fin.cases hab (fun _ => hxy))).mp valid)
@@ -765,7 +765,7 @@ theorem Rr_layer_d.omega_pull_l (hZF : M.Models ZF) {Ω c X R d Y S q w v t : M.
       exact ⟨n, hn, (graph n x).mpr ⟨y, hny, hxy⟩⟩
     · rintro ⟨n, hn, hnx⟩
       obtain_dep ⟨y, hny, hxy⟩ := (graph n x).mp hnx
-      exact (map.relation_l I hZF hΩ mx my hxy image).mpr ((numbers.image y).mpr ⟨n, hn, hny⟩)
+      balance [Iff.mpr, map.relation_l, ((numbers.image y).mpr ⟨n, hn, hny⟩)]
   · intro n x hnx a
     obtain_dep ⟨y, hny, hxy⟩ := (graph n x).mp hnx
     constructor
@@ -776,8 +776,7 @@ theorem Rr_layer_d.omega_pull_l (hZF : M.Models ZF) {Ω c X R d Y S q w v t : M.
       exact ⟨m, hm, (graph m a).mpr ⟨b, hmb, hab⟩⟩
     · rintro ⟨m, hm, hma⟩
       obtain_dep ⟨b, hmb, hab⟩ := (graph m a).mp hma
-      exact (map.relation_l I hZF hΩ mx my hab hxy).mpr
-        ((numbers.predecessors n y hny b).mpr ⟨m, hm, hmb⟩)
+      balance [Iff.mpr, map.relation_l, ((numbers.predecessors n y hny b).mpr ⟨m, hm, hmb⟩)]
 
 /-- 只有在实际传递隶属模型中，完整数字坐标才逐点还原为背景恒等图。 -/
 theorem Rr_layer_d.omega_mem_l (hKP : M.Models KP) {Ω c X R w z : M.Domain}
@@ -817,7 +816,7 @@ theorem Rr_layer_d.omega_mem_l (hKP : M.Models KP) {Ω c X R w z : M.Domain}
       have valid := (KP.succ0_sat_l ext η .newest (.bound 1)).mpr next
       have absolute := (smem_delta_image_l I model trans (KP.succ0_delta_l ..) η).mp valid
       have actual : M.SuccessorOf a n := (KP.succ0_sat_l hKP.1 ..).mp absolute
-      exact actual.eq hKP.1 step
+      balance [actual.eq hKP.1]
   have graph n x : M.PairMember I n x z ↔ M.mem n Ω ∧ x = n := by
     constructor
     · intro hnx
@@ -1018,8 +1017,7 @@ theorem Rr_layer_d.even_l {Ω X R w z m : M.Domain}
       intro a ha hea
       have zero : ∀ b : N.Domain, ¬ N.mem b ⟨a,ha⟩ := fun b hb =>
         ((layer.predecessors e a hea b.val).mp hb).elim fun c hc => he c hc.1
-      exact iff_of_true (gm_even_zero_l I hZF hΩ he)
-        ((native ⟨a,ha⟩).mpr (gm_even_zero_l J hN omegaN zero))
+      balance [iff_of_true, gm_even_zero_l, Iff.mpr, native]
     · intro k hk ih l succ
       apply (read l).mpr
       intro b hb hlb

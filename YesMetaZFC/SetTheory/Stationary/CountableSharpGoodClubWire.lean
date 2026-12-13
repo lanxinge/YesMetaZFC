@@ -133,7 +133,7 @@ theorem cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α : M.Domai
       intro t
       cases t with
       | bound i => exact Fin.cases (check _ _ cu) (Fin.cases (check _ _ cv) (fun _ => τr)) i
-      | free _ => exact check _ _ cu
+      | free _ => balance [check]
     have sat : Formula.satisfies η (cr_query_m s) :=
       (cr_query_sat_l ZL s η).mpr ⟨A₀,J₀,b₀,task,hr,sq⟩
     obtain_dep ⟨p,hp,force⟩ := (forcing_truth_l O ZN g _ (cr_query_closed_l s) ρ η env).mpr sat

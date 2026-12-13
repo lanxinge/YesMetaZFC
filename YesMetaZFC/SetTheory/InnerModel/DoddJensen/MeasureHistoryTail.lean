@@ -68,8 +68,8 @@ private theorem Dj_reindex_d.limit_l (Z : M.Models ZF)
       have e := m.diagram.arrows i j f c X B R d Y W S ij ((p.2.2.1.2 i c).mp ic).2 sj.2.2.1 src dst.2
       exact ⟨e.inject,fun _ _ _ _ xy zw => spred_s1_atoms_l I k src dst.2 e xy zw⟩
     · intro i₁ i₂ f f₁ f₂ h12 h₁ h₂ x₁ x₂ z h1 h2
-      exact m.diagram.relation.comp i₁ i₂ j f f₂ f₁ ((p.map_l k m.diagram.relation.map_domain).mp h12).2.2
-        ((maps i₂ f₂).mp h₂).2 ((maps i₁ f₁).mp h₁).2 x₁ x₂ z h1 h2
+      balance [m.diagram.relation.comp, ((p.map_l k m.diagram.relation.map_domain).mp h12).2.2,
+        ((maps i₂ f₂).mp h₂).2, ((maps i₁ f₁).mp h₁).2]
     · intro z hz
       obtain_dep ⟨i,hi⟩ := lim.2.1
       obtain_dep ⟨x,_,ix⟩ := he.2.2 i (sub i hi)
@@ -88,12 +88,12 @@ private theorem Dj_reindex_d.limit_l (Z : M.Models ZF)
   obtain_dep ⟨T,P₁,H,R,q₁,c₁,C,S₁,E,raw⟩ := dj_limit_raw_l Z d' lim.2.1 linear codes
   obtain_dep ⟨F₁,iso,mark,pp⟩ := raw.readback_l Z d' cone (by
     obtain_dep ⟨_,_,hY⟩ := st.level
-    exact ja_value_trans_l Kp hY) dst.2
+    balance [ja_value_trans_l]) dst.2
   have db' := p.2.2.2.2.1.domain_l k m.diagram.index_domain sub
   refine ⟨l',q',g',b',u',P,p,⟨T,P₁,H,R,q₁,c₁,C,S₁,E,F₁,raw,iso,mark,pp,?_,?_⟩,maps⟩
   · exact lim.2.1.imp fun i hi => ⟨hi,(db' i).mp hi⟩
   · intro i a' f ia ip
-    exact m.diagram.critical i j f a' a ((maps i f).mp ip).2 ((p.2.2.2.2.1.2 i a').mp ia).2 sj.1
+    balance [m.diagram.critical, And.right, Iff.mp, maps, p.2.2.2.2.1.2, sj.1]
 
 /-- 以原阶段为根得到同一条历史的真实尾段，所有阶段和过渡图逐项读回。 -/
 theorem Dj_history_d.tail_l (Z : M.Models ZF)
@@ -112,7 +112,7 @@ theorem Dj_history_d.tail_l (Z : M.Models ZF)
     m.measure_function,m.measure_domain,?_,m.diagram.critical,?_,?_,?_⟩,m⟩
   · intro i a X V c R s
     obtain_dep ⟨x,ix⟩ := read s
-    exact hist.stages x a X V c R ((m.at_l ix).mp s)
+    balance [hist.stages, ((m.at_l ix).mp s)]
   · intro z b X V d S zero sz
     obtain_dep ⟨x,zx⟩ := read sz
     have eδ := r.root_l ((hist.index_domain δ).mpr ⟨a,sδ.1⟩) zero zx
@@ -128,7 +128,7 @@ theorem Dj_history_d.tail_l (Z : M.Models ZF)
     obtain_dep ⟨y,jy⟩ := read sj
     obtain_dep ⟨f,xy,next⟩ := hist.successor x y a X V c R b Y W d S
       (r.successor_l Z hist.diagram.order.ordinal ij ix jy) ((m.at_l ix).mp si) ((m.at_l jy).mp sj)
-    exact ⟨f,(m.maps i j x y f ix jy).mpr xy,next⟩
+    exact ⟨f,by balance [Iff.mpr, m.maps] ,next⟩
   · intro j a Y W d S lim sj
     obtain_dep ⟨y,jy⟩ := read sj
     balance [m.limit_l]

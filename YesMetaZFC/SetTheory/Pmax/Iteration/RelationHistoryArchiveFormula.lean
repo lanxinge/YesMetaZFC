@@ -106,7 +106,7 @@ private theorem il_archive_core_closed_l {d} (ω P I J E S : Term d) (fixed : Li
   apply (rt_exists_closed_l _).mpr
   refine_pack ⟨(Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift w0⟩,
     (Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift p0⟩,wc_ext_m_freeClosed _ _ rfl rfl,
-    il_rank_num_m_freeClosed _ _ _ _ _ rfl rfl (lift i0) (lift j0) rfl,
+    by balance [il_rank_num_m_freeClosed, Eq.refl, lift] ,
     il_anchor0_m_freeClosed _ _ _ _ _ (lift e0) (lift s0) rfl rfl rfl,?_⟩
   refine rt_bexists_closed_l _ _ rfl ⟨il_bad_number_closed_l _ _ _ _ rfl rfl rfl (fun _ => rfl),?_⟩
   refine il_archive_slots_closed_l _ _ none rfl (fun _ => rfl) _ (by intro _ _ eq; cases eq) fun q hq => ?_
@@ -203,10 +203,10 @@ theorem il_archive_sat_l (ext : Extensional M) (K : kpair_convention_l.Interpret
   refine (Formula.satisfies_conj_iff ..).trans ⟨?_,?_⟩
   · rintro ⟨h,core⟩
     have typed := (il_archive_inputs_sat_l ρ E fixed).mp h
-    exact ⟨typed,(il_archive_core_sat_l ext K ρ ω P I J E S fixed inh typed).mp core⟩
+    exact ⟨typed,by balance [Iff.mp, il_archive_core_sat_l]⟩
   · rintro ⟨typed,archive⟩
     exact ⟨(il_archive_inputs_sat_l ρ E fixed).mpr typed,
-      (il_archive_core_sat_l ext K ρ ω P I J E S fixed inh typed).mpr archive⟩
+      by balance [Iff.mpr, il_archive_core_sat_l]⟩
 
 private noncomputable def il_param_body_m {d} (ω P θ A : Term d) (want : List (Fin 22 × Term d)) : Formula 1 (d+10) :=
   .conj (Formula.subset (.bound 4) (rt_lift_m 10 ω))
@@ -231,11 +231,11 @@ theorem il_param_archive_closed_l {d} (ω P θ A : Term d) (want : List (Fin 22 
   refine ⟨⟨⟨rfl,by simpa using hw⟩,trivial⟩,(rt_exists_closed_l _).mpr ?_⟩
   refine_pack ⟨(Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift hw⟩,
     (Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift hw⟩,
-    wc_iso_m_freeClosed _ _ _ _ rfl rfl (lift ht) rfl,wc_iso_m_freeClosed _ _ _ _ rfl rfl (lift ha) rfl,
+    by balance [wc_iso_m_freeClosed, Eq.refl, lift] ,by balance [wc_iso_m_freeClosed, Eq.refl, lift] ,
     (Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift hw⟩,
     (Formula.subset_freeClosed_iff ..).mpr ⟨rfl,lift hp⟩,wc_ext_m_freeClosed _ _ rfl rfl,
-    il_rank_num_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,
-    il_anchor0_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl,?_⟩
+    by balance [il_rank_num_m_freeClosed, Eq.refl] ,
+    by balance [il_anchor0_m_freeClosed, Eq.refl] ,?_⟩
   refine rt_bexists_closed_l _ _ rfl ⟨il_bad_number_closed_l _ _ _ _ rfl rfl rfl (fun _ => rfl),?_⟩
   refine il_archive_slots_closed_l _ _ _ rfl (fun _ => rfl) _ (by intro _ _ eq; cases eq; exact ⟨rfl,rfl⟩)
     fun q hq => ?_

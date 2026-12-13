@@ -124,9 +124,9 @@ theorem cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) (in
       obtain_dep ⟨s,t,sx,tz,st⟩ := (reads _ _).mp xz
       have eq := (rel.compare p s x x px sx).1.mpr rfl
       exact (rel.compare r t y z ry tz).1.mp (bij.1.1.1.2 p r t pr (eq.symm ▸ st))
-  refine_pack ⟨H',g',fun x hx => ?_,⟨⟨fn0_function_l (ZF.modelsKP hE) fn',?_⟩,?_⟩,?_,readH,reads⟩
+  refine_pack ⟨H',g',fun x hx => ?_,⟨⟨by balance [fn0_function_l] ,?_⟩,?_⟩,?_,readH,reads⟩
   · obtain_dep ⟨p,pH,px⟩ := (readH _).mp hx
-    exact (on px).mp (subH _ pH)
+    balance [Iff.mp, on, subH]
   · intro x y z xz yz
     obtain_dep ⟨p,r,px,rz,pr⟩ := (reads _ _).mp xz
     obtain_dep ⟨s,t,sy,tz,st⟩ := (reads _ _).mp yz
@@ -179,7 +179,7 @@ theorem cr_rank_relative_l (hE : E.Models ZF)
   have rE := Relative.ja_local_equation_l hE td nd zd S₀ (fun x hx => ((height x).mpr hx).1) y
   have on {p x} (px : Cr_rank_copy_d hZFC h e q j f p x) : (N).mem p t ↔ E.mem x α :=
     ⟨fun ht => (height x).mp ⟨(rel.right _).mpr ⟨_,px⟩,
-      (rel.ordinal_l hZFC h (ZF.modelsKP hE) tb td px).mp ((v_ordinal_l I₁ rank).mem ht)⟩,
+      by balance [Iff.mp, rel.ordinal_l, ZF.modelsKP, ((v_ordinal_l I₁ rank).mem ht)]⟩,
      fun hx => ZF.v_ordinal_height_l NZ rank
        ((rel.ordinal_l hZFC h (ZF.modelsKP hE) tb td px).mpr ((height x).mpr hx).2) ((rel.left _).mpr ⟨_,px⟩)⟩
   have level {a u : (rt_model_l b nb).Domain} {i v : (rt_model_l D nd).Domain}
@@ -207,8 +207,8 @@ theorem cr_rank_relative_l (hE : E.Models ZF)
   have Xb : (N).MemberSubset X b := by
     intro p hp
     rcases (rN p).mp hp with hs | ⟨_,_,_,T,_,_,ht⟩
-    · exact tb s s₀.property p hs
-    · exact tb T.val T.property p ht
+    · balance [tb s s₀.property]
+    · balance [tb T.val T.property]
   refine ⟨Y,y,Xb,fun x => ⟨?_,?_⟩⟩
   · intro hx
     rcases (rE x).mp hx with hs | ⟨i,hi,V,T,lv,st,xt⟩

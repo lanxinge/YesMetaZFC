@@ -34,7 +34,7 @@ theorem ct_rank_rep_l {θ W : M.Domain} (above : M.mem δ θ) (regular : M.IsReg
   have μθ := regular.isCardinal.1.transitive δ above μ μδ
   have hAW := ZF.v_mono_l I Z rank rW (regular.isCardinal.1.transitive.memberSubset above) _ hA
   obtain_dep ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular μθ small hAW rW fn
-  exact ⟨r,⟨graph,fn0_of_function_l (ZF.modelsKP Z) fn⟩,eq⟩
+  exact ⟨r,⟨graph,by balance [fn0_of_function_l]⟩,eq⟩
 
 include hw rank carrier in
 /-- 取常值像保持传递性，因而秩片段包含其元素的全部原始前驱。 -/
@@ -118,16 +118,16 @@ theorem ct_rank_collapse_l {θ W : M.Domain} (above : M.mem δ θ) (regular : M.
     intro B hB D hD same
     obtain_dep ⟨p,hp,pB⟩ := back B hB
     obtain_dep ⟨r,hr,rD⟩ := back D hD
-    apply (pB.equality_l Z order generic quot rD).mp
+    refine_balance [Iff.mp, pB.equality_l]
     apply (ft_models_zfc_l zC hw rank (Ct_carrier_d.refines_l I carrier) order generic).1.eq_of_same_members
     intro s
     constructor
     · intro sp
       obtain_dep ⟨F,hF,sF⟩ := fwd s (tr p hp s sp)
-      exact (sF.member_l Z order generic quot rD).mpr ((same F hF).mp ((sF.member_l Z order generic quot pB).mp sp))
+      balance [Iff.mpr, sF.member_l, Iff.mp, same]
     · intro sr
       obtain_dep ⟨F,hF,sF⟩ := fwd s (tr r hr s sr)
-      exact (sF.member_l Z order generic quot pB).mpr ((same F hF).mpr ((sF.member_l Z order generic quot rD).mp sr))
+      balance [Iff.mpr, sF.member_l, ((same F hF).mpr ((sF.member_l Z order generic quot rD).mp sr))]
   obtain_dep ⟨U,f,iso⟩ := wc_iso_exists_l (ZF.modelsKP ZE) (ZF.separates_l ZE) (ct_quotient_wf_l zC hw woodin rank carrier order generic e ei ef ground quot) ext
   refine_pack ⟨A,q,C,L,U,f,quot,iso,(fun p hp => ?_),back⟩
   obtain_dep ⟨B,hB,pB⟩ := fwd p hp
@@ -196,10 +196,10 @@ theorem ct_collapse_coherent_l {W W' : M.Domain} (sub : M.MemberSubset W W')
     (fun a _ x y ax ay => by
       obtain_dep ⟨p,pa,px⟩ := decode ax
       obtain_dep ⟨r,ra,ry⟩ := decode ay
-      exact (px.equality_l Z order generic qu' is' ry).mp ((pa.equality_l Z order generic qu ra).mpr rfl))
+      balance [Iff.mp, px.equality_l, ((pa.equality_l Z order generic qu ra).mpr rfl)])
     (fun a _ _ az => by
       obtain_dep ⟨_,_,pz⟩ := decode az
-      exact pz.target_l Z order generic is')
+      balance [pz.target_l])
   have k := fn0_of_function_l (ZF.modelsKP ZE) kFn
   have eqn (a z : E.Domain) (az : Rd_entry_d a z K) (w : E.Domain) :
       E.mem w z ↔ ∃ b, E.mem b C ∧ Rd_entry_d b a L ∧ Rd_entry_d b w K := by
@@ -217,11 +217,11 @@ theorem ct_collapse_coherent_l {W W' : M.Domain} (sub : M.MemberSubset W W')
         ⟨d,⟨r,hr,rfl,td⟩,dw⟩
       have rp := (rw.member_l Z order generic qu' is' pz).mpr wz
       obtain_dep ⟨b,rb⟩ := onto _ (tr p hp _ rp)
-      exact ⟨b,rb.target_l Z order generic qu,(rb.member_l Z order generic qu pa).mp rp,
-        (kLaw b w).mpr ⟨rb.target_l Z order generic qu,encode rb rw⟩⟩
+      exact ⟨b,by balance [rb.target_l] ,by balance [Iff.mp, rb.member_l] ,
+        (kLaw b w).mpr ⟨by balance [rb.target_l] ,encode rb rw⟩⟩
     · rintro ⟨b,hb,ba,bw⟩
       obtain_dep ⟨r,rb,rw⟩ := decode ((kLaw b w).mp bw).2
-      exact (rw.member_l Z order generic qu' is' pz).mp ((rb.member_l Z order generic qu pa).mpr ba)
+      balance [Iff.mp, rw.member_l, ((rb.member_l Z order generic qu pa).mpr ba)]
   have graph : Wc_graph_d C L K :=
     ⟨kFn.1.1,fun a x ax => ⟨(k.bound_l ax).1,
       fun b hb _ => (k.2.1 b hb).imp fun _ hy => hy.2,eqn a x ax⟩⟩

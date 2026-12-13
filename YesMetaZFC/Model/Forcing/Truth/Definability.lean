@@ -115,7 +115,7 @@ theorem eq_force_lower_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
     Lower_d M B R z (fun p => Eq_force_d M B R z p s t) := by
   intro p q hp hq h
   obtain_dep ⟨_, hl, hr⟩ := (eq_force_unfold_weak_l M kp sep hs ht).mp h
-  apply (eq_force_unfold_weak_l M kp sep hs ht).mpr
+  refine_balance [Iff.mpr, eq_force_unfold_weak_l]
   exact ⟨hq.1, fun a b hab r hr' hrb => hl a b hab r (below_trans_l O hp hr' hq) hrb,
     fun a b hab r hr' hrb => hr a b hab r (below_trans_l O hp hr' hq) hrb⟩
 
@@ -129,7 +129,7 @@ theorem eq_force_dense_weak_l (kp : M.Models KP) (sep : Sep_schema_d M)
     (hs : Name_d M B s) (ht : Name_d M B t) (hp : M.mem p B)
     (h : Dense_d M B R z (fun q => Eq_force_d M B R z q s t) p) :
     Eq_force_d M B R z p s t := by
-  apply (eq_force_unfold_weak_l M kp sep hs ht).mpr
+  refine_balance [Iff.mpr, eq_force_unfold_weak_l]
   have hm (k : Bool) {s t} (hs : Name_d M B s)
       (h : ∀ q, Below_d M B R z q p → ∃ r, Below_d M B R z r q ∧ Eq_match_d M k B R z r s t) :
       Eq_match_d M k B R z p s t := by

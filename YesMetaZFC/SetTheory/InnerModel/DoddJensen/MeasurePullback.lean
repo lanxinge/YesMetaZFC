@@ -241,7 +241,7 @@ theorem Dj_stage_d.pullback_l (Z : M.Models ZF)
       ⟨W,sc.1.2 W wC wU,(read x' W).mpr (fun i hi => ((spec i).mp hi).2)⟩
     exact ⟨E,eB,(read x E).mp he⟩
   exact ⟨d,⟨⟨b,ob,hy⟩,od,f.inject.1.input_mem_of_pairMember dd,⟨⟨bounds,top,meet⟩,proper,up,decide⟩,
-    dj_pullback_normal_l Z h sc hy sy f dd,tails⟩,dd⟩
+    by balance [dj_pullback_normal_l] ,tails⟩,dd⟩
 
 /-- 单测度阶段的第一归约向下延拓为实际单测度层，并恢复原归约及其嵌入。 -/
 theorem Dj_stage_d.downward_extension_l (Z : M.Models ZF)

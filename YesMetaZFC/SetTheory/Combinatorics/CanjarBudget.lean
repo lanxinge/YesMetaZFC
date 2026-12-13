@@ -56,7 +56,7 @@ theorem ev_tail_base_l (h : M.Models ZF) {ω} (hw : M.IsOmega ω) :
     obtain ⟨U, ub, nu⟩ := fn.2.2 n nw
     exact ⟨U, ub, fun k hk => by
       obtain ⟨kw, nk⟩ := ((sat n U).mp ((read n U).mp nu).2 k).mp hk
-      exact tail k kw nk⟩
+      balance [tail]⟩
 
 set_predicate Ev_stage_budget_d / ev_stage_budget_m (ω i B) in M using I :=
   ⟪∀ μ, Formula.satisfies_isInfiniteCardinal_iff(ω, μ) → Formula.satisfies_cardinalLessOrEqual_iff(i, μ) →

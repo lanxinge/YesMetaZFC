@@ -57,7 +57,7 @@ theorem binary_m (hI : Ideal_d F) (h : Family_d F P) (k : Family_d F Q)
 
 theorem ex_m (closed : EnumClosed_d F) (h : Family_d F P) : Family_d F (fun n => ∃ k, P (pair_l n k)) := by
   obtain_dep ⟨X, hx, ex⟩ := h
-  exact closed X hx _ (test_m ex Prim.bit).ce_m.ex_m
+  balance [closed, (test_m ex Prim.bit).ce_m.ex_m]
 
 end Family_d
 end YesMetaZFC.Logic.Arithmetic.Recursive.Oracle

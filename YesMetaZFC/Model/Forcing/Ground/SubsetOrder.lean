@@ -24,7 +24,7 @@ theorem image_subset_order_l (hM : M.Models KP) (hN : Extensional N)
   · rintro ⟨hp,hq,sub⟩
     obtain ⟨a,ha,rfl⟩ := (full B p).mp hp
     obtain ⟨b,hb,rfl⟩ := (full B q).mp hq
-    exact (image_entry_iff_l e inj full (KP.exists_pair hM) hN a b R).mp
-      ((order a b).mpr ⟨ha,hb,(image_subset_iff_l e inj full).mp sub⟩)
+    balance [Iff.mp, image_entry_iff_l, KP.exists_pair,
+      ((order a b).mpr ⟨ha,hb,(image_subset_iff_l e inj full).mp sub⟩)]
 
 end YesMetaZFC.Model.Forcing.Internal

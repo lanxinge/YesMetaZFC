@@ -102,8 +102,7 @@ theorem kq_checked_tree_l {ω N C B₀ B₁ : M.Domain} (hw : M.IsOmega ω)
   obtain ⟨S₀,p₀⟩ := tr_pull_exists_l I Z h F T₀
   obtain ⟨S₁,p₁⟩ := tr_pull_exists_l I Z d F T₁
   obtain_dep ⟨T,meet⟩ := tree_inter_exists_l Z S₀ S₁
-  refine_pack ⟨Q,F,T,prod,words,tree_inter_l (p₀.tree_l I Z fh words reals ht₀)
-    (p₁.tree_l I Z fd words reals ht₁) meet,?_⟩
+  refine_pack ⟨Q,F,T,prod,words,by balance [tree_inter_l, p₀.tree_l, p₁.tree_l] ,?_⟩
   intro E ZE e ei ef hw' x fx
   let KE := ZF.modelsKP ZE
   let J := kp_pair_l KE
@@ -283,7 +282,7 @@ theorem kq_bounded_tree_l {ω N C : M.Domain} (hw : M.IsOmega ω) (digits : Npai
     have pairs a b (aD : E.mem a (e c.D)) (bD : E.mem b (e c.D)) : Rd_entry_d a b R ↔ link a b := by
       obtain_dep ⟨q,c⟩ := (J).total a b
       exact (from_edge er (sub a aD) (sub b bD) c).trans ((check₁ ff fy fp).mp a₁ a b aD bD q c)
-    exact (c.truth_l Z ZE e ei ef hw hω v fv pairs φ closed bounded free).mp value
+    balance [Iff.mp _ value, c.truth_l]
   · intro truth
     obtain_dep ⟨R,_,read⟩ := kq_number_graph_l ZE (V := e c.V) (H := e c.H) (D := e c.D) t v
     have truth' := (c.truth_l Z ZE e ei ef hw hω v fv (fun a b ha hb =>

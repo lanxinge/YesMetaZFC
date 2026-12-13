@@ -51,7 +51,7 @@ theorem ordinalAddition_isOrdinalClassFunction
       · rcases (ordinalAddition_limit_iff
             hZF 𝕀 hLimit).mp hValue with
           ⟨range, hRange, hUnion⟩
-        apply Structure.IsOrdinal.of_union (ZF.modelsKP hZF) hUnion
+        refine_balance [Structure.IsOrdinal.of_union, ZF.modelsKP]
         intro member hMember
         rcases (hRange member).mp hMember with
           ⟨index, hIndex, hMemberValue⟩
@@ -93,9 +93,7 @@ theorem ordinalMultiplication_isOrdinalClassFunction
       rw [hRelation] at hPrevious hValue
       rcases hα.classify hZF.1 with
         hEmpty | hSuccessor | hLimit
-      · have hValueEmpty := (ordinalMultiplication_zero_iff
-            hZF 𝕀 hLeft hEmpty).mp hValue
-        exact Structure.IsOrdinal.of_no_members hValueEmpty
+      · balance [Structure.IsOrdinal.of_no_members, Iff.mp, ordinalMultiplication_zero_iff]
       · rcases hSuccessor with
           ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
         rcases (ordinalMultiplication_successor_iff
@@ -103,14 +101,11 @@ theorem ordinalMultiplication_isOrdinalClassFunction
               hSuccessor).mp hValue with
           ⟨previous, hPreviousValue, hValueAddition⟩
         have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-        have hPreviousOrdinal :=
-          hPrevious predecessor hPredecessorMem
-            previous hPreviousValue
-        balance [ordinalAddition_isOrdinal]
+        balance [ordinalAddition_isOrdinal, hPrevious]
       · rcases (ordinalMultiplication_limit_iff
             hZF 𝕀 hLeft hLimit).mp hValue with
           ⟨range, hRange, hUnion⟩
-        apply Structure.IsOrdinal.of_union (ZF.modelsKP hZF) hUnion
+        refine_balance [Structure.IsOrdinal.of_union, ZF.modelsKP]
         intro member hMember
         rcases (hRange member).mp hMember with
           ⟨index, hIndex, hMemberValue⟩
@@ -153,9 +148,7 @@ theorem ordinalExponentiation_isOrdinalClassFunction
       rw [hRelation] at hPrevious hValue
       rcases hα.classify hZF.1 with
         hEmpty | hSuccessor | hLimit
-      · have hValueOne := (ordinalExponentiation_zero_iff
-            hZF 𝕀 hBase hEmpty).mp hValue
-        balance [KP.ordinalOne_isOrdinal, ZF.modelsKP]
+      · balance [KP.ordinalOne_isOrdinal, ZF.modelsKP, Iff.mp, ordinalExponentiation_zero_iff]
       · rcases hSuccessor with
           ⟨predecessor, hPredecessorOrdinal, hSuccessor⟩
         rcases (ordinalExponentiation_successor_iff
@@ -163,14 +156,11 @@ theorem ordinalExponentiation_isOrdinalClassFunction
               hSuccessor).mp hValue with
           ⟨previous, hPreviousValue, hValueMultiplication⟩
         have hPredecessorMem : ℳ.mem predecessor α := (hSuccessor predecessor).mpr (Or.inr fun _ => Iff.rfl)
-        have hPreviousOrdinal :=
-          hPrevious predecessor hPredecessorMem
-            previous hPreviousValue
-        balance [ordinalMultiplication_isOrdinal]
+        balance [ordinalMultiplication_isOrdinal, hPrevious]
       · rcases (ordinalExponentiation_limit_iff
             hZF 𝕀 hBase hLimit).mp hValue with
           ⟨range, hRange, hUnion⟩
-        apply Structure.IsOrdinal.of_union (ZF.modelsKP hZF) hUnion
+        refine_balance [Structure.IsOrdinal.of_union, ZF.modelsKP]
         intro member hMember
         rcases (hRange member).mp hMember with
           ⟨index, hIndex, hMemberValue⟩

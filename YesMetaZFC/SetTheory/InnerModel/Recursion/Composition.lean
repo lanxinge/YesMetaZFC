@@ -64,7 +64,7 @@ theorem Cp0_d.entry_l {A B C f g h x z : M.Domain} (comp : Cp0_d A B C f g h)
     obtain_dep ⟨y,_,xy⟩ := ff.2.1 x (comp.1.bound_l xz).1
     exact ⟨y,xy,(comp.value_l ff fg xy).mp xz⟩
   · rintro ⟨y,xy,yz⟩
-    exact (comp.value_l ff fg xy).mpr yz
+    balance [Iff.mpr, comp.value_l]
 
 theorem Cp0_d.assoc_l {A B C X t s u f g k : M.Domain}
     (ht : Fn0_d B A t) (hs : Fn0_d C B s) (hu : Cp0_d C B A s t u) (hf : Fn0_d A X f)
@@ -74,7 +74,7 @@ theorem Cp0_d.assoc_l {A B C X t s u f g k : M.Domain}
   obtain_dep ⟨z, hz, hwz⟩ := ht.2.1 w hw
   obtain_dep ⟨x, hx, hvx⟩ := hk.1.2.1 v hv
   exact_pack ⟨z, hz, x, hx, (hu.value_l hs ht hvw).mpr hwz,
-    (hg.value_l ht hf hwz).mp ((hk.value_l hs hg.1 hvw).mp hvx), hvx⟩
+    by balance [Iff.mp, hg.value_l, hk.value_l, hg.1] , hvx⟩
 
 theorem Cp0_d.retarget_l {A B X Y t f g : M.Domain} (h : Cp0_d A B X t f g)
     (hf : Fn0_d B Y f) : Cp0_d A B Y t f g := by
@@ -162,7 +162,7 @@ theorem cp0_projection_id_l {n X D q p : M.Domain} (hD : ∀ f, M.mem f D → Fn
     obtain_dep ⟨x, hx, hix⟩ := (hD f hf).2.1 i hi
     exact ⟨i, hi, x, hx, (hq i i).mpr ⟨hi, rfl⟩, hix, hix⟩⟩
   exact fun f g => ⟨fun h => ⟨(hp.bound_l h).1,
-    hp.2.2 f (hp.bound_l h).1 f (hp.bound_l h).1 g (hp.bound_l h).2 (fixed f (hp.bound_l h).1) h⟩,
+    by balance [hp.2.2, (hp.bound_l h).1, (hp.bound_l h).2, fixed]⟩,
     fun ⟨hf, he⟩ => he ▸ fixed f hf⟩
 
 /-- 坐标函数的复合诱导反向的实际投影复合。 -/
@@ -175,6 +175,6 @@ theorem cp0_projection_comp_l {m n l X D E F q s u p r t : M.Domain}
   refine ⟨ht, fun f hf => ?_⟩
   obtain_dep ⟨g, hg, hfg⟩ := hr.2.1 f hf
   obtain_dep ⟨k, hk, hgk⟩ := hp.2.1 g hg
-  exact_pack ⟨g, hg, k, hk, hfg, hgk, hT f k hf (Cp0_d.assoc_l hs hq hu (hF f hf) (hR f g hfg) (hP g k hgk))⟩
+  exact_pack ⟨g, hg, k, hk, hfg, hgk, by balance [hT, Cp0_d.assoc_l, hF, hR, hP]⟩
 
 end YesMetaZFC.SetTheory.InnerModel

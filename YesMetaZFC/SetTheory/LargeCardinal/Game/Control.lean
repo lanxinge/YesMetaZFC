@@ -88,7 +88,7 @@ theorem Tg_setup_d.tables_l (hZFC : M.Models ZFC) {p : Tg_params_d M.Domain} {X 
     tg_node_query_sat_l I (ZF.modelsKP hZF), tg_query_base_sat_l I (ZF.modelsKP hZF),
     Formula.satisfies_isFunction_iff I hZF.1,
     Definitional.Term.eval_weaken, hw, he, hd, hE, hP, hQ]
-  refine ⟨⟨?_, ?_, ?_, ?_⟩, setup.query_total_l hZFC ρ ω e δ Q hw he hd hQ,
+  refine ⟨⟨?_, ?_, ?_, ?_⟩, by balance [setup.query_total_l] ,
     setup.elastic.elim (fun _ h => (fn0_function_l (ZF.modelsKP hZF) h.2.1).1),
     setup.programs.elim (fun _ h => (fn0_function_l (ZF.modelsKP hZF) h.2.1.1).1)⟩
   · intro κ hk n hn B U D g h i z limit row

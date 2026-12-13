@@ -61,7 +61,7 @@ theorem shift (count : Nat) {input : SetTerm bound free} (hi : Evaluates 𝒩 in
     Evaluates 𝒩 (ObjectArithmeticTerm.shift count input) := by
   induction count with
   | zero => exact hi
-  | succ count ih => exact successor h𝒩 ih
+  | succ count ih => balance [successor]
 
 theorem tableBound {input : SetTerm bound free} (hi : Evaluates 𝒩 input) :
     Evaluates 𝒩 (ObjectArithmeticTerm.tableBound input) := by balance [exponentiation, shift, numeral]
@@ -147,7 +147,7 @@ theorem evaluates_cons {params : SetContext} {head : SetTerm bound free}
   intro entry
   cases entry with
   | here => exact hh
-  | there entry => exact ht entry
+  | there entry => balance [ht]
 
 omit h𝒩 in
 theorem unary (template : FormulaTemplate.Unary) (h : Positive 𝒩 template.body)

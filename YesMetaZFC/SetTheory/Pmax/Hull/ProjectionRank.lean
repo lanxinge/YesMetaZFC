@@ -209,7 +209,7 @@ theorem mh_branch_rank_valid_l (CM : M.Models ZFC) {ω θ K : M.Domain} (hw : M.
     (rt_model_l K ne).SatisfiesSentence mh_branch_rank_s := by
   let L := rt_model_l K ne
   have tr := ZF.h_transitive_l I Z layer
-  let w : L.Domain := ⟨ω,ZF.h_ordinal_l I Z lim layer wθ⟩
+  let w : L.Domain := ⟨ω,by balance [ZF.h_ordinal_l]⟩
   have ow := rt_omega_l tr ne Z.1 w hw
   refine (Structure.satisfiesSentence_iff L _).mpr fun f =>
     (Formula.satisfies_forallClosure_iff f mh_branch_rank_m).mpr fun v => ?_
@@ -279,14 +279,13 @@ theorem mh_projection_rank_capture_l {K c S ω Q F T x : M.Domain}
   let η : Env M 5 := image_env_l (Subtype.val : L.Domain → M.Domain) ρ
   have inner := (mh_section_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr hs
   have outer := (smem_delta_image_l I src tr (mh_section_delta_l ..) ρ).mp inner
-  have sec : Mh_section_d ω Q T x C.val :=
-    (mh_section_sat_l Z.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp outer
+  have sec : Mh_section_d ω Q T x C.val := by balance [Iff.mp, mh_section_sat_l, Z.1]
   obtain_dep ⟨q,h⟩ := has
   have br := (mh_branch_iff_l Z hw space).mpr h
   have treeC := sec.tree_l Z space tree
   obtain_dep ⟨r,rK,fr,brC⟩ := mh_branch_rank_capture_l Z src tr hw sat wK qK C.property space treeC
     ⟨q,h.1,(sec.branch_l Z hw space h.1 br.2.1).mpr br⟩
-  exact ⟨r,rK,(sec.branch_l Z hw space fr br.2.1).mp brC⟩
+  exact ⟨r,rK,by balance [Iff.mp, sec.branch_l, br.2.1]⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_ProjectionRank

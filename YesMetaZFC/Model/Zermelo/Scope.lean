@@ -96,7 +96,7 @@ theorem sc_absorb {b f} (φ : Formula ℒ b f) (d a : V.{u}) (h : V.sub d a)
     (ρ : Env.{u} b f) : sc_sat (gl_form φ) a (ρ.pushFree d) ↔ sc_sat φ d ρ := by
   induction φ with
   | falsum | truth => exact Iff.rfl
-  | equal t s => balance [sat_weaken (s := SetSort.set), gl_form, ρ.pushFree]
+  | equal t s => balance [sat_weaken]
   | rel r ts =>
     exact match r, ts with
     | .membership, .cons t (.cons s .nil) =>
@@ -104,9 +104,9 @@ theorem sc_absorb {b f} (φ : Formula ℒ b f) (d a : V.{u}) (h : V.sub d a)
         (ρ.pushFree d) a
   | neg _ ih => exact not_congr (ih ρ)
   | conj _ _ ih ik => exact and_congr (ih ρ) (ik ρ)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih ρ) (ik ρ))
-  | imp _ _ ih ik => exact imp_congr (ih ρ) (ik ρ)
-  | iff _ _ ih ik => exact st_iff_congr (ih ρ) (ik ρ)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE s φ ih =>
     cases s
     exact ⟨fun p x hx => (ih (ρ.pushBound x)).mp (p x (h x hx) hx),
@@ -169,11 +169,11 @@ theorem sc_subst {b f b' f'} (φ : Formula ℒ b f)
         ((sat_mem _ _ _).trans ((tm_subst t θ η ρ τ h k) ▸ (tm_subst t' θ η ρ τ h k) ▸
           (sat_mem t t' τ).symm.trans
             (sat_weaken (s := SetSort.set) (.rel .membership (.cons t (.cons t' .nil))) τ d).symm))
-  | neg _ ih => exact not_congr (ih _ _ _ _ h k)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih ik => exact and_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
-  | disj _ _ ih ik => exact nn_congr (or_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k))
-  | imp _ _ ih ik => exact imp_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
-  | iff _ _ ih ik => exact st_iff_congr (ih _ _ _ _ h k) (ik _ _ _ _ h k)
+  | disj _ _ ih ik => balance [nn_congr, or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE s φ ih | existsE s φ ih =>
     cases s
     have e x := ih (VariableSubstitution.liftBound SetSort.set θ)

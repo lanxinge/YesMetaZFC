@@ -16,8 +16,7 @@ theorem finite_image_l {ω X Y F} (hω : M.IsOmega ω) (hx : Finite_d I ω X)
     (hf : M.IsSetFunctionFromTo I F X Y) (onto : M.IsSetSurjectiveOnto I F X Y) :
     Finite_d I ω Y := by
   obtain_dep ⟨n, hn, hi⟩ := hx
-  exact ⟨n, hn, ordinal_image_bound_l I hZF
-    (hω.members_areOrdinals (ZF.modelsKP hZF) n hn) hi hf onto⟩
+  exact ⟨n, hn, by balance [ordinal_image_bound_l, hω.members_areOrdinals, ZF.modelsKP]⟩
 
 theorem finite_defined_image_l {ω X Y} (hω : M.IsOmega ω) (hx : Finite_d I ω X)
     {k} (φ : BinarySchema k) (ρ : Env M k)
@@ -45,7 +44,7 @@ theorem finite_product_l {ω X Y W} (hω : M.IsOmega ω)
   · intro A empty
     exact (sat A).mpr (fun P hp => finite_empty_l I hZF hω (fun p hm => by
       obtain_dep ⟨a, ha, _⟩ := (hp p).mp hm
-      exact empty a ha))
+      balance [empty]))
   · intro A a B _ ih insert
     apply (sat B).mpr
     intro P hp

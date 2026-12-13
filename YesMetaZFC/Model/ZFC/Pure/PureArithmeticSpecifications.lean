@@ -67,8 +67,8 @@ theorem ordinal_zero_value (hℳ : Theory.Models ℳ theory) (operation : Operat
     output = PureArithmeticRecurrence.seed hℳ operation base := by
   have hBaseOrdinal := (omega_project hℳ).members_areOrdinals (_root_.YesMetaZFC.SetTheory.ZF.modelsKP (project_modelsZF hℳ)) base hBase
   cases operation with
-  | addition => exact (_root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_zero_iff
-      (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) (zero_spec hℳ)).mp hOutput
+  | addition => balance [Iff.mp, _root_.YesMetaZFC.SetTheory.ZF.ordinalAddition_zero_iff,
+    project_modelsZF, zero_spec]
   | multiplication =>
     have hEmpty := (_root_.YesMetaZFC.SetTheory.ZF.ordinalMultiplication_zero_iff
       (project_modelsZF hℳ) (PureKuratowskiProject.interpretation hℳ) hBaseOrdinal (zero_spec hℳ)).mp hOutput
@@ -154,7 +154,7 @@ theorem specification_correct (hℳ : Theory.Models ℳ theory) (operation : Ope
   constructor
   · intro hEqual
     subst output
-    exact ⟨arithmetic_closed hℳ operation hLeft hRight,sequence,hSequence⟩
+    exact ⟨by balance [arithmetic_closed] ,sequence,hSequence⟩
   · rintro ⟨_,other,hOther⟩
     have hLength : membership ℳ (PureArithmeticRecurrence.length operation left right) (omega hℳ) := by
       cases operation <;> first | exact hLeft | exact hRight

@@ -53,7 +53,7 @@ theorem Dj_failure_d.range_l (hw : M.IsOmega ω) (h : Dj_failure_d k ω μ τ X)
     have rb : M.MemberSubset R b := by
       intro y hy
       obtain_dep ⟨x, xa, xy⟩ := (read y).mp hy
-      exact (m.mem_l Z hw xy mv).mp xa
+      balance [Iff.mp, m.mem_l]
     have funR : M.IsSetFunctionFromTo I f a R :=
       ⟨fn.1, fn.2.1, fun x hx => ((fn.2.1 x).mp hx).imp fun y h => ⟨(ran y).mpr ⟨x, h⟩, h⟩⟩
     obtain_dep ⟨_, inc⟩ := ZF.exists_inclusionInjection Z I (m.trans a ab)
@@ -86,7 +86,7 @@ theorem Dj_failure_d.hull_l (C : M.Models ZFC) {E : M.Domain} (hw : M.IsOmega ω
   have tr : M.TransitiveSet T := by
     intro a ha b hb
     obtain ⟨av, ac⟩ := (read a).mp ha
-    exact (read b).mpr ⟨v_transitive_l J rank a av b hb, ac.transitive_l z hb⟩
+    exact (read b).mpr ⟨by balance [v_transitive_l] , ac.transitive_l z hb⟩
   obtain_dep ⟨F, merge⟩ := KP.exists_unionOfTwo l X E
   have fm := ZF.infinite_union_two_l J z hw inf h.size extra merge
   obtain_dep ⟨Y, add⟩ := KP.exists_insert l F T
@@ -103,11 +103,11 @@ theorem Dj_failure_d.hull_l (C : M.Models ZFC) {E : M.Domain} (hw : M.IsOmega ω
     intro a aa b ba
     obtain_dep ⟨x, ax⟩ := m.value_l (incl a aa)
     obtain_dep ⟨y, by'⟩ := m.value_l (m.trans a (incl a aa) b ba)
-    exact (m.mem_l z hw by' at').mpr (tr x ((m.mem_l z hw ax at').mp aa) y ((m.mem_l z hw by' ax).mp ba))
+    balance [Iff.mpr, m.mem_l, (tr x ((m.mem_l z hw ax at').mp aa) y ((m.mem_l z hw by' ax).mp ba))]
   have oe := (m.limit_l z hw et).mpr (h.limit_l z hw inf)
   have low := h.range_l z hw g et inf.1.1 cover
   refine ⟨κ, η, B, j, A, ⟨g, g.pull A T at' ht, ta, incl, ?_, oe.1, (m.mem_l z hw et at').mpr tt,
-    (m.mem_l z hw g.move et).mpr (h.successor_below_l C hw inf hd), et, low.1, low.2⟩, cover,
+    by balance [Iff.mpr, m.mem_l, g.move, h.successor_below_l] , et, low.1, low.2⟩, cover,
     fun y ye => both y ((merge y).mpr (.inr ye))⟩
   exact fun x y xa xy => ht.transitive_l z ((m.mem_l z hw xy at').mp xa)
 

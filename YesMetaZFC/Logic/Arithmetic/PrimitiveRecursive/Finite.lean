@@ -224,7 +224,7 @@ theorem all_iff_l (F : Nat → Nat) (a n : Nat) :
     rw [all_l, mul_eq_one_l, ih]
     exact ⟨fun ⟨h,hn⟩ j hj => by
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hj | rfl
-      · exact h j hj
+      · balance [h]
       · exact hn,
       fun h => ⟨fun j hj => h j (Nat.lt_trans hj (Nat.lt_succ_self _)), h n (Nat.lt_succ_self n)⟩⟩
 

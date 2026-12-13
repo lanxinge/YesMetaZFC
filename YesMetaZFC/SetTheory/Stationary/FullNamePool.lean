@@ -26,7 +26,7 @@ private theorem np_rel_l {E : Structure.{u}} (hE : E.Models ZF) (S H : E.Domain)
   obtain_dep ⟨b,hb,min⟩ := entry_min_l hE hn
   exact ⟨b,hb,fun a ha ab => by
     obtain_dep ⟨_,_,p,_,ap⟩ := (read a b).mp ab
-    exact min a p ap ha⟩
+    balance [min]⟩
 
 variable {M : Structure.{u}} {B R z : M.Domain} {G : M.Domain → Prop}
   (hZF : M.Models ZF) (O : Cond_order_d M B R z) (g : Generic_d M B R z G)
@@ -108,7 +108,7 @@ theorem np_value_l (e : M.Domain → (E).Domain) (inj : Function.Injective e)
     · intro p hp
       let p' : N.Domain := ⟨p,tr K.val K.property p hp⟩
       obtain_dep ⟨a,y,pa⟩ := graph.1 p' hp
-      exact ⟨a.val,y.val,image_kpair_l Subtype.val ff pa⟩
+      exact ⟨a.val,y.val,by balance [image_kpair_l]⟩
     · intro a y ay
       obtain_dep ⟨a',y',ay',rfl,rfl⟩ := (entries a y).mp ay
       have step := graph.2 a' y' ay'
@@ -220,6 +220,6 @@ theorem fe_small_name_value_l (measurable : Measurable_d I m)
     quot iso nU native hS supp
   obtain_dep ⟨p,hp,hpK⟩ := (read (e t) y).mpr ⟨t,htS,rfl,val⟩
   obtain_dep ⟨v,hvp,hyv⟩ := (kpair_union_l E hp y).mpr (Or.inr rfl)
-  exact iso.transitive v (iso.transitive p (iso.transitive K hK p hpK) v hvp) y hyv
+  balance [iso.transitive, (iso.transitive p (iso.transitive K hK p hpK) v hvp)]
 
 end YesMetaZFC.SetTheory.Stationary

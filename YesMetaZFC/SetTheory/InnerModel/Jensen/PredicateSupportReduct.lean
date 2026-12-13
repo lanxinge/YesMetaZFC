@@ -26,7 +26,7 @@ theorem ra_nr_delta_l {d} (o : Bool) (B Q P N : Term d) (v : Fin 7 → Term d) :
   apply rt_bexists_closed_l _ _ hB
   have lift (t : Term d) (h : t.freeSupport = []) : (rt_lift_m 2 t).freeSupport = [] := by
     simpa only [rt_lift_m, Definitional.Term.freeSupport_rename] using h
-  exact ⟨ra_np_m_freeClosed _ _ _ _ rfl (lift P hP) (lift N hN) rfl,
+  exact ⟨by balance [ra_np_m_freeClosed, Eq.refl, lift] ,
     ra_fq_rel_m_freeClosed o _ _ _ _ (lift B hB) (lift Q hQ) rfl (fun j => lift _ (hv j))⟩
 
 theorem ra_nr_sat_l (k : M.Models KP) (o : Bool) {d} (η : Env M d) (B Q P N : Term d) (v : Fin 7 → Term d) :

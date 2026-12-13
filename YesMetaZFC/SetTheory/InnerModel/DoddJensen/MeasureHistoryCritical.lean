@@ -123,7 +123,7 @@ theorem Dj_history_d.fixed_l (Z : M.Models ZF) {D X U α L Q G K V i j a f x : M
         have ab := h.critical i l g a a' ig ia sl.1
         have hx' := (h.mem_iff_l ig xx ab).mp hx
         have last := (dj_succ_stage_l Z (h.stages l a' T N c R sl).1 next).2.2.1 x hx'
-        exact h.diagram.comp i l j g e f ig ej ij x x x xx last
+        balance [h.diagram.comp]
       · obtain_dep ⟨l, q, g, a', u, P, pref, access, _, legs⟩ := h.limit_access_l Z hj lim sj
         have old := h.prefix_l lim.1 (oα.transitive j hj) pref
         obtain_dep ⟨st, _, _⟩ := h.stages j b Y W d S sj
@@ -165,7 +165,7 @@ theorem Dj_history_d.index_lt_l (Z : M.Models ZF) {D X U α L Q G K V i j a b : 
   obtain_dep ⟨f, _, next⟩ := h.successor i l a T N c R a' Y W d S sl si sk
   have ha := (dj_succ_stage_l Z (h.stages i a T N c R si).1 next).2.1
   obtain_dep ⟨g, gj⟩ := h.map_l hl hj lj
-  exact (h.mem_iff_l gj (h.fixed_l Z gj sk.1 ha) (h.critical l j g a' b gj sk.1 jb)).mp ha
+  balance [Iff.mp _ ha, h.mem_iff_l, h.fixed_l, sk.1, h.critical]
 
 /-- 极限临界点是此前所有临界点的并。 -/
 theorem Dj_history_d.index_limit_l (Z : M.Models ZF) {D X U α L Q G K V j b : M.Domain}

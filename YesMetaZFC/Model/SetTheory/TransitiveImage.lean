@@ -88,7 +88,7 @@ theorem kp_function_from_to_image_l {F A B} (f : M.IsSetFunctionFromTo (kp_pair_
     obtain ⟨y, _, xy⟩ := f.2.2 x xa
     exact ⟨e y, image xy⟩
   · obtain ⟨x, _, rfl, _, xy⟩ := kp_edge_reflect_l K L e hi he f.1.1 ab
-    exact (kp_mem_image_l e hi he).mpr (f.input_mem_of_pairMember xy)
+    balance [Iff.mpr, kp_mem_image_l, f.input_mem_of_pairMember]
   · obtain ⟨x, xa, rfl⟩ := (he A a).mp aa
     obtain ⟨y, yb, xy⟩ := f.2.2 x xa
     exact ⟨e y, (kp_mem_image_l e hi he).mpr yb, image xy⟩
@@ -107,12 +107,12 @@ theorem kp_bijection_image_l {F A B} (f : M.IsSetBijectionFromTo (kp_pair_l K) F
   refine ⟨kp_injection_image_l K L e hi he f.1, fun y yb => ?_⟩
   obtain ⟨b, bb, rfl⟩ := (he B y).mp yb
   obtain ⟨a, aa, ab⟩ := f.2 b bb
-  exact ⟨e a, (kp_mem_image_l e hi he).mpr aa, kp_edge_image_l K L e hi he ab⟩
+  exact ⟨e a, (kp_mem_image_l e hi he).mpr aa, by balance [kp_edge_image_l]⟩
 
 /-- 外部初始序数在传递内模型中仍为初始序数。 -/
 theorem kp_cardinal_reflect_l {a} (ac : N.IsCardinal (kp_pair_l L) (e a)) :
     M.IsCardinal (kp_pair_l K) a := by
   refine ⟨(kp_ord_image_l K L e hi he).mpr ac.1, fun b ba ⟨f, fb⟩ => ?_⟩
-  exact ac.2 (e b) ((kp_mem_image_l e hi he).mpr ba) ⟨e f, kp_bijection_image_l K L e hi he fb⟩
+  exact ac.2 (e b) ((kp_mem_image_l e hi he).mpr ba) ⟨e f, by balance [kp_bijection_image_l]⟩
 
 end YesMetaZFC.SetTheory.KP

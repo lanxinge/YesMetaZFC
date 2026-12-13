@@ -38,8 +38,7 @@ theorem imp_elim {σ : Signature.{u, v, w}}
     {antecedent consequent : OpenFormula σ free}
     (hImplication : Derives T Γ (.imp antecedent consequent))
     (hAntecedent : Derives T Γ antecedent) :
-    Derives T Γ consequent :=
-  modus_ponens hAntecedent hImplication
+    Derives T Γ consequent := by balance [modus_ponens]
 
 /-- 蕴含的传递组合。 -/
 theorem imp_trans {σ : Signature.{u, v, w}}
@@ -89,7 +88,7 @@ theorem neg_elim {σ : Signature.{u, v, w}}
     imp_elim
       (logical_axiom (.negation_elimination formula))
       hFormula
-  exact imp_elim hStep hNegation
+  balance [imp_elim]
 
 /-- 公式与其否定推出任意结论。 -/
 theorem contradiction_elim {σ : Signature.{u, v, w}}
@@ -110,7 +109,7 @@ theorem conj_intro {σ : Signature.{u, v, w}}
     imp_elim
       (logical_axiom (.conjunction_intro left right))
       hLeft
-  exact imp_elim hStep hRight
+  balance [imp_elim]
 
 /-- 合取消去左分量。 -/
 theorem conj_elim_left {σ : Signature.{u, v, w}}

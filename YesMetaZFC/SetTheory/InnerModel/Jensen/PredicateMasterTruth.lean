@@ -54,7 +54,7 @@ theorem Ra_mc_d.definable_l (Z : M.Models ZF) {ω A α e Y R ρ u Q : M.Domain}
   obtain_dep ⟨ψ,hψ,cψ,read⟩ := pr_s1_guard_l (.pure dD) (pr_base_closed_l D cD) (pr_swt_sigma1_l.bind_l arg)
     ((Definitional.Formula.freeClosed_bind_iff_of_closed arg (fun _ => rfl) pr_swt_m).mpr pr_swt_closed_l)
   refine ⟨rt_exists_m 7 (rt_exists_m 19 ψ),(hψ.rt_exists_l (n := 19)).rt_exists_l (n := 7),
-    (rt_exists_closed_l _).mpr ((rt_exists_closed_l _).mpr cψ),fun q => ?_⟩
+    by balance [Iff.mpr, rt_exists_closed_l] ,fun q => ?_⟩
   let η : Env N 3 := ⟨fun j => [q,⟨ρ,ρY⟩,⟨u,uY⟩].get j,fun _ => ⟨u,uY⟩⟩
   let σ (a : Fin 7 → N.Domain) (v : Fin 19 → N.Domain) := rt_push_d (rt_push_d η 7 a) 19 v
   let ξ (a : Fin 7 → N.Domain) : Env N 5 := ⟨fun j => [a 0,⟨u,uY⟩,a 4,a 5,a 3].get j,fun _ => ⟨u,uY⟩⟩

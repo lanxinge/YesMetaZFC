@@ -95,7 +95,7 @@ theorem Cbh_d.adjoint_value_l {A R z B S w F b : M.Domain} (h : Cbh_d I A R z B 
   obtain_dep ⟨d,cd⟩ := L.imp c z hc L.bot_mem
   obtain_dep ⟨x,hx,dx⟩ := h.function.2.2 d cd.1
   obtain_dep ⟨c',dc⟩ := L.imp d z cd.1 L.bot_mem
-  have dc : Imp_d I A R d z c := L.double_neg c d c' hc cd dc ▸ dc
+  have dc : Imp_d I A R d z c := by balance [L.double_neg] ▸ dc
   apply (K.neg_order_l I (h.function.output_mem_of_pairMember cy) hb (h.neg c d y x cy dx cd) bn).symm.trans
   apply Iff.trans (show M.PairMember I x n S ↔ M.PairMember I d k R from
     ⟨fun xn => sup.2.1 d ((members d).mpr ⟨cd.1,x,dx,xn⟩),

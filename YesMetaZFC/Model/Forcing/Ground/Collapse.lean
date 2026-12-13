@@ -223,7 +223,7 @@ theorem image_ordinal_l (hEM : Extensional M)
     constructor
     · intro x hx hxx
       obtain ⟨a, ha, rfl⟩ := (he α x).mp hx
-      exact hα.wellOrder.linear.irrefl a ha ((image_member_l e hi he).mp hxx)
+      balance [hα.wellOrder.linear.irrefl, Iff.mp, image_member_l]
     · intro x hx y hy z hz hxy hyz
       obtain ⟨a, ha, rfl⟩ := (he α x).mp hx
       obtain ⟨b, hb, rfl⟩ := (he α y).mp hy
@@ -242,7 +242,7 @@ theorem image_ordinal_l (hEM : Extensional M)
   · intro x hx y hy
     obtain ⟨a, ha, rfl⟩ := (he α x).mp hx
     obtain ⟨b, hb, rfl⟩ := (he a y).mp hy
-    exact (image_member_l e hi he).mpr (hα.transitive a ha b hb)
+    balance [Iff.mpr, image_member_l, hα.transitive]
   · intro X hX hn
     obtain_dep ⟨x, hx, hm⟩ := hF X hn
     refine ⟨x, hx, fun y hy => ?_⟩
@@ -260,7 +260,7 @@ theorem image_omega_l (hZF : M.Models ZF)
   have hz a (ha : ∀ x, ¬ M.mem x a) : ∀ y, ¬ N.mem y (e a) := by
     intro y hy
     obtain_dep ⟨x, hx, _⟩ := (he a y).mp hy
-    exact ha x hx
+    balance [ha]
   constructor
   · constructor
     · obtain_dep ⟨a, ha, haω⟩ := hω.1.1
@@ -268,7 +268,7 @@ theorem image_omega_l (hZF : M.Models ZF)
     · intro x hx
       obtain ⟨a, ha, rfl⟩ := (he ω x).mp hx
       obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 a ha
-      exact ⟨e s, image_successor_l (hEN := hEN) e hi he hZF.1 hs, (image_member_l e hi he).mpr hsω⟩
+      exact ⟨e s, by balance [image_successor_l, hZF.1] , (image_member_l e hi he).mpr hsω⟩
   · intro T hT y hy
     classical
     apply Classical.byContradiction
@@ -340,8 +340,8 @@ theorem Gval_d.unique_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
   obtain_dep ⟨c,t,hc,ht,td⟩ := hd
   obtain_dep ⟨p,hp,pb,pc⟩ := generic.directed b c hb hc
   exact (qval_eq_l O hZF generic sa td).mp ⟨p,hp,
-    check_force_bases_l O hZF (generic.proper b hb).1 (generic.proper c hc).1 hs ht
-      (generic.proper p hp).1 pb pc⟩
+    by
+      balance [check_force_bases_l, (generic.proper b hb).1, (generic.proper c hc).1, (generic.proper p hp).1]⟩
 
 theorem gval_exists_l (hZF : M.Models ZF) (generic : Generic_d M B R z U) (x : M.Domain) :
     ∃ a, Gval_d M B R z U x a := by
@@ -518,18 +518,18 @@ theorem function_read_l (hM : M.Models KP) (hE : E.Models KP)
     · intro iy
       obtain ⟨a,ha,rfl⟩ := (kf D i).mp (fx.input_mem_of_pairMember iy)
       obtain_dep ⟨b,ab,ab'⟩ := rows a ha
-      exact ⟨a,b,rfl,fx.1.2 (k a) (k b) y ab iy,ab'⟩
+      exact ⟨a,b,rfl,by balance [fx.1.2] ,ab'⟩
     · rintro ⟨a,b,rfl,rfl,ab⟩
-      exact backward a b ab
+      balance [backward]
   refine ⟨read,?_,?_⟩
   · intro i y
     constructor
     · intro iy
       obtain ⟨a,ha,rfl⟩ := (jf D i).mp (fF.input_mem_of_pairMember iy)
       obtain_dep ⟨b,ab,ab'⟩ := rows a ha
-      exact ⟨a,b,rfl,fF.1.2 (j a) (j b) y ab' iy,ab⟩
+      exact ⟨a,b,rfl,by balance [fF.1.2] ,ab⟩
     · rintro ⟨a,b,rfl,rfl,ab⟩
-      exact forward a b ab
+      balance [forward]
   · intro g rg
     exact ⟨fun h => h.unique_l hM read rg fx.1.1,fun eq => eq.symm ▸ read⟩
 
@@ -576,11 +576,11 @@ private theorem bc_entry_ground_l (hN : Extensional N) (hM : Extensional M)
     obtain ⟨k,hk₀,rfl⟩ := (ef ω k).mp hk
     obtain ⟨v,hv₀,rfl⟩ := (ef ω v).mp hv
     exact_pack ⟨(image_member_l e ei ef).mp hn,(image_member_l e ei ef).mp hy,
-      p,hp₀,(pair p).mpr pair',k,hk₀,(edge p k).mpr pk,v,hv₀,(bc_succ_image_l hN hM e ei ef v k).mpr succ,kv⟩
+      p,hp₀,(pair p).mpr pair',k,hk₀,(edge p k).mpr pk,v,hv₀,by balance [Iff.mpr, bc_succ_image_l] ,kv⟩
   · rintro ⟨hn,hy,p,hp,pair',k,hk,pk,v,hv,succ,kv⟩
     exact_pack ⟨(image_member_l e ei ef).mpr hn,(image_member_l e ei ef).mpr hy,
       e p,(image_member_l e ei ef).mpr hp,(pair p).mp pair',e k,(image_member_l e ei ef).mpr hk,
-      (edge p k).mp pk,e v,(image_member_l e ei ef).mpr hv,(bc_succ_image_l hN hM e ei ef v k).mp succ,kv⟩
+      (edge p k).mp pk,e v,(image_member_l e ei ef).mpr hv,by balance [Iff.mp, bc_succ_image_l] ,kv⟩
 
 /-- 扩张中的二值编码由完整背景图读取后，仍是同一原查询点的二值编码。 -/
 theorem Fn_read_d.binary_decode_l (hN : N.Models ZF) (hM : M.Models ZF) (hE : E.Models ZF)
@@ -600,7 +600,7 @@ theorem Fn_read_d.binary_decode_l (hN : N.Models ZF) (hM : M.Models ZF) (hE : E.
     rcases binary.2 (j a) (j v) ((code.entry_l ki a v).mp ny) with empty | succ
     · refine Or.inl (fun t ht => ?_)
       obtain_dep ⟨s,hs,_⟩ := (kf v t).mp ht
-      exact empty (j s) ((image_member_l j ji jf).mpr hs)
+      balance [empty, j, Iff.mpr, image_member_l]
     · exact Or.inr ((bc_succ_image_l hN.1 hM.1 k ki kf v a).mp
         ((bc_succ_image_l hN.1 hE.1 j ji jf v a).mpr succ))
   obtain_dep ⟨Y,product⟩ := ZF.exists_cartesianProduct hN (kp_pair_l (ZF.modelsKP hN)) ω ω

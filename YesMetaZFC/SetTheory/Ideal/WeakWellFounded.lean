@@ -29,7 +29,7 @@ theorem il_weak_ground_image_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have old a : Ext_l W U (ground_map_l M wf a) := by
     obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep ind bQ a
     exact (ext_iff_l M wf (ground_setlike_l M) Q (il_empty_name_l kp Q) U _).mpr
-      ⟨s,check_ground_val_l M kp sep wf bQ hb hs⟩
+      ⟨s,by balance [check_ground_val_l]⟩
   let e (a : M.Domain) : E.Domain := ⟨ground_map_l M wf a,old a⟩
   refine ⟨e,fun _ => rfl,fun _ _ h => ground_map_injective_l M wf kp.1 (congrArg Subtype.val h),fun a x => ?_⟩
   exact (ground_map_full_l M wf a x.val).trans (exists_congr fun _ => and_congr_right fun _ =>
@@ -71,7 +71,7 @@ theorem il_weak_kp_l (kp : M.Models KP) (sep : Sep_schema_d M) (wf : _root_.Well
     have ind : E.IsInductive (e A) := by
       refine ⟨⟨e o,fun x h => ?_,mem.mpr oA⟩,?_⟩
       · obtain_dep ⟨v,vo,_⟩ := (full o x).mp h
-        exact oe v vo
+        balance [oe]
       · intro x hx
         obtain ⟨v,vA,rfl⟩ := (full A x).mp hx
         obtain_dep ⟨w,sw,wA⟩ := next v vA
@@ -112,7 +112,7 @@ theorem il_weak_ground_power_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have ind : Mem_ind_d M := fun _ _ step a => wf.induction a step
   have bQ := (gen.proper b hb).1
   obtain_dep ⟨s,hs,_,_⟩ := check_weak_l M kp sep ind bQ A
-  let a : E.Domain := ⟨i A,(eval (i A)).mpr ⟨s,check_ground_val_l M kp sep wf bQ hb hs⟩⟩
+  let a : E.Domain := ⟨i A,(eval (i A)).mpr ⟨s,by balance [check_ground_val_l]⟩⟩
   obtain_dep ⟨t,W,w,read⟩ := check_powerset_name_l kp sep power wf O gen hb (A := A)
   let P : E.Domain := ⟨W,(eval W).mpr ⟨t,w⟩⟩
   refine ⟨a,P,rfl,fun Y => (read Y.val).trans ⟨?_,?_⟩⟩

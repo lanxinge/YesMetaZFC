@@ -312,7 +312,7 @@ theorem Ag_branch_d.dense_cover_l {Ω c X R z Q G b f H : M.Domain} (hw : M.IsOm
   have hn := check_name_l N (check_range_l N r.native) hb ct
   have pre q hq nz := check_preord_force_l O r.native hb ca ct ⟨L.refl,L.trans⟩ ⟨hq,nz,top q hq⟩
   intro K dense
-  exact pool.dense_cover_l O r.native hn pre family generic (checks _ _ ca) (checks _ _ ct) dense
+  balance [pool.dense_cover_l, checks]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -416,7 +416,7 @@ theorem Ag_branch_d.big_generic_l {Ω c X R z Q G b f H : M.Domain} (hw : M.IsOm
   let H₀ := fun q : N.Domain => M.mem q.val H
   let E := extension_l N r.native (r.w 1) (r.w 2) (r.w 1) H₀
   obtain_dep ⟨O,_,_,_⟩ := r.small_data_l hZF hw source native s
-  have hE : E.Models ZF := preserves_zf_l O r.native generic
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   obtain_dep ⟨L,_⟩ := r.dense_data_l hZF hw source native s
   obtain_dep ⟨e,ei,ef,checks,hits⟩ := hit
   have cover := r.dense_cover_l hZF hw source native s generic e checks
@@ -604,7 +604,7 @@ theorem Ag_branch_d.value_cofinal_l {Ω c X R z Q G b f x H qs t K : M.Domain} (
   -- 同一偶时刻的大条件是尾列的后来项，故加强原大条件且仍属于 K。
   have pp₀ : Entry_d L p₁ p₀ (r.w 4) := (edge p₁ p₀ (r.w 4)).mpr
     (order.trans p₁.val u p₀.val (member.mpr hp₁) (tail.function.bound_l ju).2 hp₀ (tail.chain j m₁.val u p₁.val jm ju mp) up)
-  have pH' := (tail.members p₁.val).mpr ⟨member.mpr hp₁,m₁.val,p₁.val,mp,(edge p₁ p₁ (r.w 4)).mp (bigOrder.refl p₁ hp₁)⟩
+  have pH' := (tail.members p₁.val).mpr ⟨member.mpr hp₁,m₁.val,p₁.val,mp,by balance [Iff.mp, edge, r.w, bigOrder.refl]⟩
   have hq₁ : L.mem q₁ (r.w 1) := member.mp (eqQ.symm ▸ sub q₁.val qH')
   have qq₀ : Entry_d L q₁ q₀ (r.w 2) := (edge q₁ q₀ (r.w 2)).mpr
     ((smallEdge q₁.val q₀.val (sub q₁.val qH') (sub q₀.val qH)).mp qq₀)
@@ -759,7 +759,7 @@ theorem Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ
   let V := Ag_prod_d hZF r H K
   let F := extension_l N r.native (r.w 5) (r.w 6) (r.w 5) V
   obtain_dep ⟨product,OP,hc,top,A',a,w,ca,cw,names⟩ := r.product_data_l hZF hΩ source native s
-  have hF : F.Models ZF := preserves_zf_l OP r.native prodG
+  have hF : F.Models ZF := by balance [preserves_zf_l]
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I r.target r.transitive
   have member {a b : N.Domain} : M.mem a.val b.val ↔ N.mem a b := image_member_l (M := N) (N := M) Subtype.val inj full
@@ -783,7 +783,7 @@ theorem Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ
     obtain_dep ⟨i,a,y₀,q,add,old,pair,xy⟩ := r.real_row_l hZF hΩ source xt native s hw eqω trace fq coords hk
     have consistent := r.value_cofinal_l hZF hΩ source xt native s hw eqω inh sub trace fq coords cofinal
       tail hτ' old pair hk add
-    exact ⟨y₀,xy,ag_entry_of_cofinal_value_l r.native OP prodG hc j checks value consistent⟩
+    exact ⟨y₀,xy,by balance [ag_entry_of_cofinal_value_l]⟩
   have fx : M.IsSetFunctionFromTo I x (r.w 0).val A.val := by
     simpa only [r.omega] using! fn0_function_l (ZF.modelsKP hZF) trace.real
   -- 输入域相同且逐点输出相同，故两个完整函数图双向对应，并唯一确定背景实数。
@@ -792,7 +792,7 @@ theorem Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ
   obtain_dep ⟨O,hbQ,smallTop,_⟩ := r.small_data_l hZF hΩ source native s
   obtain_dep ⟨L,_⟩ := r.dense_data_l hZF hΩ source native s
   let E := extension_l N r.native (r.w 1) (r.w 2) (r.w 1) (fun q => M.mem q.val H)
-  have hE : E.Models ZF := preserves_zf_l O r.native small
+  have hE : E.Models ZF := by balance [preserves_zf_l]
   have order := image_cond_order_l (ZF.modelsKP r.native) hE.1 e ei ef L
   obtain ⟨q₀,hq₀⟩ := small.inhabited
   have hbH := small.upward q₀ (r.w 7) hq₀ hbQ (smallTop q₀ (small.proper q₀ hq₀).1)
@@ -820,7 +820,7 @@ theorem Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (hΩ
       exact ⟨c,hc,(congrArg u cd).trans eq⟩
     · rintro ⟨c,hc,eq⟩
       exact ⟨j c,(jfull a (j c)).mpr ⟨c,hc,rfl⟩,eq⟩
-  have hD : D.Models ZF := preserves_zf_l order hE bigG
+  have hD : D.Models ZF := by balance [preserves_zf_l]
   have fn' : D.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hD)) (u y) (u (j (r.w 0))) (u (j A')) :=
     image_function_l (hEN := hD.1) (hPN := KP.exists_pair (ZF.modelsKP hD)) u ui uf fn
   have rows' k (hk : N.mem k (r.w 0)) : ∃ a : N.Domain,
@@ -1006,7 +1006,7 @@ theorem ag_strategy_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω)
     refine_pack ⟨p,s,e,o,T,U,V,⟨retag⟩,sep,alphabet,z,σ,C,V₀,μ,empty,strategy,pool,κD,κγ,plays,?_⟩
     intro H x sub generic fx
     have infinite : N.IsInfiniteCardinal J ω δ :=
-      ⟨strong.1,ZF.exists_inclusionInjection hN J (strong.1.1.transitive ω above)⟩
+      ⟨strong.1,by balance [ZF.exists_inclusionInjection, strong.1.1.transitive]⟩
     obtain_dep ⟨f,q,trace,follows,fq,coords,chain,cofinal⟩ := s.ground_play_l hZF hΩ (ZFC.dc_l I hZFC hΩ)
       source trans hN hw infinite (strong.1.1.transitive κ small) count sub generic fx strategy
     exact_pack ⟨f,q,trace,follows,(plays f trace.play trace.branch follows).realize_l hZF hΩ

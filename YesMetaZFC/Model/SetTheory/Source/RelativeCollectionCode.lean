@@ -173,7 +173,7 @@ theorem sc_rel_collect_schema_l {ω c X R : M.Domain}
       refine ⟨P,pX,old _ aB,fun y hy => ?_⟩
       rcases List.mem_cons.mp hy with rfl | hy
       · exact (hP _).mpr ⟨S,(hT S).mpr (.inr rfl),(hS _).mpr (.inl rfl)⟩
-      · exact old _ (hB y hy)
+      · balance [old, hB]
   obtain_dep ⟨P,pX,aP,params⟩ := finite (List.ofFn ρ.bound)
   have pP k : M.mem (ρ.bound k).val P := params (ρ.bound k) (List.mem_ofFn.mpr ⟨k,rfl⟩)
   obtain_dep ⟨_,n,F,r,v,prog,num,read⟩ := source_compile_l I Z hw φ.code.erase φ.code.closed

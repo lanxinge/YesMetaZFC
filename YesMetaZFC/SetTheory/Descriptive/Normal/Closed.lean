@@ -255,7 +255,7 @@ theorem nb_complete_l (hZF : M.Models ZF) {ω A c T R N F E z x} (hω : M.IsOmeg
     have eqv : M.mem a V ↔ M.mem b V := (val a v (node hav) hav).trans
       ((not_congr wrong).trans (val b u hbT hbu).symm)
     by_cases haV : M.mem a V
-    · exact hneg.mp haV (eqv.mp haV)
+    · balance [hneg.mp, eqv.mp]
     · exact haV (hneg.mpr (fun hbV => haV (eqv.mpr hbV)))
   · rcases h with ⟨e, b, u, hb, hba, hbu, hne⟩ | ⟨hne, hn⟩ | ⟨b, j, hb, hba, hbj, hj, hbz⟩
     · have haV := (bsem_union_l I hv (node hav) hu.1 hu.2).mpr ⟨b, hb, hba, (val b u hb hbu).mpr hne⟩
@@ -398,7 +398,7 @@ theorem nc_closed_l (hZF : M.Models ZF) {ω A B J T R N F} (hB : Baire_d I ω B)
   refine ⟨hq, fun hqC => ?_⟩
   obtain_dep ⟨_, y, v, hy, hv, hqpair, hn⟩ := (hC q).mp hqC
   obtain_dep ⟨hsy, htv⟩ := (rp_subset_l I hJ hsf htf hr hqpair).mp hrq
-  exact hn (obs y v hsy htv)
+  balance [hn, obs]
 
 /-- 每个 Borel 解释都是一个实际闭证书集的投影。 -/
 theorem borel_closed_proj_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)

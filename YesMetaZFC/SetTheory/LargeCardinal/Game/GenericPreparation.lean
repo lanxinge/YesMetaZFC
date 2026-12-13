@@ -27,7 +27,7 @@ theorem Tg_digits_d.append_l {ω c b n m A h t z y : M.Domain}
   have es := dec.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) digits.1).2.1; subst s
   have er := dec.source.2.2.2.eq hZF.1 fz'.2.1; subst r
   have em := dec.length_successor.eq hZF.1 succ; subst m'
-  refine ⟨z', ⟨m, n, dec⟩, fn0_of_function_l (ZF.modelsKP hZF) fz', fun i v hi => ?_⟩
+  refine ⟨z', ⟨m, n, dec⟩, by balance [fn0_of_function_l] , fun i v hi => ?_⟩
   obtain_dep ⟨w, _, iw⟩ := fz'.2.2 i hi
   have ew : Tg_event_d I c i b t w := by
     rcases (succ i).mp hi with hin | eq
@@ -88,7 +88,7 @@ theorem Tg_setup_d.generic_meet_l {p : Tg_params_d M.Domain}
     (generic : Generic_d M F Q F G) (hE : M.mem E p.ω) :
     ∃ q, G q ∧ Tg_dense_hit_d hZF p ℓ s t k N β g' a₀ b₀ E q := by
   obtain_dep ⟨f, hf⟩ := generic.inhabited
-  apply generic_pick_l hZF generic (tg_dense_hit_defined_l hZF p ℓ s t k N β g' a₀ b₀ E) hf
+  refine_balance [generic_pick_l hZF, tg_dense_hit_defined_l]
   intro q hq
   obtain_dep ⟨κ, C, a, u, μ, A, d, H, m, V, P, r', i, q', hκ, hC, ha, move, hμ, hA, lower,
     hm, constants, full, first, last, labels, hq', sub, hEi, hi, ia, before, legal⟩ :=
@@ -115,8 +115,8 @@ theorem Tg_aux_data_d.domain_bound_l {a ℓ t τ u κ C : M.Domain}
     (data : Tg_aux_data_d a ℓ t τ u) (hC : V_d I κ C) (hτ : M.IsOrdinal τ) (ha : M.mem a C) : M.mem τ κ := by
   obtain_dep ⟨b, ⟨d, pair₀, pair₁⟩, pair₂⟩ := data
   have tr := v_transitive_l I hC
-  exact ZF.v_ordinal_height_l hM hC hτ
-    (KPair_d.mem_l M pair₂ tr (KPair_d.mem_l M pair₀ tr (KPair_d.mem_l M pair₁ tr ha).2).2).1
+  balance [ZF.v_ordinal_height_l,
+    (KPair_d.mem_l M pair₂ tr (KPair_d.mem_l M pair₀ tr (KPair_d.mem_l M pair₁ tr ha).2).2).1]
 
 /-- 原逐步检查给出实际可追加历史，不把“合法请求”当作额外判定器。 -/
 theorem Tg_histories_d.admit_l {p : Tg_params_d M.Domain} {X F L i n h a : M.Domain}
@@ -165,7 +165,7 @@ theorem Tg_generic_target_d.capture_l {p : Tg_params_d M.Domain}
   have bound := old.domain_bound_l hM target.2.1 oτ ((hi same).symm ▸ before j₀ y hj₀ jy)
   have aux := target.2.2.2.2 n h z digits real hℓ event₀ event₁ (Or.inr ⟨j, a', ℓ', t', τ, u', succ, oldEvent, old, bound⟩)
   have legal := histories.admit_l hM hw hr hn fn div (fq.bound_l ia).2 aux
-  have hh := (histories.1 h).mpr ⟨r, hr, fn0_function_l (ZF.modelsKP hM) fn⟩
+  have hh := (histories.1 h).mpr ⟨r, hr, by balance [fn0_function_l]⟩
   have legal' := (image_admit_l hM hN e hi he hw hw' histories.1 (fun t ht => ((histories.2 t).mp ht).1) hh).mp legal
   have eq := (scan.le_l hN hw' ((image_member_l e hi he).mpr iw) (kept i a ia) legal').elim (fun lt => (cross lt).elim) (fun eq => eq)
   exact ⟨eq, eq.symm ▸ kept i a ia, aux⟩
@@ -208,7 +208,7 @@ theorem Tg_setup_d.reset_move_l {p : Tg_params_d M.Domain} {X χ : M.Domain}
   obtain_dep ⟨r₀, v₀, _, drop₀, prefixType⟩ := full.dcp_l hZF setup.omega setup.two language.pool
   have eq := drop₀.unique_l I hZF.1 drop; subst v₀
   have elastic' : Tg_elastic_d I p.a p.b D q' u :=
-    ⟨v, drop, language.elastic_transfer_l hZFC target setup.omega hκ hY model prefixType elastic⟩
+    ⟨v, drop, by balance [language.elastic_transfer_l, setup.omega]⟩
   have heU := (tt_constants_finite_l hZF setup.omega heω language.limit language.rank language.constants).2
   have request : Tg_query_request_d hZF p.ω κ p.e p.e p.e :=
     ⟨language.limit, heω, C, U, language.rank, language.constants, heU, heU⟩

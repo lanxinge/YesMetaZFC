@@ -226,7 +226,7 @@ theorem Td_mark_tree_d.prefix_codes_l {g : Fin 10 → M.Domain}
       obtain rfl := code.function.1.2 n v w nv nw
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M vk wl
       obtain rfl := rp.eq Z.1 rq
-      exact kpair_unique_l M Z.1 up uq)
+      balance [kpair_unique_l, Z.1])
     (fun n u _ hu => by
       obtain_dep ⟨v,p,i,k,nv,vk,up,rp⟩ := (sat n u).mp hu
       have iw := (letter (code.function.output_mem_of_pairMember nv) vk).1

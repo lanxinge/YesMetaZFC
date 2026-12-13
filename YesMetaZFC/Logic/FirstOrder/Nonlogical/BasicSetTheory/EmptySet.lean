@@ -202,9 +202,8 @@ theorem empty_set_term_spec_derives
     {free : SetContext} {Γ : Context signature free} :
     Γ ⊢ₘ[empty_set_symbol_theory]
       empty_set_spec (∅ₘ : SetOpenTerm free) := by
-  have hDefinition := empty_set_definition_instance_derives
-    (Γ := Γ) (∅ₘ : SetOpenTerm free)
-  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl]
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
+    empty_set_definition_instance_derives]
 
 /-- 满足空集规格的候选等于空集常量。 -/
 theorem empty_set_eq_term_of_spec
@@ -213,9 +212,8 @@ theorem empty_set_eq_term_of_spec
     Γ ⊢ₘ[empty_set_symbol_theory]
       empty_set_spec candidate ⟶ₘ (candidate ≐ₘ ∅ₘ) := by
   apply FirstOrder.Derives.imp_intro
-  have hDefinition := empty_set_definition_instance_derives
-    (Γ := empty_set_spec candidate :: Γ) candidate
-  balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.assumption, List.mem_cons_self]
+  balance [FirstOrder.Derives.iff_elim_right, FirstOrder.Derives.assumption, List.mem_cons_self,
+    empty_set_definition_instance_derives]
 
 /-- 空集规格推出没有任何元素。 -/
 theorem empty_set_has_no_members
@@ -349,12 +347,8 @@ theorem member_implies_set_nonempty
       ((source ≐ₘ ∅ₘ) :: (element ∈ₘ source) :: Γ) ⊢ₘ[empty_set_symbol_theory]
         source ≐ₘ ∅ₘ :=
     FirstOrder.Derives.assumption List.mem_cons_self
-  have hTransport := membership_right_iff_of_equality
-    (T := empty_set_symbol_theory)
-    (Γ := (source ≐ₘ ∅ₘ) :: (element ∈ₘ source) :: Γ)
-    element source (∅ₘ : SetOpenTerm free) hEquality
-  have hEmptyMember := FirstOrder.Derives.iff_elim_left hTransport hMember
-  balance [FirstOrder.Derives.neg_elim, empty_set_term_has_no_members]
+  balance [FirstOrder.Derives.neg_elim, empty_set_term_has_no_members, FirstOrder.Derives.iff_elim_left,
+    membership_right_iff_of_equality]
 
 /-- 若不存在成员，则该集合满足空集规格。 -/
 theorem not_set_has_member_implies_empty_set_spec
@@ -474,7 +468,7 @@ theorem empty_set_exists_derives :
           Term.newestFree (σ := signature) (bound := []) (free := [])
             SetSort.set).existsFreeTop SetSort.set) :=
     FirstOrder.Derives.of_empty first_existence
-  apply FirstOrder.Derives.exists_elim hSourceExists
+  refine_balance [FirstOrder.Derives.exists_elim]
   let source : SetOpenTerm [SetSort.set] :=
     FreshVariable.newest
       (σ := signature) (free := []) SetSort.set
@@ -482,10 +476,7 @@ theorem empty_set_exists_derives :
   have hAxiomAt :
       (sourceReflexive :: ([] : Context signature [SetSort.set])) ⊢ₘ[empty_set_theory]
         predicate.separation_open_axiom.weakenFree SetSort.set := by
-    have hWeak := FirstOrder.Derives.free_renaming
-      (T := empty_set_theory) (VariableRenaming.weaken SetSort.set) hAxiom
-    exact FirstOrder.Derives.context_weaken_cons
-      (by simpa [predicate] using! hWeak)
+    balance [FirstOrder.Derives.context_weaken_cons, FirstOrder.Derives.free_renaming, SetSort.set]
   have hSeparation := FirstOrder.Derives.forall_elim_newest_weakened hAxiomAt
   have hMap :
       (sourceReflexive :: ([] : Context signature [SetSort.set])) ⊢ₘ[empty_set_theory]
@@ -517,23 +508,14 @@ theorem empty_set_exists_derives :
         FirstOrder.Derives.context_weaken_cons
           (assumption := empty_predicate.separation_spec
             (source.weakenFree SetSort.set) target) hEquivalent
-      have hAssumption :
-          (empty_predicate.separation_spec
-              (source.weakenFree SetSort.set) target ::
-            FreshVariable.extendContext SetSort.set
-              (sourceReflexive :: ([] : Context signature [SetSort.set])))
-              ⊢ₘ[empty_set_theory]
-                empty_predicate.separation_spec
-                  (source.weakenFree SetSort.set) target :=
-        FirstOrder.Derives.assumption List.mem_cons_self
-      balance [FirstOrder.Derives.iff_elim_left]
+      balance [FirstOrder.Derives.iff_elim_left, FirstOrder.Derives.assumption, List.mem_cons_self]
     simpa [empty_set_exists, target, FreshVariable.newest] using! hMapped
   have hSeparation' :
       (sourceReflexive :: ([] : Context signature [SetSort.set])) ⊢ₘ[empty_set_theory]
         empty_predicate.separation_exists source := by
     simpa [predicate, source, sourceReflexive,
       FreshVariable.extendContext] using! hSeparation
-  exact FirstOrder.Derives.imp_elim hMap hSeparation'
+  balance [FirstOrder.Derives.imp_elim hMap]
 
 end BasicSetTheory
 end Nonlogical

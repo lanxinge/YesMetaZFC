@@ -108,7 +108,7 @@ theorem Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pma
       ∃ c Y R, Rd_entry_d i Y (e N) ∧ Rd_entry_d (e t) c Q ∧ Smem_d I c Y R := by
     obtain_dep ⟨i,Q,iq₀,rfl,rfl⟩ := pull iq
     obtain_dep ⟨c,Y,R,iy,tc,sm⟩ := charts i Q iq₀
-    exact_pack ⟨e c,e Y,e R,(rd i Y N).mp iy,(rd t c Q).mp tc,image_smem_l e ei full k K sm⟩
+    exact_pack ⟨e c,e Y,e R,(rd i Y N).mp iy,(rd t c Q).mp tc,by balance [image_smem_l]⟩
   obtain_dep ⟨j,tj⟩ := (legs.domain t).mp ht₀
   obtain_dep ⟨jf,jβ,jb,_,ideals,_,models⟩ := moves (e t) (e j) ((rd t j D).mp tj) (e δ) (e a) (e F₀)
     (e N) (e J) (e X) (oldImage rows) ((rd t δ H).mp tδ) ((rd t a As).mp ta) (fun _ _ => chartImage charts)
@@ -184,7 +184,7 @@ theorem Co_pmax_condition_d.tape_limit_rows_l {ω Ω z q : M.Domain} (P : Co_pma
     have βVSub : W.MemberSubset β V := fun x hx => mem.mp (new.transitive (e β) (mem.mpr βV) (e x) (mem.mpr hx))
     exact ⟨cl_countable_rows_source_l CM P.src P.transitive k new
       (image_injection_l (hEN := K.1) (hPN := KP.exists_pair K) e ei full mi),
-      (ht.2 β βo).mpr (co_injection_restrict_l k βVSub mi)⟩
+      by balance [Iff.mpr, ht.2, co_injection_restrict_l]⟩
   have pullUnion {A u : W.Domain}
       (spec : ∀ x, M.mem x (e u) ↔ ∃ t δ, Rd_entry_d t δ (e A) ∧ M.mem x δ) :
       ∀ x, W.mem x u ↔ ∃ t δ, Rd_entry_d t δ A ∧ W.mem x δ := by

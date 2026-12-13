@@ -321,7 +321,7 @@ theorem Tg_odd_compatible_d.growth_l {ω T G b H π N P : M.Domain}
         M.mem n ω ∧ M.mem S N ∧ M.mem s N ∧ M.mem t N ∧ M.mem g N ∧
         Tg_node_d I n S s t g ∧ Tg_return_node_d ω H π P m i n S s t g := by
       obtain_dep ⟨r, hr, cell⟩ := row
-      balance [nodes, cell.choose, cell.choose_spec.1]
+      balance [nodes, cell.choose_spec.1]
     obtain_dep ⟨n', S', s', t', g', hn', _, _, _, hg', node', trace'⟩ := get hi row
     obtain_dep ⟨n₀, S₀, s₀, t₀, g₀, hn₀, _, _, _, hg₀, node₀, trace₀⟩ := get hk row₁
     obtain_dep ⟨en, images'⟩ := trace'.graphs_l hZF archive row br

@@ -75,7 +75,7 @@ theorem st_sh30_l (z : M.Models ZF) {ω κ U H e β cβ c X R B u C P T D K : M.
     have ev := st_term_sat_l I z hw src.1 ⟨u,ux⟩ weak (smem_ext_l I src.1 src.2 tr z.1) s ρ v u₀ x₀ def₀
     exact (pure_raise_sat_l ψ ρ).trans (by
       simpa only [v,x₀,d,Definitional.Term.eval,ρ,pr_env_l,Pr_values_l,Fin.lastCases_castSucc,Fin.lastCases_last] using ev)
-  have xx : M.mem x X := tr (b 0) (sub _ (HK _ (hb 0))) x xr
+  have xx : M.mem x X := by balance [tr, b, sub, HK, hb]
   obtain_dep ⟨y,ya,yb⟩ := st_tail_independent_l z hw ord src tr sub base ux
     measure.ultra measure.nonprincipal measure.complete measure.normal hH ind φ φc h a b p
     hh ha hb hp incH incA incB hA ab (Or.inr ⟨⟨x,xx⟩,xr,(read b hb ⟨x,xx⟩).mpr eval⟩)
@@ -105,12 +105,12 @@ private theorem bs_split_l {κ c : M.Domain} (ord : M.IsOrdinal c)
       intro y hy
       rcases List.mem_cons.mp hy with rfl | hy
       · exact xc
-      · exact hc y hy
+      · balance [hc]
     · refine ⟨[],x::b,rfl,by simp,?_⟩
       intro y hy yc
       rcases List.mem_cons.mp hy with rfl | hy
       · exact xc yc
-      · exact xc (ord.transitive y.val yc x.val (xb y hy))
+      · balance [xc, ord.transitive, y.val, x.val, xb]
 
 private theorem bs_order_l (z : M.Models ZF) {κ H e i j x y : M.Domain} (ord : M.IsOrdinal κ)
     (sub : M.MemberSubset H κ)

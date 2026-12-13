@@ -48,8 +48,8 @@ theorem cr_task_tc_countable_l {ω B J x : M.Domain} (hw : M.IsOmega ω)
         have jw := hw.transitive (ZF.modelsKP Z) l hF.1 j hj
         rcases hF.2.2 j b hb with ⟨i,k,h,hi,hk⟩ | ⟨i,k,h,hi,hk⟩ |
           ⟨i,k,h,hi,hk⟩ | ⟨i,k,h,hi,hk⟩
-        · exact op h hi hk
-        · exact op h hi hk
+        · balance [op]
+        · balance [op]
         · exact op h (hw.transitive (ZF.modelsKP Z) j jw i hi) (hw.transitive (ZF.modelsKP Z) j jw k hk)
         · exact op h hi (hw.transitive (ZF.modelsKP Z) j jw k hk)
       have hf := hF.2.1.2.1
@@ -111,7 +111,7 @@ theorem cr_countable_image_l {w p : (N).Domain} (iw : Cr_image_d hZFC h ω w)
   obtain_dep ⟨t,it⟩ := cr_image_total_l hZFC h v
   have mv := (cr_ground_elementary_l hZFC h (rd_entry0_m .newest (.bound 2) (.bound 3))
     (rd_entry0_m_freeClosed _ _ _ rfl rfl rfl) (σ'.push v) (τ'.push t) (Fin.cases it maps')).mp vs
-  have ts : Rd_entry_d t s q := (rd_entry0_sat_l NZ.1 (τ'.push t) .newest (.bound 2) (.bound 3)).mp mv
+  have ts : Rd_entry_d t s q := by balance [Iff.mp, rd_entry0_sat_l, NZ.1, τ'.push]
   exact ⟨v,hv,(ft.2 t r s ts rs) ▸ it⟩
 
 /-- 对实际传递闭包作外部良基归纳，逐点固定所有地面遗传可数对象。 -/

@@ -74,10 +74,10 @@ theorem Ep_alphabet_d.bound_l (z : M.Models ZF) {ω B A o p μ : M.Domain}
     obtain_dep ⟨a,ξ,h⟩ := (read x y).mp hy
     obtain_dep ⟨a',ξ',h'⟩ := (read x y').mp hy'
     rcases h with ⟨l,e,r⟩ | ⟨l,e,r⟩ <;> rcases h' with ⟨l',e',r'⟩ | ⟨l',e',r'⟩
-    · exact same ib.1.1 l l' e e' r r'
+    · balance [same ib.1.1]
     · exact (alphabet.distinct (kpair_injective_l M l l').1).elim
     · exact (alphabet.distinct (kpair_injective_l M l' l).1).elim
-    · exact same iw.1.1 l l' e e' r r') (by
+    · balance [same iw.1.1]) (by
     intro x y _ hy
     obtain_dep ⟨a,ξ,h⟩ := (read x y).mp hy
     rcases h with ⟨_,e,r⟩ | ⟨_,e,r⟩
@@ -98,7 +98,7 @@ theorem Ep_alphabet_d.bound_l (z : M.Models ZF) {ω B A o p μ : M.Domain}
     · balance [inv]
     · exact (alphabet.distinct (kpair_injective_l M r r').1).elim
     · exact (alphabet.distinct (kpair_injective_l M r' r).1).elim
-    · exact inv iw l l' e e' r r'⟩
+    · balance [inv]⟩
   obtain_dep ⟨j,jInj⟩ := ZF.infinite_product_l I z hw hμ hμ.2
     (ZF.exists_inclusionInjection z I (source := μ) (fun _ h => h)) prod
   balance [ZF.exists_compositionInjection]
@@ -141,7 +141,7 @@ theorem Ep_inst_d.exists_l (z : M.Models ZF) {ω B A o p w s m n X : M.Domain}
     · exact (alphabet.distinct (kpair_injective_l M ax al).1).elim
     · exact (alphabet.distinct (kpair_injective_l M ay aj).1).elim
     · obtain ⟨_,rfl⟩ := kpair_injective_l M aj al
-      exact tuple.1.2 j x y jx ly) (by
+      balance [tuple.1.2]) (by
     intro i x _ hx
     obtain_dep ⟨a,ia,ax⟩ := (read i x).mp hx
     rcases ax with ax | ⟨j,_,jx⟩
@@ -221,7 +221,7 @@ theorem ep_abstract_l (z : M.Models ZF) {ω B A o p s t m n X : M.Domain}
       · exact (alphabet.distinct (kpair_injective_l M ax al).1).elim
       · exact (alphabet.distinct (kpair_injective_l M ay aj).1).elim
       · obtain ⟨_,rfl⟩ := kpair_injective_l M aj al
-        exact tuple.1.1.2 j x y jx ly
+        balance [tuple.1.1.2]
     exact eq.symm ▸ iy
   · intro i a j ia aj
     obtain_dep ⟨x,_,ax⟩ := exactSlot i a ia
@@ -244,6 +244,6 @@ theorem Ep_eval_d.unique_l (z : M.Models ZF) {ω c X u o p l w s x y : M.Domain}
   have e := ta.eq_of_pairMember_iff z.1 ta' (fun i x => (tt i x).trans (tt' i x).symm)
   subst t'
   obtain rfl := kpair_unique_l M z.1 code code'
-  exact wsk_choice_unique_l (kp_pair_l (ZF.modelsKP z)) vx vy
+  balance [wsk_choice_unique_l]
 
 end YesMetaZFC.SetTheory.Internal

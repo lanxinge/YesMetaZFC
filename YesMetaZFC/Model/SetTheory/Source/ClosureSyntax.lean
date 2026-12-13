@@ -159,7 +159,7 @@ theorem sc_h_collection_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.Is
   have trans := ZF.h_transitive_l I hZF hH
   apply (sc_collection_mem_l I (ZF.modelsKP hZF) trans model).mpr
   intro D hD _
-  apply (sc_uniform_mem_l I hZF.1 trans model hD).mpr
+  refine_balance [Iff.mpr, sc_uniform_mem_l, hZF.1]
   intro E F n r i j f A _ _ _ _ _ _ _ hA _ total
   balance [h_uniform_l]
 
@@ -173,7 +173,7 @@ theorem sc_v_collection_l (hZFC : M.Models ZFC) {δ V : M.Domain}
   have trans := v_transitive_l I hV
   apply (sc_collection_mem_l I (ZF.modelsKP hZF) trans model).mpr
   intro D hD small
-  apply (sc_uniform_mem_l I hZF.1 trans model hD).mpr
+  refine_balance [Iff.mpr, sc_uniform_mem_l, hZF.1]
   intro E F n r i j f A _ _ _ _ _ _ _ hA hAD total
   obtain_dep ⟨μ, e, hμ, _, index⟩ := small.mono_l hAD
   let ρ : Env M 9 := ⟨Fin.cases f (Fin.cases j (Fin.cases i (Fin.cases r (Fin.cases n
@@ -186,7 +186,7 @@ theorem sc_v_collection_l (hZFC : M.Models ZFC) {δ V : M.Domain}
     (fun x hx => (total x hx).imp fun y hy => ⟨hy.1, (sat x y).mpr hy.2⟩)
   obtain_dep ⟨C, hC, hf, hqV⟩ := ZF.v_small_function_l hZF hδ
     (ZF.v_ordinal_height_l hZF hV index.ordinal hμ) (index.bound_l (ZF.modelsKP hZF)) hA hV hq
-  exact_pack ⟨q, C, hqV, hC, fn0_of_function_l (ZF.modelsKP hZF) hf, fun x y hxy => (sat x y).mp (select x y hxy)⟩
+  exact_pack ⟨q, C, hqV, hC, by balance [fn0_of_function_l] , fun x y hxy => (sat x y).mp (select x y hxy)⟩
 end YesMetaZFC.SetTheory.Internal
 
 /-! ## 原关系小集合收集的完整历史编码
@@ -350,7 +350,7 @@ theorem sc_sequences_mem_l (I : kpair_convention_l.Interpretation M) (hKP : M.Mo
         exact (spec f (sc_finite_function_l hKP hω hX pair un hωX (hX A hA) hn fn)).mpr ⟨n, hn, fn⟩
     refine ⟨fun A hA => ?_, fun A K μ e hA _ hμ he hK hw idx => ?_⟩
     · obtain_dep ⟨K, hk, spec, _⟩ := target A hA
-      exact ⟨K, hk, full A K hA hk spec⟩
+      exact ⟨K, hk, by balance [full]⟩
     · obtain_dep ⟨L, hl, spec, bound⟩ := target A hA
       exact hKP.1.eq_of_same_members L K (fun f => (full A L hA hl spec f).trans (hK f).symm) ▸ bound μ e hμ he hw idx
   · rintro ⟨space, index⟩ A hA
@@ -389,11 +389,11 @@ theorem Smap_d.sequences_l {ω c d X R Y S j A A' K K' : M.Domain}
     ⟨Fin.cases K' (Fin.cases A' (fun _ => ω)), fun _ => ω⟩ (Fin.cases hK (Fin.cases hA (fun _ => hωj)))
   simp only [schema_read, φ, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, fn0_sat_l hZF.1] at tr
   have read := tr.mp (fun f _ => (space f).trans (exists_congr fun n => and_congr_right fun _ =>
-    ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩))
+    ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩))
   intro f
   refine ⟨fun hf => ?_, fun ⟨n, hnω, fn⟩ => ?_⟩
   · obtain_dep ⟨n, hnω, fn⟩ := (read f (hY K' (hj.1.1.output_mem_of_pairMember hK) f hf)).mp hf
-    exact ⟨n, hnω, fn0_function_l (ZF.modelsKP hZF) fn⟩
+    exact ⟨n, hnω, by balance [fn0_function_l]⟩
   · have fn := fn0_of_function_l (ZF.modelsKP hZF) fn
     exact (read f (sc_finite_function_l (ZF.modelsKP hZF) hω hY (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).pair (theory.algebra_l _ (ZF.modelsKP hZF) hY hn).union (hj.1.1.output_mem_of_pairMember hωj)
       (hY A' (hj.1.1.output_mem_of_pairMember hA)) hnω fn)).mpr ⟨n, hnω, fn⟩
@@ -421,7 +421,7 @@ theorem sc_h_sequences_l (hZFC : M.Models ZFC) {ω χ H : M.Domain} (hω : M.IsO
   refine ⟨fun _ => ZFC.h_fseq_l hZFC hω hχ hωχ hH, fun A K μ e _ hK hμ _ seq hw idx => ?_⟩
   obtain_dep ⟨f, hf⟩ := ZF.fseq_ordinal_bound_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω idx.ordinal hw (idx.bound_l (ZF.modelsKP hZF)) seq
   exact ⟨f, ZFC.h_function_l hZFC hω hχ hωχ hH hK
-    (hf.1.mono_target_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.h_transitive_l (kp_pair_l (ZF.modelsKP hZF)) hZF hH μ hμ)), Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal hf⟩
+    (hf.1.mono_target_l (kp_pair_l (ZF.modelsKP hZF)) (ZF.h_transitive_l (kp_pair_l (ZF.modelsKP hZF)) hZF hH μ hμ)), by balance [Sc_index_d.of_injection_l, idx.ordinal]⟩
 
 theorem sc_v_sequences_l {ω δ V : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLimitOrdinal δ)
     (hωδ : M.mem ω δ) (hV : V_d I δ V) {c R : M.Domain} (model : Smem_d I c V R) : Sc_sequences_d I ω V R := by
@@ -431,17 +431,16 @@ theorem sc_v_sequences_l {ω δ V : M.Domain} (hω : M.IsOmega ω) (hδ : M.IsLi
     obtain_dep ⟨p, hp⟩ := KP.exists_union (ZF.modelsKP hZF) a
     exact ⟨p, v_subset_mem_l I hV (ZF.v_mem_l I hZF hY hV hβ) (fun t ht =>
       ((hp t).mp ht).elim fun b hb => v_transitive_l I hY b (hAY b hb.1) t hb.2), hp⟩
-  apply (sc_sequences_mem_l I (ZF.modelsKP hZF) hω (v_transitive_l I hV) model hωV
-    (sc_v_pair_l (ZF.modelsKP hZF) hδ hV) un).mpr
+  refine_balance [Iff.mpr, sc_sequences_mem_l, ZF.modelsKP, v_transitive_l, sc_v_pair_l]
   refine ⟨fun A hA => ?_, fun A K μ e _ hK hμ _ seq hw idx => ?_⟩
   · obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω A
-    exact ⟨K, ZF.v_fseq_mem_l I hZF hV hδ hω hωV hA hK, hK⟩
+    exact ⟨K, by balance [ZF.v_fseq_mem_l] , hK⟩
   · obtain_dep ⟨q, hq⟩ := ZF.fseq_ordinal_bound_l I hZF hω idx.ordinal hw (idx.bound_l (ZF.modelsKP hZF)) seq
     obtain_dep ⟨Y, hY, hKY, hμY⟩ := v_joint_bound_l I hV hK hμ
     have hqV := v_relation_mem_l I hV hδ hY (fun p hp =>
       (fn0_of_function_l (ZF.modelsKP hZF) hq.1).1 p hp |>.elim fun a ha => ha.2.elim fun b hb =>
         ⟨a, hKY a ha.1, b, hμY b hb.1, hb.2⟩)
-    exact ⟨q, hqV, Sc_index_d.of_injection_l (ZF.modelsKP hZF) idx.ordinal hq⟩
+    exact ⟨q, hqV, by balance [Sc_index_d.of_injection_l, idx.ordinal]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -479,11 +478,11 @@ theorem sc_relative_sat_l {C : M.Domain} (trans : M.TransitiveSet C)
         Formula.satisfies_atom_subset_iff, Definitional.TermVector.get_bind,
         term ρ η a params (ts 0) (closed 0), term ρ η a params (ts 1) (closed 1),
         @eval_image_env_l (rt_model_l C nc) M Subtype.val] using eq.symm
-  case neg φ ih => exact not_congr (ih closed ρ η T a hT params)
+  case neg φ ih => balance [not_congr, ih]
   case conj φ ψ ih jh => exact and_congr (ih closed.1 ρ η T a hT params) (jh closed.2 ρ η T a hT params)
-  case disj φ ψ ih jh => exact or_congr (ih closed.1 ρ η T a hT params) (jh closed.2 ρ η T a hT params)
-  case imp φ ψ ih jh => exact imp_congr (ih closed.1 ρ η T a hT params) (jh closed.2 ρ η T a hT params)
-  case iff φ ψ ih jh => exact iff_congr (ih closed.1 ρ η T a hT params) (jh closed.2 ρ η T a hT params)
+  case disj φ ψ ih jh => balance [or_congr, ih, closed.1, jh, closed.2]
+  case imp φ ψ ih jh => balance [imp_congr, ih, closed.1, jh, closed.2]
+  case iff φ ψ ih jh => balance [iff_congr, ih, closed.1, jh, closed.2]
   case existsE φ ih | forallE φ ih =>
     have next (x : (rt_model_l C nc).Domain) := ih closed (ρ.push x) (η.push x.val) T.weaken
       (Fin.cases .newest (fun i => (a i).weaken)) (by simpa using hT)
@@ -521,8 +520,7 @@ set_predicate Sc_sequences0_formula_d / sc_sequences0_m (w X R) in M using I, sc
 
 @[simp] theorem sc_sequences0_closed_l {d} (w X R : Term d)
     (hw : w.freeSupport = []) (hX : X.freeSupport = []) (hR : R.freeSupport = []) :
-    (sc_sequences0_m w X R).FreeClosed :=
-  sc_sequences0_m_freeClosed w X R hw hX hR
+    (sc_sequences0_m w X R).FreeClosed := by balance [sc_sequences0_m_freeClosed]
 
 theorem sc_sequences0_sat_l (I : kpair_convention_l.Interpretation M) {d} (ρ : Env M d) (w X R : Term d) :
     Formula.satisfies ρ (sc_sequences0_m w X R) ↔ Sc_sequences_d I (w.eval ρ) (X.eval ρ) (R.eval ρ) := by

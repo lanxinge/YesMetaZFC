@@ -74,7 +74,7 @@ theorem co_strength_normalize_l {ω α T Q G H z c X R κ J P l d W V j : M.Doma
   obtain_dep ⟨H',_,succ,filterRead⟩ := il_recode_successors_l CM hw diag rows arrows zc root.model.1 root.model.1 zp pc
     root.kappa_mem root.ideal_mem ((idπ κ κ).mpr ⟨root.kappa_mem,rfl⟩)
     ((idπ J J).mpr ⟨root.ideal_mem,rfl⟩) root.kp root.theory root.uniform steps
-  exact_pack ⟨N,K,H',new,zc',ld',eu ▸ zu,stage,succ,il_recode_limits_l Z diag rows arrows limits,
+  exact_pack ⟨N,K,H',new,zc',ld',eu ▸ zu,stage,succ,by balance [il_recode_limits_l] ,
     fun i U iu => (filterRead i U iu).imp_right (fun ⟨k,_,_,_,_,sk,_⟩ => ⟨k,sk⟩)⟩
 
 /-- 对任意严格加强，在实际加强条件内取得完整传递图、泛型表和共同的有界检查。

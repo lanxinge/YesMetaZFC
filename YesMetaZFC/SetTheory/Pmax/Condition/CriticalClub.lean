@@ -48,7 +48,7 @@ theorem co_critical_club_kp_l {Ω F : M.Domain}
     Classical.byContradiction fun h => by
       have jΩ := oΩ.transitive k kΩ j jk
       rcases first j ((read j).mpr ⟨jΩ,v,seq.value_mem jΩ jv,jv,h⟩) with eq | kj
-      · exact KP.mem_irrefl_d kp j ((eq j).mp jk)
+      · balance [KP.mem_irrefl_d, Iff.mp, eq]
       · exact KP.mem_irrefl_d kp k ((oΩ.mem kΩ).transitive j jk k kj)
   have low_index {j v} (jv : Rd_entry_d j v F) (va : M.mem v a) : M.mem j k := by
     have jΩ := (fs.2.2 j).mpr ⟨v,jv⟩
@@ -84,7 +84,7 @@ end KP
 theorem co_critical_club_l (Z : M.Models ZF) {Ω F : M.Domain}
     (seq : M.IsCofinalOrdinalSequence (kp_pair_l (ZF.modelsKP Z)) F Ω Ω)
     (cont : M.IsContinuousOrdinalSequence (kp_pair_l (ZF.modelsKP Z)) F Ω) :
-    ∃ C, M.IsRangeOf (kp_pair_l (ZF.modelsKP Z)) C F ∧ Oc_club_d Ω C :=
-  co_critical_club_kp_l (ZF.modelsKP Z) seq cont
+    ∃ C, M.IsRangeOf (kp_pair_l (ZF.modelsKP Z)) C F ∧ Oc_club_d Ω C := by
+  balance [co_critical_club_kp_l]
 
 end YesMetaZFC.SetTheory.Pmax

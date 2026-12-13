@@ -38,6 +38,6 @@ theorem ordinal_uniformize_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ :
       · exact (leasty x hxy hx).elim
       · exact (leastx y hyx hy).elim)
     (fun s x hs hx => bound s x hs ((sat s x).mp hx).1)
-  exact ⟨f, fn0_of_function_l (modelsKP hZF) hf, fun s x hx => ((sat s x).mp ((spec s x).mp hx).2).1⟩
+  exact ⟨f, by balance [fn0_of_function_l] , fun s x hx => ((sat s x).mp ((spec s x).mp hx).2).1⟩
 
 end YesMetaZFC.SetTheory.ZF

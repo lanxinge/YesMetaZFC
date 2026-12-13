@@ -69,7 +69,7 @@ theorem Dmap_at_d.precompose_l {P U C S Q V f g a : M.Domain}
     balance [first.compat, last.compat]
   · intro p q pq
     obtain_dep ⟨s,_,sq⟩ := (graph p q).mp pq
-    exact last.range s q sq
+    balance [last.range]
   · intro q hq
     obtain_dep ⟨s,x,sx,xq⟩ := last.dense q hq
     obtain_dep ⟨p,t,pt,ts⟩ := first.dense s (last.domain s x sx).1 (last.domain s x sx).2.1

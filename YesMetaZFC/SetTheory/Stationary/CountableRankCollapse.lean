@@ -56,7 +56,7 @@ theorem cr_rank_rep_l (above : M.mem ω m) (regular : M.IsRegularCardinal I m)
     ((h.carrier t.condition).mp (h.generic.proper _ t.generic).1).1
   obtain_dep ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC h.omega above regular strong h.rank ht
   obtain_dep ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z regular hμ small ht h.rank (fn.mono_target_l I sub)
-  refine_pack ⟨s,t,r.generic.1,graph,fn0_of_function_l (ZF.modelsKP Z) fn,?_⟩
+  refine_pack ⟨s,t,r.generic.1,graph,by balance [fn0_of_function_l] ,?_⟩
   exact (congrArg (ct_factor_l Z s.order g h.order h.generic) er).trans
     ((cr_stage_high_l hZFC h s p₀).symm.trans (congrArg (k) eq))
 
@@ -153,8 +153,7 @@ theorem cr_rank_correspondence_l (hE : E.Models ZF)
       exact map.2 x y D (((pB.equality_l Z h.order h.generic quot rD).mp (congrArg (k) eq)) ▸ xB) yD
     · intro eq
       have eqBD := map.1.1.2 y B D (eq ▸ xB) yD
-      exact cr_to_high_injective_l Z h.order h.generic ω η
-        ((pB.equality_l Z h.order h.generic quot rD).mpr eqBD)
+      balance [cr_to_high_injective_l, Iff.mpr, pB.equality_l, h.order]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_CountableRankCorrespondence

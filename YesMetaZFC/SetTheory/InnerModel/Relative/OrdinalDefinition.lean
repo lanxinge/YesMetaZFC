@@ -36,7 +36,7 @@ theorem tc_real_oa_l (z : M.Models ZF) (f : Bool) {ω B S : M.Domain} (hw : M.Is
   simp only [tc_real_reach_d] at path
   rcases path with rfl | ⟨r,hr,rfl | ⟨p,hp,h⟩⟩
   · exact hB
-  · exact base x hr
+  · balance [base]
   · obtain_dep ⟨i,hi,j,hj,ij⟩ := (reals r hr).1 p hp
     have oi := hw.members_areOrdinals (ZF.modelsKP z) i hi
     have oj := hw.members_areOrdinals (ZF.modelsKP z) j hj
@@ -83,7 +83,7 @@ theorem ja_oa_l (z : M.Models ZF) (f : Bool) {B S α X : M.Domain} (o : M.IsOrdi
       obtain ⟨ha,aB⟩ := (read a).mp ha
       obtain ⟨hb,bB⟩ := (read b).mp hb
       obtain ⟨hc,cB⟩ := (read c).mp hc
-      exact (read t).mpr ⟨closed f a b c ha hb hc t ft,ja_rd_oa_l z _ B aB bB cB ft⟩
+      exact (read t).mpr ⟨by balance [closed] ,by balance [ja_rd_oa_l]⟩
     have start : M.MemberSubset U D := fun t ht => (read t).mpr
       ⟨sub t ht,((succ t).mp ht).elim (members t) (fun e => (z.1.eq_of_same_members t Y e).symm ▸ y)⟩
     exact fun t ht => ((read t).mp (min D dClosed start t ht)).2
@@ -101,7 +101,7 @@ theorem ja_oa_l (z : M.Models ZF) (f : Bool) {B S α X : M.Domain} (o : M.IsOrdi
   apply (sat a).mpr
   intro ao Y hY t ht
   rcases (ja_equation_l S k hY t).mp ht with ht | ⟨b,ba,V,hV,W,hW,ht⟩
-  · exact base t ht
+  · balance [base]
   · have bo := ao.mem ba
     have h : Oa_d f B V := by
       let ψ : UnarySchema 2 := { code := closedₛ ja_value_m (.bound 1) (.bound 2) .newest }
@@ -143,7 +143,7 @@ theorem ja_rt_op_l (z : M.Models ZF) {ω B S X : M.Domain}
       show M.mem B s.val from sS.symm ▸ tc.2.1,?_⟩
     intro T trT rT y hy
     have t : M.TransitiveSet T.val := fun a ha b hb =>
-      trT ⟨a,tr T.val T.property a ha⟩ ha ⟨b,tr a (tr T.val T.property a ha) b hb⟩ hb
+      trT ⟨a,tr T.val T.property a ha⟩ ha ⟨b,by balance [tr, T.val, T.property]⟩ hb
     exact tc.2.2 T.val t rT y.val (sS ▸ hy)
   obtain ⟨hs,base⟩ := tc_real_op_l native sw.1
     (fun d hd => fn0_of_function_l (ZF.modelsKP native) ((sw.2 d).mp hd)) nTC

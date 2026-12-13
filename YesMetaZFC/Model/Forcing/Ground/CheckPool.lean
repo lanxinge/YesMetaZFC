@@ -43,7 +43,7 @@ theorem image_entry_pull_l {F : M.Domain} {a b : N.Domain} (edge : Entry_d N a b
   exact ⟨x,y,⟨q,pair₀,hq⟩,ex,ey⟩
 
 theorem image_successor_iff_l {a b : M.Domain} : M.SuccessorOf a b ↔ N.SuccessorOf (j a) (j b) := by
-  refine ⟨image_successor_l (hEN := hN) j inj full hM.1,fun h => ?_⟩
+  refine ⟨by balance [image_successor_l, hM.1] ,fun h => ?_⟩
   obtain_dep ⟨c,succ⟩ := KP.exists_successor hM b
   have eq := inj ((image_successor_l (hEN := hN) j inj full hM.1 succ).eq hN h)
   exact eq ▸ succ
@@ -54,7 +54,7 @@ theorem image_cond_order_l {B R z : M.Domain} (O : Cond_order_d M B R z) :
   constructor
   · intro p hp
     obtain ⟨a,ha,rfl⟩ := (full B p).mp hp
-    exact (entry a a R).mp (O.refl a ha)
+    balance [Iff.mp, entry, O.refl]
   · intro p q r hp hq hr pq qr
     obtain ⟨a,ha,rfl⟩ := (full B p).mp hp
     obtain ⟨b,hb,rfl⟩ := (full B q).mp hq
@@ -245,7 +245,7 @@ theorem Smem_d.check_pool_l (hZF : M.Models ZF) {c X R θ : M.Domain}
   constructor
   · intro ht
     obtain ⟨s,hs,rfl⟩ := (full W t).mp ht
-    exact (image_ck_bound_l native hZF Subtype.val inj full).mp ((pool s).mp hs)
+    balance [Iff.mp, image_ck_bound_l, ((pool s).mp hs)]
   · intro bound
     have sub : M.MemberSubset t Z.val := by
       intro v hv

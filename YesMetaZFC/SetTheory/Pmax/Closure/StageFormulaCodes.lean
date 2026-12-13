@@ -41,7 +41,7 @@ private theorem cl_indexed_product_l (K : W.Models KP) {ω ν B P f j Q : W.Doma
     subst c'
     have eq := kpair_unique_l W K.1 ac ac'
     subst q'
-    exact index.1.1.2 q n m qn qm)
+    balance [index.1.1.2])
   refine ⟨h,fn0_function_l K fn,?_⟩
   intro p p' n pn p'n
   obtain_dep ⟨a,_,b,_,c,_,q,_,ab,bc,ac,qn⟩ := (read p n).mp ((edge p n).mp pn).2

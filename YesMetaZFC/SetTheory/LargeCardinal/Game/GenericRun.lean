@@ -89,11 +89,11 @@ theorem Tg_ready_d.advance_l {p : Tg_params_d M.Domain} {X F L G J σ R n m h h�
   obtain_dep ⟨ℓ, q, κ, u, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, data, hκ, _⟩ := saved
   obtain_dep ⟨m', sm', hm'⟩ := setup.omega.1.2 n hn
   have eq := sm'.eq hZ.1 succ
-  exact_pack ⟨tR, ⟨eq ▸ hm', j₃, z', hj₃, fn0_of_function_l (ZF.modelsKP hZ) ft,
+  exact_pack ⟨tR, ⟨eq ▸ hm', j₃, z', hj₃, by balance [fn0_of_function_l] ,
     tg_division_cycle_l hZ oc div₂ setup.three succ s₃ setup.empty, digits',
     Or.inr ⟨n, a, ℓ, q, κ, u, succ, (Tg_event_d.end_l (Tg_event_d.end_l ⟨i, div, v₁⟩ e₂) e₃), data, hκ⟩⟩,
     aux, (Tg_event_d.end_l (Tg_event_d.end_l ⟨i, div, v₁⟩ e₂) e₃), hy, j₂,
-    fn0_of_function_l (ZF.modelsKP hZ) fh₂, div₂, answer, ⟨i, div, v₁⟩, Tg_event_d.end_l ⟨j₁, div₁, v₂⟩ e₃⟩
+    by balance [fn0_of_function_l] , div₂, answer, ⟨i, div, v₁⟩, Tg_event_d.end_l ⟨j₁, div₁, v₂⟩ e₃⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -201,7 +201,7 @@ theorem Tg_ready_d.generic_step_l {p : Tg_params_d M.Domain} {X F L G O σ R n m
     · exact Or.inr ⟨fun h => turn ((image_member_l e hi he).mpr h),
         (image_member_l e hi he).mp (val.symm ▸ hx)⟩
   obtain_dep ⟨next, state, aux, event, hyA, j, fj, clock, answer, ae, be⟩ := ready.advance_l hZFC setup histories owner control hh succ hs₁ hs₂ hs₃
-    end₁ end₂ end₃ ((legalImage a₁).mpr legal) value ⟨k₂, fn0_of_function_l (ZF.modelsKP hM) fs₂, digit⟩
+    end₁ end₂ end₃ ((legalImage a₁).mpr legal) value ⟨k₂, by balance [fn0_of_function_l] , digit⟩
   have eqj := fj.domain_eq_l hM.1 (fn0_of_function_l (ZF.modelsKP hM) fs₂); subst j
   obtain_dep ⟨hc, _⟩ := tg_clock_l hM setup.omega setup.empty setup.one setup.two setup.three ready.1
   refine_pack ⟨s₃, i, a₁, rfl, next, state, aux, event, ki, ga, scan, e s₂, e y₀, ⟨d, b, dec⟩,
@@ -335,6 +335,6 @@ theorem Tg_game_d.generic_strategy_l {p : Tg_params_d M.Domain} {X F L G O B W C
   have heF := (imageSpace (e p.e)).mpr ⟨e p.e, num_mem_l hN.1 hw (show Num_d 0 (e p.e) from empty), ds_empty_fun_l J empty⟩
   obtain_dep ⟨H, run⟩ := gi_exists_l hN (b := false) hw scan.product scan.response heF ha'
     (fn0_function_l (ZF.modelsKP hN) ff).1 (fun _ _ entry => (ff.bound_l entry).2)
-  exact ⟨H, run, game.setup.generic_states_l hZFC hN e hi he hd root game.histories game.owner control ha hw scan surj ff run⟩
+  exact ⟨H, run, by balance [game.setup.generic_states_l, game.histories, game.owner]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

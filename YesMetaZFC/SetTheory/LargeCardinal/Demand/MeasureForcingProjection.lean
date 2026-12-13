@@ -48,7 +48,7 @@ theorem rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B R 
     · rintro ⟨C,cU,read⟩
       refine ⟨e C,(trace C).mpr cU,fun i ic => ?_⟩
       obtain ⟨a,ac,rfl⟩ := (ef C i).mp ic
-      exact (p a).mp (read a ac)
+      balance [Iff.mp, p, read]
     · rintro ⟨C,cV,read⟩
       obtain_dep ⟨_,L,lU,lc⟩ := (basis C).mp cV
       exact ⟨L,lU,fun i il => (p i).mpr (read (e i) (lc (e i) (mem.mpr il)))⟩
@@ -168,7 +168,7 @@ theorem rq_basis_image_mem_l {X U B : M.Domain} {U' : N.Domain}
   refine ⟨fun bU => (base (e B)).mpr ⟨(image_subset_iff_l e ei ef).mpr (u.1 B bU),B,bU,fun _ h => h⟩,?_⟩
   intro bU
   obtain_dep ⟨sub,A,aU,ab⟩ := (base (e B)).mp bU
-  exact u.2.2.1 A B aU ((image_subset_iff_l e ei ef).mp ab) ((image_subset_iff_l e ei ef).mp sub)
+  balance [u.2.2.1, Iff.mp, image_subset_iff_l]
 
 include Z ZN ei ef in
 /-- 原坐标图上的实际逆像逐点保持。 -/
@@ -229,7 +229,7 @@ theorem rq_push_reflect_l {X Y U V t : M.Domain} {U' V' : N.Domain}
   · rintro ⟨ay,C,cu,pull⟩
     have av := (push (e A)).mpr ⟨(image_subset_iff_l e ei ef).mpr ay,e C,
       (rq_basis_image_mem_l e ei ef u ub).mp cu,rq_pull_image_l Z ZN e ei ef pull⟩
-    exact (rq_basis_image_mem_l e ei ef v vb).mpr av
+    balance [Iff.mpr, rq_basis_image_mem_l]
 
 include ei ef in
 /-- 在规范提升商里，沿原坐标逆像求出的序数仍是同一个地面序数。 -/

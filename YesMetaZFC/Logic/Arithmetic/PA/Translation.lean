@@ -191,7 +191,7 @@ theorem formula_rename_m {Γ Δ Θ Ξ : SortContext σ₀} (ρ : VariableRenamin
     @Eq (VariableSubstitution τ (context_m (s :: Γ)) (context_m (s :: Θ)) (context_m Ξ))
       (substitution_m (VariableSubstitution.liftBound s ρ))
       (VariableSubstitution.liftBound (σ := τ) Z2.sort_m.num (substitution_m ρ)) := by
-  apply variable_ext_m (Γ := s :: Γ)
+  refine_balance [variable_ext_m]
   intro t v
   rw [substitution_variable_m]
   cases v with

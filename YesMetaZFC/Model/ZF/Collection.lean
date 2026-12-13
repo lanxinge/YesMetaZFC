@@ -30,7 +30,7 @@ theorem rk_witnesses (em : EM) {b : SortContext ℒ} (φ : FirstOrder.Formula �
       | .there j => hpg j
     have read (y : V.{u}) : q.holds (· ≺ r) y ↔ rk_sat D φ ((ρ.pushBound x).pushBound y) := by
       apply rk_sat_congr (fun z => (cut z).symm)
-      apply env_push (x := y) (y := y) _ (V.eq_refl y)
+      refine_balance [env_push, (V.eq_refl y)]
       exact ⟨fun _ => V.eq_refl _, fun i => nomatch i⟩
     obtain_dep ⟨z, hz, hs⟩ := h x hx
     obtain_dep ⟨y, hy⟩ := rk_min_exists em (P := fun y => y ≺ r ∧ q.holds (· ≺ r) y)
@@ -103,11 +103,11 @@ theorem rk_formula_bind (D : V.{u} → Prop) {s n m} (φ : Project.Formula s n) 
         exact (rk_read_mem D (.bvar .here) _ (τ.pushBound x)).symm
       exact ⟨fun p x hx h => (same x 1).mp (p x hx ((same x 0).mpr h)),
         fun p x hx h => (same x 1).mpr (p x hx ((same x 0).mp h))⟩
-  | neg _ ih => exact not_congr (ih hc θ ht _ _ h)
+  | neg _ ih => balance [not_congr, ih]
   | conj _ _ ih ik => exact and_congr (ih hc.1 θ ht _ _ h) (ik hc.2 θ ht _ _ h)
-  | disj _ _ ih ik => exact or_congr (ih hc.1 θ ht _ _ h) (ik hc.2 θ ht _ _ h)
-  | imp _ _ ih ik => exact imp_congr (ih hc.1 θ ht _ _ h) (ik hc.2 θ ht _ _ h)
-  | iff _ _ ih ik => exact st_iff_congr (ih hc.1 θ ht _ _ h) (ik hc.2 θ ht _ _ h)
+  | disj _ _ ih ik => balance [or_congr, ih, hc.1, ik, hc.2]
+  | imp _ _ ih ik => balance [imp_congr, ih, hc.1, ik, hc.2]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, hc.1, ik, hc.2]
   | forallE φ ih | existsE φ ih =>
     have e x := ih hc (Term.liftSubstitution θ) (Term.liftSubstitution_closed θ ht)
       (ρ.pushBound x) (τ.pushBound x) (fun i =>

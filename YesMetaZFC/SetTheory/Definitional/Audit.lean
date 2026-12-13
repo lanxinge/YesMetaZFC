@@ -125,8 +125,7 @@ theorem expand_freeClosed {σ : AtomSignature.{u}} (definitions : Definitions σ
       change ((expand definitions (definitions.body symbol)).bind
             fun entry => Term.expand (arguments entry)).freeSupport = []
       rw [Pure.Formula.freeSupport_bind_of_closed]
-      · exact
-          expand_freeClosed definitions (definitions.body symbol) (definitions.bodyFreeClosed symbol)
+      · balance [expand_freeClosed, definitions.body, definitions.bodyFreeClosed]
       · intro entry
         simpa using hClosed entry
   | _, _, .neg formula, hClosed => by
@@ -192,7 +191,7 @@ theorem expand_lift {σ : AtomSignature.{u}} (definitions : Definitions σ) (the
   · intro hTheory
     refine ⟨Sentence.embed (σ := σ) candidate, ?_, ?_⟩
     · simpa [lift] using hTheory
-    · exact Sentence.expand_embed definitions candidate
+    · balance [Sentence.expand_embed]
 end Theory
 namespace Semantics
 /-- 旧核 substitution 环境与新核原子参数环境一致。 -/
@@ -227,7 +226,7 @@ theorem satisfies_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ)
       simp only [Definitional.Semantics.satisfies]
       have hAtom :=
         kernel.atom_iff symbol hExtensional (arguments.eval env) env.free
-      exact hAtom.trans (satisfies_expand kernel hExtensional (Definitional.Semantics.atomEnv env arguments) (kernel.definitions.body symbol))
+      balance [hAtom.trans, satisfies_expand, kernel.definitions.body]
   | _, _, env, .neg formula => by
       simpa [Definitional.Semantics.satisfies, Formula.expand,
         Pure.Formula.satisfies] using
@@ -285,7 +284,7 @@ theorem models_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ) (ℳ 
     refine ⟨hExtensional, ?_⟩
     intro candidate hCandidate
     rcases hCandidate with ⟨sentence, hSentence, rfl⟩
-    exact (satisfiesSentence_expand kernel ℳ hExtensional sentence).mp (hModels sentence hSentence)
+    balance [Iff.mp, satisfiesSentence_expand, hModels]
   · rintro ⟨hExtensional, hModels⟩
     refine ⟨hExtensional, ?_⟩
     intro sentence hSentence
@@ -300,10 +299,10 @@ theorem semanticallyEntails_expand {σ : AtomSignature.{u}} (kernel : Kernel.{u,
   constructor
   · intro hEntails ℳ hModels
     apply (Structure.satisfiesSentence_expand kernel ℳ hModels.1 target).mp
-    exact hEntails ℳ ((Structure.models_expand kernel ℳ theory).mpr hModels)
+    balance [hEntails, Iff.mpr, Structure.models_expand]
   · intro hEntails ℳ hModels
     apply (Structure.satisfiesSentence_expand kernel ℳ hModels.1 target).mpr
-    exact hEntails ℳ ((Structure.models_expand kernel ℳ theory).mp hModels)
+    balance [hEntails, Iff.mp, Structure.models_expand]
 /-- 在旧纯语言片段上，新核是旧核的双向保守扩张。 -/
 theorem conservative_on_pure_fragment {σ : AtomSignature.{u}} (kernel : Kernel.{u, v} σ) (theory : Pure.Theory) (target : Pure.Sentence) :
     Definitional.SemanticallyEntails kernel (Theory.lift kernel.definitions theory) (Sentence.embed (σ := σ) target) ↔

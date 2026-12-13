@@ -185,7 +185,7 @@ theorem val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
     intro v
     cases v with
     | bound i => exact Fin.cases wS (Fin.cases (sub s sIn) (fun i => sub _ (aD i))) i
-    | free _ => exact sub _ tD
+    | free _ => balance [sub]
   obtain_dep ⟨y,xy⟩ := total x hx
   obtain_dep ⟨w,wy⟩ := (read y.val).mp y.property
   obtain_dep ⟨S,wS,sS⟩ := wy.elim fun _ h => h.1.1

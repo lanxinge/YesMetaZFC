@@ -89,7 +89,7 @@ private theorem pr_pure_src_l (K : M.Models KP) {d} {p : Formula 1 d}
     refine forall_congr' (fun x => imp_congr Iff.rfl ?_)
     have eq : (ρ.push x).bound = Fin.cases x ρ.bound := pr_push_bound_l ρ x id
     rw [← eq]
-    exact hq A (ρ.push x)
+    balance [hq]
   | existsMem s p ih =>
     obtain ⟨hs, hp⟩ := (Formula.existsMem_freeClosed s _).mp hc
     obtain ⟨i, rfl⟩ := pr_term_bound_l s hs
@@ -99,7 +99,7 @@ private theorem pr_pure_src_l (K : M.Models KP) {d} {p : Formula 1 d}
     refine exists_congr (fun x => and_congr Iff.rfl ?_)
     have eq : (ρ.push x).bound = Fin.cases x ρ.bound := pr_push_bound_l ρ x id
     rw [← eq]
-    exact hq A (ρ.push x)
+    balance [hq]
 
 /-- 原有界谓词式在全部传递谓词结构上保留其真值。 -/
 theorem pr_delta_src_l (K : M.Models KP) {d} {p : Formula 1 d} (hp : Pr_delta_d p) (hc : p.FreeClosed) :
@@ -148,7 +148,7 @@ theorem pr_delta_src_l (K : M.Models KP) {d} {p : Formula 1 d} (hp : Pr_delta_d 
     · intro h x hx
       apply (hq hm tr (ρ.push x)).mp
       rw [pr_push_bound_l ρ x Subtype.val]
-      exact h x.val hx
+      balance [h]
     · intro h x hx
       let y : {x // M.mem x _} := ⟨x, tr _ (ρ.bound i).property x hx⟩
       have sat := (hq hm tr (ρ.push y)).mpr (h y hx)

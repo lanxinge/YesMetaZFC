@@ -74,7 +74,7 @@ theorem atom_accept (tag depth : Nat) (left right : Tree) (hTag : tag = 2 ∨ ta
         balance [term_accept depth]
       · have hPremise := List.mem_singleton.mp hPremise
         subst premise
-        exact term_accept depth right hRight)
+        balance [term_accept depth])
   simpa [atomRule, row, SchemaObjectGraph.node, Expr.eval] using h
 
 theorem unary_accept (tag depth : Nat) (binder : Bool) (body : Tree)
@@ -158,7 +158,7 @@ set_option autoImplicit false
 
 theorem term_reject (depth : Nat) (input : Tree) (h : SchemaTerm.check depth input = false) :
     Rejection rules (row 0 depth input) := by
-  apply Rejection.of_tagged heads_tagged 0 [depth, treeValue input]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead hGuards
   change rule ∈ [termRule] at hRule
   obtain rfl := List.mem_singleton.mp hRule
@@ -181,7 +181,7 @@ theorem atom_check (tag depth : Nat) (left right : Tree) (hTag : tag = 2 ∨ tag
     SchemaBody.check depth (.node tag [left, right]) =
       (SchemaTerm.check depth left && SchemaTerm.check depth right) := by
   rcases hTag with rfl | rfl | rfl
-  all_goals exact SchemaBody.binary_isSome _ _ _
+  all_goals balance [SchemaBody.binary_isSome]
 
 theorem unary_check (tag depth : Nat) (binder : Bool) (body : Tree)
     (hTag : (tag = 4 ∧ binder = false) ∨ (tag = 9 ∧ binder = true) ∨ (tag = 10 ∧ binder = true)) :
@@ -194,7 +194,7 @@ theorem binary_check (tag depth : Nat) (left right : Tree) (hTag : tag = 5 ∨ t
     SchemaBody.check depth (.node tag [left, right]) =
       (SchemaBody.check depth left && SchemaBody.check depth right) := by
   rcases hTag with rfl | rfl | rfl | rfl
-  all_goals exact SchemaBody.binary_isSome _ _ _
+  all_goals balance [SchemaBody.binary_isSome]
 
 private theorem reject_atom_matched (tag depth : Nat) (input : Tree) (values : Fin 3 → Nat)
     (hTag : tag = 2 ∨ tag = 3 ∨ tag = 11)
@@ -267,7 +267,7 @@ private theorem reject_binary_matched (tag depth : Nat) (input : Tree) (values :
 /-- 对任意原始树递归构造拒绝证书，畸形构造通过全部规则头的反演排除。 -/
 theorem check_reject (depth : Nat) (input : Tree) (hBad : SchemaBody.check depth input = false) :
     Rejection rules (row 1 depth input) := by
-  apply Rejection.of_tagged heads_tagged 1 [depth, treeValue input]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   have ih : ∀ childDepth child, sizeOf child < sizeOf input → SchemaBody.check childDepth child = false →
       Rejection rules (row 1 childDepth child) := by

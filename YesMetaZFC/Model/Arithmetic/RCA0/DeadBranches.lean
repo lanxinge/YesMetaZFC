@@ -167,8 +167,8 @@ theorem prefer_disjoint_m {T : Nat → Bool} (tree : parent_d T) (a : Nat) :
   have hl : 0 < child_l a false := by simp [child_l]; omega
   have hr : 0 < child_l a true := by simp [child_l]
   rcases Nat.le_total m n with h | h
-  · exact noL (level_down_m tree hl h yesL)
-  · exact noR (level_down_m tree hr h yesR)
+  · balance [noL, level_down_m]
+  · balance [noR, level_down_m]
 
 end YesMetaZFC.Model.Arithmetic.RCA0.DeadBranches
 end _merged_1_DeadBranches

@@ -124,13 +124,11 @@ theorem ce_end_extension_l {μ : M.Domain} (hDX : M.mem D X)
     obtain_dep ⟨βW,βD,evalβ⟩ := member eβ
     obtain_dep ⟨p,hpW,hpD,pair⟩ := ce_low_pair_l hZFC hω limit rank power low sw ew αW βW αD βD
     obtain_dep ⟨C,_,ep⟩ := fn.2.2 p ((cap p).mpr ⟨hpW,hpD⟩)
-    exact ⟨C,(range C).mpr ⟨p,ep⟩,ce_pair_stage_l hZFC hω regular above hH model sub elem
-      hDX αD βD hpD pair evalα evalβ (member ep).2.2⟩
+    exact ⟨C,(range C).mpr ⟨p,ep⟩,by balance [ce_pair_stage_l, (member ep).2.2]⟩
   obtain_dep ⟨a,B,sy,ey⟩ := mh_elementary_union_l I Z hω model.1 ⟨A₀,hA₀E⟩ union directed (by
     intro A ha
     obtain ⟨α,edge⟩ := (range A).mp ha
-    exact mh_eval_elementary_l hZFC hω regular above hH model sub elem hDX
-      (member edge).2.1 (member edge).2.2)
+    balance [mh_eval_elementary_l, (member edge).2.1, (member edge).2.2])
   have xy : M.MemberSubset X Y := fun x hx => (union x).mpr ⟨A₀,hA₀E,
     ((member eo).2.2.contains_l hZFC hω regular above hH model sub elem hDX hoD) x hx⟩
   -- 值域大小直接由定义域控制，不引入外部枚举或选择出的 Lean 数据。
@@ -151,8 +149,7 @@ theorem ce_end_extension_l {μ : M.Domain} (hDX : M.mem D X)
   · rintro ⟨hy,hyD⟩
     obtain_dep ⟨A,hAE,hyA⟩ := (union y).mp hy
     obtain ⟨α,edge⟩ := (range A).mp hAE
-    exact ⟨ce_eval_low_l hZFC hω regular above hH model sub elem limit rank power low sw ew
-      hDX contain (member edge).1 (member edge).2.1 (member edge).2.2 y hyA hyD,hyD⟩
+    exact ⟨by balance [ce_eval_low_l, (member edge).1, (member edge).2.1, (member edge).2.2] ,hyD⟩
   · rintro ⟨hyW,hyD⟩
     obtain_dep ⟨A,_,edge⟩ := fn.2.2 y ((cap y).mpr ⟨hyW,hyD⟩)
     exact ⟨(union y).mpr ⟨A,(range A).mpr ⟨y,edge⟩,

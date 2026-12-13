@@ -120,7 +120,7 @@ theorem dj_iterable_iff_l (Z : M.Models ZF) {D X U : M.Domain} (stage : Dj_stage
   · rintro h ⟨α, L, Q, G, K, V, p, fail⟩
     obtain_dep ⟨β, ob, hs⟩ := KP.ordinal_successor_l k p.diagram.order.ordinal
     obtain_dep ⟨l, q, g, a, u, longer⟩ := h β ob
-    exact p.stop_l Z fail hs.predecessor_mem ((dj_history0_iff_l k).mp longer)
+    balance [p.stop_l, Iff.mp, dj_history0_iff_l, hs.predecessor_mem]
   · intro h α oα
     rcases dj_history_recursion_l Z oα stage with ⟨L, Q, G, K, V, p⟩ | ⟨β, L, Q, G, K, V, _, p, fail⟩
     · exact ⟨L, Q, G, K, V, (dj_history0_iff_l k).mpr p⟩

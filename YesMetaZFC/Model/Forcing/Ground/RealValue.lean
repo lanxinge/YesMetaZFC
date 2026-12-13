@@ -76,7 +76,7 @@ theorem real_values_background_l
       obtain ⟨d₀,_,rfl⟩ := (full ω d).mp ((graph a₀.val d).mp h).2.1
       exact ⟨a₀,d₀,rfl,rfl,(edges a₀ d₀).mp h⟩
     · rintro ⟨a₀,d₀,rfl,rfl,h⟩
-      exact (edges a₀ d₀).mpr h
+      balance [Iff.mpr, edges]
   have rows a (ha : M.mem a ω.val) : ∃ d, M.mem d ω.val ∧ Entry_d M a d x := by
     obtain ⟨a₀,ha₀,rfl⟩ := (full ω a).mp ha
     obtain_dep ⟨d,hd,ad⟩ := fy.2.2 (j a₀) ((image_member_l j ji jfull).mpr ha₀)
@@ -91,8 +91,7 @@ theorem real_values_background_l
     have eq : a₁ = a₀ := Subtype.ext (ea'.trans ea.symm)
     subst a₁
     exact ed.symm.trans ((congrArg Subtype.val (ji (fy.1.2 (j a₀) (j d₀) (j f₀) old new))).trans ef)
-  exact ⟨x,fn0_of_function_l (ZF.modelsKP hM) fx,
-    (fn_bg_read_l I hM.1 source trans native.1 B T B ω ω H x).mpr
-      (fn_code_of_value_l native O g Subtype.val j ground real read),read⟩
+  exact ⟨x,by balance [fn0_of_function_l] ,
+    by balance [Iff.mpr, fn_bg_read_l, hM.1, native.1, fn_code_of_value_l] ,read⟩
 
 end YesMetaZFC.Model.Forcing.Internal

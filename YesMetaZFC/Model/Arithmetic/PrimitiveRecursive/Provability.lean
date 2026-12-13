@@ -19,7 +19,7 @@ theorem total_m (c : code_m) (s : Term signature_m [] Δ .num) :
   apply Completeness.derives_m
   intro ℳ hℳ η
   simp only [Formula.satisfies, graph_sat_m, Term.eval_weakenBound]
-  exact PrimitiveRecursive.total_m hℳ c (s.eval η)
+  balance [PrimitiveRecursive.total_m]
 
 theorem unique_m (c : code_m) (s t v : Term signature_m [] Δ .num) :
     Derives T Γ (.imp (graph_m c s t) (.imp (graph_m c s v) (.equal t v))) := by
@@ -37,7 +37,7 @@ theorem numeral_m (c : code_m) (n : Nat) (t : Term signature_m [] Δ .num) :
   apply Completeness.derives_m
   intro ℳ hℳ η
   simp only [Formula.satisfies, graph_sat_m, Numeral.eval_m]
-  balance [numeral_iff_m, t.eval]
+  balance [numeral_iff_m]
 
 theorem evaluates_m (c : code_m) (n : Nat) :
     Derives T Γ (graph_m c (Logic.Arithmetic.numeral_m n) (Logic.Arithmetic.numeral_m (eval_l c n))) := by
@@ -45,7 +45,7 @@ theorem evaluates_m (c : code_m) (n : Nat) :
   apply Completeness.derives_m
   intro ℳ hℳ η
   simp only [graph_sat_m, Numeral.eval_m]
-  exact PrimitiveRecursive.numeral_m hℳ c n
+  balance [PrimitiveRecursive.numeral_m]
 
 theorem rejects_m (c : code_m) (n k : Nat) (h : eval_l c n ≠ k) :
     Derives T Γ (.neg (graph_m c (Logic.Arithmetic.numeral_m n) (Logic.Arithmetic.numeral_m k))) := by

@@ -68,12 +68,12 @@ theorem rk_domain_succ (em : EM) {a : V.{u}} (ha : rk_domain a) : rk_domain (V.s
   rcases em (V.succ a ≼ r) with hs | hn
   · apply rk_good_congr hs hr
     exact fun _ => ⟨a, ⟨.inr ⟨⟩, rk_refl _⟩, fun _ ht => .inl (below_succ ht)⟩
-  · exact ha r (below_succ (rk_not_le em hn))
+  · balance [ha, below_succ, rk_not_le]
 
 /-- 量词域含有实际的 ω 树及其每个有限序数。 -/
 theorem rk_domain_omega (em : EM) : rk_domain V.omega.{u} := by
   have finite (n : Nat) : rk_domain (V.nat.{u} n) := by
-    induction n with | zero => exact rk_domain_empty | succ n ih => exact rk_domain_succ em ih
+    induction n with | zero => exact rk_domain_empty | succ n ih => balance [rk_domain_succ]
   intro r hr
   rcases em (V.omega ≼ r) with hs | hn
   · apply rk_good_congr hs hr

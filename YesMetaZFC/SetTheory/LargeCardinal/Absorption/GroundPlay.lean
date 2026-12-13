@@ -160,7 +160,7 @@ theorem Ag_game_d.prescribed_play_l {ω X Q T D P A F R H x e τ : M.Domain}
           ⟨fun _ => ⟨y,q,hy,(filter.proper q qH).1,pair,hit⟩,fun no => (no ⟨k,hk,add⟩).elim⟩
         refine_pack ⟨a,t,(game.legal t).mpr ⟨(game.space t).mpr ⟨m,hm,ft⟩,legal⟩,end',?_,
           fun no => (no ((turns n).mpr ⟨hn,k,hk,add⟩)).elim⟩
-        apply match'.append_l hZF fs end'
+        refine_balance [match'.append_l]
         intro l y' q' hl add' pair'
         have eq := dg_twice_inj_l hZF hw hl hk add' add
         subst l
@@ -175,7 +175,7 @@ theorem Ag_game_d.prescribed_play_l {ω X Q T D P A F R H x e τ : M.Domain}
         obtain_dep ⟨t,ht,end'⟩ := second.legal s a sa
         exact_pack ⟨a,t,ht,end',match'.append_l hZF fs end' (fun k _ _ hk add _ => (even ⟨k,hk,add⟩).elim),fun _ => sa⟩
     obtain_dep ⟨a,t,ht,end',matched,sa⟩ := move
-    exact ⟨t,(read t).mpr ⟨ht,matched,follows.extend_l hZF hw hn fs end' sa⟩,a,end'⟩
+    exact ⟨t,(read t).mpr ⟨ht,matched,by balance [follows.extend_l hZF]⟩,a,end'⟩
   obtain_dep ⟨z,empty,_⟩ := hw.1.1
   have root : M.mem z U := (read z).mpr ⟨game.root_l hZF hw empty,
     fun _ _ _ _ _ _ _ na _ => na.elim fun p hp => (empty p hp.2).elim,
@@ -185,7 +185,7 @@ theorem Ag_game_d.prescribed_play_l {ω X Q T D P A F R H x e τ : M.Domain}
       M.IsRestrictionOf I s f n ∧ M.mem s U := by
     obtain_dep ⟨s,fs,cut,_⟩ := ds_prefix_l I hZF hw ff hn
     exact ⟨s,fs,cut,branch s ((game.space s).mpr ⟨n,hn,fs⟩) ((ds_restrict_iff_l I fs ff.1).mp cut)⟩
-  refine ⟨f,fn0_of_function_l (ZF.modelsKP hZF) ff,
+  refine ⟨f,by balance [fn0_of_function_l] ,
     fun s hs sub => ((read s).mp (branch s hs sub)).1,?_,?_⟩
   · intro n hn odd s cut a na
     obtain_dep ⟨m,succ,hm⟩ := hw.1.2 n hn
@@ -312,8 +312,8 @@ theorem Ag_system_d.ground_play_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (dc
       exact ⟨q,qy.symm ▸ hy,qy⟩
     · rintro ⟨q,hq,rfl⟩
       exact hq
-  have filter : Gset_d p.Q.val p.T.val p.Q.val s.E.val H :=
-    image_gset_l native hZF.1 Subtype.val inj full generic values
+  have filter : Gset_d p.Q.val p.T.val p.Q.val s.E.val H := by
+    balance [image_gset_l, hZF.1, Subtype.val]
   have hits : ∀ E, M.mem E s.E.val → ∀ r, M.mem r H →
       ∃ t, M.mem t H ∧ M.mem t E ∧ Entry_d M t r p.T.val := by
     intro E hE r rh
@@ -322,9 +322,9 @@ theorem Ag_system_d.ground_play_l {Ω c X R : M.Domain} (hΩ : M.IsOmega Ω) (dc
     obtain_dep ⟨b,bH,bD,ba⟩ := generic.meets_below_l native p.small_order rh
       (fun q hq => (s.source.dense D hD).2 q hq.1 hq.2.1)
     exact ⟨b.val,bH,(image_member_l Subtype.val inj full).mpr bD,
-      (image_entry_iff_l Subtype.val inj full (KP.exists_pair (ZF.modelsKP native)) hZF.1 b a p.T).mp ba⟩
+      by balance [Iff.mp, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, hZF.1, p.T]⟩
   have game : Ag_game_d hZF Ω A.val p.Q.val p.T.val s.E.val s.B.val s.A.val s.F₀.val s.R₀.val := by
     simpa only [eq] using! game
-  exact game.cofinal_play_l hZF hΩ dc order filter hits fx (fn0_of_function_l (ZF.modelsKP hZF) fe) onto second
+  balance [game.cofinal_play_l, fn0_of_function_l, ZF.modelsKP]
 
 end YesMetaZFC.SetTheory.LargeCardinal

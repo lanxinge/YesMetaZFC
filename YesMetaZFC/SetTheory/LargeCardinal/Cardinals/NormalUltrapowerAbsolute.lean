@@ -60,11 +60,11 @@ theorem nu_power_pure_truth_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
       | bound j => exact (nu_rank_copy_member_l hZFC hU hω hωκ hκ hn complete rank
           ((power (ρ.bound j).val).mp (ρ.bound j).property) (images i) (images j)).symm
   case atom s h ts => exact (Nat.not_lt_zero _ h).elim
-  case neg φ ih => exact not_congr (ih hφ ρ η images)
+  case neg φ ih => balance [not_congr, ih]
   case conj φ ψ ih jh => exact and_congr (ih hφ.1 ρ η images) (jh hφ.2 ρ η images)
-  case disj φ ψ ih jh => exact or_congr (ih hφ.1 ρ η images) (jh hφ.2 ρ η images)
-  case imp φ ψ ih jh => exact imp_congr (ih hφ.1 ρ η images) (jh hφ.2 ρ η images)
-  case iff φ ψ ih jh => exact iff_congr (ih hφ.1 ρ η images) (jh hφ.2 ρ η images)
+  case disj φ ψ ih jh => balance [or_congr, ih, hφ.1, jh, hφ.2]
+  case imp φ ψ ih jh => balance [imp_congr, ih, hφ.1, jh, hφ.2]
+  case iff φ ψ ih jh => balance [iff_congr, ih, hφ.1, jh, hφ.2]
   case existsE φ ih =>
     constructor
     · rintro ⟨x, hx⟩
@@ -77,10 +77,10 @@ theorem nu_power_pure_truth_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     constructor
     · intro all q
       obtain_dep ⟨x, hx, xq⟩ := nu_power_backward_l hZFC hU power copy target q.property
-      exact (ih hφ (ρ.push ⟨x, hx⟩) (η.push q) (Fin.cases xq images)).mp (all ⟨x, hx⟩)
+      balance [Iff.mp, ih, η.push, Fin.cases, (all ⟨x, hx⟩)]
     · intro all x
       obtain_dep ⟨q, hq, xq⟩ := nu_power_forward_l hZFC hU hω hωκ hκ hn complete normal rank power copy target x.property
-      exact (ih hφ (ρ.push x) (η.push ⟨q, hq⟩) (Fin.cases xq images)).mpr (all ⟨q, hq⟩)
+      balance [Iff.mpr, ih, η.push, Fin.cases, (all ⟨q, hq⟩)]
 
 theorem nu_power_truth_l {n : Nat} (φ : Formula 1 n) (hφ : φ.FreeClosed)
     (ρ : Env (rt_model_l P ⟨⟨V, (power V).mpr (fun _ h => h)⟩⟩) n) (η : Env (rt_model_l Q ⟨⟨B, (target B).mpr (fun _ h => h)⟩⟩) n)

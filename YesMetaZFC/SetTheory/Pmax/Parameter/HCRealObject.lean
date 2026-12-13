@@ -56,7 +56,7 @@ theorem Kc_iso_d.cover_kp_l (kp : M.Models KP) {ω z f g b D T F x : M.Domain}
     (fun a ha i j hi hj => by
       have ia := (sat a i).mp hi
       have ja := (sat a j).mp hj
-      exact h.2.2.2.2.2.2.1 i (h.fn_l.bound_l ia).1 j (h.fn_l.bound_l ja).1 a ha ia ja)
+      balance [h.2.2.2.2.2.2.1, (h.fn_l.bound_l ia).1, (h.fn_l.bound_l ja).1])
     (fun a _ i hi => h.1 i (h.fn_l.bound_l ((sat a i).mp hi)).1)
   refine ⟨e,h.2.2.2.1,(h.fn_l.bound_l h.root_l).2,ef,fun a _ c _ i _ ai ci => ?_⟩
   exact (fn0_function_l kp h.fn_l).1.2 i a c
@@ -143,7 +143,7 @@ theorem kc_root_index_l {ω z T h x : M.Domain} (zw : M.mem z ω) (cover : Kc_co
       obtain_dep ⟨l,_,al,lk⟩ := (sat a k).mp hk
       have eq : j = l := fn.1.2 a j l aj al
       subst l
-      exact kc_swap_unique_l ji lk)
+      balance [kc_swap_unique_l])
     (fun a i _ h => by
       obtain_dep ⟨j,jw,_,⟨_,rfl⟩ | ⟨_,rfl⟩ | ⟨_,_,rfl⟩⟩ := (sat a i).mp h
       · exact zw
@@ -155,7 +155,7 @@ theorem kc_root_index_l {ω z T h x : M.Domain} (zw : M.mem z ω) (cover : Kc_co
     obtain_dep ⟨k,kw,ck,ki⟩ := (sat c i).mp ((edge c i).mp ci).2
     have eq := kc_swap_unique_l (kc_swap_symm_l ji) (kc_swap_symm_l ki)
     subst k
-    exact cover.2.2.2 a (ef.input_mem_of_pairMember ai) c (ef.input_mem_of_pairMember ci) j jw aj ck
+    balance [cover.2.2.2, ef.input_mem_of_pairMember]
   obtain_dep ⟨D,range⟩ := ZF.exists_range_of_setFunction Z I ef.1 ef.2.1
   have sub : M.MemberSubset D ω := fun i hi => ((range i).mp hi).elim fun a ai => ef.output_mem_of_pairMember ai
   have bij : M.IsSetBijectionFromTo I e T D := by
@@ -186,8 +186,8 @@ theorem kc_object_encode_l {ω z f g T h x : M.Domain} (hw : M.IsOmega ω) (zw :
     constructor
     · intro ij
       obtain_dep ⟨a',c',ia',jc',ac⟩ := (sat i j).mp ((read i j).mp ij).2.2
-      have ea : a' = a := bij.1.1.1.2 i a' a ia' ia
-      have ec : c' = c := bij.1.1.1.2 j c' c jc' jc
+      have ea : a' = a := by balance [bij.1.1.1.2]
+      have ec : c' = c := by balance [bij.1.1.1.2]
       exact ea ▸ ec ▸ ac
     · intro ac
       exact (read i j).mpr ⟨bij.1.1.input_mem_of_pairMember ia,bij.1.1.input_mem_of_pairMember jc,

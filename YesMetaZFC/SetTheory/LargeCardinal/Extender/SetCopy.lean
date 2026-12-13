@@ -72,7 +72,7 @@ theorem ep_set_support_l
   have normal := (loc.normal_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF owner source agree.subset_l
   have normal' := (loc'.normal_l hZF (owner'.read_source_l hZF) owner'.code).transfer_l hZF owner' ambient agree'.subset_l
   have inside := ambient.transitive Y (hj₁.1.1.input_mem_of_pairMember hY)
-  have small_agree : Ea_agree_d ω κ' Z Y := fun n D B hn hd sub => ⟨cover n D B hn hd sub,inside B⟩
+  have small_agree : Ea_agree_d ω κ' Z Y := fun n D B hn hd sub => ⟨by balance [cover] ,inside B⟩
   have fs := family'.transfer_l small_agree
   have pull E x y (hEx : Rd_entry_d E x g) (hEy : Rd_entry_d E y t) : Rd_entry_d x y k := by
     obtain_dep ⟨x',hEx',hx'y⟩ := (conjugate.2 E y).mp hEy
@@ -196,7 +196,7 @@ theorem ep_set_factor_l
       (∀ x x' E y, Rd_entry_d x x' π → Rd_entry_d x E i → Rd_entry_d x' y j₁ → Rd_entry_d E y k) ∧
       It_comp_d τ v k := by
   have inside := ambient.transitive Y (hj₁.1.1.input_mem_of_pairMember hY)
-  have agree : Ea_agree_d ω κ' Z Y := fun n D B hn hd sub => ⟨cover n D B hn hd sub,inside B⟩
+  have agree : Ea_agree_d ω κ' Z Y := fun n D B hn hd sub => ⟨by balance [cover] ,inside B⟩
   have fs := family'.transfer_l agree
   have cs := coherent'.transfer_l hZF agree
   obtain_dep ⟨J₂,O₂,U₂,A₂,p₂,T₂,V₂,q₂,e₂,C₂,W₂,system₂,limit₂,model₂,_⟩ := ep_ultrapower_l hZF small fs cs

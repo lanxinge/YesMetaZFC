@@ -41,7 +41,7 @@ theorem dj_copy_check_iff_l (Z : M.Models ZF)
   have trans {i d Y B S} (id' : Rd_entry_d i d Q) (sy : Spred_d I d Y B S) : M.TransitiveSet Y := by
     obtain_dep ⟨_,_,_,_,st,_⟩ := t.measured_l id' sy.1
     obtain_dep ⟨_,_,hy⟩ := st.level
-    exact ja_value_trans_l Kp hy
+    balance [ja_value_trans_l]
   refine ⟨fun ⟨fn,dom,st,sq,ct⟩ => ⟨fn,dom,?_,sq,ct⟩,fun h => ⟨h.function,h.domain,?_,h.square,h.critical⟩⟩
   · intro i f c X A R d Y B S ij ic id' sx sy
     exact ((ra_fin_map_iff_l k).mp (st i f c X A R d Y B S ij ic id' sx sy)).s0_l Z (level ic sx) (trans id' sy) sx sy
@@ -93,7 +93,7 @@ theorem Dj_copy_limit_d.same_l (k : M.Models KP) {i G₀ G J J' f g : M.Domain}
   obtain rfl := s₀.unique_l k t₀
   obtain rfl := s₁.unique_l k t₁
   subst C'
-  exact sm.unique_l k tm
+  balance [sm.unique_l]
 
 theorem Dj_copy_step_d.unique_l (Z : M.Models ZF)
     {D₀ X₀ V₀ D X V α L₀ Q₀ G₀ K₀ U₀ L Q G K U i j f g g' : M.Domain}
@@ -118,6 +118,6 @@ theorem Dj_copy_step_d.unique_l (Z : M.Models ZF)
   obtain ⟨rfl,rfl,rfl⟩ := stage t py qy
   obtain rfl := model s.diagram.model_function ic' jc' mx nx
   obtain rfl := model t.diagram.model_function id' jd' my ny
-  exact pc.unique_l Z qc
+  balance [pc.unique_l]
 
 end YesMetaZFC.SetTheory.InnerModel

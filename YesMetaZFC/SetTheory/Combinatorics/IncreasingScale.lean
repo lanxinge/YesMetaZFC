@@ -90,7 +90,7 @@ theorem ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
     obtain ⟨R,rr,r⟩ := read j q jq
     have pq := r.2.2.2 j p (fun i => ⟨fun ij => (ff.2.2 i (kc.transitive j jk i ij)).imp
       fun f hf => (rr.2 i f).mpr ⟨ij,hf.2⟩,fun ⟨f,hf⟩ => ((rr.2 i f).mp hf).1⟩) (back p j pj)
-    exact ev_le_trans_l I kp hw ((hN q).mp qn) ((hN g).mp gn) pq qg
+    balance [ev_le_trans_l, Iff.mp, hN]
 
 private set_predicate Ev_later_index_d / ev_later_index_m (i j) in M := ⟪i ∈ j⟫
 

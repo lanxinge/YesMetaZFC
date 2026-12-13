@@ -283,13 +283,13 @@ theorem Tg_raw_iteration_run_d.limit_values_l
     {B d N W P : M.Domain} (branch : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 66) H (U 0) x)
     (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B (U 1) (U 2) d N W P) (b : Fin 46) :
     ∃ F, Fn0_d ω N F ∧ ∀ i x, Rd_entry_d i x F ↔ Tg_limit_value_d (7 : Fin 66) (Fin.natAdd 20 b) H P i x := by
-  apply cone.record_values_l hZF (7 : Fin 66) (Fin.natAdd 20 b) h.recursion.1
+  refine_balance [cone.record_values_l, h.recursion.1]
   · intro i s hs
     obtain_dep ⟨v,code,_⟩ := (h.rows i s hs).1
     exact ⟨v,code⟩
   · intro i s v hs code
     have state := h.read_l hZF v hs code
-    exact_pack ⟨v 15,v 0,v 1,h.node_l hZF u v hs code,state.model,
+    exact_pack ⟨v 15,v 0,v 1,by balance [h.node_l] ,state.model,
       state.request.values.elim (fun bounds _ => bounds b.succ),
       (branch _).mpr ⟨v,i,s,hs,code,u.tree.diagram.order.refl _ state.finite⟩⟩
 
@@ -457,7 +457,7 @@ theorem Tg_raw_iteration_run_d.even_illfounded_l
   obtain_dep ⟨D,df,ds⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l hZF α
-  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i k a b succ ha hb
   obtain_dep ⟨_,x,hx,xa⟩ := (ds i a).mp ha
   obtain_dep ⟨_,y,hy,yb⟩ := (ds k b).mp hb
@@ -774,7 +774,7 @@ theorem Tg_raw_iteration_run_d.archive_sequence_l
     equations := ?_ }⟩
   · intro i r v hr code
     obtain_dep ⟨_,_,_,trace⟩ := read i r v hr code
-    exact data trace
+    balance [data]
   · intro i j r s v w succ hr hs code pack
     have grow := growth i j r s v w succ hr hs code pack
     exact ⟨grow.2.1,grow.2.2.1⟩

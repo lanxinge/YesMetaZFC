@@ -57,7 +57,7 @@ theorem check_eq_true_iff (localCheck : Nat → Bool) (rules : List Rule) (rank 
       rw [hHead]
       exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
     simp only [dite_eq_left hRank]
-    exact hPremises premise hPremise
+    balance [hPremises]
 
 noncomputable def step (rules : List Rule) (localCondition : FormulaTemplate.Unary) : FormulaTemplate.Binary where
   body := (ObjectHorn.step rules).body ∧ₘ
@@ -116,7 +116,7 @@ theorem accepted_rows (localCheck : Nat → Bool) (rules : List Rule) (rank : Na
     have smaller : rank (premise.eval values) < rank root := by
       rw [hHead]
       exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-    balance [accepted_rows, premise.eval, hPremises]
+    balance [accepted_rows, hPremises]
   have gather : ∀ premises : List (Expr rule.arity),
       (∀ premise, premise ∈ premises → ∃ rows,
         premise.eval values ∈ rows ∧ ClosedRows rules rows ∧
@@ -142,7 +142,7 @@ theorem accepted_rows (localCheck : Nat → Bool) (rules : List Rule) (rank : Na
       · intro part hPart
         rcases List.mem_cons.mp hPart with rfl | hPart
         · exact hClosedHead
-        · exact hTail part hPart
+        · balance [hTail]
       · intro p hp
         rcases List.mem_cons.mp hp with rfl | hp
         · exact List.mem_flatten.mpr ⟨head, List.mem_cons_self, hHead⟩
@@ -184,7 +184,7 @@ theorem check_sound (localCheck : Nat → Bool) (rules : List Rule) (rank : Nat 
   have smaller : rank (premise.eval values) < rank root := by
     rw [hHead]
     exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-  balance [check_sound, premise.eval, hPremises]
+  balance [check_sound, hPremises]
 termination_by rank root
 decreasing_by assumption
 
@@ -211,7 +211,7 @@ theorem positive {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGrap
       intro premise hPremise
       exact ObjectFiniteSet.member_intro S (List.mem_map.mpr
         ⟨premise.eval values, hPremises premise hPremise, rfl⟩)
-    · exact localTest.positive n (hLocal n hn)
+    · balance [localTest.positive, hLocal]
 
 /-- 负向递归直接排除任意对象轨迹中的该行，允许轨迹含非标准对象。 -/
 theorem not_member {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
@@ -244,9 +244,9 @@ theorem not_member {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSuppor
         cases hTrue
       obtain ⟨premise, hPremise, hFalse⟩ := hExists
       exact ⟨premise, hPremise,
-        not_member C A localTest rules rank descending (premise.eval values) hFalse trace hClosed⟩
-    exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.conj_elim_left hStep)
-      (FirstOrder.Derives.context_weaken_cons hHornNeg)
+        by balance [not_member]⟩
+    balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.conj_elim_left,
+      FirstOrder.Derives.context_weaken_cons]
   · have hNegative := localTest.negative root (Bool.eq_false_iff.mpr hLocal)
     have hNegative' : Derives T Γ (¬ₘ localTest.condition (numₘ(root) : SetOpenTerm free)) := by
       have hOpen := FirstOrder.Derives.free_substitution
@@ -254,8 +254,8 @@ theorem not_member {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSuppor
       apply FirstOrder.Derives.context_weaken (Γ := []) (by simp)
       simpa [Formula.substituteFree, Formula.substitute, Substitution.free_map, Context.substituteFree,
         Formula.substituteMapped, Term.substituteMapped, Arguments.substituteMapped] using hOpen
-    exact FirstOrder.Derives.neg_elim (FirstOrder.Derives.conj_elim_right hStep)
-      (FirstOrder.Derives.context_weaken_cons hNegative')
+    balance [FirstOrder.Derives.neg_elim, FirstOrder.Derives.conj_elim_right,
+      FirstOrder.Derives.context_weaken_cons]
 termination_by rank root
 decreasing_by
   rw [hHead]

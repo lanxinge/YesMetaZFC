@@ -29,7 +29,7 @@ theorem td_issued_real_l (ρ : Env M 47) (issued : Formula.satisfies ρ td_issue
   have fn : Fn0_d (ρ.bound 19) (ρ.bound 6) x := digits.1
   refine ⟨x,fn,fun i y iy => ?_⟩
   have event : Tg_event_d I (ρ.bound 4) i (ρ.bound 3) h y := (digits.2 i y (fn.bound_l iy).1).mp iy
-  exact event.end_l ending
+  balance [event.end_l]
 
 theorem td_issued_real_unique_l (ρ : Env M 47) (issued : Formula.satisfies ρ td_issued0_m)
     {i x y : M.Domain} (left : Tg_event_d I (ρ.bound 4) i (ρ.bound 3) (ρ.bound 20) x)
@@ -42,8 +42,8 @@ theorem td_issued_real_unique_l (ρ : Env M 47) (issued : Formula.satisfies ρ t
   obtain_dep ⟨b,hb,bv⟩ := right
   have eq := clock i (ρ.bound 3) a b ha hb
   subst b
-  exact data.history.2.2 a (data.history.bound_l ax).1 x (data.history.bound_l ax).2
-    y (data.history.bound_l bv).2 ax bv
+  balance [data.history.2.2, (data.history.bound_l ax).1, (data.history.bound_l ax).2,
+    (data.history.bound_l bv).2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -43,6 +43,6 @@ theorem node_head_injective (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   exact PureSourceCodingInversion.node_injective h𝒩 hf (by
     intro value hValue
     obtain ⟨expr, _, rfl⟩ := List.mem_map.mp hValue
-    exact PureSourceHorn.expr_natural h𝒩 hv expr) he
+    balance [PureSourceHorn.expr_natural]) he
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceHornConstruction

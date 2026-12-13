@@ -123,7 +123,7 @@ theorem pack_bits_m (P : Nat → Prop) (n : Nat) :
         exact Nat.lt_add_of_pos_right (Nat.pow_pos (by decide))
       refine ⟨a, Nat.lt_trans ha e, fun i hi => ?_⟩
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with lt | rfl
-      · exact hs i lt
+      · balance [hs]
       · simp [f, pn]
 
 /-- 任意带参数算术公式的所有标准真值，由同一个模型数的标准位记录。 -/

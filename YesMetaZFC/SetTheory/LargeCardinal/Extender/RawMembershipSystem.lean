@@ -102,7 +102,7 @@ theorem er_arrow_mem_l {ω c X R κ L z w Y m n q a b : M.Domain}
     fun f g pull => pull.graph_l hZF.1 ds es ft ts⟩
   · rintro ⟨D', E', t', f, g, hc, ff, hf, hg, comp⟩
     obtain ⟨rfl, rfl, rfl⟩ := hc.unique_l hZF numbers ext ⟨κ, hκ⟩ ⟨L, hL⟩ (fs.transitive L hL) inj coord
-    exact_pack ⟨m, n, q, f, g, hm, hn, fq, fb, factor, hf, hg, ep_pull_of_comp_l ds es ft ff ts comp⟩
+    exact_pack ⟨m, n, q, f, g, hm, hn, fq, fb, factor, hf, hg, by balance [ep_pull_of_comp_l]⟩
   · rintro ⟨m', n', q', f, g, _, _, fq', fb', factor', hf, hg, pull⟩
     have eq := factor'.1.domain_eq_l hZF.1 factor.1
     subst m'
@@ -182,7 +182,7 @@ theorem Er_graph_d.mem_system_l
       intro j hj
       obtain_dep ⟨x,hx,jx⟩ := fa.2.1 j hj
       exact ⟨x,jx,(rf_val_mem_l I hZF.1 fs.transitive mx fb.1).mp
-        ((ga j j x ((zs j j).mpr ⟨parent.omega.transitive (ZF.modelsKP hZF) n hn j hj,rfl⟩)).mp jx)⟩
+        ((ga j j x ((zs j j).mpr ⟨by balance [parent.omega.transitive, ZF.modelsKP] ,rfl⟩)).mp jx)⟩
     subst b
     obtain_dep ⟨hd,space⟩ := (er_space_mem_l I hZF.1 fs mx hκ hn).mp space
     have eq : D = d := hZF.1.eq_of_same_members D d (fun x => (carrier x).trans
@@ -212,7 +212,7 @@ theorem Er_graph_d.mem_system_l
       have hBX := fs.transitive U hU B hB
       constructor
       · intro hx
-        exact ⟨bound au fa space B hB x hx,x,(ids x x).mpr ⟨bound au fa space B hB x hx,rfl⟩,
+        exact ⟨by balance [bound] ,x,(ids x x).mpr ⟨by balance [bound] ,rfl⟩,
           (mx.2 x B).mpr ⟨fs.transitive B hBX x hx,hBX,hx⟩⟩
       · rintro ⟨_,y,xy,yB⟩
         exact ((ids x y).mp xy).2 ▸ ((mx.2 y B).mp yB).2.2
@@ -333,9 +333,9 @@ theorem Ep_graph_d.raw_l {ω c X R d Y S κ K L F w z Γ k J O Z A p T V : M.Dom
       have actual := edge
       obtain_dep ⟨m, n, q, _, _, hm, hn, fq, fb, factor, _⟩ := actual
       have hab := (h.order_spec a b).mpr ⟨ha, hb, q, m, n, hm, hn, fq, fb, factor⟩
-      exact_pack ⟨hu, hv, a, b, B, C, pu, pv, hab, (arrow a b hab B C).mpr edge⟩
+      exact_pack ⟨hu, hv, a, b, B, C, pu, pv, hab, by balance [Iff.mpr, arrow]⟩
     · rintro ⟨hu, hv, a, b, B, C, pu, pv, hab, edge⟩
-      exact (h.arrows u v).mpr ⟨hu, hv, a, b, B, C, pu, pv, (arrow a b hab B C).mp edge⟩
+      exact (h.arrows u v).mpr ⟨hu, hv, a, b, B, C, pu, pv, by balance [Iff.mp, arrow]⟩
   · intro a b hab
     obtain_dep ⟨ha, hb, q, m, n, hm, hn, fq, fb, factor⟩ := (h.order_spec a b).mp hab
     obtain_dep ⟨_, _, _, inj⟩ := (h.indices b).mp hb

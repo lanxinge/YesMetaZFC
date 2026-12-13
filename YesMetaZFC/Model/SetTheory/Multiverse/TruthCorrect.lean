@@ -49,7 +49,7 @@ theorem assign_exists_l (Z : H.Models ZF) {ω : H.Domain} (hw : H.IsOmega ω)
     intro t i
     cases i with
     | here => exact more .here
-    | there j => exact more (.there j)
+    | there j => balance [more]
 
 private theorem var_slot_l (Z : H.Models ZF) {v g} (D : Decode_d I g v) (j i : Nat) (f b x : H.Domain) :
     Var_d I g f b (v (FirstOrder.NatPairing.pair j i)) x ↔
@@ -135,7 +135,7 @@ private theorem tracks_step_l (Z : H.Models ZF) (D : Decode_d I g v)
           (v (GhSyntax.right (enc φ))) A B b ↔ φ.satisfies ⟨a, p⟩)) :
     Tracks_d (g := g) (v := v) (E := E) (f := f) p φ := by
   obtain_dep ⟨A, B, good⟩ := child
-  refine ⟨row_exists_l Z D tag hk good, fun S hs b hb a ab => ?_⟩
+  refine ⟨by balance [row_exists_l] , fun S hs b hb a ab => ?_⟩
   obtain_dep ⟨A, B, child, eq⟩ := (row_step_l Z D tag hk).mp hs
   exact (eq b hb).trans (read A B child b hb a ab)
 
@@ -251,10 +251,10 @@ theorem formula_rows_l (Z : H.Models ZF) (D : Decode_d I g v) (hw : H.IsOmega ω
     · intro h x
       obtain_dep ⟨c, fc, hc⟩ := cons_omega_l I Z hw (D.numeral 0) x.property ((space b).mp hb)
       have ce := (space c).mpr fc
-      exact (hφ.2 B rb c ce _ (assign_push_l Z hw D.numeral ba x hc)).mp (h x.val x.property c ce hc)
+      balance [Iff.mp, hφ.2, assign_push_l, D.numeral, (h x.val x.property c ce hc)]
     · intro h x hx c ce hc
       let a' : (N).Carrier .set := ⟨x,hx⟩
-      exact (hφ.2 B rb c ce _ (assign_push_l Z hw D.numeral ba a' hc)).mpr (h a')
+      balance [Iff.mpr, hφ.2, assign_push_l, D.numeral, (h a')]
   | existsE s φ ih =>
     cases s
     have hφ : Tracks_d (g := g) (v := v) (E := E) (f := f) p φ := ih fr
@@ -269,11 +269,11 @@ theorem formula_rows_l (Z : H.Models ZF) (D : Decode_d I g v) (hw : H.IsOmega ω
     constructor
     · rintro ⟨x, hx, c, ce, hc, cb⟩
       let a' : (N).Carrier .set := ⟨x,hx⟩
-      exact ⟨a', (hφ.2 B rb c ce _ (assign_push_l Z hw D.numeral ba a' hc)).mp cb⟩
+      exact ⟨a', by balance [Iff.mp, hφ.2, assign_push_l, D.numeral]⟩
     · rintro ⟨x, h⟩
       obtain_dep ⟨c, fc, hc⟩ := cons_omega_l I Z hw (D.numeral 0) x.property ((space b).mp hb)
       have ce := (space c).mpr fc
-      exact_pack ⟨x.val, x.property, c, ce, hc, (hφ.2 B rb c ce _ (assign_push_l Z hw D.numeral ba x hc)).mpr h⟩
+      exact_pack ⟨x.val, x.property, c, ce, hc, by balance [Iff.mpr, hφ.2, assign_push_l, D.numeral]⟩
 
 theorem truth_read_l (Z : H.Models ZF) (D : Decode_d I g v) (hw : H.IsOmega ω)
     (space : H.IsFunctionSpace I E ω M.carrier) {b : H.Domain} (hb : H.mem b E) (hf : H.mem f E)
@@ -283,7 +283,7 @@ theorem truth_read_l (Z : H.Models ZF) (D : Decode_d I g v) (hw : H.IsOmega ω)
   have rows := formula_rows_l Z D hw space hf fr φ
   constructor
   · rintro ⟨S, h, bs⟩
-    exact (rows.2 S h b hb a.boundVal br).mp bs
+    balance [Iff.mp, rows.2, a.boundVal]
   · intro h
     obtain_dep ⟨S, hs⟩ := rows.1
     exact ⟨S, hs, (rows.2 S hs b hb a.boundVal br).mpr h⟩

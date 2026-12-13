@@ -23,13 +23,13 @@ private theorem il_weak_name_down_l (kp : M.Models KP) (kn : N.Models KP)
     intro x hx y hy
     obtain ⟨a,aT,rfl⟩ := (jf T x).mp hx
     obtain ⟨b,ba,rfl⟩ := (jf a y).mp hy
-    exact (image_member_l j ji jf).mpr (tr a aT b ba)
+    balance [Iff.mpr, image_member_l, tr]
   have sup : Supp_d N (j B) A := by
     intro s sa p ps
     obtain ⟨sS,sT⟩ := (hA s).mp sa
     obtain_dep ⟨a,b,ab,aS,bB⟩ := hS s sS p ps
     obtain_dep ⟨q,qp,aq⟩ := (kpair_union_l N ab a).mpr (.inl rfl)
-    exact ⟨a,b,ab,(hA a).mpr ⟨aS,tr' q (tr' p (tr' s sT p ps) q qp) a aq⟩,bB⟩
+    exact ⟨a,b,ab,(hA a).mpr ⟨aS,by balance [tr']⟩,bB⟩
   have tj : N.mem (j t) (j U) := jU.symm ▸ (hA (j t)).mpr ⟨tS,(image_member_l j ji jf).mpr tT⟩
   exact ⟨U,(image_member_l j ji jf).mp tj,(image_supp_l kp kn.1 j ji jf).mpr (jU.symm ▸ sup)⟩
 
@@ -100,7 +100,7 @@ theorem il_weak_extension_range_l (kp : M.Models KP) (kn : N.Models KP) (sep : S
     obtain ⟨a,rfl⟩ := (range s).mp sC
     obtain_dep ⟨Y,ay,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B (G ∘ j)
       (il_weak_name_down_l kp kn wf j ji jf subsets n)
-    exact ⟨⟨Y,(aeval _).mpr ⟨a,ay⟩⟩,val_unique_l (weak_val_image_l kp kn.1 wf wn j ji jf ay) sx⟩
+    exact ⟨⟨Y,(aeval _).mpr ⟨a,ay⟩⟩,by balance [val_unique_l, weak_val_image_l, kn.1]⟩
   · rintro ⟨a,h⟩
     obtain ⟨s,sx⟩ := (aeval a.val).mp a.property
     have v := weak_val_image_l kp kn.1 wf wn j ji jf sx

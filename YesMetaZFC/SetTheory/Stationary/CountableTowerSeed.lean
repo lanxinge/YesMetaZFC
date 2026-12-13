@@ -92,7 +92,7 @@ theorem ct_generic_seed_l {ω δ V Q S X : M.Domain} {G : M.Domain → Prop}
   have small := (Formula.satisfies_cardinalLessOrEqual_iff (kp_pair_l (ZF.modelsKP ZN)) ZN.1 ρ _ _).mp
     ((source_core_sat_l φ ρ).mp formula)
   exact_pack ⟨s,ft_class_l Z order generic t,seed,⟨t,constant,rfl⟩,small,
-    ft_seed_refine_exact_l hZFC hω rank order generic (Ct_carrier_d.refines_l I carrier) seed,
+    by balance [ft_seed_refine_exact_l, Ct_carrier_d.refines_l] ,
     fun a ha union p image => ft_seed_generic_l Z order generic ha union seed image⟩
 
 /-- 独立可数塔已经能在原始商内部坍塌地面的传递小集合，

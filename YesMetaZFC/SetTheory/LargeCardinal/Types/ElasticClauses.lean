@@ -39,7 +39,7 @@ theorem ee_largest_program_l {ω : M.Domain} (hω : M.IsOmega ω) :
   simp only [φ, Formula.satisfies_exists_iff, sv_max_sat_l]
   constructor
   · rintro ⟨ν, greatest⟩
-    exact ⟨ν.val, sv_max_successor_l hZF hY ny ν greatest⟩
+    exact ⟨ν.val, by balance [sv_max_successor_l]⟩
   · rintro ⟨ν, succ⟩
     obtain_dep ⟨A, hA⟩ := ZF.v_exists_l I hZF ((v_ordinal_l I hY).mem succ.predecessor_mem)
     exact ⟨⟨ν, ZF.v_ordinal_mem_l I hZF hY succ.predecessor_mem⟩,

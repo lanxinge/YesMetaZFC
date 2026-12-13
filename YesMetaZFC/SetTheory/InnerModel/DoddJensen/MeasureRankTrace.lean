@@ -91,7 +91,7 @@ theorem Dj_history_d.member_trace_l (Z : M.Models ZF)
       refine ⟨T, hT, fun x => (read x).trans ⟨?_, ?_⟩⟩
       · rintro ⟨y, hy, xy⟩
         obtain_dep ⟨z, hz, yz⟩ := (eq y).mp hy
-        exact ⟨z, hz, h.diagram.comp i t j v g f iv tj ij x y z xy yz⟩
+        exact ⟨z, hz, by balance [h.diagram.comp]⟩
       · rintro ⟨z, hz, xz⟩
         obtain_dep ⟨y, hy, xy⟩ := (h.arrow_function_l iv si st).2.2 x ((h.arrow_function_l ij si sj).input_mem_of_pairMember xz)
         obtain_dep ⟨z', hz', yz⟩ := (h.arrow_function_l tj st sj).2.2 y hy
@@ -156,7 +156,7 @@ theorem Dj_history_d.fixed_enumerated_l (Z : M.Models ZF)
     simp only [φ, Formula.satisfies_conj_iff, fn0_sat_l k.1, rd_graph_sat_l k]
     rfl
   have delta : φ.IsDelta0 := .conj (fn0_delta_l ..) (rd_graph_delta_l ..)
-  have closed : φ.FreeClosed := ⟨fn0_m_freeClosed _ _ _ rfl rfl rfl, rd_graph_closed_l _ _ _ _ _ rfl rfl rfl rfl⟩
+  have closed : φ.FreeClosed := ⟨fn0_m_freeClosed _ _ _ rfl rfl rfl, by balance [rd_graph_closed_l, Eq.refl]⟩
   obtain ⟨out, onto⟩ := (sat r C' g').mp ((h.delta_l Z ij si sj delta closed (env r C g) (env r C' g')
     (Fin.cases rr (Fin.cases cc (fun _ => gg)))).mp ((sat r C g).mpr ⟨fn, ran⟩))
   have run x y (xr : M.mem x r) (yc : M.mem y C) : Rd_entry_d x y g ↔ Rd_entry_d x y g' := by

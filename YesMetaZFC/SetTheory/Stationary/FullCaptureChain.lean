@@ -270,7 +270,7 @@ theorem fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S G :
         intro W hW
         obtain_dep ⟨k,kw⟩ := (range W).mp hW
         obtain_dep ⟨_,_,p⟩ := row r kw
-        exact p.2.2.1 (prior k (fA.input_mem_of_pairMember kw)))
+        balance [p.2.2.1, prior, fA.input_mem_of_pairMember])
   obtain_dep ⟨f,r⟩ := ZFC.transfinite_dependent_choice_l I zC hw oθ φ ρ step
   obtain_dep ⟨Y,ky⟩ := (r.1.2.2 κ).mp sθ.predecessor_mem
   obtain_dep ⟨t,cut,law⟩ := row r ky

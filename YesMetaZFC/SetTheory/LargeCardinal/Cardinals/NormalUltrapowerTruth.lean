@@ -195,7 +195,7 @@ theorem nu_holds_and_l {n : Nat} (φ ψ : Formula 0 n) (r : Fin n → Nu_rep_m I
     obtain_dep ⟨C, hC, ca, cb⟩ := hU.directed A B hA hB
     refine ⟨C, hC, fun ξ hξ => ?_⟩
     obtain_dep ⟨w, hw, hφ⟩ := ta ξ (ca ξ hξ)
-    exact ⟨w, hw, hφ, (nu_point_decode_l hZF ψ r o ξ w hw).mp (tb ξ (cb ξ hξ))⟩
+    exact ⟨w, hw, hφ, by balance [Iff.mp, nu_point_decode_l, tb, cb]⟩
 
 theorem nu_holds_neg_l {n : Nat} (φ : Formula 0 n) (hφ : φ.FreeClosed)
     (r : Fin n → Nu_rep_m I κ) (o : M.Domain) :

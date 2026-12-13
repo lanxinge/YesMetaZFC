@@ -43,7 +43,7 @@ theorem Tg_root_slice_d.common_step_l
   have gL : Nn.mem gn Ln := high
   have gU : Nn.mem gn Un := KP.v_ordinal_subset_l hN ru gn gL
   have vU : Nn.mem Vn Un := (KP.v_compare_l hN rg ru (limit.1.transitive gn gL)).2 gL
-  have ut : Nn.TransitiveSet Un := v_transitive_l (kp_pair_l hN) ru
+  have ut : Nn.TransitiveSet Un := by balance [v_transitive_l]
   have domain x (hx : M.mem x Γ) := ((common.carrier x).mp hx).1
   have down x y (hx : M.mem x Γ) (hy : Rd_entry_d y x R) : M.mem y Γ :=
     (common.carrier y).mpr ⟨(mn.2.2.2 y x hy).1,

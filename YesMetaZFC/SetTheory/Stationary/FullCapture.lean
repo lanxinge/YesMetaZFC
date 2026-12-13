@@ -147,7 +147,7 @@ theorem ft_woodin_capture_l {ω δ V A J a b : M.Domain} (hw : M.IsOmega ω) (hd
   have small y (ya : M.mem y a) : M.CardinalLessOrEqual I y μ := by
     obtain_dep ⟨h,hi⟩ := ZF.exists_inclusionInjection Z I (fun x hx => v_transitive_l I rW Xa xaW x (statA.2.1 y ya x hx))
     obtain_dep ⟨i,ii⟩ := ZF.exists_compositionInjection Z I hi ji
-    exact ZF.exists_compositionInjection Z I ii gi
+    balance [ZF.exists_compositionInjection Z]
   obtain_dep ⟨P,power⟩ := ZF.exists_powerSet Z U
   let ρ : Env M 2 := ⟨Fin.cases E (fun _ => a),fun _ => a⟩
   let φ : UnarySchema 2 := {code := closedₛ (fsp_point_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest)}
@@ -175,16 +175,16 @@ theorem ft_woodin_capture_l {ω δ V A J a b : M.Domain} (hw : M.IsOmega ω) (hd
     obtain_dep ⟨x,trace⟩ := sp_inter_exists_l kp U Y
     have old : Sp_inter_d Xa x t := fun v => (trace₀ v).trans
       ⟨fun ⟨vx,va⟩ => ⟨(trace v).mpr ⟨keep.1 v vx,ku v (trK Xa xaK v va)⟩,va⟩,
-        fun ⟨vx,va⟩ => ⟨(keep.2 Xa xaK (bX Xa aB) v va).mp ((trace v).mp vx).1,va⟩⟩
+        fun ⟨vx,va⟩ => ⟨by balance [Iff.mp, keep.2, bX, ((trace v).mp vx).1] ,va⟩⟩
     have hit n (hn : M.mem n x) e (ne : Rd_entry_d n e E) : Ch_capture_d e x := by
       obtain_dep ⟨s,se,sy,t,ts,hit⟩ := captures n e ((trace n).mp hn).1 ne
       obtain_dep ⟨f,_,nf⟩ := ff.2.2 n (ef.input_mem_of_pairMember ne)
       have sK := (ready n e f ne nf).2.1 s se
       exact_pack ⟨s,se,(trace s).mpr ⟨sy,ku s sK⟩,t,ts,fun v hv =>
-        (trace v).mpr ⟨hit.1 v hv,ku v (trK t (trK s sK t ts) v hv)⟩,hit.2.1,
+        (trace v).mpr ⟨hit.1 v hv,by balance [ku, trK]⟩,hit.2.1,
         fun z hz v hv vx => hit.2.2 z hz v hv ((trace v).mp vx).1⟩
     exact ⟨x,(law x).mpr ⟨fun y hy => ((trace y).mp hy).2,⟨t,ta,ch_hit_of_trace_l ua old⟩,hit⟩,
-      mh_trace_closed_l zC hw reg above hered my sy ey (keep.1 f (bX f fB)) (fn0_of_function_l kp hf) trace⟩
+      by balance [mh_trace_closed_l, keep.1, bX, fn0_of_function_l]⟩
   obtain_dep ⟨f,cf,_⟩ := ZF.exists_constantFunction Z I (source := T) ((pow K).mpr (fun _ h => h))
   obtain_dep ⟨x,xc,_⟩ := meets f cf
   have stat : Fs_stationary_d I ω U T c := ⟨space,fun x hx => ((law x).mp hx).1,⟨x,xc⟩,meets⟩
@@ -196,7 +196,7 @@ theorem ft_woodin_capture_l {ω δ V A J a b : M.Domain} (hw : M.IsOmega ω) (hd
     obtain_dep ⟨t,ta,hit⟩ := ((law x).mp hx).2.1
     exact ⟨t,ta,fun v => ⟨fun hv => ⟨hit.1 v hv,(ua v).mpr (hit.2.1 v hv)⟩,fun ⟨vx,vu⟩ => by
       obtain_dep ⟨z,za,vz⟩ := (ua v).mp vu
-      exact hit.2.2 z za v vz vx⟩⟩⟩
+      balance [hit.2.2]⟩⟩⟩
   exact_pack ⟨κ,K,c,E,U,κδ,rK,bK,⟨cV,U,T,uc,stat⟩,ca,uc,ku,ef,fun n D e nd ne => by
     obtain_dep ⟨f,_,nf⟩ := ff.2.2 n (ef.input_mem_of_pairMember ne)
     exact ⟨(read n D e f nd ne nf).1,fun x xc hn => ((law x).mp xc).2.2 n hn e ne⟩⟩

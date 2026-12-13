@@ -131,6 +131,6 @@ theorem exists_introduction (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
   have hExist := node_natural h𝒩 10 (fields := [body]) (by simp [hBody])
   have hExistSyntax := syntax_unary h𝒩 10 true (by table_mem)
     (omega_closed h𝒩).1 (omega_closed h𝒩).1 hBody hBodySyntax
-  exact ⟨_, modus_ponens_code h𝒩 hInstance hExist hInstanceSyntax hExistSyntax hProof hAxiom.1 hDerives hAxiom.2⟩
+  exact ⟨_, by balance [modus_ponens_code, hAxiom.1, hAxiom.2]⟩
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ReducedProofLogicalConstruction

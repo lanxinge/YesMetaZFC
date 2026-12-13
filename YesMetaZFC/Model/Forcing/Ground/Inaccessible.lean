@@ -101,10 +101,10 @@ theorem small_check_power_l {B R z b β : M.Domain} (O : Cond_order_d M B R z)
       exact ⟨x,(reads hq).mpr qx⟩)
     (fun a ha x y xv yv => by
       obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
-      exact qval_unique_l ((reads hq).mp xv) ((reads hq).mp yv))
+      balance [qval_unique_l, Iff.mp, reads])
     (fun a x ha ax => by
       obtain ⟨q,hq,rfl⟩ := (ef K a).mp ha
-      exact cover hq ((reads hq).mp ax))
+      balance [cover, Iff.mp, reads])
   refine_pack ⟨C,T,K,size,prod,kp,ZFC.surjection_bound_l J CE fn ?_⟩
   intro x hx
   obtain_dep ⟨q,hq,qx⟩ := surj hx
@@ -143,7 +143,6 @@ theorem small_inaccessible_l {ω δ μ B R z b : M.Domain} (hw : M.IsOmega ω) (
   obtain_dep ⟨w,hw⟩ := ZF.exists_inclusionInjection ZE J (regE.isCardinal.1.transitive.memberSubset ξe)
   refine ⟨ZF.exists_compositionInjection ZE J hv hw,fun eq => ?_⟩
   obtain_dep ⟨a,ha⟩ := eq.symm ZE J
-  exact ZF.cardinal_not_le_member_l J ZE regE.isCardinal ξe
-    (ZF.exists_compositionInjection ZE J ha.1 hv)
+  balance [ZF.cardinal_not_le_member_l, ZF.exists_compositionInjection, ha.1, regE.isCardinal]
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -60,7 +60,7 @@ theorem cg_scan_step_exists_l {ω X F J σ g K h x : M.Domain} (hw : M.IsOmega �
   obtain_dep ⟨y, hy, own⟩ := output
   obtain_dep ⟨m, t, hm, ft, et⟩ := ZF.fseq_end_exists_l I hZF hw hn₂ fh₂ hy
   exact_pack ⟨t, i, a, h₁, w, h₂, n₂, y, ki, ga, hh₁, e₁, sw, hh₂, e₂,
-    fn0_of_function_l (ZF.modelsKP hZF) fh₂, own, (space t).mpr ⟨m, hm, ft⟩, et⟩
+    by balance [fn0_of_function_l] , own, (space t).mpr ⟨m, hm, ft⟩, et⟩
 
 structure Cg_scanner_d (ω A X F L J σ g K D T : M.Domain) : Prop where
   space : Fseq_space_d I ω X F
@@ -103,7 +103,7 @@ theorem cg_scan_table_l {ω e A X F L J σ g : M.Domain} (hw : M.IsOmega ω) (he
     obtain_dep ⟨_, _, _, step⟩ := (sat p t).mp ht
     obtain_dep ⟨i, a, h₁, w, h₂, n, y, _, _, _, _, _, _, _, _, _, mem, _⟩ := step
     exact mem)
-  refine_pack ⟨K, D, T, space, fg, fs, sub, fk, prod, fn0_of_function_l (ZF.modelsKP hZF) fn, least, fun h x p t pair pt => ?_⟩
+  refine_pack ⟨K, D, T, space, fg, fs, sub, fk, prod, by balance [fn0_of_function_l] , least, fun h x p t pair pt => ?_⟩
   obtain_dep ⟨h', x', pair', step⟩ := (sat p t).mp ((graph p t).mp pt).2
   obtain ⟨rfl, rfl⟩ := (I).injective pair pair'
   exact step
@@ -178,7 +178,7 @@ theorem Cg_scanner_d.strategy_l {ω A X F L J σ g K D T e a S : M.Domain}
     intro s y _ hy
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, output⟩ := (sat s y).mp hy
     exact output.elim (fun h => h.2.symm ▸ h.1) (fun h => h.2.symm ▸ ha))
-  exact ⟨τ, fn0_of_function_l (ZF.modelsKP hZF) fn, fun s y => (graph s y).trans (and_congr_right fun _ => sat s y)⟩
+  exact ⟨τ, by balance [fn0_of_function_l] , fun s y => (graph s y).trans (and_congr_right fun _ => sat s y)⟩
 
 /-- 完整对局与其有限前缀生成同一当前状态，策略值就是原三步响应的末项。 -/
 theorem cg_scan_answer_prefix_l {ω A F T e a s f H n h p t z v y : M.Domain}

@@ -40,8 +40,8 @@ theorem Er_count_repr_d.unique_l {N T Y S k r v E E' A H : M.Domain}
   have entry {x y q} (h : Rd_entry_d x y q) : M.PairMember I x y q := by
     obtain_dep ⟨p, pair, hp⟩ := h
     let ρ : Env M 3 := ⟨Fin.cases p (Fin.cases x (fun _ => y)), fun _ => p⟩
-    exact ⟨p, (I.satisfies_code_iff ρ .newest (.bound 1) (.bound 2)).mp
-      ((kpair_sat_l M ext ρ .newest (.bound 1) (.bound 2)).mpr pair), hp⟩
+    exact ⟨p, by
+      balance [Iff.mp, I.satisfies_code_iff, ((kpair_sat_l M ext ρ .newest (.bound 1) (.bound 2)).mpr pair)] , hp⟩
   obtain_dep ⟨a, d, u, f, b, e, o, D, i, t, y, V, G, p, C, W, g, B, s,
     va, bd, eu, dc, fi, id, rt, ft, kdy, measure, family, model, hg, _, graph, gp, sa, sr⟩ := h
   obtain_dep ⟨a', d', u', f', b', e', o', D', i', t', y', V', G', p', C', W', g', B', s',
@@ -73,7 +73,7 @@ theorem Er_count_repr_d.unique_l {N T Y S k r v E E' A H : M.Domain}
   have eq := model.map.projection.1.2 g B' B (entry gp') (entry gp)
   subst B'
   have sr' : Rd_entry_d s E' r := kpair_unique_l M ext sa' sa ▸ sr'
-  exact fr.2.2 s (fr.bound_l sr).1 E (fr.bound_l sr).2 E' (fr.bound_l sr').2 sr sr'
+  balance [fr.2.2, (fr.bound_l sr).1, (fr.bound_l sr).2, (fr.bound_l sr').2]
 
 end Unique
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -103,7 +103,7 @@ theorem er_countable_l {ω L N T κ ℓ F z Γ Y S k J O Z A p V W r H R : M.Dom
   obtain_dep ⟨P, ps, cp⟩ := ZF.fseq_countable_space_l I hZF hω cl
   have cj : M.CardinalLessOrEqual I J ω := small (fun a ha => by
     obtain_dep ⟨n, hn, fa, _⟩ := (h.indices a).mp ha
-    exact (ps a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) fa⟩) cp
+    exact (ps a).mpr ⟨n, hn, by balance [fn0_function_l]⟩) cp
   obtain ⟨H₂, prod₂⟩ := ZF.exists_cartesianProduct hZF I N Y
   obtain ⟨H₁, prod₁⟩ := ZF.exists_cartesianProduct hZF I N H₂
   obtain ⟨H₀, prod₀⟩ := ZF.exists_cartesianProduct hZF I J H₁

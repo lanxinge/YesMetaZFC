@@ -35,7 +35,7 @@ theorem mapping_ext (hℳ : Theory.Models ℳ theory)
     subst value
     exact (PureKuratowski.code_unique hℳ hOtherCode hCode) ▸ hOther
   exact extensionality hℳ first second (fun pair =>
-    ⟨hSubset hFirst hValues pair,
+    ⟨by balance [hSubset] ,
       hSubset hSecond (fun input hInput => by
         obtain_dep ⟨value, hFirstValue, hSecondValue⟩ := hValues input hInput
         exact ⟨value, hSecondValue, hFirstValue⟩) pair⟩)

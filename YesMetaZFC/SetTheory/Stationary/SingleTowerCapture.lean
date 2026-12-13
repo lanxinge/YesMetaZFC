@@ -104,7 +104,7 @@ theorem ct_woodin_capture_l {ω δ V A J a : M.Domain} (hw : M.IsOmega ω) (wood
       obtain_dep ⟨b,be,bY,t,bt,h⟩ := capture i e ie
       have bK := (ready i e f ie if₀).2.1 b be
       exact_pack ⟨b,be,(trace b).mpr ⟨bY,low b bK⟩,t,bt,fun v hv => (trace v).mpr ⟨h.1 v hv,
-        low v (trK t (trK b bK t bt) v hv)⟩,h.2.1,fun z hz v hv hx => h.2.2 z hz v hv (xy v hx)⟩
+        by balance [low, trK]⟩,h.2.1,fun z hz v hv hx => h.2.2 z hz v hv (xy v hx)⟩
     exact ⟨x,(law x).mpr ⟨xu,count,⟨t,ta,hit'⟩,reads⟩,
       mh_trace_closed_l zC hw reg above hered modelY subY elemY (keep.1 _ (bX _ (inB 8)))
         (fn0_of_function_l (ZF.modelsKP Z) test₀) trace⟩
@@ -119,7 +119,7 @@ theorem ct_woodin_capture_l {ω δ V A J a : M.Domain} (hw : M.IsOmega ω) (wood
     obtain_dep ⟨t,ta,hit⟩ := ((law x).mp hx).2.2.1
     exact ⟨t,ta,fun v => ⟨fun hv => ⟨hit.1 v hv,(ua v).mpr (hit.2.1 v hv)⟩,fun ⟨vx,vu⟩ => by
       obtain_dep ⟨z,za,vz⟩ := (ua v).mp vu
-      exact hit.2.2 z za v vz vx⟩⟩⟩
+      balance [hit.2.2]⟩⟩⟩
   exact_pack ⟨κ,K,c,E,U,hκ,rankK,⟨⟨cv,U,T,uc,stat⟩,fun x hx => ((law x).mp hx).2.1⟩,below,uc,low,ef,
     fun n D e nd ne => ⟨cut n D e nd ne,fun x hx => ((law x).mp hx).2.2.2 n e ne⟩⟩
 

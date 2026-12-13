@@ -113,7 +113,7 @@ private theorem cl_los_normal_sat_l {n} (φ : Formula 0 n) (ρ : Env M n) :
   induction φ <;> simp only [cl_los_normal_m,pure_raise_m,Formula.satisfies_neg_iff,Formula.satisfies_conj_iff,
     Formula.satisfies_disj_iff,Formula.satisfies_imp_iff,Formula.satisfies_iff_iff,Formula.satisfies_exists_iff,
     Formula.satisfies_forall_iff, *]
-  case disj => exact Classical.not_and_iff_not_or_not.trans (or_congr Classical.not_not Classical.not_not)
+  case disj => balance [Classical.not_and_iff_not_or_not.trans, or_congr, Classical.not_not]
   case imp => exact ⟨fun h hp => Classical.byContradiction fun hq => h ⟨hp,hq⟩,fun h ⟨p,q⟩ => q (h p)⟩
   case iff => exact ⟨fun h => ⟨fun p => Classical.byContradiction fun q => h.1 ⟨p,q⟩,
     fun q => Classical.byContradiction fun p => h.2 ⟨q,p⟩⟩,
@@ -202,8 +202,8 @@ theorem cl_common_los_l {ω δ X Y S c U R G o P C T W : M.Domain} (hw : M.IsOme
       obtain_dep ⟨v,ev⟩ := point fn sd
       obtain_dep ⟨y,yy,sy⟩ := gf.2.1 s sd
       let t : L.Domain := ⟨y,yy⟩
-      exact (eval (f := Fin.cases g f) (Fin.cases gf fn) φ closed (v := Fin.cases t v) (Fin.cases sy ev)).mpr
-        ((cl_witness_point_l Z src.1.2.1 fn φ closed v ev t γ).mp (choice s t sa sy))
+      balance [Iff.mpr, eval, Fin.cases,
+        ((cl_witness_point_l Z src.1.2.1 fn φ closed v ev t γ).mp (choice s t sa sy))]
   have neg {n} (φ : Formula 1 n) (closed : φ.FreeClosed) (ih : E φ) : E (.neg φ) := by
     intro f fg fn η edge
     rw [Formula.satisfies_neg_iff,ih f fg fn η edge]
@@ -364,7 +364,7 @@ theorem cl_common_models_l {ω δ X Y S c U R G o P C T W : M.Domain} (hw : M.Is
     (row : ∀ x, M.mem x W ↔ ∃ f, M.mem f G ∧ Fn0_d δ Y f ∧ Rd_entry_d f x P)
     (ne : ∃ x, M.mem x W) {𝒯 : Theory} (h : (smdl_structure_l I (R := S) src.1.2.1).Models 𝒯) :
     (smdl_structure_l I (R := T) ne).Models 𝒯 := by
-  refine ⟨cl_common_extensional_l Z hw cover src tr yX dX u rel pool model row ne,fun φ hφ => ?_⟩
+  refine ⟨by balance [cl_common_extensional_l] ,fun φ hφ => ?_⟩
   obtain_dep ⟨a,ha⟩ := src.1.2.1
   apply (Structure.satisfiesSentence_iff ..).mpr
   intro g

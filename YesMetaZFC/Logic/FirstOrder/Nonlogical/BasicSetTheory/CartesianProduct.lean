@@ -171,7 +171,7 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
         (right.weakenFree introduced)
         (product.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [cartesian_product_spec_renameMapped, VariableRenaming.weaken]
+  balance [cartesian_product_spec_renameMapped]
 
 /-- 笛卡尔积存在式与 free 重命名自然交换。 -/
 @[simp] theorem cartesian_product_exists_renameMapped
@@ -199,7 +199,7 @@ noncomputable def cartesian_product_operator_theory : SetTheory :=
         (left.weakenFree introduced)
         (right.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [cartesian_product_exists_renameMapped, VariableRenaming.weaken]
+  balance [cartesian_product_exists_renameMapped]
 
 /-- 参数化笛卡尔积谓词在规范 fresh 元素处恢复成员条件。 -/
 @[simp] theorem cartesian_product_predicate_atNewest
@@ -389,9 +389,7 @@ theorem cartesian_product_unique
       (right.weakenFree SetSort.set) element
   have hUnique := membership_specification_unique
     (Γ := Γ) first second condition
-  exact FirstOrder.Derives.theory_weaken
-    extensionality_theory_subset_cartesian_product_base_theory
-    (by simpa [cartesian_product_spec, condition, element] using hUnique)
+  balance [FirstOrder.Derives.theory_weaken extensionality_theory_subset_cartesian_product_base_theory]
 
 /-- 定义扩张中的规范笛卡尔积项满足其成员规格。 -/
 theorem cartesian_product_term_spec_derives
@@ -399,9 +397,8 @@ theorem cartesian_product_term_spec_derives
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[cartesian_product_operator_theory]
       cartesian_product_spec left right (left ×ₘ right) := by
-  have hDefinition := cartesian_product_definition_instance_derives
-    (Γ := Γ) left right (left ×ₘ right)
-  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl, left]
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
+    cartesian_product_definition_instance_derives]
 
 /-- 一个候选项等于规范笛卡尔积，当且仅当它满足笛卡尔积规格。 -/
 theorem cartesian_product_eq_iff_spec

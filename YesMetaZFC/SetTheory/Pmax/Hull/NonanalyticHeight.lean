@@ -76,7 +76,7 @@ theorem mh_countable_projection_l {ω Γ Y F T B A J h : M.Domain}
     have fu := (hB.2 u).mp ub
     obtain_dep ⟨q,fq,recode⟩ := ZF.fseq_compose_l I Z fe fu
     exact ⟨q,fq,(pull.branch_l I Z hw fe hA words fu recode).mp ((body u).mp uR).2,
-      left fu ((hB.2 x).mp xb) rp recode⟩
+      by balance [left, Iff.mp, hB.2]⟩
   · rintro ⟨q,fq,branch,xq⟩
     let η : Env M 2 := ⟨Fin.cases q (fun _ => e),fun _ => ω⟩
     let ψ : BinarySchema 2 := {code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))

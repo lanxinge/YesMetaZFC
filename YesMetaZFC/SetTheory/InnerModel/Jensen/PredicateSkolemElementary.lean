@@ -60,8 +60,7 @@ theorem Ra_sw_closed_d.elementary_l (Z : M.Models ZF) {ω A B α β c C R L H u 
     (same : ∀ y, M.mem y C → (M.mem y A ↔ M.mem y B)) (h : Ra_sw_closed_d (ZF.modelsKP Z) ω A C L H)
     (hu : M.mem u H) (sub : Ssub_d (kp_pair_l (ZF.modelsKP Z)) c d C R H S) :
     Spred_s1sub_d (kp_pair_l (ZF.modelsKP Z)) sub := by
-  exact spred_s1sub_of_witness_l (ZF.modelsKP Z) hs sub
-    (h.host_witness_l Z hw oa hC ob hL hs same hu)
+  balance [spred_s1sub_of_witness_l, (h.host_witness_l Z hw oa hC ob hL hs same hu)]
 
 /-- 最小壳的实际逆坍塌是回到原相对层的 Σ₁ 初等嵌入。 -/
 theorem Ra_sw_hull_d.collapse_l (Z : M.Models ZF) {ω A α β c C R L T H u : M.Domain}

@@ -47,8 +47,7 @@ set_predicate Ra_sw_eval_d / ra_sw_eval_m (ω A C L q x) in M using k, k.1 :=
 private theorem Ra_sw_label_d.natural_l (Z : M.Models ZF) {ω t a i : M.Domain}
     (hw : M.IsOmega ω) (h : Ra_sw_label_d (ZF.modelsKP Z) ω t a i) : M.mem t ω := by
   obtain_dep ⟨iw, z, n, F, r, ht, hz, _⟩ := h
-  let I := kp_pair_l (ZF.modelsKP Z)
-  balance [oc_pair_natural_l, sc_num_natural_l]
+  balance [oc_pair_natural_l, sc_num_natural_l, kp_pair_l]
 
 private theorem Ra_sw_eval_d.unique_l (Z : M.Models ZF) {ω A β C L q x y : M.Domain}
     (hw : M.IsOmega ω) (ob : M.IsOrdinal β) (hL : Ra_order_value_d A β C L)
@@ -145,7 +144,7 @@ theorem ra_sw_table_value_l (Z : M.Models ZF) {ω A C L G H x : M.Domain} (hw : 
         obtain_dep ⟨j, w, hj⟩ := fs.1.1 p hp
         obtain_dep ⟨p', hj', hv⟩ := (app j w).mpr (Or.inl ⟨p, hj, hp⟩)
         exact I.unique hj' hj ▸ hv), (app b u).mpr (Or.inr ⟨rfl, rfl⟩)⟩
-    exact ⟨e, v, t, q, ew, fv, oc_pair_natural_l I Z hw zw iw ht, hq,
+    exact ⟨e, v, t, q, ew, fv, by balance [oc_pair_natural_l] , hq,
       (read q x).mpr ⟨t, v, a, i, s, b, u, e, hq, ⟨iw, z, n, F, r, ht, hz, ha⟩, args, xC, hx⟩⟩
 
 theorem ra_sw_table_closed_l (Z : M.Models ZF) {ω A C L G H : M.Domain} (hw : M.IsOmega ω)
@@ -156,7 +155,7 @@ theorem ra_sw_table_closed_l (Z : M.Models ZF) {ω A C L G H : M.Domain} (hw : M
   exact ⟨fun h => ⟨hH, fun u hu a n F r hF i hi b hb s hs x hx hₓ =>
     h x ((val x).mpr ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, hs, hx, hₓ⟩)⟩, fun h x v => by
       obtain_dep ⟨u, hu, a, n, F, r, hF, i, hi, b, hb, s, hs, hx, hₓ⟩ := (val x).mp v
-      exact h.2 u hu a n F r hF i hi b hb s hs x hx hₓ⟩
+      balance [h.2]⟩
 
 /-- 最小规范壳是同一张偏函数图的 ω 步闭包，每一步在原模型内可读。 -/
 theorem Ra_sw_hull_d.chain_l (Z : M.Models ZF) {ω A β C L T H : M.Domain}

@@ -16,7 +16,7 @@ theorem models_iff {T : SetTheory} (basis : FiniteAxiomBasis T)
   · intro hBasis sentence hSentence
     exact (basis.complete hSentence).sound hBasis Env.empty (by intro formula h; cases h)
   · intro hTheory sentence hSentence
-    exact hTheory sentence (basis.sound sentence hSentence)
+    balance [hTheory sentence, basis.sound]
 
 /-- 模型验证沿原公理基的组合结构进行，不计算巨大闭公式列表。 -/
 theorem singleton_models {ℳ : Structure.{0,0,0,x} signature} {φ : SetSentence}

@@ -43,7 +43,7 @@ theorem cl_countable_rows_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Dom
     obtain_dep ⟨i,r,entryF,rfl,rfl⟩ := (image_entries_l e full ff.1 i r).mp ir
     obtain_dep ⟨p,v,ip,tag,cert,iy,il⟩ := valid i r entryF
     exact_pack ⟨e p,fun j => e (v j),(entry i p E).mp ip,(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
-      (cl_limit_record_image_l K k e ei full).mp cert,(entry i (v 12) N).mp iy,(entry i (v 15) J).mp il⟩
+      by balance [Iff.mp, cl_limit_record_image_l] ,(entry i (v 12) N).mp iy,(entry i (v 15) J).mp il⟩
   · intro i j Y U L V ij iy il ju jv
     obtain_dep ⟨i,Y,iY,rfl,rfl⟩ := (image_entries_l e full nf.1 i Y).mp iy
     obtain_dep ⟨j,U,jU,rfl,rfl⟩ := (image_entries_l e full nf.1 j U).mp ju
@@ -61,7 +61,7 @@ theorem cl_countable_rows_image_l (K : M.Models KP) (k : W.Models KP) (e : W.Dom
     have fi' := image_injection_l (hEN := K.1) (hPN := KP.exists_pair K) e ei full ((co_inj0_iff_l k).mp fi)
     exact_pack ⟨mem.mpr yU,tr',⟨e f,mem.mpr fU,(co_inj0_iff_l K).mpr fi'⟩,e p,e r,mem.mpr rU,e T,mem.mpr tU,e g,mem.mpr gU,
       fun j => e (v j),(entry i p E).mp ip,hc',(cl_tuple_image_l K.1 k.1 e ei full).mp tag,
-      (cl_limit_record_image_l K k e ei full).mp cert,congrArg e vy,congrArg e vl⟩
+      by balance [Iff.mp, cl_limit_record_image_l] ,congrArg e vy,congrArg e vl⟩
   · intro x
     constructor
     · intro hx

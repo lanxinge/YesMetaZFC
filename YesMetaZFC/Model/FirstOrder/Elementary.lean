@@ -47,9 +47,9 @@ theorem elementary_of_witness_m (e : Str_emb ℳ 𝒩) (h : e.WitnessClosed_m) :
       exact ⟨congrArg (e.map _), fun k => e.map_injective _ k⟩
   | neg φ ih => exact not_congr (ih _)
   | conj φ ψ ih jh => exact and_congr (ih _) (jh _)
-  | disj φ ψ ih jh => exact or_congr (ih _) (jh _)
-  | imp φ ψ ih jh => exact imp_congr (ih _) (jh _)
-  | iff φ ψ ih jh => exact iff_congr (ih _) (jh _)
+  | disj φ ψ ih jh => balance [or_congr, ih, jh]
+  | imp φ ψ ih jh => balance [imp_congr, ih, jh]
+  | iff φ ψ ih jh => balance [iff_congr, ih, jh]
   | forallE s φ ih =>
       constructor
       · intro hφ a

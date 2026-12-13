@@ -36,7 +36,7 @@ theorem solve_satisfiesEquation {P : Type u}
         C current) :
     SatisfiesEquation step (solve hE step) := by
   intro current
-  exact hE.fix_eq step current
+  balance [hE.fix_eq]
 /-- 同一良基递归方程的两个解相等。 -/
 theorem eq_of_satisfiesEquation {P : Type u}
     {E : P → P → Prop} {C : P → Sort v} (hE : _root_.WellFounded E) (step : ∀ current, (∀ predecessor, E predecessor current → C predecessor) →
@@ -50,7 +50,7 @@ theorem eq_of_satisfiesEquation {P : Type u}
   apply congrArg (step value)
   funext predecessor
   funext hRelation
-  exact hPrevious predecessor hRelation
+  balance [hPrevious]
 /-- 每个良基递归方程都存在唯一解。 -/
 theorem existsUnique {P : Type u} {E : P → P → Prop}
     {C : P → Sort v} (hE : _root_.WellFounded E) (step : ∀ current, (∀ predecessor, E predecessor current → C predecessor) →

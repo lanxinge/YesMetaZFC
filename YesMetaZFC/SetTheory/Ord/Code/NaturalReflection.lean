@@ -100,7 +100,7 @@ theorem oc_finite_square_down_l (Z : M.Models ZF) (wf : WellFounded M.mem) (k : 
     intro d dη
     obtain_dep ⟨p,pX,pd⟩ := cert.2.2.2.2.1 d dη
     obtain_dep ⟨a,b,aw,bw,tag⟩ := bounds p pX
-    exact oc_pair_natural_l I Z hw aw bw ((cert.codes_l Z a b d).mpr ⟨p,pX,tag,pd⟩).1
+    balance [oc_pair_natural_l, ((cert.codes_l Z a b d).mpr ⟨p,pX,tag,pd⟩).1]
   have fn := cert.2.2.2.1
   obtain_dep ⟨L,readL⟩ := kp_natural_list_l kp wf hw (e t) tω
   let P := L.flatMap (fun a => L.map (fun b => (a,b)))

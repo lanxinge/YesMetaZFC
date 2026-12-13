@@ -67,7 +67,7 @@ theorem ds_path_length_l (hZF : M.Models ZF) {ω X T H e} (hω : M.IsOmega ω)
     have eo := hZF.1.eq_of_same_members e o (fun x => iff_of_false (he x) (ho x))
     have es := hH.1.2 o e s (hz o ho) hs
     subst s o
-    exact ds_empty_fun_l I he
+    balance [ds_empty_fun_l]
   · intro n hn ih j hj t ht
     obtain_dep ⟨s, _, hs⟩ := hH.2.2 n hn
     obtain_dep ⟨a, k, m, h⟩ := hnext n j s t hj hs ht
@@ -93,8 +93,8 @@ theorem ds_path_run_l (hZF : M.Models ZF) {ω X T H e} (hω : M.IsOmega ω)
     obtain_dep ⟨a, n, m, h⟩ := hnext i j s t hij hs ht
     have em := h.prefix_sequence.2.2.2.eq hZF.1 (len i (hH.input_mem_of_pairMember hs) s hs).2.1
     subst m
-    exact (ds_restrict_iff_l I (len i (hH.input_mem_of_pairMember hs) s hs)
-      (len j (hH.input_mem_of_pairMember ht) t ht).1).mp h.prefix_restriction)
+    balance [Iff.mp, ds_restrict_iff_l, len, hH.input_mem_of_pairMember,
+      (len j (hH.input_mem_of_pairMember ht) t ht).1, h.prefix_restriction])
   obtain_dep ⟨R, hR⟩ := ZF.exists_range_of_setFunction hZF I hH.1 hH.2.1
   obtain_dep ⟨f, hf⟩ := KP.exists_union (ZF.modelsKP hZF) R
   have sub {i s} (hs : M.PairMember I i s H) : M.MemberSubset s f :=
@@ -128,13 +128,13 @@ theorem ds_path_run_l (hZF : M.Models ZF) {ω X T H e} (hω : M.IsOmega ω)
       have e := hH.1.2 n s t hs ht
       exact (len n hn t ht).1.2 i x y (e ▸ hx) hy
     · exact (len m hm t ht).1.2 i x y
-        (hx.elim fun p hp => ⟨p, hp.1, inc n m s t hnm hs ht p hp.2⟩) hy
+        (hx.elim fun p hp => ⟨p, hp.1, by balance [inc, hp.2]⟩) hy
     · exact (len n hn s hs).1.2 i x y hx
-        (hy.elim fun p hp => ⟨p, hp.1, inc m n t s hmn ht hs p hp.2⟩)
+        (hy.elim fun p hp => ⟨p, hp.1, by balance [inc, hp.2]⟩)
   · rintro ⟨x, hx⟩
     obtain_dep ⟨n, s, hs, hx⟩ := (pair i x).mp hx
     have hn := hH.input_mem_of_pairMember hs
-    exact hω.transitive (ZF.modelsKP hZF) n hn i ((len n hn s hs).input_mem_of_pairMember hx)
+    balance [hω.transitive, (ZF.modelsKP hZF), ((len n hn s hs).input_mem_of_pairMember hx)]
 
 /-- 给定实际后继函数时，用 ZF 内部迭代构造上述链。 -/
 theorem ds_path_l (hZF : M.Models ZF) {ω X T F e} (hω : M.IsOmega ω)
@@ -299,7 +299,7 @@ theorem tree_edges_l (hZF : M.Models ZF) (ω T : M.Domain) : ∃ R, Edge_d I ω 
 theorem tree_step_not_empty_l {ω s e : M.Domain} (he : ∀ p, ¬ M.mem p e) : ¬ Step_d I ω s e := by
   rintro ⟨a, n, m, h⟩
   obtain_dep ⟨p, _, hp⟩ := h.last_value
-  exact he p hp
+  balance [he]
 
 theorem tree_edges_unique_l (hE : Extensional M) {ω T R Q}
     (h : Edge_d I ω T R) (k : Edge_d I ω T Q) : R = Q := by
@@ -581,7 +581,7 @@ theorem tr_first_bound_sat_l {d} (ρ : Env M d) (ω A F one T W : Term d)
       obtain_dep ⟨m,hm,fn⟩ := (space s).mp hs
       have eq := fn.2.1.eq hZF.1 dom
       subst m
-      exact ⟨n,hm,fn0_of_function_l (ZF.modelsKP hZF) fn,sub⟩
+      exact ⟨n,hm,by balance [fn0_of_function_l] ,sub⟩
   constructor
   · rintro ⟨sub,read⟩ s
     exact ⟨fun hs => ⟨sub s hs,((read s (sub s hs)).trans (or_congr Iff.rfl (short s (sub s hs)))).mp hs⟩,

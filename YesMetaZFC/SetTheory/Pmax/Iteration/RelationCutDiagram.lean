@@ -113,7 +113,7 @@ theorem il_cut_diagram_l {ω α T Q G z c N R H : M.Domain}
     have tr := smap_source_l I Z hw src dst f₀ (Formula.isTransitive .newest)
       (by simp -implicitDefEqProofs [Formula.isTransitive,Definitional.Formula.FreeClosed]) ρ η (fun _ => hm)
     exact ⟨(Formula.satisfies_isTransitive_iff η .newest).mp
-      (tr.mp ((Formula.satisfies_isTransitive_iff ρ .newest).mpr trans)),f₀.extensional_l Z hw src dst ex⟩
+      (tr.mp ((Formula.satisfies_isTransitive_iff ρ .newest).mpr trans)),by balance [f₀.extensional_l Z]⟩
   let ρ : Env M 4 := ⟨fun i => [ω,C,G,z].get i,fun _ => H⟩
   let φ : BinarySchema 4 := {code := closedₛ il_cut_edge_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
   have sat r l : φ.denote ρ r l ↔ Il_cut_edge_d kp ω C G r l := readₛ il_cut_edge_sat_l kp ..
@@ -185,7 +185,7 @@ theorem il_cut_diagram_l {ω α T Q G z c N R H : M.Domain}
       obtain_dep ⟨h',_,_,_,_,_,_,ik',_,_,_,_,_,_⟩ := decoded ik
       obtain_dep ⟨hx,xy'⟩ := (fread x y).mp xy
       exact (graph i k h' h a X R' ik' ik ia mx x z₀).mpr
-        ⟨hx,diag.comp i j k f' g' h' ij' jk' ik' x y z₀ xy' ((gread y z₀).mp yz).2⟩
+        ⟨hx,by balance [diag.comp, ((gread y z₀).mp yz).2]⟩
   refine_pack ⟨C,K,rows,small,?_,graph⟩
   intro i a X S hi li ia mx y hy
   obtain_dep ⟨b,B,W,ib,dst⟩ := diag.model_l Z hi

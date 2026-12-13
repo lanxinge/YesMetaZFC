@@ -75,7 +75,7 @@ theorem il_rudimentary_of_kp_l (K : M.Models KP) {c X R : M.Domain}
   exact (K.1.eq_of_same_members p.val d (fun x => (h x).trans (hd x).symm)) ▸ p.property
 
 theorem il_kp_rudimentary_l {c X R : M.Domain} (src : Smem_d I c X R) (tr : M.TransitiveSet X)
-    (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) : Rd_closed_d X :=
-  il_rudimentary_of_kp_l (ZF.modelsKP Z) src tr kp
+    (kp : (smdl_structure_l I (R := R) src.1.2.1).Models KP) : Rd_closed_d X := by
+  balance [il_rudimentary_of_kp_l]
 
 end YesMetaZFC.SetTheory.Pmax

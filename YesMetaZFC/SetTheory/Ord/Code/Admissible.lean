@@ -101,7 +101,7 @@ theorem oc_admissible_square_l (Z : M.Models ZF) (K : L.Models KP) (sep : Sep_sc
     · intro A AX ⟨a,aA⟩
       have sub v (vA : M.mem v (e A)) : M.mem v (e X) := by
         obtain ⟨x,xA,rfl⟩ := (ef A v).mp vA
-        exact mem.mpr (AX x xA)
+        balance [mem.mpr, AX]
       obtain_dep ⟨v,vA,min⟩ := wo.least (e A) sub ⟨e a,mem.mpr aA⟩
       obtain ⟨x,xA,rfl⟩ := (ef A v).mp vA
       exact ⟨x,xA,fun b bA => (min (e b) (mem.mpr bA)).imp

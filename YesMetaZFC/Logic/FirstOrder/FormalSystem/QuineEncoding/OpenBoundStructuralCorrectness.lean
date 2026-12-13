@@ -181,8 +181,8 @@ private theorem quote_term_open_bound_last_of_shape
   apply syntax_transform_intro .term .openBound prefixContext.length 0
     (quote_term replacement : SetOpenTerm [])
   · exact quote_term_code_mem_expression term
-  · balance [quote_term_code_mem_expression, Term.instantiateLastBound]
-  · exact quote_term_code_mem_expression replacement
+  · balance [quote_term_code_mem_expression]
+  · balance [quote_term_code_mem_expression]
   · balance [term_open_bound_scope]
   · exact hShape
 
@@ -224,9 +224,9 @@ private theorem quote_arguments_open_bound_last_of_shape
     (Arguments.instantiateLastBound prefixContext replacement arguments)
   apply syntax_transform_intro .termList .openBound prefixContext.length 0
     (quote_term replacement : SetOpenTerm [])
-  · exact quote_arguments_code_mem_expression arguments
-  · balance [quote_arguments_code_mem_expression, Arguments.instantiateLastBound]
-  · exact quote_term_code_mem_expression replacement
+  · balance [quote_arguments_code_mem_expression]
+  · balance [quote_arguments_code_mem_expression]
+  · balance [quote_term_code_mem_expression]
   · balance [term_list_open_bound_scope, finite_numeral_mem_expression]
   · exact hShape
 
@@ -252,7 +252,7 @@ private theorem quote_bound_variable_open_bound_last
   rcases VariableSubstitution.instantiateLastBound_bvar
       prefixContext replacement entry with
     ⟨target, hIndex, hTarget⟩ | ⟨hSort, hIndex, hTarget⟩
-  · apply quote_term_open_bound_last_of_shape replacement
+  · refine_balance [quote_term_open_bound_last_of_shape]
     have hDepth : entry.index < prefixContext.length := by
       simpa [hIndex] using target.index_lt_length
     have hIndexDepth := finite_numeral_mem_of_lt_expression
@@ -267,7 +267,7 @@ private theorem quote_bound_variable_open_bound_last
         (quote_term replacement : SetOpenTerm []) entry.index
         hIndexDepth hIndexSuccessor
   · subst resultSort
-    apply quote_term_open_bound_last_of_shape replacement
+    refine_balance [quote_term_open_bound_last_of_shape]
     have hDepthSuccessor := finite_numeral_mem_of_lt_expression
       (Γ := ([] : Context signature []))
       (Nat.lt_succ_self prefixContext.length)
@@ -296,7 +296,7 @@ private theorem quote_free_variable_open_bound_last
           (Term.instantiateLastBound prefixContext replacement
             (.fvar entry : Term σ (prefixContext ++ [sort]) free resultSort)) :
           SetOpenTerm [])) := by
-  apply quote_term_open_bound_last_of_shape replacement
+  refine_balance [quote_term_open_bound_last_of_shape]
   simpa [Term.instantiateLastBound, Substitution.instantiateLastBound,
     Term.substitute, Term.substituteMapped, quote_term] using!
     term_open_bound_free_shape
@@ -324,14 +324,14 @@ theorem quote_term_open_bound_last
           SetOpenTerm [])) := by
   match term with
   | .bvar entry =>
-      exact quote_bound_variable_open_bound_last replacement entry
+      balance [quote_bound_variable_open_bound_last]
   | .fvar entry =>
-      exact quote_free_variable_open_bound_last replacement entry
+      balance [quote_free_variable_open_bound_last]
   | .app function arguments =>
       have ih := quote_arguments_open_bound_last replacement arguments
       cases hDomain : σ.funcDomain function with
       | nil =>
-          apply quote_term_open_bound_last_of_shape replacement
+          refine_balance [quote_term_open_bound_last_of_shape]
           simpa [quote_term, hDomain, Term.instantiateLastBound,
             Substitution.instantiateLastBound, Term.substitute,
             Term.substituteMapped, Arguments.substituteMapped] using
@@ -341,7 +341,7 @@ theorem quote_term_open_bound_last
               (finite_numeral_mem_expression (Γ := [])
                 (QuotationNumbering.function_number function))
       | cons head tail =>
-          apply quote_term_open_bound_last_of_shape replacement
+          refine_balance [quote_term_open_bound_last_of_shape]
           simpa [quote_term, hDomain, Term.instantiateLastBound,
             Arguments.instantiateLastBound,
             Substitution.instantiateLastBound, Term.substitute,
@@ -381,7 +381,7 @@ theorem quote_arguments_open_bound_last
           SetOpenTerm [])) := by
   match arguments with
   | .nil =>
-      apply quote_arguments_open_bound_last_of_shape replacement
+      refine_balance [quote_arguments_open_bound_last_of_shape]
       simpa [quote_arguments, Arguments.instantiateLastBound,
         Substitution.instantiateLastBound, Arguments.substitute,
         Arguments.substituteMapped] using
@@ -391,7 +391,7 @@ theorem quote_arguments_open_bound_last
   | @Arguments.cons _ _ _ sort sorts head tail =>
       have ihTail := quote_arguments_open_bound_last replacement tail
       have ihHead := quote_term_open_bound_last replacement head
-      apply quote_arguments_open_bound_last_of_shape replacement
+      refine_balance [quote_arguments_open_bound_last_of_shape]
       simpa [quote_arguments, Term.instantiateLastBound,
         Arguments.instantiateLastBound,
         Substitution.instantiateLastBound, Term.substitute,

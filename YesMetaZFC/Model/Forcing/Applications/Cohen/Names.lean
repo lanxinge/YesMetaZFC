@@ -123,7 +123,7 @@ theorem cohen_names_l {κ} (hκ : Name_d M B κ) :
     simp only [schema_read, φ, Formula.satisfies_conj_iff]
     refine ⟨(cohen_sat_l I hN.1 _ _ _ _).mpr h, ?_, ?_⟩
     · rw [Formula.satisfies_bind]
-      exact (preord_sat_l hN.1 _ _ _).mpr hP
+      balance [Iff.mpr, preord_sat_l, hN.1]
     · apply (Formula.satisfies_exists_iff _ _).mpr
       refine ⟨o, ?_⟩
       rw [Formula.satisfies_bind]
@@ -132,7 +132,7 @@ theorem cohen_names_l {κ} (hκ : Name_d M B κ) :
       (h : χ.denote η Q) : Cohen_spec_d (kpair_interpretation_l N hN.1 (KP.exists_pair (ZF.modelsKP hN)))
         (η.bound 1) Q (η.bound 0) := by
     simp only [schema_read, χ, φ, Formula.satisfies_conj_iff] at h
-    exact (cohen_sat_l _ hN.1 (η.push Q) _ _ _).mp h.1
+    balance [Iff.mp _ h.1, cohen_sat_l, hN.1]
   have uniqT (N : SetTheory.Structure.{u}) (hN : N.Models ZF) (η : Env N 1) : Formula.satisfies η (unique_m ψ) := by
     apply (unique_sat_l hN.1 ψ η).mpr
     intro D D' hD hD'

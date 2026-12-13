@@ -52,7 +52,7 @@ termination_by table
       dsimp only
       have hLt : tail (listValue (first :: rest)) < listValue (first :: rest) := by
         rw [tail_cons]
-        balance [tail_lt_cons, listValue]
+        balance [tail_lt_cons]
       rw [dite_eq_left hLt, tail_cons, ih]
       rfl
 

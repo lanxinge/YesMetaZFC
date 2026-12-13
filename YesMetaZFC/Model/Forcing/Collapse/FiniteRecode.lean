@@ -38,7 +38,7 @@ theorem fseq_recode_generic_l {ω X Y A B R S f : M.Domain} {U : M.Domain → Pr
     refine (edges x y).trans ⟨?_, fun xy => ⟨p, q, px, qy, (ra p q).mpr ⟨hp, hq, ?_⟩⟩⟩
     · rintro ⟨p', q', px', qy', pq⟩
       exact (rb x y).mpr ⟨hx, hy, (sub q' p' y x qy' px').mp ((ra p' q').mp pq).2.2⟩
-    · exact (sub q p y x qy px).mpr ((rb x y).mp xy).2.2
+    · balance [Iff.mpr, sub, ((rb x y).mp xy).2.2]
   have pulled := reg_generic_l O L hM embedding ((generic_order_l orders U).mpr generic)
     (embedding.pull_inhabited_l O hM ((generic_order_l orders U).mpr generic))
   obtain_dep ⟨j, inverse, back⟩ := ZF.exists_inverseBijectionWithPairs hM I hf

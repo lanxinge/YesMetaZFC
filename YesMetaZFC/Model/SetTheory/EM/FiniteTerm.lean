@@ -93,7 +93,7 @@ theorem Wt_seq_d.function_l (hKP : M.Models KP) {n : Nat} {v : Fin n → M.Domai
       exact ⟨v i, (h.entries k _).mpr ⟨i, hi, rfl⟩⟩
     · rintro ⟨x, hx⟩
       obtain_dep ⟨i, hi, _⟩ := (h.entries k x).mp hx
-      exact num_lt_l hKP.1 hi hN i.isLt
+      balance [num_lt_l hKP.1, i.isLt]
   · intro k hk
     obtain_dep ⟨i, hi⟩ := (wt_num_members_l hKP.1 hN k).mp hk
     exact ⟨v i, hv i, (h.entries k _).mpr ⟨i, hi, rfl⟩⟩

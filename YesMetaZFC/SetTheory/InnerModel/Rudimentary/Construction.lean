@@ -103,19 +103,19 @@ noncomputable def rd_mem_m {n} : Rd_sym → Term n → Term n → Term n → Ter
 theorem rd_mem_sat_l (hE : Extensional M) {n} (ρ : Env M n) (k : Rd_sym) (x y z t : Term n) :
     Formula.satisfies ρ (rd_mem_m k x y z t) ↔ Rd_mem_d k (x.eval ρ) (y.eval ρ) (z.eval ρ) (t.eval ρ) := by
   cases k
-  · exact rd_pair_mem_sat_l hE ..
+  · balance [rd_pair_mem_sat_l]
   · exact rd_diff_mem_sat_l ..
-  · exact rd_prod_mem_sat_l hE ..
-  · exact rd_mid_mem_sat_l hE ..
-  · exact rd_last_mem_sat_l hE ..
+  · balance [rd_prod_mem_sat_l]
+  · balance [rd_mid_mem_sat_l]
+  · balance [rd_last_mem_sat_l]
   · exact rd_union_mem_sat_l ..
-  · exact rd_range_mem_sat_l hE ..
-  · exact rd_mem_mem_sat_l hE ..
-  · exact rd_fibers_mem_sat_l hE ..
-  · exact rd_opair_mem_sat_l hE ..
-  · exact rd_triple_mem_sat_l hE ..
-  · exact rd_adj_mem_sat_l hE ..
-  · exact rd_entry_sat_l hE ..
+  · balance [rd_range_mem_sat_l]
+  · balance [rd_mem_mem_sat_l]
+  · balance [rd_fibers_mem_sat_l]
+  · balance [rd_opair_mem_sat_l]
+  · balance [rd_triple_mem_sat_l]
+  · balance [rd_adj_mem_sat_l]
+  · balance [rd_entry_sat_l]
 
 variable (hE : Extensional M) (k : Rd_sym) in
 /-- 所有运算均以唯一输出关系呈现，不选择模型中的集合对象。 -/
@@ -177,7 +177,7 @@ theorem rd_entry_transitive_l {T F a b : M.Domain} (hT : M.TransitiveSet T) (hF 
   obtain_dep ⟨p, hp, hpf⟩ := h
   have lift z (hz : z = a ∨ z = b) : M.mem z T := by
     obtain_dep ⟨s, hs, hz⟩ := (kpair_union_l M hp z).mpr hz
-    exact hT s (hT p (hT F hF p hpf) s hs) z hz
+    balance [hT, (hT p (hT F hF p hpf) s hs)]
   exact ⟨lift a (Or.inl rfl), lift b (Or.inr rfl)⟩
 
 set_predicate Rd_triple_bounded_d / rd_triple0_m (p x y z) in M satisfies rd_triple0_read_l :=
@@ -323,15 +323,15 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
     ∃ w, Rd_fun_d k x y z w := by
   let I := kpair_interpretation_l M hKP.1 (KP.exists_pair hKP)
   cases k with
-  | pair => exact KP.exists_pair hKP x y
-  | diff => exact KP.difference_exists_d hKP y x
+  | pair => balance [KP.exists_pair]
+  | diff => balance [KP.difference_exists_d]
   | prod =>
     obtain_dep ⟨w, hw⟩ := KP.kprod_exists_l hKP x y
     exact ⟨w, fun t => (hw t).trans ⟨fun ⟨a, ha, b, hb, ht⟩ => ⟨a, b, ha, hb, ht⟩,
       fun ⟨a, b, ha, hb, ht⟩ => ⟨a, ha, b, hb, ht⟩⟩⟩
-  | mid => exact mixed_exists_l hKP false x y z
-  | last => exact mixed_exists_l hKP true x y z
-  | union => exact KP.exists_union hKP x
+  | mid => balance [mixed_exists_l hKP false]
+  | last => balance [mixed_exists_l hKP true]
+  | union => balance [KP.exists_union]
   | range =>
     obtain_dep ⟨S, hS⟩ := KP.exists_union hKP x
     obtain_dep ⟨T, hT⟩ := KP.exists_union hKP S
@@ -366,7 +366,7 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
     rw [hφ t]
     exact ⟨fun ⟨_, a, ha, b, hb, h, ht⟩ => ⟨a, b, ha, hb, h, ht⟩,
       fun ⟨a, b, ha, hb, h, ht⟩ => ⟨(hB t).mpr ⟨a, ha, b, hb, ht⟩, a, ha, b, hb, h, ht⟩⟩
-  | fibers => exact rd_fibers_exists_l hKP x y
+  | fibers => balance [rd_fibers_exists_l]
   | opair => exact (I.total x y).imp (fun p hp => rd_opair_value_l hKP.1 hp)
   | triple =>
     obtain_dep ⟨q, hq⟩ := I.total y z
@@ -376,7 +376,7 @@ theorem rd_fun_exists_l (hKP : M.Models KP) (k : Rd_sym) (x y z : M.Domain) :
     obtain_dep ⟨q, hq⟩ := I.total y z
     obtain_dep ⟨p, hp⟩ := KP.exists_pair hKP x q
     exact ⟨p, rd_adj_value_l hKP.1 hq hp⟩
-  | fiber => exact rd_fiber_exists_l hKP x y
+  | fiber => balance [rd_fiber_exists_l]
 
 end YesMetaZFC.SetTheory.InnerModel
 end _merged_1_Construction

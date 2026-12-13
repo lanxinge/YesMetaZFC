@@ -152,7 +152,7 @@ theorem co_range_history_inside_l {W Θ z B α H e E L : M.Domain}
       · rintro ⟨p,hp,pF⟩
         obtain_dep ⟨j',j'i,y',y'W,hp',g,_,h,hv⟩ := (read p).mp ((cut p).mp pF).2
         obtain ⟨rfl,rfl⟩ := kpair_injective_l M hp' hp
-        exact (val ji yW h).mp hv
+        balance [Iff.mp, val]
       · intro jy
         obtain_dep ⟨g,gU,h⟩ := gathered j ji
         obtain_dep ⟨p,hp⟩ := (I).total j y
@@ -303,8 +303,8 @@ theorem co_strength_range_history_l {ω α T Q G z c X R κ J P H l b W V j Θ e
       · exact .inr (.inr ⟨lim,(limit iα lim y).mp iy⟩)
     · rintro (⟨rfl,by₀⟩ | ⟨t,_,si,h⟩ | ⟨lim,h⟩)
       · exact (base y).mpr by₀
-      · exact (successor iα si y).mpr h
-      · exact (limit iα lim y).mpr h
+      · balance [Iff.mpr, successor]
+      · balance [Iff.mpr, limit]
   have θE := trE W wE Θ θW
   have lE : M.mem l E := by
     rcases (oα.mem lα).trichotomy Z.1 Θord (KP.difference_exists_d kp) (KP.intersection_exists_d kp l Θ) with eq | lt | gt
@@ -395,7 +395,7 @@ theorem co_strength_history_data_inside_l {ω α T Q G z c X R κ J P H l b W V 
   have zα := (diag.model_domain z).mpr ⟨c,zc⟩
   have ik : Rd_entry_d i l T := by
     rcases (hα i).mp iα with il | eq
-    · exact linear i l hα.predecessor_mem il
+    · balance [linear, hα.predecessor_mem]
     · exact (Z.1.eq_of_same_members i l eq).symm ▸ diag.order.refl l hα.predecessor_mem
   have ki := linear k i iα sk.predecessor_mem
   obtain_dep ⟨p,zp⟩ := il_root_map_l Z diag linear zero zα kα

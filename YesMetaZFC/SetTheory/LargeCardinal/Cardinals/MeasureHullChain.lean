@@ -64,7 +64,7 @@ theorem mc_trace_size_l (hZFC : M.Models ZFC) {κ P C N : M.Domain}
         · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) j
             ((hκ.1.mem (hf.input_mem_of_pairMember hjβ)).transitive i hij j hji)).elim
         · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i ((hZF.1.eq_of_same_members j i eq) ▸ hij)).elim
-    exact above α hαZ hα
+    balance [above]
   obtain_dep ⟨q, cap⟩ := KP.intersection_exists_d (ZF.modelsKP hZF) N κ
   have into i α (hiα : M.PairMember I i α f) : M.mem α q := by
     obtain_dep ⟨j, X, Y, _, _, hjY, hα, hαY, _⟩ := (sat i α).mp (select i α hiα)
@@ -366,7 +366,7 @@ theorem mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B : M.Dom
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   have measurable : Measurable_d I κ :=
-    ⟨ed_cardinal_l I hZF hκ hU nonprincipal complete, ω, U, hω, hωκ, hU, nonprincipal, complete⟩
+    ⟨by balance [ed_cardinal_l] , ω, U, hω, hωκ, hU, nonprincipal, complete⟩
   have regular := measurable.regular_l I hZF
   obtain_dep ⟨P, power⟩ := ZF.exists_powerSet hZF H
   obtain_dep ⟨F, fnF, selected⟩ := mc_choice_l hZFC hω hχ hωχ hH model hκB hUB hVB hωκ hκ hU

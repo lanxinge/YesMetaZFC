@@ -39,7 +39,7 @@ theorem sbin_schema_l (wf : WellFounded M.mem) {ω c X R E F n r i j f : M.Domai
   refine (sbin_value_l I Z.1 u w).trans ?_
   simp only [schema_read, ψ]
   rw [Formula.satisfies_bind]
-  apply read X R E c h src ext space ((space h).mpr fh)
+  refine_balance [read, ((space h).mpr fh)]
   intro k
   by_cases ej : v k = j
   · simp only [Definitional.Env.substitute,s,ite_eq_left ej]

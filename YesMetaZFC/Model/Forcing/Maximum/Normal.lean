@@ -123,12 +123,12 @@ theorem norm_name_exists_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {t} (h
   obtain_dep ⟨q, hq⟩ := KP.exists_union (ZF.modelsKP hZF) S
   have hn : Norm_name_d M I B R z t q := ⟨α, S, hS, hq⟩
   obtain_dep ⟨hqN, he⟩ := norm_name_l hZF ht hn
-  exact ⟨q, hn, (norm_name_class_l O hZF hqN ht he q).mpr hn, hqN, he⟩
+  exact ⟨q, hn, by balance [Iff.mpr, norm_name_class_l] , hqN, he⟩
 
 theorem norm_name_congr_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {s t q r}
     (hs : Name_d M B s) (ht : Name_d M B t) (hst : All_eq_d M B R z s t)
     (hq : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z s q)
-    (hr : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t r) : q = r :=
-  norm_name_unique_l hZF ((norm_name_class_l O hZF hs ht hst q).mp hq) hr
+    (hr : Norm_name_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) B R z t r) : q = r := by
+  balance [norm_name_unique_l, Iff.mp, norm_name_class_l]
 
 end YesMetaZFC.Model.Forcing.Internal

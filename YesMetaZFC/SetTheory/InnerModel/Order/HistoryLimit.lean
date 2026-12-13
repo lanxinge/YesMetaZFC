@@ -45,7 +45,7 @@ theorem js_seen_of_in_l (hKP : M.Models KP) {ρ : Env M 0} {B a p : M.Domain}
     (hb : M.TransitiveSet B) (ha : M.IsOrdinal a) (h : Si_cert_d B (rc_value_s rw_op_s) ρ a p) : Js_seen_d ρ B a p := by
   obtain_dep ⟨T, hTB, ht, hpT, hm⟩ := h
   obtain_dep ⟨A, F, hf, haA, _⟩ := (rc_matrix_sat_l hKP.1 rw_op_s ρ a p T).mp hm
-  exact_pack ⟨ha, hb T hTB a (ht A hf.domain a haA), hb T hTB p hpT, T, hTB, hm⟩
+  exact_pack ⟨ha, by balance [hb, ht, hf.domain] , hb T hTB p hpT, T, hTB, hm⟩
 
 theorem js_seen_lt_l (hM : M.Models KPi) {ρ : Env M 0} {a B R b p : M.Domain}
     (ha : M.IsOrdinal a) (hB : Js_value_d a B R) (h : Js_seen_d ρ B b p) : M.mem b a := by

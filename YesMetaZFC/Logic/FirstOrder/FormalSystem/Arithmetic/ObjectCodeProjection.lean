@@ -40,8 +40,7 @@ noncomputable def field (input index : Nat) : Nat := get (payload input) index
       (congrArg Prod.snd (godel_unpair_value_pair first (listValue rest)))
 
 @[simp] theorem get_zero (first : Nat) (rest : List Nat) :
-    get (listValue (first :: rest)) 0 = first := by
-  exact head_cons first rest
+    get (listValue (first :: rest)) 0 = first := by balance [head_cons]
 
 @[simp] theorem get_succ (first : Nat) (rest : List Nat) (index : Nat) :
     get (listValue (first :: rest)) (index + 1) = get (listValue rest) index := by

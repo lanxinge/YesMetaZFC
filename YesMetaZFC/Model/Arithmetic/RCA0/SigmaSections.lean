@@ -91,7 +91,7 @@ theorem values_m (hD : Theory.Models M Logic.Arithmetic.ISigma1.delta_theory_m)
     obtain_dep ⟨w, hw, h₁⟩ := ha
     obtain_dep ⟨v, hv, h₂⟩ := hb
     obtain ⟨head, rfl⟩ := PA.Pairing.injective_m hD _ _ _ _ hw hv
-    exact Fin.cases head (ih h₁ h₂)
+    balance [Fin.cases, ih]
 
 noncomputable def close_m : (k : Nat) → Formula τ (slots_m k) Δ → OpenFormula τ Δ
   | 0, φ => φ

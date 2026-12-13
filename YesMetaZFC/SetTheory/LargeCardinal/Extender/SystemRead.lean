@@ -40,7 +40,7 @@ theorem Fs_read_d.component_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
   have hn : M.mem n.val ω := hw ▸ hn
   refine_pack ⟨n.val, D.val, U.val, G.val, p.val, C.val, T.val, hn,
     (rt_fn_l source.transitive nz hZF.1 ..).mp ha,
-    (source.space_read_l hZF nz _ n D hn).mp hd,
+    by balance [Iff.mp, source.space_read_l] ,
     (rt_entry_l source.transitive nz hZF.1 ..).mp hu, ?_,
     (rt_rp_model_l (ZF.modelsKP hZF) source.transitive nz source.pair ..).mp model⟩
   intro f
@@ -124,10 +124,10 @@ theorem Fs_read_d.fun_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
     Ep_fun_d μ X n f ↔ Ep_fun_d μ.val X.val n.val f.val := by
   constructor
   · rintro ⟨D, hd, hf⟩
-    exact ⟨D.val, (source.space_read_l hZF nz μ n D hn).mp hd, (rt_fn_l source.transitive nz hZF.1 ..).mp hf⟩
+    exact ⟨D.val, by balance [Iff.mp, source.space_read_l] , (rt_fn_l source.transitive nz hZF.1 ..).mp hf⟩
   · intro h
     obtain_dep ⟨D, hD, hd⟩ := source.spaces μ.val n.val μ.property hn
-    exact ⟨⟨D, hD⟩, (source.space_read_l hZF nz μ n _ hn).mpr hd,
+    exact ⟨⟨D, hD⟩, by balance [Iff.mpr, source.space_read_l] ,
       (rt_fn_l source.transitive nz hZF.1 ..).mpr (h.at_l hZF.1 hd)⟩
 
 theorem Fs_read_d.pull_read_l (hZF : M.Models ZF) {ω Z : M.Domain}
@@ -329,7 +329,7 @@ theorem Fs_read_d.system_read_l (hZF : M.Models ZF) {ω V : M.Domain}
   have vt := source.transitive
   have ent := rt_entry_l vt nv hZF.1
   have kp := rt_kpair_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) vt nv source.pair
-  refine ⟨source.graph_read_l hZF nv w μ L X R F J O Z A p T S hw h.toEp_graph_d,
+  refine ⟨by balance [source.graph_read_l, h.toEp_graph_d] ,
     rt_di_system_l (ZF.modelsKP hZF) vt nv J O A p T S h.diagram, ?_⟩
   intro u v a b B C hu hv huv f hf
   have uv := rd_entry_transitive_l vt T.property huv

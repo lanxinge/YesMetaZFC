@@ -90,7 +90,7 @@ theorem Dj_raw_d.copy_l (Z : M.Models ZF)
     (fun x _ y z yy zz => by
       obtain_dep ⟨F,F',fx,ff,fy⟩ := (sat x y).mp yy
       obtain_dep ⟨H,H',hx,hh,hz⟩ := (sat x z).mp zz
-      exact (compare fx hx ff hh fy hz).mp rfl)
+      balance [Iff.mp, compare, Eq.refl])
     (fun x y _ hy => ((sat x y).mp hy).elim fun _ ⟨_,_,_,hy'⟩ => m.map.projection.output_mem_of_pairMember hy')
   have edge x y : Rd_entry_d x y q ↔ Dj_copy_edge_d p₀ j p x y :=
     ((edges x y).trans (and_congr_right fun _ => sat x y)).trans
@@ -99,7 +99,7 @@ theorem Dj_raw_d.copy_l (Z : M.Models ZF)
   · intro x y z xz yz
     obtain_dep ⟨F,F',fx,ff,fz⟩ := (edge x z).mp xz
     obtain_dep ⟨H,H',hy',hh,hz⟩ := (edge y z).mp yz
-    exact (compare fx hy' ff hh fz hz).mpr rfl
+    balance [Iff.mpr, compare, Eq.refl]
   · intro x y u v xu yv
     obtain_dep ⟨F,F',fx,ff,fu⟩ := (edge x u).mp xu
     obtain_dep ⟨H,H',hy',hh,hv⟩ := (edge y v).mp yv

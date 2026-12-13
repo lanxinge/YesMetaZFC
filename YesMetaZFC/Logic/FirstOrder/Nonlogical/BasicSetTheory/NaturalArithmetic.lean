@@ -598,7 +598,7 @@ theorem godel_pairing_mem_omega_of_extends
     (FirstOrder.Derives.imp_elim hDefinition
       (FirstOrder.Derives.conj_intro hLeft hRight))
     (Metatheory.Derives.equality_refl godel_pairₘ(left, right))
-  exact FirstOrder.Derives.conj_elim_left hCondition
+  balance [FirstOrder.Derives.conj_elim_left]
 
 /-! ## 理论嵌入 -/
 

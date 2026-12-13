@@ -48,7 +48,7 @@ theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
   have cover : E.MemberSubset (e V) U := by
     intro y hy
     obtain ⟨x,hx,rfl⟩ := (full V y).mp hy
-    exact fe_ground_cover_l ZC hw rank carrier order g above regular strong hE e inj full quot iso hx
+    balance [fe_ground_cover_l]
   have traces D (hD : M.mem D V) : ∃ H, E.mem H U ∧ ∀ y, E.mem y H ↔ ∃ a, M.mem a D ∧ G a ∧ e a = y :=
     fe_inacc_bounded_generic_l ZC hw rank carrier order g hE e inj full quot iso above regular strong hD
   have subsets μ (μδ : M.mem μ δ) y (hy : E.MemberSubset y (e μ)) : E.mem y U := by
@@ -78,7 +78,7 @@ theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
           exact ⟨a,ak,ga,(old n a D).mpr (eq.symm ▸ (entry _ _ _).mp np)⟩
         · rintro ⟨a,ak,ga,na⟩
           have ah := (hH (e a)).mpr ⟨a,ak,ga,rfl⟩
-          let p : N.Domain := ⟨e a,iso.transitive H hU (e a) ah⟩
+          let p : N.Domain := ⟨e a,by balance [iso.transitive]⟩
           exact ⟨p,ah,(entry _ _ _).mpr ((old n a D).mp na)⟩
       exact (sat t).trans (mat.trans (read n hn).symm)
     have eq := hE.1.eq_of_same_members s.val y (fun x => ⟨fun hx => by
@@ -105,7 +105,7 @@ theorem fe_woodin_p_l {ω δ V P R : M.Domain} {G : M.Domain → Prop}
   have rU := rt_rank_of_ordinal_subsets_l hE iso.transitive nU model δE height (by
     intro a y ha oa sub
     obtain ⟨μ,μδ,rfl⟩ := (full δ a).mp ((height a).mp ⟨ha,oa⟩)
-    exact subsets μ μδ y sub)
+    balance [subsets])
   exact_pack ⟨e,inj,full,ground,U,iso.transitive,cover,δE,rU,height,nU,model,traces,subsets,A,q,C,L,f,quot,iso⟩
 
 end YesMetaZFC.SetTheory.Stationary

@@ -94,8 +94,7 @@ theorem rosser_no_smaller
         (Γ := FreshVariable.extendContext SetSort.set Γ) (Δ := Ε)
         (by
           intro formula hFormula
-          exact List.mem_cons_of_mem _
-            (List.mem_cons_of_mem _ hFormula))
+          balance [List.mem_cons_of_mem])
         hNegationFresh
     have hNegation : Ε ⊢ₘ[T]
         ¬ₘ G.condition
@@ -212,7 +211,7 @@ theorem rosser_comparison_negative
       (G.comparison C.code_domain left right) :: [] ⊢ₘ[T]
         opened.existsFreeTop SetSort.set := by
     simpa [opened, rawBody, Delta0ProofGraph.comparison] using hComparison
-  apply FirstOrder.Derives.exists_elim hExistential
+  refine_balance [FirstOrder.Derives.exists_elim]
   let point : SetOpenTerm [SetSort.set] :=
     FreshVariable.newest (σ := signature) (free := []) SetSort.set
   let Γ : Context signature [SetSort.set] :=
@@ -277,7 +276,7 @@ theorem rosser_comparison_negative
         G.condition point
           ((left : SetOpenTerm []).weakenFree SetSort.set) :=
       FirstOrder.Derives.context_weaken_cons hLeft
-    exact FirstOrder.Derives.neg_elim hLeft' hNegationPoint
+    balance [FirstOrder.Derives.neg_elim]
   · let Δ : Context signature [SetSort.set] :=
       (numₘ(proofCode) ∈ₘ point) :: Γ
     have hMember : Δ ⊢ₘ[T] numₘ(proofCode) ∈ₘ point :=
@@ -291,10 +290,7 @@ theorem rosser_comparison_negative
         (((right : SetOpenTerm []).weakenFree SetSort.set).weakenBound
           SetSort.set)
     have hNegationAt : Δ ⊢ₘ[T]
-        body.instantiateTop (numₘ(proofCode)) := by
-      exact bounded_forall_elim point body (numₘ(proofCode))
-        (by simpa [body, Delta0ProofGraph.no_smaller] using hBounded')
-        hMember
+        body.instantiateTop (numₘ(proofCode)) := by balance [bounded_forall_elim]
     have hNegation : Δ ⊢ₘ[T]
         ¬ₘ G.condition (numₘ(proofCode))
           ((right : SetOpenTerm []).weakenFree SetSort.set) := by
@@ -323,7 +319,7 @@ theorem rosser_comparison_negative
       · intro formula hFormula
         simp [FreshVariable.extendContext] at hFormula
       · simpa [finite_numeral_term_weakenFree] using hConditionFresh
-    exact FirstOrder.Derives.neg_elim hCondition' hNegation
+    balance [FirstOrder.Derives.neg_elim]
 
 /-- 标准 numeral 属于码域即可从 `Core` 构造完整 Rosser 装配。 -/
 theorem rosser_assembly_of_core

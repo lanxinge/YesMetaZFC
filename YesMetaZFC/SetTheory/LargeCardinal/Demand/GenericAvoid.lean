@@ -152,7 +152,7 @@ theorem Td_setup_d.generic_continue_l {p : Tg_params_d M.Domain}
   have eqt := drop₀.unique_l I hZF.1 drop
   subst t₀
   have elastic' : Tg_elastic_d I N m E q' u :=
-    ⟨t,drop,language.elastic_transfer_l hZFC target setup.omega hκ hA lower prefixType elastic⟩
+    ⟨t,drop,by balance [language.elastic_transfer_l, setup.omega]⟩
   have sub := ZF.v_mono_l I hZF hZ language.rank (language.limit.1.transitive χ above)
   have hsV := (language.constants s).mpr (Or.inl (sub s hs))
   have hAV := (language.constants p.A).mpr (Or.inl (sub p.A hAZ))
@@ -351,7 +351,7 @@ theorem Td_setup_d.generic_meet_l {p : Tg_params_d M.Domain}
     (generic : Generic_d M F Q F G) (hE : M.mem E p.ω) :
     ∃ q, G q ∧ Td_dense_hit_d hZF p ℓ s k N β a' b' a₀ b₀ E q := by
   obtain_dep ⟨f,hf⟩ := generic.inhabited
-  apply generic_pick_l hZF generic (td_dense_hit_defined_l hZF p ℓ s k N β a' b' a₀ b₀ E) hf
+  refine_balance [generic_pick_l hZF, td_dense_hit_defined_l]
   intro q hq
   obtain_dep ⟨κ,C,v,u,μ,A,d,H,m,V,P,r',i,q',hκ,hC,hv,move,hμ,hA,lower,hm,cv,full,first,last,
     groups,twice,hq',sub,hEi,hi,iv,before,legal⟩ :=
@@ -411,7 +411,7 @@ theorem Td_generic_target_d.capture_l {p : Tg_params_d M.Domain}
   have aux := target.2.2.2.2 n h z digits real hℓ event₀ event₁
     (Or.inr ⟨j,v',ℓ',k',τ,u',succ,oldEvent,old,bound⟩)
   have legal := histories.admit_l hM hw hr hn fn div (fq.bound_l iv).2 aux
-  have hh := (histories.1 h).mpr ⟨r,hr,fn0_function_l (ZF.modelsKP hM) fn⟩
+  have hh := (histories.1 h).mpr ⟨r,hr,by balance [fn0_function_l]⟩
   have legal' := (image_admit_l hM hN e hi he hw hw' histories.1
     (fun t ht => ((histories.2 t).mp ht).1) hh).mp legal
   have eq := (scan.le_l hN hw' ((image_member_l e hi he).mpr iw) (kept i v iv) legal').elim
@@ -524,7 +524,7 @@ theorem Td_ready_d.generic_step_l {p : Tg_params_d M.Domain} {X F L G O σ R n m
     · exact Or.inr ⟨fun h => turn ((image_member_l e hi he).mpr h),
         (image_member_l e hi he).mp (val.symm ▸ hx)⟩
   obtain_dep ⟨next, state, aux, event, hyA, j, fj, clock, answer, ae, be⟩ := ready.advance_l hZFC setup histories owner control hh succ hs₁ hs₂ hs₃
-    end₁ end₂ end₃ ((legalImage a₁).mpr legal) value ⟨k₂, fn0_of_function_l (ZF.modelsKP hM) fs₂, digit⟩
+    end₁ end₂ end₃ ((legalImage a₁).mpr legal) value ⟨k₂, by balance [fn0_of_function_l] , digit⟩
   have eqj := fj.domain_eq_l hM.1 (fn0_of_function_l (ZF.modelsKP hM) fs₂); subst j
   obtain_dep ⟨hc, _⟩ := tg_clock_l hM setup.omega setup.empty setup.one setup.two setup.three ready.1
   refine_pack ⟨s₃, i, a₁, rfl, next, state, aux, event, ki, ga, scan, e s₂, e y₀, ⟨d, b, dec⟩,
@@ -658,7 +658,7 @@ theorem Td_game_d.generic_strategy_l {p : Tg_params_d M.Domain} {X F L G O B W C
   have heF := (imageSpace (e p.e)).mpr ⟨e p.e, num_mem_l hN.1 hw (show Num_d 0 (e p.e) from empty), ds_empty_fun_l J empty⟩
   obtain_dep ⟨H, run⟩ := gi_exists_l hN (b := false) hw scan.product scan.response heF ha'
     (fn0_function_l (ZF.modelsKP hN) ff).1 (fun _ _ entry => (ff.bound_l entry).2)
-  exact ⟨H, run, game.setup.generic_states_l hZFC hN e hi he hd root game.histories game.owner control ha hw scan surj ff run⟩
+  exact ⟨H, run, by balance [game.setup.generic_states_l, game.histories, game.owner]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -723,7 +723,7 @@ theorem Td_setup_d.generic_indices_l {p : Tg_params_d M.Domain} {X F L G O σ R 
     exact ⟨e κ, (sat n (e κ)).mpr ⟨i, e b, e ℓ, e k, e u, ni, ib, data.image_l e he⟩⟩) (by
     intro n _ κ ν hκ hν
     obtain_dep ⟨i, b, ℓ, k, u, ni, ib, data⟩ := (sat n ν).mp hν
-    exact align ni ib data hκ) (by
+    balance [align]) (by
     intro n κ hn val
     obtain_dep ⟨_, _, _, _, b, i, ℓ, k, κ₀, u, _, _, _, _, _, _, _, data, hκ₀, _, _, ni, ib⟩ := stage n hn
     exact (align ni ib (data.image_l e he) val).symm ▸ (image_member_l e hi he).mpr hκ₀)
@@ -1034,7 +1034,7 @@ theorem Td_setup_d.generic_no_counter_l {p : Tg_params_d M.Domain}
     have key : Td_level_key_d hM p X Z U₁ U₂ v p.e p.e p.e p.ν :=
       ⟨(image_member_l e hi he).mp (c.enumeration.bound_l iv).2,heω,
         (fun x hx => (setup.empty x hx).elim),(fun x hx => (setup.empty x hx).elim),
-        emptyFn U₁,emptyFn U₂,Or.inr rfl,ℓ,κ,u,data,hκ,setup.level_reset_l hZFC aux data⟩
+        emptyFn U₁,emptyFn U₂,Or.inr rfl,ℓ,κ,u,data,hκ,by balance [setup.level_reset_l]⟩
     exact table.track_l hM hN e he heω nh ki iv key
       ((ZF.ordinalAddition_zero_iff hN J empty).mpr rfl) emptyCounter counterControl.root emptyWeave
   obtain_dep ⟨α,_,tracked,least⟩ := td_tracked_min_l hN

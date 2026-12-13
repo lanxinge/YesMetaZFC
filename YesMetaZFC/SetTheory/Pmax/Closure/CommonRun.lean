@@ -47,7 +47,7 @@ private theorem cl_source_restrict_l (K : M.Models KP) {X A B κ f : M.Domain}
     · rintro ⟨xa,t,xy,tf⟩
       have yk := (fn.bound_l ⟨t,xy,tf⟩).2
       exact ⟨t,xy,(h t).mpr ⟨tf,(prod t).mpr ⟨x,y,xa,yk,xy⟩⟩⟩
-  refine ⟨r,closed .diff f D D fX dX dX r slice,⟨?_,?_,?_⟩,exactRead⟩
+  refine ⟨r,by balance [closed] ,⟨?_,?_,?_⟩,exactRead⟩
   · intro t ht
     obtain_dep ⟨a,b,ha,hb,ab⟩ := (prod t).mp ((h t).mp ht).2
     exact ⟨a,ha,b,hb,ab⟩

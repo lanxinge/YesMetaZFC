@@ -53,7 +53,7 @@ theorem co_witness_seed_l {ω Ω μ z c X R κ J P a NS χ K Pow A x : M.Domain}
   obtain_dep ⟨e,code⟩ := rt_tuple_exists_l kp v
   have slots : ∀ i, M.mem (v i) K := Fin.cases s.inside (Fin.cases uK (Fin.cases yK
     (Fin.cases aK (Fin.cases dK (Fin.cases fK (fun i => i.elim0))))))
-  exact_pack ⟨s,e,u,y,D,f,co_hchi_tuple_l CM hw reg wχ layer code slots,
+  exact_pack ⟨s,e,u,y,D,f,by balance [co_hchi_tuple_l] ,
     code,sj.symm ▸ xu,tc.1,tc.2.1,finj,sat⟩
 
 /-- 同一实际壳回嵌同时反射原历史、见证、大小证书和指定有界矩阵。 -/

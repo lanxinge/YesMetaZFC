@@ -109,13 +109,13 @@ theorem Tg_iteration_run_d.limit_values_l
     {B d N W P : M.Domain} (branch : ∀ x, M.mem x B ↔ Tg_even_d (7 : Fin 75) H (U 0) x)
     (cone : It_embedding_d (kp_pair_l (ZF.modelsKP hZF)) ω B (U 1) (U 2) d N W P) (b : Fin 46) :
     ∃ F, Fn0_d ω N F ∧ ∀ i x, Rd_entry_d i x F ↔ Tg_limit_value_d (7 : Fin 75) (Fin.natAdd 29 b) H P i x := by
-  apply cone.record_values_l hZF (7 : Fin 75) (Fin.natAdd 29 b) h.recursion.1
+  refine_balance [cone.record_values_l, h.recursion.1]
   · intro i s hs
     obtain_dep ⟨v,code,_⟩ := (h.rows i s hs).1
     exact ⟨v,code⟩
   · intro i s v hs code
     have state := h.read_l hZF v hs code
-    exact_pack ⟨v 15,v 0,v 1,h.node_l hZF u v hs code,state.model,
+    exact_pack ⟨v 15,v 0,v 1,by balance [h.node_l] ,state.model,
       state.request.values.elim (fun bounds _ => bounds b.succ),
       (branch _).mpr ⟨v,i,s,hs,code,u.tree.diagram.order.refl _ state.finite⟩⟩
 
@@ -283,7 +283,7 @@ theorem Tg_iteration_run_d.even_illfounded_l
   obtain_dep ⟨D,df,ds⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l hZF α
-  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i k a b succ ha hb
   obtain_dep ⟨_,x,hx,xa⟩ := (ds i a).mp ha
   obtain_dep ⟨_,y,hy,yb⟩ := (ds k b).mp hb
@@ -334,7 +334,7 @@ theorem Tg_iteration_run_d.branch_fixed_l
     obtain_dep ⟨p,pair,hp⟩ := state.root_node
     exact ⟨p,pair,(u.columns 1 p).mpr ⟨v,e,s,hs,code,hp⟩⟩
   obtain_dep ⟨X₀,R₀,mx⟩ := u.tree.diagram.models o c root
-  apply cone.fixed_l hZF u.tree.omega u.tree.diagram branch root mx mn nt
+  refine_balance [cone.fixed_l hZF u.tree.omega, u.tree.diagram]
   intro i hi
   obtain_dep ⟨k,hk,ik,m,r,t,entry,pair⟩ := odd i (branch.subset i hi)
   obtain_dep ⟨p,pp,hp⟩ := entry
@@ -656,7 +656,7 @@ theorem Tg_iteration_run_d.archive_sequence_l
     equations := ?_ }⟩
   · intro i r v hr code
     obtain_dep ⟨_,_,_,trace⟩ := read i r v hr code
-    exact data trace
+    balance [data]
   · intro i j r s v w succ hr hs code pack
     have grow := growth i j r s v w succ hr hs code pack
     exact ⟨grow.2.1,grow.2.2.1⟩
@@ -692,7 +692,7 @@ theorem Tg_iteration_run_d.archive_names_l
   have links := state.request.links m r row entry tuple
   obtain_dep ⟨q,pair',p,pp,hp⟩ := links.2.2.1
   exact ⟨⟨q,pair',p,pp,(u.columns 2 p).mpr ⟨v,k,s,hs,pack,hp⟩⟩,
-    state.request.names m r row entry tuple⟩
+    by balance [state.request.names m]⟩
 
 /-- 每个实际五坐标像的树坐标都沿同一根腿解释原根树对象。 -/
 theorem Tg_iteration_run_d.archive_tree_l

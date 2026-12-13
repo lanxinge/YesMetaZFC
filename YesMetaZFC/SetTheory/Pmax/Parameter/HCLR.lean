@@ -76,15 +76,15 @@ theorem kc_cover_range_l {ω z : M.Domain} (hw : N.IsOmega (e ω)) (zw : M.mem z
       constructor
       · intro ya
         obtain_dep ⟨j,jD,jy⟩ := code.2.2.2.2.2.1 y (code.2.2.2.1 a bound.2 y ya)
-        exact ⟨j,jD,(read j i jD bound.1).mpr ((code.edge_l jy ia).mpr ya),jy⟩
+        exact ⟨j,jD,by balance [Iff.mpr, read, bound.1, code.edge_l] ,jy⟩
       · rintro ⟨j,jD,ji,jy⟩
-        exact (code.edge_l jy ia).mp ((read j i jD bound.1).mp ji)
+        balance [Iff.mp, code.edge_l, read, bound.1]
   have well := wf_of_collapse_l W code.fn_l graph
   have well₀ : Wf_rel_d D₀ R₀ := by
     intro A sub ne
     have eA : N.MemberSubset (e A) D := fun y ye => by
       obtain ⟨a,ha,rfl⟩ := (ef A y).mp ye
-      exact (dom a).mp (sub a ha)
+      balance [Iff.mp, dom, sub]
     obtain_dep ⟨a,aA⟩ := ne
     obtain_dep ⟨y,ye,min⟩ := well (e A) eA ⟨e a,mem.mpr aA⟩
     obtain ⟨s,sA,rfl⟩ := (ef A y).mp ye

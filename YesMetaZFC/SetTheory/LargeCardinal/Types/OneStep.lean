@@ -44,7 +44,7 @@ theorem Ee_language_d.elastic_transfer_l {ω κ n B U D δ η Y c R s t : M.Doma
   obtain_dep ⟨above, regular, _, ν, A, X, K, S, b, Q, w, succ, hA, hX, base, lower, minus, realized, all⟩ :=
     source.realized_l hZFC hω hk hY model type elastic
   exact (target.read hZFC ν η A Y X c R δ K S s t hA hY succ hX regular.isLimitOrdinal above hk base model type).mpr
-    ⟨(source.inaccessible c Y R s δ t model type).mp elastic.2.1, b, Q, w, lower, minus.2, realized, all⟩
+    ⟨by balance [Iff.mp, source.inaccessible, elastic.2.1] , b, Q, w, lower, minus.2, realized, all⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

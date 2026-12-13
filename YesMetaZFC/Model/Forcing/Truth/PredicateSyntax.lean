@@ -51,9 +51,9 @@ theorem pf_sat_image_l {M : Structure.{u}} {N : Structure.{v}} (e : M.Domain →
     exact ⟨congrArg e,fun h => ei h⟩
   case neg φ ih => exact not_congr (ih ρ)
   case conj φ ψ ih jh => exact and_congr (ih ρ) (jh ρ)
-  case disj φ ψ ih jh => exact or_congr (ih ρ) (jh ρ)
-  case imp φ ψ ih jh => exact imp_congr (ih ρ) (jh ρ)
-  case iff φ ψ ih jh => exact iff_congr (ih ρ) (jh ρ)
+  case disj φ ψ ih jh => balance [or_congr, ih, jh]
+  case imp φ ψ ih jh => balance [imp_congr, ih, jh]
+  case iff φ ψ ih jh => balance [iff_congr, ih, jh]
   case forallE φ ih =>
     constructor
     · intro h y
@@ -128,19 +128,19 @@ theorem pf_force_closed_l {n} (φ : Pf_formula n) (h : φ.FreeClosed) : (pf_forc
   case mem s t =>
     have hs : s.weaken.freeSupport = [] := by simpa using h.1
     have ht : t.weaken.freeSupport = [] := by simpa using h.2
-    exact pf_neg_closed_l _ ⟨pf_neg_closed_l _ (pf_pure_closed_l _ (mem_code_m_freeClosed _ _ hs ht)),
+    exact pf_neg_closed_l _ ⟨by balance [pf_neg_closed_l, pf_pure_closed_l, mem_code_m_freeClosed] ,
       pf_neg_closed_l _ ⟨pf_pure_closed_l _ (eq_code_m_freeClosed _ _ hs ht),
-        pf_neg_closed_l _ (pf_neg_closed_l _ (pf_tag_closed_l _ h.1))⟩⟩
+        by balance [pf_neg_closed_l, pf_tag_closed_l, h.1]⟩⟩
   case atom a _ ts =>
     cases a
     exact pf_pure_closed_l _ (eq_code_m_freeClosed _ _ (by simpa using h 0) (by simpa using h 1))
-  case neg φ ih => exact pf_neg_closed_l _ (ih h)
+  case neg φ ih => balance [pf_neg_closed_l, ih]
   case conj φ ψ ih jh => exact ⟨ih h.1,jh h.2⟩
   case disj φ ψ ih jh => exact pf_neg_closed_l _ ⟨pf_neg_closed_l _ (ih h.1),pf_neg_closed_l _ (jh h.2)⟩
   case imp φ ψ ih jh => exact pf_neg_closed_l _ ⟨ih h.1,pf_neg_closed_l _ (jh h.2)⟩
   case iff φ ψ ih jh =>
     exact ⟨pf_neg_closed_l _ ⟨ih h.1,pf_neg_closed_l _ (jh h.2)⟩,pf_neg_closed_l _ ⟨jh h.2,pf_neg_closed_l _ (ih h.1)⟩⟩
-  case forallE φ ih => exact pf_all_closed_l _ (ih h)
+  case forallE φ ih => balance [pf_all_closed_l, ih]
   case existsE φ ih => balance [pf_neg_closed_l, pf_all_closed_l, ih]
 
 end YesMetaZFC.Model.Forcing.Internal

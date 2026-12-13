@@ -18,7 +18,7 @@ noncomputable def pr_si_name_m : Formula 1 2 :=
 
 theorem pr_si_name_closed_l : pr_si_name_m.FreeClosed := by
   exact ⟨pr_cut_closed_l _ _ rfl rfl,
-    pr_base_closed_l _ (ra_si_name_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl)⟩
+    by balance [pr_base_closed_l, ra_si_name_m_freeClosed, Eq.refl]⟩
 
 theorem pr_si_name_sigma1_l : Pr_sigma1_d pr_si_name_m :=
   .existsE (.existsE (.existsE (.bounded (.conj (.cut ..) (.pure (ra_si_name_delta_l ..))))))

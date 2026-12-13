@@ -109,7 +109,7 @@ theorem Td_tree_d.separate_l {ω A S : M.Domain} (hw : M.IsOmega ω) (tree : Td_
     · intro z
       exact ⟨fun hz => ((cv z).mp hz).elim fun a ha => lift true ((alphabet.2 a).mp ha.1) ha.2,
         letter true z⟩
-  exact_pack ⟨e,o,U,V,T,Uc,Vc,ne,alphabet,td_tree_of_l I spacec newTree pairc triplec,separated,letters,
+  exact_pack ⟨e,o,U,V,T,Uc,Vc,ne,alphabet,by balance [td_tree_of_l] ,separated,letters,
     ⟨⟨P,Y,F,Pc,Yc,Fc,f,pair,triple,pairc,triplec,space,spacec,old,bij,entry,pull,cu,cv⟩⟩⟩
 
 end YesMetaZFC.SetTheory.Internal

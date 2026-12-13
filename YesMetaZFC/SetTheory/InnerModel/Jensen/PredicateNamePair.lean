@@ -151,7 +151,7 @@ theorem ja_np_exists_l (Z : M.Models ZF) {ω A α B ρ P Q : M.Domain} (hw : M.I
   have vw x (h : M.mem x V) := (ww x).mpr (.inr h)
   have tw : M.TransitiveSet W := fun x hx y hy => ((ww x).mp hx).elim
     (fun h => uw y (tu x h y hy)) (fun h => vw y (tv x h y hy))
-  refine ⟨W,S,wB,sB,ZF.finite_union_l (kp_pair_l k) Z hw fe fo ss,fun y hy => ((ss y).mp hy).elim (er y) (orr y),?_⟩
+  refine ⟨W,S,wB,sB,by balance [ZF.finite_union_l] ,fun y hy => ((ss y).mp hy).elim (er y) (orr y),?_⟩
   refine ⟨fun x hx => (pe x hx).imp (fun y h => ⟨(ss y).mpr (.inl h.1),h.2.mono_l tw uw⟩),
     fun x hx => (qo x hx).imp (fun y h => ⟨(ss y).mpr (.inr h.1),h.2.mono_l tw vw⟩),?_⟩
   exact fun y hy => ((ss y).mp hy).imp (fun h => (ep y h).imp fun x hx => ⟨hx.1,hx.2.mono_l tw uw⟩)

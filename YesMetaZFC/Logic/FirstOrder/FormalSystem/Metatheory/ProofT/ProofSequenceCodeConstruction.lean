@@ -50,7 +50,7 @@ private theorem standard_proof_sequence_space
       (R.formula_code_nonempty (Γ := Γ)) (by
         intro element hElement
         rcases List.mem_map.mp hElement with ⟨row, hRow, rfl⟩
-        exact hRowMember row hRow)
+        balance [hRowMember])
   simpa [elements, proof_sequence_graph_term, standard_sequence] using hSpace
 
 private theorem standard_proof_sequence_value
@@ -207,7 +207,7 @@ private theorem proof_sequence_row_condition_intro
             nat_sequence_code_condition
               (nat_sequence_graph_term row) rowCode := by
         simpa [body, sequence, row] using! hIffRaw
-      exact FirstOrder.Derives.iff_elim_right hIff hInner
+      balance [FirstOrder.Derives.iff_elim_right]
     have hStep' := FirstOrder.Derives.conj_intro hInner' (by
       simpa [sequence, trace, row, rowCode] using hOuter)
     simpa [proof_sequence_code_step_condition,
@@ -295,11 +295,11 @@ theorem proof_sequence_code_condition_intro_standard
               (Γ := Γ)
               (numₘ(0) : SetOpenTerm free)
               (ωₘ : SetOpenTerm free))
-        exact FirstOrder.Derives.imp_elim hImp hZero)
+        balance [FirstOrder.Derives.imp_elim])
       (by
         intro element hElement
         rcases List.mem_map.mp hElement with ⟨value, _, rfl⟩
-        exact hNumeralOmega value)
+        balance [hNumeralOmega])
     simpa [trace, elements, nat_sequence_graph_term, standard_sequence] using hSpace
   have hTraceDomain : Γ ⊢ₘ[T]
       domₘ(trace) ≐ₘ Sₘ(domₘ(sequence)) := by

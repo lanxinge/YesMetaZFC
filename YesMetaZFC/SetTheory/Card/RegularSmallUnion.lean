@@ -45,7 +45,7 @@ theorem regular_small_union_l (Z : M.Models ZFC) {ω κ A U μ}
   obtain ⟨i,ii⟩ := size
   refine ⟨a,ak,ZFC.infinite_union_l I Z hw ai (by
     obtain ⟨j,jj⟩ := ma
-    exact ZF.exists_compositionInjection h I ii jj) un ?_⟩
+    balance [ZF.exists_compositionInjection]) un ?_⟩
   intro X xA
   obtain ⟨i,hi,ix⟩ := fb.2 X xA
   obtain ⟨c,ck,ic⟩ := gk.2.2 i hi

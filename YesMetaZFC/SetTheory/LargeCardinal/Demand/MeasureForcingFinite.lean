@@ -26,7 +26,7 @@ theorem rq_words_image_l {ω n P X : M.Domain}
   constructor
   · intro xv
     obtain ⟨a,ax,rfl⟩ := (ef X v).mp xv
-    exact (rq_fn_image_l Z ZN e ei ef n P a).mp ((xx a).mp ax)
+    balance [Iff.mp, rq_fn_image_l, xx]
   · intro fv
     obtain_dep ⟨k,a,_,fa,kn,av⟩ := image_finite_function_pull_l Z ZN e ei ef hw hw'
       ((image_member_l e ei ef).mpr nw) (fn0_function_l (ZF.modelsKP ZN) fv)
@@ -94,7 +94,7 @@ theorem rq_tag_section_image_l {n P X Q T s E : M.Domain}
     obtain ⟨a,ae,rfl⟩ := (ef E v).mp ve
     obtain_dep ⟨ax,q,qt,fq,z⟩ := (sec a).mp ae
     exact ⟨(image_member_l e ei ef).mpr ax,e q,(image_member_l e ei ef).mpr qt,
-      (rq_fn_image_l Z ZN e ei ef n Q q).mp fq,
+      by balance [Iff.mp, rq_fn_image_l] ,
       (rq_zip_image_l Z ZN e ei ef fs (fn0_function_l kp ((xx a).mp ax)).1.1 (fn0_function_l kp fq).1.1).mp z⟩
   · rintro ⟨vx,q,qt,fq,z⟩
     obtain ⟨a,ax,rfl⟩ := (ef X v).mp vx
@@ -159,7 +159,7 @@ theorem rq_project_image_l {ω P n m X Y U V : M.Domain} {U' V' : N.Domain}
   exact (rq_project_iff_push_l Z sx sy u law).trans
     ((show Ed_push_d Y X V t U ↔ Ed_push_d (e Y) (e X) V' (e t) U' from
       ⟨fun push => rq_push_image_l Z ZN e ei ef ft push v' u' vb ub,
-        rq_push_reflect_l Z ZN e ei ef v u vb ub⟩).trans
+        by balance [rq_push_reflect_l]⟩).trans
       (rq_project_iff_push_l ZN sx' sy' u'.1 law').symm)
 
 end YesMetaZFC.SetTheory.LargeCardinal

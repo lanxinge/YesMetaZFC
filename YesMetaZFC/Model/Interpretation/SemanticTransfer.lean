@@ -31,7 +31,7 @@ theorem consistent_of_expands [DecidableEq τ.SortSymbol]
   obtain ⟨ℳ, hℳ⟩ := (Completeness.consistent_iff_exists_model schedule).mp hConsistent
   obtain ⟨𝒩, h𝒩⟩ := hExpansion ℳ hℳ
   intro hFalse
-  exact hFalse.semantically_entails 𝒩 h𝒩
+  balance [hFalse.semantically_entails]
 
 /-- 句子级真值对应经通用强完备性给出所需方向的推导反射。 -/
 theorem Reduction.reflect [DecidableEq σ.SortSymbol]
@@ -40,7 +40,7 @@ theorem Reduction.reflect [DecidableEq σ.SortSymbol]
     (hDerives : Derives T [] target) : Derives S [] source := by
   apply Completeness.strong_completeness schedule
   intro ℳ hℳ
-  exact (hAgrees ℳ hℳ).mp (hDerives.semantically_entails (reduction.model ℳ) (reduction.models ℳ hℳ))
+  balance [Iff.mp, hAgrees, hDerives.semantically_entails, reduction.models]
 
 theorem Reduction.agrees_neg (reduction : Reduction S T)
     {source : Sentence σ} {target : Sentence τ} (hAgrees : reduction.Agrees source target) :

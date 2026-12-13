@@ -82,7 +82,7 @@ theorem onNaturals_derives (body : SetOpenFormula [.set])
 
 /-- 每个内部数码可证明属于 ω 的闭句子版本。 -/
 theorem natural_derives : Derives intrinsic_zfc_theory []
-    (ObjectNumeralReflection.onNaturals ReducedProofPresentation.presentation.graph naturalBody) :=
-  onNaturals_derives naturalBody (Derives.imp_intro (Derives.assumption (List.mem_cons_self ..)))
+    (ObjectNumeralReflection.onNaturals ReducedProofPresentation.presentation.graph naturalBody) := by
+  balance [onNaturals_derives, Derives.imp_intro, Derives.assumption, List.mem_cons_self]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.InternalNumeralReflection

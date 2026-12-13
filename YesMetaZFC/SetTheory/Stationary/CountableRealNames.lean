@@ -81,9 +81,9 @@ theorem cr_rank_coordinate_l (hE : E.Models ZF)
   have hcl : u.FreeClosed := source_core_closed_l φ cl
   have values i : ν.bound i = ft_class_l Z h.order h.generic (ct_factor_rep_l Z (v i)) := by
     refine Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)) i
-    · balance [cr_stage_high_l, ft_class_l, s.order]
-    · balance [cr_stage_high_l, ft_class_l, s.order]
-    · balance [cr_stage_high_l, ft_class_l, s.order]
+    · balance [cr_stage_high_l, ft_class_l]
+    · balance [cr_stage_high_l, ft_class_l]
+    · balance [cr_stage_high_l, ft_class_l]
   have move := (rel.delta_l hZFC h tb td nb nd φ cl (rd_entry0_delta_l ..) σ τ
     (Fin.cases (fix i p₀ hi (image i r₀ c₀)) (Fin.cases (fix j p₁ hj (image j r₁ c₁)) (fun _ => rx)))).symm
   have holds := (ft_los_l hZFC h.omega h.rank (Ft_carrier_d.refines_l _ h.carrier) h.order h.generic u hcl
@@ -109,7 +109,7 @@ theorem cr_rank_coordinate_l (hE : E.Models ZF)
     let w : Fin 3 → M.Domain := Fin.cases i (Fin.cases j (fun _ => y))
     let ξ : Env M 3 := ⟨w,fun _ => ω⟩
     exact ⟨w,Fin.cases (c₀.eval_l Z ha₀ hz) (Fin.cases (c₁.eval_l Z ha₁ hz) (fun _ => hy)),
-      (source_core_sat_l φ ξ).mpr ((rd_entry0_sat_l Z.1 ξ (.bound 0) (.bound 1) (.bound 2)).mpr edge)⟩
+      by balance [Iff.mpr, source_core_sat_l, rd_entry0_sat_l, Z.1]⟩
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CountableRealDecisions
@@ -215,7 +215,7 @@ theorem cr_rank_real_forward_l (hE : E.Models ZF)
       have ed' : d' = d := by
         have pcheck : Qval_d M s.conditions s.relation s.conditions
             (fun a => M.mem a s.conditions ∧ G a) t (k d') := hk d' t dt'
-        exact ik (qval_unique_l pcheck (hk d t ct))
+        balance [ik, qval_unique_l, hk]
       subst d'
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M du dij
       exact ⟨hu,hw,(cr_rank_coordinate_l hZFC h hE e inj full lim above quot ib tb td rel s r px _ _ hu hw).mpr ⟨c,gc,dec⟩⟩

@@ -86,8 +86,7 @@ theorem co_code_tasks_l {ω κ B V Y Z P R X C : M.Domain}
   have read j D : ψ.schema.denote ρ j D ↔ Co_code_index_task_d κ ω X C V B Y Z P j D := by
     apply (S1_binary.of_delta0_sat_l φ ρ j D).trans
     apply (BinarySchema.read_open _ _ ρ j D).trans
-    exact co_code_index_task_sat_l K.1 ((ρ.push j).push D) (.bound 2) (.bound 3) (.bound 4) (.bound 5)
-      (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 10) (.bound 1) .newest
+    balance [co_code_index_task_sat_l K.1]
   have tasks_eq {i n D E} (a : Co_code_task0_d V B Y Z P i n D) (b : Co_code_task0_d V B Y Z P i n E) : D = E :=
     K.1.eq_of_same_members D E fun p => ⟨fun h => (b.2 p (a.1 p h)).mpr ((a.2 p (a.1 p h)).mp h),
       fun h => (a.2 p (b.1 p h)).mpr ((b.2 p (b.1 p h)).mp h)⟩
@@ -105,7 +104,7 @@ theorem co_code_tasks_l {ω κ B V Y Z P R X C : M.Domain}
       have pq := idx.2 p q j pj qj
       subst q
       obtain ⟨rfl,rfl⟩ := I.injective tag pair
-      exact tasks_eq task task'
+      balance [tasks_eq]
     · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj,_⟩ := h
       exact (g ⟨p,pX,i,iκ,n,nw,tag,pj⟩).elim
     · obtain_dep ⟨p,pX,i,iκ,n,nw,tag,pj,_⟩ := g
@@ -120,7 +119,7 @@ theorem co_code_tasks_l {ω κ B V Y Z P R X C : M.Domain}
   obtain_dep ⟨A,ran⟩ := rd_fun_exists_l K .range G G G
   have range : M.IsRangeOf I A G := ran
   have fA : Fn0_d κ A G := fg.retarget_l fun j E h => (range E).mpr ⟨j,h⟩
-  refine ⟨A,co_code_range_count_l K ord range fA,?_,?_⟩
+  refine ⟨A,by balance [co_code_range_count_l] ,?_,?_⟩
   · intro E hE
     obtain_dep ⟨j,jE⟩ := (range E).mp hE
     rcases (read j E).mp (values j E jE) with h | ⟨_,eq⟩

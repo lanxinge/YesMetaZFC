@@ -87,7 +87,7 @@ theorem Er_code_d.power_count_l {Ω c Y S Γ k N T z L a o B : M.Domain}
   have fixed : Rs_const_d D P.val g := by
     intro s hs
     obtain_dep ⟨x,hx,sx⟩ := ft.2.1 s hs
-    exact (read s ⟨x,hx⟩ P sx).mpr (constant ⟨x,hx⟩ (domain s x sx))
+    balance [Iff.mpr, read, (constant ⟨x,hx⟩ (domain s x sx))]
   obtain_dep ⟨A,_,gA⟩ := quotient.map.projection.2.2 g hg
   obtain_dep ⟨K,members,smallK⟩ := Rp_model_d.power_count_l hZF hΩ model ext theory native
     ω δ d' P hω infinite small power powerCarrier count ft domain ultra.base ultra.proper
@@ -147,7 +147,7 @@ theorem Er_graph_d.power_count_l
   obtain_dep ⟨F,seq,countF⟩ := ZF.fseq_countable_space_l I hZF hΩ supports
   obtain ⟨i,hi⟩ := ZF.exists_inclusionInjection hZF I (fun a ha => by
     obtain_dep ⟨n,hn,fn,_⟩ := (graph.indices a).mp ha
-    exact (seq a).mpr ⟨n,hn,fn0_function_l (ZF.modelsKP hZF) fn⟩)
+    exact (seq a).mpr ⟨n,hn,by balance [fn0_function_l]⟩)
   obtain_dep ⟨s,hs⟩ := countF
   have countJ := ZF.exists_compositionInjection hZF I hi hs
   let χ : UnarySchema 2 := { code := closedₛ rd_entry0_m .newest (.bound 1) (.bound 2) }

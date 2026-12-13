@@ -104,7 +104,7 @@ theorem rq_measured_candidates_l {ω P Q D x U_t K L : M.Domain}
     have cand := (test N fn).mp path
     exact ⟨N,fn,fun n nw => by
       obtain_dep ⟨U,_,nU⟩ := fn.2.1 n nw
-      exact cand.1 n U nU,cand.2,complete⟩
+      balance [cand.1] ,cand.2,complete⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasureCandidateTree
@@ -236,7 +236,7 @@ theorem Rq_bad_tests_d.inter_l (CM : M.Models ZFC)
     obtain_dep ⟨_,N,in₀,ne⟩ := (comp i E).mp ie
     obtain_dep ⟨_,A,na,at₀⟩ := row ne
     rcases at₀ with ⟨tn,he⟩ | ⟨_,eq⟩
-    · exact all N (fn'.input_mem_of_pairMember ne) tn A E na he
+    · balance [all N, fn'.input_mem_of_pairMember]
     · exact eq.symm ▸ vX
 
 end YesMetaZFC.SetTheory.LargeCardinal

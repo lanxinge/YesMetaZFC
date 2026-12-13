@@ -149,8 +149,7 @@ theorem il_lifted_precipitous_l {ω z κ J V c m D d N R S P i q b C T w k j : M
       ⟨j,map.1.1.output_mem_of_pairMember jj⟩ := by
   dsimp only
   have root := (il_cut_precipitous_l Z sub mN cut wD kD jD pN kpD kpN budget wm wk).mp prec
-  have map := h.1.elementary z i q c N R b C T zi h.2.2.1.1 bi sub.source dst
-  balance [il_native_precipitous_image_l, sub.source]
+  balance [il_native_precipitous_image_l, sub.source, h.1.elementary, h.2.2.1.1]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_PrecipitousHistory

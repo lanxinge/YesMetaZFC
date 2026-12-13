@@ -49,7 +49,7 @@ theorem packet_accept (input : Tree) : Acceptance rules (nodeValue 5 [NatPacket.
 
 theorem packet_reject (packet : Nat) (input : Tree) (hBad : NatPacket.encode input ≠ packet) :
     Rejection rules (nodeValue 5 [packet, treeValue input]) := by
-  apply Rejection.of_tagged heads_tagged 5 [packet, treeValue input]
+  refine_balance [Rejection.of_tagged heads_tagged]
   intro rule hRule values _ hHead _
   rw [rulesFor_five] at hRule
   have hRule := List.mem_singleton.mp hRule

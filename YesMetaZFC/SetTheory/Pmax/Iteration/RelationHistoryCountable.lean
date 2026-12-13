@@ -23,7 +23,7 @@ theorem il_root_edge_l {α z T : M.Domain} (order : It_order_d α T)
     (hz : M.mem z α) (empty : ∀ x, ¬ M.mem x z) {i : M.Domain} (hi : M.mem i α) :
     Rd_entry_d z i T := by
   by_cases ne : ∃ x, M.mem x i
-  · exact linear z i hi ((order.ordinal.mem hi).empty_mem_of_nonempty kp ne empty)
+  · balance [linear, ((order.ordinal.mem hi).empty_mem_of_nonempty kp ne empty)]
   · have eq := Z.1.eq_of_same_members i z (fun x => iff_of_false (fun h => ne ⟨x,h⟩) (empty x))
     exact eq.symm ▸ order.refl z hz
 

@@ -75,7 +75,7 @@ decreasing_by rw [term_app]; simp_wf; omega
   | [] , .nil => rfl
   | .set :: _, .cons head tail => by
       rw [argumentsList]
-      exact read_m (term_roundtrip head) (read_m (argumentsList_roundtrip tail) rfl)
+      balance [read_m, (term_roundtrip head), argumentsList_roundtrip, Eq.refl]
 termination_by _ args => sizeOf (argumentsList args)
 decreasing_by all_goals simp only [argumentsList]; all_goals simp_wf; all_goals omega
 end
@@ -103,11 +103,11 @@ noncomputable def formula {bound free : SetContext} : SetFormula bound free → 
   | falsum | truth => rw [formula, leaf]; rfl
   | rel symbol args =>
     rw [formula]
-    exact read_m (relation_roundtrip symbol) (read_m (argumentsList_roundtrip args) rfl)
+    balance [read_m, relation_roundtrip, argumentsList_roundtrip, Eq.refl]
   | @equal _ _ sort left right =>
     cases sort
     rw [formula]
-    exact read_m (term_roundtrip left) (read_m (term_roundtrip right) rfl)
+    balance [read_m, term_roundtrip, Eq.refl]
   | neg _ ih =>
     rw [formula]
     exact read_m ih rfl

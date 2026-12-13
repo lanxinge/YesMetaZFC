@@ -174,7 +174,7 @@ theorem pr_na_query_l (Z : M.Models ZF) {ω A α c C R γ L : M.Domain}
           exact funext fun j => (s i (j.castAdd 3)).trans (Fin.addCases_left ..)
         change eval (a (pr_na_slot_l i 12)) (a (pr_na_slot_l i 13)) _
         rw [e,s i 12,s i 13]
-        exact Classical.choose_spec ((cert (x i) (P i)).mpr (val i))
+        balance [Classical.choose_spec]
     · have e : (fun i => a (pr_na_slot_l i 12)) = x := funext fun i => s i 12
       exact e.symm ▸ h
 

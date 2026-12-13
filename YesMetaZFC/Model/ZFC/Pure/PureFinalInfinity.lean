@@ -85,6 +85,6 @@ theorem infinity (hℳ : Theory.Models ℳ theory) :
   · intro input hInput
     change membership ℳ (PureFinalArithmetic.suc (E hℳ).model input) (PureNaturalInduction.omega hℳ)
     rw [PureFinalArithmetic.succ_final]
-    exact PureArithmeticSpecifications.succ_mem hℳ hInput
+    balance [PureArithmeticSpecifications.succ_mem]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureFinalInfinity

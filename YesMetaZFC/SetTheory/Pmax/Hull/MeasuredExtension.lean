@@ -123,7 +123,7 @@ theorem mh_eval_prefix_l {ω χ c d H R X S P n m D E a b A B : M.Domain}
   intro y hy
   obtain_dep ⟨f,fX,ff,ay⟩ := (ev₀ y).mp hy
   obtain_dep ⟨g,gX,comp⟩ := ce_comp_mem_l CM hw reg wχ hH model sub elem eX dX qX fX fq ff
-  exact (ev₁ y).mpr ⟨g,gX,comp.1,(comp.value_l fq ff (proj b bE a aD ab)).mpr ay⟩
+  exact (ev₁ y).mpr ⟨g,gX,comp.1,by balance [Iff.mpr, comp.value_l, proj]⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_PrefixEvaluation
@@ -352,7 +352,7 @@ theorem mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j 
       exact Z.1.eq_of_same_members A B (fun y => (ev y).trans (ev' y).symm))
     (fun n A _ ha => (pow A).mpr (fun y hy => by
       obtain_dep ⟨_,_,_,_,_,ev⟩ := (sat n A).mp ha
-      exact ev.subset_l y hy))
+      balance [ev.subset_l]))
   have atStage {n A} (na : Rd_entry_d n A G) : ∃ D r, Rq_words_d n P D ∧ M.mem D X ∧ M.mem r D ∧
       M.MemberSubset r b ∧ Mh_eval_d D H X r A ∧
       ∀ y, M.mem y A ∧ M.mem y C ↔ M.mem y X ∧ M.mem y C := by
@@ -365,17 +365,14 @@ theorem mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j 
     subst s
     have uX := oldPool U u_t
     have dX := mh_filter_domain_mem_l CM hw tr model sub elem uX ultra.1
-    exact_pack ⟨D,r,ds,dX,sE,rb,ev,mh_eval_measure_trace_l CM hw reg wχ hH model sub elem dX uX cX
-      ultra complete νσ smallC sE test ev⟩
+    exact_pack ⟨D,r,ds,dX,sE,rb,ev,by balance [mh_eval_measure_trace_l]⟩
   have mono {n m A B} (na : Rd_entry_d n A G) (mb : Rd_entry_d m B G) (nm : M.MemberSubset n m) :
       M.MemberSubset A B := by
     obtain_dep ⟨D,r,ds,dX,rD,rb,ev,_⟩ := atStage na
     obtain_dep ⟨E,s,es,eX,sE,sb,ev',_⟩ := atStage mb
     have fr := space ds r |>.mp rD
     have fs := space es s |>.mp sE
-    have rs := ds_prefix_mono_l I fr fs.1 ((ds_restrict_iff_l I fr bf.1).mpr rb)
-      ((ds_restrict_iff_l I fs bf.1).mpr sb) nm
-    balance [mh_eval_prefix_l, space]
+    balance [mh_eval_prefix_l, space, ds_prefix_mono_l, Iff.mpr, ds_restrict_iff_l, bf.1, fs.1]
   obtain_dep ⟨E,range⟩ := ZF.exists_range_of_setFunction Z I fn.1 fn.2.1
   obtain_dep ⟨Y,union⟩ := KP.exists_union kp E
   obtain_dep ⟨o,_,ow⟩ := hw.1.1
@@ -387,14 +384,14 @@ theorem mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j 
     obtain_dep ⟨a,ai⟩ := ZFC.surjection_bound_l I CM fnE (fun A ha => ((range A).mp ha).imp
       fun n na => ⟨fn.input_mem_of_pairMember na,na⟩)
     obtain_dep ⟨i,ii⟩ := inf.2
-    exact ZF.exists_compositionInjection Z I ai ii
+    balance [ZF.exists_compositionInjection Z]
   have smallY := ZFC.infinite_union_l I CM hw inf cardE union (fun A h => by
     obtain_dep ⟨n,na⟩ := (range A).mp h
     obtain_dep ⟨_,_,_,_,rD,_,ev,_⟩ := atStage na
     exact ev.small_l Z rD inf.1.1 smallX)
   have old : M.MemberSubset X Y := by
     obtain_dep ⟨_,_,_,dX,rD,_,ev,_⟩ := atStage oa
-    exact fun x hx => (union x).mpr ⟨A₀,aE,ev.contains_l CM hw reg wχ hH model sub elem dX rD x hx⟩
+    exact fun x hx => (union x).mpr ⟨A₀,aE,by balance [ev.contains_l]⟩
   obtain_dep ⟨e,V,sy,ey⟩ := mh_elementary_union_l I Z hw model.1 ⟨A₀,aE⟩ union (by
       intro A B hA hB
       obtain_dep ⟨n,na⟩ := (range A).mp hA
@@ -409,7 +406,7 @@ theorem mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j 
     (fun A ha => by
       obtain_dep ⟨n,na⟩ := (range A).mp ha
       obtain_dep ⟨_,_,_,dX,rD,_,ev,_⟩ := atStage na
-      exact mh_eval_elementary_l CM hw reg wχ hH model sub elem dX rD ev)
+      balance [mh_eval_elementary_l])
   refine_pack ⟨Y,e,V,b,q,sy,ey,old,smallY,?_,fb,fq,zip,path,?_⟩
   · intro y
     refine ⟨?_,fun h => ⟨old y h.1,h.2⟩⟩
@@ -422,7 +419,7 @@ theorem mh_measured_extension_l {ω χ H c R X d S P Q T F x U_t L C σ μ ν j 
     obtain_dep ⟨A,_,na⟩ := fn.2.2 n nw
     obtain_dep ⟨D,r,ds,dX,rD,rb,ev,_⟩ := atStage na
     have fr := (ds r).mp rD
-    have rY := (union r).mpr ⟨A,(range A).mpr ⟨n,na⟩,ev.point_l CM hw reg wχ hH model sub elem dX rD⟩
+    have rY := (union r).mpr ⟨A,(range A).mpr ⟨n,na⟩,by balance [ev.point_l]⟩
     obtain_dep ⟨s,fs,sx,_⟩ := ds_prefix_l I Z hw (fn0_function_l kp fx) nw
     obtain_dep ⟨t,ft,tq,_⟩ := ds_prefix_l I Z hw (fn0_function_l kp fq) nw
     have rt := (ds_restrict_iff_l I (fn0_function_l kp fr) bf.1).mpr rb

@@ -119,7 +119,7 @@ noncomputable def binary_union_spec {bound free : SetContext}
       binary_union_spec (left.weakenFree introduced)
         (right.weakenFree introduced) (union.weakenFree introduced) := by
   rw [Formula.weakenFree_eq_renameMapped]
-  balance [binary_union_spec_renameMapped, VariableRenaming.weaken]
+  balance [binary_union_spec_renameMapped]
 
 /-- 配对与一元并函数符号理论的合并。 -/
 noncomputable def binary_union_base_theory : SetTheory :=
@@ -271,9 +271,7 @@ theorem union_eq_iff_spec
           intro sentence hSentence
           exact Or.inr (Or.inr hSentence))
           (union_unique (Γ := Γ) source candidate union))
-    exact FirstOrder.Derives.imp_elim
-      (FirstOrder.Derives.imp_elim hUnique hCandidateSpec)
-      hUnionSpec
+    balance [FirstOrder.Derives.imp_elim, (FirstOrder.Derives.imp_elim hUnique hCandidateSpec)]
 
 /-- 已证明的集合等式可直接提升为一元并项等式。 -/
 theorem union_term_congr_of_equality
@@ -293,8 +291,8 @@ theorem union_term_congr
     (left right : SetOpenTerm free) :
     Γ ⊢ₘ[T]
       (left ≐ₘ right) ⟶ₘ ((⋃ₘ left) ≐ₘ (⋃ₘ right)) := by
-  apply FirstOrder.Derives.imp_intro
-  balance [union_term_congr_of_equality, FirstOrder.Derives.assumption, List.mem_cons_self]
+  balance [FirstOrder.Derives.imp_intro, union_term_congr_of_equality, FirstOrder.Derives.assumption,
+    List.mem_cons_self]
 
 /-- 等价的源集合可运输同一个候选对象的并集等式。 -/
 theorem union_eq_transport

@@ -44,7 +44,7 @@ theorem il_pos_generic_recode_l {ω c X R d Y S π κ τ J K q H : M.Domain}
   obtain_dep ⟨r',order',_,_⟩ := id_quotient_order_l kY a
   obtain_dep ⟨H',hY,read,paired,lift⟩ := il_ideal_generic_iso_l Z hw src dst map bij kk jj ext hX p r pos order g
   have gen := (il_pos_generic_iff_l Z dst ⟨τ,bij.1.1.output_mem_of_pairMember kk⟩
-    ⟨K,bij.1.1.output_mem_of_pairMember jj⟩ a r' order').mpr ⟨hY,pc,lift a r' pc order'⟩
+    ⟨K,bij.1.1.output_mem_of_pairMember jj⟩ a r' order').mpr ⟨hY,pc,by balance [lift]⟩
   exact ⟨a.val,H',gen,read,paired⟩
 
 /-- 同时换码后继的源行与末行。新商取新源临界元素的真实成员截面，

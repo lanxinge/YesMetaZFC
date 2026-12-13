@@ -42,7 +42,7 @@ theorem td_zip_exists_l {n X Y P t a : M.Domain}
     ∃ b, Fn0_d n P b ∧ Td_zip_d t a b := by
   obtain_dep ⟨f,g,ff,fg,read⟩ := cl_pair_maps_l Z pair
   obtain_dep ⟨b,fb,bt,ba⟩ := cl_pair_word_l Z pair ff fg read ft fa
-  exact ⟨b,fn0_of_function_l (ZF.modelsKP Z) fb,td_zip_of_recode_l Z pair ff fg read fb bt ba⟩
+  exact ⟨b,by balance [fn0_of_function_l] ,by balance [td_zip_of_recode_l]⟩
 
 theorem Td_zip_d.restrict_l {k t a b t' a' b' : M.Domain}
     (p : Td_zip_d t a b) (t₀ : M.IsRestrictionOf I t' t k)

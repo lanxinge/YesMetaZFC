@@ -92,8 +92,8 @@ theorem row_pr_order_l {ω δ F G b β D V N A Z E X Q C T}
     intro x y z _ _ _ hxy hyz
     obtain_dep ⟨hx, hy, hxy⟩ := (hφ x y).mp hxy
     obtain_dep ⟨_, hz, hyz⟩ := (hφ y z).mp hyz
-    exact (hφ x z).mpr ⟨hx, hz, step_named_trans_l s.order hZF cn tn s.base hp hz hy hx hyz hxy⟩)
-    (fun i j x y hj hx hy => (hφ x y).mpr ⟨named i x hx, named j y hy, step i j x y hj hx hy⟩)
+    exact (hφ x z).mpr ⟨hx, hz, by balance [step_named_trans_l s.order, s.base]⟩)
+    (fun i j x y hj hx hy => (hφ x y).mpr ⟨named i x hx, named j y hy, by balance [step]⟩)
   exact ⟨named, fun i j x y hij hx hy => ((hφ x y).mp (chain i j x y hij hx hy)).2.2⟩
 
 end YesMetaZFC.Model.Forcing.Internal

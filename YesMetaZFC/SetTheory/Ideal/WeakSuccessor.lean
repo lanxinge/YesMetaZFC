@@ -35,7 +35,7 @@ private theorem il_desc_lower_l {Q R T f g : M.Domain} (O : Cond_order_d M Q R Q
 private theorem il_hit_lower_l {Q R b τ T L f i : M.Domain} (O : Cond_order_d M Q R Q) :
     Lower_d M Q R Q (Il_step_index_d Q R b τ T L i f) := by
   rintro p q hp qp ⟨g,ig,h,k⟩
-  exact ⟨g,ig,named_mem_lower_l O p q hp qp h,il_desc_lower_l O p q hp qp k⟩
+  exact ⟨g,ig,named_mem_lower_l O p q hp qp h,by balance [il_desc_lower_l]⟩
 
 theorem il_pick_lower_l {Q R b τ T ν L f g : M.Domain} (O : Cond_order_d M Q R Q) :
     Lower_d M Q R Q (Il_pick_d Q R b τ T ν L f g) := by
@@ -78,7 +78,7 @@ theorem il_pick_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
     | h i ih =>
       by_cases h : ∃ k, M.mem k i ∧ A k
       · obtain_dep ⟨k,ki,hk⟩ := h
-        exact ih k ki hk
+        balance [ih]
       · exact ⟨i,hi,fun k ki hk => h ⟨k,ki,hk⟩⟩
   obtain_dep ⟨i,hi⟩ := nonempty
   obtain_dep ⟨j,⟨hj,p,hp,g,jg,pg,d⟩,least⟩ := min i hi
@@ -90,7 +90,7 @@ theorem il_pick_exists_l (kp : M.Models KP) (sep : Sep_schema_d M)
     ⟨8,ψ,η,fun q => readₛ il_earlier_sat_l kp.1 (η.push q) ..⟩
   have lower : Lower_d M Q R Q (Il_earlier_d Q R b τ T L j f) := by
     rintro p q hp qp ⟨k,kj,h⟩
-    exact ⟨k,kj,il_hit_lower_l O p q hp qp h⟩
+    exact ⟨k,kj,by balance [il_hit_lower_l]⟩
   obtain_dep ⟨s,hs,neg⟩ := (generic_neg_sep_l O kp.1 sep gen defBad lower).mpr (by
     rintro ⟨r,hr,k,kj,h⟩
     exact least k kj ⟨o.transitive j hj k kj,r,hr,h⟩)
@@ -155,7 +155,7 @@ private theorem il_append_l (kp : M.Models KP) {n m C F a : M.Domain}
     · exact ⟨a,aC,(read i a).mpr (.inr ⟨kp.1.eq_of_same_members _ _ e,rfl⟩)⟩
   · intro i _ x hx y hy ix iy
     rcases (read i x).mp ix with e | ⟨i₁,e⟩ <;> rcases (read i y).mp iy with v | ⟨i₂,v⟩
-    · exact f.2.2 i (f.bound_l e).1 x hx y hy e v
+    · balance [f.2.2, (f.bound_l e).1]
     · exact (KP.mem_irrefl_d kp n (i₂ ▸ (f.bound_l e).1)).elim
     · exact (KP.mem_irrefl_d kp n (i₁ ▸ (f.bound_l v).1)).elim
     · exact e.trans v.symm
@@ -257,8 +257,7 @@ theorem il_descent_name_l (kp : M.Models KP) (sep : Sep_schema_d M)
       rcases pred n hn with eq | ⟨k,hk,s⟩
       · subst n
         have e₁ := fF.2.2 z (fF.bound_l af).1 f (fF.bound_l nf).2 a (fF.bound_l af).2 nf af
-        have e₂ := fG.2.2 z (fG.bound_l ag).1 a (fG.bound_l ag).2 g (fG.bound_l ng).2 ag ng
-        exact e₁.trans e₂
+        balance [e₁.trans, fG.2.2, (fG.bound_l ag).1, (fG.bound_l ag).2, (fG.bound_l ng).2]
       · have kl := (ow.mem hl).transitive n (fF.bound_l nf).1 k s.predecessor_mem
         have km := (ow.mem hm).transitive n (fG.bound_l ng).1 k s.predecessor_mem
         obtain_dep ⟨x,_,kx⟩ := fF.2.1 k kl

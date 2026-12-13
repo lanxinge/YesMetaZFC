@@ -96,8 +96,7 @@ theorem truth_lemma (result : Result background)
         apply result.forall_mem_iff.mpr
         intro term
         apply (truth_lemma result (body.instantiateTop term)).mp
-        apply (Formula.satisfies_instantiateTop
-          (canonical_env result) term body).mpr
+        refine_balance [Iff.mpr, Formula.satisfies_instantiateTop, canonical_env]
         exact hSatisfies (Term.eval (canonical_env result) term)
       · intro hForall value
         let term : OpenTerm (HSignature σ) [] sort :=
@@ -133,14 +132,13 @@ theorem truth_lemma (result : Result background)
         have hInstance :
             Formula.satisfies (canonical_env result)
               (body.instantiateTop term) := by
-          apply (Formula.satisfies_instantiateTop
-            (canonical_env result) term body).mpr
+          refine_balance [Iff.mpr, Formula.satisfies_instantiateTop, canonical_env]
           rw [hEval]
           exact hBody
         apply result.exists_mem_iff.mpr
         exact
           ⟨term,
-            (truth_lemma result (body.instantiateTop term)).mp hInstance⟩
+            by balance [Iff.mp, truth_lemma, body.instantiateTop]⟩
       · intro hExists
         rcases result.exists_mem_iff.mp hExists with
           ⟨term, hCandidate⟩
@@ -150,15 +148,14 @@ theorem truth_lemma (result : Result background)
           (truth_lemma result (body.instantiateTop term)).mpr hCandidate
         exact
           ⟨Term.eval (canonical_env result) term,
-            (Formula.satisfies_instantiateTop
-              (canonical_env result) term body).mp hInstance⟩
+            by balance [Iff.mp, Formula.satisfies_instantiateTop, canonical_env]⟩
 termination_by Formula.complexity formula
 decreasing_by
   all_goals
     simp_all [Formula.complexity] <;>
       first
-      | exact Nat.lt_succ_of_le (Nat.le_max_left _ _)
-      | exact Nat.lt_succ_of_le (Nat.le_max_right _ _)
+      | balance [Nat.lt_succ_of_le, Nat.le_max_left]
+      | balance [Nat.lt_succ_of_le, Nat.le_max_right]
       | omega
 
 end CanonicalModel

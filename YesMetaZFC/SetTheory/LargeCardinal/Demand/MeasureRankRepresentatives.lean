@@ -51,8 +51,8 @@ theorem rq_tree_rank_bounded_l (CM : M.Models ZFC) {ω P H T θ : M.Domain}
     have st := fn.input_mem_of_pairMember sa
     have tt := fn.input_mem_of_pairMember tb
     exact ((rank.2.2 s a sa).2 b).mpr ⟨t,b,tt,(edges.2 s t).mpr
-      ⟨st,tt,(tb_step_l Z hw space (tree.1 s st) (tree.1 t tt)).mp step⟩,tb,.inl rfl⟩
-  exact_pack ⟨α,F,below,oα,ff,drops,tb_rank_prefix_l Z hw space tree oα ff drops⟩
+      ⟨st,tt,by balance [Iff.mp, tb_step_l, tree.1]⟩,tb,.inl rfl⟩
+  exact_pack ⟨α,F,below,oα,ff,drops,by balance [tb_rank_prefix_l]⟩
 
 private set_predicate Rq_thread_pull_d / rq_thread_pull_m (P X A U k E) in M :=
   ⟪E ∈ U ∧ ∃ Q, rd_entry0_sat_l(k,Q,A) ∧

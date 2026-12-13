@@ -35,7 +35,7 @@ theorem wellorder_reflect_l {R D : M.Domain} (rel : M.IsSetRelation I R)
     inj (hN.1.eq_of_same_members _ _ h) ▸ (fun _ => Iff.rfl)
   refine ⟨⟨rel,⟨?_,?_⟩,?_⟩,?_⟩
   · intro a ha aa
-    exact order.linear.2.1.1 (e a) (mem.mpr ha) ((edge a a R).mp aa)
+    balance [order.linear.2.1.1, e, mem.mpr, Iff.mp, edge]
   · intro a ha b hb c hc ab bc
     exact (edge a c R).mpr (order.linear.2.1.2 (e a) (mem.mpr ha) (e b) (mem.mpr hb)
       (e c) (mem.mpr hc) ((edge a b R).mp ab) ((edge b c R).mp bc))
@@ -47,7 +47,7 @@ theorem wellorder_reflect_l {R D : M.Domain} (rel : M.IsSetRelation I R)
   · intro S sub ⟨a,ha⟩
     obtain_dep ⟨b,hb,least⟩ := order.least (e S) (fun y hy => by
       obtain ⟨x,hx,rfl⟩ := (full S y).mp hy
-      exact mem.mpr (sub x hx)) ⟨e a,mem.mpr ha⟩
+      balance [mem.mpr, sub]) ⟨e a,mem.mpr ha⟩
     obtain ⟨b₀,hb₀,rfl⟩ := (full S b).mp hb
     exact ⟨b₀,hb₀,fun x hx => (least (e x) (mem.mpr hx)).elim
       (fun eq => Or.inl (same eq)) (fun bx => Or.inr ((edge b₀ x R).mpr bx))⟩
@@ -118,7 +118,7 @@ theorem bc_edges_image_l {ω b R : M.Domain} (hw : M.IsOrdinal ω)
   constructor
   · intro ad
     obtain_dep ⟨a₀,d₀,old,rfl,rfl⟩ := (image_entries_l e full rel a d).mp ad
-    exact (bc_entry_pair_l hN square').mp ((entry a₀ d₀).mp ((bc_entry_pair_l hM square).mpr ((read a₀ d₀).mp old)))
+    balance [Iff.mp, bc_entry_pair_l, ((entry a₀ d₀).mp ((bc_entry_pair_l hM square).mpr ((read a₀ d₀).mp old)))]
   · intro code
     obtain ⟨a₀,_,rfl⟩ := (full ω a).mp code.1
     obtain ⟨d₀,_,rfl⟩ := (full ω d).mp code.2.1
@@ -130,9 +130,9 @@ theorem Descriptive.Wo_read_d.image_l {ω b D R : M.Domain} (hw : M.IsOrdinal ω
   obtain_dep ⟨U,rel,edges,diag,rr,graph⟩ := read
   have mem {a b} := @image_member_l M N e inj full a b
   have edge := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1
-  refine_pack ⟨e U,⟨relation_image_l (ZF.modelsKP hM) (ZF.modelsKP hN) e full rel.1,?_⟩,
-    bc_edges_image_l hM hN e inj full hw rel.1 edges,?_,
-    relation_image_l (ZF.modelsKP hM) (ZF.modelsKP hN) e full rr,?_⟩
+  refine_pack ⟨e U,⟨by balance [relation_image_l, rel.1] ,?_⟩,
+    by balance [bc_edges_image_l, rel.1] ,?_,
+    by balance [relation_image_l] ,?_⟩
   · intro a b ab
     obtain_dep ⟨a₀,b₀,old,rfl,rfl⟩ := (image_entries_l e full rel.1 a b).mp ab
     exact ⟨mem.mpr (rel.2 a₀ b₀ old).1,mem.mpr (rel.2 a₀ b₀ old).2⟩
@@ -140,7 +140,7 @@ theorem Descriptive.Wo_read_d.image_l {ω b D R : M.Domain} (hw : M.IsOrdinal ω
     constructor
     · intro ha
       obtain ⟨a₀,ha₀,rfl⟩ := (full D a).mp ha
-      exact (edge a₀ a₀ U).mp ((diag a₀).mp ha₀)
+      balance [Iff.mp, edge, diag]
     · intro aa
       obtain_dep ⟨a₀,b₀,old,ea,eb⟩ := (image_entries_l e full rel.1 a a).mp aa
       have eq : b₀ = a₀ := inj (eb.trans ea.symm)
@@ -171,7 +171,7 @@ theorem Descriptive.Wo_code_d.pull_type_l {ω b : M.Domain} {β : N.Domain} (hw 
   obtain_dep ⟨α,type,_⟩ := ZF.wellOrderType_existsUnique hM I order
   have typeM := wellorder_type_image_l (ZF.modelsKP hM) (ZF.modelsKP hN) e inj full type
   obtain_dep ⟨γ,_,unique⟩ := ZF.wellOrderType_existsUnique hN J order'
-  exact_pack ⟨α,Structure.IsWellOrderType.isOrdinal hM I order type,
+  exact_pack ⟨α,by balance [Structure.IsWellOrderType.isOrdinal] ,
     (unique (e α) typeM).trans (unique β type').symm,
     (bc_binary_image_l e inj full hM.1 hN.1).mpr binary,D,R,read,order,type⟩
 

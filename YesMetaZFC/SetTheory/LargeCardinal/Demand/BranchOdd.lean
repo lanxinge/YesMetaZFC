@@ -83,8 +83,8 @@ theorem Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
     obtain_dep ⟨y,_,hy⟩ := map.1.1.2.2 _ (state.issued.1 i)
     exact ⟨y,hy⟩
   obtain_dep ⟨w,images⟩ := Classical.axiomOfChoice images
-  have moved : Rr_truth_d I N W td_issued0_m w :=
-    state.issued.map_l I hZF hw state.model target.1 map td_issued0_closed_l images
+  have moved : Rr_truth_d I N W td_issued0_m w := by
+    balance [state.issued.map_l, state.model, target.1, td_issued0_closed_l]
   obtain_dep ⟨α,J,rank⟩ := td_issued_mem_rank_l hZF target nt moved
   have eq : w 18 = R := same e _ ⟨v,s,j,hs,code,hj,images 18⟩
   have rank : Cg_rank_d (w 0) (w 12) R α J := eq ▸ rank
@@ -103,7 +103,7 @@ theorem Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
     obtain_dep ⟨b,z,edge,hz,ne,sub⟩ := next.history_l hZF wr
     have edge : It_map_d (U 2) (v 5) (w 5) b := by
       obtain_dep ⟨q,pair,entry⟩ := edge
-      exact ⟨q,pair,u.entry_l hZF ht pt 2 entry⟩
+      exact ⟨q,pair,by balance [u.entry_l]⟩
     have between := u.tree.diagram.elementary (v 5) (w 5) b (v 2) (v 0) (v 1) (w 2) (w 0) (w 1)
       edge (run.node_l hZF u hs ps) (run.node_l hZF u ht pt) vr.model wr.model
     have leg := elem ht pt hl
@@ -116,13 +116,13 @@ theorem Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
     have read : Formula.satisfies η (Formula.subset (.bound 1) .newest) :=
       ((rr_truth_mem_l I nt target (Formula.subset (.bound 1) .newest) (.atom ..)
         (Fin.cases y (fun _ : Fin 1 => x))).mp moved).2
-    have subset : M.MemberSubset x y := (Formula.satisfies_subset_iff η (.bound 1) .newest).mp read
+    have subset : M.MemberSubset x y := by balance [Iff.mp, Formula.satisfies_subset_iff]
     exact ⟨subset,fun eq => ne (leg.1.2 z (w 39) y (eq ▸ image) hy)⟩
   -- 复合固定秩得到内部无限下降链，与背景基础公理矛盾。
   obtain_dep ⟨D,df,ds⟩ := ZF.exists_compositionFunction hZF I
     (fn0_function_l (ZF.modelsKP hZF) fn) (fn0_function_l (ZF.modelsKP hZF) rank.function)
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l hZF α
-  refine_balance [wf_no_desc_l, fn0_of_function_l, ZF.modelsKP]
+  refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i k a b succ ha hb
   obtain_dep ⟨_,x,hx,xa⟩ := (ds i a).mp ha
   obtain_dep ⟨_,y,hy,yb⟩ := (ds k b).mp hb

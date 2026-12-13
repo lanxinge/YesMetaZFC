@@ -79,9 +79,9 @@ theorem Tg_reply_d.read_l {ω κ τ e l n B C U V D P W u w b a z δ η Y c R r 
   obtain_dep ⟨α, _, rα⟩ := realized.tuple.2.1 l target.last_slot
   refine_pack ⟨s, v, ν, A, d, H, r', S, α, π, cut, drop, prefixType, hν,
     ⟨A, d, H, r', f, g, π, hA, lower, realized, ff, fg, graph, orig, bij, perm⟩, hA, lower, realized, rS, rα,
-    (target.root.2 d A H r' δ w S lower (v_transitive_l I hA) realized rS).mp root,
-    (target.bound.2 ν A d H r' δ w S α hA lower realized rS rα).mp bound,
-    (target.height.2 ν A d H r' δ w α hA lower realized rα).mp height, bij, ?_⟩
+    by balance [Iff.mp, target.root.2, v_transitive_l] ,
+    by balance [Iff.mp, target.bound.2] ,
+    by balance [Iff.mp, target.height.2] , bij, ?_⟩
   intro i j x ji hi
   have hj := bij.1.1.input_mem_of_pairMember ji
   constructor

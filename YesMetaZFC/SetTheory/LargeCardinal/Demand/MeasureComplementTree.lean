@@ -21,7 +21,7 @@ private theorem rq_stage_l {ω a b : M.Domain} (hw : M.IsOmega ω)
 include Z in
 private theorem rq_zip_left_l {k X Y t v b : M.Domain} (zip : Td_zip_d t v b)
     (ft : Fn0_d k X t) (fv : Fn0_d k Y v) : M.IsLeftFunctionProjection I t b k X := by
-  refine ⟨fn0_function_l (ZF.modelsKP Z) ft,fun i a => ⟨?_,?_⟩⟩
+  refine ⟨by balance [fn0_function_l] ,fun i a => ⟨?_,?_⟩⟩
   · intro ia
     obtain_dep ⟨u,_,iu⟩ := fv.2.1 i (ft.bound_l ia).1
     obtain_dep ⟨p,pr⟩ := (I).total a u

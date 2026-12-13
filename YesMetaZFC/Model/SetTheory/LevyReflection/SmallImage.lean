@@ -28,11 +28,11 @@ theorem src_l {x y : M.Domain} (xy : Rd_entry_d x y j) : M.mem x B := by
 
 theorem unique_l {x y z : M.Domain} (xy : Rd_entry_d x y j) (xz : Rd_entry_d x z j) : y = z := by
   obtain_dep ⟨_, _, _, _, _, _, _, _, f, _⟩ := h.graph
-  exact f.1.1.1.2 x y z xy xz
+  balance [f.1.1.1.2]
 
 theorem inj_l {x y z : M.Domain} (xz : Rd_entry_d x z j) (yz : Rd_entry_d y z j) : x = y := by
   obtain_dep ⟨_, _, _, _, _, _, _, _, f, _⟩ := h.graph
-  exact f.1.2 x y z xz yz
+  balance [f.1.2]
 
 variable (Z : M.Models ZF) (hw : M.IsOmega ω)
 include Z hw

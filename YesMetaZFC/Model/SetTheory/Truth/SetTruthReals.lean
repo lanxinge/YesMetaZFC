@@ -52,7 +52,7 @@ theorem st_image_l (e : M.Domain → N.Domain) (ei : Function.Injective e)
     have inside i : M.mem (x i) Q := by
       have hi : N.mem (η.bound i).val (e Q) := (η.bound i).property
       rw [hx i] at hi
-      exact (mem (x i) Q).mpr hi
+      balance [Iff.mpr, mem, x]
     obtain ⟨a⟩ := (show Nonempty {a // M.mem a Q} from h)
     let ρ : Env (rt_model_l Q h) n := ⟨fun i => ⟨x i,inside i⟩,fun _ => a⟩
     refine ⟨h,ρ,fun _ => rfl,(transfer h k ρ).mpr ?_⟩
@@ -65,7 +65,7 @@ theorem Sr_truth_d.image_l (e : M.Domain → N.Domain) (ei : Function.Injective 
     (truth : Sr_truth_d B φ x) : Sr_truth_d (e B) φ (fun i => e (x i)) := by
   obtain_dep ⟨reals,Q,sub,sat⟩ := truth
   refine ⟨fun i => (ef B (e (x i))).mpr ⟨x i,reals i,rfl⟩,e Q,?_,
-    (st_image_l e ei ef Q φ hc x).mp sat⟩
+    by balance [Iff.mp, st_image_l]⟩
   intro y hy
   obtain ⟨a,ha,rfl⟩ := (ef B y).mp hy
   exact (ef Q (e a)).mpr ⟨a,sub a ha,rfl⟩
@@ -253,7 +253,7 @@ theorem st_map_l {Q B F : M.Domain} (hf : Mc_map_d Q B F)
   obtain ⟨z⟩ := ne
   let η : Env (rt_model_l B hb) n := ⟨y,fun _ => z⟩
   exact_pack ⟨fun i => (y i).val,fun i => hx i ▸ he i,
-    hb,η,fun _ => rfl,(hf.formula_l hn hb φ hc ρ η he).mp sat⟩
+    hb,η,fun _ => rfl,by balance [Iff.mp, hf.formula_l]⟩
 
 /-- 实际构造传递见证、坍塌图及参数像，不假设见证满足任何集合论。 -/
 theorem st_collapse_l (hM : M.Models KPi) {Q : M.Domain} {n} {φ : Formula 1 n}
@@ -296,7 +296,7 @@ theorem st_delta_l {Q : M.Domain} (trans : M.TransitiveSet Q) (ne : ∃ x, M.mem
     let η : Env (rt_model_l Q hn) n := ⟨fun i => ⟨ρ.bound i,inside i⟩,fun _ => ⟨z,hz⟩⟩
     have keep : Formula.satisfies (image_env_l (M := rt_model_l Q hn) (N := M) Subtype.val η) φ ↔
         Formula.satisfies ρ φ := Formula.closed_env_l φ hc rfl
-    exact ⟨hn,η,fun _ => rfl,(rt_model_delta_l trans hn hd η).mpr (keep.mpr sat)⟩
+    exact ⟨hn,η,fun _ => rfl,by balance [Iff.mpr, rt_model_delta_l, keep.mpr]⟩
 
 theorem st_reflect_l (hZF : M.Models ZF) {Q : M.Domain} (trans : M.TransitiveSet Q)
     (ne : ∃ x, M.mem x Q) {n} (φ : Formula 1 n) (hc : φ.FreeClosed)
@@ -409,8 +409,7 @@ theorem st_basis_transitive_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.Transit
     have basis : Mc_nat_d (ρ.bound w).val (ρ.bound z).val (ρ.bound c).val (ρ.bound s).val := by
       simpa only [hx] using h
     exact ⟨hn,ρ,hx,(Formula.satisfies_conj_iff ..).mpr
-      ⟨(mc_nat_sat_l (rt_model_ext_l hKP.1 ht hn) ρ _ _ _ _).mpr
-        (rt_nat_into_l ht hn hKP.1 _ _ _ _ basis),hs⟩⟩
+      ⟨by balance [Iff.mpr, mc_nat_sat_l, rt_model_ext_l, hKP.1, rt_nat_into_l] ,hs⟩⟩
 
 /-- 两张指定的真实实数图由背景构造给出；任意见证只需满足同一有限公式。
 源中全部自然数及其逐点固定性均为输出，不预先假设源传递或源模型理论。 -/
@@ -425,7 +424,7 @@ theorem st_basis_collapse_l (hM : M.Models KPi) {ω z₀ Q : M.Domain} {n}
       St_d B φ y ∧ ∀ a b, Rd_entry_d a b F ↔ M.mem a Q ∧ Mc_value_d Q a b := by
   let hKP := (KPi.models_iff_l.mp hM).1
   have closed : ((.conj (mc_nat_m (.bound w) (.bound z) (.bound c) (.bound s)) φ) : Formula 1 n).FreeClosed :=
-    ⟨mc_nat_m_freeClosed _ _ _ _ rfl rfl rfl rfl,hc⟩
+    ⟨by balance [mc_nat_m_freeClosed, Eq.refl] ,hc⟩
   obtain_dep ⟨B,F,y,ht,hf,ew,edge,truth,entry⟩ := st_nat_collapse_l hM basis.omega closed hs
   obtain_dep ⟨hn,ρ,values,sat⟩ := truth
   obtain_dep ⟨native,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
@@ -477,7 +476,7 @@ theorem rt_reals_iff_l {Q : M.Domain} (ht : M.TransitiveSet Q) (hn : Nonempty {x
     constructor
     · intro hr
       let t : (rt_model_l Q hn).Domain := ⟨r,ht B.val B.property r hr⟩
-      exact (rt_fn_l ht hn hE w w t).mp ((h t).mp hr)
+      balance [Iff.mp, rt_fn_l, ((h t).mp hr)]
     · intro fr
       let t : (rt_model_l Q hn).Domain := ⟨r,cover r fr⟩
       exact (h t).mpr ((rt_fn_l ht hn hE w w t).mpr fr)
@@ -545,7 +544,7 @@ theorem st_reals_transitive_l (hKP : M.Models KP) {Q : M.Domain} (ht : M.Transit
     have closure := rt_bc_closed_l ht hn hKP (ρ.bound w) (ρ.bound X) (ρ.bound E)
       (fun r fr => cover r (by simpa only [hx] using fr))
     exact ⟨hn,ρ,hx,(Formula.satisfies_conj_iff ..).mpr ⟨sq,(Formula.satisfies_conj_iff ..).mpr
-      ⟨(bc_closed_sat_l (rt_model_ext_l hKP.1 ht hn) ρ _ _ _).mpr closure,hs⟩⟩⟩
+      ⟨by balance [Iff.mpr, bc_closed_sat_l, rt_model_ext_l, hKP.1] ,hs⟩⟩⟩
 
 /-- 原源的实数覆盖随有限见证规范化为目标的完整背景实数覆盖。 -/
 theorem st_reals_collapse_l (hZF : M.Models ZF) {ω z₀ Q : M.Domain} {n}
@@ -561,7 +560,7 @@ theorem st_reals_collapse_l (hZF : M.Models ZF) {ω z₀ Q : M.Domain} {n}
   let hKP := ZF.modelsKP hZF
   have closed : ((.conj (oc_square_m (.bound w) (.bound X) (.bound a) (.bound E))
       (.conj (bc_closed_m (.bound w) (.bound X) (.bound E)) φ)) : Formula 1 n).FreeClosed :=
-    ⟨oc_square_m_freeClosed _ _ _ _ rfl rfl rfl rfl,bc_closed_m_freeClosed _ _ _ rfl rfl rfl,hc⟩
+    ⟨by balance [oc_square_m_freeClosed, Eq.refl] ,bc_closed_m_freeClosed _ _ _ rfl rfl rfl,hc⟩
   obtain_dep ⟨U,g,y,ht,hg,ew,ez,ec,es,_,fixed,binary,edges,truth,entry⟩ := st_basis_collapse_l (ZF.models_kpi_l hZF) closed basis hs
   obtain_dep ⟨hn,ρ,values,sat⟩ := truth
   obtain_dep ⟨square,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat

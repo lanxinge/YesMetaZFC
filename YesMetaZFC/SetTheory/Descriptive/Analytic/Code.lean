@@ -61,7 +61,7 @@ theorem an_tree_l (hZF : M.Models ZF) {ω A B J} (hω : M.IsOmega ω)
     ∃ R K, Body_d A B T R ∧ Pr_d I B J R K ∧ An_d I ω A B J K := by
   obtain_dep ⟨R, hR⟩ := tree_body_exists_l (ZF.modelsKP hZF) A B T
   obtain_dep ⟨K, hK⟩ := pr_exists_l I hZF B J R
-  exact ⟨R, K, hR, hK, an_proj_l I |>.mpr ⟨R, tree_body_borel_l I hZF hω hA ha hR, hK⟩⟩
+  exact ⟨R, K, hR, hK, an_proj_l I |>.mpr ⟨R, by balance [tree_body_borel_l] , hK⟩⟩
 
 /-- 同一码族的余解析补集之交；由可数并的补得到，不选择实数见证。 -/
 theorem coan_inter_l (hZF : M.Models ZF) {ω A B J H} (hω : M.IsOmega ω)

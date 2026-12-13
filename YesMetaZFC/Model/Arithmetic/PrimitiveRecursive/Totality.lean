@@ -105,7 +105,7 @@ theorem exists_unique_m (c : code_m) (x : num_l ℳ) :
       rintro z ⟨v, w, hv, hw, hz⟩
       obtain rfl := hca v hv
       obtain rfl := hdb w hw
-      exact Pairing.unique_m hz hp
+      balance [Pairing.unique_m]
   | comp c d hc hd =>
       obtain_dep ⟨a, ha, hda⟩ := hd x
       obtain_dep ⟨b, hb, hcb⟩ := hc a

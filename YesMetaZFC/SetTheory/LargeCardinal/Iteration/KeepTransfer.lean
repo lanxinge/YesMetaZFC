@@ -249,7 +249,7 @@ theorem Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ : M.Domain}
     · balance [order, h.linear]
     · have eq := hZF.1.eq_of_same_members j α eq
       subst j
-      exact tip i hij
+      balance [tip]
   · intro i d hd
     exact ((qs i d).mp hd).elim (h.sources i d) (fun hh => hh.2.symm ▸ source.elim fun K s => ⟨N, W, K, mn, s⟩)
   · intro i d X R hd pair
@@ -324,7 +324,7 @@ theorem Wi_history_d.at_l {ω a A S α D H i T Q G P : M.Domain}
 theorem Wi_history_d.restrict_l {ω a A S α D H β J : M.Domain}
     (h : Wi_history_d hZF ω a A S α D H) (sub : M.MemberSubset β α)
     (r : M.IsRestrictionOf I J H β) : Wi_history_d hZF ω a A S β D J := by
-  refine ⟨fn0_of_function_l (ZF.modelsKP hZF) (r.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) h.function) sub),
+  refine ⟨by balance [fn0_of_function_l, ZF.modelsKP, r.isSetFunctionFromTo, fn0_function_l, h.function] ,
     fun i s hs => h.rows i s ((r.2 i s).mp hs).2, ?_⟩
   intro i j T Q G P U Q' G' P' hij ⟨s, hs, ps⟩ ⟨t, ht, pt⟩
   exact h.past i j T Q G P U Q' G' P' hij ⟨s, ((r.2 i s).mp hs).2, ps⟩ ⟨t, ((r.2 j t).mp ht).2, pt⟩
@@ -360,8 +360,8 @@ theorem wi_keep_outer_l
   have move {f g : N.Domain} (preserve : ∀ a b : N.Domain, Rd_entry_d a b f → Rd_entry_d a b g)
       {a b : M.Domain} (edge : Rd_entry_d a b f.val) : Rd_entry_d a b g.val := by
     have bound := bounds (f := f) edge
-    exact (entry ⟨a,bound.1⟩ ⟨b,bound.2⟩ g).mp
-      (preserve ⟨a,bound.1⟩ ⟨b,bound.2⟩ ((entry ⟨a,bound.1⟩ ⟨b,bound.2⟩ f).mpr edge))
+    balance [Iff.mp, entry,
+      (preserve ⟨a,bound.1⟩ ⟨b,bound.2⟩ ((entry ⟨a,bound.1⟩ ⟨b,bound.2⟩ f).mpr edge))]
   refine ⟨fun _ _ edge => move keep.1 edge,?_,fun _ _ edge => move keep.2.2 edge⟩
   intro i j f ⟨p,pair,pf⟩
   have bound := bounds (f := G) pf
@@ -375,6 +375,6 @@ theorem wi_keep_outer_l
     ((smem_delta_image_l J model trans (kpair0_delta_l ..) ρ).mpr
       ((kpair0_sat_l hE (image_env_l (M := N) (N := M) Subtype.val ρ) (.bound 0) (.bound 1) (.bound 2)).mpr pair))
   obtain_dep ⟨q,qp,qf⟩ := keep.2.1 i₀ j₀ f₀ ⟨p₀,pp,(entry p₀ f₀ G).mpr pf⟩
-  exact ⟨q.val,image_kpair_l (M := N) (N := M) Subtype.val full qp,(entry q f₀ G').mp qf⟩
+  exact ⟨q.val,by balance [image_kpair_l] ,(entry q f₀ G').mp qf⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

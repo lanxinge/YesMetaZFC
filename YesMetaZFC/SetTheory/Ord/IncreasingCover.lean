@@ -54,7 +54,7 @@ theorem increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s : M.Domain}
         have tu := mono q a T U hq ha qa qt au
         refine (sat t).mpr ⟨a,ha,U,au,fun i v hi iv => ?_⟩
         rcases (succ i).mp hi with hi | eq
-        · exact yu v (bound i v hi iv)
+        · balance [yu, bound]
         · have eq := hZF.1.eq_of_same_members i n eq
           subst i
           have eq := seq.2.2 n active x hx v (seq.bound_l iv).2 nx iv
@@ -63,6 +63,6 @@ theorem increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s : M.Domain}
         rcases (succ i).mp hi with hi | eq
         · balance [bound]
         · exact (active (hZF.1.eq_of_same_members i n eq ▸ (seq.bound_l ix).1)).elim
-  exact (sat k).mp (all k hk)
+  balance [Iff.mp, sat, all]
 
 end YesMetaZFC.SetTheory

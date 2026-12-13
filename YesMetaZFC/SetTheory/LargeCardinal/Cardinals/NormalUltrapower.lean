@@ -60,7 +60,7 @@ theorem Nu_eq_d.trans_l {f g h : Nu_rep_m I κ} (a : Nu_eq_d I U f g)
   refine ⟨C, hC, fun ξ hξ => ?_⟩
   obtain_dep ⟨x, y, fx, gy, xy⟩ := a ξ (ca ξ hξ)
   obtain_dep ⟨y', z, gy', hz, yz⟩ := b ξ (cb ξ hξ)
-  exact ⟨x, z, fx, hz, xy.trans ((g.function.2 ξ y y' gy gy').trans yz)⟩
+  exact ⟨x, z, fx, hz, by balance [xy.trans, Eq.trans, g.function.2]⟩
 
 theorem Nu_atom_d.left_l {R : M.Domain → M.Domain → Prop} {f f' g : Nu_rep_m I κ}
     (a : Nu_atom_d I U R f g) (b : Nu_eq_d I U f f') : Nu_atom_d I U R f' g := by

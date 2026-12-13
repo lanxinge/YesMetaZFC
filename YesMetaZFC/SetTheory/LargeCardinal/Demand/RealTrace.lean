@@ -29,7 +29,7 @@ theorem td_play0_closed_l : td_play0_m.FreeClosed := by
 
 theorem td_play0_sat_l (J : kpair_convention_l.Interpretation M) (hE : Extensional M) (ρ : Env M 4) :
     Formula.satisfies ρ td_play0_m ↔ Td_play_d J (ρ.bound 0) (ρ.bound 1) (ρ.bound 2) (ρ.bound 3) := by
-  exact td_play0_read_l J hE ρ
+  balance [td_play0_read_l]
 
 theorem Td_play_d.mono_l {J : kpair_convention_l.Interpretation M} {c a h h' s : M.Domain}
     (play : Td_play_d J c a h s) (sub : M.MemberSubset h h') : Td_play_d J c a h' s := by

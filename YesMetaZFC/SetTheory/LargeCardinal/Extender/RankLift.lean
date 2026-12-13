@@ -131,8 +131,8 @@ theorem It_local_d.rank_l {ω κ K X R α V S L F : M.Domain}
     (rt_model_delta_l ht nv hd η).trans (rt_model_delta_l source.transitive nx hd (image_env_l l η)).symm
   obtain_dep ⟨P, hP, seq⟩ := source.rank_sequence_l (ZF.modelsKP hZF) hV rank hα hω hκ
   have finite (n s : N.Domain) (hn : M.mem n.val ω) (hf : Fn0_d n (l k) s) : M.mem s.val V :=
-    ht P hP s.val ((seq s.val).mpr ⟨n.val, hn, fn0_function_l (ZF.modelsKP hZF)
-      ((rt_fn_l source.transitive nx hZF.1 n (l k) s).mp hf)⟩)
+    ht P hP s.val ((seq s.val).mpr ⟨n.val, hn, by
+      balance [fn0_function_l, Iff.mp, rt_fn_l, source.transitive, hZF.1, l]⟩)
   have space (n D : Q.Domain) (hn : Q.mem n w) (hd : ∀ s, Q.mem s D ↔ Fn0_d n k s) :
       ∀ s : N.Domain, N.mem s (l D) ↔ Fn0_d (l n) (l k) s := fun s =>
     ⟨fun hs => (fn n k ⟨s.val, ht D.val D.property s.val hs⟩).mp ((hd _).mp hs),
@@ -173,7 +173,7 @@ theorem It_local_d.rank_l {ω κ K X R α V S L F : M.Domain}
       let n' : Q.Domain := ⟨n.val, ht ω hω n.val hn⟩
       let D' : Q.Domain := ⟨D.val, hD⟩
       exact_pack ⟨n', D', hn, (fn n' z a).mpr ha, fun s => (hd (l s)).trans (fn n' k s).symm,
-        el_maximal_rank_l source.transitive hV rank nx nv D' U maximal⟩
+        by balance [el_maximal_rank_l source.transitive]⟩
   · intro m n q a b U W A hm hn hq ha hb hav hbu all
     obtain_dep ⟨Z, pull, iff⟩ := coherent (l m) (l n) (l q) (l a) (l b) (l U) (l W) (l A) hm hn
       ((fn m n q).mp hq) ((fn n z a).mp ha) ((cp m n z q a b).mp hb)
@@ -290,7 +290,7 @@ private theorem el_maximal_up_l {X α V : M.Domain} (hX : M.TransitiveSet X)
     exact ⟨l x, hx⟩
   · intro G filter proper ug
     have hG := rank.subsets_mem_l hX hV hα D.property G.property (fun A hA x hx =>
-      filter.1 ⟨A, hX G.val G.property A hA⟩ hA ⟨x, hX A (hX G.val G.property A hA) x hx⟩ hx)
+      filter.1 ⟨A, hX G.val G.property A hA⟩ hA ⟨x, by balance [hX, G.val, G.property]⟩ hx)
     let g : Q.Domain := ⟨G.val, hG⟩
     have cut : IsFilter_d (ℳ := Q) D g := by
       refine ⟨fun A hA => (sub A D).mpr (filter.1 (l A) hA), filter.2.1,
@@ -343,7 +343,7 @@ theorem It_local_d.of_rank_l {ω κ K X R α V S L F : M.Domain}
     rd_entry_transitive_l ht hF ((rt_entry_l hx nx hZF.1 a U (l e)).mp haU)
   obtain_dep ⟨P, hP, seq⟩ := source.rank_sequence_l (ZF.modelsKP hZF) hV rank hα hω hκ
   have finite (n s : N.Domain) (hn : M.mem n.val ω) (hf : Fn0_d n (l k) s) : M.mem s.val V :=
-    ht P hP s.val ((seq s.val).mpr ⟨n.val, hn, fn0_function_l (ZF.modelsKP hZF) ((rt_fn_l hx nx hZF.1 n (l k) s).mp hf)⟩)
+    ht P hP s.val ((seq s.val).mpr ⟨n.val, hn, by balance [fn0_function_l, Iff.mp, rt_fn_l, hZF.1, l]⟩)
   have family_owned (n A : N.Domain) (hn : M.mem n.val ω) (all : ∀ s, N.mem s A → Fn0_d n (l k) s) : M.mem A.val V :=
     rank.subset_mem_l hx hV hP A.property (fun s hs => (seq s).mpr ⟨n.val, hn,
       fn0_function_l (ZF.modelsKP hZF) ((rt_fn_l hx nx hZF.1 n (l k) ⟨s, hx A.val A.property s hs⟩).mp (all _ hs))⟩)
@@ -391,7 +391,7 @@ theorem It_local_d.of_rank_l {ω κ K X R α V S L F : M.Domain}
       · let a' : Q.Domain := ⟨a.val, (endpoints a U hu).1⟩
         let u : Q.Domain := ⟨U.val, (endpoints a U hu).2⟩
         obtain_dep ⟨n, D, hn, ha, hd, maximal⟩ := measures.measure a' u ((entry a' u e).mpr hu)
-        exact_pack ⟨l n, l D, hn, (fn n z a').mp ha, space n D hn hd, el_maximal_up_l hx hV rank hα nx nv D u maximal⟩
+        exact_pack ⟨l n, l D, hn, (fn n z a').mp ha, space n D hn hd, by balance [el_maximal_up_l]⟩
     · intro m n q a b U W A hm hn hq ha hb hav hbu all
       let m' : Q.Domain := ⟨m.val, ht ω hω m.val hm⟩
       let n' : Q.Domain := ⟨n.val, ht ω hω n.val hn⟩
@@ -501,7 +501,7 @@ theorem It_local_d.of_rank_l {ω κ K X R α V S L F : M.Domain}
     have hBV := rank.subsets_mem_l hx hV hα hP hB (fun A hA s hs => by
       obtain_dep ⟨n, hn⟩ := (range A).mp hA
       obtain_dep ⟨_, fn⟩ := levels.1
-      exact (seq s).mpr ⟨n, (fn.bound_l hn).1, fn0_function_l (ZF.modelsKP hZF) (levels.2 n A hn s hs)⟩)
+      exact (seq s).mpr ⟨n, (fn.bound_l hn).1, by balance [fn0_function_l, ZF.modelsKP, levels.2]⟩)
     obtain_dep ⟨_, fh⟩ := levels.1
     have hH := rank.relation_mem_l hx hV hα hω hBV H.property
       (fh.retarget_l (fun n A hn => (range A).mpr ⟨n, hn⟩)).1

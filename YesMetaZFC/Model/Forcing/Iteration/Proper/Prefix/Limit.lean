@@ -71,6 +71,6 @@ theorem row_cut_total_l {α B R b δ E T D V N τ p q}
   obtain_dep ⟨r', hr'E, hr'r⟩ := j.restrict r hr.1
   have hrE : M.mem r E := (hr'r.eq hZF.1 hrr) ▸ hr'E
   have hwE := (l.splice q p c w hq hpq hcp.1 hcp.2.2 hw).1
-  exact (j.order w r hwE hrE).mpr (hcut r a v c hr hcp w r hw hrr)
+  balance [Iff.mpr, j.order, hcut]
 
 end YesMetaZFC.Model.Forcing.Internal

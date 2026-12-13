@@ -36,7 +36,7 @@ theorem exists_m (n : num_l ℳ) : ∃ c, common_l n c := by
     intro d hd hdn
     rcases le_cases_m (PA.qf_models_m hPA) hdn with hdn | hdn
     · exact ⟨c, (congrArg (fun d => mul_l d c) hdn).trans (mul_comm_m (PA.qf_models_m hPA) _ _)⟩
-    · exact dvd_mul_m hPA (hcd d hd ((lt_succ_m (PA.qf_models_m hPA)).mp hdn)) _
+    · balance [dvd_mul_m, (hcd d hd ((lt_succ_m (PA.qf_models_m hPA)).mp hdn))]
 
 theorem bounded_m (n b : num_l ℳ) : ∃ c, lt_l b c ∧ common_l n c := by
   obtain_dep ⟨c, hc, hcd⟩ := exists_m hPA n

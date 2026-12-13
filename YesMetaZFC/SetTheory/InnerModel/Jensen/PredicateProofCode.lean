@@ -118,7 +118,7 @@ theorem ra_pc_unique_l (Z : M.Models ZF) {A F G T U n m c x y : M.Domain}
     obtain ⟨_, rfl⟩ := kpair_injective_l M ht ht'
     have e := child p p'
     subst u'
-    exact ra_cut_unique_l Z.1 s s'
+    balance [ra_cut_unique_l Z.1]
   · exact (ra_pc_mark_node_false_l k l l').elim
   · exact (pc_leaf_node_false_l k l' l).elim
   · exact (ra_pc_mark_node_false_l k l' l).elim
@@ -127,6 +127,6 @@ theorem ra_pc_unique_l (Z : M.Models ZF) {A F G T U n m c x y : M.Domain}
     have ev := child q q'
     have ew := child r r'
     subst u' v' w'
-    exact rd_fun_unique_l Z.1 s s'
+    balance [rd_fun_unique_l Z.1]
 
 end YesMetaZFC.SetTheory.InnerModel

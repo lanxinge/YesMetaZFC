@@ -38,8 +38,8 @@ theorem ep_value_agree_l (hZFC : M.Models ZFC)
     h' limit' model' hN' target' he' haJ' ha hD haU φ hφ hd f η values'
   apply left.trans (Iff.trans ?_ right.symm)
   constructor <;> rintro ⟨B, hb, hu, sub, hs⟩
-  · exact ⟨B, (agree n D B hn hD sub).mp hb, hu, sub, hs⟩
-  · exact ⟨B, (agree n D B hn hD sub).mpr hb, hu, sub, hs⟩
+  · exact ⟨B, by balance [Iff.mp, agree] , hu, sub, hs⟩
+  · exact ⟨B, by balance [Iff.mpr, agree] , hu, sub, hs⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

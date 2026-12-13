@@ -17,7 +17,7 @@ private theorem co_native_condition_image_l (f : N.Domain → M.Domain) (onto : 
     (h : Co_native_condition_d v) : Co_native_condition_d (fun i => f (v i)) := by
   obtain_dep ⟨k,circle,fields⟩ := h
   let k' := co_native_models_image_l f onto rel ext k
-  exact ⟨k',co_circle_image_l f onto rel k k' circle,
+  exact ⟨k',by balance [co_circle_image_l] ,
     (formula_image_l f onto rel co_native_fields_m (⟨v,fun _ => v 0⟩ : Env N 4)).mp fields⟩
 
 variable (W : N.Models ZF) (Z : M.Models ZF)
@@ -88,7 +88,7 @@ private theorem co_native_condition_iff_l {c D R : N.Domain} (src : Smem_d Iₙ 
       rwa [right x,right y] at iff'
     have eq : (fun i => g (v' i)) = v := funext fun i => by
       rw [← atPoint]
-      exact left (v i)
+      balance [left]
     exact eq ▸ co_native_condition_image_l g onto' rel' (smem_ext_l Iₙ src.1 src.2 tr W.1) h
 
 include W Z in

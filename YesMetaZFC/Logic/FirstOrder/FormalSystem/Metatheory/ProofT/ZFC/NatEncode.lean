@@ -27,8 +27,8 @@ theorem intrinsic_zfc_nat_encode_injective : Function.Injective intrinsic_zfc_na
   exact Option.some.inj hDecoded
 
 @[simp] theorem intrinsic_zfc_nat_check_encode (certificate : IntrinsicClosedProofCertificate) :
-    intrinsic_zfc_nat_check (intrinsic_zfc_nat_encode certificate) certificate.conclusion = true :=
-  NatEncode.check_encode intrinsic_zfc_axiom_codec certificate
+    intrinsic_zfc_nat_check (intrinsic_zfc_nat_encode certificate) certificate.conclusion = true := by
+  balance [NatEncode.check_encode]
 
 /-- 原理论的任意可证闭句均拥有一个可接受的自然数证明码。 -/
 theorem intrinsic_zfc_nat_check_complete {formula : SetSentence}

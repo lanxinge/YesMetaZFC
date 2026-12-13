@@ -86,9 +86,9 @@ theorem nr_trace_read_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
     have hψ := jh h.2.1 e ep
     cases b
     · exact and_congr hφ hψ
-    · exact or_congr hφ hψ
-    · exact imp_congr hφ hψ
-    · exact iff_congr hφ hψ
+    · balance [or_congr]
+    · balance [imp_congr]
+    · balance [iff_congr]
   | ex φ ih =>
     obtain_dep ⟨⟨U,c⟩,W⟩ := c
     have hp := (grid.rows_l _ p).mpr ⟨e,ep,trivial⟩
@@ -96,7 +96,7 @@ theorem nr_trace_read_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
         M.mem q U ↔ nr_eval_d ω D R φ (Fin.cases x e) := by
       let f : Rt_env ω (_+1) := Fin.cases x e
       have fq : Rt_tuple_d (fun i => (f i).val) q := ⟨p,k,ep⟩
-      exact ih h.1 f fq
+      balance [ih h.1]
     refine Iff.trans ?_ (nr_eval_ex_l ω (fun x => M.mem x D) (fun x y => Rd_entry_d x y R) φ e).symm
     constructor
     · intro pt
@@ -118,7 +118,7 @@ theorem nr_trace_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
   | bot =>
     refine ⟨PUnit.unit,fun p hp pt => ?_⟩
     obtain_dep ⟨e,ep,_⟩ := (grid.rows_l _ p).mp hp
-    exact (t.read_l e ep).mp pt
+    balance [Iff.mp, t.read_l]
   | dom i => exact ⟨PUnit.unit,fun e _ ep => t.read_l e ep⟩
   | edge i j => exact ⟨PUnit.unit,fun e _ ep => t.read_l e ep⟩
   | neg φ ih =>
@@ -139,9 +139,9 @@ theorem nr_trace_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
     refine (t.read_l e ep).trans ?_
     cases b
     · exact and_congr hφ hψ
-    · exact or_congr hφ hψ
-    · exact imp_congr hφ hψ
-    · exact iff_congr hφ hψ
+    · balance [or_congr]
+    · balance [imp_congr]
+    · balance [iff_congr]
   | @ex n φ ih =>
     obtain_dep ⟨U,u⟩ := nr_truth_table_l ext sep grid φ
     obtain_dep ⟨c,hc⟩ := ih u
@@ -152,7 +152,7 @@ theorem nr_trace_exists_l (ext : Extensional M) (sep : Sep0_schema_d M)
         M.mem r U ↔ nr_eval_d ω D R φ (Fin.cases y e) := by
       let f : Rt_env ω (n+1) := Fin.cases y e
       have fr : Rt_tuple_d (fun i => (f i).val) r := ⟨p,c,ep⟩
-      exact u.read_l f fr
+      balance [u.read_l]
     have parent := (t.read_l e ep).trans (nr_eval_ex_l ω (fun x => M.mem x D) (fun x y => Rd_entry_d x y R) φ e)
     refine ⟨fun qu => parent.mpr ⟨⟨x,hx⟩,(child ⟨x,hx⟩ k).mp qu⟩,fun pt px => ?_⟩
     obtain_dep ⟨y,hy⟩ := parent.mp pt

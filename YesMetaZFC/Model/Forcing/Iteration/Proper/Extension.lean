@@ -36,7 +36,7 @@ theorem row_iteration_preserves_l {n} {φ : BinarySchema (n+4)} {ρ : Env M n} {
   refine ⟨κ, hκ, fun β D V hD hV U hU => ?_⟩
   have hs := h.1.stages β D V hD hV
   obtain_dep ⟨p, hpU⟩ := hU.inhabited
-  have hb := hU.upward p b hpU hs.base (hs.top p (hU.proper p hpU).1)
-  balance [proper_extension_l, (hp β D V hD hV), hs.order]
+  balance [proper_extension_l, (hp β D V hD hV), hs.order, hU.upward, hs.top, (hU.proper p hpU).1,
+    hs.base]
 
 end YesMetaZFC.Model.Forcing.Internal

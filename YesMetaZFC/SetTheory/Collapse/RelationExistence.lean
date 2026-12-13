@@ -34,7 +34,7 @@ theorem wc_value_unique_l {a x y} (hx : Wc_value_d X R a x) (hy : Wc_value_d X R
       obtain_dep ⟨t, hbt⟩ := (hG.2 a y hay).2.1 b hb hba
       have he := (hφ b).mp (ih b hb hba) z t ⟨⟨F, hF, hbz⟩, ⟨G, hG, hbt⟩⟩
       exact he.symm ▸ ((hG.2 a y hay).2.2 t).mpr ⟨b, hb, hba, hbt⟩
-    exact hE.eq_of_same_members x y (fun z => ⟨sub hF hG hax hay z, sub hG hF hay hax z⟩)))
+    exact hE.eq_of_same_members x y (fun z => ⟨by balance [sub] , by balance [sub]⟩)))
   have ha := hx.elim fun F h => (h.1.2 a x h.2).1
   exact (hφ a).mp (hall a ha) x y ⟨hx, hy⟩
 
@@ -109,7 +109,7 @@ theorem wc_adjoin_l (kp : M.Models KP) {F a x} (hF : Wc_graph_d X R F) (ha : M.m
   refine ⟨⟨?_, ?_⟩, (hg a x).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro q hq
     rcases (hG q).mp hq with hq | rfl
-    · exact hF.1 q hq
+    · balance [hF.1]
     · exact ⟨a, x, hp⟩
   · intro b y hby
     rcases (hg b y).mp hby with hby | ⟨rfl, rfl⟩

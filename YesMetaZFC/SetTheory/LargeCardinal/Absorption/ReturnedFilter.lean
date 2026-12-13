@@ -165,7 +165,7 @@ theorem Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans : 
     have frame := (run.queues j r v jr vr).frame
     have coord {k : Fin 26} {x : M.Domain} (cx : Rt_coord_d k r x) : v k = x := by
       obtain_dep ⟨w,wr,eq⟩ := cx
-      exact (congrFun (rt_tuple_inj_l vr wr) k).trans eq
+      balance [Eq.trans, congrFun, rt_tuple_inj_l]
     have eH := coord cH
     have eσ := coord cσ
     have result : ∃ p z, M.mem p (v 11) ∧ Rd_entry_d p z (v 3) ∧ Rd_entry_d z E U.val := by
@@ -279,8 +279,8 @@ theorem Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model.1.
         (run.returned_condition_l hZF hΩ ctx js ws ha' ap')
         (run.returned_condition_l hZF hΩ ctx ir vr ha ap) za below,zb⟩
     rcases (hΩ.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i (run.function.bound_l ir).1 j (run.function.bound_l js).1 with same | lt | gt
-    · exact later ir js vr ws ha ap hb bq (Or.inl (hZF.1.eq_of_same_members i j same))
-    · exact later ir js vr ws ha ap hb bq (Or.inr lt)
+    · balance [later, (Or.inl (hZF.1.eq_of_same_members i j same))]
+    · balance [later, (Or.inr lt)]
     · obtain_dep ⟨z,hz,zq,zp⟩ := later js ir ws vr hb bq ha ap (Or.inr gt)
       exact ⟨z,hz,zp,zq⟩
   let ρ : Env M 2 := ⟨fun k => [F,U.val].get k,fun _ => F⟩

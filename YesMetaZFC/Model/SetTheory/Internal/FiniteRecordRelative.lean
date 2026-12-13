@@ -26,7 +26,7 @@ noncomputable def rt_exists_m {d} : (n : Nat) → Formula 1 (d+n) → Formula 1 
 theorem rt_exists_closed_l {d n} (φ : Formula 1 (d+n)) : (rt_exists_m n φ).FreeClosed ↔ φ.FreeClosed := by
   induction n with
   | zero => rfl
-  | succ n ih => exact ih (.existsE φ)
+  | succ n ih => balance [ih]
 
 theorem rt_exists_sat_l {d n} (ρ : Env M d) (φ : Formula 1 (d+n)) :
     Formula.satisfies ρ (rt_exists_m n φ) ↔ ∃ v : Fin n → M.Domain, Formula.satisfies (rt_push_d ρ n v) φ := by
@@ -87,7 +87,7 @@ noncomputable def rt_tuple_m {d} : {n : Nat} → (Fin (n+1) → Term d) → Term
 theorem rt_tuple_sat_l (hE : Extensional M) {d n} (ρ : Env M d) (v : Fin (n+1) → Term d) (p : Term d) :
     Formula.satisfies ρ (rt_tuple_m v p) ↔ Rt_tuple_d (fun i => (v i).eval ρ) (p.eval ρ) := by
   induction n generalizing d with
-  | zero => exact Formula.satisfies_extensionalEq_iff_eq hE ..
+  | zero => balance [Formula.satisfies_extensionalEq_iff_eq]
   | succ n ih =>
     simp only [rt_tuple_m, Rt_tuple_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair0_sat_l hE, ih, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
@@ -146,7 +146,7 @@ theorem rt_record_sat_l (hE : Extensional M) {d n} (ρ : Env M d) (φ : Formula 
   have old : (p.rename (fun i : Fin d => ⟨n+1+i.val, by omega⟩)).eval (rt_push_d ρ (n+1) v) = p.eval ρ := by
     rw [Definitional.Term.eval_rename]
     cases p with
-    | bound i => exact rt_push_old_l ρ v i
+    | bound i => balance [rt_push_old_l]
     | free i => exact congrFun (rt_push_free_l ρ v) i
   rw [old, new]
   exact and_congr Iff.rfl (Formula.closed_env_l φ hφ new)
@@ -284,11 +284,11 @@ theorem rt_coordinate_l (hZF : M.Models ZF) {A D F N : M.Domain} {k : Nat} (a : 
     obtain_dep ⟨s, hs, w, pack, eq'⟩ := (sat i y).mp hy
     have rs := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 i s r hs hr
     subst s
-    exact eq.symm.trans ((congrFun (rt_tuple_inj_l code pack) a).trans eq')) (by
+    balance [eq.symm.trans, Eq.trans, congrFun, rt_tuple_inj_l]) (by
     intro i x _ hx
     obtain_dep ⟨r, hr, v, code, eq⟩ := (sat i x).mp hx
     exact eq ▸ bound i r v hr code)
-  refine ⟨G, fn0_of_function_l (ZF.modelsKP hZF) gf, fun i x => (gs i x).trans ?_⟩
+  refine ⟨G, by balance [fn0_of_function_l] , fun i x => (gs i x).trans ?_⟩
   exact (and_congr_right fun _ => sat i x).trans ⟨And.right, fun h =>
     ⟨h.elim fun r h => (fn.bound_l h.1).1, h⟩⟩
 
@@ -306,12 +306,12 @@ variable {M : Structure.{u}}
 theorem Rt_coord_d.read_l {n} {a : Fin (n+1)} {r x : M.Domain}
     (h : Rt_coord_d a r x) (v : Fin (n+1) → M.Domain) (code : Rt_tuple_d v r) : v a = x := by
   obtain_dep ⟨w,pack,eq⟩ := h
-  exact (congrFun (rt_tuple_inj_l code pack) a).trans eq
+  balance [Eq.trans, congrFun, rt_tuple_inj_l]
 
 theorem Rt_coord_d.unique_l {n} {a : Fin (n+1)} {r x y : M.Domain}
     (h : Rt_coord_d a r x) (g : Rt_coord_d a r y) : x = y := by
   obtain_dep ⟨v,code,eq⟩ := h
-  exact eq.symm.trans (g.read_l v code)
+  balance [eq.symm.trans, g.read_l]
 
 end YesMetaZFC.SetTheory.Internal
 

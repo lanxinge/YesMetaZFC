@@ -64,7 +64,7 @@ private theorem dj_enumerate_closed_l {d n} (B i : Term d) (f : Fin n → Term d
   | zero => exact hp
   | succ n ih =>
     apply ih (fun j => f j.succ) _ (fun j => hf j.succ)
-    exact ⟨⟨rfl, (Definitional.Term.freeSupport_weaken _).trans ((dj_shift_closed_l B n).trans hB)⟩,
+    exact ⟨⟨rfl, by balance [Eq.trans, Definitional.Term.freeSupport_weaken, dj_shift_closed_l]⟩,
       rd_entry0_m_freeClosed _ _ _ ((dj_shift_closed_l i (n+1)).trans hi) rfl
         ((dj_shift_closed_l (f 0) (n+1)).trans (hf 0)), hp⟩
 
@@ -110,7 +110,7 @@ theorem dj_coord_enclosure_l (Z : M.Models ZF) {A a X D : M.Domain} (oa : M.IsOr
     hC tc (List.ofFn f) (by
       intro x hx
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
-      exact ja_transitive_enclosure_l Z h (hf i))
+      balance [ja_transitive_enclosure_l, hf])
   have hfB j := put _ (List.mem_ofFn.mpr ⟨j,rfl⟩)
   exact ⟨B,hB,tb,sub D hDC,hfB,fun _ _ j h => (rd_entry_transitive_l tb (hfB j) h).2⟩
 

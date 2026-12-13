@@ -122,7 +122,7 @@ theorem fe_table_exists_l (hZF : M.Models ZF) (k : Bool) (V P J : M.Domain) :
     (fun w _ D E hD hE => hZF.1.eq_of_same_members D E (fun a =>
       ((sat w D).mp hD a).trans ((sat w E).mp hE a).symm))
     (fun w D _ hD => (power D).mpr (fun a ha => (((sat w D).mp hD a).mp ha).1))
-  exact_pack ⟨W, Q, T, product, power, fn0_of_function_l (ZF.modelsKP hZF) fn,
+  exact_pack ⟨W, Q, T, product, power, by balance [fn0_of_function_l] ,
     fun w D edge => (sat w D).mp ((graph w D).mp edge).2⟩
 
 set_predicate_rule fe_pair := kpair_sat_l
@@ -189,9 +189,9 @@ theorem fe_allowed_read_l (hM : Extensional M) (hE : Extensional E)
   constructor
   · rintro ⟨b, hb, fn⟩
     obtain ⟨a, ha, rfl⟩ := (generic b).mp hb
-    exact ⟨a, ha, (fe_fn_image_l hM hE e inj full a V f).mpr fn⟩
+    exact ⟨a, ha, by balance [Iff.mpr, fe_fn_image_l]⟩
   · rintro ⟨a, ha, fn⟩
-    exact ⟨e a, (generic (e a)).mpr ⟨a, ha, rfl⟩, (fe_fn_image_l hM hE e inj full a V f).mp fn⟩
+    exact ⟨e a, (generic (e a)).mpr ⟨a, ha, rfl⟩, by balance [Iff.mp, fe_fn_image_l]⟩
 
 theorem fe_selected_read_l (hZF : M.Models ZF) (hE : Extensional E)
     (e : M.Domain → E.Domain) (inj : Function.Injective e)
@@ -224,7 +224,7 @@ theorem fe_selected_read_l (hZF : M.Models ZF) (hE : Extensional E)
     have hw := (table.1 w).mpr ⟨f,hf,g,hg,code⟩
     obtain_dep ⟨D,_,edge⟩ := table.2.2.1.2.1 w hw
     exact_pack ⟨e w,e D,e a,image_kpair_l e full code,
-      (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hZF)) hE w D T).mp edge,
+      by balance [Iff.mp _ edge, image_entry_iff_l, KP.exists_pair, ZF.modelsKP] ,
       (generic (e a)).mpr ⟨a,ha,rfl⟩,
       (image_member_l e inj full).mpr ((read code edge a).mpr ⟨proper a ha,comp⟩)⟩
 

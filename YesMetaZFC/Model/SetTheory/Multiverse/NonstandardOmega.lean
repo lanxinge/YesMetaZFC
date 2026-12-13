@@ -68,7 +68,7 @@ theorem gh_words_grow_l (k : Nat) : k ≤ gh_words_l k := by
     have step : gh_words_l (k+1) = gh_step_l gh_bb_l (gh_words_l k) := by
       simp only [gh_words_l, run_l, snd_pair_l]
     rw [step]
-    exact Nat.succ_le_of_lt (Nat.lt_of_le_of_lt ih (gh_step_grows_l _ _))
+    balance [Nat.succ_le_of_lt, Nat.lt_of_le_of_lt, gh_step_grows_l]
 
 private theorem gh_type_code_eq_l (k : Nat) : code (gh_type_m k) = gh_type_code_l k := by
   change bp 5 (bp gh_ff_l (gh_step_l gh_bf_l (code (gh_chain_m k : FirstOrder.Formula ℒ [.set] [.set,.set])))) = _

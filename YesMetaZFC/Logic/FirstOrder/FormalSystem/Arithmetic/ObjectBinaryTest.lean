@@ -50,7 +50,7 @@ private theorem positive {T : SetTheory} (C : CertificateCore T)
     apply FirstOrder.Derives.conj_intro
     · rw [hShape]
       simpa [values] using FirstOrder.Derives.eq_symm (node_evaluate C 0 [field root 0, field root 1])
-    · exact test.positive _ _ hTest
+    · balance [test.positive]
   have hBound : ∀ i, values i ≤ root := by
     intro i
     cases i using Fin.cases with

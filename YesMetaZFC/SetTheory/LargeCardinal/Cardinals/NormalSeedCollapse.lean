@@ -154,7 +154,7 @@ theorem nm_seed_collapse_l {ω c d X R Y S j D D' a U : M.Domain}
     have nD : ∃ v, M.mem v D := Classical.byContradiction fun h => by
       have em : ∀ v, ¬ M.mem v D := fun v hv => h ⟨v,hv⟩
       have empty' := ed_empty_l I Z hw emb tx ty dd
-      exact empty'.mp em a ha
+      balance [empty'.mp]
     obtain_dep ⟨v,hv⟩ := nD
     exact (model.map.functions f (model.map.projection.input_mem_of_pairMember fb)).bound_l (cf v hv) |>.2
   obtain_dep ⟨z,_,xz⟩ := map.1.1.2.2 x xX

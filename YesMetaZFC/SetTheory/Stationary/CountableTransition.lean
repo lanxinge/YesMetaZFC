@@ -64,7 +64,7 @@ include hω rank₀ carrier₀ full upper high in
 theorem ct_transition_injective_l (sub : M.MemberSubset Q₀ Q₁) :
     Function.Injective (ct_transition_l hZF order₀ low₀ order₁ low₁ sub) := by
   intro q p eq
-  apply ct_factor_injective_l hZF order₀ low₀ upper high hω rank₀ carrier₀ full
+  refine_balance [ct_factor_injective_l hZF order₀]
   rw [← ct_transition_comm_l hZF order₀ low₀ order₁ low₁ upper high sub q,
     ← ct_transition_comm_l hZF order₀ low₀ order₁ low₁ upper high sub p,eq]
 

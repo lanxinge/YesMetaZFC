@@ -45,7 +45,7 @@ theorem trans_l (tr : M.TransitiveSet B) : M.TransitiveSet H := by
 theorem size_l (xh : M.mem X H) : M.CardinalLessOrEqual I X κ := by
   obtain_dep ⟨_, T, _, _, ⟨_, g⟩, sub⟩ := (p X).mp xh
   obtain_dep ⟨_, f⟩ := ZF.exists_inclusionInjection Z I sub
-  exact ZF.exists_compositionInjection Z I f g
+  balance [ZF.exists_compositionInjection Z]
 
 theorem subset_l {Y : M.Domain} (xh : M.mem X H) (yb : M.mem Y B) (sub : M.MemberSubset Y X) : M.mem Y H := by
   obtain_dep ⟨_, T, tb, tt, sm, xt⟩ := (p X).mp xh

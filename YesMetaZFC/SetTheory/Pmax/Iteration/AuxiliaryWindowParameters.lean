@@ -58,12 +58,11 @@ theorem il_aux_bad_window_l (kp : M.Models KP) (zc : N.Models ZFC)
   have fixed q (hq : q ∈ wanted) : F.mem q.2 (f (s 0)) := by
     change q ∈ il_window_fixed_m.map (fun p => (p.1,f (a p.2))) at hq
     obtain ⟨p,_,rfl⟩ := List.mem_map.mp hq
-    exact (image_member_l f fi full).mpr (frame.2.2.2 p.2)
+    balance [Iff.mpr, image_member_l, frame.2.2.2, p.2]
   have exact_window : Il_param_archive_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l zfc)))
       (b 0) (f (s 1)) (f (s 4)) (f (s 0)) wanted ↔
       Il_bad_window_d (ZFC.models_zf_l zfc) (b 0) (b 3) (b 4) (b 5) (b 6) (b 7) (b 8) (b 9) := by
-    exact il_bad_window_archive_iff_l zfc ωF src κX JX kX th un prod ops codes
-      lim rV aV νμ lim' rU μθ lim'' rW ew ord dw ref fixed
+    balance [il_bad_window_archive_iff_l]
   have compare := eq.trans exact_window
   refine ⟨compare,fun bad => ?_⟩
   obtain_dep ⟨q,_,hq⟩ := compare.mpr bad
@@ -206,11 +205,11 @@ theorem il_window_seed_image_l {N : Structure.{v}} (Z : N.Models ZF)
     image_product_l (hEN := Z.1) (hPN := KP.exists_pair kn) f fi full h
   have empty x (hx : N.mem x (f (s 4))) : False := by
     obtain_dep ⟨y,hy,_⟩ := (full (s 4) x).mp hx
-    exact hz y hy
+    balance [hz]
   have member {a b : M.Domain} (h : M.mem a b) := (image_member_l f fi full).mpr h
-  exact_pack ⟨hw',product prod,product ops,image_scode_kp_l kp Z f fi full power hw hw' codes,
+  exact_pack ⟨hw',product prod,product ops,by balance [image_scode_kp_l] ,
     image_successor_l (hEN := Z.1) f fi full kp.1 hα,empty,
-    image_smem_l f fi full kp kn root,image_transitive_l f full tr,member kh,member jh,member eh⟩
+    by balance [image_smem_l] ,image_transitive_l f full tr,member kh,member jh,member eh⟩
 
 /-- 原档案中的十个实参由同一个规范种子读出。 -/
 noncomputable def il_window_args_m {A : Type v} (γ η J : A) (v : Fin 10 → A) : Fin 10 → A :=
@@ -384,7 +383,7 @@ theorem il_aux_original_realize_l {N : Structure.{u}} (zc : N.Models ZFC)
     il_aux_original_bad_l kp zc sep power enum wf wn j ji jf seed src kH th un v frame g
   have empty : ∃ t, Name_d N (j (v 6)) t := by
     obtain_dep ⟨z,hz⟩ := KP.exists_empty kn
-    exact ⟨z,name_empty_l N (KP.exists_pair kn) (j (v 6)) z hz⟩
+    exact ⟨z,by balance [name_empty_l, KP.exists_pair, j, v]⟩
   obtain_dep ⟨r,hr⟩ := val_enumerated_l wn (ground_setlike_l N) (j (v 6)) empty G h onto
   exact_pack ⟨v,G,g,f,zfc,r,hr,fmap,fi,full,read.mp ⟨q,gq,hq⟩⟩
 

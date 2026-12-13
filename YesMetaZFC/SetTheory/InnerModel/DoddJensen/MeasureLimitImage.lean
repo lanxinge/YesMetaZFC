@@ -53,7 +53,7 @@ theorem Dj_lim_proj_d.image_l {α q F P : M.Domain} (h : Dj_lim_proj_d α q F P)
       exact ⟨e g, (read a g P).mp ag⟩
     · rintro ⟨g, ig⟩
       obtain_dep ⟨a, b, ab, rfl, _⟩ := (image_entries_l e full h.1 _ _).mp ig
-      exact (image_member_l e ei full).mpr ((h.2.2.1 a).mpr ⟨b, ab⟩)
+      balance [Iff.mpr, image_member_l, ((h.2.2.1 a).mpr ⟨b, ab⟩)]
   · intro i g ig
     obtain_dep ⟨a, g₀, ag, rfl, rfl⟩ := (image_entries_l e full h.1 _ _).mp ig
     obtain_dep ⟨rel, law⟩ := h.2.2.2 a g₀ ag

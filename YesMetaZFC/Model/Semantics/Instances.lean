@@ -328,8 +328,7 @@ noncomputable def interpretation : Sem_map (Ast.algebra σ) (algebra ℳ) where
 
 /-- 默认项解释精确恢复既有求值。 -/
 theorem tm_eq {b f s} (t : Term σ b f s) (ρ : Env ℳ b f) :
-    (algebra ℳ).tm t ρ = t.eval ρ :=
-  Pointwise.tm_eq ℳ (prop_ops ℳ) t ρ
+    (algebra ℳ).tm t ρ = t.eval ρ := by balance [Pointwise.tm_eq]
 
 /-- 默认公式解释逐公式恢复既有满足关系，包括全部量词。 -/
 theorem fm_eq {b f} (φ : Formula σ b f) (ρ : Env ℳ b f) :

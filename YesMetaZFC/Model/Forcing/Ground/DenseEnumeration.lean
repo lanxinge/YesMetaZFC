@@ -30,7 +30,7 @@ theorem Smem_d.dense_enumeration_l {ω c X R : M.Domain}
       fun p hp nz => ⟨p,below_refl_l O hp nz,hp⟩⟩
   have inj : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have full := smem_full_l I source trans
-  have inhabited : M.mem P.val D.val := (image_member_l (M := N) (N := M) Subtype.val inj full).mpr self
+  have inhabited : M.mem P.val D.val := by balance [Iff.mpr, image_member_l, Subtype.val]
   obtain_dep ⟨i,fi⟩ := ZF.exists_inclusionInjection hZF I (trans D.val D.property)
   obtain_dep ⟨j,fj⟩ := count
   obtain_dep ⟨k,fk⟩ := ZF.exists_compositionInjection hZF I fi fj

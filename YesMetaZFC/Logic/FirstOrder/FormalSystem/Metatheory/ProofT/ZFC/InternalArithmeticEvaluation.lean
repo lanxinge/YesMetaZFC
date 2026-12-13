@@ -17,7 +17,7 @@ noncomputable def seedCode (𝒩 : Structure.{0,0,0,x} signature) (operation : A
 
 theorem zero_term_code (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) :
     node 𝒩 2 [node 𝒩 FunctionSymbol.emptySet.ctorIdx []] = numeral 𝒩 ObjectNumeralSyntax.zeroCode := by
-  balance [tree_numeral, SyntaxEncode.term]
+  balance [tree_numeral]
 
 theorem seed_numeral (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (operation : ArithmeticOperation)
     {left first : 𝒩.Carrier .set} (hf : mem 𝒩 first (w 𝒩))
@@ -107,9 +107,9 @@ theorem arithmetic_from_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (
   have hAgree (left right : 𝒩.Carrier .set) (hl : mem 𝒩 left (w 𝒩)) (hr : mem 𝒩 right (w 𝒩)) :
       binaryValue 𝒩 (operationTerm operation) left right = binaryValue (canonical h𝒩) (operationTerm operation) left right := by
     cases operation
-    · exact PureSourceArithmetic.addition_agrees h𝒩 hl hr
-    · exact PureSourceArithmetic.multiplication_agrees h𝒩 hl hr
-    · exact PureSourceArithmetic.exponentiation_agrees h𝒩 hl hr
+    · balance [PureSourceArithmetic.addition_agrees]
+    · balance [PureSourceArithmetic.multiplication_agrees]
+    · balance [PureSourceArithmetic.exponentiation_agrees]
   apply evaluation_induction h𝒩 (operationTerm operation) hClosed hAgree ?_ ?_ hl hr hf hFirst hs hSecond ho
     ((operation_value operation left right).symm ▸ hResult)
   · intro left first second result hl hf hFirst hs hSecond ho hResult
@@ -128,7 +128,7 @@ theorem arithmetic_from_step (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) (
 
 /-- 加法求值不要求数码或输入外部有限。 -/
 theorem addition_evaluation (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory) : ArithmeticEvaluates 𝒩 .addition := by
-  apply arithmetic_from_step h𝒩 .addition
+  refine_balance [arithmetic_from_step]
   intro left current first previous result _ hc _ _ hp hPrevious ho hResult
   have h := equal h𝒩 ((omega_closed h𝒩).2 current hc)
     (PureSourceNumeralSyntax.next_natural h𝒩 hp) ho

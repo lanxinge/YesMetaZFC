@@ -40,7 +40,7 @@ theorem ab_test_upload_l {ω T α V d S P c R π B : M.Domain} {n m}
   let η : Env M (n+1) := ⟨Fin.cases B x,fun _ => B⟩
   have moved := (h.formula_l hZF space.1 ψ (Relative.dr_closed_l φ hc _ _ rfl (fun _ => rfl))
     (by simp [ab_test_queries_l,ψ]) ρ η images).mp truth
-  have dr : Relative.Dr_truth_d B φ x := (Relative.dr_sat_l (ZF.modelsKP hZF) φ hc η _ _).mp moved
+  have dr : Relative.Dr_truth_d B φ x := by balance [Iff.mp, Relative.dr_sat_l, ZF.modelsKP]
   obtain_dep ⟨S₀,tc,_⟩ := dr.2
   have seed : Relative.Lr_seed_d hZF ω B S₀ := ⟨space,tc⟩
   obtain_dep ⟨b,bB,y,values,sr⟩ := (Relative.dr_model_l (ZF.models_kpi_l hZF) tc φ hc x).mp dr
@@ -55,7 +55,7 @@ theorem ab_test_upload_l {ω T α V d S P c R π B : M.Domain} {n m}
       exact ⟨⟨z.val,Relative.la_transitive_l S₀ (ZF.models_kpi_l hZF) tc.1 a.property hz⟩,hz,Subtype.ext rfl⟩
     · rintro ⟨b,hb,rfl⟩
       exact hb
-  exact ⟨f b,bB,(fun i => f (y i)),values,Sr_truth_d.image_l (M := K) (N := L) f fi ff hc sr⟩
+  exact ⟨f b,bB,(fun i => f (y i)),values,by balance [Sr_truth_d.image_l]⟩
 
 /-- 同一吸收运行的原行断言，经有限反射进入真实背景 L(ℝ)，实数参数逐点不变。 -/
 theorem Ab_run_d.test_truth_l {ω T α V d S P c R π : M.Domain} {n m}
@@ -274,7 +274,7 @@ theorem ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_d I
   subst j₀
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
   have nfull := smem_full_l I source xt
-  have ba : Bc_binary_d ω a := (bc_binary_image_l j ji jfull native.1 hE.1).mpr binaryA
+  have ba : Bc_binary_d ω a := by balance [Iff.mpr, bc_binary_image_l, native.1, hE.1]
   have baM : Bc_binary_d ω.val a.val := (bc_binary_image_l Subtype.val ni nfull native.1 hZF.1).mp ba
   have readA := function_read_ground_l (ZF.modelsKP native) hZF.1 hE.1 Subtype.val ni nfull j ji jfull
     (fn0_function_l (ZF.modelsKP native) ba.1).1.1

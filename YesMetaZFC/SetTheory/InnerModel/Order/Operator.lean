@@ -37,6 +37,6 @@ theorem rw_op_unique_l (hKP : M.Models KP) (ρ : Env M 0) (F p q : M.Domain)
   obtain_dep ⟨X', Y', hx', hy', hq⟩ := (rw_op_sat_l hKP ..).mp g
   have he := rd_fun_unique_l hKP.1 hx hx'; subst X'
   have he := hKP.1.eq_of_same_members Y Y' (fun r => (hy r).trans (hy' r).symm); subst Y'
-  exact rw_join_unique_l hKP.1 hp hq
+  balance [rw_join_unique_l hKP.1]
 
 end YesMetaZFC.SetTheory.InnerModel

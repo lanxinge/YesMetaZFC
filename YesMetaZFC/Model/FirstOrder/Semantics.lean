@@ -92,9 +92,9 @@ namespace Env
   rw [Env.mk.injEq]
   constructor
   · funext sort entry
-    exact hBound entry
+    balance [hBound]
   · funext sort entry
-    exact hFree entry
+    balance [hFree]
 
 /-- 空 bound/free 上下文的唯一环境。 -/
 noncomputable def empty {σ : Signature.{u, v, w}}

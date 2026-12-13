@@ -55,18 +55,18 @@ theorem models_insert {σ : Signature.{u, v, w}}
   · intro hModels
     exact ⟨hModels sentence (Or.inl rfl), by
       intro candidate hCandidate
-      exact hModels candidate (Or.inr hCandidate)⟩
+      balance [hModels, (Or.inr hCandidate)]⟩
   · rintro ⟨hSentence, hModels⟩ candidate hCandidate
     rcases hCandidate with hEq | hMem
     · simpa [hEq] using hSentence
-    · exact hModels candidate hMem
+    · balance [hModels]
 
 /-- 理论成员总是其语义后承。 -/
 theorem entails_of_mem {σ : Signature.{u, v, w}}
     {T : Theory σ} {sentence : Sentence σ} (hMem : T sentence) :
     SemanticallyEntails.{u, v, w, x} T sentence := by
   intro M hModels
-  exact hModels sentence hMem
+  balance [hModels]
 
 /-- 语义后承沿理论加强保持。 -/
 theorem entails_weaken {σ : Signature.{u, v, w}}
@@ -77,7 +77,7 @@ theorem entails_weaken {σ : Signature.{u, v, w}}
   intro M hModels
   exact hEntails M (by
     intro candidate hCandidate
-    exact hModels candidate (hSub candidate hCandidate))
+    balance [hModels, hSub])
 
 end Theory
 end FirstOrder

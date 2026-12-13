@@ -95,9 +95,8 @@ theorem onto_old_dense_l {a b T w f D X x : M.Domain} (name : Onto_name_d B R z 
       ((forces_mem_l hZF.1 .newest (.bound 3) (ρ.push v) p).mpr member)
   obtain_dep ⟨q,hq,s,ns,hit⟩ := forces_exists_dense_l hZF.1 existsInput p (below_refl_l O hp.1 hp.2.1)
   obtain_dep ⟨source,edge⟩ := (forces_conj_l _ _ _ q).mp hit
-  have source : Mem_force_d M B R z q s T := (forces_mem_l hZF.1 .newest (.bound 3) ((ρ.push v).push s) q).mp source
-  have edge : Rel_force_d M B R z f q s v :=
-    (force_entry_l hZF.1 ((ρ.push v).push s) q .newest (.bound 1) (.bound 2)).mp edge
+  have source : Mem_force_d M B R z q s T := by balance [Iff.mp, forces_mem_l, hZF.1]
+  have edge : Rel_force_d M B R z f q s v := by balance [Iff.mp _ edge, force_entry_l, hZF.1]
   obtain_dep ⟨r,t,c,hr,tc,_,st⟩ := source.2 q (below_refl_l O hq.1 hq.2.1)
   obtain_dep ⟨_,i,hi,check⟩ := (check_entry_l M hZF.1 (check_ind_l M hZF)
     (KP.exists_pair (ZF.modelsKP hZF)) hT t c).mp tc
@@ -131,8 +130,8 @@ theorem onto_name_of_value_l {b T w f : M.Domain} {G : M.Domain → Prop}
   have closed : (Definitional.Formula.conj fn_body_m onto_body_m).FreeClosed := ⟨fn_body_closed_l,onto_body_closed_l⟩
   have truth : Formula.satisfies η (.conj fn_body_m onto_body_m) :=
     (Formula.satisfies_conj_iff η _ _).mpr
-      ⟨(Formula.satisfies_isFunctionFromTo_iff _ (extension_ext_l O hZF generic) η _ _ _).mpr fn,
-       (onto_body_formula_l (kpair_interpretation_l _ (extension_ext_l O hZF generic) (internal_pair_l O hZF generic)) η).mpr onto⟩
+      ⟨by balance [Iff.mpr, Formula.satisfies_isFunctionFromTo_iff, extension_ext_l] ,
+       by balance [Iff.mpr, onto_body_formula_l, extension_ext_l, internal_pair_l]⟩
   obtain_dep ⟨p,hp,force⟩ := (forcing_truth_l O hZF generic _ closed ρ η values).mpr truth
   obtain_dep ⟨a,ha,ap,ab⟩ := generic.directed p b hp hb
   have pos := generic.proper a ha

@@ -79,9 +79,9 @@ theorem Wc_iso_d.graph_l {A R B F : M.Domain} (h : Wc_iso_d A R B F) : Wc_graph_
   · intro hy
     have hyB := h.transitive x hxB y hy
     obtain_dep ⟨b, hb, hby⟩ := h.onto y hyB
-    exact ⟨b, hb, (h.member b hb a haA y hyB x hxB hby ha).mpr hy, hby⟩
+    exact ⟨b, hb, by balance [Iff.mpr, h.member] , hby⟩
   · rintro ⟨b, hb, hba, hby⟩
-    exact (h.member b hb a haA y (h.function.bound_l hby).2 x hxB hby ha).mp hba
+    balance [Iff.mp, h.member, (h.function.bound_l hby).2]
 
 /-- 传递像中的成员外延性回拉为原关系的外延性。 -/
 theorem Wc_iso_d.extensional_l (hE : Extensional M) {A R B F : M.Domain} (h : Wc_iso_d A R B F) :
@@ -95,10 +95,9 @@ theorem Wc_iso_d.extensional_l (hE : Extensional M) {A R B F : M.Domain} (h : Wc
     intro v hv
     have hvB := h.transitive x hx v hv
     obtain_dep ⟨z, hz, hzv⟩ := h.onto v hvB
-    exact (h.member z hz b hb v hvB y hy hzv hby).mp ((same z hz).mp
-      ((h.member z hz a ha v hvB x hx hzv hax).mpr hv))
+    balance [Iff.mp, h.member, ((same z hz).mp ((h.member z hz a ha v hvB x hx hzv hax).mpr hv))]
   have eq : x = y := hE.eq_of_same_members x y (fun v =>
-    ⟨sub ha hb hx hy hax hby same v, sub hb ha hy hx hby hax (fun z hz => (same z hz).symm) v⟩)
+    ⟨by balance [sub] , sub hb ha hy hx hby hax (fun z hz => (same z hz).symm) v⟩)
   exact h.injective a ha b hb y hy (eq ▸ hax) hby
 
 /-- 对非空子集取像，再从其成员极小元回拉原关系的极小元；仅需 KP。 -/

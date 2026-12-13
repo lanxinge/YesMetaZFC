@@ -131,7 +131,7 @@ private theorem st_kappa_slots_l {ω w v d e t b n : M.Domain} (hω : M.IsOmega 
   refine (compile ν μ X Y c' R' f upper ρ hV hW hs hωY fn fw fv
     (Fin.cases ft (Fin.cases fe (Fin.cases fv (Fin.cases fd (fun _ => fw)))))).trans ⟨?_, ?_⟩
   · rintro ⟨h, hh, same, truth⟩
-    exact (atom h (graph h.val hh same)).mp truth
+    balance [Iff.mp, atom, graph, h.val]
   · intro truth
     obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
     have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point

@@ -31,7 +31,7 @@ theorem fj_cardinal_absolute_l {d} (ρ : Env N d) (kt : Term d) (hk : (kt.eval �
     refine ⟨ordinal, fun a ha ⟨f, hf⟩ => ?_⟩
     have suba : M.MemberSubset a V := fun x hx => subκ x (ordinal.transitive a ha x hx)
     exact no ⟨a, (power a).mpr suba⟩ (by change M.mem a (kt.eval ρ).val; exact hk.symm ▸ ha)
-      ⟨⟨f, fj_graph_power_l hZF limit rank power suba subκ hf.1.1⟩, hf⟩
+      ⟨⟨f, by balance [fj_graph_power_l, hf.1.1]⟩, hf⟩
   · exact fun h => ⟨h.1, fun a ha ⟨f, hf⟩ => h.2 a.val (hk ▸ ha) ⟨f.val, hf⟩⟩
 
 omit limit in

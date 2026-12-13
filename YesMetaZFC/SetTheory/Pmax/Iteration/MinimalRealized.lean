@@ -155,7 +155,7 @@ theorem il_min_earlier_bad_false_l
     exact cert'
   have smaller := il_aux_original_recover_l kpF CF weakF.sep weakF.power weakF.enum rankF wfL' wfF jF jFi jFF
     enumerate onto seedG rootG (kG _) thG unG badG
-  exact min'.2.1 (g δ) ((grel δ γ).mp shortL) (g χ) (g η) smaller
+  balance [min'.2.1, g, Iff.mp, grel]
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_0_MinimalEarlierBad

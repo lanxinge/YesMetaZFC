@@ -47,7 +47,7 @@ theorem scott_wkl_iff_m : Scott_d S ↔ Theory.Models 𝒩 Logic.Arithmetic.WKL0
       refine ⟨f, fun k hk => ?_⟩
       change X (packed_l (word_l f k)) = true
       rw [packed_word_m, ← path_take f hk, ← ef]
-      exact pref l hl k
+      balance [pref]
     have hw := wkl_iff_m.mp (hW wkl_m (.inl rfl))
     obtain_dep ⟨B, hB⟩ := hw T ht
     obtain_dep ⟨r, hr, er⟩ := B.property

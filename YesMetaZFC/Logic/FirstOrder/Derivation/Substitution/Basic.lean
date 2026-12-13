@@ -199,7 +199,7 @@ theorem Formula.renameMapped_eq_substituteMapped
     arguments.substituteMapped VariableSubstitution.boundId
         (VariableSubstitution.of_renaming ρ) =
       arguments.renameMapped VariableRenaming.id ρ := by
-  exact (Arguments.renameMapped_eq_substituteMapped VariableRenaming.id ρ arguments).symm
+  balance [Eq.symm, Arguments.renameMapped_eq_substituteMapped, VariableRenaming.id]
 
 /-- 公式上的映射替换与 free 重命名递归一致。 -/
 @[simp] theorem Formula.substituteMapped_of_renaming
@@ -211,7 +211,7 @@ theorem Formula.renameMapped_eq_substituteMapped
           (VariableSubstitution.of_renaming ρ) =
         formula.renameMapped VariableRenaming.id ρ := by
   intro formula
-  exact (Formula.renameMapped_eq_substituteMapped VariableRenaming.id ρ formula).symm
+  balance [Eq.symm, Formula.renameMapped_eq_substituteMapped, VariableRenaming.id]
 
 
 namespace VariableSubstitution
@@ -267,7 +267,7 @@ end VariableSubstitution
           VariableSubstitution.freeId =
         arguments.renameMapped ρ VariableRenaming.id := by
   intro arguments
-  exact (Arguments.renameMapped_eq_substituteMapped ρ VariableRenaming.id arguments).symm
+  balance [Eq.symm, Arguments.renameMapped_eq_substituteMapped, VariableRenaming.id]
 
 /-- bound 重命名经公式替换执行与专用重命名路径一致。 -/
 @[simp] theorem Formula.substituteMapped_of_bound_renaming
@@ -280,7 +280,7 @@ end VariableSubstitution
           VariableSubstitution.freeId =
         formula.renameMapped ρ VariableRenaming.id := by
   intro formula
-  exact (Formula.renameMapped_eq_substituteMapped ρ VariableRenaming.id formula).symm
+  balance [Eq.symm, Formula.renameMapped_eq_substituteMapped, VariableRenaming.id]
 
 /-- 刚弱化出的顶部 free 槽未被使用，后续重命名可直接丢弃其像。 -/
 @[simp] theorem Term.renameMapped_weakenFree_cons
@@ -344,8 +344,7 @@ end VariableSubstitution
             (VariableRenaming.weaken first)) =
         (term.weakenFree first).weakenFree second := by
   intro term
-  exact (Term.renameMapped_comp VariableRenaming.id (VariableRenaming.weaken second)
-    VariableRenaming.id (VariableRenaming.weaken first) term).symm
+  balance [Eq.symm, Term.renameMapped_comp, VariableRenaming.id]
 
 /-- 异质参数列的两次 free weakening 同样合并为一次映射遍历。 -/
 @[simp] theorem Arguments.renameMapped_two_weakenFree
@@ -359,8 +358,7 @@ end VariableSubstitution
             (VariableRenaming.weaken first)) =
         (arguments.weakenFree first).weakenFree second := by
   intro arguments
-  exact (Arguments.renameMapped_comp VariableRenaming.id (VariableRenaming.weaken second)
-    VariableRenaming.id (VariableRenaming.weaken first) arguments).symm
+  balance [Eq.symm, Arguments.renameMapped_comp, VariableRenaming.id]
 
 /-- 三次 free weakening 的复合映射直接恢复三层结构弱化。 -/
 @[simp] theorem Term.renameMapped_three_weakenFree
@@ -564,7 +562,7 @@ theorem Formula.weakenFree_eq_renameMapped
   conv => rhs; rw [← Formula.renameMapped_id formula]
   apply Formula.renameMapped_congr (hBound := fun _ => rfl)
   intro resultSort entry
-  exact VariableRenaming.swapTop_swapTop entry
+  balance [VariableRenaming.swapTop_swapTop]
 
 /-- 两次弱化后的公式随顶部交换只交换两个新槽位。 -/
 @[simp] theorem Formula.renameFree_swapTop_weakenFree_weakenFree
@@ -687,7 +685,7 @@ theorem Formula.weakenFree_eq_renameMapped
       (VariableSubstitution.instantiateTop replacement) VariableSubstitution.freeId = _
   rw [← Arguments.substituteMapped_of_bound_renaming, Arguments.substituteMapped_comp]
   change arguments.substituteMapped VariableSubstitution.boundId VariableSubstitution.freeId = _
-  exact Arguments.substituteMapped_id arguments
+  balance [Arguments.substituteMapped_id]
 
 /-- 公式穿过一个 binder 后再以任意项实例化该 binder，严格恢复原公式。 -/
 @[simp] theorem Formula.instantiateTop_weakenBound
@@ -702,7 +700,7 @@ theorem Formula.weakenFree_eq_renameMapped
       (VariableSubstitution.instantiateTop replacement) VariableSubstitution.freeId = _
   rw [← Formula.substituteMapped_of_bound_renaming, Formula.substituteMapped_comp]
   change formula.substituteMapped VariableSubstitution.boundId VariableSubstitution.freeId = _
-  exact Formula.substituteMapped_id formula
+  balance [Formula.substituteMapped_id]
 
 /-- 最新 bound 变量以给定项实例化为该项。 -/
 @[simp] theorem Term.instantiateTop_bvar_here
@@ -1211,7 +1209,7 @@ theorem Formula.instantiateTop_abstractFreeTop_lift
         (replacement.weakenFree introduced) =
       term.weakenFree introduced := by
   rw [← Term.weakenFree_weakenBound introduced sort term]
-  balance [Term.instantiateTop_weakenBound, replacement.weakenFree, term.weakenFree]
+  balance [Term.instantiateTop_weakenBound]
 
 /-- 两层 free weakening 后的 bound 顶部实例化仍直接恢复旧项。 -/
 @[simp] theorem Term.instantiateTop_weakenBound_two_weakenFree
@@ -1225,7 +1223,7 @@ theorem Formula.instantiateTop_abstractFreeTop_lift
           ((replacement.weakenFree first).weakenFree second)) =
       (term.weakenFree first).weakenFree second := by
   rw [← Term.weakenFree_weakenBound first sort term]
-  balance [Term.instantiateTop_weakenBound_weakenFree, replacement.weakenFree, term.weakenFree]
+  balance [Term.instantiateTop_weakenBound_weakenFree]
 
 namespace VariableSubstitution
 
@@ -1336,7 +1334,7 @@ end
   simp only [Formula.renameMapped_eq_substituteMapped, Formula.substituteMapped_comp]
   apply Formula.substituteMapped_congr (hBound := fun _ => rfl)
   intro resultSort entry
-  exact Term.renameMapped_eq_substituteMapped _ _ (substitution entry)
+  balance [Term.renameMapped_eq_substituteMapped]
 
 /-- free 替换与同一个新 free 槽的 weakening 交换。 -/
 @[simp] theorem Formula.substituteFree_weakenFree
@@ -1375,7 +1373,7 @@ end
   · intro resultSort entry
     change substitution entry = ((substitution entry).weakenBound sort).instantiateTop
       (replacement.substituteMapped VariableSubstitution.boundId substitution)
-    exact (Term.instantiateTop_weakenBound _ (substitution entry)).symm
+    balance [Eq.symm, Term.instantiateTop_weakenBound, substitution]
 
 /-- free 替换与 bound 顶部实例化交换，复合后只遍历一次公式。 -/
 @[simp] theorem Formula.substituteFree_instantiateTop
@@ -1403,7 +1401,7 @@ end
     (body.forallFreeTop sort).substituteFree substitution =
       (body.substituteFree
         (VariableSubstitution.liftFree sort substitution)).forallFreeTop sort := by
-  exact Formula.substituteMapped_forallFreeTop_boundId substitution body
+  balance [Formula.substituteMapped_forallFreeTop_boundId substitution]
 
 /-- 顶部 free 实例化穿过一个更晚的规范全称变量。 -/
 @[simp] theorem Formula.instantiateFreeTop_forallFreeTop
@@ -1416,8 +1414,7 @@ end
       (body.substituteFree
         (VariableSubstitution.liftFree quantified
           (VariableSubstitution.instantiateFreeTop replacement))).forallFreeTop
-            quantified := by
-  balance [Formula.substituteFree_forallFreeTop, VariableSubstitution.instantiateFreeTop]
+            quantified := by balance [Formula.substituteFree_forallFreeTop]
 
 /-- free 重命名与规范全称封闭交换，并保持专用重命名执行路径。 -/
 @[simp] theorem Formula.renameMapped_forallFreeTop
@@ -1467,7 +1464,7 @@ end
     (body.existsFreeTop sort).substituteFree substitution =
       (body.substituteFree
         (VariableSubstitution.liftFree sort substitution)).existsFreeTop sort := by
-  exact Formula.substituteMapped_existsFreeTop_boundId substitution body
+  balance [Formula.substituteMapped_existsFreeTop_boundId substitution]
 
 /-- free 重命名与规范存在封闭交换，并保持专用重命名执行路径。 -/
 @[simp] theorem Formula.renameMapped_existsFreeTop
@@ -1502,8 +1499,7 @@ end
       (body.substituteFree
         (VariableSubstitution.liftFree quantified
           (VariableSubstitution.instantiateFreeTop replacement))).existsFreeTop
-        quantified := by
-  balance [Formula.substituteFree_existsFreeTop, VariableSubstitution.instantiateFreeTop]
+        quantified := by balance [Formula.substituteFree_existsFreeTop]
 
 /-- free 重命名经替换执行与语法核的专用重命名路径一致。 -/
 @[simp] theorem Term.substituteFree_of_renaming
@@ -1512,8 +1508,7 @@ end
     (ρ : VariableRenaming sourceFree targetFree)
     {sort : σ.SortSymbol} (term : Term σ bound sourceFree sort) :
     term.substituteFree (VariableSubstitution.of_renaming ρ) =
-      term.renameFree ρ := by
-  exact Term.substituteMapped_of_renaming ρ term
+      term.renameFree ρ := by balance [Term.substituteMapped_of_renaming]
 
 /-- 异质参数列上的 free 重命名同样命中专用重命名路径。 -/
 @[simp] theorem Arguments.substituteFree_of_renaming
@@ -1523,8 +1518,7 @@ end
     {sorts : List σ.SortSymbol}
     (arguments : Arguments σ bound sourceFree sorts) :
     arguments.substituteFree (VariableSubstitution.of_renaming ρ) =
-      arguments.renameFree ρ := by
-  exact Arguments.substituteMapped_of_renaming ρ arguments
+      arguments.renameFree ρ := by balance [Arguments.substituteMapped_of_renaming]
 
 /-- 公式上的 free 重命名经替换执行与专用重命名路径一致。 -/
 @[simp] theorem Formula.substituteFree_of_renaming
@@ -1533,8 +1527,7 @@ end
     (ρ : VariableRenaming sourceFree targetFree)
     (formula : Formula σ bound sourceFree) :
     formula.substituteFree (VariableSubstitution.of_renaming ρ) =
-      formula.renameFree ρ := by
-  exact Formula.substituteMapped_of_renaming ρ formula
+      formula.renameFree ρ := by balance [Formula.substituteMapped_of_renaming]
 
 namespace Context
 

@@ -97,8 +97,8 @@ theorem ep_set_tables_l {ω κ K X R μ K' Y S c d j A Q B T b n F : M.Domain}
   obtain_dep ⟨D, _, hED⟩ := hj.1.1.2.2 E hE
   have space' : M.IsFunctionSpace I D b B := fun g =>
     (ep_space_map_l hZF source target hm hn hj hAB hbo
-      (fun f => (space f).trans ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩) hED g).trans
-      ⟨fn0_function_l (ZF.modelsKP hZF), fn0_of_function_l (ZF.modelsKP hZF)⟩
+      (fun f => (space f).trans ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩) hED g).trans
+      ⟨by balance [fn0_function_l] , by balance [fn0_of_function_l]⟩
   obtain_dep ⟨_, _, L, hL, old⟩ := source.program_l hZF hF
   have program := fb_program_of_l (ZF.modelsKP hZF) hF hbo bound old.2.2.1
   obtain_dep ⟨C, H, hC, hH, table⟩ := source.finite_evaluation_l hZF hA hQ hE program space
@@ -207,7 +207,7 @@ theorem ep_set_map_pull_l {ω κ K V R μ K' W S c d j a A P a' A' P' b B Q b' B
   have fn := (hj.function_l hZF source.omega source.transitive target.transitive mv mw hA hB hf).mpr
     (fn0_of_function_l (ZF.modelsKP hZF) hg.1.1)
   obtain_dep ⟨s, hs, comp⟩ := smap_comp_l I hZF hp hg
-  refine_balance [smap_factor_l, fn0_function_l, ZF.modelsKP]
+  refine_balance [smap_factor_l, fn0_function_l]
   intro x y z hxy hyz
   obtain_dep ⟨x', _, hxx⟩ := hp.1.1.2.2 x (fn.bound_l hxy).1
   exact (comp x z).mpr ⟨(fn.bound_l hxy).1, x', hxx,

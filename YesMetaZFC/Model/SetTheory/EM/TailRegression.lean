@@ -116,7 +116,7 @@ theorem st_tuple_table_l (z : M.Models ZF) {c X R S Y : M.Domain}
             (Fin.lastCases (e y₀) (Fin.addCases w (fun i => e (p₀ i))))) ↔
             Definitional.Semantics.satisfies Semantics.interpretation
               (pr_env_l I (R := R) src.1.2.1 v p y hv hp (sub y hy)) φ := by
-        apply lr_rel_decode_l I src.1 src.2 tr φ cl _ θ _ _ hx
+        refine_balance [lr_rel_decode_l, src.1, src.2]
         intro i
         refine Fin.lastCases (by simpa only [pr_env_l,Pr_values_l,Fin.lastCases_last] using hy₀) (fun j => ?_) i
         refine Fin.addCases (fun j => ?_) (fun j => ?_) j
@@ -148,11 +148,11 @@ theorem st_tuple_table_l (z : M.Models ZF) {c X R S Y : M.Domain}
   · rintro ⟨d,code,hd⟩
     obtain_dep ⟨s',y',code',h⟩ := (Formula.satisfies_relationMember_iff I ψ σ d).mp ((sep d).mp hd).2
     obtain ⟨rfl,rfl⟩ := I.injective code' code
-    exact (read a _ _ ha sa hy).mp h
+    balance [Iff.mp, read]
   · intro v
     obtain_dep ⟨d,code⟩ := I.total s y
     exact ⟨d,code,(sep d).mpr ⟨(prod d).mpr ⟨s,hs,y,hy,code⟩,
-      (Formula.satisfies_relationMember_iff I ψ σ d).mpr ⟨s,y,code,(read a s y ha sa hy).mpr v⟩⟩⟩
+      (Formula.satisfies_relationMember_iff I ψ σ d).mpr ⟨s,y,code,by balance [Iff.mpr, read]⟩⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_1_StandardTupleTable
@@ -253,7 +253,7 @@ theorem st_separated_values_l (z : M.Models ZF) {ω κ U H c X R : M.Domain}
   have first : b 0 = x' := ((typed t).mp ht).1.1.2 o (b 0) x'
     ((tb.entries o (b 0)).mpr ⟨0,ho,rfl⟩) ot
   have hy := ord.transitive x (HK x hx) y yx
-  refine_pack ⟨a,b,y,ha,hb,hy,ia,ib,?_,(table a s y _ sa hs hy).mp sy,(table b t y _ tb ht hy).mp ty⟩
+  refine_pack ⟨a,b,y,ha,hb,hy,ia,ib,?_,by balance [Iff.mp, table] ,by balance [Iff.mp, table]⟩
   intro i j
   obtain_dep ⟨q,hq⟩ := num_exists_l k i.val
   have le := before q (a i) ((sa.entries q (a i)).mpr ⟨i,hq,rfl⟩)

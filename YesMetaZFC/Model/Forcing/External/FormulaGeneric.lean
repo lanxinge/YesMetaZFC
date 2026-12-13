@@ -128,9 +128,9 @@ theorem fm_dense_dense_l {b f} (φ : Formula ℒ b f)
   | falsum | truth | equal | rel => exact fun p => ⟨p, R.le_refl p, trivial⟩
   | neg φ ih => exact ih ρ n
   | conj φ ψ ih jh | disj φ ψ ih jh | imp φ ψ ih jh | iff φ ψ ih jh =>
-    exact R.dense_inter_l (ih ρ n) (jh ρ n) (fm_dense_lower_l 𝔹 N e φ ρ n)
+    balance [R.dense_inter_l, ih, jh, fm_dense_lower_l]
   | forallE s φ ih | existsE s φ ih =>
-    exact R.dense_inter_l (sup_dense_dense_l 𝔹 _) (ih _ _) (sup_dense_lower_l 𝔹 _)
+    balance [R.dense_inter_l, sup_dense_dense_l, ih, sup_dense_lower_l]
 
 /-- 逐项遇到计算得到的族，自动满足完整公式真值所需的全部量词要求。 -/
 theorem fm_generic_of_meets_l (he : Function.Surjective e) (U : Filter_l 𝔹.toBA_alg)

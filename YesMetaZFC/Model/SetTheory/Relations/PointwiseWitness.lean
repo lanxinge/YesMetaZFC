@@ -97,7 +97,7 @@ theorem sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
     constructor
     · rintro ⟨g, aG, hg, hG, truth⟩
       obtain_dep ⟨⟨fn, val⟩, truth⟩ := (body ⟨g, hg⟩ aG hG).mp truth
-      exact (row ⟨g, hg⟩ aG hG fn val).mpr truth
+      balance [Iff.mpr, row]
     · intro truth
       obtain_dep ⟨g, fn, val⟩ := context.2.2.2.2 x.val x.property
       obtain_dep ⟨aG, hG, _⟩ := senv_update_exists_l I hZF haU hiω (fn.mem_l I)
@@ -114,7 +114,7 @@ theorem sc_pe_witness_raw_l {ω c' Y S E F n r z i j b a}
   obtain_dep ⟨f, hf, he, _⟩ := total p hp hpA
   obtain_dep ⟨x, _, hpx⟩ := fn.2.1 p hp
   obtain_dep ⟨f', hff, hf'⟩ := senv_update_exists_l I hZF ((hE f).mp hf) hiω x.property
-  exact ⟨f', (hE f').mpr hf', he.update_l I fg ((rf_val_native_l I model.2.1 en p x g).mpr hpx) update hff,
-    (matrix p x f f' hp hf he hff).mp (select p x hpx hpA)⟩
+  exact ⟨f', (hE f').mpr hf', by balance [he.update_l, Iff.mpr, rf_val_native_l, model.2.1] ,
+    by balance [Iff.mp, matrix, (select p x hpx hpA)]⟩
 
 end YesMetaZFC.SetTheory.Internal

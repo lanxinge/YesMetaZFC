@@ -169,7 +169,7 @@ theorem co_cut_order_preserves_l {ω κ Q R z b : M.Domain} (hw : M.IsOmega ω)
   rcases prep with proper | ⟨zero,B,R₀,z₀,b₀,A,T,W,ord,proper,step,nT,pre,ccc⟩
   · have ZE := preserves_zf_l O Z g
     have wE := image_omega_kp_l e ei ef Z (ZF.modelsKP ZE) hw
-    exact ⟨wE,proper_omega_one_l O CM g hw proper bg e ei ef ev hκ,
+    exact ⟨wE,by balance [proper_omega_one_l] ,
       fun X => (proper_stationary_l O CM g hw hκ proper bg e ei ef ev X).mpr⟩
   · subst z
     have hpre : Forces_d M B R₀ z₀ (preord_m (.bound 0) (.bound 1)) (ord_env_l M A T) b₀ :=

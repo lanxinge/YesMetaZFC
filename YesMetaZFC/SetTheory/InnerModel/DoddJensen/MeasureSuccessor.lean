@@ -34,11 +34,11 @@ theorem dj_measure_successor_l (Z : M.Models ZF) {U a X D R c G p C T : M.Domain
   obtain_dep ⟨f, B, J, d, idVal, hf, hBD, jd, jdf, inc⟩ := dj_seed_l Z oa hX oD hD hU hn tails hr hG h hF
   have hd : Dj_real_const_d D p F D d := ⟨J, jd, jdf⟩
   obtain_dep ⟨j, hj, read⟩ := dj_real_const_graph_l Z cl hD hU hG h.map hF
-  refine ⟨Y, F, V, d, j, hF, pred, dj_real_ra_closed_l Z oa hX hD hU hG h hr hF pred,
-    (dj_real_ordinal_l Z oa hX hD hU hG h hr hF hD hd).mp oD, inc,
-    dj_real_ultra_l Z oa hX hD hU hG h hr hF pred hd,
-    dj_real_normal_l Z oa hX hD hU hG h hr hF pred hd hn,
-    dj_real_tails_l Z oa hX hD hU hG h hr hF pred hd tails,
+  refine ⟨Y, F, V, d, j, hF, pred, by balance [dj_real_ra_closed_l] ,
+    by balance [Iff.mp, dj_real_ordinal_l] , inc,
+    by balance [dj_real_ultra_l] ,
+    by balance [dj_real_normal_l] ,
+    by balance [dj_real_tails_l] ,
     hj, (read D d).mpr ⟨hD, hd⟩, read, ?_,
     fun b hb => dj_preserve_subsets_l Z oa hX oD hD hU hn tails hr hG h hF hb, ?_⟩
   · intro x hx

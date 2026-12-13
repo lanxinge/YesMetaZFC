@@ -79,7 +79,7 @@ theorem Tp_prefix_pull_d.fiber_l {ω P Q F g T R n s t v : M.Domain}
     exact ⟨w,wT,fw,et ▸ z₁⟩
   · rintro ⟨w,wT,fw,zip⟩
     obtain_dep ⟨b,fb,z₀⟩ := td_zip_exists_l z pair fs fv
-    exact ⟨b,(r b).mpr ⟨(space b).mpr ⟨n,nw,fn0_function_l (ZF.modelsKP z) fb⟩,
+    exact ⟨b,(r b).mpr ⟨(space b).mpr ⟨n,nw,by balance [fn0_function_l]⟩,
       n,nw,s,t,v,w,fs,ft,fv,fw,st,wT,z₀,zip⟩,fb,z₀⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -163,10 +163,10 @@ theorem Tp_prefix_pull_d.projection_l {ω P Q F K g T R x y : M.Domain}
   constructor
   · rintro ⟨v,b,fv,fb,bx,h⟩
     obtain_dep ⟨w,fw,wy⟩ := td_zip_exists_l z pair fy fv
-    exact_pack ⟨v,w,fv,fw,wy,(branch fv fb fw bx wy).mp h⟩
+    exact_pack ⟨v,w,fv,fw,wy,by balance [Iff.mp, branch]⟩
   · rintro ⟨v,w,fv,fw,wy,h⟩
     obtain_dep ⟨b,fb,bx⟩ := td_zip_exists_l z pair fx fv
-    exact_pack ⟨v,b,fv,fb,bx,(branch fv fb fw bx wy).mpr h⟩
+    exact_pack ⟨v,b,fv,fb,bx,by balance [Iff.mpr, branch]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_PrefixPullbackProjection

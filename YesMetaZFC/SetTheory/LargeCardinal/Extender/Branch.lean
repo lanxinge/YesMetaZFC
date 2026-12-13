@@ -39,7 +39,7 @@ theorem ep_branch_reflection_l (hZF : M.Models ZF)
     (sb_bad_wf_l hZF hDC branches sourceRel)
   have wfY := (wf_quotient_l hZF (fn0_of_function_l (ZF.modelsKP hZF) hj.1.1) onto
     (fun x y u v hx hy => (rel x y u v hx hy).symm)).mpr wf
-  exact sb_bad_branch_l hZF source.omega hY algebra wfY targetRel
+  balance [sb_bad_branch_l, source.omega]
 
 /-- 已有的实际后继证书直接取得枝反射；源数据、常值嵌入和共尾纤维均实际读取。 -/
 theorem Ep_successor_d.branch_l (hZFC : M.Models ZFC) {ω κ K L X R F N S : M.Domain}
@@ -86,9 +86,9 @@ theorem Ex_short_d.node_l (hZFC : M.Models ZFC) {ω κ K L X R F : M.Domain}
   have hωL : M.MemberSubset ω L := fun x hx => ex.length.transitive κ ex.above x (ex.critical.1.transitive ω ex.uncountable x hx)
   exact_pack ⟨N, S, b, d, j, K', next, hm, hn, hj, target,
     next.branch_l hZFC source branches ex.measures ex.coherent ex.countable hωL,
-    (sc_hierarchy_iff_l hZF source.omega source.transitive ht hm hn hj).mp hierarchy,
-    (sc_power_iff_l hZF source.omega source.transitive ht hm hn hj).mp power,
-    (sc_cover_iff_l hZF source.omega source.transitive ht hm hn hj).mp cover,
-    (sh_source_iff_l hZF source target hm hn hj).mp small⟩
+    by balance [Iff.mp, sc_hierarchy_iff_l, source.omega, source.transitive] ,
+    by balance [Iff.mp, sc_power_iff_l, source.omega, source.transitive] ,
+    by balance [Iff.mp, sc_cover_iff_l, source.omega, source.transitive] ,
+    by balance [Iff.mp, sh_source_iff_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

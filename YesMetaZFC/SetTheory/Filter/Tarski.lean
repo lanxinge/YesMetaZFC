@@ -33,7 +33,7 @@ noncomputable def boolean_l {A : Type u} (F : Filter A) : Filter_l (powerset_l A
   upward h k := F.upward h (fun {x} hx => k x hx)
   meet_mem := by
     intro s t hs ht
-    exact F.inter_mem hs ht
+    balance [F.inter_mem]
 
 noncomputable def set_l {A : Type u} (F : Filter_l (powerset_l A)) : Filter A where
   sets := F.mem
@@ -43,7 +43,7 @@ noncomputable def set_l {A : Type u} (F : Filter_l (powerset_l A)) : Filter A wh
     exact F.upward h (fun _ hx => k hx)
   inter_mem := by
     intro s t hs ht
-    exact F.meet_mem hs ht
+    balance [F.meet_mem]
 
 /-- 每个适当集合滤子都有超滤扩张；选择只在通用 Tarski 证明中使用。 -/
 theorem tarski_filter_extension_l {A : Type u} (F : Filter A) (hF : Proper F) :

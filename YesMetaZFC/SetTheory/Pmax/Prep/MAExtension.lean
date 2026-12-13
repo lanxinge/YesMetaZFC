@@ -144,8 +144,7 @@ theorem ccc_subset_k_sq_tasks_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           Cmp_d M D_η V_η D_η p a) →
         ∃ q, M.mem q W ∧ Cmp_d M D_η V_η D_η p q) := by
     simp only [schema_eval, φT, ρT]
-    exact ccc_task_fiber_sat_l hZF.1 I ((ρT.push u).push W)
-      (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest
+    balance [ccc_task_fiber_sat_l hZF.1]
   obtain_dep ⟨F_task, hF_fn, hF_spec⟩ := ZFC.uniformize_formula_l I hZFC φT ρT (X := K_sq) (Y := PowP) (by
     intro u huK
     obtain_dep ⟨g, _, hug⟩ := hPair.2.2.1.1.1.2.2 u huK
@@ -168,7 +167,7 @@ theorem ccc_subset_k_sq_tasks_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       exact ⟨hPoolSub q hqP, hqne⟩)
     refine ⟨W, (hPowP W).mpr fun q hq => ((specA q).mp (hWA q hq)).1, (hφT u W).mpr ⟨hWle, ?_, ?_⟩⟩
     · intro q hq
-      exact (specA q).mp (hWA q hq)
+      balance [Iff.mp, specA, hWA]
     · intro p hp ⟨a, ha, hpa⟩
       exact hWpred p hp ⟨a, (specA a).mpr ha, hpa⟩)
   refine ⟨F_task, ⟨hF_fn.1, hF_fn.2.1, fun u W huW => ?_⟩, fun u huK => ?_⟩
@@ -206,24 +205,24 @@ theorem ccc_subset_k_sq_tasks_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         · exact ⟨v, below_refl_l O hv.1 hv.2.1,
             (specHit v).mpr ⟨hv.1, Or.inr fun a _ ha hva => hex ⟨a, ha, hva⟩⟩⟩)
       rcases ((specHit r).mp hrHit).2 with ⟨q, hqW, hrq⟩ | hNo
-      · exact ⟨W, q, huW, hqW, hGη.upward r q hrG (hPoolSub q (hWq q hqW).1) hrq⟩
+      · exact ⟨W, q, huW, hqW, by balance [hGη.upward, hPoolSub, (hWq q hqW).1]⟩
       · obtain_dep ⟨s, hsG, hsp, hsr⟩ := hGη.directed p r hpG hrG
         have hsD := (hGη.proper s hsG).1
         obtain_dep ⟨a, haP, has⟩ := hPoolDense s hsD
         have haD := hPoolSub a haP
         have hane : a ≠ D_η := fun he => KP.mem_irrefl_d hKP D_η (he ▸ haD)
         have har : Below_d M D_η V_η D_η a r :=
-          ⟨haD, hane, O.trans a s r haD hsD (hGη.proper r hrG).1 has hsr⟩
+          ⟨haD, hane, by balance [O.trans, (hGη.proper r hrG).1]⟩
         have hap : Below_d M D_η V_η D_η a p :=
-          ⟨haD, hane, O.trans a s p haD hsD (hGη.proper p hpG).1 has hsp⟩
+          ⟨haD, hane, by balance [O.trans, (hGη.proper p hpG).1]⟩
         have haf : Mem_force_d M D_η V_η D_η a g t_sub :=
           (regular_mem_l O g t_sub).1 p a (hGη.proper p hpG).1 hap hpf
         exact False.elim (hNo a haD ⟨haP, hane, g, hug, haf⟩ ⟨a, har, O.refl a haD⟩)
     · rintro ⟨W', q, huW', hqW, hqG⟩
-      have hWW' : W' = W := hF_fn.1.2 u W' W huW' huW
+      have hWW' : W' = W := by balance [hF_fn.1.2]
       subst W'
       obtain_dep ⟨_, _, g', hug', hqf⟩ := hWq q hqW
-      have hgg' : g' = g := hPair.2.2.1.1.1.1.2 u g' g hug' hug
+      have hgg' : g' = g := by balance [hPair.2.2.1.1.1.1.2]
       subst g'
       exact (qval_mem_forcing_l O hZF hGη hge ht_val).mp ⟨q, hqG, hqf⟩
 
@@ -245,7 +244,7 @@ theorem succ_cardinal_regular_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     (fun α hα => card_le_pred_of_lt_succ_l hZFC I hη hκ.1
       (fun hηα => ZF.cardinal_not_le_member_l I hZF hη.1 hα hηα))
     (ZF.cardinal_not_le_member_l I hZF hη.1 hη.2.1)
-  exact ⟨hHart, ZFC.hartogs_regular_l I hZFC hω hκ hHart⟩
+  exact ⟨hHart, by balance [ZFC.hartogs_regular_l]⟩
 
 /-- 不超过 `κ` 个任务涉及的全部条件联合起来属于某个严格早于 `η` 的迭代阶段 `B_γ`。 -/
 theorem ma_task_union_bound_l {M : Structure.{u}} (hZFC : M.Models ZFC)
@@ -277,7 +276,7 @@ theorem ma_task_union_bound_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hηInf : M.IsInfiniteCardinal I ω η := by
     obtain_dep ⟨inc, hinc⟩ := ZF.exists_inclusionInjection hZF I (hη.1.1.transitive.memberSubset hη.2.1)
     obtain_dep ⟨g, hg⟩ := hκ.2
-    exact ⟨hη.1, ZF.exists_compositionInjection hZF I hg hinc⟩
+    exact ⟨hη.1, by balance [ZF.exists_compositionInjection]⟩
   have hRule := ma_iter_rule_l hZF hω hκ hΦ he₀ hA hPair hTriv
   obtain_dep ⟨Rng, hRng⟩ := ZF.exists_range_of_setFunction hZF I hτ.1 hτ.2.1
   obtain ⟨U_τ, hU_τ⟩ := KP.exists_union hKP Rng
@@ -345,7 +344,7 @@ theorem ma_task_union_bound_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hqRet := hRet_hit q α hαq
     obtain_dep ⟨β, hβη, hCompβ⟩ := hComp_fn.2.2 α (hf_U.1.output_mem_of_pairMember hαq)
     obtain_dep ⟨_, q', hRetq', hIdxq'⟩ := (hComp_spec α β).mp hCompβ
-    have hq_eq : q' = q := hRet_fn.1.2 α q' q hRetq' hqRet
+    have hq_eq : q' = q := by balance [hRet_fn.1.2]
     subst q'
     obtain_dep ⟨B_β, hBβ', hqBβ⟩ := (hφB q β).mp (hIdx_spec q β hIdxq')
     obtain ⟨R_β, hRβ'⟩ := (hIter'.1.relations.2.2 β).mp ((hIter'.1.conditions.2.2 β).mpr ⟨B_β, hBβ'⟩)
@@ -366,8 +365,8 @@ section StageReflection
 theorem reg_embed_ccc_pull_l {M : Structure.{u}} {P R Q S F ω : M.Domain}
     (hZF : M.Models ZF) (hEmb : Reg_embed_d M P R P Q S Q F)
     (hCcc : Ccc_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω Q S Q) :
-    Ccc_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω P R P :=
-  dense_ccc_pull_l hZF hEmb hCcc
+    Ccc_d M (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) ω P R P := by
+  balance [dense_ccc_pull_l]
 
 /-- 在步 `α ∈ η`（`Entry_d M α τ Φ`）处，分解 `D_{s_α}` 上的二步迭代，并将第一阶段泛型 `G_α`
 精确识别为 `Pull_generic_d M G_emb_α G_η`，从而构造保留 Ground 检查名称的注入嵌入 `ι : E_α → E_η`
@@ -464,12 +463,12 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     (hDeq.trans hD1eq.symm) ▸ (hVeq.trans hV1eq.symm) ▸ hDen₁
   obtain_dep ⟨α', B_α, R_α, τ_α, T_step, hsα', hBα_A, hRα_C, hτα_Φ, hStep, W, C_two, S_two, hW, hTwo, hRepr⟩ :=
     (ma_iter_rule_denote_l I hZF.1 Φ A_κ G_pair T_triv s_α A_st C_st e₀ D_sα V_sα).mp hDen_s
-  have hαeq : α' = α := successor_predecessor_unique_l (hE := hZF.1)
-    (KP.successor_isOrdinal hKP (hη.1.1.mem hαη) hs_α) hsα' hs_α
+  have hαeq : α' = α := by
+    balance [successor_predecessor_unique_l (hE := hZF.1), KP.successor_isOrdinal, hη.1.1.mem]
   subst α'
   have hτα_eq : τ_α = τ := by
     rcases hτα_Φ with h | ⟨hno, _⟩
-    · exact hΦ.2 α τ_α τ h hαΦ
+    · balance [hΦ.2 α]
     · exact False.elim (hno ⟨τ, hαΦ⟩)
   subst τ_α
   have hBα_F : Entry_d M α B_α F := ((hAF.2 α B_α).mp hBα_A).2
@@ -480,7 +479,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hSub_αη : M.MemberSubset α η := hη.1.1.transitive α hαη
   have hSub_sαη : M.MemberSubset s_α η := fun z hz => by
     rcases (hs_α z).mp hz with hzα | hSame
-    · exact hSub_αη z hzα
+    · balance [hSub_αη]
     · exact (hZF.1.eq_of_same_members z α hSame) ▸ hαη
   have hLink_α := hIter.1.links α η B_α R_α D_η V_η hBα_F hRα_H hDη hVη hSub_αη
   have hLink_sα := hIter.1.links s_α η D_sα V_sα D_η V_η hD_sα hV_sα hDη hVη hSub_sαη
@@ -516,7 +515,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         rcases (row_append_entry_l M hApp i t).mp hid with hiq | ⟨_, rfl, _⟩
         · exact hiq
         · exact False.elim (KP.mem_irrefl_d hKP i hiα)⟩
-    have hdq_η : Entry_d M d' q V_η := hLink_α.below d' q (hLink_sα.mem d' hdD) hq_res
+    have hdq_η : Entry_d M d' q V_η := by balance [hLink_α.below, hLink_sα.mem]
     have hqp_η : Entry_d M q p V_η :=
       (hLink_α.order q p ((two_step_mem_l hTwo hcq_kp).mp hcC).2.1.1 hpB).mpr hqp
     exact ⟨hpB, hGη.upward d' p hd'G (hLink_α.mem p hpB)
@@ -564,11 +563,11 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain_dep ⟨u, hu_kp⟩ := I.total x y
     have huK : M.mem u K_sq := (hPair.1 u).mpr ⟨x, hxκ, y, hyκ, hu_kp⟩
     have hV_ent : Entry_d E_α (e_α x) (e_α y) V_dec ↔ E_α.mem (e_α u) V_dec := by
-      have hukp_α : KPair_d E_α (e_α u) (e_α x) (e_α y) := image_kpair_l e_α he_α hu_kp
+      have hukp_α : KPair_d E_α (e_α u) (e_α x) (e_α y) := by balance [image_kpair_l]
       exact ⟨fun ⟨v, hv_kp, hvV⟩ => (kpair_unique_l E_α hE_α.1 hukp_α hv_kp) ▸ hvV,
         fun huV => ⟨e_α u, hukp_α, huV⟩⟩
     have hR_ent : Entry_d E_η (e_η x) (e_η y) R_set ↔ E_η.mem (e_η u) R_set := by
-      have hukp_η : KPair_d E_η (e_η u) (e_η x) (e_η y) := image_kpair_l e_η he_η hu_kp
+      have hukp_η : KPair_d E_η (e_η u) (e_η x) (e_η y) := by balance [image_kpair_l]
       exact ⟨fun ⟨v, hv_kp, hvR⟩ => (kpair_unique_l E_η hEη.1 hukp_η hv_kp) ▸ hvR,
         fun huR => ⟨e_η u, hukp_η, huR⟩⟩
     refine hV_ent.trans ((hDec_val.1 (e_α u)).trans ⟨?_, ?_⟩ |>.trans hR_ent.symm)
@@ -578,7 +577,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       exact (hτ_R u huK).mpr ⟨W', p, huW', hpW', (hGα_iff p).mp hpGα |>.2⟩
     · intro huR
       obtain_dep ⟨W', p, huW', hpW', hpGη⟩ := (hτ_R u huK).mp huR
-      exact_pack ⟨u, W', p, huK, huW', hpW', (hGα_iff p).mpr ⟨hτ_Bα B_α hBα_F u W' p huW' hpW', hpGη⟩, rfl⟩
+      exact_pack ⟨u, W', p, huK, huW', hpW', (hGα_iff p).mpr ⟨by balance [hτ_Bα] , hpGη⟩, rfl⟩
   -- 构造阶段嵌入 `ι : E_α → E_η` 验证 `Ccc_d E_α (e_α κ) V_dec`
   have hCCC_α_base : Ccc_d M I ω B_α R_α B_α := by balance [dense_ccc_pull_l]
   let hEαZF := ZFC.models_zf_l hE_α
@@ -605,7 +604,7 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       have hNmap : Nmap_d M G_emb_α s t := nmap_check_l hZF
         (fun p x y hx hy => ((hG_emb_α p x).mp hx).2.trans ((hG_emb_α p y).mp hy).2.symm)
         ((hG_emb_α e₀ e₀).mpr ⟨hStage_α.base, rfl⟩) hs ht
-      exact qval_unique_l (hι_val (e_α x) s t (hv_α x s hs) hNmap) (hv_η x t ht)
+      balance [qval_unique_l, hι_val, e_α, hv_α, hv_η]
     obtain_dep ⟨ι, hι_inj, hι_mem, hι_check⟩ := hStage_ι
     obtain_dep ⟨_, hωEα, hκHartα, _, _, _⟩ :=
       ccc_preserves_omega12_l hStage_α.order hZFC hG_α hω hκ hη he₀Gα hCCC_α_base e_α hi_α he_α hv_α
@@ -654,8 +653,8 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hιF : E_η.IsSetInjectionFromTo J_Eη (ι F_κA) (e_η κ) (ι A_α) :=
       hι_check κ ▸ image_injection_l (hEM := hE_α.1) (hPM := KP.exists_pair hEαKP)
         (hEN := hEη.1) (hPN := KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hEη))) ι hι_inj hι_mem hF_κA
-    exact hκHartη.not_cardinalLessOrEqual (ZF.modelsKP (ZFC.models_zf_l hEη))
-      (ZF.exists_compositionInjection (ZFC.models_zf_l hEη) J_Eη hιF hf_R)
+    balance [hκHartη.not_cardinalLessOrEqual, ZF.modelsKP, ZFC.models_zf_l,
+      ZF.exists_compositionInjection]
   -- 验证 `ma_good_m` 在 `E_α` 中成立，故 `D_step = V_dec`
   have hωEα : E_α.IsOmega (e_α ω) := by balance [image_omega_kp_l]
   have hPre_Vdec : Preord_d E_α (e_α κ) V_dec := by
@@ -671,22 +670,22 @@ theorem ma_stage_ccc_reflect_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         ((image_member_l e_η hi_η he_η).mpr hcκ)
         ((hRel_equiv haκ hbκ).mp hxy) ((hRel_equiv hbκ hcκ).mp hyz))
   have hTop_Vdec : E_α.mem (e_α e₀) (e_α κ) ∧ ∀ y, E_α.mem y (e_α κ) → Entry_d E_α y (e_α e₀) V_dec := by
-    refine ⟨(image_member_l e_α hi_α he_α).mpr he₀κ, fun y hy => ?_⟩
+    refine ⟨by balance [Iff.mpr, image_member_l] , fun y hy => ?_⟩
     obtain ⟨b, hbκ, rfl⟩ := (he_α κ y).mp hy
-    exact (hRel_equiv hbκ he₀κ).mpr (hR_top (e_η b) ((image_member_l e_η hi_η he_η).mpr hbκ))
+    balance [Iff.mpr, hRel_equiv, (hR_top (e_η b) ((image_member_l e_η hi_η he_η).mpr hbκ))]
   have hTopN : ∀ t : Term 3, Name_d M B_α (t.eval (top_env_l A_κ T_dec e₀)) := fun t => by
     cases t with
     | free _ => exact hDecName
     | bound i => exact Fin.cases heName (Fin.cases hAName (fun _ => hDecName)) i
   let ξ_dec : Env E_α 3 := qenv_l hZF (top_env_l A_κ T_dec e₀) hTopN
-  have hξ_dec : Env_val_d hZF (top_env_l A_κ T_dec e₀) ξ_dec := by balance [qenv_val_l, top_env_l]
-  have heNameVal : Qval_d M B_α R_α B_α (First_generic_d M B_α R_α V_two) e₀ (e_α e₀) :=
-    hv_α e₀ e₀ (check_empty_l hZF he₀)
+  have hξ_dec : Env_val_d hZF (top_env_l A_κ T_dec e₀) ξ_dec := by balance [qenv_val_l]
+  have heNameVal : Qval_d M B_α R_α B_α (First_generic_d M B_α R_α V_two) e₀ (e_α e₀) := by
+    balance [hv_α, check_empty_l]
   have hG_sat : Formula.satisfies ξ_dec (ma_good_m (.bound 1) (.bound 2) .newest) := by
     apply (ma_good_sat_l J_Eα hE_α.1 ξ_dec (.bound 1) (.bound 2) .newest).mpr
-    have hev0 : Definitional.Term.eval ξ_dec Term.newest = e_α e₀ := qval_unique_l (hξ_dec (.bound 0)) heNameVal
-    have hev1 : Definitional.Term.eval ξ_dec (.bound 1) = e_α κ := qval_unique_l (hξ_dec (.bound 1)) (hv_α κ A_κ hA)
-    have hev2 : Definitional.Term.eval ξ_dec (.bound 2) = V_dec := qval_unique_l (hξ_dec (.bound 2)) hVd
+    have hev0 : Definitional.Term.eval ξ_dec Term.newest = e_α e₀ := by balance [qval_unique_l, hξ_dec]
+    have hev1 : Definitional.Term.eval ξ_dec (.bound 1) = e_α κ := by balance [qval_unique_l, hξ_dec, hv_α]
+    have hev2 : Definitional.Term.eval ξ_dec (.bound 2) = V_dec := by balance [qval_unique_l, hξ_dec]
     change Preord_d E_α _ _ ∧ (E_α.mem _ _ ∧ ∀ y, E_α.mem y _ → Entry_d E_α y _ _) ∧
       ∃ ω_E, E_α.IsOmega ω_E ∧ Ccc_d E_α J_Eα ω_E _ _ _
     rw [hev0, hev1, hev2]
@@ -804,7 +803,7 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   have hωκ := hω.subset_limitOrdinal hKP (ZF.infiniteCardinal_isLimitOrdinal hZF I hω (ZF.omega_cardinal_l I hZF hω) hκInf)
   obtain_dep ⟨e', he', he'ω⟩ := hω.1.1
   have he₀κ : M.mem e₀ κ := (hZF.1.eq_of_same_members e₀ e' (fun z => iff_of_false (he₀ z) (he' z))) ▸ hωκ e' he'ω
-  apply ma_succ_from_kappa_carrier_l hE hωE hκInfE hηSucc
+  refine_balance [ma_succ_from_kappa_carrier_l hE]
   intro R_set 𝒟' hTop_ex hR_ord hR_ccc h𝒟'Le h𝒟'Dense
   obtain_dep ⟨e_top, he_top_e, he_top⟩ := hTop_ex
   have he_top_eq : e_top = e_η e₀ := hE.1.eq_of_same_members e_top (e_η e₀) fun z =>
@@ -899,12 +898,12 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       have hD_ξ_iff x (hxκ : M.mem x κ) : E_α.mem (e_α x) D_ξ_α ↔ E.mem (e_η x) D := by
         obtain_dep ⟨u, hu_kp⟩ := I.total ξ x
         have huK : M.mem u K_sq := (hPair.1 u).mpr ⟨ξ, hξκ, x, hxκ, hu_kp⟩
-        have hukp_α : KPair_d E_α (e_α u) (e_α ξ) (e_α x) := image_kpair_l e_α he_α hu_kp
+        have hukp_α : KPair_d E_α (e_α u) (e_α ξ) (e_α x) := by balance [image_kpair_l]
         have hukp_η : KPair_d E (e_η u) (e_η ξ) (e_η x) := image_kpair_l e_η he_η hu_kp
         constructor
         · intro hxDα
           obtain_dep ⟨_, u', W', q', hu'kp, hu'W', hq'W, hq'H⟩ := (specDξ (e_α x)).mp hxDα
-          have hu'eq : u' = e_α u := kpair_unique_l E_α hE_α.1 hu'kp hukp_α
+          have hu'eq : u' = e_α u := by balance [kpair_unique_l, hE_α.1]
           subst u'
           obtain_dep ⟨u₀, W₀, hu₀W₀, hu_eq, hW_eq⟩ := (image_entries_l e_α he_α hF_task.1.1 (e_α u) W').mp hu'W'
           have hu₀eq : u₀ = u := hi_α hu_eq
@@ -923,14 +922,14 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           subst x'
           exact (hS_fn.1.2 (e_η ξ) D' D hξ'D' hξD) ▸ hx'D
         · intro hxD
-          have huP : E.mem (e_η u) P_S := (specPS (e_η u)).mpr ⟨(image_member_l e_η hi_η he_η).mpr huK,
-            e_η ξ, e_η x, D, (image_member_l e_η hi_η he_η).mpr hξκ,
-            (image_member_l e_η hi_η he_η).mpr hxκ, hukp_η, hξD, hxD⟩
+          have huP : E.mem (e_η u) P_S := (specPS (e_η u)).mpr ⟨by balance [Iff.mpr, image_member_l] ,
+            e_η ξ, e_η x, D, by balance [Iff.mpr, image_member_l] ,
+            by balance [Iff.mpr, image_member_l] , hukp_η, hξD, hxD⟩
           obtain_dep ⟨W₀, q₀, huW₀, hq₀W₀, hq₀G⟩ := (hF_PS u huK).mp huP
-          exact (specDξ (e_α x)).mpr ⟨(image_member_l e_α hi_α he_α).mpr hxκ, e_α u, e_α W₀, e_α q₀,
+          exact (specDξ (e_α x)).mpr ⟨by balance [Iff.mpr, image_member_l] , e_α u, e_α W₀, e_α q₀,
             hukp_α, (image_entries_l e_α he_α hF_task.1.1 (e_α u) (e_α W₀)).mpr ⟨u, W₀, huW₀, rfl, rfl⟩,
-            (image_member_l e_α hi_α he_α).mpr hq₀W₀,
-            (hHGα (e_α q₀)).mpr ⟨q₀, (hGα_iff q₀).mpr ⟨hF_Bα u W₀ q₀ huW₀ hq₀W₀, hq₀G⟩, rfl⟩⟩
+            by balance [Iff.mpr, image_member_l] ,
+            (hHGα (e_α q₀)).mpr ⟨q₀, (hGα_iff q₀).mpr ⟨by balance [hF_Bα] , hq₀G⟩, rfl⟩⟩
       have hDense_α : Dense_d E_α (e_α κ) J_α (e_α κ) (fun x => E_α.mem x D_ξ_α) (e_α e₀) := by
         intro a ha
         obtain ⟨a₀, ha₀κ, rfl⟩ := (he_α κ a).mp ha.1
@@ -941,7 +940,7 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         have hba : Entry_d E_α (e_α b₀) (e_α a₀) J_α := (hJ_α (e_α b₀) (e_α a₀)
           ((image_member_l e_α hi_α he_α).mpr hb₀κ) ((image_member_l e_α hi_α he_α).mpr ha₀κ)).mp
           (hD_step_eq ▸ (hRel_equiv b₀ a₀ hb₀κ ha₀κ).mpr hb'_below.2.2)
-        exact ⟨e_α b₀, ⟨(image_member_l e_α hi_α he_α).mpr hb₀κ,
+        exact ⟨e_α b₀, ⟨by balance [Iff.mpr, image_member_l] ,
           fun heq => KP.mem_irrefl_d hEαKP (e_α κ) (heq ▸ (he_α κ (e_α b₀)).mpr ⟨b₀, hb₀κ, rfl⟩), hba⟩,
           (hD_ξ_iff b₀ hb₀κ).mpr hb'D⟩
       obtain ⟨y₀, hy₀_sec⟩ := hSec_gen.inhabited
@@ -994,8 +993,8 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         obtain_dep ⟨w, hwP, hw_eq⟩ := (he_η Pairs_α w').mp hw'P
         obtain_dep ⟨_, u₀, q₀, p₀, ξ₀, hwkp, hukp, hq₀D, hp₀B, c, r, s, c_ξ, hcq, hckp, hpr, hξchk, hpforce⟩ :=
           (specPairs w).mp hwP
-        have hw_kp_E : KPair_d E (e_η w) (e_η u₀) (e_η ξ₀) := image_kpair_l e_η he_η hwkp
-        have hu_kp_E : KPair_d E (e_η u₀) (e_η q₀) (e_η p₀) := image_kpair_l e_η he_η hukp
+        have hw_kp_E : KPair_d E (e_η w) (e_η u₀) (e_η ξ₀) := by balance [image_kpair_l]
+        have hu_kp_E : KPair_d E (e_η u₀) (e_η q₀) (e_η p₀) := by balance [image_kpair_l]
         have hw'_kp_eq : w' = e_η w := hw_eq.symm
         subst w'
         obtain ⟨hu_eq, hξ_eq⟩ := kpair_injective_l E hw'kp hw_kp_E
@@ -1043,12 +1042,12 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
           c, r, s, c_ξ, hcq, hckp, hpr, hcξ_chk, hpforce⟩
         have hEntR : Entry_d E (e_η ξ) (e_η v₀) R_set :=
           (hRel_equiv ξ v₀ hξκ hv₀κ).mp (hD_step_eq ▸ hEntα)
-        exact (specFlt (e_η v₀)).mpr ⟨(image_member_l e_η hi_η he_η).mpr hv₀κ,
+        exact (specFlt (e_η v₀)).mpr ⟨by balance [Iff.mpr, image_member_l] ,
           e_η q, e_η p, e_η ξ, e_η u, e_η w,
           (hHGη (e_η q)).mpr ⟨q, hqGη, rfl⟩, (hHGη (e_η p)).mpr ⟨p, hpGη, rfl⟩,
-          (image_member_l e_η hi_η he_η).mpr hξκ,
+          by balance [Iff.mpr, image_member_l] ,
           image_kpair_l e_η he_η hu_kp, image_kpair_l e_η he_η hw_kp,
-          (image_member_l e_η hi_η he_η).mpr hwPairs, hEntR⟩
+          by balance [Iff.mpr, image_member_l] , hEntR⟩
     -- 验证 `F_flt` 为 `(e_η κ, R_set)` 滤子并命中所有 `D ∈ 𝒟'`
     refine ⟨F_flt, ⟨fun y hy => ⟨((specFlt y).mp hy).1,
         fun he => KP.mem_irrefl_d hEKP (e_η κ) (he ▸ ((specFlt y).mp hy).1)⟩,
@@ -1087,12 +1086,12 @@ theorem ma_decided_forces_ma_l {M : Structure.{u}} (hZFC : M.Models ZFC)
         Term.eval_bound_one_push, Term.eval_bound_two_push]
       rfl
     refine ⟨F₀, ⟨fun q hq => ⟨((specF0 q).mp hq).1, fun he => KP.mem_irrefl_d hEKP (e_η κ) (he ▸ ((specF0 q).mp hq).1)⟩,
-      ⟨e_η e₀, (specF0 (e_η e₀)).mpr ⟨(image_member_l e_η hi_η he_η).mpr he₀κ,
-        hR_ord.refl (e_η e₀) ((image_member_l e_η hi_η he_η).mpr he₀κ)⟩⟩,
-      fun q r hq hr hqr => (specF0 r).mpr ⟨hr, hR_ord.trans (e_η e₀) q r
-        ((image_member_l e_η hi_η he_η).mpr he₀κ) ((specF0 q).mp hq).1 hr ((specF0 q).mp hq).2 hqr⟩,
-      fun q₁ q₂ hq₁ hq₂ => ⟨e_η e₀, (specF0 (e_η e₀)).mpr ⟨(image_member_l e_η hi_η he_η).mpr he₀κ,
-          hR_ord.refl (e_η e₀) ((image_member_l e_η hi_η he_η).mpr he₀κ)⟩,
+      ⟨e_η e₀, (specF0 (e_η e₀)).mpr ⟨by balance [Iff.mpr, image_member_l] ,
+        by balance [hR_ord.refl, e_η, Iff.mpr, image_member_l]⟩⟩,
+      fun q r hq hr hqr => (specF0 r).mpr ⟨hr, by
+        balance [hR_ord.trans, e_η, Iff.mpr, image_member_l, ((specF0 q).mp hq).1, ((specF0 q).mp hq).2]⟩,
+      fun q₁ q₂ hq₁ hq₂ => ⟨e_η e₀, (specF0 (e_η e₀)).mpr ⟨by balance [Iff.mpr, image_member_l] ,
+          by balance [hR_ord.refl, e_η, Iff.mpr, image_member_l]⟩,
         ((specF0 q₁).mp hq₁).2, ((specF0 q₂).mp hq₂).2⟩⟩,
       fun D hD => False.elim (h𝒟ne ⟨D, hD⟩)⟩
 

@@ -261,7 +261,7 @@ theorem prefix_m {q : Bool} {φ : Formula τ Γ Δ} (hφ : Prefix_m q φ) (b : P
   change Pos (hC := hC) (hF := hF) _ b f
   induction hφ generalizing P with
   | @bounded _ _ q _ h => cases q with | true => exact (bounded_m h b f).1 | false => exact (bounded_m h b f).2
-  | ex _ ih => exact ex_m (ih (lift_m b) (wk_m f))
+  | ex _ ih => balance [ex_m, ih, lift_m, wk_m]
   | all _ ih =>
     apply congr_m (ex_m (ih (lift_m b) (wk_m f)))
     intro η

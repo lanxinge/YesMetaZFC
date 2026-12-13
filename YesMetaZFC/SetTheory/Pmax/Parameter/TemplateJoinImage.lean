@@ -58,7 +58,7 @@ theorem kq_join_graph_image_l {ω L J N o F g : M.Domain} (map : Pf_map_d I ω F
     (read : ∀ u v n, Rd_entry_d u v g → M.mem n ω → Fn0_d n ω u → Kq_join_prefix_d ω L J N o n u v) :
     Pf_map_d I' (e ω) (e F) (e g) ∧ ∀ u v n, Rd_entry_d u v (e g) → E.mem n (e ω) → Fn0_d n (e ω) u →
       Kq_join_prefix_d (e ω) (e L) (e J) (e N) (e o) n u v := by
-  refine ⟨pf_map_image_l Z ZE e ei ef map,fun u v n uv nw fu => ?_⟩
+  refine ⟨by balance [pf_map_image_l] ,fun u v n uv nw fu => ?_⟩
   obtain_dep ⟨u₀,v₀,uv₀,rfl,rfl⟩ := (image_entries_l e ef map.function.1.1 u v).mp uv
   obtain ⟨n₀,nw₀,rfl⟩ := (ef ω n).mp nw
   have h := read u₀ v₀ n₀ uv₀ nw₀ ((rq_fn_image_l Z ZE e ei ef n₀ ω u₀).mpr fu)

@@ -73,7 +73,7 @@ theorem dj_basis_l {H : M.Domain} (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal θ
   have read s : φ.denote η s ↔ Dj_short_d k ω θ s := readₛ dj_short_sat_l k ..
   obtain_dep ⟨A, ha⟩ := ZF.separation_exists_d Z φ η H
   exact ⟨A, fun s => (ha s).trans ⟨fun p => (read s).mp p.2,
-    fun h => ⟨h.small_l C hw lim wθ hh, (read s).mpr h⟩⟩⟩
+    fun h => ⟨by balance [h.small_l] , (read s).mpr h⟩⟩⟩
 
 theorem Dj_core_d.support_l {x : M.Domain} (hw : M.IsOmega ω) (hx : Dj_core_d k ω x) :
     ∃ θ A, M.IsLimitOrdinal θ ∧ M.mem ω θ ∧ Dj_basis_d k ω θ A ∧ Dj_mouse_construct_d A x := by

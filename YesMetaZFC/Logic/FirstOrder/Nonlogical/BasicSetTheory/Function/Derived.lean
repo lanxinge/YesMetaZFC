@@ -114,15 +114,15 @@ theorem is_equivalence_relation_iff_condition
     (relation : SetOpenTerm free) :
     Γ ⊢ₘ[equivalence_relation_theory]
       is_equivalence_relation_formula relation ↔ₘ
-        is_equivalence_relation_condition relation :=
-  is_equivalence_relation_definition_instance_derives (Γ := Γ) relation
+        is_equivalence_relation_condition relation := by
+  balance [is_equivalence_relation_definition_instance_derives]
 
 theorem is_function_iff_condition
     {free : SetContext} {Γ : Context signature free}
     (function : SetOpenTerm free) :
     Γ ⊢ₘ[function_predicate_theory]
-      is_function_formula function ↔ₘ is_function_condition function :=
-  is_function_definition_instance_derives (Γ := Γ) function
+      is_function_formula function ↔ₘ is_function_condition function := by
+  balance [is_function_definition_instance_derives]
 
 theorem is_mapping_iff_condition
     {free : SetContext} {Γ : Context signature free}
@@ -213,7 +213,7 @@ theorem relation_member_left_coordinate_mem_domain
           relation_domain_operator_theory_subset_function_predicate_theory
           (is_relation_domain_member_iff
             (Γ := Γ) relation input)))
-    exact FirstOrder.Derives.imp_elim hIff hRelation
+    balance [FirstOrder.Derives.imp_elim]
   have hCoordinates :
       Δ ⊢ₘ[function_predicate_theory]
         input ∈ₘ double_union_term relation := by
@@ -242,15 +242,12 @@ theorem relation_member_left_coordinate_mem_domain
     apply FirstOrder.Derives.exists_intro pair
     rw [Formula.instantiateTop_abstractFreeTop]
     simp only [subst_free]
-    apply FirstOrder.Derives.conj_intro
-    · exact hMembership
+    refine_balance [FirstOrder.Derives.conj_intro]
     · have hProjection := FirstOrder.Derives.theory_weaken
         left_projection_operator_theory_subset_function_predicate_theory
         (ordered_pair_term_left_projection_eq
           (Γ := Δ) input value)
-      exact Metatheory.Derives.equality_symm
-        (by simpa only [subst_free, pair,
-          relation_coordinate_projection_term] using hProjection)
+      balance [Metatheory.Derives.equality_symm]
   have hAt := FirstOrder.Derives.iff_elim_right
     hDomainIff (FirstOrder.Derives.conj_intro
       hCoordinates hDomainCondition)
@@ -299,7 +296,7 @@ theorem relation_member_right_coordinate_mem_range
           (show Theory.Extends function_predicate_theory relation_range_operator_theory from by theory_inclusion)
           (is_relation_range_member_iff
             (Γ := Γ) relation value)))
-    exact FirstOrder.Derives.imp_elim hIff hRelation
+    balance [FirstOrder.Derives.imp_elim]
   have hCoordinates :
       Δ ⊢ₘ[function_predicate_theory]
         value ∈ₘ double_union_term relation := by
@@ -330,15 +327,12 @@ theorem relation_member_right_coordinate_mem_range
     apply FirstOrder.Derives.exists_intro pair
     rw [Formula.instantiateTop_abstractFreeTop]
     simp only [subst_free]
-    apply FirstOrder.Derives.conj_intro
-    · exact hMembership
+    refine_balance [FirstOrder.Derives.conj_intro]
     · have hProjection := FirstOrder.Derives.theory_weaken
         (show Theory.Extends function_predicate_theory right_projection_operator_theory from by theory_inclusion)
         (ordered_pair_term_right_projection_eq
           (Γ := Δ) input value)
-      exact Metatheory.Derives.equality_symm
-        (by simpa only [subst_free, pair,
-          relation_coordinate_projection_term] using hProjection)
+      balance [Metatheory.Derives.equality_symm]
   have hAt := FirstOrder.Derives.iff_elim_right
     hRangeIff (FirstOrder.Derives.conj_intro
       hCoordinates hRangeCondition)
@@ -431,8 +425,8 @@ theorem function_application_graph_mem
     FirstOrder.Derives.conj_intro
       (FirstOrder.Derives.assumption (by simp [Δ, predicate]))
       (FirstOrder.Derives.assumption (by simp [Δ, domainMembership]))
-  have hGraph := FirstOrder.Derives.imp_elim hDefinition hGuard
-  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl, function]
+  balance [FirstOrder.Derives.iff_elim_left, Metatheory.Derives.equality_refl,
+    FirstOrder.Derives.imp_elim]
 
 /-! ## 图成员的函数值合同 -/
 
@@ -462,8 +456,7 @@ theorem function_application_eq_of_graph
   have hContract :
       Δ ⊢ₘ[function_application_theory]
         ((value ≐ₘ (function ·ₘ argument)) ↔ₘ membership) := by
-    balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.context_weaken_cons,
-      function_application_eq_iff_graph]
+    balance [FirstOrder.Derives.imp_elim, function_application_eq_iff_graph]
   simpa [guard, membership, Δ] using
     (FirstOrder.Derives.iff_elim_right hContract hMembership)
 
@@ -533,10 +526,8 @@ theorem is_mapping_application_mem_target
         (assumption := mapping)
         (function_application_graph_mem
           (Γ := Γ) function argument))
-    exact FirstOrder.Derives.imp_elim
-      (FirstOrder.Derives.imp_elim hImp
-        (by simpa [mapping] using hFunction))
-      (by simpa [domainMembership] using hDomain)
+    balance [FirstOrder.Derives.imp_elim,
+      (FirstOrder.Derives.imp_elim hImp (by simpa [mapping] using hFunction))]
   have hRangeMembership :
       Δ ⊢ₘ[function_application_theory]
         (function ·ₘ argument) ∈ₘ ranₘ(function) := by
@@ -590,12 +581,7 @@ theorem is_function_member_iff_coordinates
         function_predicate_theory_subset_function_application_theory
         (is_function_implies_is_relation
           (Γ := Γ) function)
-      have hImp' := FirstOrder.Derives.context_weaken_cons
-        (assumption := membership)
-        (FirstOrder.Derives.context_weaken_cons
-          (assumption := predicate) hImp)
-      exact FirstOrder.Derives.imp_elim hImp'
-        (by simpa [predicate] using hFunction)
+      balance [FirstOrder.Derives.imp_elim, FirstOrder.Derives.context_weaken_cons]
     have hOrdered :
         Δ ⊢ₘ[function_application_theory]
           is_ordered_pair_formula member := by
@@ -607,10 +593,8 @@ theorem is_function_member_iff_coordinates
         (assumption := membership)
         (FirstOrder.Derives.context_weaken_cons
           (assumption := predicate) hImp)
-      exact FirstOrder.Derives.imp_elim
-        (FirstOrder.Derives.imp_elim hImp'
-          (by simpa [predicate] using hRelation))
-        (by simpa [membership] using hMembership)
+      balance [FirstOrder.Derives.imp_elim,
+        (FirstOrder.Derives.imp_elim hImp' (by simpa [predicate] using hRelation))]
     let left : SetOpenTerm free := (member)₀ₘ
     let right : SetOpenTerm free := (member)₁ₘ
     let represented : SetOpenTerm free := ⟨left, right⟩ₘ
@@ -721,9 +705,8 @@ theorem is_function_member_iff_coordinates
           (assumption := predicate)
           (function_application_eq_iff_graph
             (Γ := Γ) function left right))
-      have hGuard := FirstOrder.Derives.conj_intro
-        (by simpa [predicate] using hFunction) hDomain
-      balance [FirstOrder.Derives.iff_elim_left, FirstOrder.Derives.imp_elim hContract]
+      balance [FirstOrder.Derives.iff_elim_left, FirstOrder.Derives.imp_elim,
+        FirstOrder.Derives.conj_intro]
     have hMembership :
         Δ ⊢ₘ[function_application_theory]
           member ∈ₘ function := by

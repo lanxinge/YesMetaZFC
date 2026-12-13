@@ -66,7 +66,7 @@ theorem il_bad_rank_program_l (ext : Extensional M) (sep : Sep0_schema_d M)
       (extra rankColumn (.head _))).mpr hF.2
     have all := (pass f ff).mpr (fun r hr => (List.mem_append.mp hr).elim (ok r) (check r))
     have pX := (grid.rows_l 23 p).mpr ⟨e,ep,trivial⟩
-    exact_pack ⟨f,ff,all,dom,edge,(nr_stores_root_l il_bad_query_m store p pX).mpr ((truth.read_l e ep).mpr h)⟩
+    exact_pack ⟨f,ff,all,dom,edge,by balance [Iff.mpr, nr_stores_root_l, truth.read_l]⟩
   · rintro ⟨f,ff,ok,dom,edge,root⟩
     have all := (pass f ff).mp ok
     have okRoot := (rootPass f ff).mpr (fun r hr => all r (List.mem_append_left _ hr))

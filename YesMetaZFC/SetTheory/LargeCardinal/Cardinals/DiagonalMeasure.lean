@@ -87,13 +87,13 @@ theorem nm_diagonal_l (hZF : M.Models ZF) {κ U F : M.Domain} (hκ : M.IsOrdinal
         · exact ⟨ξ, (sat ξ ξ).mpr (.inr ⟨hξ, rfl⟩)⟩)
       (fun ξ hξ α β ha hb => by
         rcases (sat ξ α).mp ha with ha | ha <;> rcases (sat ξ β).mp hb with hb | hb
-        · exact unique ξ α β hξ ha.2.1 hb.2.1 ha.2.2 hb.2.2
+        · balance [unique, ha.2.1, hb.2.1, ha.2.2, hb.2.2]
         · exact (hb.1 ha.1).elim
         · exact (ha.1 hb.1).elim
         · exact ha.2.symm.trans hb.2)
       (fun ξ α hξ ha => by
         rcases (sat ξ α).mp ha with ha | ha
-        · exact hκ.transitive ξ hξ α ha.2.1.1
+        · balance [hκ.transitive, ha.2.1.1]
         · exact ha.2 ▸ hξ)
     have regressive ξ α (hξ : M.mem ξ B) (hξα : Rd_entry_d ξ α f) : M.mem α ξ := by
       rcases (sat ξ α).mp ((read ξ α).mp hξα).2 with ha | ha

@@ -31,9 +31,9 @@ theorem rc_family_native_l {Y S D t G : M.Domain} (ny : ∃ y, M.mem y Y)
     constructor
     · rintro ⟨f, ff, graph⟩
       obtain_dep ⟨B, fb⟩ := (rf_fun_native_l I ny en d ⟨f, ff.mem_l I⟩).mp ff
-      exact ⟨B, ⟨f, ff.mem_l I⟩, fb, (rc_graph_native_l I ny en ft fg _).mp graph⟩
+      exact ⟨B, ⟨f, ff.mem_l I⟩, fb, by balance [Iff.mp, rc_graph_native_l]⟩
     · rintro ⟨B, f, ff, graph⟩
-      exact ⟨f.val, (rf_fun_native_l I ny en d f).mpr ⟨B, ff⟩, (rc_graph_native_l I ny en ft fg f).mpr graph⟩
+      exact ⟨f.val, (rf_fun_native_l I ny en d f).mpr ⟨B, ff⟩, by balance [Iff.mpr, rc_graph_native_l]⟩
   exact forall_congr' fun g => iff_congr Iff.rfl (and_congr_right (read g))
 
 end YesMetaZFC.SetTheory.Internal
@@ -55,7 +55,7 @@ theorem Rc_graph_d.unique_l (hE : Extensional M) {Y S D t f g g' : M.Domain}
   intro s hs
   obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s hs
   obtain_dep ⟨y, _, hsy⟩ := fg.2.1 s hs
-  exact ⟨y, hsy, (h' s x y hsx).mpr ((h s x y hsx).mp hsy)⟩
+  exact ⟨y, hsy, by balance [Iff.mpr, h', Iff.mp, h]⟩
 
 variable (hZF : M.Models ZF)
 local_alias "Kp" => kp_pair_l (ZF.modelsKP hZF)
@@ -206,7 +206,7 @@ theorem rc_copy_family_iso_l {ω c a X R Y S π D E d e t u G H : M.Domain}
   obtain_dep ⟨L,Lf,ls⟩ := rc_copy_family_l hZF hw my mx rev ext' ((ip e d).mpr de) ft ou dt target source
   have backward g h (gh : Rd_entry_d g h K) : Rd_entry_d h g L := by
     obtain_dep ⟨hg,hh,f,f',ff,tf,ef,uf⟩ := (ks g h).mp gh
-    exact (ls h g).mpr ⟨hh,hg,f',f,ff.map_l Kp hZF hw mx my map de ef,uf,(ip f' f).mpr ef,tf⟩
+    exact (ls h g).mpr ⟨hh,hg,f',f,by balance [ff.map_l] ,uf,(ip f' f).mpr ef,tf⟩
   have forward h g (hg : Rd_entry_d h g L) : Rd_entry_d g h K := by
     obtain_dep ⟨hh,hg,f',f,ff,uf,ef,tf⟩ := (ls h g).mp hg
     exact (ks g h).mpr ⟨hg,hh,f,f',ff.map_l Kp hZF hw my mx rev ((ip e d).mpr de) ef,tf,(ip f' f).mp ef,uf⟩

@@ -100,7 +100,7 @@ theorem co_ad_family_l (Z : M.Models ZF) (wf : WellFounded M.mem) (K : L.Models 
       obtain_dep ⟨F,G,fn,ran,fam,inj,values⟩ := assemble oa (fun i hi => ih i hi (oη.transitive α hα i hi))
       suffices next : ∃ r, co_ad_step_s.schema.denote ρ G r by
         obtain_dep ⟨r,hr⟩ := next
-        exact ⟨r,rc_ord_append_l H co_ad_step_s ρ single oa fn values hr⟩
+        exact ⟨r,by balance [rc_ord_append_l]⟩
       classical
       by_cases aw : E.mem α w
       · obtain_dep ⟨_,_,_,_,_,baseFn,_,_⟩ := base
@@ -228,7 +228,7 @@ theorem co_ad_norm_image_l (k : L.Models KP) (l : M.Models KP)
   obtain ⟨s₀,o₀⟩ := co_seed_order_image_l e ei ef k.1 l.1 seed order
   obtain_dep ⟨f,h⟩ := co_ad_graph_image_l k l e ei ef fn fun i y iy =>
     read i (fn.bound_l iy).1 y (fn.bound_l iy).2 iy
-  exact_pack ⟨e S,e O,e s,e B,e F,s₀,o₀,image_kpair_l e ef tag,co_ad_base_image_l k l e ei ef base,f,h⟩
+  exact_pack ⟨e S,e O,e s,e B,e F,s₀,o₀,image_kpair_l e ef tag,by balance [co_ad_base_image_l] ,f,h⟩
 
 /-- 从任意实际规范族证书恢复原模型内所需的几乎不交性。该读法也用于迭代后的同一证书。 -/
 theorem co_ad_norm_rows_l (Z : M.Models ZF) (k : L.Models KP) (wf : WellFounded L.mem)

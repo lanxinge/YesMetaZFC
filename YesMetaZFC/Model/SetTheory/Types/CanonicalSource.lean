@@ -27,11 +27,11 @@ theorem rt_sc_node_up_l (c z : (N).Domain) (h : Sc_node_d J c z) : Sc_node_d I c
   obtain_dep ⟨k, p, i, j, t, hc, hp, ht, hz⟩ := h
   have code := rt_kpair_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P
   exact_pack ⟨k.val, p.val, i.val, j.val, t.val, (code ..).mp hc, (code ..).mp hp,
-    (rt_oc_pair_l hZF hδ hV nz ..).mp ht, (rt_oc_pair_l hZF hδ hV nz ..).mp hz⟩
+    by balance [Iff.mp, rt_oc_pair_l] , by balance [Iff.mp, rt_oc_pair_l]⟩
 
 theorem rt_sc_node_l (ω r c z : (N).Domain) (hω : M.IsOmega ω.val) (hr : M.mem r.val ω.val)
     (h : Sfm_node_d I ω.val r.val c.val) : Sc_node_d J c z ↔ Sc_node_d I c.val z.val := by
-  refine ⟨rt_sc_node_up_l hZF hδ hV nz c z, ?_⟩
+  refine ⟨by balance [rt_sc_node_up_l] , ?_⟩
   rintro ⟨k, p, i, j, t, hc, hp, ht, hz⟩
   have nk := sfm_node_components_l I hZF hω hr h hc hp
   have nt := oc_pair_natural_l I hZF hω nk.2.1 nk.2.2 ht
@@ -39,8 +39,8 @@ theorem rt_sc_node_l (ω r c z : (N).Domain) (hω : M.IsOmega ω.val) (hr : M.me
   have ij := hp.mem_l M T kp.2
   have code := rt_kpair_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P
   exact_pack ⟨⟨k, kp.1⟩, ⟨p, kp.2⟩, ⟨i, ij.1⟩, ⟨j, ij.2⟩, ⟨t, T ω.val ω.property t nt⟩,
-    (code ..).mpr hc, (code ..).mpr hp, (rt_oc_pair_l hZF hδ hV nz ..).mpr ht,
-    (rt_oc_pair_l hZF hδ hV nz ..).mpr hz⟩
+    (code ..).mpr hc, (code ..).mpr hp, by balance [Iff.mpr, rt_oc_pair_l] ,
+    by balance [Iff.mpr, rt_oc_pair_l]⟩
 
 theorem rt_sc_rows_l (ω n F G : (N).Domain) (hω : M.IsOmega ω.val)
     (hf : Sfm_d I ω.val n.val F.val) :
@@ -53,7 +53,7 @@ theorem rt_sc_rows_l (ω n F G : (N).Domain) (hω : M.IsOmega ω.val)
     · intro hrz
       have rz := rd_entry_transitive_l T G.property hrz
       obtain_dep ⟨hr, c, hrc, hc⟩ := (h ⟨r, rz.1⟩ ⟨z, rz.2⟩).mp ((ent ..).mpr hrz)
-      exact ⟨hr, c.val, (ent ..).mp hrc, rt_sc_node_up_l hZF hδ hV nz c _ hc⟩
+      exact ⟨hr, c.val, (ent ..).mp hrc, by balance [rt_sc_node_up_l]⟩
     · rintro ⟨hr, c, hrc, hc⟩
       have rc := rd_entry_transitive_l T F.property hrc
       have nr := hω.transitive (ZF.modelsKP hZF) n.val hf.1 r hr
@@ -71,7 +71,7 @@ theorem rt_sc_rows_l (ω n F G : (N).Domain) (hω : M.IsOmega ω.val)
       exact ⟨c', (ent ..).mpr hrc, (rt_sc_node_l hZF hδ hV nz ω r c' z hω
         (hω.transitive (ZF.modelsKP hZF) n.val hf.1 r.val hr) (hf.2.2 r.val c hrc)).mpr hc⟩
     · rintro ⟨c, hrc, hc⟩
-      exact ⟨c.val, (ent ..).mp hrc, rt_sc_node_up_l hZF hδ hV nz c z hc⟩
+      exact ⟨c.val, (ent ..).mp hrc, by balance [rt_sc_node_up_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -102,7 +102,7 @@ theorem rt_sc_num_l (ω a z : (N).Domain) (hω : M.IsOmega ω.val) :
     have hg' := (rt_sc_rows_l hZF hδ hV nz ω n F G hω hf'.2.1).mp hg
     exact_pack ⟨n.val, F.val, k.val, G.val, c.val, hf', hg',
       (rt_oc_seq_l hZF hδ hV nz ω G c hω (fun _ _ h => hg'.1.output_mem_of_pairMember h)).mp hc,
-      (rt_oc_pair_l hZF hδ hV nz c k z).mp hz⟩
+      by balance [Iff.mp, rt_oc_pair_l]⟩
   · rintro ⟨n, F, k, G, c, hf, hg, hc, hz⟩
     have fk := hf.1.mem_l M T a.property
     have hn := T ω.val ω.property n hf.2.1.1
@@ -118,8 +118,8 @@ theorem rt_sc_num_l (ω a z : (N).Domain) (hω : M.IsOmega ω.val) :
     let G' : (N).Domain := ⟨G, hG⟩
     let c' : (N).Domain := ⟨c, hC⟩
     exact_pack ⟨n', F', k', G', c', (syn ω a n' F' k').mpr hf,
-      (rt_sc_rows_l hZF hδ hV nz ω n' F' G' hω hf.2.1).mpr hg,
+      by balance [Iff.mpr, rt_sc_rows_l, hf.2.1] ,
       (rt_oc_seq_l hZF hδ hV nz ω G' c' hω (fun _ _ h => hg.1.output_mem_of_pairMember h)).mpr hc,
-      (rt_oc_pair_l hZF hδ hV nz c' k' z).mpr hz⟩
+      by balance [Iff.mpr, rt_oc_pair_l]⟩
 
 end YesMetaZFC.SetTheory.Internal

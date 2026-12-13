@@ -34,7 +34,7 @@ theorem nm_min_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega ω)
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨G, hG⟩ := ZF.exists_functionSpace hZF I κ κ
   have space g : M.mem g G ↔ Fn0_d κ κ g := (hG g).trans
-    ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩
+    ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩
   obtain_dep ⟨id, hid, value⟩ := fn0_identity_l (ZF.modelsKP hZF) κ
   have nonconst : ¬ Nm_const_d κ U id := by
     rintro ⟨β, hβ, A, hAU, hA⟩
@@ -102,7 +102,7 @@ theorem nm_min_normal_l (hZF : M.Models ZF) {κ U f V : M.Domain}
   intro i hi
   obtain_dep ⟨hiκ, x, hxA, hix⟩ := (hP i).mp (hEP i hi)
   exact (hD i).mpr ⟨hiκ, x, (fiber x).mpr
-    ⟨hxA, (hg.value_l hf hr hix).mp (constant i (hEB i hi))⟩, hix⟩
+    ⟨hxA, by balance [Iff.mp, hg.value_l, constant, hEB]⟩, hix⟩
 
 /-- 非恒值恰好排除推前的所有单点集；不额外假设原测度正规。 -/
 theorem nm_push_nonprincipal_l {κ U f V : M.Domain}
@@ -130,8 +130,8 @@ theorem nm_normalize_l (hZF : M.Models ZF) {ω κ U : M.Domain} (hω : M.IsOmega
     (ed_countable_l hωκ hU.2.1 hc)
   obtain_dep ⟨V, push, hV⟩ := ed_push_measure_l hZF hU hf
   exact_pack ⟨f, V, hf, nonconst, minimal, push, hV,
-    nm_push_nonprincipal_l hV push nonconst, ed_push_complete_l hZF hU.1 hf push hc,
-    nm_min_normal_l hZF hU.1 hf minimal push⟩
+    by balance [nm_push_nonprincipal_l] , ed_push_complete_l hZF hU.1 hf push hc,
+    by balance [nm_min_normal_l, hU.1]⟩
 
 /-- 原有可测定义在 ZF＋DC 中给出同一 κ 上的实际正规测度，并公开正规化见证。 -/
 theorem measurable_normalize_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)

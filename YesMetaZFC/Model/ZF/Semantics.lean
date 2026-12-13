@@ -52,7 +52,7 @@ theorem rk_acc (a : V.{u}) : Acc rk_lt a := by
     intro b hb
     refine ⟨b, fun c hc => ?_⟩
     obtain_dep ⟨i, hi⟩ := rk_lt_le hc hb
-    exact ih i c hi
+    balance [ih]
 
 theorem rk_irrefl (a : V.{u}) : ¬ a ≺ a := by
   induction a using (show WellFounded rk_lt from ⟨rk_acc⟩).induction with
@@ -101,7 +101,7 @@ theorem rk_min_exists (em : EM) {P : V.{u} → Prop} (h : ∃ a, P a) : ∃ a, r
   induction a using (show WellFounded rk_lt from ⟨rk_acc⟩).induction with
   | h a ih =>
     rcases em (∃ b, b ≺ a ∧ P b) with ⟨b, hb, hp⟩ | hn
-    · exact ih b hb hp
+    · balance [ih]
     · exact ⟨a, ha, fun b hp => rk_not_lt em fun hb => hn ⟨b, hb, hp⟩⟩
 
 /-- 每个分支取前一层的幂集，再合并。叶节点给出空层。 -/
@@ -122,7 +122,7 @@ theorem rk_level_mem (em : EM) (a x : V.{u}) : x ∈ rk_level a ↔ x ≺ a := b
       apply (V.union_mem s x).mpr
       refine nn_in ⟨s.elem i, V.elem_mem s i, (V.power_mem _ _).mpr ?_⟩
       intro y hy
-      exact (ih i y).mpr (rk_lt_le (rk_mem em hy) hi)
+      balance [Iff.mpr, ih, rk_lt_le, rk_mem]
 
 theorem rk_level_le (em : EM) (a : V.{u}) : rk_level a ≼ a :=
   rk_le_iff.mpr fun i => (rk_level_mem em a _).mp (V.elem_mem _ i)
@@ -170,9 +170,9 @@ theorem rk_sat_congr {D E : V.{u} → Prop} (d : ∀ x, D x ↔ E x) {b f}
     | .membership, .cons t (.cons s .nil) => V.mem_congr (term e t) (term e s)
   | neg _ ih => exact not_congr (ih e)
   | conj _ _ ih ik => exact and_congr (ih e) (ik e)
-  | disj _ _ ih ik => exact or_congr (ih e) (ik e)
-  | imp _ _ ih ik => exact imp_congr (ih e) (ik e)
-  | iff _ _ ih ik => exact st_iff_congr (ih e) (ik e)
+  | disj _ _ ih ik => balance [or_congr, ih, ik]
+  | imp _ _ ih ik => balance [imp_congr, ih, ik]
+  | iff _ _ ih ik => balance [st_iff_congr, ih, ik]
   | forallE _ _ ih =>
     exact ⟨fun h x hx => (ih (env_push e (V.eq_refl x))).mp (h x ((d x).mpr hx)),
       fun h x hx => (ih (env_push e (V.eq_refl x))).mpr (h x ((d x).mp hx))⟩

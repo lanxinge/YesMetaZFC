@@ -128,7 +128,7 @@ theorem ep_countable_ultra_l {ω κ K X R μ K' Z R' L F ι η J O V A p T S q C
   obtain_dep ⟨H, hH, seq⟩ := (store.sequences_l (ZF.modelsKP hZF)).1 L hL
   have js a (ha : M.mem a J) : M.mem a H := by
     obtain_dep ⟨n, hn, fn, _⟩ := (system.indices a).mp ha
-    exact (seq a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) fn⟩
+    exact (seq a).mpr ⟨n, hn, by balance [fn0_function_l]⟩
   obtain_dep ⟨U, hU, product⟩ := (store.algebra_l (ZF.modelsKP hZF)).product H X hH hX
   -- 有界分离选出所有且仅有的原源代表，有限定义域仍取原源中的同一集合。
   let ρ : Env M 6 := ⟨Fin.cases X (Fin.cases J (Fin.cases K (Fin.cases L (Fin.cases κ (fun _ => ω))))), fun _ => ω⟩
@@ -162,7 +162,7 @@ theorem ep_countable_ultra_l {ω κ K X R μ K' Z R' L F ι η J O V A p T S q C
     obtain_dep ⟨n, a, Y, f, hn, ha, fn, space, hf, ff, value⟩ := ep_repr_surjective_l hZF family system limit hE
     obtain_dep ⟨u, pair⟩ := (I).total a f
     have hu := (nodes u).mpr ⟨a, ha, f, hf, pair, n, hn, Y, source.space_mem_l hZF hn space, fn,
-      (eb_space_iff_l (ZF.modelsKP hZF) (source.finite_l (ZF.modelsKP hZF)) hn).mpr space, ff⟩
+      by balance [Iff.mpr, eb_space_iff_l, ZF.modelsKP, source.finite_l] , ff⟩
     exact ⟨u, hu, (es u x).mpr ⟨hu, E, (values u E).mpr ⟨hu, a, f, pair, value⟩, hEx⟩⟩
   have member u v x y (hx : Rd_entry_d u x e) (hy : Rd_entry_d v y e) : Rd_entry_d u v Q ↔ M.mem x y := by
     obtain_dep ⟨hu, E, huE, hEx⟩ := (es u x).mp hx
@@ -528,7 +528,7 @@ theorem ep_copy_successor_l
       (fv : Ep_value_d q g a f x) (fv' : Ep_value_d q' g' a' f' y) : Rd_entry_d x y k := by
     obtain_dep ⟨E, ev, hEx⟩ := fv
     obtain_dep ⟨E', ev', hE'y⟩ := fv'
-    exact (square E E' x y hEx hE'y).mpr (ep_copy_repr_l limit.projection copy haa hff ev ev')
+    balance [Iff.mpr, square, (ep_copy_repr_l limit.projection copy haa hff ev ev')]
   have endpoint := commute κ κ' Γ Γ' hκπ hκΓ hκΓ'
   obtain_dep ⟨same, below⟩ := ep_copy_bounded_l hZF source target target.transitive owner owner' agree agree' hm hn hπ h₀ h₁ hσ
     hκπ hκσ hLσ hFσ maps family family' h limit h' limit' wc bij wc' bij' copied

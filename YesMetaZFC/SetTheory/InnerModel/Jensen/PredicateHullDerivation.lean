@@ -51,12 +51,12 @@ theorem rd_finite_graph_l {W : M.Domain} (cl : Rd_closed_d C) (ne : ∃ i, M.mem
     have av : Rd_entry_d a v f := ⟨p, tag, pf⟩
     exact (prod p).mpr ⟨a, fn.input_mem_of_pairMember av, v, (ran v).mpr ⟨a, av⟩, tag⟩
   obtain_dep ⟨_, i⟩ := ne
-  apply rd_finite_mem_l Z hw cl i (ZF.finite_subset_l I Z (ZF.finite_product_l I Z hw fe fin prod) fp)
+  refine_balance [rd_finite_mem_l, ZF.finite_subset_l, ZF.finite_product_l]
   intro p pf
   obtain_dep ⟨a, v, tag⟩ := fn.1.1 p pf
   have av : Rd_entry_d a v f := ⟨p, tag, pf⟩
-  have ac := ec a (fn.input_mem_of_pairMember av)
-  balance [cl, (wc v (fn.output_mem_of_pairMember av)), (rd_opair_value_l Z.1 tag)]
+  balance [cl, (wc v (fn.output_mem_of_pairMember av)), (rd_opair_value_l Z.1 tag), ec,
+    fn.input_mem_of_pairMember]
 
 variable (tr : M.TransitiveSet C) (cl : Rd_closed_d C) (nt : M.MemberSubset ω C)
   {G : M.Domain} (read : ∀ q y, Rd_entry_d q y G ↔ Ra_sw_eval_d k ω A C L q y)
@@ -80,7 +80,7 @@ private theorem ra_hproof_build_l (fe : Finite_d I ω E) (ec : M.MemberSubset E 
     (fn : M.IsSetFunctionFromTo I f E ω) (rows : Fc_rows_d I ω ω G T E f) :
     Ra_hproof_d k ω A C L T x := by
   have xc := ec x xe
-  refine ⟨E, rd_finite_mem_l Z hw cl xc fe ec, f, rd_finite_graph_l Z hw cl ⟨x, xc⟩ ec nt fe fn,
+  refine ⟨E, by balance [rd_finite_mem_l] , f, rd_finite_graph_l Z hw cl ⟨x, xc⟩ ec nt fe fn,
     ec, xe, fn0_of_function_l k fn, ?_⟩
   intro y ye
   rcases rows y ye with yt | ⟨i, q, yi, n, s, t, nw, fs, tw, tag, qy, lo⟩
@@ -93,8 +93,8 @@ private theorem ra_hproof_build_l (fe : Finite_d I ω E) (ec : M.MemberSubset E 
   have val := (ra_sw_table_value_l Z hw read dc).mp
     (show Fc_value_d I ω ω G D y from ⟨n, s, t, q, nw, fd, tw, tag, qy⟩)
   exact .inr ⟨i, fn.output_mem_of_pairMember yi, yi, D,
-    rd_finite_mem_l Z hw cl xc (ZF.finite_subset_l I Z fe de) dc, de,
-    fun z zd => ((ran z).mp zd).elim fun j jz => lo j z jz, (ra_hquery_l Z hw tr cl nt dc).mpr val⟩
+    by balance [rd_finite_mem_l, ZF.finite_subset_l] , de,
+    fun z zd => ((ran z).mp zd).elim fun j jz => lo j z jz, by balance [Iff.mpr, ra_hquery_l]⟩
 
 theorem Ra_sw_hull_d.proof_l {a : M.Domain} (oa : M.IsOrdinal a) (order : Ra_order_value_d A a C L)
     (h : Ra_sw_hull_d k ω A C L T H) (x : M.Domain) :

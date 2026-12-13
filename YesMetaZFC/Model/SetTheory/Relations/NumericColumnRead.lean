@@ -62,7 +62,7 @@ theorem nr_function_column_l (ext : Extensional M) (sep : Sep0_schema_d M)
     obtain_dep ⟨v,h⟩ := nr_tag_value_exists_l pair ew ref ff (fun p c => keys q p qC c)
     exact ⟨v,h.elim (fun _ h => (ff.bound_l h.2).2),(entry q qC v).mpr h⟩
   · intro q qC v _ w _ qv qw
-    exact nr_tag_value_unique_l ext ref ff ((entry q qC v).mp qv) ((entry q qC w).mp qw)
+    balance [nr_tag_value_unique_l, Iff.mp, entry]
 
 /-- 保留同一数字表里的实际载体列与边列。 -/
 theorem nr_program_atoms_l (ext : Extensional M) (sep : Sep0_schema_d M)

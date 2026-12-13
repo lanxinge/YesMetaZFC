@@ -39,7 +39,7 @@ theorem cw_countable_absolute_l {d} (ρ : Env 𝒩 d) (a w : Term d)
   simp only [Formula.cardinalLessOrEqual,Formula.satisfies_exists_iff,
     rt_injection_formula_l trans nn hZF.1 (KP.exists_pair (ZF.modelsKP hZF)),Definitional.Term.eval_weaken]
   exact ⟨fun ⟨f,hf⟩ => ⟨f.val,hf⟩,fun ⟨f,hf⟩ =>
-    ⟨⟨f,cover f (cw_function_rank_l hZF limit rank ha hw hf.1)⟩,hf⟩⟩
+    ⟨⟨f,by balance [cover, cw_function_rank_l, hf.1]⟩,hf⟩⟩
 
 /-- 完整有限列空间的定义在覆盖窗口的目标中保持，不截断内部 ω。 -/
 theorem cw_fseq_absolute_l {ω : M.Domain} (hwV : M.mem ω V)
@@ -110,7 +110,7 @@ theorem cw_stationary_absolute_l {ω : M.Domain} (hω : M.IsOmega ω) (hwV : M.m
       fun z hz => points ⟨z,trans _ (a.eval ρ).property z hz⟩ hz
     refine ⟨space,points',ne.elim (fun z hz => ⟨z.val,hz⟩),fun F fn => ?_⟩
     have hs := ZF.v_fseq_mem_l I hZF rank limit hω hwV hx space
-    obtain_dep ⟨z,hz,closed⟩ := test ⟨F,cover F (cw_function_rank_l hZF limit rank hs hx fn)⟩ fn
+    obtain_dep ⟨z,hz,closed⟩ := test ⟨F,by balance [cover, cw_function_rank_l]⟩ fn
     exact ⟨z.val,hz,(close _ z (points' z.val hz)).mp closed⟩
   · intro h
     refine ⟨h.1,fun z hz => h.2.1 z.val hz,?_,fun F fn => ?_⟩

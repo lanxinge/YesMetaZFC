@@ -195,9 +195,9 @@ theorem Tg_raw_reply_transport_d.continue_finish_l
       rq,mq,bq,hq,qq].get i,ι₂.free⟩
   let fields : Fin 7 → Term 12 := fun i => [.bound 0,.bound 1,.bound 2,.bound 3,.bound 7,.bound 9,.bound 10].get i
   let base := Definitional.Env.substitute queryEnv fields
-  have baseTruth : Formula.satisfies base tg_reply_base0_m :=
-    (Formula.satisfies_bind queryEnv fields tg_reply_base0_m).mp
-      ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queryRow).1).2
+  have baseTruth : Formula.satisfies base tg_reply_base0_m := by
+    balance [Iff.mp, Formula.satisfies_bind,
+      ((Formula.satisfies_conj_iff ..).mp ((tg_query_row_iff_l _).mp queryRow).1).2]
   have facts := language
   simp only [tg_reply_language0_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at facts
   let wz : Zn.Domain := ⟨w₂,current.omega_mem⟩

@@ -50,7 +50,7 @@ theorem uniformize_l (hZFC : M.Models ZFC) {X Y R : M.Domain}
     have he := hZFC.1.eq_of_same_members V T (fun w => (hV w).trans (hT w).symm)
     subst V
     obtain_dep ⟨a, _, _, hu⟩ := hC T (fun w hw => ((hT w).mp hw).1) ⟨y, hy⟩
-    exact (hu y hy hcy).trans (hu z hz hcz).symm) (by
+    balance [Eq.trans, hu, (hu z hz hcz).symm]) (by
     intro x y _ hy
     obtain_dep ⟨T, hT, hy, _⟩ := (hφ x y).mp hy
     exact ((hT y).mp hy).1)

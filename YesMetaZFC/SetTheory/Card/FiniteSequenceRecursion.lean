@@ -34,7 +34,7 @@ theorem fseq_space_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X : M
   intro p hp
   obtain_dep ⟨i, x, hc⟩ := hF.1.1 p hp
   have hi : M.PairMember I i x F := ⟨p, hc, hp⟩
-  exact (hD p).mpr ⟨i, hω.transitive (ZF.modelsKP hZF) n hn i (hF.input_mem_of_pairMember hi),
+  exact (hD p).mpr ⟨i, by balance [hω.transitive, ZF.modelsKP, hF.input_mem_of_pairMember] ,
     x, hF.output_mem_of_pairMember hi, hc⟩
 
 theorem fseq_step_exists_l (hZF : M.Models ZF) (κ X S Q J H : M.Domain) :

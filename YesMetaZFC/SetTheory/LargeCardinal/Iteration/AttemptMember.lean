@@ -119,7 +119,7 @@ theorem it_constant_diagram_l {ω α T c X R : M.Domain}
     (∀ i j f, It_map_d G i j f ↔ Rd_entry_d i j T ∧ f = e) ∧
     ∀ x y, Rd_entry_d x y e ↔ M.mem x X ∧ x = y := by
   obtain_dep ⟨_,codes⟩ := scode_exists_l I hZF hw
-  balance [it_constant_diagram_kp_l, ZF.modelsKP]
+  balance [it_constant_diagram_kp_l]
 
 theorem it_comp_elementary_l {c d e X Y Z f g : M.Domain}
     (hf : Smap_d I ω c d X Y f) (hg : Smap_d I ω d e Y Z g) :
@@ -309,12 +309,12 @@ theorem ja_elementary_sat_l (hZF : M.Models ZF) {d} (ρ : Env M d) (ω X R Y W e
   simp only [w, Definitional.Term.eval_weaken] at read
   constructor
   · rintro ⟨Q, J, K, hQ, hJ, hK, h⟩
-    exact (read Q J K hQ hJ hK).mp h
+    balance [Iff.mp, read]
   · intro h
     obtain_dep ⟨Q, hQ⟩ := ZF.fseq_space_exists_l I hZF hω (ω.eval ρ)
     obtain_dep ⟨J, hJ⟩ := ZF.fseq_space_exists_l I hZF hω (X.eval ρ)
     obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω (Y.eval ρ)
-    exact_pack ⟨Q, J, K, hQ, hJ, hK, (read Q J K hQ hJ hK).mpr h⟩
+    exact_pack ⟨Q, J, K, hQ, hJ, hK, by balance [Iff.mpr, read]⟩
 
 variable (hKP : M.Models KP) in
 set_predicate Ja_rows_native_d / ja_rows_m (ω Q E Y W k P) in M
@@ -426,7 +426,7 @@ theorem ja_node_of_l {ω α T Q G E Y W z π k c X R d j : M.Domain}
     obtain_dep ⟨q, hq⟩ := cp0_exists_l (ZF.modelsKP hZF) ef (fn0_of_function_l (ZF.modelsKP hZF) hv.1.1)
     obtain_dep ⟨p, hp⟩ := ZF.exists_restriction hZF I q k
     have pf := hp.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) hq.1) (hω.transitive (ZF.modelsKP hZF) k hk)
-    refine ⟨p, (sat i p).mpr ⟨fn0_of_function_l (ZF.modelsKP hZF) pf, fun a y => ?_⟩⟩
+    refine ⟨p, (sat i p).mpr ⟨by balance [fn0_of_function_l] , fun a y => ?_⟩⟩
     refine (hp.2 a y).trans (and_congr_right fun ha => ?_)
     obtain_dep ⟨x, _, hax⟩ := ef.2.1 a (hω.transitive (ZF.modelsKP hZF) k hk a ha)
     refine (hq.value_l ef (fn0_of_function_l (ZF.modelsKP hZF) hv.1.1) hax).trans ⟨fun hxy => (vs a y).mpr ⟨x, hax, hxy⟩, ?_⟩
@@ -639,8 +639,8 @@ theorem Ep_source_d.ja_elementary_l {ω κ K Z S : M.Domain}
     at_relative_sat_l (ZF.modelsKP hZF) source.transitive nz]
   constructor
   · rintro ⟨Q, J, L, hQ, hJ, hL, h⟩
-    exact (source.at_elementary_l hZF (A.eval ρ).property (R.eval ρ).property
-      (B.eval ρ).property (V.eval ρ).property hn hQ hJ hL).mp h
+    balance [Iff.mp, source.at_elementary_l, (A.eval ρ).property, (R.eval ρ).property,
+      (B.eval ρ).property, (V.eval ρ).property]
   · intro h
     obtain_dep ⟨Q, hQZ, hQ⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 ω source.omega_mem
     obtain_dep ⟨J, hJZ, hJ⟩ := (source.sequences_l (ZF.modelsKP hZF)).1 (A.eval ρ).val (A.eval ρ).property
@@ -945,6 +945,6 @@ theorem Ja_space_d.full_image_l {ω κ K X R μ K' Y S c d j : M.Domain}
     have ts := rd_entry_transitive_l target.transitive (owned 10) h
     exact (edges s t ts.2 ts.1).mp h
   · intro h
-    exact (edges s t (target.transitive _ (owned 9) s h.1) (target.transitive _ (owned 9) t h.2.1)).mpr h
+    balance [Iff.mpr, edges, target.transitive, owned, h.1, h.2.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

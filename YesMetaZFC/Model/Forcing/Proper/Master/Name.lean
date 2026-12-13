@@ -20,7 +20,7 @@ noncomputable def mstr_lower_sub_l : Fin 4 → Term 5 :=
 noncomputable def mstr_lower_s : UnarySchema 4 := {
   code := closedₛ[by
     simp only [Definitional.Formula.FreeClosed]
-    refine ⟨below_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl, ?_⟩
+    refine ⟨by balance [below_m_freeClosed, Eq.refl] , ?_⟩
     exact (Definitional.Formula.freeClosed_bind_iff_of_closed _
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))) _).mpr mstr_body_closed_l] .conj (below_m (.bound 4) (.bound 3) (.bound 4) .newest (.bound 1))
     (mstr_body_m.bind mstr_lower_sub_l) }

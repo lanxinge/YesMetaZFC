@@ -71,7 +71,7 @@ theorem formula_witnessBound_le
   | cons head rest ih =>
       rcases List.mem_cons.mp hSentence with rfl | hRest
       · exact Nat.le_max_left _ _
-      · exact Nat.le_trans (ih hRest) (Nat.le_max_right _ _)
+      · balance [Nat.le_trans, ih, Nat.le_max_right]
 
 /-- 针对一个焦点公式与当前有限上下文计算下一枚全局新见证编号。 -/
 noncomputable def freshWitnessIndex
@@ -86,7 +86,7 @@ theorem focus_avoids_freshWitnessIndex
     (Γ : Context (HSignature σ) [])
     (sort : σ.SortSymbol) :
     ¬ Formula.usesWitness sort (freshWitnessIndex focus Γ) focus := by
-  balance [Formula.not_usesWitness_of_witnessBound_le, freshWitnessIndex, Nat.le_max_left]
+  balance [Formula.not_usesWitness_of_witnessBound_le, Nat.le_max_left]
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 当前上下文的每个成员都不含计算出的新见证编号。 -/
@@ -311,7 +311,7 @@ private noncomputable def positive_without_witness
     next := next
     subset := by
       intro target hTarget
-      exact List.mem_cons_of_mem sentence hTarget
+      balance [List.mem_cons_of_mem]
     decision := Or.inl List.mem_cons_self
     witness := by
       intro sort body hShape _
@@ -399,13 +399,12 @@ theorem nonempty
             exact ⟨index, List.mem_cons_self⟩
         }⟩
   · let next := Stage.of_insert current hNegative
-    have hNotCurrent : sentence ∉ current.sentences :=
-      not_mem_of_negative current hNegative
+    have hNotCurrent : sentence ∉ current.sentences := by balance [not_mem_of_negative]
     exact ⟨{
       next := next
       subset := by
         intro target hTarget
-        exact List.mem_cons_of_mem (.neg sentence) hTarget
+        balance [List.mem_cons_of_mem]
       decision := Or.inr List.mem_cons_self
       witness := by
         intro sort body _ hCurrent
@@ -497,7 +496,7 @@ theorem subset_of_le {T : Theory (HSignature σ)}
     sentence ∈ (stage initial schedule large).sentences := by
   induction hLe with
   | refl => exact hSentence
-  | step hPrevious ih => exact subset_succ _ ih
+  | step hPrevious ih => balance [subset_succ]
 
 /-- 第 `index` 步决定调度到的闭句。 -/
 theorem decision_at {T : Theory (HSignature σ)}
@@ -574,7 +573,7 @@ theorem context_in_stage {T : Theory (HSignature σ)}
           ∀ sentence, sentence ∈ tail →
             candidate initial schedule sentence := by
         intro sentence hSentence
-        exact hΓ sentence (List.mem_cons_of_mem head hSentence)
+        balance [hΓ, List.mem_cons_of_mem]
       rcases ih hTail with ⟨tailIndex, hTailAt⟩
       refine ⟨Nat.max headIndex tailIndex, ?_⟩
       intro sentence hSentence
@@ -590,8 +589,7 @@ theorem candidate_finitelyConsistent
     Derives.FinitelyConsistent T (candidate initial schedule) := by
   intro Γ hΓ
   rcases context_in_stage Γ hΓ with ⟨index, hAtStage⟩
-  exact Derives.Consistent.mono
-    (stage initial schedule index).consistent hAtStage
+  balance [Derives.Consistent.mono, (stage initial schedule index).consistent]
 
 /-- 公平调度保证极限候选决定每条闭句。 -/
 theorem candidate_decides
@@ -625,7 +623,7 @@ theorem candidate_witnessed
       schedule.sentence index ∈
         (stage initial schedule index).sentences := by
     rw [hScheduled]
-    exact subset_of_le hMemberIndex hMember
+    balance [subset_of_le]
   rcases witness_at (initial := initial) (schedule := schedule)
       index hScheduled hAtIndex with
     ⟨witnessIndex, hWitness⟩

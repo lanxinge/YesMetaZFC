@@ -61,7 +61,7 @@ theorem Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β : M
       | h x ih =>
         by_cases h : ∃ z, N.mem z Y ∧ N.mem z x
         · obtain_dep ⟨z,hz,zx⟩ := h
-          exact ih z zx hz
+          balance [ih]
         · exact ⟨x,hx,fun z hz zx => h ⟨z,hz,zx⟩⟩
     obtain_dep ⟨x,hx⟩ := hY
     obtain_dep ⟨a,ha,m⟩ := minimal x hx
@@ -106,7 +106,7 @@ theorem Il_rel_ultra_d.window_wf_l {ω H E t A U c X R κ J q a F p B T j β : M
       intro y fy
       refine .intro y fun z zy => ?_
       obtain_dep ⟨e,ez⟩ := cover z
-      exact ih e (descend e f z y ez fy zy) z ez
+      balance [ih e, descend]
   refine ⟨fun y => ?_⟩
   obtain_dep ⟨f,fy⟩ := cover y
   balance [transfer, r_wf.apply]

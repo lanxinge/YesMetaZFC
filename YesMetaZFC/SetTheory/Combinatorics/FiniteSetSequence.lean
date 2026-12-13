@@ -190,7 +190,7 @@ theorem bl_decompose_l (Z : M.Models ZFC) {ω P C R} (hω : M.IsOmega ω) (hP : 
     subst U'
     have e := Z.1.eq_of_same_members D D' (fun x => (hD x).trans (hD' x).symm)
     subst D'
-    exact I.unique hu hv) (by
+    balance [I.unique]) (by
     intro n t _ h
     obtain ⟨U, D, i, _, F, ht, _, hiF, hU, hD⟩ := (read n t).mp h
     have f := (hf i F hiF).1

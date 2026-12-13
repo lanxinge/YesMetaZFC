@@ -60,7 +60,7 @@ theorem il_given_successor_l
   obtain_dep ⟨H',hD,Hs,paired,transfer⟩ := il_ideal_generic_iso_l Z hw mx sub.target map bij k jj exD hX q s pos order gen
   obtain_dep ⟨E',t',A,Q,RQ,LQ,aQ,q₀,s₀,qN,sN,coords,fn,rows,_,source,pos₀,order₀,posN,orderN,_,_,_,_,_,_,gset,_,successor⟩ :=
     il_relation_successor_l Z hw sub cut mN kD pD jD kpD kpN budget ideal thD thN uD uN
-  have g := (gset H').mpr ⟨hD,transfer q₀ s₀ pos₀ order₀⟩
+  have g := (gset H').mpr ⟨hD,by balance [transfer]⟩
   obtain_dep ⟨genN,V,ultra,vs,F',G,a',b,p₀,p',B',C,S₀,T',r,j',l,m',ult,big,_,mm,comm,D',d',S',point,sub',
     rb,re,_,ζ',P',J'',_,_,_,kk,pp,jj',thD',thN',uD',uN',kpD',kpN',kD',pD',jD',mC,bd',id'⟩ := successor H' g
   have bounds s x (sx : Rd_entry_d s x t') : Rd_entry_d x ζ W := by
@@ -183,8 +183,8 @@ theorem il_history_state_l
   have moved := il_native_budget_image_l Z hw mn₀ sub.source extN fq ⟨ζ₀,mk⟩ ⟨m₀,mm⟩ ⟨P₀,mp⟩ kq mq pq budget
   have newI := il_native_ideal_image_l Z hw mn₀ sub.source fq kq jq ideal
   exact_pack ⟨q,m,f,ζ,P,J',D,d,S,zq,im,if₀,mq,kq,pq,jq,kf,jf,cut,sub,fb,fe,
-    fp.native_models_l Z hw mx₀ mx kpX,fq.native_models_l Z hw mn₀ sub.source kpN,
-    thX.map_l I Z hw mx₀ mx fp,thN.map_l I Z hw mn₀ sub.source fq,
+    by balance [fp.native_models_l] ,fq.native_models_l Z hw mn₀ sub.source kpN,
+    by balance [thX.map_l] ,thN.map_l I Z hw mn₀ sub.source fq,
     il_uniform_image_l Z hw mx₀ mx extX (fp.extensional_l Z hw mx₀ mx extX) fp ki uX,
     il_uniform_image_l Z hw mn₀ sub.source extN (fq.extensional_l Z hw mn₀ sub.source extN) fq kq uN,
     fb.1.1.output_mem_of_pairMember kf,(cut P).mpr moved.2.2.1,fb.1.1.output_mem_of_pairMember jf,mN,moved,newI⟩

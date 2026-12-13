@@ -62,8 +62,7 @@ theorem co_bad_projection_image_l {N : Structure.{u}}
         exact ⟨j ξ,(image_member_l j inj full).mpr hξ,(edges _ _).mpr ⟨ξ,y,edge,rfl,rfl⟩⟩
       · rintro ⟨ξ,hξ,edge⟩
         obtain_dep ⟨a,b,hab,rfl,rfl⟩ := (edges ξ x).mp edge
-        exact (image_member_l j inj full).mpr ((s b).mpr
-          ⟨a,(image_member_l j inj full).mp hξ,hab⟩)
+        balance [Iff.mpr, image_member_l, ((s b).mpr ⟨a,(image_member_l j inj full).mp hξ,hab⟩)]
   refine ⟨⟨finj,onto⟩,stat,fun α => ⟨?_,?_⟩⟩
   · intro hα
     obtain ⟨a,ha,rfl⟩ := (full T α).mp hα
@@ -72,7 +71,7 @@ theorem co_bad_projection_image_l {N : Structure.{u}}
   · rintro ⟨hα,Y,YD,hs⟩
     obtain ⟨a,ak,rfl⟩ := (full κ α).mp hα
     obtain ⟨X,XD,rfl⟩ := (full D Y).mp YD
-    exact (image_member_l j inj full).mpr ((read a).mpr ⟨ak,X,XD,(slice a X).mp hs⟩)
+    balance [Iff.mpr, image_member_l, ((read a).mpr ⟨ak,X,XD,(slice a X).mp hs⟩)]
 
 /-- 在原坏壳载体的幂集中实际分离，定义对任意四个参数总是有值。 -/
 theorem co_bad_catalog_exists_l (Z : M.Models ZF) (ω κ H A : M.Domain) :
@@ -134,7 +133,7 @@ theorem co_lcoll_bad_projection_l {ω κ J B R b H D μ : M.Domain} (hw : M.IsOm
     obtain_dep ⟨sub,i,ii⟩ := members Y YD
     refine ⟨fun x hx => ?_,e i,im_inj ii⟩
     obtain ⟨a,ha,rfl⟩ := (ef Y x).mp hx
-    exact (image_member_l e ei ef).mpr (sub a ha)
+    balance [Iff.mpr, image_member_l, sub]
   obtain_dep ⟨T,sT,read⟩ := bij_cc_to_oc_stationary_l CE wE kE ff memE
     (fun C hC => closed_preserves_cc_stationary_l O CM g hw close bg e ei ef ev members stat hC)
   exact ⟨f,T,ff,sT,read⟩

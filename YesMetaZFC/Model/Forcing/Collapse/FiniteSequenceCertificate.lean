@@ -17,7 +17,7 @@ theorem fseq_psurj_l {B R ω X : M.Domain} (hω : M.IsOmega ω) (space : Fseq_sp
   refine ⟨?_,fun p q pq => ((order p q).mp pq).2.2,?_,?_⟩
   · intro p hp
     obtain_dep ⟨n,hn,fn⟩ := (space p).mp hp
-    exact ⟨fn.1,fun i x ix => ⟨hω.transitive (ZF.modelsKP hZF) n hn i (fn.input_mem_of_pairMember ix),
+    exact ⟨fn.1,fun i x ix => ⟨by balance [hω.transitive, ZF.modelsKP, fn.input_mem_of_pairMember] ,
       fn.output_mem_of_pairMember ix⟩⟩
   · intro i hi p hp _
     balance [fseq_input_extend_l]

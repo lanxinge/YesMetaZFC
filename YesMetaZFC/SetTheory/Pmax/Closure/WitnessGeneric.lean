@@ -138,7 +138,7 @@ theorem cl_witness_generic_l {M : Structure} (CM : M.Models ZFC)
   have xS : N.mem x S.D := by
     obtain_dep ⟨b,v,C,g,_,_,_,_,⟨c,pair,ct⟩,_⟩ := wit
     obtain_dep ⟨s,sc,xs⟩ := (kpair_union_l N pair x).mpr (.inl rfl)
-    exact S.transitive s (S.transitive c (S.transitive (t 14) (own 14) c ct) s sc) x xs
+    balance [S.transitive, (S.transitive c (S.transitive (t 14) (own 14) c ct) s sc)]
   obtain_dep ⟨x',_,xx'⟩ := map.1.1.2.2 (j x) ((image_member_l j ji jf).mpr xS)
   obtain_dep ⟨l,v,C,g,lY,vY,_,_,entry,tC,vC,inj,matrix⟩ := co_witness_move_l Z ow
     (image_transitive_l j jf S.transitive) tr src srcY map ku ju jj aa xx' w'

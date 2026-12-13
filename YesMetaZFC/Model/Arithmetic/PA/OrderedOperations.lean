@@ -22,7 +22,7 @@ theorem add_lt_add_left_m (p : num_l ℳ) {m n : num_l ℳ} (h : lt_l m n) :
     lt_l (add_l p m) (add_l p n) := by
   change le_l (succ_l (add_l p m)) (add_l p n)
   rw [← Q.add_succ_m (Fragment.robinson_m hO) p m]
-  exact add_le_add_left_m hO p h
+  balance [add_le_add_left_m]
 
 theorem mul_le_mul_right_m (p : num_l ℳ) {m n : num_l ℳ} (h : le_l m n) :
     le_l (mul_l m p) (mul_l n p) := by
@@ -33,12 +33,12 @@ theorem zero_lt_m {n : num_l ℳ} (h : n ≠ zero_l ℳ) : lt_l (zero_l ℳ) n :
   rcases Q.predecessor_m (Fragment.robinson_m hO) n with hn | ⟨m, hn⟩
   · exact False.elim (h hn)
   · rw [hn]
-    exact (lt_succ_m hO).mpr (zero_le_m hO m)
+    balance [Iff.mpr, lt_succ_m, zero_le_m]
 
 theorem mul_le_mul_left_m (p : num_l ℳ) {m n : num_l ℳ} (h : le_l m n) :
     le_l (mul_l p m) (mul_l p n) := by
   rw [mul_comm_m hO p m, mul_comm_m hO p n]
-  exact mul_le_mul_right_m hO p h
+  balance [mul_le_mul_right_m]
 
 theorem square_le_square_m {m n : num_l ℳ} (h : le_l m n) :
     le_l (mul_l m m) (mul_l n n) := by balance [le_trans_m, mul_le_mul_right_m, mul_le_mul_left_m]

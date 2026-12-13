@@ -191,7 +191,7 @@ theorem hl_z (d : V.{u}) (h : Sl_trans d) (s : Project.Sentence) (hs : SetTheory
 theorem hl_collection {n} (φ : Project.BinarySchema n) (r i j w : V.{u}) (hi : Sc_cover i j) :
     sat (sc_prefix n (Project.fo_sentence (Axioms.Schema.collection φ)))
       (((((FirstOrder.Env.empty.pushFree r).pushFree w).pushFree i).pushFree j).pushFree (hl_range w)) := by
-  balance [sc_collection_closed, hl_range, hl_power]
+  balance [sc_collection_closed, hl_power]
 
 /-- info: 'YesMetaZFC.Model.Zermelo.hl_powerset' does not depend on any axioms -/
 #guard_msgs in

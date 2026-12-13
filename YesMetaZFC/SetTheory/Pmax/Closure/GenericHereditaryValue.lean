@@ -91,7 +91,7 @@ theorem Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
     (Fin.cases ay params)).mp ha
   have valueY := cl_hvalue_image_l Z kp₂ e₂ ei₂ ef₂ ((test₂ a₂').mp moved).1
   have valueX : Cl_hvalue_d (j Ω) (j z) B x := ⟨L,η,C,D,R,r,V,f,sq,read,iso,rx⟩
-  have eq : y = x := cl_hvalue_unique_l Z valueY valueX
+  have eq : y = x := by balance [cl_hvalue_unique_l]
   obtain_dep ⟨g,_,onto,values,rel⟩ := image_smdl_iso_l j ji jf K J P.src.1
   obtain_dep ⟨a,ga⟩ := onto a₁
   have gk : g P.k = κ₁ := Subtype.ext (values P.k)
@@ -100,6 +100,6 @@ theorem Co_generic_root_d.hsmall_value_l (W : N.Models ZF) (Z : E.Models ZF)
     (show Cl_hsmall_d kp₁ (g P.k) (g a) from gk.symm ▸ ga.symm ▸ ((test₁ a₁).mp ha).2)
   have small := (formula_image_l g onto rel (cl_hsmall_m (.bound 1) .newest) θ).mpr small₁
   have ea : j a.val = a₁.val := (values a).symm.trans (congrArg Subtype.val ga)
-  exact ⟨a,(cl_hsmall_sat_l P.kpD θ (.bound 1) .newest).mp small,ea.symm ▸ eq ▸ ay⟩
+  exact ⟨a,by balance [Iff.mp, cl_hsmall_sat_l, P.kpD] ,ea.symm ▸ eq ▸ ay⟩
 
 end YesMetaZFC.SetTheory.Pmax

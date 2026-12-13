@@ -148,7 +148,7 @@ theorem It_local_d.raw_projection_l {ω c X R c' Y S q Γ H k N T z L m n r a b
   obtain_dep ⟨B, hB, product⟩ := product
   have hp : N₀.mem p U := ownerClosed B.val p.val B.property p.property hB
     (fun x hx hxp => (product ⟨x, hx⟩).mpr (fp.1 ⟨x, hx⟩ hxp))
-  have ext : Rf_ext_d J Y S := hq.extensional_l hZ hω mx model ex
+  have ext : Rf_ext_d J Y S := by balance [hq.extensional_l hZ]
   have collect := (sc_collection_iff_l J hZ hω mx model
     (ex.native_l J mx.2.1) (ext.native_l J model.2.1) hq).mp collection
   have ey := ext.native_l J model.2.1
@@ -217,10 +217,7 @@ theorem er_projection_identity_l {N T D t X V G r C K j : M.Domain}
     (map : ∀ f g, M.PairMember I f g K ↔ M.mem f G ∧ M.mem g G ∧ Cp0_d D D X t f g)
     (lift : Rp_lift_d I K r r j) :
     ∀ B A, M.PairMember I B A j ↔ M.mem B C ∧ B = A := by
-  have iq := er_factor_identity_l fa fq inj factor
-  have ip := cp0_projection_id_l space fp iq projection
-  have it := smdl_graph_identity_l I nx d p dc ft graph ip
-  balance [rs_projection_id_l]
+  balance [rs_projection_id_l, smdl_graph_identity_l, cp0_projection_id_l, er_factor_identity_l]
 
 theorem er_projection_composition_l
     {N T D₀ D₁ D₂ t₀₁ t₁₂ t₀₂ X V₀ V₁ V₂ G₀ G₁ G₂ p₀ p₁ p₂ C₀ C₁ C₂ K₀₁ K₁₂ K₀₂ j₀₁ j₁₂ j₀₂ : M.Domain}
@@ -484,10 +481,9 @@ theorem Er_graph_d.lift_l (ext : Extensional M) (h : Er_graph_d I ω L N T ξ �
   obtain_dep ⟨_, table⟩ := h.codes
   have pair o C W (hc : I.Codes o C W) : KPair_d M o C W := by
     let ρ : Env M 3 := ⟨Fin.cases o (Fin.cases C (fun _ => W)), fun _ => o⟩
-    exact (kpair_sat_l M ext ρ .newest (.bound 1) (.bound 2)).mp
-      ((I.satisfies_code_iff ρ .newest (.bound 1) (.bound 2)).mpr hc)
-  have hj := (spec B C).mpr ⟨(ep_at_read_l table hao (pair o₀ C₀ W₀ m₀.1)).mp (h.at_l huA hu),
-    (ep_at_read_l table hbo (pair o₁ C₁ W₁ m₁.1)).mp (h.at_l hvA hv), arrow⟩
+    balance [Iff.mp, kpair_sat_l, ((I.satisfies_code_iff ρ .newest (.bound 1) (.bound 2)).mpr hc)]
+  have hj := (spec B C).mpr ⟨by balance [Iff.mp, ep_at_read_l, pair, m₀.1, h.at_l] ,
+    by balance [Iff.mp, ep_at_read_l, pair, m₁.1, (h.at_l hvA hv)] , arrow⟩
   obtain_dep ⟨f, hf, comp⟩ := any B C hj g hg
   exact_pack ⟨D, E, t, f, coord, hf, comp⟩
 
@@ -581,7 +577,7 @@ theorem It_local_d.code_graphs_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
     simpa only [relation, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1, ep_rel_sat_l hZF.1] using! ws u v
   refine_pack ⟨L, J, O, Z, A, p, V, W, length, order, os, indices, ⟨Q, table⟩,
-    fun a o hao => ((codes a o).mp hao).2, fn0_of_function_l (ZF.modelsKP hZF) fp, node, index, arrows, relations, ?_⟩
+    fun a o hao => ((codes a o).mp hao).2, by balance [fn0_of_function_l] , node, index, arrows, relations, ?_⟩
   intro a b hab
   obtain_dep ⟨ha, hb, r, edge⟩ := (os a b).mp hab
   obtain_dep ⟨o₀, _, hao⟩ := table.2.1 a ha
@@ -675,7 +671,7 @@ theorem It_local_d.code_system_l {ω c X R c' Y S q Γ H k N T z : M.Domain}
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, ft, _⟩ := coord₀
     obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, fs, _⟩ := coord₁
     exact (h.arrow_l hu hx).mpr ⟨(bounds u v huv).1, (bounds v x hvx).2, h.order.trans a b c hab hbc,
-      D₀, F, r, g, x', coord₂, fg, hg, hx', Cp0_d.assoc_l ft fs comp fg pull pull'⟩
+      D₀, F, r, g, x', coord₂, fg, hg, hx', by balance [Cp0_d.assoc_l]⟩
   · intro u a b hua hab
     obtain_dep ⟨B, hu, hat⟩ := h.label_l hua
     obtain_dep ⟨j, o₀, C₀, W₀, o₁, C₁, W₁, hao, hbo, m₀, m₁, fj, _, spec, _⟩ := maps a b hab

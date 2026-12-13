@@ -178,10 +178,10 @@ theorem numeral_not_mem_of_not_lt
       have hNe : left ≠ right := by
         intro hEq
         subst left
-        exact h (Nat.lt_succ_self right)
+        balance [h, Nat.lt_succ_self]
       have hPrevious : ¬ left < right := by
         intro hLt
-        exact h (Nat.lt_trans hLt (Nat.lt_succ_self right))
+        balance [h, Nat.lt_trans, Nat.lt_succ_self]
       have hPreviousNeg := ih hPrevious
       let member : SetSentence := numₘ(left) ∈ₘ numₘ(right + 1)
       apply FirstOrder.Derives.neg_intro

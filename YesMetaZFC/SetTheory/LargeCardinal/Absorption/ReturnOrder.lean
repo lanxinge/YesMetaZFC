@@ -46,7 +46,7 @@ theorem Ab_run_d.return_column_l {ω cY Y S : (smdl_structure_l I (R := R) model
     obtain_dep ⟨v,vr,_,_⟩ := run.columns_l hZF.1 model trans jr
     have coord {k : Fin 26} {x : M.Domain} (cx : Rt_coord_d k r x) : v k = x := by
       obtain_dep ⟨w,wr,eq⟩ := cx
-      exact (congrFun (rt_tuple_inj_l vr wr) k).trans eq
+      balance [Eq.trans, congrFun, rt_tuple_inj_l]
     have eC := coord cC
     have eσ := coord cσ
     have value : Rd_entry_d (v a) E (v 3) := by

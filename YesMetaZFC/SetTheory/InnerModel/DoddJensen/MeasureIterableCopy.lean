@@ -30,7 +30,7 @@ theorem Dj_iterable_d.pullback_l (Z : M.Models ZF)
   have eq := dj_copy_order_l k (h.elementary_l Z) (h₀.elementary_l Z)
   subst l
   obtain_dep ⟨J,rec⟩ := dj_copy_record_exists_l Z h₀ h sx sy mx my f ab
-  exact h₀.copy_no_stop_l Z h ((dj_copy_check_iff_l Z h₀ h).mp rec.1) hβ.predecessor_mem ht stop
+  balance [h₀.copy_no_stop_l, ((dj_copy_check_iff_l Z h₀ h).mp rec.1), hβ.predecessor_mem]
 
 /-- 第一归约的向下延拓保留原归约，同时给出实际可迭代的单测度源层。 -/
 theorem Dj_iterable_d.downward_extension_l (Z : M.Models ZF)

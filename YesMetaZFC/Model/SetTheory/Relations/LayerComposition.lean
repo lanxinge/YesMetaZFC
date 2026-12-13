@@ -60,7 +60,7 @@ private theorem rf_append_l {N : Structure.{u}} (ext : Extensional N)
       exact ⟨v, (hb v).mpr (Or.inr rfl), (graph i v).mpr (Or.inr ⟨rfl, rfl⟩)⟩
   · intro x _ y _ z _ hy hz
     rcases (graph x y).mp hy with hy | hy <;> rcases (graph x z).mp hz with hz | hz
-    · exact fn.2.2 x (fn.bound_l hy).1 y (fn.bound_l hy).2 z (fn.bound_l hz).2 hy hz
+    · balance [fn.2.2, (fn.bound_l hy).1, (fn.bound_l hy).2, (fn.bound_l hz).2]
     · exact (irr (hz.1 ▸ (fn.bound_l hy).1)).elim
     · exact (irr (hy.1 ▸ (fn.bound_l hz).1)).elim
     · exact hy.2.trans hz.2.symm
@@ -108,7 +108,7 @@ theorem Rr_layer_d.finite_function_l {ω Γ Y S H k n a : M.Domain}
       intro h
       obtain_dep ⟨p, _, hp⟩ := (rf_val_native_l I _ ext
         ⟨x, layer.injection.1.output_mem_of_pairMember hsx⟩ ⟨y, (h.bounds_l I).2.1⟩ i').mp h
-      exact empty p hp
+      balance [empty]
     · intro n hn ih m hs
       apply (sat m).mpr
       intro a ha
@@ -413,7 +413,7 @@ theorem Rr_layer_d.finite_codes_l {ω X R w k : M.Domain}
     refine ⟨fun h => (sat g f).mp h.2, fun h => ?_⟩
     have code := h
     obtain_dep ⟨n, _, hn, fg, _⟩ := code
-    exact ⟨(space g).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) fg⟩, (sat g f).mpr h⟩
+    exact ⟨(space g).mpr ⟨n, hn, by balance [fn0_function_l]⟩, (sat g f).mpr h⟩
   have injective : M.IsSetInjective Kp p := by
     intro g h f hgf hhf
     obtain_dep ⟨m, _, hm, fg, _, _, gg⟩ := (graph g f).mp hgf
@@ -433,7 +433,7 @@ theorem Rr_layer_d.finite_codes_l {ω X R w k : M.Domain}
     obtain_dep ⟨m, hm, ff⟩ := (nativeSpace f').mp hfB
     obtain_dep ⟨n, hn, hnm⟩ := (layer.image m.val).mp hm
     obtain_dep ⟨g, fg, decode⟩ := layer.function_decode_l hZF ext m a f' hnm ff length
-    exact ⟨g, (space g).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) fg⟩,
+    exact ⟨g, (space g).mpr ⟨n, hn, by balance [fn0_function_l]⟩,
       (graph g f).mpr ⟨n, m.val, hn, fg, hnm, (rf_fun_native_l Kp _ ext m f').mpr ⟨a, ff⟩, decode⟩⟩
   refine_pack ⟨L, J, C, p, length, space, carrier, ⟨⟨fp, injective⟩, onto⟩, graph, ?_⟩
   intro g f hgf
@@ -570,7 +570,7 @@ theorem Rr_layer_d.function_pull_l {Γ B X R H V z t D A : M.Domain}
     obtain_dep ⟨x',hx',hx'y⟩ := (range.predecessors A a.val hA y).mp (fn.bound_l native).2
     exact (range.injection.2 x' x y hx'y hxy) ▸ hx'
   obtain_dep ⟨g,fg,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique values
-  refine ⟨g,fn0_of_function_l (ZF.modelsKP hZF) fg,?_⟩
+  refine ⟨g,by balance [fn0_of_function_l] ,?_⟩
   intro i n x y hin hxy
   constructor
   · intro hix
@@ -642,7 +642,7 @@ theorem Rr_layer_d.function_pull_alphabet_l {Γ D X R H z A B t : M.Domain}
     obtain_dep ⟨_,_,_,hxy,_⟩ := (read i x).mp hx
     exact letters.1.1.input_mem_of_pairMember hxy
   obtain_dep ⟨g,fg,graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique values
-  refine ⟨g,fn0_of_function_l (ZF.modelsKP hZF) fg,?_⟩
+  refine ⟨g,by balance [fn0_of_function_l] ,?_⟩
   intro i n x y hin hxy
   constructor
   · intro hix

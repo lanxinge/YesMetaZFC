@@ -97,7 +97,7 @@ theorem ZF.fc_chain_proof_l (Z : M.Models ZF) {ω P Q H T K A : M.Domain}
         M.mem x A ∨ ∃ i q, M.PairMember I x i f ∧ Fc_local_d I ω T K D f i x q :=
       (r x hx).imp_right (fun ⟨i, q, xi, row⟩ => ⟨i, q, xi, fc_local_mono_l I h row⟩)
     exact ⟨D, (proof D).mpr ⟨fun x hx => ((union x).mp hx).elim (bH x) (cH x),
-      ZF.finite_union_l I Z hw fb fc union,
+      by balance [ZF.finite_union_l] ,
       fun x hx => ((union x).mp hx).elim (lift bD rb x) (lift cD rc x)⟩, bD, cD⟩
   have inc := ZF.cc_increasing_of_successor_l I Z hw fn
     (fun i j B C ij bi cj x hx => (step i j B C ij bi cj x).mpr (.inl hx))
@@ -123,7 +123,7 @@ theorem ZF.fc_chain_proof_l (Z : M.Models ZF) {ω P Q H T K A : M.Domain}
       obtain_dep ⟨E, hx⟩ := KP.exists_singleton k x
       have ins y := (hx y).trans (or_iff_right (he y)).symm
       exact (hV x).mpr ⟨E, (proof E).mpr ⟨(fun y hy => ((hx y).mp hy).symm ▸ (hH x).mpr ⟨e, B, eB, xB⟩),
-        ZF.finite_insert_l I Z hw (ZF.finite_empty_l I Z hw he) ins,
+        by balance [ZF.finite_insert_l, ZF.finite_empty_l] ,
         (fun y hy => .inl (((hx y).mp hy).symm ▸ xA))⟩, (hx x).mpr rfl⟩
     · intro i iw ih j ji C jC x xC
       obtain_dep ⟨B, _, iB⟩ := fn.2.2 i iw
@@ -194,7 +194,7 @@ theorem ZF.fc_rows_sound_l (Z : M.Models ZF) {ω T K A E f B : M.Domain}
       have fs' : M.IsSetFunctionFromTo I s n B := ⟨fs.1, fs.2.1, fun u un => by
         obtain_dep ⟨y, yE, uy⟩ := fs.2.2 u un
         obtain_dep ⟨r, rj, yr⟩ := low u y uy
-        exact ⟨y, ih j ji y yE r rj yr, uy⟩⟩
+        exact ⟨y, by balance [ih] , uy⟩⟩
       exact closed x ⟨n, s, t, q, nw, fs', ht, tag, qx⟩
   intro x hx
   obtain_dep ⟨i, iw, xi⟩ := fn.2.2 x hx

@@ -24,7 +24,7 @@ theorem wc_smaps_l (hZF : M.Models ZF) {ω c X R : M.Domain} (hω : M.IsOmega ω
         ⟨fun h => (hs x y).mpr ⟨hf.1.1.output_mem_of_pairMember ha, hf.1.1.output_mem_of_pairMember hb, h⟩,
           fun h => ((hs x y).mp h).2.2⟩
   obtain_dep ⟨j, hj, js⟩ := ZF.exists_inverseBijectionWithPairs hZF I hf
-  refine_pack ⟨B, F, j, d, S, ht, hg, hf, ⟨hd, hs⟩, smap_of_iso_l I hZF hω hm hd hf atom, hj,
+  refine_pack ⟨B, F, j, d, S, ht, hg, hf, ⟨hd, hs⟩, by balance [smap_of_iso_l] , hj,
     fun x y => js y x, smap_of_iso_l I hZF hω hd hm hj ?_⟩
   intro x y a b ha hb
   exact (atom a b x y ((js x a).mp ha) ((js y b).mp hb)).symm

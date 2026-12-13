@@ -144,8 +144,7 @@ theorem bounded_forall_numeral_intro
     FirstOrder.Derives.assumption (by simp [Δ])
   have hMember : Δ ⊢ₘ[T] point ∈ₘ numₘ(bound) := by
     simpa [finiteBound] using hMemberRaw
-  apply C.member_elim bound point
-    (Formula.openBoundTop (σ := signature) SetSort.set body) hMember
+  refine_balance [C.member_elim]
   intro index hIndex
   let equality : SetOpenFormula (SetSort.set :: free) :=
     point ≐ₘ numₘ(index)
@@ -324,8 +323,7 @@ theorem bounded_exists_numeral_neg
     Γ ⊢ₘ[T] ¬ₘ Formula.LevyBound.boundedExists set_levy_bound (numₘ(bound)) body := by
   have hAll := bounded_forall_numeral_intro C bound (.neg body) hBody
   apply FirstOrder.Derives.neg_intro
-  apply bounded_exists_elim (bound := numₘ(bound)) (body := body)
-    (conclusion := Formula.falsum) (FirstOrder.Derives.assumption List.mem_cons_self)
+  refine_balance [bounded_exists_elim, (FirstOrder.Derives.assumption List.mem_cons_self)]
   let Δ : Context signature (SetSort.set :: free) :=
     Formula.openBoundTop (σ := signature) SetSort.set (bounded_exists_body (numₘ(bound)) body) ::
     FreshVariable.extendContext SetSort.set

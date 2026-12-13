@@ -17,22 +17,22 @@ theorem no_closed_term (hFunction : σ.FuncSymbol → False)
   cases term with
   | bvar entry => cases entry
   | fvar entry => cases entry
-  | app symbol _ => exact hFunction symbol
+  | app symbol _ => balance [hFunction]
 
 theorem exists_not_delta0 (ℬ : Formula.LevyBound σ) (hFunction : σ.FuncSymbol → False)
     (sort : σ.SortSymbol) (body : Formula σ [sort] []) :
     ¬ Formula.IsDelta0 ℬ (.existsE sort body) := by
   intro h
   cases h with
-  | bounded_exists bound _ => exact no_closed_term hFunction bound
-  | guarded_exists bound _ _ => exact no_closed_term hFunction bound
+  | bounded_exists bound _ => balance [no_closed_term]
+  | guarded_exists bound _ _ => balance [no_closed_term]
 
 theorem forall_not_delta0 (ℬ : Formula.LevyBound σ) (hFunction : σ.FuncSymbol → False)
     (sort : σ.SortSymbol) (body : Formula σ [sort] []) :
     ¬ Formula.IsDelta0 ℬ (.forallE sort body) := by
   intro h
   cases h with
-  | bounded_forall bound _ => exact no_closed_term hFunction bound
+  | bounded_forall bound _ => balance [no_closed_term]
 
 /-- 无零元关系和函数的签名中，任意闭 Δ₀ 公式或其否定都有普通逻辑推导。 -/
 theorem closed_decided (ℬ : Formula.LevyBound σ) (hFunction : σ.FuncSymbol → False)

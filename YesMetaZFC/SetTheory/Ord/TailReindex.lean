@@ -115,13 +115,13 @@ theorem Ot_reindex_d.limit_l (k : M.Models KP) {I : 𝒞.Interpretation M} {α �
         ∃ v b, M.mem v j ∧ M.PairMember I v b f ∧ M.mem x b := by
       obtain_dep ⟨v,hv,lv⟩ := lim.2.2 l hl
       obtain_dep ⟨b,_,vb⟩ := h.inject.1.2.2 v (sub v hv)
-      exact ⟨v,b,hv,vb,(h.order l v x b lx vb).mp lv⟩
+      exact ⟨v,b,hv,vb,by balance [Iff.mp, h.order]⟩
     rcases oy.compare_eq_l k.1 xy ay with eq | xa | ax
     · exact move hi (eq.symm ▸ ia)
     · exact ⟨i,a,hi,ia,xa⟩
     · have δx : M.mem δ x := ((h.range a).mp ⟨i,ia⟩).2.elim (fun e => e.symm ▸ ax) ((oy.mem xy).transitive a ax δ)
       obtain_dep ⟨l,lx⟩ := (h.range x).mpr ⟨oa.transitive y yα x xy,.inr δx⟩
-      exact move ((h.order l j x y lx jy).mpr xy) lx
+      balance [move, Iff.mpr, h.order]
   exact ⟨⟨oy,⟨a,ay⟩,fun x hx => (above x hx).elim fun l ⟨b,hl,lb,xb⟩ => ⟨b,(h.order l j b y lb jy).mp hl,xb⟩⟩,above⟩
 
 end YesMetaZFC.SetTheory

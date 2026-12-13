@@ -44,7 +44,7 @@ theorem rq_bounded_complement_l {ω P Q F T U W τ κ : M.Domain}
   intro e gb ei ef ec μκ vp wp wsize
   obtain_dep ⟨U',pool',_,all⟩ := rq_forcing_complements_l CM O gen gb ei ef ec hw oκ wκ μκ vp wp wsize seq index small pool
     chart budget pair' words'
-  exact ⟨U',pool',all pair words tree nodes truth⟩
+  exact ⟨U',pool',by balance [all]⟩
 
 /-- 若一个地面测度表示的正投影等于实际实数量词，扩张中它仍等于该量词。
     两份地面秩和共同的名字预算允许见证实数在扩张中新出现。 -/

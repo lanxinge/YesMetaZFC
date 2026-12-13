@@ -100,7 +100,7 @@ theorem separation_exists_of_open_axiom
         predicate.body := by
     change (predicate.body.weakenFree SetSort.set).substituteMapped _ _ = _
     rw [Formula.substituteMapped_weakenFree_tail]
-    exact Formula.substituteMapped_id predicate.body
+    balance [Formula.substituteMapped_id]
   simpa only [subst_free, Formula.instantiateTop_abstractFreeTop,
     Formula.substituteFree_instantiateTop, hBodyEq,
     separation_open_axiom, separation_exists, weakenFree,

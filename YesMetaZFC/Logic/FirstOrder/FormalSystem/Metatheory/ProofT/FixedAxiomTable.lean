@@ -178,8 +178,7 @@ theorem condition_neg
         Γ ⊢ₘ[T] ¬ₘ
           (((certificate ≐ₘ numₘ(row.1)) ∧ₘ
             (formula ≐ₘ row_term row.2)))) :
-    Γ ⊢ₘ[T] ¬ₘ A.condition formula certificate := by
-  exact condition_rows_neg hReject
+    Γ ⊢ₘ[T] ¬ₘ A.condition formula certificate := by balance [condition_rows_neg]
 
 /-! ## 模板化证明图 -/
 

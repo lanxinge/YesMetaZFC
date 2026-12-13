@@ -69,7 +69,7 @@ theorem Dj_hull_map_d.gap_l {D : M.Domain} (wk : M.mem ω κ) (no : ¬ Im_measur
       obtain_dep ⟨b, ba, X, lx, T, step, rt⟩ := (ja_value_equation_l K ly R).mp ry
       exact sub R (Classical.byContradiction fun miss =>
         fail ⟨b, oa.mem ba, X, T, R, lx, step, rt, rel, miss⟩))
-    exact total.inner_l Z hw wk
+    balance [total.inner_l]
   obtain_dep ⟨b, ob, m⟩ := missing
   obtain_dep ⟨a, X, Y, R, oa, lx, step, low, ry, rel, rb⟩ := dj_first_gap_l Z ob m
   exact ⟨a, X, Y, R, oa, lx, step, low, ry, rel, rb,

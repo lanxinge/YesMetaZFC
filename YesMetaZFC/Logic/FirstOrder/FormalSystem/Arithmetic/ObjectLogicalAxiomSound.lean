@@ -33,8 +33,8 @@ private theorem abstract_query {free : SetContext} (input : SetOpenFormula (SetS
 private theorem instantiate_query {free : SetContext} (input : SetFormula [SetSort.set] free)
     (point : SetOpenTerm free) (output : Nat)
     (h : queryChecked true (nodeValue 3 [2, 0, treeValue (SyntaxEncode.term point), treeValue (SyntaxEncode.formula input), output]) = true) :
-    treeValue (SyntaxEncode.formula (input.instantiateTop point)) = output :=
-  (ObjectSyntaxTransform.checked_instantiateTop input point output).mp h
+    treeValue (SyntaxEncode.formula (input.instantiateTop point)) = output := by
+  balance [Iff.mp, ObjectSyntaxTransform.checked_instantiateTop]
 
 attribute [local simp] LogicalAxiomEncode.encode SyntaxEncode.formula Formula.forallFreeTop
   Formula.existsFreeTop SyntaxCodeRenaming.vacuous_body head node imp neg conj disj iffE allE exE eqE

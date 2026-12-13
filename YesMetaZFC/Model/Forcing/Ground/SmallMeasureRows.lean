@@ -109,7 +109,7 @@ theorem sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : 
       refine Or.inr ((basis Y).mpr ⟨fun x hx => ((comp x).mp hx).1,C,hC,?_⟩)
       intro y hy
       obtain ⟨a,ha,rfl⟩ := (ef C y).mp hy
-      refine (comp _).mpr ⟨(image_member_l e ei ef).mpr (ultra.1.1 C hC a ha),fun ax => ?_⟩
+      refine (comp _).mpr ⟨by balance [Iff.mpr, image_member_l, ultra.1.1] ,fun ax => ?_⟩
       obtain_dep ⟨p,hp,pHit⟩ := (trace a).mp ax
       have pB := (gen.proper p hp).1
       obtain_dep ⟨A,_,pA⟩ := hF.2.2 p pB
@@ -208,7 +208,7 @@ private theorem sm_row_graph_l (hZF : M.Models ZF) {t p l D : M.Domain}
         · exact top)
   have entry i hi A hA row : Rd_entry_d i A H :=
     (graph i A).mpr ⟨hi,(read i A).mpr (Or.inl ⟨hA,row⟩)⟩
-  exact ⟨H,fn0_of_function_l (ZF.modelsKP hZF) hH,entry⟩
+  exact ⟨H,by balance [fn0_of_function_l] ,entry⟩
 
 private theorem sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb : G b)
     {e : M.Domain → (E).Domain} (ei : Function.Injective e)
@@ -321,7 +321,7 @@ theorem sm_complete_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
     refine ⟨D',(basis D').mpr ⟨fun x hx => ((read x).mp hx).1,C,hC,?_⟩,read⟩
     intro x hx
     obtain ⟨a,ha,rfl⟩ := (ef C x).mp hx
-    refine (read _).mpr ⟨(image_member_l e ei ef).mpr (ultra.1.1 C hC a ha),?_⟩
+    refine (read _).mpr ⟨by balance [Iff.mpr, image_member_l, ultra.1.1] ,?_⟩
     intro i hi X hX ix
     obtain ⟨i₀,hi₀,rfl⟩ := (ef l i).mp hi
     exact law a ha i₀ hi₀ (by simp) X hX ix
@@ -329,7 +329,7 @@ theorem sm_complete_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G)
     constructor
     · intro hA
       obtain_dep ⟨sub,C,hC,ca⟩ := (basis _).mp hA
-      exact ultra.1.2.2.1 C A hC ((image_subset_iff_l e ei ef).mp ca) ((image_subset_iff_l e ei ef).mp sub)
+      balance [ultra.1.2.2.1, Iff.mp, image_subset_iff_l]
     · intro hA
       exact (basis _).mpr ⟨(image_subset_iff_l e ei ef).mpr (ultra.1.1 A hA),A,hA,fun _ h => h⟩
 

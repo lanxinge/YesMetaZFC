@@ -21,7 +21,7 @@ theorem image_finite_set_iff_l (Z : M.Models ZF) (W : N.Models ZF) (e : M.Domain
   let I := kp_pair_l k
   let J := kp_pair_l l
   have mem {a b : M.Domain} := image_member_l e ei full (a := a) (b := b)
-  refine ⟨fun ⟨n, hn, f, hf⟩ => ⟨e n, mem.mpr hn, e f, KP.kp_injection_image_l k l e ei full hf⟩, ?_⟩
+  refine ⟨fun ⟨n, hn, f, hf⟩ => ⟨e n, mem.mpr hn, e f, by balance [KP.kp_injection_image_l]⟩, ?_⟩
   rintro ⟨n, hn, h⟩
   obtain_dep ⟨m, g, hm, _, bij⟩ := ZF.small_enumeration_l J W (ZF.omega_cardinal_l J W hw') hn h
   obtain_dep ⟨a, f, ha, fn, rfl, rfl⟩ := image_finite_function_pull_l Z W e ei full hw hw' hm bij.1.1

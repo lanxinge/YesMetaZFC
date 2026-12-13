@@ -171,7 +171,7 @@ theorem nm_support_decide_l {ω κ ℓ U S G X t u L : M.Domain}
       intro i hi j hj ij a b ia jb
       obtain_dep ⟨_,c,ic,ca⟩ := (graph i a).mp ia
       obtain_dep ⟨_,d,jd,db⟩ := (graph j b).mp jb
-      exact ip c d a b (inc.2 i hi j hj ij c d ic jd) ((cut.2 c a).mp ca).2 ((cut.2 d b).mp db).2
+      balance [ip c, inc.2, And.right, Iff.mp, cut.2]
     have eq i a b (ia : Rd_entry_d i a e) : Rd_entry_d i b z ↔ Rd_entry_d a b q := by
       refine (graph i b).trans ⟨?_,fun h => ⟨eb.1.1.input_mem_of_pairMember ia,a,ia,h⟩⟩
       rintro ⟨_,a',ia',ab⟩
@@ -179,7 +179,7 @@ theorem nm_support_decide_l {ω κ ℓ U S G X t u L : M.Domain}
     have zS := (space z).mpr ⟨n,hn,fz.mono_target_l I (measure.ultra.1.1 H hH)⟩
     refine ⟨z,fn0_of_function_l kp fz,hz,fun x y ex ey => (color z).trans ?_⟩
     have on d f w (hd : d = t ∨ d = u) (dw : KPair_d M d f w) i a (ia : Rd_entry_d i a w) b :
-        Rd_entry_d a b p ↔ Rd_entry_d a b q := ⟨fun h => (cut.2 a b).mpr ⟨both d f w hd dw i a ia,h⟩,
+        Rd_entry_d a b p ↔ Rd_entry_d a b q := ⟨fun h => (cut.2 a b).mpr ⟨by balance [both] ,h⟩,
           fun h => ((cut.2 a b).mp h).2⟩
     exact (and_iff_right zS).trans (nm_color_read_l Z space funs ht hu eb.2
       (fn0_of_function_l kp (fq.mono_target_l I (measure.ultra.1.1 H hH))) eq both
@@ -189,7 +189,7 @@ theorem nm_support_decide_l {ω κ ℓ U S G X t u L : M.Domain}
   rcases hom with pos | neg
   · refine Or.inl ⟨f,s,g,v,ts,uv,fun p pl cp dp x y ex ey => ?_⟩
     obtain_dep ⟨z,fz,iz,read⟩ := probe hH pl cp dp
-    exact (read x y ex ey).mp (pos z fz iz)
+    balance [Iff.mp, read, pos]
   · refine Or.inr (fun p pl cp dp x y ex ey xy => ?_)
     obtain_dep ⟨z,fz,iz,read⟩ := probe hH pl cp dp
     balance [neg, ((read x y ex ey).mpr xy)]
@@ -208,7 +208,7 @@ theorem nm_term_scopes_l {ω ℓ G : M.Domain} (hw : M.IsOmega ω) {k : Nat} (t 
     obtain_dep ⟨f,s,_,ts,_⟩ := term 0
     obtain_dep ⟨C,fc,cℓ,cr⟩ := nm_term_support_l Z hw (term 0) ts
     obtain_dep ⟨A,hA⟩ := KP.exists_unionOfTwo (ZF.modelsKP Z) B C
-    refine ⟨A,ZF.finite_union_l I Z hw fb fc hA,fun a ha => ((hA a).mp ha).elim (bℓ a) (cℓ a),?_⟩
+    refine ⟨A,by balance [ZF.finite_union_l] ,fun a ha => ((hA a).mp ha).elim (bℓ a) (cℓ a),?_⟩
     refine Fin.cases ?_ (fun i g v tv j a ja => (hA a).mpr (Or.inl (br i g v tv j a ja)))
     intro g v tv j a ja
     exact (hA a).mpr (Or.inr ((cr a).mpr ⟨j,(kpair_injective_l M tv ts).2 ▸ ja⟩))

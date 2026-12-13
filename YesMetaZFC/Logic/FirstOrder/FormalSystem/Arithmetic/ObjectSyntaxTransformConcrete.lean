@@ -86,15 +86,15 @@ theorem positive_of_run {T : SetTheory} (C : CertificateCore T) (S : FiniteSeque
     (hPower : ∀ {φ}, power_set_operator_theory φ → T φ)
     (hInfinity : ∀ {φ}, infinity_theory φ → T φ) (mode depth parameter input output : Nat)
     (h : (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) = some output) :
-    Derives T [] (condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) :=
-  positive C S hPower hInfinity _ _ _ _ _ ((checked_iff _ _ _ _ _).mpr h)
+    Derives T [] (condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) := by
+  balance [positive, Iff.mpr, checked_iff]
 
 /-- 失败输入或错误输出均生成同一对象公式的否定。 -/
 theorem negative_of_run_ne {T : SetTheory} (C : CertificateCore T) (A : ArithmeticSupport T)
     (mode depth parameter input output : Nat)
     (h : (decodeTree input).bind (SyntaxTransform.formula mode depth parameter) ≠ some output) :
-    Derives T [] (¬ₘ condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) :=
-  negative C A _ _ _ _ _ ((checked_false_iff _ _ _ _ _).mpr h)
+    Derives T [] (¬ₘ condition (numₘ(mode)) (numₘ(depth)) (numₘ(parameter)) (numₘ(input)) (numₘ(output) : Code)) := by
+  balance [negative, Iff.mpr, checked_false_iff]
 
 /-- 一元查询封装可直接用于有限局部模式。它只表示语法变换，不冒充整棵证明树测试。 -/
 noncomputable def localTest {T : SetTheory} (C : CertificateCore T) (S : FiniteSequenceGraphSupport T)

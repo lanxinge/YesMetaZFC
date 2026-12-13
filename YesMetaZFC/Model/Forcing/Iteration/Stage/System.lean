@@ -67,7 +67,7 @@ theorem row_system_extend_l (hKP : M.Models KP) {δ μ F H e D V}
   have noH p (hp : Entry_d M δ p H) : False := KP.mem_irrefl_d hKP δ (idxR δ p hp)
   have stage i p s (hip : Entry_d M i p F') (his : Entry_d M i s H') : Row_stage_d M i p s e := by
     rcases (hF i p).mp hip with hip | ⟨rfl, rfl⟩ <;> rcases (hH _ s).mp his with his | ⟨hi, hs⟩
-    · exact h.stages i p s hip his
+    · balance [h.stages]
     · subst i
       exact False.elim (noF p hip)
     · exact False.elim (noH s his)
@@ -80,7 +80,7 @@ theorem row_system_extend_l (hKP : M.Models KP) {δ μ F H e D V}
     rcases (hF i P).mp hi with hi | ⟨_, he⟩
     · balance [hs i]
     · subst P
-      exact hd p hp
+      balance [hd]
   refine_pack ⟨F', H', ⟨hFs, hHs, h.empty, stage, ?_⟩, hF, hH, supp⟩
   intro i j p s q t hip his hjq hjt hij
   classical
@@ -96,7 +96,7 @@ theorem row_system_extend_l (hKP : M.Models KP) {δ μ F H e D V}
       obtain ⟨_, rfl⟩ := hs
       subst q
       obtain ⟨_, rfl⟩ := ht
-      exact row_link_id_l hKP.1 (KP.exists_pair hKP) hD.order hD.rows
+      balance [row_link_id_l, hKP.1, hD.order, hD.rows]
   · have hip := ((hF i p).mp hip).resolve_right (fun hh => hi hh.1)
     have his := ((hH i s).mp his).resolve_right (fun hh => hi hh.1)
     by_cases hj : j = δ

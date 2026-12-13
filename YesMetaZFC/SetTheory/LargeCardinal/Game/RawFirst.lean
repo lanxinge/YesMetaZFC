@@ -111,7 +111,7 @@ theorem Tg_raw_request_d.first_l
     (lf : M.IsSetFunction I Λ)
     (levels : ∀ i L, Rd_entry_d i L Λ ↔ ∃ p κ F, Rd_entry_d i p E ∧ It_payload_d p κ L F)
     (ne : v 23 ≠ v 1) :
-    let right := tree.diagram.elementary o n q c₀ Xᵣ Rᵣ c N R request.origin qr qn root.model mn
+    let right := by balance [tree.diagram.elementary, request.origin, root.model]
     let ground := (root.map_l hZF tree.omega mn right).native_l I hZF tree.omega
     let hN := ZF.modelsKP (ZFC.models_zf_l ground)
     let Nn := smdl_structure_l I (R := R) mn.2.1

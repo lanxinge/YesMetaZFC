@@ -32,8 +32,7 @@ theorem successor_m (m n p : num_l ℳ) (hp : graph_l m n p) : ∃ a b, graph_l 
   · obtain rfl := (of_lt_m h).mp hp
     by_cases h₁ : lt_l (succ_l m) n
     · refine ⟨succ_l m, n, ?_⟩
-      apply (of_lt_m h₁).mpr
-      exact Q.add_succ_m hQ _ _
+      balance [Iff.mpr, of_lt_m, Q.add_succ_m]
     · have h₂ : succ_l m = n := le_antisymm_m (ISigma1.qf_m hD) h (le_of_not_lt_m hD h₁)
       refine ⟨n, zero_l ℳ, ?_⟩
       rw [of_not_lt_m (not_lt_of_le_m (ISigma1.qf_m hD) (zero_le_m (ISigma1.qf_m hD) n)), Q.add_zero_m hQ]
@@ -43,12 +42,12 @@ theorem successor_m (m n p : num_l ℳ) (hp : graph_l m n p) : ∃ a b, graph_l 
     · refine ⟨m, succ_l n, ?_⟩
       apply (of_not_lt_m (not_lt_of_le_m (ISigma1.qf_m hD) h₁)).mpr
       exact Q.add_succ_m hQ _ _
-    · have h₂ : n = m := le_antisymm_m (ISigma1.qf_m hD) (le_of_not_lt_m hD h) (le_of_not_lt_m hD h₁)
+    · have h₂ : n = m := by balance [le_antisymm_m, ISigma1.qf_m, le_of_not_lt_m]
       subst n
       refine ⟨zero_l ℳ, succ_l m, ?_⟩
       have h₃ := (lt_succ_m (ISigma1.qf_m hD)).mpr (zero_le_m (ISigma1.qf_m hD) m)
       rw [of_lt_m h₃, Q.add_zero_m hQ]
-      exact square_succ_m (ISigma1.qf_m hD) m
+      balance [square_succ_m, ISigma1.qf_m]
 
 theorem surjective_m (z : num_l ℳ) : ∃ m n, graph_l m n z := by
   let s : OpenTerm signature_m [.num] .num := .fvar .here
@@ -104,8 +103,7 @@ theorem interval_m {m n p k : num_l ℳ} (hp : graph_l m n p) (hk : max_l m n k)
     obtain rfl := (of_not_lt_m h).mp hp
     refine ⟨⟨add_l m n, (add_assoc_m (ISigma1.qf_m hD) (mul_l m m) m n).symm⟩, ?_⟩
     rw [square_succ_m (ISigma1.qf_m hD)]
-    exact (lt_succ_m (ISigma1.qf_m hD)).mpr
-      (add_le_add_left_m (ISigma1.qf_m hD) (add_l (mul_l m m) m) (le_of_not_lt_m hD h))
+    balance [Iff.mpr, lt_succ_m, ISigma1.qf_m, add_le_add_left_m, mul_l, le_of_not_lt_m]
 
 theorem max_eq_m {m n a b p k l : num_l ℳ} (hp : graph_l m n p) (hq : graph_l a b p)
     (hk : max_l m n k) (hl : max_l a b l) : k = l := by

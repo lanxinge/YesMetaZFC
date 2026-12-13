@@ -67,7 +67,7 @@ theorem kh_program_table_l {ω χ U X R J L n F b : M.Domain} (hw : M.IsOmega ω
   have cU := ZFC.h_small_closed_l I CM hw reg wχ layer
     (fun B BC => ZF.h_subsets_l I Z lim layer eU B (subset B BC)) nχ count
   have nU := ZF.h_ordinal_l I Z lim layer nχ
-  exact_pack ⟨E,C,H,eU,cU,kq_function_hmem_l Z hw lim wχ layer nU cU fn,space,cert⟩
+  exact_pack ⟨E,C,H,eU,cU,by balance [kq_function_hmem_l Z] ,space,cert⟩
 
 /-- 对同一内部程序和完整赋值，有界真值证书可在同一个 Hχ 中取得，
     并且它精确读回原满足关系。 -/
@@ -101,7 +101,7 @@ theorem kh_program_small_l {ω χ U X R J L n F r f E₀ : M.Domain} (hw : M.IsO
     have same : Senv_agree_d I b f s := fun i x hi =>
       ⟨fun h => (agree i hi x (ff.output_mem_of_pairMember h)).mp h,
         fun h => (agree i hi x (fs.output_mem_of_pairMember h)).mpr h⟩
-    exact (compare pr.1 (pr.read_l Z hw).2 space sE same).mpr ((run.truth_l Z hw pr space hr).mp at₀)
+    balance [Iff.mpr, compare, pr.1, (pr.read_l Z hw).2, ((run.truth_l Z hw pr space hr).mp at₀)]
 
 /-- 在同一个遗传片段中解释完整查询。证书的所有存在量词确实落在这个片段内。 -/
 theorem kh_program_hc_l {ω χ U c Q E₀ : M.Domain} (hw : M.IsOmega ω)

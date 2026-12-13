@@ -65,7 +65,7 @@ theorem co_constructible_omega_image_l (kp : M.Models KP) (kn : N.Models KP)
     obtain ⟨a,ha,rfl⟩ := (ef κ α).mp hα
     obtain_dep ⟨f,⟨β,Y,⟨ob,layer⟩,fY⟩,inj⟩ := (h.2 a (h.1.mem ha)).mp ha
     exact ⟨e f,⟨e β,e Y,⟨image_ordinal_l e ei ef kp.1 (fun _ => KP.mem_minimal_exists_d kn) ob,
-      ja_value_image_l e ei ef layer⟩,(image_member_l e ei ef).mpr fY⟩,image_injection_l e ei ef inj⟩
+      by balance [ja_value_image_l]⟩,(image_member_l e ei ef).mpr fY⟩,image_injection_l e ei ef inj⟩
   · rintro ⟨f,_,inj⟩
     exact (height.2 α oα).mpr ⟨f,inj⟩
 
@@ -91,7 +91,7 @@ theorem co_parameter_witness_image_l (kp : M.Models KP) (kn : N.Models KP)
   have seed' := (co_parameter_seed0_sat_l kn.1 (image_env_l e ρ) ..).mp
     ((delta0_image_l e ei ef (co_parameter_seed0_delta_l ..) ρ (φ := φ)).mp
       ((co_parameter_seed0_sat_l kp.1 ρ ..).mpr seed))
-  exact ⟨subset ak,subset xw,e S,seed',co_constructible_omega_image_l kp kn e ei ef ord height⟩
+  exact ⟨subset ak,subset xw,e S,seed',by balance [co_constructible_omega_image_l]⟩
 
 variable (Z : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)

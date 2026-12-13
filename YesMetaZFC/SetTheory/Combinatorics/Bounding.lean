@@ -147,7 +147,7 @@ theorem ev_b_regular_l (Z : M.Models ZFC) {ω N κ} (hω : M.IsOmega ω)
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
   have hlim := ZF.infiniteCardinal_isLimitOrdinal z I hω (ZF.omega_cardinal_l I z hω)
-    ⟨hκ, ZF.exists_inclusionInjection z I (hκ.1.transitive ω (ev_b_gt_omega_l I z hω hN hκ.1 hb))⟩
+    ⟨hκ, by balance [ZF.exists_inclusionInjection, hκ.1.transitive, ev_b_gt_omega_l, hκ.1]⟩
   refine ⟨hκ, hlim.hasCofinalOrdinalSequence_self z I, fun a ⟨L, hL⟩ => ?_⟩
   have seq := hL.isIncreasing.1.1
   rcases KP.ordinal_trichotomy_l K hκ.1 seq.1 with h | h | ha

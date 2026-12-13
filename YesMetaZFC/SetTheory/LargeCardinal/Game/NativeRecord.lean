@@ -123,7 +123,7 @@ theorem Tg_record_d.map_l
     exact_pack ⟨w', η', C', (ρ.bound 5).val.val, s.val, hw', hη, hC, hd ▸ images 5, hrs,
       ⟨context, Or.inl ⟨_, saved, values, ew, ek, rfl⟩⟩,
       ek ▸ lt, low, fs.transitive (ρ.bound 5).val (ρ.bound 5).property b low,
-      regular (ρ.bound 5).val rt⟩
+      by balance [regular]⟩
   · obtain_dep ⟨s, ρ, hrs, images, saved, values, valid⟩ := map.record_image_l I hZF hΩ mx my hY.1
       D hC fs.transitive nd tg_saved_record0_m tg_saved_record0_closed_l record tuple
     have ew := map.1.1.1.2 w (ρ.bound 0).val.val w' (hw ▸ images 0) hw'
@@ -133,6 +133,6 @@ theorem Tg_record_d.map_l
     exact_pack ⟨w', η', C', (ρ.bound 20).val.val, s.val, hw', hη, hC, hd ▸ images 20, hrs,
       ⟨context, Or.inr ⟨_, saved, values, ew, ek, rfl⟩⟩,
       ek ▸ lt, low, fs.transitive (ρ.bound 20).val (ρ.bound 20).property b low,
-      regular (ρ.bound 20).val rt⟩
+      by balance [regular]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

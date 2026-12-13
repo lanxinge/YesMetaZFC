@@ -32,7 +32,7 @@ theorem co_prepared_contains_binary_l {ω Ω Λ m B₀ K₀ z p b : M.Domain}
   have read x : M.mem x A ↔ M.mem x B₀ ∧ x = b := by
     exact (cut x).trans (and_congr_right fun _ => by
       apply (UnarySchema.read_open _ _ ρ x).trans
-      exact Formula.satisfies_extensionalEq_iff_eq Z.1 (ρ.push x) .newest (.bound 1))
+      balance [Formula.satisfies_extensionalEq_iff_eq Z.1])
   have bA := (read b).mpr ⟨bb,rfl⟩
   obtain_dep ⟨q,s,x,v,Q,code,lt⟩ := co_pmax_prepare_lr_l CM hw wf hΩ hΛ wΛ cof Λm meas
     baire tc la (fun x hx => ((read x).mp hx).1) zero P
@@ -146,7 +146,7 @@ theorem cl_nonincreasing_lower_bound_lr_l {ω Ω Λ m B₀ K₀ z E : M.Domain}
       | h k ih =>
         by_cases h : ∃ s, M.mem s k ∧ Rd_entry_d s q E
         · obtain_dep ⟨s,sk,sq⟩ := h
-          exact ih s sk sq
+          balance [ih]
         · exact ⟨k,kq,fun s sk sq => h ⟨s,sk,sq⟩⟩
     obtain_dep ⟨t,tq,min⟩ := first j jq
     have tw := (dom t).mpr ⟨q,tq⟩

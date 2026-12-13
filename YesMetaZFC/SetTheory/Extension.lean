@@ -30,7 +30,7 @@ theorem refl (theory : Theory) : Extends.{u} theory theory :=
 theorem trans {strong middle weak : Theory} (hStrong : Extends.{u} strong middle) (hMiddle : Extends.{u} middle weak) :
     Extends.{u} strong weak := by
   intro sentence hSentence ℳ hModels
-  apply hMiddle sentence hSentence ℳ
+  refine_balance [hMiddle sentence]
   exact ⟨hModels.1, fun sentence hSentence => hStrong sentence hSentence ℳ hModels⟩
 end Extends
 /--

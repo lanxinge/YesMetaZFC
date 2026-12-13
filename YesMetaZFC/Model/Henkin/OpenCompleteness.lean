@@ -17,7 +17,7 @@ theorem derives_open_m {T : Theory σ} (schedule : Completeness.Henkin.Schedule 
   have hClosed : Derives T [] (Metatheory.Formula.forall_close φ) := by
     apply Completeness.strong_completeness schedule
     intro ℳ hℳ
-    exact (ModelClosure.forall_close_iff φ).mpr (h ℳ hℳ)
+    balance [Iff.mpr, ModelClosure.forall_close_iff, h]
   apply Metatheory.Derives.forall_close_open φ
   simpa [Formula.fromSentence, Renaming.emptyFree] using hClosed
 

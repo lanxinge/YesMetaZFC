@@ -58,7 +58,7 @@ theorem rt_oc_order_l (R A a : (N).Domain) :
     · intro hpq
       have pq := rd_entry_transitive_l hZ R.property hpq
       obtain_dep ⟨hp, hq, lt⟩ := (h ⟨p, pq.1⟩ ⟨q, pq.2⟩).mp ((entry ..).mpr hpq)
-      exact ⟨hp, hq, (rt_oc_less_l hE hP hZ nz pair ..).mp lt⟩
+      exact ⟨hp, hq, by balance [Iff.mp, rt_oc_less_l]⟩
     · rintro ⟨hp, hq, lt⟩
       exact (entry ..).mp ((h ⟨p, hZ A.val A.property p hp⟩ ⟨q, hZ A.val A.property q hq⟩).mpr
         ⟨hp, hq, (rt_oc_less_l hE hP hZ nz pair ..).mpr lt⟩)
@@ -119,10 +119,10 @@ theorem rt_oc_at_down_l (a p c : (N).Domain) (h : Oc_at_d I a.val p.val c.val) :
   let D' : (N).Domain := ⟨D, hD⟩
   let F' : (N).Domain := ⟨F, hF⟩
   exact_pack ⟨rt_ordinal_l T nz a ha, X', R',
-    (rt_oc_order_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P R' X' a).mpr hr, hp,
-    D', F', (rt_predecessor_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P D' R' X' p).mpr pred,
-    (rt_order_collapse_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P F' R' X' D').mpr collapse,
-    (rt_range_l T nz hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) P c F').mpr range⟩
+    by balance [Iff.mpr, rt_oc_order_l, hZF.1, ZF.modelsKP] , hp,
+    D', F', by balance [Iff.mpr, rt_predecessor_l, hZF.1, ZF.modelsKP] ,
+    by balance [Iff.mpr, rt_order_collapse_l, hZF.1, ZF.modelsKP] ,
+    by balance [Iff.mpr, rt_range_l, hZF.1, ZF.modelsKP]⟩
 
 /-- 输入与输出已在极限秩层中时，典范序数配对的内外计算完全相同。 -/
 theorem rt_oc_pair_l (a b c : (N).Domain) : Oc_pair_d J a b c ↔ Oc_pair_d I a.val b.val c.val := by
@@ -154,9 +154,9 @@ theorem rt_oc_pair_l (a b c : (N).Domain) : Oc_pair_d J a b c ↔ Oc_pair_d I a.
     have hpZ := T X (ZF.v_product_mem_l I hZF hV hδ htZ htZ hx) p hp
     let t' : (N).Domain := ⟨t, htZ⟩
     let p' : (N).Domain := ⟨p, hpZ⟩
-    exact ⟨t', p', (rt_kpair_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) T nz P p' a b).mpr code,
+    exact ⟨t', p', by balance [Iff.mpr, rt_kpair_l, hZF.1, ZF.modelsKP] ,
       rt_oc_at_down_l hZF hδ hV nz t' p' c
-        ⟨hδ.1.mem ht, X, R, hr, hp, oc_at_value_l I hZF (hδ.1.mem ht) hr hp hc⟩⟩
+        ⟨hδ.1.mem ht, X, R, hr, hp, by balance [oc_at_value_l, hδ.1.mem]⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -207,10 +207,10 @@ theorem rt_oc_step_l (F H c : (N).Domain) :
     ⟨fun h x hx => h ⟨x, T c.val c.property x hx⟩ hx, fun h x => h x.val⟩)
   constructor
   · rintro ⟨b, a, hr, hp⟩
-    exact ⟨b.val, a.val, (read ..).mp hr, (rt_oc_pair_l hZF hδ hV nz ..).mp hp⟩
+    exact ⟨b.val, a.val, (read ..).mp hr, by balance [Iff.mp, rt_oc_pair_l]⟩
   · rintro ⟨b, a, hr, hp⟩
     exact ⟨⟨b, (own hr).1⟩, ⟨a, (own hr).2⟩,
-      (read ..).mpr hr, (rt_oc_pair_l hZF hδ hV nz ..).mpr hp⟩
+      (read ..).mpr hr, by balance [Iff.mpr, rt_oc_pair_l]⟩
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -241,11 +241,11 @@ theorem rt_oc_recursion_l (F H n : (N).Domain) :
   · intro h i hi y hiy
     have iy := rd_entry_transitive_l T H.property hiy
     obtain_dep ⟨K, hk, hs⟩ := h ⟨i, iy.1⟩ hi ⟨y, iy.2⟩ ((ent ..).mpr hiy)
-    exact ⟨K.val, (cut ..).mp hk, (rt_oc_step_l hZF hδ hV nz ..).mp hs⟩
+    exact ⟨K.val, (cut ..).mp hk, by balance [Iff.mp, rt_oc_step_l]⟩
   · intro h i hi y hiy
     obtain_dep ⟨K, hk, hs⟩ := h i.val hi y.val ((ent ..).mp hiy)
     let K' : (N).Domain := ⟨K, ZF.v_restriction_mem_l I hZF hV H.property hk⟩
-    exact ⟨K', (cut ..).mpr hk, (rt_oc_step_l hZF hδ hV nz ..).mpr hs⟩
+    exact ⟨K', (cut ..).mpr hk, by balance [Iff.mpr, rt_oc_step_l]⟩
 
 theorem rt_oc_fold_up_l (F n c : (N).Domain) (h : Oc_fold_d J F n c) :
     Oc_fold_d I F.val n.val c.val := by
@@ -263,7 +263,7 @@ theorem rt_oc_fold_down_l (ω F n c : (N).Domain) (hω : M.IsOmega ω.val)
     have hia : M.PairMember I i a H := ⟨p, code, hp⟩
     have hi := (hh.1.2.2 i).mpr ⟨a, hia⟩
     have sub := hh.1.1.transitive i hi
-    exact ⟨i, hω.transitive (ZF.modelsKP hZF) n.val hn i hi, a,
+    exact ⟨i, by balance [hω.transitive, ZF.modelsKP] , a,
       oc_fold_natural_l I hZF hω i (hω.transitive (ZF.modelsKP hZF) n.val hn i hi) F.val a
         (hf.mono_l I sub) (fun j hj => hv j (sub j hj)) (hh.recursionValue_of_pairMember hi hia), code⟩)
   let H' : (N).Domain := ⟨H, hHZ⟩
@@ -276,15 +276,15 @@ theorem rt_oc_seq_l (ω F c : (N).Domain) (hω : M.IsOmega ω.val)
     Oc_seq_d J ω F c ↔ Oc_seq_d I ω.val F.val c.val := by
   constructor
   · rintro ⟨n, b, hn, hf, hb, hc⟩
-    exact_pack ⟨n.val, b.val, hn, (rt_ordinal_sequence_l (ZF.modelsKP hZF) T nz P ..).mp hf,
-      rt_oc_fold_up_l hZF hδ hV nz F n b hb, (rt_oc_pair_l hZF hδ hV nz ..).mp hc⟩
+    exact_pack ⟨n.val, b.val, hn, by balance [Iff.mp, rt_ordinal_sequence_l, ZF.modelsKP] ,
+      by balance [rt_oc_fold_up_l] , by balance [Iff.mp, rt_oc_pair_l]⟩
   · rintro ⟨n, b, hn, hf, hb, hc⟩
     have pre := oc_seq_prefix_l I hf
     have nb := oc_fold_natural_l I hZF hω n hn F.val b pre (fun i _ => hv i) hb
     let n' : (N).Domain := ⟨n, T ω.val ω.property n hn⟩
     let b' : (N).Domain := ⟨b, T ω.val ω.property b nb⟩
-    exact_pack ⟨n', b', hn, (rt_ordinal_sequence_l (ZF.modelsKP hZF) T nz P F n').mpr hf,
+    exact_pack ⟨n', b', hn, by balance [Iff.mpr, rt_ordinal_sequence_l, ZF.modelsKP] ,
       rt_oc_fold_down_l hZF hδ hV nz ω F n' b' hω hn pre (fun i _ => hv i) hb,
-      (rt_oc_pair_l hZF hδ hV nz n' b' c).mpr hc⟩
+      by balance [Iff.mpr, rt_oc_pair_l]⟩
 
 end YesMetaZFC.SetTheory.Internal

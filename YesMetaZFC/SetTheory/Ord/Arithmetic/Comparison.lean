@@ -246,7 +246,7 @@ theorem ordinalAddition_mem_iff
               rcases ordinalAddition_existsUnique hZF
                   𝕀 left hPredecessorOrdinal with
                 ⟨_, _, hUnique⟩
-              have hMemberEq : member = previousSum := (hUnique member hIndexValue).trans (hUnique previousSum hPreviousSum).symm
+              have hMemberEq : member = previousSum := by balance [Eq.trans, hUnique, (hUnique previousSum hPreviousSum).symm]
               subst member
               exact (hCurrentSuccessor previousSum).mpr (Or.inr fun _ => Iff.rfl)
       · rcases (ordinalAddition_limit_iff
@@ -264,8 +264,7 @@ theorem ordinalAddition_mem_iff
           · exact Or.inl hMemberLeft
           · exact Or.inr
               ⟨earlier,
-                hLimit.1.transitive index hIndex
-                  earlier hEarlierIndex,
+                by balance [hLimit.1.transitive] ,
                 hEarlierValue⟩
         · intro hMember
           rcases hMember with
@@ -375,13 +374,8 @@ theorem ordinalAddition_value_not_mem_left_member
   have hValueOrdinal :=
     ordinalAddition_isOrdinal hZF 𝕀
       hLeft hIndex hValue
-  have hMemberValue :=
-    ordinalAddition_left_member_mem_value
-      hZF 𝕀 hLeft hIndex hMember hValue
-  have hSelf :=
-    hValueOrdinal.transitive
-      member hMemberValue value hValueMember
-  balance [hValueOrdinal.wellOrder.linear.irrefl]
+  balance [hValueOrdinal.wellOrder.linear.irrefl, hValueOrdinal.transitive,
+    ordinalAddition_left_member_mem_value]
 /-- 固定左参数后，加法值之间的严格次序正好反映右参数次序。 -/
 theorem ordinalAddition_values_mem_iff
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -401,7 +395,7 @@ theorem ordinalAddition_values_mem_iff
       rcases ordinalAddition_existsUnique hZF
           𝕀 left hFirstIndex with
         ⟨_, _, hUnique⟩
-      have hValueEq : firstValue = secondValue := (hUnique firstValue hFirstValue).trans (hUnique secondValue hSecondValue).symm
+      have hValueEq : firstValue = secondValue := by balance [Eq.trans, hUnique, (hUnique secondValue hSecondValue).symm]
       subst secondValue
       exact False.elim <| (ordinalAddition_isOrdinal hZF 𝕀
           hLeft hFirstIndex hFirstValue).wellOrder.linear.irrefl
@@ -466,7 +460,7 @@ theorem ordinalExponentiation_values_mem_iff
       rcases ordinalExponentiation_existsUnique hZF
           𝕀 hBase hFirst with
         ⟨_, _, hUnique⟩
-      have hPowerEq : firstPower = secondPower := (hUnique firstPower hFirstPower).trans (hUnique secondPower hSecondPower).symm
+      have hPowerEq : firstPower = secondPower := by balance [Eq.trans, hUnique, (hUnique secondPower hSecondPower).symm]
       subst secondPower
       exact False.elim <| (ordinalExponentiation_isOrdinal hZF 𝕀
           hBase hFirst hFirstPower).wellOrder.linear.irrefl
@@ -484,11 +478,7 @@ theorem ordinalExponentiation_values_mem_iff
           hBase hSecond hSecondPower).wellOrder.linear.irrefl
           secondPower hSelf hSelf
   · intro hIndexOrder
-    exact
-      ordinalExponentiation_isIncreasingOnOrdinals
-        hZF 𝕀 hBase hOne hOneBase
-        first second hFirst hSecond hIndexOrder
-        firstPower secondPower hFirstPower hSecondPower
+    balance [ordinalExponentiation_isIncreasingOnOrdinals]
 /--
 若 `left < right`，则存在唯一的右余项 `remainder` 使
 `left + remainder = right`。
@@ -525,11 +515,11 @@ theorem ordinalAddition_existsUnique_rightRemainder
     rw [hCandidates candidate]
     constructor
     · rintro ⟨hBound, hCandidate⟩
-      exact ⟨hBound, (Definitional.Project.Formula.satisfies_ordinalAdditionUpperBound_iff
-          𝕀 hZF.1 env candidate).mp hCandidate⟩
+      exact ⟨hBound, by
+        balance [Iff.mp, Definitional.Project.Formula.satisfies_ordinalAdditionUpperBound_iff, hZF.1]⟩
     · rintro ⟨hBound, hCandidate⟩
-      exact ⟨hBound, (Definitional.Project.Formula.satisfies_ordinalAdditionUpperBound_iff
-          𝕀 hZF.1 env candidate).mpr hCandidate⟩
+      exact ⟨hBound, by
+        balance [Iff.mpr, Definitional.Project.Formula.satisfies_ordinalAdditionUpperBound_iff, hZF.1]⟩
   have hCandidatesSubset :
       ℳ.MemberSubset candidates rightSuccessor := by
     intro candidate hCandidate
@@ -565,8 +555,7 @@ theorem ordinalAddition_existsUnique_rightRemainder
       exact False.elim <|
         hRight.wellOrder.linear.irrefl right hSelf hSelf
     · have hEarlierCandidate : ℳ.mem earlier candidates := (hCandidatesSemantic earlier).mpr
-          ⟨hRightSuccessorOrdinal.transitive
-              remainder hRemainderData.1 earlier hEarlier,
+          ⟨by balance [hRightSuccessorOrdinal.transitive, hRemainderData.1] ,
             right, hEarlierSum, Or.inl rfl⟩
       rcases hLeast earlier hEarlierCandidate with
         hEarlierEq | hRemainderEarlier
@@ -703,8 +692,7 @@ theorem ordinalMultiplication_mem_iff
               remainder, hRemainder, hValue⟩
           exact
             ⟨earlier,
-              hLimit.1.transitive index hIndex
-                earlier hEarlierIndex,
+              by balance [hLimit.1.transitive] ,
               block, hBlock, remainder, hRemainder, hValue⟩
         · rintro ⟨index, hIndex, block, hBlock,
             remainder, hRemainder, hValue⟩
@@ -805,8 +793,7 @@ theorem ordinalMultiplication_block_lt_of_index_mem
           hSmallerSuccessorOrdinal hLargerIndex hMember
           successorProduct largerBlock
           hSuccessorProduct hLargerBlock
-  have hLargerRemainderOrdinal : ℳ.IsOrdinal largerRemainder :=
-    hLeft.mem hLargerRemainder
+  have hLargerRemainderOrdinal : ℳ.IsOrdinal largerRemainder := by balance [hLeft.mem]
   have hBlockLeValue :
       largerBlock = largerValue ∨
         ℳ.mem largerBlock largerValue :=
@@ -848,7 +835,7 @@ theorem ordinalMultiplication_block_values_mem_iff
       rcases ordinalMultiplication_existsUnique hZF
           𝕀 left hFirstIndex with
         ⟨_, _, hUnique⟩
-      have hBlockEq : firstBlock = secondBlock := (hUnique firstBlock hFirstBlock).trans (hUnique secondBlock hSecondBlock).symm
+      have hBlockEq : firstBlock = secondBlock := by balance [Eq.trans, hUnique, (hUnique secondBlock hSecondBlock).symm]
       subst secondBlock
       exact Or.inr ⟨rfl, (ordinalAddition_values_mem_iff
           hZF 𝕀 (ordinalMultiplication_isOrdinal hZF 𝕀
@@ -877,7 +864,7 @@ theorem ordinalMultiplication_block_values_mem_iff
       rcases ordinalMultiplication_existsUnique hZF
           𝕀 left hFirstIndex with
         ⟨_, _, hUnique⟩
-      have hBlockEq : firstBlock = secondBlock := (hUnique firstBlock hFirstBlock).trans (hUnique secondBlock hSecondBlock).symm
+      have hBlockEq : firstBlock = secondBlock := by balance [Eq.trans, hUnique, (hUnique secondBlock hSecondBlock).symm]
       subst secondBlock
       exact (ordinalAddition_values_mem_iff
         hZF 𝕀 (ordinalMultiplication_isOrdinal hZF 𝕀
@@ -906,13 +893,10 @@ theorem ordinalMultiplication_block_coordinates_unique
     rcases ordinalMultiplication_existsUnique hZF
         𝕀 left hFirstIndex with
       ⟨_, _, hUnique⟩
-    have hBlockEq : firstBlock = secondBlock := (hUnique firstBlock hFirstBlock).trans (hUnique secondBlock hSecondBlock).symm
+    have hBlockEq : firstBlock = secondBlock := by balance [Eq.trans, hUnique, (hUnique secondBlock hSecondBlock).symm]
     subst secondBlock
     exact ⟨rfl,
-      ordinalAddition_right_injective
-        hZF 𝕀 (ordinalMultiplication_isOrdinal hZF 𝕀
-          hLeft hFirstIndex hFirstBlock) (hLeft.mem hFirstRemainder) (hLeft.mem hSecondRemainder)
-        hFirstValue hSecondValue⟩
+      by balance [ordinalAddition_right_injective, ordinalMultiplication_isOrdinal, hLeft.mem]⟩
   · have hSelf :=
       ordinalMultiplication_block_lt_of_index_mem
         hZF 𝕀 hLeft hLeftNonempty
@@ -976,11 +960,11 @@ theorem ordinalDivision_existsUnique_pair
     rw [hCandidates candidate]
     constructor
     · rintro ⟨hBound, hCandidate⟩
-      exact ⟨hBound, (Definitional.Project.Formula.satisfies_ordinalMultiplicationUpperBlock_iff
-          𝕀 hZF.1 env candidate).mp hCandidate⟩
+      exact ⟨hBound, by
+        balance [Iff.mp, Definitional.Project.Formula.satisfies_ordinalMultiplicationUpperBlock_iff, hZF.1]⟩
     · rintro ⟨hBound, hCandidate⟩
-      exact ⟨hBound, (Definitional.Project.Formula.satisfies_ordinalMultiplicationUpperBlock_iff
-          𝕀 hZF.1 env candidate).mpr hCandidate⟩
+      exact ⟨hBound, by
+        balance [Iff.mpr, Definitional.Project.Formula.satisfies_ordinalMultiplicationUpperBlock_iff, hZF.1]⟩
   have hCandidatesSubset :
       ℳ.MemberSubset candidates dividendSuccessor := by
     intro candidate hCandidate
@@ -1028,9 +1012,8 @@ theorem ordinalDivision_existsUnique_pair
       quotientSuccessorProduct,
       hQuotientSuccessorProduct,
       hDividendProduct⟩
-  have hQuotientSuccessorOrdinal : ℳ.IsOrdinal quotientSuccessor :=
-    Structure.IsOrdinalMultiplication.right_isOrdinal
-      hQuotientSuccessorProduct
+  have hQuotientSuccessorOrdinal : ℳ.IsOrdinal quotientSuccessor := by
+    balance [Structure.IsOrdinalMultiplication.right_isOrdinal]
   rcases (ordinalMultiplication_mem_iff
       hZF 𝕀 hDivisor hQuotientSuccessorOrdinal
       hQuotientSuccessorProduct).mp hDividendProduct with
@@ -1056,8 +1039,7 @@ theorem ordinalDivision_existsUnique_pair
             block, hBlock, remainder, hRemainder,
             hDividendDecomposition⟩
       have hIndexCandidate : ℳ.mem index candidates := (hCandidatesSemantic index).mpr
-          ⟨hDividendSuccessorOrdinal.transitive
-              quotient hQuotientData.1 index hIndexQuotient,
+          ⟨by balance [hDividendSuccessorOrdinal.transitive, hQuotientData.1] ,
             indexSuccessor, hIndexSuccessorRelation,
             indexSuccessorProduct, hIndexSuccessorProduct,
             hDividendIndexSuccessor⟩

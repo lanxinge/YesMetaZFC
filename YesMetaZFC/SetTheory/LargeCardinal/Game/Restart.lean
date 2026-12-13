@@ -182,7 +182,7 @@ theorem tg_restart_read_l (kernel : Tg_kernel_d M)
   let f : Fin 12 → Term 12 := fun i => [.bound 1,.bound 2,.bound 3,.bound 0,
     .bound 4,.bound 5,.bound 6,.bound 7,.bound 8,.bound 9,.bound 10,.bound 11].get i
   let π := Definitional.Env.substitute (μ.push a) f
-  have prog : Formula.satisfies π ts_program0_m := (Formula.satisfies_bind (μ.push a) f ts_program0_m).mp numeric
+  have prog : Formula.satisfies π ts_program0_m := by balance [Iff.mp, Formula.satisfies_bind, μ.push]
   obtain_dep ⟨v, seed⟩ := tg_restart_l ρ χ ε π old candidate recovered prog labels same hw hl pw pn below
   obtain_dep ⟨a', round⟩ := tg_successor_read_l _ seed (kernel.renew_l _ seed)
   refine_pack ⟨π, ?_, v, seed, a', round⟩

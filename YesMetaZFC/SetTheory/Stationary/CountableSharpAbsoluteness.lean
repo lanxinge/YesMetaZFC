@@ -44,7 +44,7 @@ theorem cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r : M.Domain}
   have O₀ : Cond_order_d M Q₀ T₀ Q₀ :=
     ⟨fun x hx => (read x x).mpr ⟨hx,hx,O.refl x (sub hx)⟩,
       fun x y z hx hy hz xy yz => (read x z).mpr ⟨hx,hz,
-        O.trans x y z (sub hx) (sub hy) (sub hz) ((read x y).mp xy).2.2 ((read y z).mp yz).2.2⟩,
+        by balance [O.trans, sub, ((read x y).mp xy).2.2, ((read y z).mp yz).2.2]⟩,
       fun x _ xx => (nz ((read x Q₀).mp xx).2.1 rfl).elim⟩
   obtain_dep ⟨F,_,id⟩ := aut_id_l Z Q₀ T₀ Q₀
   have b₀ := (mem b).mpr (Or.inr rfl)

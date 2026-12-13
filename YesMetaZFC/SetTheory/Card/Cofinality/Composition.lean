@@ -128,18 +128,7 @@ theorem isCofinal_composition_l
     rcases (hCompositionPairs right rightValue).mp
         hRightValue with
       ⟨_, rightMiddle, hRightMiddle, hRightOuter⟩
-    have hLeftMiddleLength :=
-      hInner.value_mem hLeft hLeftMiddle
-    have hRightMiddleLength :=
-      hInner.value_mem hRight hRightMiddle
-    have hMiddleOrder :=
-      hInner.isIncreasing.2
-        left hLeft right hRight hLeftRight
-        leftMiddle rightMiddle hLeftMiddle hRightMiddle
-    exact hOuter.isIncreasing.2
-      leftMiddle hLeftMiddleLength
-      rightMiddle hRightMiddleLength hMiddleOrder
-      leftValue rightValue hLeftOuter hRightOuter
+    balance [hOuter.isIncreasing.2, hInner.isIncreasing.2, hInner.value_mem]
   rcases ZF.exists_range_of_setFunction hZF 𝕀
       hCompositionFunction.1
       hCompositionFunction.2.1 with
@@ -192,17 +181,12 @@ theorem isCofinal_composition_l
       exact
         ⟨composedValue, (hCompositionRange composedValue).mpr
             ⟨innerIndex, hCompositionValue⟩,
-          hComposedValueOrdinal.transitive
-            outerValue hOuterValueComposed
-            value hValueOuter⟩
+          by balance [hComposedValueOrdinal.transitive]⟩
     · rintro ⟨composedValue, hComposedRange, hValueComposed⟩
       rcases (hCompositionRange composedValue).mp
           hComposedRange with
         ⟨index, hCompositionValue⟩
-      have hComposedValueα :=
-        hCompositionFunction.output_mem_of_pairMember
-          hCompositionValue
-      balance [hOuter.isLimitOrdinal.1.transitive]
+      balance [hOuter.isLimitOrdinal.1.transitive, hCompositionFunction.output_mem_of_pairMember]
   have hCompositionLimit :
       ℳ.IsOrdinalSequenceLimit 𝕀
         α composition innerLength :=
@@ -214,7 +198,7 @@ theorem isCofinal_composition_l
   refine ⟨hOuter.isLimitOrdinal,
     hCompositionIncreasing, hCompositionLimit, ?_⟩
   intro index _ value hValue
-  exact hCompositionFunction.output_mem_of_pairMember hValue
+  balance [hCompositionFunction.output_mem_of_pairMember]
 
 /-- 构造严格递增共尾列的内部复合。 -/
 theorem exists_composition
@@ -226,7 +210,7 @@ theorem exists_composition
     ∃ composition, ℳ.IsCofinalOrdinalSequence 𝕀 composition innerLength α := by
   obtain ⟨composition, hFunction, hPairs⟩ := ZF.exists_compositionFunction hZF 𝕀
     hInner.isSetFunctionFromTo hOuter.isSetFunctionFromTo
-  exact ⟨composition, hOuter.isCofinal_composition_l hZF 𝕀 hInner hFunction hPairs⟩
+  exact ⟨composition, by balance [hOuter.isCofinal_composition_l]⟩
 end Structure.IsCofinalOrdinalSequence
 namespace Structure.IsCofinalNondecreasingOrdinalSequence
 /--
@@ -273,18 +257,7 @@ theorem exists_composition
       ⟨_, leftMiddle, hLeftMiddle, hLeftOuter⟩
     rcases (hCompositionPairs right rightValue).mp hRightValue with
       ⟨_, rightMiddle, hRightMiddle, hRightOuter⟩
-    have hLeftMiddleLength :=
-      hInner.value_mem hLeft hLeftMiddle
-    have hRightMiddleLength :=
-      hInner.value_mem hRight hRightMiddle
-    have hMiddleOrder :=
-      hInner.isIncreasing.2
-        left hLeft right hRight hLeftRight
-        leftMiddle rightMiddle hLeftMiddle hRightMiddle
-    exact hOuter.isNondecreasing.2
-      leftMiddle hLeftMiddleLength
-      rightMiddle hRightMiddleLength hMiddleOrder
-      leftValue rightValue hLeftOuter hRightOuter
+    balance [hOuter.isNondecreasing.2, hInner.isIncreasing.2, hInner.value_mem]
   rcases ZF.exists_range_of_setFunction hZF 𝕀
       hCompositionFunction.1
       hCompositionFunction.2.1 with
@@ -336,9 +309,7 @@ theorem exists_composition
     · rintro ⟨composedValue, hComposedRange, hValueComposed⟩
       rcases (hCompositionRange composedValue).mp hComposedRange with
         ⟨index, hCompositionValue⟩
-      have hComposedValueα :=
-        hCompositionFunction.output_mem_of_pairMember hCompositionValue
-      balance [hOuter.isLimitOrdinal.1.transitive]
+      balance [hOuter.isLimitOrdinal.1.transitive, hCompositionFunction.output_mem_of_pairMember]
   have hCompositionLimit :
       ℳ.IsOrdinalSequenceLimit 𝕀
         α composition innerLength :=
@@ -350,7 +321,7 @@ theorem exists_composition
   refine ⟨composition, hOuter.isLimitOrdinal,
     hCompositionNondecreasing, hCompositionLimit, ?_⟩
   intro index _ value hValue
-  exact hCompositionFunction.output_mem_of_pairMember hValue
+  balance [hCompositionFunction.output_mem_of_pairMember]
 end Structure.IsCofinalNondecreasingOrdinalSequence
 namespace Structure.IsCofinality
 /-- 引理 3.6：若 `κ = cf(α)` 且 `μ = cf(κ)`，则 `μ = κ`。 -/

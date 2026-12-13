@@ -91,7 +91,7 @@ theorem tg_graph_extend_l {j k a g : M.Domain} (hs : M.SuccessorOf k j)
       exact Or.inr (ij ▸ xz ▸ pair)
   · intro hp
     rcases hp with hp | pair
-    · exact sub p hp
+    · balance [sub]
     · obtain_dep ⟨q, cq, hq⟩ := hz
       exact (kpair_unique_l M hE pair cq).symm ▸ hq
 

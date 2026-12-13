@@ -69,6 +69,6 @@ theorem il_domain_coordinates_l {c N R κ : M.Domain} (src : Smdl_d I c N R) :
     (fun x _ => ⟨x,(read x x).mpr rfl⟩)
     (fun x _ y z hy hz => ((read x y).mp hy).symm.trans ((read x z).mp hz))
     (fun x y hx h => ((read x y).mp h) ▸ (src.2.2.2 x κ ((cut x).mp hx)).1)
-  exact ⟨E,t,cut,fn0_of_function_l (ZF.modelsKP Z) fn,fun x y => (trace x y).trans (and_congr_right fun _ => read x y)⟩
+  exact ⟨E,t,cut,by balance [fn0_of_function_l] ,fun x y => (trace x y).trans (and_congr_right fun _ => read x y)⟩
 
 end YesMetaZFC.SetTheory.Pmax

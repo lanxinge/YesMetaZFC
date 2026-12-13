@@ -30,7 +30,7 @@ theorem expansion_realizes {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x
   function symbol args output := by
     obtain ⟨hExists, hUnique⟩ := Classical.choose_spec (h symbol args)
     constructor
-    · exact hUnique output
+    · balance [hUnique]
     · intro hEq
       exact hEq ▸ hExists
   relation _ _ := Iff.rfl
@@ -49,7 +49,7 @@ theorem models_iff {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}
       (hModels _ ⟨source, hSource, rfl⟩)
   · intro hModels target hTarget
     obtain ⟨source, hSource, rfl⟩ := hTarget
-    exact (sentence_correct (expansion h) (expansion_realizes h) source).mpr (hModels source hSource)
+    balance [Iff.mpr, sentence_correct, expansion_realizes, hModels]
 
 /-- 任意普通源 Hilbert 推导在满足翻译公理的目标模型中成立。 -/
 theorem derives_sound {I : Interpretation σ τ} {M : Structure.{0, 0, 0, x} τ}

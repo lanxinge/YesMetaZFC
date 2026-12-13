@@ -78,8 +78,8 @@ theorem sequence_filter_l {ω Q T D f : M.Domain} (O : Cond_order_d M Q T Q)
       have eq := ff.1.2 i q p jq ip
       subst q
       exact ⟨i,p,ip,O.refl p (ff.output_mem_of_pairMember ip),O.refl p (ff.output_mem_of_pairMember ip)⟩
-    · exact ⟨j,q,jq,chain i j p q ij ip jq,O.refl q (ff.output_mem_of_pairMember jq)⟩
-    · exact ⟨i,p,ip,O.refl p (ff.output_mem_of_pairMember ip),chain j i q p ji jq ip⟩
+    · exact ⟨j,q,jq,by balance [chain] ,O.refl q (ff.output_mem_of_pairMember jq)⟩
+    · exact ⟨i,p,ip,O.refl p (ff.output_mem_of_pairMember ip),by balance [chain]⟩
   let η : Env M 2 := ⟨Fin.cases f (fun _ => T),fun _ => f⟩
   let ψ : UnarySchema 2 := { code := closedₛ set[3] ⟪∃ i q,
     ⌜entry_m⌝ₚ(i,q,⌜(.bound 1 : Term 3)⌝ₛ) ∧
@@ -109,7 +109,7 @@ theorem sequence_filter_l {ω Q T D f : M.Domain} (O : Cond_order_d M Q T Q)
     exact ⟨p,includes ip⟩
   · intro p q hp hq pq
     obtain_dep ⟨hp,i,r,ir,rp⟩ := (members p).mp hp
-    exact (members q).mpr ⟨hq,i,r,ir,O.trans r p q (ff.output_mem_of_pairMember ir) hp hq rp pq⟩
+    exact (members q).mpr ⟨hq,i,r,ir,by balance [O.trans, ff.output_mem_of_pairMember]⟩
   · intro p q hp hq
     obtain_dep ⟨k,t,kt,tp,tq⟩ := generated p q hp hq
     exact ⟨t,includes kt,tp,tq⟩
@@ -276,7 +276,7 @@ theorem gn_deadline_l {ω Q T e f : M.Domain} (hw : M.IsOmega ω) (ff : M.IsSetF
     (fun i k hi hk => by
       obtain_dep ⟨l,succ,hl⟩ := hw.1.2 i hi
       exact succ.eq hZF.1 ((sat i k).mp hk) ▸ hl)
-  refine ⟨u,fn0_of_function_l (ZF.modelsKP hZF) fu,⟨?_,?_⟩⟩
+  refine ⟨u,by balance [fn0_of_function_l] ,⟨?_,?_⟩⟩
   · exact fun i j p q _ _ succ ip jq => (step i j p q succ ip jq).1
   · intro i k D p hi _ iD ik kp dense
     obtain_dep ⟨q,_,iq⟩ := ff.2.2 i hi
@@ -363,7 +363,7 @@ theorem gn_tree_exists_l {ω : M.Domain} (hw : M.IsOmega ω) (X Q T : M.Domain) 
     change (M.mem p F ∧ φ.denote ρ p) ↔ _
     rw [sat p]
     exact ⟨And.right,fun ⟨n,e,b,f,u,fp,de,hb,lf,ru,node⟩ =>
-      ⟨(space p).mpr ⟨n,node.natural,fn0_function_l (ZF.modelsKP hZF) fp⟩,n,e,b,f,u,fp,de,hb,lf,ru,node⟩⟩
+      ⟨(space p).mpr ⟨n,node.natural,by balance [fn0_function_l]⟩,n,e,b,f,u,fp,de,hb,lf,ru,node⟩⟩
   refine_pack ⟨Z,Y,d,h,l,r,F,A,inner,outer,fd,fh,fl,fr,read₁,read₂,space,⟨fun p hp => ((sep p).mp hp).1,?_⟩,nodes⟩
   intro p hp q hq sub
   obtain_dep ⟨_,e,b,f,u,_,de,hb,lf,ru,node⟩ := (nodes p).mp hp
@@ -373,7 +373,7 @@ theorem gn_tree_exists_l {ω : M.Domain} (hw : M.IsOmega ω) (X Q T : M.Domain) 
   obtain_dep ⟨f',ff',lf'⟩ := ZF.fseq_compose_l I hZF fl fb'
   obtain_dep ⟨u',fu',ru'⟩ := ZF.fseq_compose_l I hZF fr fb'
   have bb := hb'.mono_l I hb sub
-  exact (nodes q).mpr ⟨n,e',b',f',u',fn0_of_function_l (ZF.modelsKP hZF) fq,de',hb',lf',ru',
+  exact (nodes q).mpr ⟨n,e',b',f',u',by balance [fn0_of_function_l] ,de',hb',lf',ru',
     node.prefix_l hn (fn0_of_function_l (ZF.modelsKP hZF) fe') (fn0_of_function_l (ZF.modelsKP hZF) ff')
       (fn0_of_function_l (ZF.modelsKP hZF) fu') (de'.mono_l I de sub) (lf'.mono_l I lf bb) (ru'.mono_l I ru bb)⟩
 
@@ -387,8 +387,8 @@ theorem Gn_tree_d.run_l {ω X Q T Z Y d h l r F A p : M.Domain}
   obtain_dep ⟨b,fb,hb⟩ := ZF.fseq_compose_l I hZF tree.right fp
   obtain_dep ⟨f,ff,lf⟩ := ZF.fseq_compose_l I hZF tree.condition fb
   obtain_dep ⟨u,fu,ru⟩ := ZF.fseq_compose_l I hZF tree.witness fb
-  refine_pack ⟨e,b,f,u,fn0_of_function_l (ZF.modelsKP hZF) fe,fn0_of_function_l (ZF.modelsKP hZF) ff,
-    fn0_of_function_l (ZF.modelsKP hZF) fu,de,hb,lf,ru,gn_branch_run_l hZF (X := X) hw ?_⟩
+  refine_pack ⟨e,b,f,u,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
+    by balance [fn0_of_function_l] ,de,hb,lf,ru,gn_branch_run_l hZF (X := X) hw ?_⟩
   intro n hn
   obtain_dep ⟨q,fq,cut,_⟩ := ds_prefix_l I hZF hw fp hn
   have sub := (ds_restrict_iff_l I fq fp.1).mp cut
@@ -421,9 +421,9 @@ theorem Gn_tree_d.of_run_l {ω X Q T Z Y d h l r F A e f u : M.Domain}
   have nω : M.MemberSubset n ω := fun i hi => by
     obtain_dep ⟨x,_,s,pair,hs⟩ := (fn0_of_function_l (ZF.modelsKP hZF) fa).2.1 i hi
     exact (fe.bound_l ⟨s,pair,ee s hs⟩).1
-  exact (tree.nodes q).mpr ⟨n,a,b',g,v,fn0_of_function_l (ZF.modelsKP hZF) fq,da,hb',lg,rv,
-    hn,fn0_of_function_l (ZF.modelsKP hZF) fa,fn0_of_function_l (ZF.modelsKP hZF) fg,
-    fn0_of_function_l (ZF.modelsKP hZF) fv,run.prefix_l nω ee (lg.mono_l I lf bb) (rv.mono_l I ru bb)⟩
+  exact (tree.nodes q).mpr ⟨n,a,b',g,v,by balance [fn0_of_function_l] ,da,hb',lg,rv,
+    hn,by balance [fn0_of_function_l] ,by balance [fn0_of_function_l] ,
+    by balance [fn0_of_function_l] ,by balance [run.prefix_l, lg.mono_l, rv.mono_l]⟩
 
 theorem Gn_tree_d.branch_exists_l {ω X Q T Z Y d h l r F A e p₀ : M.Domain}
     (tree : Gn_tree_d hZF ω X Q T Z Y d h l r F A) (hw : M.IsOmega ω) (dc : Dc_d I ω)
@@ -513,6 +513,6 @@ theorem gn_source_branch_l {ω c X R : M.Domain} (hw : M.IsOmega ω) (dc : Dc_d 
     ((image_member_l Subtype.val inj full).mpr hp₀)
   obtain_dep ⟨H,sub,contains,generic⟩ := tree.ground_generic_l hZF source trans native O hw fp branch de hb lf onto
   obtain_dep ⟨o,empty,_⟩ := hw.1.1
-  exact_pack ⟨Z,Y,d,h,l,r,F,A,tree,p,b,e,f,u,H,fp,branch,de,onto,hb,lf,ru,sub,contains o p₀.val (zero o empty),generic⟩
+  exact_pack ⟨Z,Y,d,h,l,r,F,A,tree,p,b,e,f,u,H,fp,branch,de,onto,hb,lf,ru,sub,by balance [contains, zero] ,generic⟩
 
 end YesMetaZFC.Model.Forcing.Internal

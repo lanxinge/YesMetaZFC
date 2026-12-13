@@ -35,7 +35,7 @@ theorem mem_environments (bound arity : Nat) (values : Fin arity → Nat) :
     constructor
     · rintro ⟨head, hHead, tail, hTail, rfl⟩ i
       cases i using Fin.cases with
-      | zero => exact Nat.le_of_lt_succ (List.mem_range.mp hHead)
+      | zero => balance [Nat.le_of_lt_succ, List.mem_range.mp]
       | succ i => exact (ih tail).mp hTail i
     · intro h
       refine ⟨values 0, List.mem_range.mpr (Nat.lt_succ_of_le (h 0)),
@@ -87,7 +87,7 @@ theorem check_eq_true_iff (rules : List Rule) (rank : Nat → Nat)
       rw [hHead]
       exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
     simp only [dite_eq_left hRank]
-    exact hPremises premise hPremise
+    balance [hPremises]
 
 theorem check_acceptance (rules : List Rule) (rank : Nat → Nat)
     (descending : Descending rules rank) (root : Nat)
@@ -100,7 +100,7 @@ theorem check_acceptance (rules : List Rule) (rank : Nat → Nat)
   have smaller : rank (premise.eval values) < rank root := by
     rw [hHead]
     exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-  balance [check_acceptance, premise.eval, hPremises]
+  balance [check_acceptance, hPremises]
 termination_by rank root
 decreasing_by assumption
 
@@ -175,7 +175,7 @@ theorem check_sound (rules : List Rule) (rank : Nat → Nat)
   have smaller : rank (premise.eval values) < rank root := by
     rw [hHead]
     exact descending rule hRule values (by rwa [← hHead]) hGuards premise hPremise
-  balance [check_sound, premise.eval, hPremises]
+  balance [check_sound, hPremises]
 termination_by rank root
 decreasing_by assumption
 

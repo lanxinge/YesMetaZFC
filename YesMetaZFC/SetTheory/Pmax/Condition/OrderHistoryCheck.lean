@@ -139,7 +139,7 @@ theorem co_history_eval_bound_l {ω α T N G H z c X R κ J P B : M.Domain}
     obtain_dep ⟨_,mx⟩ := (co_member0_iff_l kp).mp old
     obtain_dep ⟨_,my⟩ := (co_member0_iff_l kp).mp new
     have map := diag.elementary i j f c X R d Y S (it_map0_iff_l.mp hf) ic jd mx.1 my.1
-    refine ⟨fn0_of_function_l kp map.1.1,fun x _ a _ y _ b _ xy ab => ⟨?_,map.member_l I Z hw mx my xy ab⟩⟩
+    refine ⟨fn0_of_function_l kp map.1.1,fun x _ a _ y _ b _ xy ab => ⟨?_,by balance [map.member_l]⟩⟩
     exact ⟨fun eq => map.1.1.1.2 a y b (eq ▸ xy) ab,fun eq => map.1.2 x a b (eq ▸ xy) ab⟩
   have filters : Co_history_filters0_d B α H := by
     refine ⟨?_,fun i _ U _ V _ => steps.1.2 i U V⟩
@@ -181,7 +181,7 @@ theorem co_history_eval_archive_l {ω α T N G H z c X R κ J P e E L : M.Domain
   have close := il_kp_rudimentary_l Z src trE kE
   have range {f} (fE : M.mem f E) : ∃ C, M.mem C E ∧ M.IsRangeOf I C f := by
     obtain_dep ⟨C,h⟩ := rd_fun_exists_l kp .range f f f
-    exact ⟨C,close .range f f f fE fE fE C h,h⟩
+    exact ⟨C,by balance [close] ,h⟩
   have union {A} (aE : M.mem A E) : ∃ C, M.mem C E ∧ M.IsUnionOf C A := by
     obtain_dep ⟨C,h⟩ := KP.exists_union kp A
     exact ⟨C,close .union A A A aE aE aE C h,h⟩

@@ -64,7 +64,7 @@ theorem Co_prepared_q_d.name_run_archive_columns_l {ω Ω A z X p₀ u x E : M.D
       exact mem.mpr ((atA q).mpr ⟨j,mem.mp ij,jq'⟩)
   have count (q : W.Domain) (qA : W.mem q A) : Nonempty (Co_pmax_condition_d Z ω Ω z q.val) := by
     obtain_dep ⟨j,_,jq⟩ := (atA q).mp qA
-    exact view.roots j.val q.val ((rd j q C).mp jq)
+    balance [view.roots, Iff.mp, rd]
   have strong {q : W.Domain} (qA : W.mem q A) (R : Co_pmax_condition_d Z ω Ω z q.val) :
       Co_pmax_lt_d Z P R := by
     obtain_dep ⟨j,ij,jq⟩ := (atA q).mp qA
@@ -289,7 +289,7 @@ theorem Co_prepared_q_d.name_run_prefinal_l {ω Ω A z X p₀ u x E : M.Domain}
     have zr := h.diagram.order.forward _ _ (h.diagram.map_bound_l Z zf)
     have leg : It_map_d (e G') z R.k.val (v 14) := by
       rw [eg]
-      exact (atR.arrows z zr (v 14)).mp zf
+      balance [Iff.mp, atR.arrows, v]
     exact_pack ⟨R.k.val,below jq R,xr,v 14,leg,kf⟩
   · intro j q ij jq v h
     obtain ⟨R⟩ := view.roots j q jq
@@ -297,7 +297,7 @@ theorem Co_prepared_q_d.name_run_prefinal_l {ω Ω A z X p₀ u x E : M.Domain}
     refine ⟨s.bounded,fun t ht => ?_⟩
     change Co_history_stage_same_d t (v 3) (e N') (v 4) (e G') (v 5) (e H')
     rw [en,eg,eh]
-    exact keep s t ht
+    balance [keep]
   · intro t d Y S td src
     have td' : Rd_entry_d t d N := by
       have h : Rd_entry_d t d (e N') := td
@@ -312,7 +312,7 @@ theorem Co_prepared_q_d.name_run_prefinal_l {ω Ω A z X p₀ u x E : M.Domain}
     have nC := cover.1 R.D dC (v 3) (own 3)
     have cC := (rd_entry_transitive_l cover.1 nC td₀).2
     obtain_dep ⟨w,wd,yw⟩ := (kpair_union_l M src.1.1 Y).mpr (.inl rfl)
-    exact_pack ⟨C,cD,f,fD,cover.1,cover.1 w (cover.1 d cC w wd) Y yw,cover.2.2⟩
+    exact_pack ⟨C,cD,f,fD,cover.1,by balance [cover.1] ,cover.2.2⟩
 
 end YesMetaZFC.SetTheory.Pmax
 end _merged_1_NameRunPrefinal

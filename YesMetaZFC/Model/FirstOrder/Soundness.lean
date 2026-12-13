@@ -75,12 +75,10 @@ theorem sound {σ : Signature.{u, v, w}}
   | forall_specialization sort body term =>
       intro hUniversal
       have hAtWitness := hUniversal (term.eval env)
-      exact
-        (Formula.satisfies_instantiateTop env term body).mpr
-          hAtWitness
+      balance [Iff.mpr, Formula.satisfies_instantiateTop]
   | forall_distribution sort antecedent consequent =>
       intro hUniversalImplication hUniversalAntecedent
-      apply (Formula.satisfies_forallFreeTop env consequent).mpr
+      refine_balance [Iff.mpr, Formula.satisfies_forallFreeTop]
       intro value
       have hImplication :=
         (Formula.satisfies_forallFreeTop env
@@ -99,8 +97,7 @@ theorem sound {σ : Signature.{u, v, w}}
   | exists_introduction sort body term =>
       intro hInstance
       refine ⟨term.eval env, ?_⟩
-      exact
-        (Formula.satisfies_instantiateTop env term body).mp hInstance
+      balance [Iff.mp, Formula.satisfies_instantiateTop]
   | exists_elimination sort body conclusion =>
       intro hUniversalCase hExistential
       rcases (Formula.satisfies_existsFreeTop env body).mp hExistential with
@@ -109,8 +106,7 @@ theorem sound {σ : Signature.{u, v, w}}
         (Formula.satisfies_forallFreeTop env
           (Formula.imp body (conclusion.weakenFree sort))).mp
           hUniversalCase value
-      exact (Formula.satisfies_weakenFree env value conclusion).mp
-        (hCase hBody)
+      balance [Iff.mp, Formula.satisfies_weakenFree, (hCase hBody)]
   | equality_substitution sort left right body =>
       intro hEquality hLeftInstance
       have hLeftBody : Formula.satisfies
@@ -121,9 +117,7 @@ theorem sound {σ : Signature.{u, v, w}}
           (env.pushBound (right.eval env)) body := by
         rw [← hEquality]
         exact hLeftBody
-      exact
-        (Formula.satisfies_instantiateTop env right body).mpr
-          hRightBody
+      balance [Iff.mpr, Formula.satisfies_instantiateTop]
   | equality_reflexivity term =>
       rfl
 
@@ -143,23 +137,20 @@ theorem sound {σ : Signature.{u, v, w}}
   | logical_axiom hAxiom =>
       exact hAxiom.sound env
   | @theory_axiom free sentence hTheory =>
-      exact (Formula.satisfies_fromSentence env sentence).mpr
-        (hModels sentence hTheory)
+      balance [Iff.mpr, Formula.satisfies_fromSentence, hModels]
   | modus_ponens hAntecedent hImplication ihAntecedent ihImplication =>
       exact (ihImplication env) (ihAntecedent env)
   | @forall_generalization free sort formula hFormula ih =>
       apply (Formula.satisfies_forallFreeTop env formula).mpr
       intro value
-      exact ih (env.pushFree value)
+      balance [ih]
   | @free_strengthening free sort formula hFormula ih =>
       rcases M.nonempty sort with ⟨value⟩
-      exact (Formula.satisfies_weakenFree env value formula).mp
-        (ih (env.pushFree value))
+      balance [Iff.mp, Formula.satisfies_weakenFree, (ih (env.pushFree value))]
   | @free_substitution sourceFree targetFree substitution formula
       hFormula ih =>
-      apply (Formula.satisfies_substituteFree env substitution formula).mpr
-      exact ih
-        (env.pullback (Substitution.free_map substitution))
+      refine_balance [Iff.mpr, Formula.satisfies_substituteFree]
+      balance [ih]
 
 end HilbertDerivation
 
@@ -174,7 +165,7 @@ theorem sound {σ : Signature.{u, v, w}}
     (hModels : Theory.Models M T) (env : Env M [] free) :
     Formula.satisfies env formula := by
   rcases hFormula with ⟨proof⟩
-  exact proof.sound hModels env
+  balance [proof.sound]
 
 end Provable
 

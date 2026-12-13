@@ -22,7 +22,7 @@ theorem Imp_d.unique_l {a b c d : M.Domain} (order : Order_d I B R)
     (h : Imp_d I B R a b c) (k : Imp_d I B R a b d) : c = d := by
   have hc := (h.2 c h.1).mp (order.refl c h.1)
   have hd := (k.2 d k.1).mp (order.refl d k.1)
-  exact order.antisymm c d h.1 k.1 ((k.2 c h.1).mpr hc) ((h.2 d k.1).mpr hd)
+  balance [order.antisymm, Iff.mpr, k.2, h.1, h.2, k.1]
 
 theorem meet_of_le_l {a b : M.Domain} (order : Order_d I B R)
     (ha : M.mem a B) (hb : M.mem b B) (ab : M.PairMember I a b R) : Meet_d I B R a b a :=
@@ -45,7 +45,7 @@ theorem Boolean_d.neg_test_l (algebra : Boolean_d I B R z) {a b n m : M.Domain}
     (ha : M.mem a B) (hb : M.mem b B) (neg : Imp_d I B R b z n) (meet : Meet_d I B R a n m) :
     M.PairMember I a b R ↔ m = z := by
   obtain ⟨b',double⟩ := algebra.imp n z neg.1 algebra.bot_mem
-  have double : Imp_d I B R n z b := algebra.double_neg b n b' hb neg double ▸ double
+  have double : Imp_d I B R n z b := by balance [algebra.double_neg] ▸ double
   exact (double.adjoint_l I algebra.order ha meet).trans
     ⟨fun bound => algebra.order.antisymm m z meet.1 algebra.bot_mem bound (algebra.bot_le m meet.1),
       fun eq => eq ▸ algebra.order.refl z algebra.bot_mem⟩
@@ -53,8 +53,8 @@ theorem Boolean_d.neg_test_l (algebra : Boolean_d I B R z) {a b n m : M.Domain}
 theorem Boolean_d.disjoint_l (algebra : Boolean_d I B R z) {a n d : M.Domain}
     (ha : M.mem a B) (hd : M.mem d B) (neg : Imp_d I B R a z n)
     (da : M.PairMember I d a R) (dn : M.PairMember I d n R) : d = z := by
-  have dz := (neg.adjoint_l I algebra.order hd (meet_of_le_l I algebra.order hd ha da)).mp dn
-  balance [algebra.order.antisymm, algebra.bot_le, algebra.bot_mem]
+  balance [algebra.order.antisymm, algebra.bot_le, algebra.bot_mem, Iff.mp, neg.adjoint_l,
+    algebra.order, meet_of_le_l]
 
 end YesMetaZFC.SetTheory.BooleanZF
 end _merged_0_OrderLaws

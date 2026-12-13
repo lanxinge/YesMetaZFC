@@ -45,9 +45,9 @@ theorem source_core_sat_l {M : Structure.{u}} {a n} (φ : Formula a n) (ρ : Env
       Definitional.Semantics.satisfies, Definitional.Env.substitute, Definitional.Term.eval, Env.push] <;> rfl
   case neg φ ih => exact not_congr (ih ρ)
   case conj φ ψ ih jh => exact and_congr (ih ρ) (jh ρ)
-  case disj φ ψ ih jh => exact or_congr (ih ρ) (jh ρ)
-  case imp φ ψ ih jh => exact imp_congr (ih ρ) (jh ρ)
-  case iff φ ψ ih jh => exact iff_congr (ih ρ) (jh ρ)
+  case disj φ ψ ih jh => balance [or_congr, ih, jh]
+  case imp φ ψ ih jh => balance [imp_congr, ih, jh]
+  case iff φ ψ ih jh => balance [iff_congr, ih, jh]
   case forallE φ ih => exact forall_congr' (fun x => ih (ρ.push x))
   case existsE φ ih => exact exists_congr (fun x => ih (ρ.push x))
 

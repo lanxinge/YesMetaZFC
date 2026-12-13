@@ -81,10 +81,10 @@ theorem cq_append_l (hZF : M.Models ZF) {ω d X Y F E : M.Domain}
     obtain_dep ⟨i',j',pair',_,hz⟩ := (read p z).mp hz
     obtain ⟨rfl,rfl⟩ := I.injective pair' pair
     rcases hy with ⟨hi,py⟩ | ⟨rfl,jy⟩ <;> rcases hz with ⟨hi',pz⟩ | ⟨eq,jz⟩
-    · exact fn.1.2 p y z py pz
+    · balance [fn.1.2]
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) d (eq ▸ hi)).elim
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) _ hi').elim
-    · exact enum.1.2 _ y z jy jz
+    · balance [enum.1.2]
   obtain_dep ⟨F',fn',graph⟩ := ZF.exists_setFunctionFromTo_of_denote hZF I φ ρ total unique (by
     intro p y _ h
     obtain_dep ⟨i,j,_,_,hy|hy⟩ := (read p y).mp h

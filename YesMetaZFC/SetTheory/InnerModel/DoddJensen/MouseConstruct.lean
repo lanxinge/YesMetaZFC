@@ -70,7 +70,7 @@ theorem Dj_key_d.recover_l (Z : M.Models ZF) {ω κ F D X U a ρ q s B b C S : M
     · exact (KP.mem_irrefl_d k b (le b gt)).elim
   have capture : Ra_cut_d S A P := ra_cut_iff_l.mpr fun x =>
     ((ra_cut_iff_l.mp cutₛ) x).trans (and_congr_right fun hx =>
-      ⟨cut.2 x (ja_value_mono_l K₀ le hA hC x hx), fun h => (cut.1 x h).2⟩)
+      ⟨by balance [cut.2, ja_value_mono_l] , fun h => (cut.1 x h).2⟩)
   have pL := Relative.la_cut_l Z tr sL aL capture
   have it := (dj_history0_iff_l k).mp rec
   obtain_dep ⟨_, _, at₀⟩ := it.root_at_l ⟨κ, suc.predecessor_mem⟩ zero

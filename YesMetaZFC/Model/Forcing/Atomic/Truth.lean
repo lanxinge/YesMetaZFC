@@ -51,7 +51,7 @@ theorem neq_bad_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
   apply Classical.byContradiction
   intro hn
   apply h q hq
-  apply (eq_force_unfold_weak_l M kp sep hs ht).mpr
+  refine_balance [Iff.mpr, eq_force_unfold_weak_l]
   refine ⟨hq.1, ?_, ?_⟩
   · intro a b hab r hr hrb
     apply Classical.byContradiction
@@ -143,11 +143,11 @@ theorem eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
         · intro hx
           obtain ⟨c, hc, rfl⟩ := (Forcing.val_mem_l U (G.at_node a) x).mp hx
           obtain_dep ⟨d, hd, hdG⟩ := rep_child_l M hs c
-          exact (left c d hdG).mp (match_to_mem false hs.1 hp hc hd hl)
+          balance [Iff.mp, left, match_to_mem, hs.1]
         · intro hx
           obtain ⟨c, hc, rfl⟩ := (Forcing.val_mem_l U H x).mp hx
           obtain_dep ⟨d, hd, hdH⟩ := rep_child_l M ht c
-          exact (right c d hdH).mp (match_to_mem true ht.1 hp hc hd hr)
+          balance [Iff.mp, right, match_to_mem, ht.1]
       · intro hv
         apply Classical.byContradiction
         intro hn
@@ -185,7 +185,7 @@ theorem eq_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
           have hm := (Forcing.val_mem_l U H _).mpr ⟨⟨e, he⟩, heb.symm ▸ hb, rfl⟩
           rw [← hv] at hm
           exact no_wit true hbad ((right ⟨e, he⟩ d hdH).mpr hm) hdH.1 hs.1
-  balance [he G.root]
+  balance [he]
 
 theorem mem_force_truth_l {s t} (G H : BV_graph.{v, u} M.Domain)
     (hG : Rep_d M B s G) (hH : Rep_d M B t H) :

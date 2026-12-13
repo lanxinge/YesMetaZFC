@@ -21,7 +21,7 @@ theorem Wt_seq_d.map_l {n : Nat} {a b : Fin n → M.Domain} {s t N j}
     (hab : ∀ i, M.PairMember I (a i) (b i) j) : Smap_assign_d I N j s t := by
   intro k _ x y hx hy
   obtain ⟨i, hi, rfl⟩ := (hs.entries k x).mp hx
-  exact (ht.entries k y).mpr ⟨i, hi, hj.2 (a i) (b i) y (hab i) hy⟩
+  exact (ht.entries k y).mpr ⟨i, hi, by balance [hj.2, a, b, hab]⟩
 
 /-- 每个已有的源项值沿初等图映到同一嵌套项的目标值。 -/
 theorem wt_eval_map_exists_l (hZF : M.Models ZF)

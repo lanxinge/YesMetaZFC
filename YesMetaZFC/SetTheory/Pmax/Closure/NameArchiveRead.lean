@@ -99,7 +99,7 @@ theorem Co_prepared_q_d.archive_name_qualify_l {ω Ω A z X p a x q s H B f g i 
   have srcBits r (rT : M.mem r T) : Kh_counted_in_d Q.D ω r ∧
       Co_name_stage_bit_d (Kh_counted_in_d Q.D ω) Q.A₀ ω z f g r r i := by
     obtain_dep ⟨cnt,rr⟩ := source r rT
-    exact ⟨cnt,(srcRead r r i cnt cnt iw).mpr ((codes r r).mp rr)⟩
+    exact ⟨cnt,by balance [Iff.mpr, srcRead, Iff.mp, codes]⟩
   obtain_dep ⟨tr,sm,map,_,A',aa,elem'⟩ := Q.archive_stage_hc_l CM P S sameD sameJ wf hw hΩ archive
   obtain_dep ⟨wH',fH',gH'⟩ := co_name_stage_index_l Z hw lim wΩ hH index elem'
   have moved := co_name_order_family_move_l Z hw Q.transitive tr Q.src sm map wH (wH.transitive_l zw) fH gH

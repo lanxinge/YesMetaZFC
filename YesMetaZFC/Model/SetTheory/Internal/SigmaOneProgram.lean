@@ -96,7 +96,7 @@ theorem ss1_upward_l (Z : M.Models ZF) {ω c X A R d Y B S E D n F T U r f : M.D
   apply (sat s).mpr
   intro hs u hu
   rcases h.2.2 s hs with ht | ⟨i, q, hq, e⟩
-  · exact (sb_absolute_l I Z hF h.1 ht hX hY tr sub cut hE hD hu).mp
+  · balance [Iff.mp, sb_absolute_l, h.1]
   · have fu := (hE u).mp hu
     have du := (hD u).mpr (fu.mono_target_l I sub)
     obtain_dep ⟨hi, hq'⟩ := e.refs_l I K hF

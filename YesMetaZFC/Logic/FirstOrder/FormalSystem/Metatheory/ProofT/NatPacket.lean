@@ -1,3 +1,4 @@
+import YesMetaZFC.Tactic.Balance
 /-!
 # 自然数证书的有限数据包
 
@@ -84,11 +85,10 @@ private theorem list_sizeOf_lt_of_mem {α : Type u} [SizeOf α] {a : α} {as : L
     (h : a ∈ as) : sizeOf a < sizeOf as := by
   induction h with
   | head =>
-      exact Nat.lt_of_lt_of_le
-        (Nat.lt_add_of_pos_left (Nat.zero_lt_succ 0)) (Nat.le_add_right _ _)
+      balance [Nat.lt_of_lt_of_le, Nat.lt_add_of_pos_left, Nat.zero_lt_succ, Nat.le_add_right]
   | tail _ _ ih =>
-      exact Nat.lt_trans ih (Nat.lt_add_of_pos_left
-        (Nat.lt_of_lt_of_le (Nat.zero_lt_succ 0) (Nat.le_add_right 1 _)))
+      balance [Nat.lt_trans, Nat.lt_add_of_pos_left, Nat.lt_of_lt_of_le, Nat.zero_lt_succ,
+        Nat.le_add_right]
 
 noncomputable def treeTokens : Tree → List Nat
   | .node tag children =>
@@ -97,7 +97,7 @@ termination_by tree => sizeOf tree
 decreasing_by
   change sizeOf _ < sizeOf (Tree.node _ _)
   rw [Tree.node.sizeOf_spec]
-  exact Nat.lt_of_lt_of_le (list_sizeOf_lt_of_mem (by assumption)) (Nat.le_add_left ..)
+  balance [Nat.lt_of_lt_of_le, list_sizeOf_lt_of_mem, Nat.le_add_left]
 
 /-- 数据树的传输编码；完整往返定理见 `NatPacketRoundtrip.decode_encode`。 -/
 noncomputable def encode (tree : Tree) : Nat :=

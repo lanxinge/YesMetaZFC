@@ -80,7 +80,7 @@ theorem ground_map_full_l (wf : _root_.WellFounded M.mem) (x : M.Domain) (y : SG
   let G := ground_graph_l M wf x id
   have same a : SG_set.mk (G.at_node a) = ground_map_l M wf (ground_node_l M x id a) := by
     obtain_dep ⟨H,hH,e⟩ := ground_map_rep_l M wf (ground_node_l M x id a)
-    exact (ground_rep_eq_l M (ground_map_at_l M wf x a) hH).trans e
+    balance [Eq.trans, ground_rep_eq_l, ground_map_at_l]
   refine (SG_set.mem_mk G y).trans ⟨?_,?_⟩
   · rintro ⟨a,ha,e⟩
     exact ⟨ground_node_l M x id a,ha,(same a).symm.trans e.symm⟩

@@ -165,13 +165,13 @@ private theorem over_sets_m (η : Env (omega_l hF) [] Δ) {p : OpenFormula τ (S
   refine ⟨fun h f hf => (law (real_set_l hF f hf) f (fun _ => Iff.rfl)).mp (h _), ?_⟩
   intro h B
   obtain_dep ⟨f, hf, ef⟩ := B.property
-  exact (law B f ef).mpr (h f hf)
+  balance [Iff.mpr, law, h]
 
 private theorem cover_sat_m (η : Env (omega_l hF) [] [S]) {Z : Nat → Bool}
     (hz : ∀ i, (η.freeVal .here).val i ↔ Z i=true) : cover_m.satisfies η ↔ ∀ f, F f → ∃ j, Hit_d Z f j := by
   apply over_sets_m hF η
   intro B f hf
-  balance [some_hit_m, η.pushFree]
+  balance [some_hit_m]
 
 private theorem finite_sat_m (η : Env (omega_l hF) [] [S]) {Z : Nat → Bool}
     (hz : ∀ i, (η.freeVal .here).val i ↔ Z i=true) :
@@ -184,7 +184,7 @@ private theorem finite_sat_m (η : Env (omega_l hF) [] [S]) {Z : Nat → Bool}
   balance [bounded_hit_m]
 
 theorem compact_iff_m : compact_m.TrueIn (omega_l hF) ↔ Compact_d F := by
-  apply over_sets_m hF Env.empty
+  refine_balance [over_sets_m]
   intro B f hf
   balance [imp_congr, cover_sat_m, finite_sat_m]
 

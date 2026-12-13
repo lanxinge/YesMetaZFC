@@ -164,7 +164,7 @@ theorem substitute_lift {ℳ : SetTheory.Structure.{v}}
     · change
         Term.eval (env.push value) (substitution previous).weaken =
           Term.eval env (substitution previous)
-      balance [Term.eval_weaken, substitution]
+      balance [Term.eval_weaken]
   · rfl
 /-- substitution 与原子定义体环境构造交换。 -/
 private theorem atomEnv_bind {σ : AtomSignature.{u}}
@@ -243,7 +243,7 @@ termination_by structural _ _ φ => φ
         have hBody := (satisfies_bind interpretation (env.push value) (Term.liftSubstitution substitution) body).mp (h value)
         simpa only [substitute_lift] using hBody
       · intro h value
-        apply (satisfies_bind interpretation (env.push value) (Term.liftSubstitution substitution) body).mpr
+        refine_balance [Iff.mpr, satisfies_bind, env.push]
         simpa only [substitute_lift] using h value
   | .existsE body => by
       simp only [Formula.bind, satisfies]
@@ -254,7 +254,7 @@ termination_by structural _ _ φ => φ
         simpa only [substitute_lift] using hBody'
       · rintro ⟨value, hBody⟩
         refine ⟨value, ?_⟩
-        apply (satisfies_bind interpretation (env.push value) (Term.liftSubstitution substitution) body).mpr
+        refine_balance [Iff.mpr, satisfies_bind, env.push]
         simpa only [substitute_lift] using hBody
 /-!
 `rename` 只是把 bound 变量替换为目标环境中的对应位置，因此直接复用
@@ -285,7 +285,7 @@ theorem satisfies_forallClosure_iff {σ : AtomSignature.{u}} (interpretation : I
           exact Fin.elim0 entry
         simpa only [Formula.forallClosure, hBound] using h
       · intro h
-        exact h Fin.elim0
+        balance [h]
   | succ depth ih =>
       rw [Formula.forallClosure]
       rw [ih (.forallE formula)]

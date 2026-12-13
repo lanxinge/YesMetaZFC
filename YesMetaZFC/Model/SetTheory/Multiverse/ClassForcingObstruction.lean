@@ -60,10 +60,10 @@ theorem mv_collapse_bad_poset_l (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.native_
       · rintro ⟨s,p,sp,pG,sy⟩
         obtain_dep ⟨i,a,t,iw,aA,it,cs,pt⟩ := (tr s p).mp sp
         have se := h.check b t s (e t) bG cs (ej t)
-        exact_pack ⟨i,a,t,p,iw,aA,it,pt,pG,h.unique s y (e t) sy se⟩
+        exact_pack ⟨i,a,t,p,iw,aA,it,pt,pG,by balance [h.unique]⟩
       · rintro ⟨i,a,t,p,iw,aA,it,pt,pG,rfl⟩
         obtain_dep ⟨s,cs,_,_⟩ := zf_check_l M.native_l Z bD t
-        exact ⟨s,p,(tr s p).mpr ⟨i,a,t,iw,aA,it,cs,pt⟩,pG,h.check b t s (e t) bG cs (ej t)⟩
+        exact ⟨s,p,(tr s p).mpr ⟨i,a,t,iw,aA,it,cs,pt⟩,pG,by balance [h.check, e, ej]⟩
     have pull {i y : N.native_l.Domain} (iy : Entry_d N.native_l i y r) :
         ∃ n a p : M.native_l.Domain, B.model.mem p.val G ∧
           M.native_l.PairMember I n a p ∧ e n = i ∧ e a = y := by
@@ -77,7 +77,7 @@ theorem mv_collapse_bad_poset_l (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.native_
       obtain_dep ⟨m,c,q,qG,mq,mi,cz⟩ := pull iz
       have e₀ : m = n := ei (mi.trans ni.symm)
       have ac := agree n a c p q pG qG np (e₀ ▸ mq)
-      exact ay.symm.trans ((congrArg e ac).trans cz)
+      balance [ay.symm.trans, Eq.trans, congrArg]
     · intro x hx
       obtain ⟨a,aA,rfl⟩ := (full A x).mp hx
       obtain_dep ⟨i,t,p,iw,it,pt,pG⟩ := hit a

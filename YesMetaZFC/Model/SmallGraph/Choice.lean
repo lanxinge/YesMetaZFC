@@ -116,9 +116,9 @@ theorem foundation (x : SG_set.{u}) (h : ∃ a, a ∈ x) :
     intro a ih ha
     by_cases h : ∃ b, b ∈ x ∧ b ∈ a
     · obtain_dep ⟨b, hb, hba⟩ := h
-      exact ih b hba hb
+      balance [ih]
     · exact ⟨a, ha, fun b hb hba => h ⟨b, hb, hba⟩⟩
-  exact hmin a ha
+  balance [hmin]
 
 /-- 对两两不交的非空集合族构造原选择公理要求的选择集。 -/
 theorem choice (x : SG_set.{u})

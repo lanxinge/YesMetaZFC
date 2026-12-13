@@ -28,7 +28,7 @@ theorem co_trans_history_image_l {ω z c κ U D S α T Q G H : N.Domain}
   · intro i iα
     obtain ⟨j,ja,rfl⟩ := (ef α i).mp iα
     obtain_dep ⟨d,X,R,jd,tr,m⟩ := hist.rows j ja
-    exact_pack ⟨e d,e X,e R,(entry j d Q).mp jd,image_transitive_l e ef tr,image_smem_l e ei ef L K m⟩
+    exact_pack ⟨e d,e X,e R,(entry j d Q).mp jd,image_transitive_l e ef tr,by balance [image_smem_l]⟩
   · intro i u iu
     obtain_dep ⟨j,v,jv,rfl,rfl⟩ := (image_entries_l e ef hist.steps.1.1 i u).mp iu
     obtain_dep ⟨ja,p,s⟩ := hist.filter_index j v jv

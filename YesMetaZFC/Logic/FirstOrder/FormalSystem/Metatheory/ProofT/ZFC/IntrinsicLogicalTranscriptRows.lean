@@ -95,8 +95,8 @@ theorem intrinsic_zfc_specialization_branch_certificate_member
     · exact intrinsic_zfc_quote_formula_mem_omega body
     · apply godel_pairing_mem_omega_of_extends
         godel_pairing_core_theory_subset_intrinsic_zfc_theory
-      · exact intrinsic_zfc_quote_term_mem_omega replacement
-      · balance [intrinsic_zfc_quote_formula_mem_omega, Formula.instantiateTop]
+      · balance [intrinsic_zfc_quote_term_mem_omega]
+      · balance [intrinsic_zfc_quote_formula_mem_omega]
 
 theorem intrinsic_zfc_specialization_certificate_member
     {σ : Signature} [QuotationNumbering σ]
@@ -172,9 +172,9 @@ theorem intrinsic_zfc_specialization_transcript_condition
     specialization_row_formula_code specialization_row_certificate_code hNonempty
     (intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega rows.length)
   · intro row _
-    exact intrinsic_zfc_specialization_formula_code_member row.body row.replacement
+    balance [intrinsic_zfc_specialization_formula_code_member]
   · intro row _
-    exact intrinsic_zfc_specialization_certificate_member row.body row.replacement
+    balance [intrinsic_zfc_specialization_certificate_member]
   · intro index hIndex hCurrent hCertificate
     let row := rows[index]
     exact intrinsic_zfc_specialization_row_instance _ _ row.body row.replacement index
@@ -252,8 +252,8 @@ theorem intrinsic_zfc_forall_distribution_branch_certificate_member
   · exact intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega 8
   · apply godel_pairing_mem_omega_of_extends
       godel_pairing_core_theory_subset_intrinsic_zfc_theory
-    · exact intrinsic_zfc_quote_formula_mem_omega antecedent
-    · exact intrinsic_zfc_quote_formula_mem_omega consequent
+    · balance [intrinsic_zfc_quote_formula_mem_omega]
+    · balance [intrinsic_zfc_quote_formula_mem_omega]
 
 theorem intrinsic_zfc_forall_distribution_certificate_member
     {σ : Signature} [QuotationNumbering σ]
@@ -323,9 +323,9 @@ theorem intrinsic_zfc_forall_distribution_transcript_condition
     forall_distribution_row_formula_code forall_distribution_row_certificate_code hNonempty
     (intrinsic_zfc_arithmetic_support.finite_numeral_mem_omega rows.length)
   · intro row _
-    exact intrinsic_zfc_forall_distribution_formula_code_member row.antecedent row.consequent
+    balance [intrinsic_zfc_forall_distribution_formula_code_member]
   · intro row _
-    exact intrinsic_zfc_forall_distribution_certificate_member row.antecedent row.consequent
+    balance [intrinsic_zfc_forall_distribution_certificate_member]
   · intro index hIndex hCurrent hCertificate
     let row := rows[index]
     exact intrinsic_zfc_forall_distribution_row_instance _ _ row.antecedent row.consequent index
@@ -405,8 +405,8 @@ theorem intrinsic_zfc_vacuous_forall_certificate_member
       logical_certificate_code
         (vacuous_forall_certificate_code_term
           (quote body : SetOpenTerm [])) ∈ₘ ωₘ := by
-  exact intrinsic_zfc_logical_certificate_mem_omega _
-    (intrinsic_zfc_vacuous_forall_branch_certificate_member body)
+  balance [intrinsic_zfc_logical_certificate_mem_omega,
+    intrinsic_zfc_vacuous_forall_branch_certificate_member]
 
 theorem intrinsic_zfc_vacuous_forall_row_instance
     {σ : Signature} [QuotationNumbering σ]

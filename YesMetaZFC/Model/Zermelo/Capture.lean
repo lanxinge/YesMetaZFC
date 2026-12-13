@@ -46,7 +46,7 @@ private theorem cp_lift_succ (a : V.{u}) :
 theorem cp_nat_lift (n : Nat) : V.eq (gl_lift (V.nat.{u} n)) (V.nat n) := by
   induction n with
   | zero => exact ⟨(fun ⟨i⟩ => nomatch i), (fun i => nomatch i)⟩
-  | succ n ih => exact V.eq_trans (cp_lift_succ (V.nat n)) (V.succ_eq ih)
+  | succ n ih => balance [V.eq_trans, cp_lift_succ, V.nat, V.succ_eq]
 
 /-- 数据由检查器的实际输出决定，不由公式的语义真假决定。 -/
 noncomputable def cp_set (f : Nat → Bool) : V.{u} :=
@@ -136,7 +136,7 @@ theorem cp_collect_lift {n} (φ : Project.BinarySchema n) (r i w : V.{u})
   · intro h
     apply st_use (gl_member (sc_collect φ r i w ρ a) h)
     intro ⟨z, hz, e⟩
-    exact (V.mem_left e).mpr ((cp_collect_mem_lift φ r i w ρ a z).mpr hz)
+    balance [Iff.mpr, V.mem_left, cp_collect_mem_lift]
   · intro h
     have hw := ((sc_collect_mem φ (gl_lift r) (gl_lift i) (gl_lift w)
       (gl_env ρ) (gl_lift a) y).mp h).1

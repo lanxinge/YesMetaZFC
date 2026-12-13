@@ -28,7 +28,7 @@ theorem cg_first_exists_l {ω A F L f : M.Domain} (hω : M.IsOmega ω) (space : 
   obtain_dep ⟨p₀, hp₀, pf₀, fail₀⟩ := bad
   obtain_dep ⟨n₀, hn₀, fn₀⟩ := (space p₀).mp hp₀
   obtain_dep ⟨n, _, hn, least⟩ := ZF.ordinal_min_l hZF φ ρ (hω.members_areOrdinals (ZF.modelsKP hZF) n₀ hn₀)
-    ((sat n₀).mpr ⟨hn₀, p₀, hp₀, fn0_of_function_l (ZF.modelsKP hZF) fn₀, pf₀, fail₀⟩)
+    ((sat n₀).mpr ⟨hn₀, p₀, hp₀, by balance [fn0_of_function_l] , pf₀, fail₀⟩)
   obtain_dep ⟨hn, p, hp, fn, pf, fail⟩ := (sat n).mp hn
   have nonempty : ∃ x, M.mem x n := by
     apply Classical.byContradiction
@@ -51,7 +51,7 @@ theorem cg_first_exists_l {ω A F L f : M.Domain} (hω : M.IsOmega ω) (space : 
     · exact (pq (ds_prefix_mono_l I (fn0_function_l (ZF.modelsKP hZF) fn) fq.1 rp rq
         ((hω.members_areOrdinals (ZF.modelsKP hZF) m hm).transitive n nm))).elim
   exact Classical.byContradiction (fun no => least m mn ((sat m).mpr
-    ⟨hm, q, hq, fn0_of_function_l (ZF.modelsKP hZF) fq, qf, no⟩))
+    ⟨hm, q, hq, by balance [fn0_of_function_l] , qf, no⟩))
 
 end YesMetaZFC.SetTheory.Descriptive
 

@@ -55,7 +55,7 @@ theorem It_climb_d.cofinal_l (Z : M.Models ZF) {ω T Q G B H D f : M.Domain}
       exact (kpair_injective_l M (ff.1.2 n u v nu nv ▸ p) q).1)
     (fun n i _ hi => by
       obtain_dep ⟨u,x,nu,p⟩ := (sat n i).mp hi
-      exact node (ff.output_mem_of_pairMember nu) p)
+      balance [node, ff.output_mem_of_pairMember])
   have labels n i (ni : Rd_entry_d n i g) := (sat n i).mp ((gs n i).mp ni).2
   have step n m i j (su : M.SuccessorOf m n) (ni : Rd_entry_d n i g) (mj : Rd_entry_d m j g) :
       M.mem i j ∧ Rd_entry_d i j T := by
@@ -133,7 +133,7 @@ theorem it_bad_branch_table_l (CM : M.Models ZFC) {ω T Q G : M.Domain}
   have uV := tV C cV u (ff.output_mem_of_pairMember bu)
   obtain_dep ⟨hV,vV⟩ := pu.mem_l M tV uV
   obtain_dep ⟨dV,fV⟩ := pv.mem_l M tV vV
-  refine_pack ⟨H,D,f,v,pu,pv,hV,dV,fV,⟨witness.1,?_,?_⟩,strict,strict.cofinal_l Z hw diagram witness⟩
+  refine_pack ⟨H,D,f,v,pu,pv,hV,dV,fV,⟨witness.1,?_,?_⟩,strict,by balance [strict.cofinal_l Z]⟩
   · intro a ha
     obtain_dep ⟨i,hi,x,hx,c,hc,Y,hY,R,hR,p,entry,code,hxY⟩ := witness.2.1 a ha
     exact_pack ⟨i,hi,x,tV H hV x hx,c,tV H hV c hc,Y,tV H hV Y hY,R,tV H hV R hR,p,entry,code,hxY⟩
@@ -219,7 +219,7 @@ private theorem it_rank_hit_code_l {c X R x α : M.Domain} (m : Smem_d I c X R) 
     obtain_dep ⟨ha,hV,hf⟩ := h
     exact ⟨ha,V,hV,(rr_rank_mem_l I (ZF.modelsKP Z) m tr ha hV).mp ⟨ha,hV,hf⟩,hx⟩
   · rintro ⟨ha,V,hV,rank,hx⟩
-    exact ⟨V,(rr_rank_mem_l I (ZF.modelsKP Z) m tr ha hV).mpr rank,hx⟩
+    exact ⟨V,by balance [Iff.mpr, rr_rank_mem_l, ZF.modelsKP] ,hx⟩
 
 private theorem it_rank_at_exists_l {c X R x α : M.Domain} (m : Smem_d I c X R) (tr : M.TransitiveSet X)
     (ha : M.mem α X) (hit : It_rank_hit_d X x α) : ∃ a, M.mem a X ∧ It_rank_at_d X x a := by
@@ -239,7 +239,7 @@ theorem It_rank_at_d.member_l {ω c X R x y a b : M.Domain} (hw : M.IsOmega ω)
     (hx : It_rank_at_d X x a) (hy : It_rank_at_d X y b) (yx : M.mem y x) : M.mem b a := by
   obtain_dep ⟨⟨V,hV,⟨B,F,hB,hF,cert⟩,xV⟩,_⟩ := hx
   obtain_dep ⟨β,hβ,U,hU,edge,sub⟩ := ((cert x (tr V hV x xV)).2.2.2).mp xV
-  have hit : It_rank_hit_d X y β := ⟨U,tr B hB U hU,sc_rank_stage_l Z hw tr m theory hV hB hF cert hβ edge,sub y yx⟩
+  have hit : It_rank_hit_d X y β := ⟨U,tr B hB U hU,by balance [sc_rank_stage_l] ,sub y yx⟩
   obtain_dep ⟨W,hW,rW,_⟩ := hy.1
   have oa := (cert V hV).1
   rcases (rW.ordinal_l hW).trichotomy Z.1 (oa.mem hβ) (KP.difference_exists_d (ZF.modelsKP Z))
@@ -274,7 +274,7 @@ theorem it_rank_cover_image_l {ω c X R d Y S j η : M.Domain} (hw : M.IsOmega �
     obtain_dep ⟨b,hb,ab⟩ := hη.2.2 a ha
     obtain_dep ⟨U,rU⟩ := ZF.v_exists_l I Z (hη.1.mem hb)
     obtain_dep ⟨B,F,hB,hF,cert,_⟩ := vr_source_l Z rank hη hb rU
-    exact_pack ⟨b,ZF.v_ordinal_mem_l I Z rank hb,U,ZF.v_mem_l I Z rU rank hb,⟨B,F,hB,hF,fun t _ => cert t⟩,
+    exact_pack ⟨b,ZF.v_ordinal_mem_l I Z rank hb,U,by balance [ZF.v_mem_l] ,⟨B,F,hB,hF,fun t _ => cert t⟩,
       (ZF.v_unfold_l I Z rU x).mpr ⟨a,V,ab,rV,xV⟩⟩
   obtain_dep ⟨hm,sat⟩ := root.map_l I Z hw m.1 n.1 map it_rank_cover_closed_l (w := fun _ => w) (fun _ => vw)
   let ny : Nonempty {t // M.mem t Y} := ⟨⟨w,hm 0⟩⟩
@@ -388,7 +388,7 @@ theorem It_ladder_d.ordinal_l {ω T Q G B H D f : M.Domain} (hw : M.IsOmega ω)
   obtain_dep ⟨g,gf,gs⟩ := ZF.exists_setFunctionFromTo_of_denote Z I φ ρ total (fun n _ => unique n)
     (fun n v hn hv => (range v).mpr ⟨n,hn,hv⟩)
   have read {n v} (h : Rd_entry_d n v g) := (sat n v).mp ((gs n v).mp h).2
-  refine ⟨g,⟨A,fn0_of_function_l (ZF.modelsKP Z) gf⟩,?_,?_,?_⟩
+  refine ⟨g,⟨A,by balance [fn0_of_function_l]⟩,?_,?_,?_⟩
   · intro n v nv
     obtain_dep ⟨u,i,x,a,c,X,R,nu,up,vp,hc,cp,ha,ra⟩ := read nv
     obtain_dep ⟨j,hj,y,_,_,_,_,_,_,_,p,_,_,_⟩ := ladder.2.1 u (ff.output_mem_of_pairMember nu)
@@ -419,7 +419,7 @@ theorem It_ladder_d.ordinal_l {ω T Q G B H D f : M.Domain} (hw : M.IsOmega ω)
     obtain_dep ⟨m₂,tr₂,theory₂,_⟩ := data hd dp
     have map := diagram.elementary i j l c X R d Y S hg hc hd m₁.1 m₂.1
     obtain_dep ⟨a',aa,r'⟩ := it_rank_at_map_l Z hw m₁ m₂ tr₁ tr₂ map xz ha ra
-    exact_pack ⟨i,j,a,b,l,a',vp,wp,lt,hg,aa,It_rank_at_d.member_l Z hw m₂ tr₂ theory₂ r' rb yz⟩
+    exact_pack ⟨i,j,a,b,l,a',vp,wp,lt,hg,aa,by balance [It_rank_at_d.member_l]⟩
 
 /-- 全部坏枝的序数图由一个实际函数同时给出，图中所有序数共用一个地面上界。 -/
 noncomputable def It_ordinal_table_d (ω T Q G : M.Domain) : Prop :=

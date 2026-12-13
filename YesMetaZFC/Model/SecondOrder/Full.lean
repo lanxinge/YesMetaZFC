@@ -40,9 +40,9 @@ theorem satisfies_iff {ℳ : FirstOrder.Structure.{u, v, w, x} σ}
   | falsum | truth | rel | equal | relBound | relFree => rfl
   | neg φ h => exact not_congr (h _)
   | conj φ ψ h k => exact and_congr (h _) (k _)
-  | disj φ ψ h k => exact or_congr (h _) (k _)
-  | imp φ ψ h k => exact imp_congr (h _) (k _)
-  | iff φ ψ h k => exact iff_congr (h _) (k _)
+  | disj φ ψ h k => balance [or_congr, h, k]
+  | imp φ ψ h k => balance [imp_congr, h, k]
+  | iff φ ψ h k => balance [iff_congr, h, k]
   | forallObj s φ h =>
       exact ⟨fun hp a => (h (ρ.pushObj s a)).mp (hp a),
         fun hp a => (h (ρ.pushObj s a)).mpr (hp a)⟩

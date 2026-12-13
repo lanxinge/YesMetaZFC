@@ -34,13 +34,13 @@ theorem minimum_rule_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
       obtain_dep ⟨k, hk, _⟩ := h₁ m hP
       apply not_lt_of_le_m (PA.qf_models_m hPA) (m := k) (n := m) ?_ hk
       rw [hm₀]
-      exact zero_le_m (PA.qf_models_m hPA) k
+      balance [zero_le_m, PA.qf_models_m]
     · intro n hn m hm hP
       rcases le_cases_m (PA.qf_models_m hPA) hm with hm | hm
       · obtain_dep ⟨k, hk, hP⟩ := h₁ m hP
         have hk₁ : lt_l k (succ_l n) := hm ▸ hk
-        exact hn k ((lt_succ_m (PA.qf_models_m hPA)).mp hk₁) hP
-      · exact hn m ((lt_succ_m (PA.qf_models_m hPA)).mp hm) hP
+        balance [hn, Iff.mp, lt_succ_m, PA.qf_models_m]
+      · balance [hn, Iff.mp, lt_succ_m, PA.qf_models_m]
   obtain ⟨n, hn⟩ := hP
   balance [h₂, le_refl_m, PA.q_models_m]
 
@@ -52,7 +52,7 @@ theorem minimum_le_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)
   · exact h₁
   · rcases le_cases_m (PA.qf_models_m hPA) h₁ with h₁ | h₁
     · rw [h₁]
-      exact le_refl_m (PA.q_models_m hPA) n
+      balance [le_refl_m, PA.q_models_m]
     · exact False.elim (h m h₁ hm)
 
 theorem minimum_unique_m (hPA : Theory.Models ℳ Logic.Arithmetic.PA.theory_m)

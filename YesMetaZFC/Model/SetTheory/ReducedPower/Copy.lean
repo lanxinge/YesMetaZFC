@@ -64,7 +64,7 @@ theorem rc_copy_equalizer_l {ω c a X R Y S π d e f f' g g' : M.Domain}
       (∃ y, Rd_entry_d x y f ∧ Rd_entry_d x y g) ↔ ∃ y, M.mem y Z ∧
         Rf_val_d I Z W x.val y f.val ∧ Rf_val_d I Z W x.val y g.val := by
     exact ⟨fun ⟨y, hf, hg⟩ => ⟨y.val, y.property, (rf_val_native_l I nz ez x y f).mpr hf,
-      (rf_val_native_l I nz ez x y g).mpr hg⟩,
+      by balance [Iff.mpr, rf_val_native_l]⟩,
       fun ⟨y, hy, hf, hg⟩ => ⟨⟨y, hy⟩, (rf_val_native_l I nz ez x ⟨y, hy⟩ f).mp hf,
         (rf_val_native_l I nz ez x ⟨y, hy⟩ g).mp hg⟩⟩
   exact_pack ⟨A, A', hA, hAA, fun x hx => (sep ⟨x, hx⟩).trans
@@ -231,7 +231,7 @@ theorem rc_copy_embedding_l {ω c a X R Y S π D E d e t u P Q U V o₀ o₁ G H
     obtain_dep ⟨B, _, hgp⟩ := model₀.map.projection.2.2 g hg
     have fn := ((codes g f).mp hgf).2
     exact_pack ⟨f, g, B, (compose i f).mpr ⟨bω i hi, g, hig, hgf⟩,
-      fn.1, fn.2, hgp, finite i hi g B hig hgp⟩
+      fn.1, fn.2, hgp, by balance [finite]⟩
   have eval₁ : Rc_eval_d I b e Y S u q a₁ v₁ := by
     intro i hi
     obtain_dep ⟨f, g, B, hif, ff, graph, gp, hiB⟩ := eval₀ i hi
@@ -243,8 +243,8 @@ theorem rc_copy_embedding_l {ω c a X R Y S π D E d e t u P Q U V o₀ o₁ G H
     subst v
     have eq := map.1.1.1.2 f v' f' hvv hff
     subst v'
-    exact_pack ⟨f', g', B', assign i (bω i hi) f f' hif hff,
-      ff.map_l I hZF hω mx my map hd hff, gv', gp', image i (bω i hi) B B' hiB (lift g g' B B' hgg gp gp')⟩
+    exact_pack ⟨f', g', B', by balance [assign, bω] ,
+      by balance [ff.map_l] , gv', gp', by balance [image, bω, lift]⟩
   -- 原源分离真值对象 B；π(B) 在目标的全部新坐标上仍给出同一公式的真值。
   obtain_dep ⟨B, B', hB, hBB, truth₀, truth₁⟩ := map.pe_trace_l hZF hω context₀ context₁ theory hd
     code.2.1 code.2.2 hb bound ((hA₀ a₀).mpr ha₀) ((hA₁ a₁).mpr ha₁)

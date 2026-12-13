@@ -47,7 +47,7 @@ theorem cc_step_countable_l {A C} (hA : M.MemberSubset A X) (ha : M.CardinalLess
     simp only [schema_eval, φ, Formula.satisfies_disj_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
       Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
     rfl
-  apply countable_cover_l I hZFC hω φ ρ ha
+  refine_balance [countable_cover_l]
   · intro x hx D hD
     obtain_dep ⟨Y, _, hxy⟩ := hF.2.2 x (hA x hx)
     obtain_dep ⟨T, hT⟩ := KP.exists_insert (ZF.modelsKP hZF) Y x

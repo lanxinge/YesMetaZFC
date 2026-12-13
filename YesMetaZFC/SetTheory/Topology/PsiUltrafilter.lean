@@ -82,7 +82,7 @@ theorem psi_selector_lim_iff_l (Z : M.Models ZF) {ω A X τ H σ P C N p L} (hω
         exact ⟨x, ⟨B, hiB, hx⟩, ho x⟩)
       obtain ⟨W, hW⟩ := ZF.exists_range_of_setFunction Z I hf.1.1 hf.1.2.1
       exact (h ω hp.1.2.1 f W hf hW).imp (fun _ h => h.1)
-    have hl := (hH L).mpr ⟨psi_closed_ad_l I Z hω hA hΨ sub, ne.imp (fun _ h => ⟨h, h⟩)⟩
+    have hl := (hH L).mpr ⟨by balance [psi_closed_ad_l] , ne.imp (fun _ h => ⟨h, h⟩)⟩
     refine ⟨hl, (vt_filter_lim_iff_l I Z hω hτ hH hσ hp.1 hC.1 block hl).mpr ⟨?_, ?_⟩⟩
     · intro O ho hLO
       obtain ⟨T, hT⟩ := bl_inside_exists_l I Z ω C O
@@ -100,7 +100,7 @@ theorem psi_selector_lim_iff_l (Z : M.Models ZF) {ω A X τ H σ P C N p L} (hω
       obtain ⟨F, hf, hFO⟩ := ((hΨ.2 O).mp ho).2 a (sub a ha) (hLO a ha)
       exact (haW ⟨F, hf, fun x hx hxa => ((hFO x hxa).resolve_left (by
         obtain ⟨i, hix⟩ := (hW x).mp hx
-        exact hfo i x hix))⟩).elim
+        balance [hfo]))⟩).elim
     · intro V hv ⟨a, ha, haV⟩
       obtain ⟨T, ht, hT⟩ := ((hL a).mp ha).2
       obtain ⟨F, hf, hF⟩ := ((hΨ.2 V).mp hv).2 a (sub a ha) haV

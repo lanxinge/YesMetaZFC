@@ -243,9 +243,9 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
         (smem_function_l I hPack.hmem.1 hPack.hmem.2 hHtr hZF.1 (KP.exists_pair hKP) hPL f _ _)
     obtain_dep ⟨f, hf⟩ := selem_witness_l I hZF hPack.omega hSubX' heX φc ρcL ρcQ
       (Fin.cases rfl (fun _ => rfl)) ⟨⟨fc, hfcH⟩, (hφc ⟨fc, hfcH⟩).mpr hfcFn⟩
-    have hfFn : M.IsSetFunctionFromTo I f.val W S'.val := (hφc ⟨f.val, hSubX'.subset f.val f.property⟩).mp hf
+    have hfFn : M.IsSetFunctionFromTo I f.val W S'.val := by balance [Iff.mp, hφc]
     obtain_dep ⟨y', hy'S, he₀y'⟩ := hfFn.2.2 e₀ he₀W
-    have hy'Eq : y' = x := (hS'Spec y' (hS'SubH y' hy'S)).mp hy'S
+    have hy'Eq : y' = x := by balance [Iff.mp, hS'Spec, hS'SubH]
     subst y'
     exact (hY x).mpr ⟨hxH, f.val, e₀, f.property, he₀Y₀, hfFn.mono_target_l I hS'SubH, he₀y'⟩
   -- 证明 `Y₀ ⊆ Y`：在 `L` 中见证包含自映射 `W → W`
@@ -318,7 +318,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
         rcases (hφE q v₁).mp h1 with ⟨f₁, y₁, hq₁, hf₁, hyv₁⟩ | ⟨hn₁, hv₁⟩ <;>
           rcases (hφE q v₂).mp h2 with ⟨f₂, y₂, hq₂, hf₂, hyv₂⟩ | ⟨hn₂, hv₂⟩
         · obtain ⟨rfl, rfl⟩ := I.injective hq₁ hq₂
-          exact hf₁.1.2 y₁ v₁ v₂ hyv₁ hyv₂
+          balance [hf₁.1.2]
         · exact (hn₂ ⟨f₁, y₁, hq₁, hf₁⟩).elim
         · exact (hn₁ ⟨f₂, y₂, hq₂, hf₂⟩).elim
         · exact hv₁.trans hv₂.symm)
@@ -480,17 +480,17 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
       sp_v_step_mem_l hZF hPack.omega hκOrd hωκ hPack.add hPack.core he₀ω hEmptyW (hExt.1 y hyY₀)
     obtain_dep ⟨m₂, σ₂, V₂, hm₂ω, hσ₂Add, hσ₂ℓ, hV₂, hzV₂, _, _, _⟩ :=
       sp_v_step_mem_l hZF hPack.omega hκOrd hωκ hPack.add hPack.core he₀ω hEmptyW hzW
-    have hV₁W : M.mem V₁ W := ZF.v_mem_l I hZF hV₁ hPack.core hσ₁ℓ
-    have hV₂W : M.mem V₂ W := ZF.v_mem_l I hZF hV₂ hPack.core hσ₂ℓ
+    have hV₁W : M.mem V₁ W := by balance [ZF.v_mem_l, hPack.core]
+    have hV₂W : M.mem V₂ W := by balance [ZF.v_mem_l, hPack.core]
     have hV₁SubW : M.MemberSubset V₁ W := hWtr V₁ hV₁W
     have hV₂SubW : M.MemberSubset V₂ W := hWtr V₂ hV₂W
     have hωSubX := selem_omega_subset_l I hPack.hmem.2 hHtr hZF hPack.omega hSubX' heX hωX
     have hVseq₁ : M.PairMember I m₁ V₁ Vseq := (hVseqSpec m₁ V₁).mpr ⟨hm₁ω, σ₁, hσ₁Add, hV₁⟩
     have hVseq₂ : M.PairMember I m₂ V₂ Vseq := (hVseqSpec m₂ V₂).mpr ⟨hm₂ω, σ₂, hσ₂Add, hV₂⟩
-    have hV₁X : M.mem V₁ X := selem_entry_value_l I hPack.hmem.2 hHtr hZF hPack.omega
-      hSubX' heX hVseqX (hωSubX m₁ hm₁ω) hVseqFn.1.2 hVseq₁
-    have hV₂X : M.mem V₂ X := selem_entry_value_l I hPack.hmem.2 hHtr hZF hPack.omega
-      hSubX' heX hVseqX (hωSubX m₂ hm₂ω) hVseqFn.1.2 hVseq₂
+    have hV₁X : M.mem V₁ X := by
+      balance [selem_entry_value_l, hωSubX, hPack.hmem.2, hPack.omega, hVseqFn.1.2]
+    have hV₂X : M.mem V₂ X := by
+      balance [selem_entry_value_l, hωSubX, hPack.hmem.2, hPack.omega, hVseqFn.1.2]
     have he₀V₂ : M.mem e₀ V₂ := by
       have hκσ₂ : M.MemberSubset κ σ₂ := by
         rcases (hPack.omega.members_areOrdinals hKP m₂ hm₂ω).trichotomy hZF.1
@@ -531,7 +531,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
       (fun a _ b₁ b₂ h1 h2 => by
         rcases (hφg a b₁).mp h1 with ⟨hb₁V, hab₁⟩ | ⟨hb₁, u₁, hau₁, hn₁⟩ <;>
           rcases (hφg a b₂).mp h2 with ⟨hb₂V, hab₂⟩ | ⟨hb₂, u₂, hau₂, hn₂⟩
-        · exact hfFn.1.2 a b₁ b₂ hab₁ hab₂
+        · balance [hfFn.1.2]
         · exact (hn₂ ((hfFn.1.2 a b₁ u₂ hab₁ hau₂) ▸ hb₁V)).elim
         · exact (hn₁ ((hfFn.1.2 a u₁ b₂ hau₁ hab₂) ▸ hb₂V)).elim
         · exact hb₁.trans hb₂.symm)
@@ -539,8 +539,7 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
         rcases (hφg a b).mp h with ⟨hbV₂, _⟩ | ⟨hb, _⟩
         · exact hbV₂
         · exact hb ▸ he₀V₂)
-    have hgW : M.mem g W := sp_fun_core_mem_l hZF hPack.omega hκOrd hPack.add hPack.core
-      hm₁ω hm₂ω hσ₁Add hσ₂Add hV₁ hV₂ hgFn
+    have hgW : M.mem g W := by balance [sp_fun_core_mem_l, hPack.omega, hPack.add, hPack.core]
     have hgH : M.mem g H := hW_sub_H g hgW
     have hfH : M.mem f H := hSubX f hfX
     have hV₁H : M.mem V₁ H := hSubX V₁ hV₁X
@@ -580,12 +579,10 @@ theorem sp_lift_hchi_l (hZFC : M.Models ZFC)
       ⟨⟨g, hgH⟩, (hφg' ⟨g, hgH⟩).mpr ⟨hgFn, fun a b ha hb hab =>
         (hgSpec a b).mpr ⟨ha, (hφg a b).mpr (Or.inl ⟨hb, hab⟩)⟩⟩⟩
     obtain_dep ⟨hg'Fn, hg'Spec⟩ := (hφg' ⟨g'.val, hSubX'.subset g'.val g'.property⟩).mp hg'
-    have hg'W : M.mem g'.val W := sp_fun_core_mem_l hZF hPack.omega hκOrd hPack.add hPack.core
-      hm₁ω hm₂ω hσ₁Add hσ₂Add hV₁ hV₂ hg'Fn
+    have hg'W : M.mem g'.val W := by balance [sp_fun_core_mem_l, hPack.omega, hPack.add, hPack.core]
     have hg'Y₀ : M.mem g'.val Y₀ := hExt.2.2.1 g'.val ((hX₀ g'.val).mpr ⟨g'.property, hg'W⟩)
     obtain_dep ⟨d₀, S₀, hSubY₀, heY₀⟩ := hExt.2.2.2.2.1
-    exact selem_entry_value_l I hMc.2 hWtr hZF hPack.omega hSubY₀ heY₀ hg'Y₀ hyY₀ hg'Fn.1.2
-      (hg'Spec y z hyV₁ hzV₂ hyz)
+    balance [selem_entry_value_l I hMc.2, hPack.omega, hg'Fn.1.2, hg'Spec]
   have hYκ : ∀ ξ, M.mem ξ κ → (M.mem ξ Y ↔ M.mem ξ X) := fun ξ hξ =>
     (hYW ξ (hκ_sub_W ξ hξ)).trans ((hExt.2.2.2.1 ξ hξ).trans
       ((hX₀ ξ).trans ⟨And.left, fun h => ⟨h, hκ_sub_W ξ hξ⟩⟩))

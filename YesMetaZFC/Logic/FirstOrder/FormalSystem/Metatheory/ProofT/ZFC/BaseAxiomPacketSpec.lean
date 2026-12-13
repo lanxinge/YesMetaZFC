@@ -39,7 +39,7 @@ theorem checked_run (packet : Nat) (formula : SetSentence) :
 theorem checked_sound {packet : Nat} {formula : SetSentence} (h : checked packet formula = true) :
     intrinsic_zfc_axiom_theory formula := by
   obtain ⟨certificate, _, rfl⟩ := (checked_eq_true_iff packet formula).mp h
-  exact intrinsic_zfc_base_axiom_presentation.sound certificate
+  balance [intrinsic_zfc_base_axiom_presentation.sound]
 
 theorem checked_complete {formula : SetSentence} (h : intrinsic_zfc_axiom_theory formula) :
     ∃ packet, checked packet formula = true := by
@@ -48,8 +48,8 @@ theorem checked_complete {formula : SetSentence} (h : intrinsic_zfc_axiom_theory
   exact (checked_eq_true_iff _ _).mpr ⟨certificate, decode_encode certificate, hCertificate⟩
 
 theorem checked_positive {packet : Nat} {formula : SetSentence} (h : checked packet formula = true) :
-    Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (IntrinsicQuotation.quote formula)) :=
-  positive_at_tree packet (SyntaxEncode.formula formula) ((checked_run packet formula).mp h)
+    Derives intrinsic_zfc_theory [] (condition (numₘ(packet)) (IntrinsicQuotation.quote formula)) := by
+  balance [positive_at_tree, Iff.mp, checked_run]
 
 theorem checked_negative {packet : Nat} {formula : SetSentence} (h : checked packet formula = false) :
     Derives intrinsic_zfc_theory [] (¬ₘ condition (numₘ(packet)) (IntrinsicQuotation.quote formula)) :=

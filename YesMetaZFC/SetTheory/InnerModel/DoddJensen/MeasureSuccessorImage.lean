@@ -98,12 +98,12 @@ theorem Dj_succ_d.image_l {D X U b Y V j : M.Domain} (h : Dj_succ_d D X U b Y V 
     · rintro ⟨f, fp, constant⟩
       refine ⟨e f, (entry f B p).mp fp, fun i hi => ?_⟩
       obtain_dep ⟨j, hj, rfl⟩ := (full D i).mp hi
-      exact (entry j x f).mp (constant j hj)
+      balance [Iff.mp, entry, constant]
     · rintro ⟨g, gp, constant⟩
       obtain_dep ⟨f, B₀, fp, rfl, eq⟩ := (image_entries_l e full pp _ _).mp gp
       exact ⟨f, ei eq ▸ fp, fun i hi => (entry i x f).mpr (constant (e i) (mem.mpr hi))⟩
   refine ⟨e R, e G, e c, e p, e C, e T, e F, raw.image_l k l e ei full, iso', ?_,
-    fn0_of_function_l l (KP.kp_function_from_to_image_l k l e ei full jj), (entry D b j).mp db, ?_⟩
+    by balance [fn0_of_function_l, KP.kp_function_from_to_image_l] , (entry D b j).mp db, ?_⟩
   · intro y
     constructor
     · intro hy

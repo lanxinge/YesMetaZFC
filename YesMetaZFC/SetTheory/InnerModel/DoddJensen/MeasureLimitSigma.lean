@@ -123,7 +123,7 @@ private theorem quant_l {m n} {p : Formula 1 m} {q : Formula 1 n} {A : List (Σ 
   refine ⟨fun a ha => ?_, read, fun a ha => ?_⟩
   · rcases List.mem_cons.mp ha with rfl | ha
     · exact ⟨cq, dq⟩
-    · exact pA.form a ha
+    · balance [pA.form]
   · rcases List.mem_cons.mp ha with rfl | ha
     · exact read
     · exact fun k h dst tr => pA.stable a ha k h dst fun b hb => tr b (List.mem_cons_of_mem _ hb)

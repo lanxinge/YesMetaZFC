@@ -43,7 +43,7 @@ theorem ns_steps_iff_l {a b d : M.Domain} (ha : M.IsOrdinal a)
     | zero => exact Structure.IsOrdinal.of_no_members he
     | succ n ih =>
       obtain_dep ⟨v, hv, hs⟩ := he
-      exact KP.successor_isOrdinal (ZF.modelsKP Z) (ih hv) hs
+      balance [KP.successor_isOrdinal, ZF.modelsKP, ih]
   have steps {n : Nat} {e y : M.Domain} (he : Num_d n e) :
       Ns_steps_d a n y ↔ M.IsOrdinalAddition I y a e := by
     induction n generalizing e y with
@@ -79,6 +79,6 @@ theorem ns_distance_l {ω a b : M.Domain} (hw : M.IsOmega ω) (hb : M.mem b ω) 
         (fun h => h.symm ▸ hb) (hw.transitive (ZF.modelsKP Z) b hb d)
       exact ⟨d, hdω, hd, huniq⟩
   · rintro ⟨d, _, hd, _⟩
-    exact ZF.ordinalAddition_left_eq_or_mem Z I hd.right_isOrdinal hd
+    balance [ZF.ordinalAddition_left_eq_or_mem, hd.right_isOrdinal]
 
 end YesMetaZFC.SetTheory.Internal

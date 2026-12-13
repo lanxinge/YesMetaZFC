@@ -40,7 +40,7 @@ theorem row_pil_nat_l (hZF : M.Models ZF) {ω χ H c J d N S δ F G b}
     have hBD := h.conditions.2.1.2 α B D hB hD
     have hRV := h.relations.2.1.2 α R V hR hV
     subst D; subst V
-    balance [row_pil_id_l, ZF.modelsKP, h.stages]
+    balance [row_pil_id_l, h.stages]
   let ρ : Env M 4 := (((⟨fun _ => F, fun _ => F⟩ : Env M 1).push G).push b).push N
   let φ : UnarySchema 4 := { code := closedₛ row_pil_stage_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ β : φ.denote ρ β ↔ Row_pil_stage_d I F G b N β := readₛ row_pil_stage_sat_l I hZF.1 _ _ _ _ _ _

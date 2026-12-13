@@ -217,7 +217,7 @@ private theorem sp_good_positive_l (Z : M.Models ZF) {ω W P J E D q S X} (hω :
         (fun h' => Or.inl ((o.mem (qf.output_mem_of_pairMember hil)).transitive i h' c h))
         (fun e => Or.inl (e ▸ h))
     · exact (hic h).elim
-  refine ⟨n, T, fun h => ?_, hnT, hits i l u n T hi win hnT inside⟩
+  refine ⟨n, T, fun h => ?_, hnT, by balance [hits]⟩
   obtain ⟨x, hx⟩ := (pack.finite n T hnT).2
   have hxc := bound x (cover T ((hR T).mpr ⟨n, h, hnT⟩) x hx)
   have hlw : M.mem l ω := win.elim fun _ h => qf.output_mem_of_pairMember h.2.1
@@ -298,7 +298,7 @@ theorem sp_positive_split_family_l (Z : M.Models ZFC) {ω P N b s κ} (hω : M.I
       (fun i hi => hGω i ((g₁ i).mp hi).1) (fun h => splitA.1 ((fe_orth_iff_inter_l I z g₁).mpr h))
       (fun i a b n V hi win hnV band x hx => ?_) (fun i hi => ((good i).mp ((g₁ i).mp hi).1).2)
     exact (hX x).mpr ⟨sub n V hnV x hx, (cut x).mpr
-      ⟨hW x (hY x (sub n V hnV x hx)), i, ((g₁ i).mp hi).2, a, b, win, band x hx⟩⟩
+      ⟨by balance [hW, hY, sub] , i, ((g₁ i).mp hi).2, a, b, win, band x hx⟩⟩
   · refine sp_good_positive_l I z hω hP f (inc q hq) pack (fun x hx => hY x ((hU x).mp hx).1)
       (fun i hi => hGω i ((g₀ i).mp hi).1) (fun h => splitA.2 ((fe_subset_iff_diff_l I z g₀).mpr h))
       (fun i a b n V hi win hnV band x hx => ?_) (fun i hi => ((good i).mp ((g₀ i).mp hi).1).2)

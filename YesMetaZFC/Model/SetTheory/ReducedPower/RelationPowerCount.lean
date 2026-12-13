@@ -82,6 +82,6 @@ theorem Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B : M.Domain}
       d ft domain base proper codes model ⟨P.property,value⟩ ((members E).mp hE).2
     have hf := (inputs f.val).mpr ⟨f.property,(space f).mpr (fn0_function_l hN ff)⟩
     exact ⟨f.val,hf,(law f.val E).mpr ⟨hf,(sat f.val E).mpr ⟨g,hg,graph,gE⟩⟩⟩
-  exact ⟨H,members,ZF.ordinal_image_bound_l I hZF (hΩ.isOrdinal (ZF.modelsKP hZF)) countK fq onto⟩
+  exact ⟨H,members,by balance [ZF.ordinal_image_bound_l, hΩ.isOrdinal, ZF.modelsKP]⟩
 
 end YesMetaZFC.SetTheory.Internal

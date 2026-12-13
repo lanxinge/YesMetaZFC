@@ -42,7 +42,7 @@ theorem Dj_iterable_d.lower_hull_l (Z : M.Models ZFC) {ω μ D X U S r V : M.Dom
   have it' := it.pullback_l z st stage my src g dd
   have rlow := (g.mem_l k dst src.2 (core.fixed r hr) dd).mpr rd
   obtain_dep ⟨E, hE⟩ := ZF.v_exists_l I z st.ordinal
-  exact ⟨d, Y, W, E, it', core.bound_l Z hw inf small, hE,
+  exact ⟨d, Y, W, E, it', by balance [core.bound_l] , hE,
     fun x hx => core.range.1.1.input_mem_of_pairMember (core.fixed x hx),
     ZF.v_mono_l I z rank hE (st.ordinal.transitive r rlow)⟩
 

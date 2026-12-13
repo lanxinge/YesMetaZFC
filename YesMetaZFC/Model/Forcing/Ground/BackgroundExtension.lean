@@ -93,8 +93,8 @@ theorem bg_quotient_l {B T z : (N).Domain} {H : M.Domain}
       Rd_entry_d s.val t.val V ↔ (extension_l N native B T z G).mem x y :=
     (mems s.val t.val).trans ((and_iff_right ((names s).mpr (qval_name_l sx))).trans
       ((and_iff_right ((names t).mpr (qval_name_l ty))).trans ((hit false s t).trans (qval_mem_forcing_l O native g sx ty))))
-  have val (s : M.Domain) (hs : M.mem s A) : ∃ x, Qval_d N B T z G ⟨s,inside s hs⟩ x :=
-    name_value_l ((names ⟨s,inside s hs⟩).mp hs)
+  have val (s : M.Domain) (hs : M.mem s A) : ∃ x, Qval_d N B T z G ⟨s,inside s hs⟩ x := by
+    balance [name_value_l, Iff.mp, names]
   have equiv : Qt_equiv_d A E := by
     refine ⟨fun s hs => ?_,fun s t st => ?_,fun s t v st tv => ?_⟩
     · obtain_dep ⟨x,sx⟩ := val s hs
@@ -185,7 +185,7 @@ theorem bg_quot_wf_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (ZF.mode
   obtain_dep ⟨u,p,up,_,uy⟩ := (@qval_mem_l N B T z G order native g t₀ x y tx).mp yx
   have hu := (names u).mpr (qval_name_l uy)
   obtain_dep ⟨d,_,ud⟩ := fn.2.1 u.val hu
-  have eq : d = b := (kernel u s₀ y y d b uy sy ud sb).mpr rfl
+  have eq : d = b := by balance [Iff.mpr, kernel, Eq.refl]
   exact minimal u.val p.val ((image_entry_iff_l (M := N) (N := M) Subtype.val ni nf
     (KP.exists_pair (ZF.modelsKP native)) hM.1 u p t₀).mp up)
     ((pre u.val).mpr ⟨hu,b,hb,eq ▸ ud⟩)
@@ -253,10 +253,10 @@ theorem bg_quot_collapse_l (order : Cond_order_d (smdl_structure_l (kp_pair_l (Z
     obtain_dep ⟨s,sb⟩ := onto b hb
     let s₀ : N.Domain := ⟨s,inside s (fn.bound_l sb).1⟩
     obtain_dep ⟨w,sw⟩ := name_value_l (M := N) (B := B) (R := T) (z := z) (U := G) (t := s₀) ((names s₀).mp (fn.bound_l sb).1)
-    exact ⟨w,(member s₀ t w x b a sw tx sb ta).mp ba,bij.1.1.1.2 b (e w) y (keep s₀ w b sw sb) by'⟩
+    exact ⟨w,by balance [Iff.mp, member] ,bij.1.1.1.2 b (e w) y (keep s₀ w b sw sb) by'⟩
   · rintro ⟨w,wx,rfl⟩
     obtain_dep ⟨s,b,sw,sb,bw⟩ := values w
-    exact (rel b a (e w) (e x) bw ax).mp ((member s t w x b a sw tx sb ta).mpr wx)
+    balance [Iff.mp, rel, ((member s t w x b a sw tx sb ta).mpr wx)]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -319,7 +319,7 @@ theorem bg_extension_l {B T z : (smdl_structure_l I (R := R) source.1.2.1).Domai
   have total (a : N.Domain) : φ.denote ρ a.val (e (j a)) := by
     obtain_dep ⟨τ,check,name,_⟩ := zf_check_l N native (g.proper b hb).1 a
     obtain_dep ⟨d,_,td⟩ := code.function.2.1 τ.val ((code.names τ).mpr name)
-    exact (sat a _).mpr ⟨τ,check,d,td,keep τ (j a) d (checks a τ check) td⟩
+    exact (sat a _).mpr ⟨τ,check,d,td,by balance [keep, j, checks]⟩
   obtain_dep ⟨f,fn,edges⟩ := ZF.exists_setFunctionFromTo_of_denote hM I φ ρ (source := X) (target := Y)
     (fun a ha => ⟨e (j ⟨a,ha⟩),total ⟨a,ha⟩⟩)
     (fun a ha y w hy hw => (graphValue ⟨a,ha⟩ hy).trans (graphValue ⟨a,ha⟩ hw).symm)

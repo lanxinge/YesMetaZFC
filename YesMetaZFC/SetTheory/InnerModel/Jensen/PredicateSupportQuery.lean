@@ -52,7 +52,7 @@ private theorem pr_nv_payload_eval_l {S : Structure.{u}} (ρ : Env S 2)
     have old : (Term.bound j).eval (rt_push_d (pr_nv_env_l ρ a) 18 b) = (pr_nv_env_l ρ a).bound i := by
       change (rt_push_d (pr_nv_env_l ρ a) 18 b).bound j = _
       rw [show j = ⟨18+i.val,by omega⟩ from Fin.ext eq]
-      exact rt_push_old_l (pr_nv_env_l ρ a) b i
+      balance [rt_push_old_l]
     by_cases last : j.val = 24
     · have hi : i = Fin.last 6 := Fin.ext (by dsimp [i]; omega)
       rw [old,hi]

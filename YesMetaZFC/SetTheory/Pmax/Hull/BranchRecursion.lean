@@ -72,7 +72,7 @@ theorem cl_branch_recursive_l {n : Nat} {Ω : M.Domain}
     refine ⟨fun p hp => ?_,fun t a c ta tc => ?_⟩
     · obtain_dep ⟨s,sB,ps⟩ := (union p).mp hp
       obtain_dep ⟨i,_,run⟩ := state sB
-      exact run.1.2.1.1 p ps
+      balance [run.1.2.1.1]
     · obtain_dep ⟨s,sB,ts⟩ := own ta
       obtain_dep ⟨u,uB,tu⟩ := own tc
       obtain_dep ⟨i,_,srun⟩ := state sB
@@ -227,6 +227,6 @@ theorem cl_branch_collect_choice_l {n : Nat} {Ω X : M.Domain}
       obtain_dep ⟨i,xi,_⟩ := (edge x y).mp xy
       exact ig.1.input_mem_of_pairMember xi⟩
   · obtain_dep ⟨i,xi,iy⟩ := (edge x y).mp xy
-    exact valid xi iy
+    balance [valid]
 
 end YesMetaZFC.SetTheory.Pmax

@@ -40,7 +40,7 @@ theorem models_m (h : Theory.Models B ParamInd.theory_m) : Theory.Models A theor
   | number k =>
     have hk := h _ (.number k)
     rw [←Logic.Arithmetic.PA.Translation.number_image_m] at hk ⊢
-    exact (Z2.set_image_true_m M _).mpr ((Z2.set_image_true_m M _).mp hk)
+    balance [Iff.mpr, Z2.set_image_true_m, Iff.mp]
   | extensionality =>
     intro X Y e
     exact Subtype.ext (funext (fun n => propext (e n)))

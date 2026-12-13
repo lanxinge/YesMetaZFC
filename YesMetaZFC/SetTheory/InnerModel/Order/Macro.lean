@@ -89,15 +89,15 @@ theorem js_cut_l (hM : M.Models KPi) {C : M.Domain} (hC : Rd_closed_d C) (hc : M
     intro a ha b hb
     obtain_dep ⟨ha, U, R, hu, hUC⟩ := (ix a).mp ha
     obtain_dep ⟨V, S, hv⟩ := js_value_exists_l hM b
-    exact (ix b).mpr ⟨ha.mem hb, V, S, hv, hc U hUC V (js_value_mem_l hM ha hb hv hu)⟩
+    exact (ix b).mpr ⟨ha.mem hb, V, S, hv, by balance [hc, js_value_mem_l]⟩
   have io := KP.ordinal_of_transitive_l hKP it (fun a ha => ((ix a).mp ha).1)
   obtain_dep ⟨V, S, hv⟩ := js_value_exists_l hM I
   have extend a (ha : M.mem a I) : ∃ b, M.mem b I ∧ M.mem a b := by
     obtain_dep ⟨ha, U, R, hu, hUC⟩ := (ix a).mp ha
     obtain_dep ⟨b, hb, hs⟩ := KP.ordinal_successor_l hKP ha
     obtain_dep ⟨W, T, hw⟩ := js_value_exists_l hM b
-    exact ⟨b, (ix b).mpr ⟨hb, W, T, hw, rw_successor_carrier_closed_l hKP hC hUC
-      (js_coherence_l hM ha hu).1 (js_successor_l hM ha hs hu hw)⟩, hs.predecessor_mem⟩
+    exact ⟨b, (ix b).mpr ⟨hb, W, T, hw, by
+      balance [rw_successor_carrier_closed_l, (js_coherence_l hM ha hu).1, js_successor_l]⟩, hs.predecessor_mem⟩
   have eq : C = V := by
     classical
     by_cases hn : ∃ a, M.mem a I
@@ -171,7 +171,7 @@ theorem js_next_in_l (hM : M.Models KPi) {C a U R : M.Domain} (hC : Rd_closed_d 
   obtain_dep ⟨b, hb, hs⟩ := KP.ordinal_successor_l hKP ha
   obtain_dep ⟨V, S, hv⟩ := js_value_exists_l hM b
   have step := js_successor_l hM ha hs hu hv
-  exact_pack ⟨b, V, S, hb, hv, rw_successor_carrier_closed_l hKP hC hUC (js_coherence_l hM ha hu).1 step, step⟩
+  exact_pack ⟨b, V, S, hb, hv, by balance [rw_successor_carrier_closed_l, (js_coherence_l hM ha hu).1] , step⟩
 
 theorem js_access_rud_l (hM : M.Models KPi) {C x y z v : M.Domain} (hC : Rd_closed_d C) (k : Rd_sym)
     (hx : Js_access_d C x) (hy : Js_access_d C y) (hz : Js_access_d C z) (hv : Rd_fun_d k x y z v) : Js_access_d C v := by

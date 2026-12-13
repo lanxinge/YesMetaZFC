@@ -57,7 +57,7 @@ theorem Ck_bound_d.name_l (hZF : M.Models ZF) {B b D t : M.Domain}
   apply (name_unfold_l M (name_ops_l M hZF) B t).mpr
   intro v hv
   obtain_dep ⟨s,p,d,pair,hp,_,check⟩ := bound v hv
-  exact ⟨s,p,pair,hp,check_name_l M (check_range_l M hZF) hb check⟩
+  exact ⟨s,p,pair,hp,by balance [check_name_l, check_range_l]⟩
 
 theorem Ck_pool_d.name_l (hZF : M.Models ZF) {B b D W t : M.Domain}
     (pool : Ck_pool_d B b D W) (hb : M.mem b B) (ht : M.mem t W) : Name_d M B t :=

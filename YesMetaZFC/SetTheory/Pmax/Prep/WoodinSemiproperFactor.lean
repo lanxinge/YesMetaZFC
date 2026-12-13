@@ -128,14 +128,10 @@ theorem lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     have hξδ : M.mem ξ δ := hJδ ξ hξ
     have hγδ : M.mem γ δ := hReg.isCardinal.1.transitive κ hκδ γ hγ
     have hyδ : M.mem y δ := hReg.isCardinal.1.transitive ξ hξδ y hy
-    have hξV : M.mem ξ V_δ := ZF.v_ordinal_mem_l I hZF hVδ hξδ
-    have hγV : M.mem γ V_δ := ZF.v_ordinal_mem_l I hZF hVδ hγδ
-    have hyV : M.mem y V_δ := ZF.v_ordinal_mem_l I hZF hVδ hyδ
-    have huV : M.mem u V_δ := by balance [ZFC.h_kpair_l]
-    balance [ZFC.h_kpair_l]
+    balance [ZFC.h_kpair_l, ZF.v_ordinal_mem_l]
   refine ⟨hPart1, fun α J B_J R_J hαδ hJα hCol => ?_⟩
-  have hαV : M.mem α V_δ := ZF.v_ordinal_mem_l I hZF hVδ hαδ
-  have hκV : M.mem κ V_δ := ZF.v_ordinal_mem_l I hZF hVδ hκδ
+  have hαV : M.mem α V_δ := by balance [ZF.v_ordinal_mem_l]
+  have hκV : M.mem κ V_δ := by balance [ZF.v_ordinal_mem_l]
   obtain ⟨U_α, hUα⟩ := KP.exists_union hKP α
   have hUα_sub : M.MemberSubset U_α α := fun y hy => by
     obtain_dep ⟨ξ, hξα, hyξ⟩ := (hUα y).mp hy
@@ -146,7 +142,7 @@ theorem lcoll_on_inacc_v_mem_l {M : Structure.{u}} (hZFC : M.Models ZFC)
   obtain_dep ⟨Prod, hProd⟩ := ZF.exists_cartesianProduct hZF I AxK U_α
   have hProdV : M.mem Prod V_δ := by balance [ZFC.h_product_l]
   obtain_dep ⟨P_prod, hPprod⟩ := ZF.exists_powerSet hZF Prod
-  have hPprodV : M.mem P_prod V_δ := v_power_mem_l I hVδ hReg.isLimitOrdinal hProdV hPprod
+  have hPprodV : M.mem P_prod V_δ := by balance [v_power_mem_l, hReg.isLimitOrdinal]
   have hBV : M.mem B_J V_δ := v_subset_mem_l I hVδ hPprodV fun p hp => (hPprod p).mpr fun w hw => by
     obtain_dep ⟨hf, hdom, _⟩ := (hCol.1 p).mp hp
     obtain_dep ⟨u, y, hCode⟩ := hf.1 w hw
@@ -204,7 +200,7 @@ private theorem fac_kpair_iso_iff_l {E₁ E₂ : Structure.{u}}
     ⟨fun hw => let ⟨u, hu⟩ := hSurj w; ⟨u, (hMem u a).mpr (hu ▸ hw), hu⟩,
      fun ⟨u, hu, huw⟩ => huw ▸ (hMem u a).mp hu⟩
   constructor
-  · exact fac_kpair_map_l φ hIsoMem
+  · balance [fac_kpair_map_l]
   · intro ⟨s₂, t₂, hs₂, ht₂, hp₂⟩
     obtain ⟨s₁, rfl⟩ := hSurj s₂
     obtain ⟨t₁, rfl⟩ := hSurj t₂
@@ -221,7 +217,7 @@ private theorem fac_entry_iso_iff_l {E₁ E₂ : Structure.{u}}
   ⟨fun ⟨p, hKp, hpF⟩ => ⟨φ p, (fac_kpair_iso_iff_l φ hMem hInj hSurj).mp hKp, (hMem p F).mp hpF⟩,
    fun ⟨p₂, hKp₂, hp₂F⟩ => by
      obtain ⟨p, rfl⟩ := hSurj p₂
-     exact ⟨p, (fac_kpair_iso_iff_l φ hMem hInj hSurj).mpr hKp₂, (hMem p F).mpr hp₂F⟩⟩
+     exact ⟨p, by balance [Iff.mpr, fac_kpair_iso_iff_l] , (hMem p F).mpr hp₂F⟩⟩
 
 /-- 在 `Coll(ω₁, < δ)` 按 `α ⊆ δ` 分解的扩张中，任何 `B_α`-名字 `σ` 的大扩张求值
     经同构 `φ` 后与中间扩张求值再嵌入 `e_T` 完全重合：`φ([σ]_{G_δ}) = e_T([σ]_{G_α})`。 -/
@@ -281,7 +277,7 @@ theorem lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       Entry_d E_T (e_comb t) (φ u) W₁ := by
     dsimp only [e_comb]
     rw [← hGrd t]
-    exact (fac_entry_iso_iff_l φ hφMem hφInj hφSurj).mp ((hVδ_spec (e_δ t) u).mpr ⟨t, ht, rfl, hu⟩)
+    balance [Iff.mp, fac_entry_iso_iff_l, ((hVδ_spec (e_δ t) u).mpr ⟨t, ht, rfl, hu⟩)]
   have hW₁_to t (ht : M.mem t S) {u₁} (hu₁ : Entry_d E_T (e_comb t) u₁ W₁) :
       ∃ y₁, Qval_d M B_δ R_δ B_δ G_δ t y₁ ∧ φ y₁ = u₁ := by
     obtain ⟨u₀, rfl⟩ := hφSurj u₁
@@ -298,7 +294,7 @@ theorem lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
     obtain_dep ⟨q, hKq, hqW₂⟩ := hu₂
     obtain ⟨q₀, hq₀V, rfl⟩ := (he_T V_α q).mp hqW₂
     obtain_dep ⟨a, b, hKq₀⟩ := hPairs_α q₀ hq₀V
-    have hKe : KPair_d E_T (e_T q₀) (e_T a) (e_T b) := fac_kpair_map_l e_T he_T hKq₀
+    have hKe : KPair_d E_T (e_T q₀) (e_T a) (e_T b) := by balance [fac_kpair_map_l]
     obtain_dep ⟨hEa, hEb⟩ := kpair_injective_l E_T hKq hKe
     have ha : e_α t = a := hi_T hEa
     subst a
@@ -317,7 +313,7 @@ theorem lcoll_factor_name_l {M : Structure.{u}} (hZFC : M.Models ZFC)
       Term.eval_bound_zero_push, Term.eval_bound_one_push, Term.eval_bound_two_push,
       Term.eval_bound_three_push, Term.eval_bound_four_push]
     exact imp_congr_right fun _ => forall₂_congr fun _ _ => and_imp
-  have hET_ind : Mem_ind_d E_T := ZF.mem_ind_l E_T hET_ZF (kpair_interpretation_l E_T hET_ZF.1 (KP.exists_pair (ZF.modelsKP hET_ZF)))
+  have hET_ind : Mem_ind_d E_T := by balance [ZF.mem_ind_l, kpair_interpretation_l, hET_ZF.1, KP.exists_pair, ZF.modelsKP]
   have hAll := entry_ind_l hET_ind φInd ρInd (fun z ih => (hInd_sat z).mpr (fun hzS u₁ u₂ hEnt₁ hEnt₂ => by
     obtain ⟨t, htS, rfl⟩ := (he_comb S z).mp hzS
     obtain ⟨y₁, hy₁, rfl⟩ := hW₁_to t htS hEnt₁
@@ -389,7 +385,7 @@ theorem lcoll_factor_nice_family_l {M : Structure.{u}} (hZFC : M.Models ZFC)
              (extension_l M (ZFC.models_zf_l hZFC) B_δ R_δ B_δ G_δ).mem (e_δ η) y_δ)) := by
   let hZF := ZFC.models_zf_l hZFC
   obtain ⟨A_α, hFam⟩ := ns_nice_fam_name_exists_l hZF e₀ α F_row
-  refine ⟨A_α, hFam, ns_nice_fam_name_name_l hZF he₀Bα hNice hFam, ?_⟩
+  refine ⟨A_α, hFam, by balance [ns_nice_fam_name_name_l] , ?_⟩
   intro G_δ G_α hGδ hGα hAgree _ b_δ hbδ e_δ hv_δ b_α hbα e_α hi_α he_α hv_α E_T hET φ hφMem hφInj hφSurj
     e_T hi_T he_T hGrd ξ τ y_δ y_α hξ hEnt hyδ hyα
   have hτName := lcoll_nice_sub_name_l hZF he₀Bα (hNice ξ τ hξ hEnt)

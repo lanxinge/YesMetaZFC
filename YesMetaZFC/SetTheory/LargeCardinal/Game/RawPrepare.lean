@@ -44,7 +44,7 @@ theorem Tg_raw_request_d.select_l
   obtain_dep ⟨m,r₀,hm,point,entry⟩ := index.select D request.sequence (ι.bound 22).val.val earlier
   obtain_dep ⟨row,tuple,rest⟩ := request.views m r₀ entry
   exact_pack ⟨m,r₀,row,hm,(values 22) ▸ point,entry,tuple,
-    request.links m r₀ row entry tuple,row,tuple,rest⟩
+    by balance [request.links] ,row,tuple,rest⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -70,7 +70,7 @@ theorem Tg_raw_request_d.prepare_l
     (tree : It_tree_d hZF ω c₀ m T Q G E)
     (qn : Rd_entry_d n d Q) (mn : Smdl_d I d N S) (qr : Rd_entry_d o c₀ Q)
     (ne : v 23 ≠ v 1) :
-    let right := tree.diagram.elementary o n q c₀ X₀ R₀ d N S request.origin qr qn root.model mn
+    let right := by balance [tree.diagram.elementary, request.origin, root.model]
     let ground := (root.map_l hZF tree.omega mn right).native_l I hZF tree.omega
     let hN := ZF.modelsKP (ZFC.models_zf_l ground)
     let Nn := smdl_structure_l I (R := S) mn.2.1
@@ -159,7 +159,7 @@ theorem Tg_raw_request_d.prepare_l
   have inside : Nn.mem Vn Cn := (KP.v_compare_l hN rv rc
     ((v_ordinal_l (kp_pair_l hN) rc).transitive ln lη)).2 lη
   have limit := common.right_limit_native_l I hZF.1 mx mn hX hN
-  have scope (x : Nn.Domain) (hxV : Nn.mem x Vn) : Nn.mem x Cn := fsN.transitive Vn inside x hxV
+  have scope (x : Nn.Domain) (hxV : Nn.mem x Vn) : Nn.mem x Cn := by balance [fsN.transitive]
   have sourceBase := baseOld
   obtain_dep ⟨γx,Vγx,sx,sourceSlice,omegaX,sourceLower⟩ := baseOld
   obtain_dep ⟨γn,Vγn,sn,targetSlice,omegaN,_⟩ := request.slice
@@ -256,7 +256,7 @@ theorem Tg_raw_request_d.prepare_l
     ((rr_truth_native_l I mn.2.1 (Formula.isLimitOrdinal .newest)
       (by simp -implicitDefEqProofs) (fun _ : Fin 1 => ηn)).mp request.context.limit)
   obtain ⟨κδ,regular⟩ := tg_issued_control_l hN rc limitC fsN nd ι issued
-  have χδ : Nn.mem χn (ι.bound 5).val := regular.isCardinal.1.transitive (ι.bound 24).val κδ χn belowχ
+  have χδ : Nn.mem χn (ι.bound 5).val := by balance [regular.isCardinal.1.transitive]
   obtain_dep ⟨ν,seed,result,oldEq,typeEq,arity,newEq,labelsSub,boundEq⟩ := request.context.continue_native_l hZF
     mn.2.1 hn nd ι issued hwι notEmpty θ valid hwθ u tn ⟨χn,memberχ⟩ a₀ a₁ elastic labels first last trace' χδ
   have currentLabels := (rt_fn_l fsN.transitive nd hN.1 (ι.bound 26) (ι.bound 0) (ι.bound 23)).mp
@@ -292,7 +292,7 @@ theorem Tg_raw_request_d.prepare_l
     obtain_dep ⟨h,inj,_⟩ := ZF.exists_rightInverseInjection_of_surjection_from_ordinal hx (kp_pair_l hX) ord fn onto
     apply (rf_small_native_l I mx.2.1 Bn).mpr
     simp only [sc_small_m,Formula.satisfies_exists_iff]
-    exact ⟨μ,h,(sc_index_sat_l hX _ (.bound 1) (.bound 2) .newest).mpr (Sc_index_d.of_injection_l hX ord inj)⟩
+    exact ⟨μ,h,by balance [Iff.mpr, sc_index_sat_l, Sc_index_d.of_injection_l]⟩
   have hwν : (ν.bound 0).val = wn := Subtype.ext ((congrArg (fun x => x.val.val) (oldEq 0)).trans hwθ)
   have oldLinks : ∀ i : Fin 5,
       Rd_entry_d ([wn,(ν.bound 3).val,(ν.bound 1).val,(ν.bound 5).val,(ν.bound 7).val].get i).val
@@ -317,6 +317,6 @@ theorem Tg_raw_request_d.prepare_l
     Eq.mpr (congrArg (fun x => Nn.mem (ε₁.bound 6).val x.val) typeEq) replyMem,replyEmpty,
     sc,tn,an,play_cur,shortGraph,shortDomain,labelsSub,(graph _ _).mpr is_cur,(graph _ _).mpr it,
     γn,Vγn,sn,targetSlice,omegaN,candidateLower,α,β,cutHeight,cutLayer,candidateβ,cutLimit,cutRank,
-    least _ limitν belowν,raw⟩
+    by balance [least] ,raw⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

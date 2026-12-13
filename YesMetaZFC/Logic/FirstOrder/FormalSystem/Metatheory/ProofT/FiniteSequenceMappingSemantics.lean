@@ -31,9 +31,8 @@ private theorem standard_sequence_pair_condition_value_mem
         start elements index value ⟶ₘ value ∈ₘ target := by
   induction elements generalizing start Γ with
   | nil =>
-      apply FirstOrder.Derives.imp_intro
-      exact FirstOrder.Derives.falsum_elim
-        (FirstOrder.Derives.assumption List.mem_cons_self)
+      balance [FirstOrder.Derives.imp_intro, FirstOrder.Derives.falsum_elim,
+        FirstOrder.Derives.assumption, List.mem_cons_self]
   | cons head tail ih =>
       let headCase : SetOpenFormula free :=
         (index ≐ₘ numₘ(start)) ∧ₘ (value ≐ₘ head)
@@ -51,7 +50,7 @@ private theorem standard_sequence_pair_condition_value_mem
           FirstOrder.Derives.context_weaken
             (Γ := Γ) (Δ := Δ) (by
               intro candidate hCandidate
-              exact List.mem_cons_of_mem headCase hCandidate)
+              balance [List.mem_cons_of_mem headCase])
             (hTargetMember head (by simp))
         balance [FirstOrder.Derives.iff_elim_right, membership_left_iff_of_equality]
       have hTail : Γ ⊢ₘ[T] tailCase ⟶ₘ value ∈ₘ target := by
@@ -136,7 +135,7 @@ theorem standard_sequence_from_range_subset
         standard_sequence_from_weakenFree] using
         (standard_sequence_from_is_relation
           (Γ := Γ₁) S.toFiniteSequenceGraphSupport start elements₁)
-    exact FirstOrder.Derives.context_weaken_cons hBase
+    balance [FirstOrder.Derives.context_weaken_cons]
   have hRangeRule : Γ₁ ⊢ₘ[T]
       is_relation_formula sequence₁ ⟶ₘ
         ((value₁ ∈ₘ ranₘ(sequence₁)) ↔ₘ
@@ -253,8 +252,7 @@ theorem standard_sequence_from_range_subset
       (Γ := Γ₂) (Δ := Ξ)
       (by
         intro formula hFormula
-        exact List.mem_cons_of_mem pairBody
-          (List.mem_cons_of_mem membership₂ hFormula))
+        balance [List.mem_cons_of_mem])
       hSecond
   have hValueTarget : Ξ ⊢ₘ[T] (pair)₁ₘ ∈ₘ target₂ :=
     standard_sequence_from_graph_value_mem

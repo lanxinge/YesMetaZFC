@@ -201,9 +201,9 @@ theorem Er_source_d.pull_l (hZF : M.Models ZF) {Ω w v κ μ K c d X R Y S j : M
   have seq := (sc_sequences_iff_l I hZF hΩ mx my map hw).mpr h.sequences
   obtain_dep ⟨L, finite⟩ := seq.space_l I (map.1.1.input_mem_of_pairMember hκ)
   exact_pack ⟨L, ext, natural, (map.small_l I hZF hΩ mx my hκ).mpr h.cardinal_small, finite,
-    h.theory.pull_l I hZF hΩ mx my map,
+    by balance [h.theory.pull_l] ,
     h.collection.pull_l I hZF hΩ mx my (ext.native_l I mx.2.1) (h.ext.native_l I my.2.1) map,
-    seq, (sc_collapse_iff_l I hZF hΩ mx my map).mpr h.collapse⟩
+    seq, by balance [Iff.mpr, sc_collapse_iff_l, h.collapse]⟩
 
 /-- 传递隶属实例中的自然数解释由实际背景 ω 给出。 -/
 theorem Er_source_d.of_mem_l (hE : Extensional M) {ω c κ K X R : M.Domain}
@@ -211,7 +211,7 @@ theorem Er_source_d.of_mem_l (hE : Extensional M) {ω c κ K X R : M.Domain}
     (small : Rf_small_d I X R κ) (finite : Sc_fseq_d I ω κ K X R) (theory : Sc_theory_d I ω X R)
     (collection : Sc_collection_d I ω X R) (sequences : Sc_sequences_d I ω X R) (collapse : Sc_collapse_d I X R) :
     Er_source_d I ω ω κ K X R := by
-  refine_pack ⟨rf_ext_mem_l I hE trans model, ?_, small, finite, theory, collection, sequences, collapse⟩
+  refine_pack ⟨by balance [rf_ext_mem_l] , ?_, small, finite, theory, collection, sequences, collapse⟩
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, hw⟩⟩
   let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => ⟨ω, hw⟩, fun _ => ⟨ω, hw⟩⟩
   apply (rr_truth_native_l I model.1.2.1 (Formula.isOmega .newest) er_omega_closed_l (fun _ => ⟨ω, hw⟩)).mpr
@@ -227,7 +227,7 @@ theorem Er_source_d.of_layer_l (hKP : M.Models KP) {Ω w κ K X R z : M.Domain} 
   refine_pack ⟨ext, ?_, small, finite, theory, collection, sequences, collapse⟩
   let nx : ∃ x, M.mem x X := ⟨w, numbers.member⟩
   apply (rr_truth_native_l I nx (Formula.isOmega .newest) er_omega_closed_l (fun _ => ⟨w, numbers.member⟩)).mpr
-  exact (Formula.satisfies_isOmega_iff ..).mpr (numbers.omega_l I hKP hΩ (ext.native_l I nx))
+  balance [Iff.mpr, Formula.satisfies_isOmega_iff, numbers.omega_l, ext.native_l]
 
 private theorem ep_closure_closed_l : (Definitional.Formula.conj sc_algebra_m sc_collapse_m).FreeClosed :=
   ⟨sc_algebra_closed_l, sc_collapse_closed_l⟩
@@ -277,7 +277,7 @@ theorem er_source_sat_l (hE : Extensional M) {d} (ρ : Env M d) (Ω w κ K X R :
   · rintro ⟨ext, nw, small, finite, closure, sep, collect, seq⟩
     have hw : M.mem (w.eval ρ) (X.eval ρ) := nw.elim fun h _ => h 0
     obtain_dep ⟨alg, collapse⟩ := (er_closure_sat_l I ρ X R ⟨w.eval ρ, hw⟩).mp closure
-    exact_pack ⟨ext, nw, small, finite, ⟨sep, alg⟩, (sc_collection0_sat_l I hE ρ Ω X R ext).mp collect, seq, collapse⟩
+    exact_pack ⟨ext, nw, small, finite, ⟨sep, alg⟩, by balance [Iff.mp, sc_collection0_sat_l] , seq, collapse⟩
   · intro h
     have hw : M.mem (w.eval ρ) (X.eval ρ) := h.natural.elim fun h _ => h 0
     exact_pack ⟨h.ext, h.natural, h.cardinal_small, h.finite,
@@ -315,7 +315,7 @@ theorem Ep_source_d.algebra_l (hKP : M.Models KP) {I : kpair_convention_l.Interp
 theorem Ep_source_d.cardinal_small_l (hKP : M.Models KP) {I : kpair_convention_l.Interpretation M}
     {ω κ K X R : M.Domain} (h : Ep_source_d I ω κ K X R) : Sc_small_d X κ := by
   obtain_dep ⟨c, model⟩ := h.code
-  exact (rf_small_mem_l I hKP h.transitive model h.cardinal_mem).mp h.cardinal_small
+  balance [Iff.mp, rf_small_mem_l, h.transitive, h.cardinal_mem, h.cardinal_small]
 
 /-- 指定有限空间通过实际隶属实例读取；完整性来自有限图闭包。 -/
 theorem Ep_source_d.finite_l (hKP : M.Models KP) {I : kpair_convention_l.Interpretation M}
@@ -348,10 +348,10 @@ theorem Ep_source_d.finite_index_l (hZF : M.Models ZF) {ω κ K X R : M.Domain} 
   obtain_dep ⟨c, hc⟩ := source.code
   obtain_dep ⟨f, hf, fn, graph⟩ := sc_identity_l hZF source.omega source.transitive hc source.theory source.cardinal_mem
   have idx : Sc_index_d κ κ f := Sc_index_d.of_injection_l (ZF.modelsKP hZF) hκ
-    ⟨fn0_function_l (ZF.modelsKP hZF) fn,
+    ⟨by balance [fn0_function_l] ,
       fun a b x ha hb => ((graph a x).mp ha).2.trans ((graph b x).mp hb).2.symm⟩
   obtain_dep ⟨e, he, index⟩ := (source.sequences_l (ZF.modelsKP hZF)).2 κ K κ f source.cardinal_mem source.finite.mem_l source.cardinal_mem hf (source.finite_l (ZF.modelsKP hZF)) source.below idx
-  exact index.restrict_l hZF source.omega source.transitive hc source.theory source.finite.mem_l source.cardinal_mem he
+  balance [index.restrict_l, source.omega, source.transitive, source.theory, source.finite.mem_l, source.cardinal_mem]
 
 theorem Ep_source_d.space_l (hZF : M.Models ZF) {ω κ K X R n : M.Domain}
     (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) : ∃ D, M.mem D X ∧ Ep_space_d κ n D := by
@@ -364,7 +364,7 @@ theorem Ep_source_d.space_l (hZF : M.Models ZF) {ω κ K X R n : M.Domain}
   refine ⟨D, hDX, fun s => (hd s).trans ?_⟩
   have sat : φ.toUnarySchema.denote ρ s ↔ Fn0_d n κ s := readₛ fn0_sat_l hZF.1 _ _ _ _
   exact (and_congr_right fun _ => sat).trans ⟨And.right, fun hs =>
-    ⟨((h.finite_l (ZF.modelsKP hZF)) s).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) hs⟩, hs⟩⟩
+    ⟨((h.finite_l (ZF.modelsKP hZF)) s).mpr ⟨n, hn, by balance [fn0_function_l]⟩, hs⟩⟩
 
 theorem Ep_source_d.space_mem_l (hZF : M.Models ZF) {ω κ K X R n D : M.Domain}
     (h : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hn : M.mem n ω) (hD : Ep_space_d κ n D) : M.mem D X := by
@@ -519,7 +519,7 @@ theorem ep_indices_mem_l {ω κ K X R L J : M.Domain} (source : Ep_source_d (kp_
     have read : φ.denote ρ a ↔ Ei_d ω L a := readₛ ei_sat_l hZF.1 ..
     rw [spec a, read, indices a]
     exact ⟨And.right, fun h => ⟨(seq a).mpr (h.elim fun n hn =>
-      ⟨n, hn.1, fn0_function_l (ZF.modelsKP hZF) hn.2.1⟩), h⟩⟩)
+      ⟨n, hn.1, by balance [fn0_function_l, hn.2.1]⟩), h⟩⟩)
   exact eq ▸ hJ'
 
 theorem eb_pool_l {ω κ K X R L J B : M.Domain} (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
@@ -550,7 +550,7 @@ theorem Eb_pool_d.read_l (hKP : M.Models KP) {ω κ K X L B J P G A u : M.Domain
     (pool : Eb_pool_d ω κ L X B J K P G A) (hu : M.mem u A) : ∃ n a D f,
       M.mem n ω ∧ M.mem a J ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧ M.mem f X ∧ Fn0_d D B f ∧ KPair_d M u a f := by
   obtain_dep ⟨a, ha, f, hf, pair, n, hn, D, _, hna, space, fn⟩ := (pool.nodes u).mp hu
-  exact_pack ⟨n, a, D, f, hn, ha, hna, (eb_space_iff_l hKP finite hn).mp space,
+  exact_pack ⟨n, a, D, f, hn, ha, hna, by balance [Iff.mp, eb_space_iff_l] ,
     ((pool.graphs f).mp hf).1, fn, pair⟩
 
 theorem Eb_pool_d.node_l (hKP : M.Models KP) {ω κ K X L B J P G A n a D f u : M.Domain}
@@ -561,7 +561,7 @@ theorem Eb_pool_d.node_l (hKP : M.Models KP) {ω κ K X L B J P G A n a D f u : 
   exact (pool.nodes u).mpr ⟨a, ha, f, (pool.graphs f).mpr ⟨hf, fun p hp =>
     (ff.1 p hp).elim fun s hs => hs.2.elim fun x hx => ⟨s, dk s hs.1, x, hx⟩⟩, hu,
     n, hn, D, (pool.subsets D).mpr ⟨hD, dk⟩, fn,
-      (eb_space_iff_l hKP finite hn).mpr space, ff⟩
+      by balance [Iff.mpr, eb_space_iff_l] , ff⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -593,7 +593,7 @@ theorem Em_family_d.rank_mem_l (hZF : M.Models ZF) {ω κ L F δ X : M.Domain}
   intro p hp
   obtain_dep ⟨a, U, pair⟩ := graph p hp
   obtain_dep ⟨n, D, hn, ha, hd, hu⟩ := family.measure a U ⟨p, pair, hp⟩
-  refine ⟨a, hSB a ((hS a).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ha⟩), U, hQB U ((hQ U).mpr ?_), pair⟩
+  refine ⟨a, hSB a ((hS a).mpr ⟨n, hn, by balance [fn0_function_l]⟩), U, hQB U ((hQ U).mpr ?_), pair⟩
   intro A hA
   exact (hP A).mpr (fun s hs => (hK s).mpr ⟨n, hn,
     fn0_function_l (ZF.modelsKP hZF) ((hd s).mp (hu.1.1 A hA s hs))⟩)
@@ -728,6 +728,6 @@ theorem eb_trace_l {ω κ K L X R F J m D E a f : M.Domain}
     obtain_dep ⟨x, _, hsx⟩ := fi.2.1 s hs
     exact (eqs s x).mp (is s x hsx) ▸ hsx
   · exact fun t => (seq t).trans (exists_congr fun n => and_congr_right fun _ =>
-      ⟨fn0_of_function_l (ZF.modelsKP hZF), fn0_function_l (ZF.modelsKP hZF)⟩)
+      ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩)
 
 end YesMetaZFC.SetTheory.LargeCardinal

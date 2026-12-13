@@ -58,7 +58,7 @@ theorem ordinalAddition_isIncreasingOnOrdinals
         rcases ordinalAddition_existsUnique hZF 𝕀
             left hImmediateOrdinal with
           ⟨_, _, hUnique⟩
-        have hValueEq : predecessorValue = immediateValue := (hUnique predecessorValue hPredecessorValue).trans (hUnique immediateValue hImmediateValue).symm
+        have hValueEq : predecessorValue = immediateValue := by balance [Eq.trans, hUnique, (hUnique immediateValue hImmediateValue).symm]
         simpa [hValueEq] using hImmediateValueMem
     · rcases (ordinalAddition_limit_iff
           hZF 𝕀 hLimit).mp hαValue with
@@ -165,7 +165,7 @@ theorem ordinalMultiplication_isIncreasingOnOrdinals
         rcases ordinalMultiplication_existsUnique hZF 𝕀
             left hImmediateOrdinal with
           ⟨_, _, hUnique⟩
-        have hValueEq : predecessorValue = immediateValue := (hUnique predecessorValue hPredecessorValue).trans (hUnique immediateValue hImmediateValue).symm
+        have hValueEq : predecessorValue = immediateValue := by balance [Eq.trans, hUnique, (hUnique immediateValue hImmediateValue).symm]
         simpa [hValueEq] using hImmediateValueMem
     · rcases (ordinalMultiplication_limit_iff
           hZF 𝕀 hLeft hLimit).mp hαValue with
@@ -195,8 +195,7 @@ theorem ordinalMultiplication_isContinuousOnOrdinals
     ℳ.IsContinuousOnOrdinals (fun right product =>
         ℳ.IsOrdinalMultiplication 𝕀 product left right) := by
   intro α value hData
-  exact (ordinalMultiplication_limit_iff
-      hZF 𝕀 hLeft hData.1).mp hData.2
+  balance [Iff.mp, ordinalMultiplication_limit_iff, hData.1, hData.2]
 /-- 固定非零序数左参数的序数乘法是正规序数函数。 -/
 theorem ordinalMultiplication_isNormalOrdinalFunction
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -370,7 +369,7 @@ theorem ordinalExponentiation_isIncreasingOnOrdinals
         rcases ordinalExponentiation_existsUnique hZF
             𝕀 hBase hImmediateOrdinal with
           ⟨_, _, hUnique⟩
-        have hValueEq : predecessorValue = immediateValue := (hUnique predecessorValue hPredecessorValue).trans (hUnique immediateValue hImmediateValue).symm
+        have hValueEq : predecessorValue = immediateValue := by balance [Eq.trans, hUnique, (hUnique immediateValue hImmediateValue).symm]
         simpa [hValueEq] using hImmediateValueMem
     · rcases (ordinalExponentiation_limit_iff
           hZF 𝕀 hBase hLimit).mp hExponentValue with
@@ -461,7 +460,7 @@ theorem ordinalMultiplication_right_eq_or_mem
     normalValuesDominateInputs hZF env (Definitional.Project.BinarySchema.ordinalMultiplication 𝒞) hNormal
       right hRight product
   rw [hRelation] at hDominates
-  exact hDominates hProduct
+  balance [hDominates]
 /-- 底数大于一时，序数幂值不小于指数。 -/
 theorem ordinalExponentiation_exponent_eq_or_mem
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -491,7 +490,7 @@ theorem ordinalExponentiation_exponent_eq_or_mem
     normalValuesDominateInputs hZF env (Definitional.Project.BinarySchema.ordinalExponentiation 𝒞) hNormal
       exponent hExponent power
   rw [hRelation] at hDominates
-  exact hDominates hPower
+  balance [hDominates]
 end ZF
 end SetTheory
 end YesMetaZFC

@@ -57,6 +57,6 @@ theorem co_hchi_ns_collapse_l {ω χ X K c R d S f P Ω NS Y J a n y j : M.Domai
     (Fin.cases hj (Fin.cases hy (Fin.cases hn (fun i => Fin.elim0 i))))
   have exactTrace := (co_ns_trace0_sat_l ρ (.bound 0) (.bound 1) (.bound 2)).mp
     (move.mpr ((co_ns_trace0_sat_l η (.bound 0) (.bound 1) (.bound 2)).mpr (co_ns_trace0_iff_l.mpr trace)))
-  exact ⟨co_ns_pull_l Z hw src dst map ha hn actual,co_ns_trace0_iff_l.mp exactTrace⟩
+  exact ⟨by balance [co_ns_pull_l] ,co_ns_trace0_iff_l.mp exactTrace⟩
 
 end YesMetaZFC.SetTheory.Pmax

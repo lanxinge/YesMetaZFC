@@ -1,5 +1,4 @@
-import Lean.Elab.Tactic.Basic
-
+import YesMetaZFC.Tactic.Balance
 /-! # 以查表位置证明有限规则表的成员关系 -/
 namespace YesMetaZFC.Tactic.TableMem
 open Lean Lean.Meta Lean.Elab Lean.Elab.Tactic

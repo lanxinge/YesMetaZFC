@@ -59,7 +59,7 @@ theorem co_short_bad_iff_l {ω Ω z c κ J : M.Domain} (wf : WellFounded M.mem) 
   constructor
   · rintro ⟨α,T,Q,G,H,i,b,B,S,f,aΩ,_,diag,lin,root,steps,limits,ib,dst,down⟩ it
     have bound k (kα : M.mem k α) : k = Ω ∨ M.mem k Ω := .inr (hΩ.1.transitive α aΩ k kα)
-    exact il_descent_not_wf_l Z₀ hw dst down (it α T Q G H bound diag lin root steps limits i b B S ib dst)
+    balance [il_descent_not_wf_l Z₀, it]
   · intro no
     apply Classical.byContradiction
     intro short

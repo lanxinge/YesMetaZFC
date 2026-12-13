@@ -67,8 +67,8 @@ theorem Ag_system_d.fixed_prefix_l {Ω c d X R Y S j : M.Domain} (hΩ : M.IsOmeg
     refine ⟨t,(p.small_space t).mpr ⟨k,hk,ft.1,ft.2.1,?_⟩,it⟩
     intro a ha
     obtain_dep ⟨x,hx,ax⟩ := ft.2.2 a ha
-    exact ⟨x,bound i α hi iα x hx,ax⟩
-  exact ⟨map.fixed_subset_l hZF hΩ xt yt source target fixedW pointW C.property sub,
+    exact ⟨x,by balance [bound] ,ax⟩
+  exact ⟨by balance [map.fixed_subset_l, C.property] ,
     fun q hq => pointW q (sub q hq)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -330,7 +330,7 @@ theorem Ag_return_d.condition_l {Ω c X R z d Y π f H x : M.Domain} (hw : M.IsO
         Ag_real_d hZF r H x ∧ Ag_condition_d hZF r H x := by
   obtain_dep ⟨ρ,γ,T,Q,G,E,b,rk,low,ordinal,tree,copy,bound,branch,wf,r,σ,map,square,count,small,real⟩ := returned
   exact_pack ⟨ρ,γ,T,Q,G,E,b,rk,low,ordinal,tree,copy,bound,branch,wf,r,σ,map,square,
-    count,small,real,real.condition_l hZF hw source native s small⟩
+    count,small,real,by balance [real.condition_l]⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -422,7 +422,7 @@ theorem Ag_condition_d.continue_l {Ω z c X Q G b f H x F : M.Domain} {v : Fin 1
   refine_pack ⟨n',F',K,succ,hn',?_,seq',keep,last,ready',filter⟩
   intro i hi
   rcases (succ i).mp hi with hi | eq
-  · exact sub i hi
+  · balance [sub]
   · exact (hZF.1.eq_of_same_members i n.val eq).symm ▸ member.mpr lt
 
 /-- 选择覆盖下一坐标的实际全乘积任务，并立即兑现其第一项。 -/
@@ -533,8 +533,8 @@ theorem Ag_filter_d.prefix_step_l {Ω c X R z Q G b f H x K F F' : M.Domain} (h�
     stage next r.frame.omega hn hm succ fa alphabet space L edges generic ha k ki kf kc big' ff keep last
   let Old := extension_l E hE (e (r.w 3)) (e (r.w 4)) (e (r.w 3)) (Em_generic_d e (fun q : N.Domain => M.mem q.val K))
   let New := extension_l N r.native D V D (fun q : N.Domain => M.mem q.val Z)
-  have oldZF : Old.Models ZF := preserves_zf_l (image_cond_order_l (ZF.modelsKP r.native) hE.1 e ei ef L) hE big
-  have newZF : New.Models ZF := preserves_zf_l (next.order_l r.native) r.native newGeneric
+  have oldZF : Old.Models ZF := by balance [preserves_zf_l, image_cond_order_l, ZF.modelsKP, r.native, hE.1]
+  have newZF : New.Models ZF := by balance [preserves_zf_l, next.order_l, r.native]
   have genericCode := (r.target.generic_code_l I hZF.1 r.transitive (ZF.modelsKP r.native) D V D Z).mpr ⟨sub,newGeneric⟩
   -- 新前缀、前缀二步扩张和原吸收扩张形成同一交换链。
   have iso := newIso.trans_l stepIso.symm_l
@@ -661,13 +661,13 @@ theorem Ag_branch_d.task_move_l {Ω c X R z Q G b f F : M.Domain} (hΩ : M.IsOme
         exact ⟨a,bound i α hi iα a ha,ja⟩⟩
     have hq := (p.small_space q).mpr ⟨k,hk,fq'⟩
     exact r.map.1.1.1.2 q.val (e q).val q.val (values q) (smallFixed q.val (member.mpr hq))
-  refine_pack ⟨omega_image,fixed hn,fixed hm,fp_product_image_l native r.native e elem product,
+  refine_pack ⟨omega_image,fixed hn,fixed hm,by balance [fp_product_image_l] ,
     fp_dense_image_l e elem native.1 r.native.1 dense,(em_member_l e elem d D).mp hit,moved,?_⟩
   intro i q hi iq
   let i₀ : N.Domain := ⟨i,xt n.val n.property i hi⟩
   have hi₀ : N.mem i₀ n := member.mp hi
   obtain_dep ⟨a,ia⟩ := (fd.domain i₀).mp (sub i₀ hi₀)
-  have ei : (e i₀).val = i := fixed (hw.transitive (ZF.modelsKP native) n hn i₀ hi₀)
+  have ei : (e i₀).val = i := by balance [fixed, hw.transitive, ZF.modelsKP]
   have ea := row_fixed hi₀ ia
   have targetEntry := (em_entry_l native.1 r.native.1 e elem i₀ a d).mp ia
   have targetEntry' : Entry_d M i a.val (e d).val := by

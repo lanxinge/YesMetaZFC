@@ -465,8 +465,8 @@ theorem related_quote_arguments_term_list_code_at_of_depth
               related_term_list_code_cons_condition
                 NonlogicalSymₘ (numₘ(depth)) (numₘ(0))
                 (code_nilₘ : SetOpenTerm []) := by
-        apply FirstOrder.Derives.disj_intro_left
-        balance [FirstOrder.Derives.conj_intro, Metatheory.Derives.equality_refl]
+        balance [FirstOrder.Derives.disj_intro_left, FirstOrder.Derives.conj_intro,
+          Metatheory.Derives.equality_refl]
       have hResult := related_term_list_code_at_of_condition
         NonlogicalSymₘ
         (numₘ(depth))

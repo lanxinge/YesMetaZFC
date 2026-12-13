@@ -84,9 +84,9 @@ theorem jc_rud_total_l (hKP : M.Models KP) {C : M.Domain} (hc : M.TransitiveSet 
   obtain_dep ⟨y, hy⟩ := rd_fun_exists_l hKP k (ρ.bound 0).val (ρ.bound 1).val (ρ.bound 2).val
   have hYC := hC k _ _ _ (ρ.bound 0).property (ρ.bound 1).property (ρ.bound 2).property y hy
   refine ⟨⟨y, hYC⟩, (UnarySchema.denote_iff (jc_rud_s k).toUnarySchema ρ ⟨y, hYC⟩).mpr ?_⟩
-  apply (rt_model_delta_l hc hn (jc_rud_s k).delta0 (ρ.push ⟨y, hYC⟩)).mpr
+  refine_balance [Iff.mpr, rt_model_delta_l, (jc_rud_s k).delta0]
   simp only [schema_read, jc_rud_s]
-  exact (rd_graph_sat_l hKP _ k _ _ _ _).mpr hy
+  balance [Iff.mpr, rd_graph_sat_l]
 
 theorem jc_rud_closed_l (hKP : M.Models KP) {B : M.Domain} (hb : M.TransitiveSet B)
     (hn : Nonempty {x : M.Domain // M.mem x B})
@@ -130,7 +130,7 @@ theorem jc_cover_total_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal 
   obtain_dep ⟨A, F, hf, hbA, _⟩ := (rc_matrix_sat_l hKP.1 rw_op_s _ b p T).mp hm
   have bounds := po_pair_bound_l ht hpT hpUR
   refine ⟨⟨T, hTC⟩, (UnarySchema.denote_iff jc_cover_s.toUnarySchema ρ ⟨T, hTC⟩).mpr ?_⟩
-  apply (rt_model_delta_l hc hn jc_cover_s.delta0 (ρ.push ⟨T, hTC⟩)).mpr
+  refine_balance [Iff.mpr, rt_model_delta_l, jc_cover_s.delta0]
   apply (Formula.closed_env_l _ jc_cover_s.code.closed
     (ρ := image_env_l (M := rt_model_l C hn) (N := M) Subtype.val (ρ.push ⟨T, hTC⟩))
     (η := (image_env_l (M := rt_model_l C hn) (N := M) Subtype.val ρ).push T)

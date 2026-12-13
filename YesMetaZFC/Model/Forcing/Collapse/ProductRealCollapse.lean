@@ -230,7 +230,7 @@ theorem Fp_aut_d.restrict_l {ω A P R F n C S b : M.Domain}
   obtain_dep ⟨b',bb'⟩ := aut.total b stage.member
   have top p (hp : M.mem p C) : Entry_d M p b' S := by
     obtain_dep ⟨q,qp⟩ := aut.onto p hp
-    exact (aut.order q b p b' qp bb').mp (stage.top q (aut.domain q p qp).1)
+    balance [Iff.mp, aut.order, stage.top, (aut.domain q p qp).1]
   have hb' := (aut.domain b b' bb').2
   have eq := fp_le_antisymm_l J hZF.1 ((stage.stage.conditions b').mp hb').function
     ((stage.stage.conditions b).mp stage.member).function
@@ -242,7 +242,7 @@ theorem Fp_aut_d.real_name_fixed_l {ω A P R F n C S b r : M.Domain}
     (hn : M.mem n ω) (h : Fp_aut_d J P R F) (name : Rn_d J C S b ω r) : Nmap_d M F r r := by
   obtain_dep ⟨G,aut,fixed,_,restrict⟩ := h.restrict_l hZF product stage hn
   obtain_dep ⟨D,t,W,data⟩ := name
-  exact (restrict r r data.name).mpr (data.aut_fixed_l hZF aut fixed)
+  balance [Iff.mpr, restrict, data.name, data.aut_fixed_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -774,7 +774,7 @@ theorem Rp_value_d.function_l {ω A P R U : M.Domain}
   have old := preserves_zf_l (stage.stage.order_l hZF) hZF small
   have new := preserves_zf_l (product.order_l hZF) hZF generic
   have commute a : e (k a) = j a := (base a (k a) (ground₀ a)).unique_l (product.order_l hZF) hZF generic (ground a)
-  have eq : e y = x := qval_unique_l (keep y τ value) target
+  have eq : e y = x := by balance [qval_unique_l, keep]
   have image := fn0_of_function_l (ZF.modelsKP new) (image_function_l e inj full (fn0_function_l (ZF.modelsKP old) fn))
   simpa only [commute,eq] using image
 
@@ -812,14 +812,14 @@ theorem Rp_value_d.binary_l {ω A P R W : M.Domain}
   let D := extension_l M hZF C S C H
   let E := extension_l M hZF P R P G
   obtain_dep ⟨small,e,ei,ef,keep,base⟩ := stage.stage.extension_l hZF product hw hn fa generic
-  have hD : D.Models ZF := preserves_zf_l (stage.stage.order_l hZF) hZF small
-  have hE : E.Models ZF := preserves_zf_l (product.order_l hZF) hZF generic
+  have hD : D.Models ZF := by balance [preserves_zf_l, stage.stage.order_l]
+  have hE : E.Models ZF := by balance [preserves_zf_l, product.order_l]
   have commute a : e (k a) = j a :=
     (base a (k a) (ground₀ a)).unique_l (product.order_l hZF) hZF generic (ground a)
-  have same : e y = x := qval_unique_l (keep y τ value) target
+  have same : e y = x := by balance [qval_unique_l, keep]
   obtain_dep ⟨p,hp⟩ := small.inhabited
   obtain_dep ⟨k₀,checks,full,inj⟩ := check_map_l (stage.stage.order_l hZF) hZF small hp
-  have eqw : k₀ ω = k ω := (gval_check_map_l (stage.stage.order_l hZF) hZF small hp k₀ checks ω (k ω)).mp (ground₀ ω)
+  have eqw : k₀ ω = k ω := by balance [Iff.mp, gval_check_map_l, stage.stage.order_l, k, ground₀]
   have omega : D.IsOmega (k ω) := eqw ▸ image_omega_kp_l k₀ inj full hZF (ZF.modelsKP hD) hw
   obtain_dep ⟨b,binary,read⟩ := bc_encode_l hD omega fn
   obtain_dep ⟨σ,ns,val⟩ := value_name_l b
@@ -887,7 +887,7 @@ theorem rp_background_l {ω A P T U : (N).Domain} {H : M.Domain}
       have hp := ((stage.product_read_l native product hn).1 p).mp hc |>.1
       exact ⟨hc,g.upward q p hq hp ((product.order q p).mpr ⟨(g.proper q hq).1,hp,le⟩)⟩
     · rintro ⟨hc,hg⟩
-      exact ⟨hc,p,hg,Fp_le_d.refl_l (kp_pair_l (ZF.modelsKP native)) p⟩
+      exact ⟨hc,p,hg,by balance [Fp_le_d.refl_l]⟩
   -- 名字值的每个成员先在原前缀读取，再沿同一包含送入全扩张。
   have forward (y : E.Domain) (real : Rp_value_d native ω A P T G y) :
       ∃ x, Rp_bg_d hM source native ω A T H x ∧ Fn_read_d Subtype.val j y x := by
@@ -903,7 +903,7 @@ theorem rp_background_l {ω A P T U : (N).Domain} {H : M.Domain}
     subst k₀
     obtain_dep ⟨x,fx,code,read⟩ := values z fn
     have commute : e ∘ k = j := funext fun a => (baseE a (k a) (base a)).unique_l O native g (ground a)
-    have eq : e z = y := qval_unique_l (keep z τ value) target
+    have eq : e z = y := by balance [qval_unique_l, keep]
     have moved := read.image_l (KP.exists_pair (ZF.modelsKP (preserves_zf_l (stage.stage.order_l native) native small))) hE.1 e ei ef
     have maps := congrArg (fun f => Fn_read_d (Subtype.val : (N).Domain → M.Domain) f (e z) x) commute
     have values := congrArg (fun w => Fn_read_d (Subtype.val : (N).Domain → M.Domain) j w x) eq
@@ -925,7 +925,7 @@ theorem rp_background_l {ω A P T U : (N).Domain} {H : M.Domain}
   refine ⟨j,ground,?_,?_⟩
   · intro y real
     obtain_dep ⟨x,fx,read⟩ := forward y real
-    refine ⟨real.function_l native hw fa product g j ground,x,⟨fx,read⟩,fun z hz => ?_⟩
+    refine ⟨by balance [real.function_l] ,x,⟨fx,read⟩,fun z hz => ?_⟩
     exact hz.2.unique_l (ZF.modelsKP hM) read (fn0_function_l (ZF.modelsKP hM) hz.1.1).1.1
       (fn0_function_l (ZF.modelsKP hM) fx.1).1.1
   · intro x real

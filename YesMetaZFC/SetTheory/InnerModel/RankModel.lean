@@ -43,7 +43,7 @@ private theorem bounded_l {n} (φ : Delta0UnarySchema n) (ρ : Env N n) (X : N.D
     obtain ⟨av, ap⟩ := (read a).mp ha
     obtain ⟨bv, bp⟩ := (read b).mp hb
     obtain ⟨cv, cp⟩ := (read c).mp hc
-    exact (read y).mpr ⟨rd_v_limit_closed_l Z lim hv g a b c av bv cv y val, cl g a b c ap bp cp y val⟩
+    exact (read y).mpr ⟨by balance [rd_v_limit_closed_l] , by balance [cl]⟩
   have tu : M.TransitiveSet U.val := fun x hx y hy =>
     tr ⟨x, rc.sub_trans_l U.property hx⟩ hx ⟨y, rc.sub_trans_l (rc.sub_trans_l U.property hx) hy⟩ hy
   let η := image_env_l (N := M) Subtype.val ρ
@@ -137,11 +137,11 @@ theorem zf_l : N.Models ZF := by
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
     intro b
-    exact (Axioms.Schema.separation_sat_iff_d ⟨b, f⟩ φ).mpr (rc.separate_l cl φ ⟨b, f⟩)
+    balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, rc.separate_l]
   | collection φ =>
     apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ)).mpr
     intro b
-    exact (Axioms.Schema.collection_sat_iff_d ⟨b, f⟩ φ).mpr (rc.collection_l φ ⟨b, f⟩)
+    balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, rc.collection_l]
 
 end Rc_def_d
 

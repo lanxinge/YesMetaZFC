@@ -62,7 +62,7 @@ theorem ng_set_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d 
     ∃ Y : (extension_l M hZF B R z U).Domain, ∀ x, x ∈ Y ↔ Ng_mem_d M B R z U N x := by
   obtain ⟨t, ht⟩ := ng_name_exists_l M hZF B N
   obtain ⟨Y, hY⟩ := name_value_l (R := R) (z := z) (U := U) ht.1
-  exact ⟨Y, ng_value_l O hZF hU ht hY⟩
+  exact ⟨Y, by balance [ng_value_l]⟩
 
 /-- 传递地集合的全部名称值仍组成传递集合；直接沿名称条目的有限成员路径回拉。 -/
 theorem ng_transitive_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) (hU : Generic_d M B R z U)

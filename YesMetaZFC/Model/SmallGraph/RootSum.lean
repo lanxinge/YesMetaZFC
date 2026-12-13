@@ -94,7 +94,7 @@ theorem mem_forward {G G' : SG_graph.{u}} {H H' : SG_graph.{v}}
     (hG : G.Bisim G') (hH : H.Bisim H') (h : G.Raw_mem H) : G'.Raw_mem H' := by
   obtain_dep ⟨b, hb, hGb⟩ := h
   obtain_dep ⟨b', hb', hbb'⟩ := bs_children.mp hH |>.1 b hb
-  exact ⟨b', hb', bs_trans (bs_symm hG) (bs_trans hGb hbb')⟩
+  exact ⟨b', hb', by balance [bs_trans, bs_symm]⟩
 
 theorem mem_congr {G G' : SG_graph.{u}} {H H' : SG_graph.{v}}
     (hG : G.Bisim G') (hH : H.Bisim H') : G.Raw_mem H ↔ G'.Raw_mem H' :=
@@ -182,10 +182,10 @@ theorem sum_wf (hF : ∀ i, WellFounded (F i).mem) : WellFounded (root_sum F).me
     refine Acc.intro _ ?_
     intro c hc
     obtain ⟨b, hb, rfl⟩ := sum_step F hc
-    exact ih b hb
+    balance [ih]
   refine ⟨fun a => ?_⟩
   cases a with
-  | some a => exact h a.1 a.2
+  | some a => balance [h]
   | none =>
       refine Acc.intro _ ?_
       intro c hc

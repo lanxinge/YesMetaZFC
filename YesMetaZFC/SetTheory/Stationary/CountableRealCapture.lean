@@ -105,7 +105,7 @@ private theorem ct_real_copy_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   obtain_dep ⟨u,uc,uf,ui⟩ := check_map_l OT Z gT hq
   have eq : u = j := funext fun a => (gval_check_map_l OT Z gT hq u uc a (j a)).mp (jg a)
   subst u
-  exact ⟨y,ct_read_graph_l h z zT ei ef j ui uf prod fx yD trace⟩
+  exact ⟨y,by balance [ct_read_graph_l]⟩
 
 include ctx in
 private theorem cc_stage_after_l (n : M.Domain) (hn : M.mem n ω) (s t : Cr_stage_m Z ω η) :
@@ -352,10 +352,10 @@ private theorem cc_real_table_l (z : E.Models ZF) {e : M.Domain → E.Domain}
     have trace p : E.mem (e p) x ↔ V.mem (k p) y := by
       refine ((read p).trans ⟨?_,?_⟩).symm
       · rintro ⟨hp,h⟩
-        exact (law (e p) (inE.mpr hp)).mpr ((eq p T).mpr h)
+        balance [Iff.mpr, law, e, inE.mpr, eq]
       · intro hx
         have hp := xx _ hx
-        exact ⟨inE.mp hp,(eq p T).mp ((law (e p) hp).mp hx)⟩
+        exact ⟨inE.mp hp,by balance [Iff.mp, eq, law, e]⟩
     obtain_dep ⟨fy,fread⟩ := ct_read_graph_l h z zV ei ef k ki kf prod fx yD trace
     obtain_dep ⟨σ,_,value⟩ := value_name_l y
     exact_pack ⟨σ,k,y,value,kg,fy,fread⟩

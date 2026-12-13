@@ -99,7 +99,7 @@ theorem Qname_d.value_l {Q T w c L d P τ : M.Domain} (O : Cond_order_d M Q T w)
   constructor
   · rintro ⟨t,q,tq,hq,ty⟩
     obtain_dep ⟨_,x,a,hx,nz,check,xa,qa⟩ := (name.2 t q).mp tq
-    exact_pack ⟨x,a,hx,nz,xa,⟨q,hq,qa⟩,qval_unique_l (checks x t check) ty⟩
+    exact_pack ⟨x,a,hx,nz,xa,⟨q,hq,qa⟩,by balance [qval_unique_l, checks]⟩
   · rintro ⟨x,a,hx,nz,xa,⟨q,hq,qa⟩,rfl⟩
     obtain_dep ⟨t,check⟩ := check_exists_l M hZF.1 (check_ind_l M hZF) (check_ops_l M hZF) c x
     exact ⟨t,q,(name.2 t q).mpr ⟨(generic.proper q hq).1,x,a,hx,nz,check,xa,qa⟩,hq,checks x t check⟩

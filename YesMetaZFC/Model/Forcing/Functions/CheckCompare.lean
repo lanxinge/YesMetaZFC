@@ -26,7 +26,7 @@ theorem Ck_bound_d.value_l (hZF : M.Models ZF) {B R z b D τ : M.Domain}
     obtain_dep ⟨s',p',d,pair',_,hd,check⟩ := bound v hv
     obtain ⟨es,ep⟩ := kpair_injective_l M pair' pair
     subst s' p'
-    exact_pack ⟨d,s,p,hd,check,⟨v,pair,hv⟩,hp,qval_unique_l (checks d s check) sx⟩
+    exact_pack ⟨d,s,p,hd,check,⟨v,pair,hv⟩,hp,by balance [qval_unique_l, checks]⟩
   · rintro ⟨d,s,p,_,check,entry,hp,rfl⟩
     exact (qval_mem_l O hZF g value).mpr ⟨s,p,entry,hp,checks d s check⟩
 
@@ -64,7 +64,7 @@ theorem Ck_bound_d.value_image_l (hM : M.Models ZF) (hN : N.Models ZF)
     exact (target.value_l hN O' h k kc vy (k (e d))).mpr
       ⟨e d,e s,e p,(image_member_l e inj full).mpr ha,
         image_check_l e inj full (ZF.modelsKP hM) hN.1 cs,
-        (image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hM)) hN.1 s p τ).mp sp,
+        by balance [Iff.mp, image_entry_iff_l, KP.exists_pair, ZF.modelsKP, hN.1] ,
         (same p).mp hp,rfl⟩
   · intro hd
     obtain_dep ⟨a,s,p,ha,cs,sp,hp,eq⟩ := (target.value_l hN O' h k kc vy (k (e d))).mp hd
@@ -74,7 +74,7 @@ theorem Ck_bound_d.value_image_l (hM : M.Models ZF) (hN : N.Models ZF)
     subst s p
     exact (bound.value_l hM O g j jc vx (j d)).mpr
       ⟨d,s₀,p₀,(image_member_l e inj full).mp ha,
-        (image_check_iff_l e inj full hM hN b d s₀).mpr cs,sp₀,(same p₀).mpr hp,rfl⟩
+        by balance [Iff.mpr, image_check_iff_l] ,sp₀,(same p₀).mpr hp,rfl⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -127,7 +127,7 @@ private theorem ck_graph_pull_l {M : Structure.{u}} {E : Structure.{v}} {F : Str
     obtain ⟨b₀,_,rfl⟩ := (kf ω b).mp (real.bound_l ab).2
     exact ⟨a₀,b₀,rfl,rfl,(edges a₀ b₀).mpr ab⟩
   · rintro ⟨a₀,b₀,rfl,rfl,ab⟩
-    exact (edges a₀ b₀).mp ab
+    balance [Iff.mp, edges]
 
 variable {M : Structure.{u}} {N : Structure.{v}}
 

@@ -211,7 +211,7 @@ private theorem pf_publish_l {P : (N).Domain → Prop} {P' : M.Domain → Prop} 
     let r' := native r hr.1
     exact ⟨r',(read q r').mpr hr,(same r' hr.1).mpr hP⟩
   · exact ⟨fun ⟨p,hp,h⟩ => val.2.mp ⟨native p (g.proper p hp).1,hp,
-      (same (native p (g.proper p hp).1) (g.proper p hp).1).mpr h⟩,
+      by balance [Iff.mpr, same, native, (g.proper p hp).1]⟩,
       fun h => (val.2.mpr h).elim fun p hp => ⟨p.val,hp.1,(same p (g.proper p.val hp.1).1).mp hp.2⟩⟩
 
 include xt ZN O g in
@@ -275,8 +275,7 @@ private theorem pf_eval_quantifier_l {n} {φ : Formula 1 (n+6)} (fc : φ.FreeClo
     · rintro ⟨t,nt,ht⟩
       exact ⟨⟨t,nt⟩,(pf_neg_read_l Z s xt ZN φ fc (ρ.push t) p hp).mp ((pf_read_l Z s ω Q T z p' cn (ρ.push t)).mpr ht)⟩
     · rintro ⟨t,ht⟩
-      exact ⟨t.val,t.property,(pf_read_l Z s ω Q T z p' cn (ρ.push t.val)).mp
-        ((pf_neg_read_l Z s xt ZN φ fc (ρ.push t.val) p hp).mpr ht)⟩
+      exact ⟨t.val,t.property,by balance [Iff.mp, pf_read_l, t.val, Iff.mpr, pf_neg_read_l]⟩
   have defAll := pf_defined_guard_l Z (pf_read_defined_l Z s ω Q T z (pf_all_closed_l _ fc) ρ) spec
   have defCounter := pf_defined_guard_l Z (pf_read_defined_l Z s ω Q T z (pf_some_closed_l _ (pf_neg_closed_l _ fc)) ρ) counter
   have e (t : K) : Eval_d M Q.val T.val z.val G (Pf_read_d Z s ω Q T z φ (ρ.push t.val)) (∀ x, Qval_d N Q T z (G ∘ Subtype.val) t.val x → a x) := by
@@ -306,7 +305,7 @@ private theorem pf_eval_equal_l {n} (t v : Term n) (ct : t.freeSupport = []) (cv
   have hc := pf_pure_closed_l _ (eq_code_m_freeClosed t.weaken v.weaken (by simpa using ct) (by simpa using cv))
   let ρ₀ : Env N n := ⟨ρ.bound,ρ.free⟩
   refine pf_publish_l Z s xt ZN g (P := fun p => Eq_force_d N Q T z p (t.eval ρ₀) (v.eval ρ₀)) ?_
-    ⟨regular_eq_l ON ZN (qval_name_l (hρ t)) (qval_name_l (hρ v)),qval_eq_l ON ZN gN (hρ t) (hρ v)⟩
+    ⟨by balance [regular_eq_l, qval_name_l, hρ] ,qval_eq_l ON ZN gN (hρ t) (hρ v)⟩
   intro p hp
   refine ((pf_read_l Z s ω Q T z p hc ρ).trans ((pf_pure_sat_l Z s _ _).trans ?_)).symm
   change Code_d N Q T z (eq_code_m t.weaken v.weaken) (ρ₀.push ω) p ↔ _
@@ -370,8 +369,8 @@ theorem pf_formula_eval_l (U : (E).Domain → Prop)
     exact pf_eval_equal_l Z s xt ZN ON g gN (ts 0) (ts 1) (fc 0) (fc 1) ρ ⟨η.bound,η.free⟩ hρ
   case neg φ ih => balance [pf_eval_neg_l, (pf_force_closed_l φ fc), (ih fc ρ η hρ)]
   case conj φ ψ ih jh =>
-    exact pf_eval_and_l Z s xt g (pf_force_closed_l φ fc.1) (pf_force_closed_l ψ fc.2) ρ
-      (ih fc.1 ρ η hρ) (jh fc.2 ρ η hρ)
+    balance [pf_eval_and_l, (pf_force_closed_l φ fc.1), (pf_force_closed_l ψ fc.2), (ih fc.1 ρ η hρ),
+      (jh fc.2 ρ η hρ)]
   case disj φ ψ ih jh =>
     balance [pf_eval_or_l, (pf_force_closed_l φ fc.1), (pf_force_closed_l ψ fc.2), (ih fc.1 ρ η hρ),
       (jh fc.2 ρ η hρ)]
@@ -393,7 +392,7 @@ theorem pf_formula_eval_l (U : (E).Domain → Prop)
     have a := pf_force_closed_l φ fc
     have all := pf_eval_quantifier_l Z s xt ZN O g (pf_neg_closed_l _ a) ρ (fun x => ¬ Pf_sat_d (η.push x) φ)
       (fun t x tx => pf_eval_neg_l Z s xt ZN O g a (ρ.push t) (ih fc (ρ.push t) (η.push x) (env_val_push_l ZN hρ tx)))
-    apply eval_congr_l (pf_eval_neg_l Z s xt ZN O g (pf_all_closed_l _ (pf_neg_closed_l _ a)) ρ all)
+    refine_balance [eval_congr_l, pf_eval_neg_l, pf_all_closed_l, pf_neg_closed_l]
     classical
     exact Classical.not_forall_not
 

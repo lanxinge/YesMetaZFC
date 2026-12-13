@@ -83,7 +83,7 @@ theorem stage_extreme {a : B} (ha : FP_stage R f a) : FP_extreme R f a := by
           apply hna
           rw [k]
           exact R.le_refl _
-        exact R.le_trans (ih a ha b hb hba' hne') (R.le_sup p hc a ha)
+        balance [R.le_trans, (R.le_sup p hc a ha), ih]
 
 theorem stage_chain : R.Chain (FP_stage R f) := by
   intro a b ha hb

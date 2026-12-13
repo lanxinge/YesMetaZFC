@@ -86,7 +86,7 @@ theorem rule_intro_bounds (h𝒩 : Theory.Models 𝒩 intrinsic_zfc_theory)
     (rule.premises.map (exprValue 𝒩 values)) (by
       intro root hRoot
       obtain ⟨premise, hp, rfl⟩ := List.mem_map.mp hRoot
-      exact hPremises premise hp)
+      balance [hPremises])
   have hRow := (step_satisfies rules (exprValue 𝒩 values rule.head) trace).mpr
     ⟨rule, hRule, (rule_satisfies rule _ trace).mpr ⟨values,
       hBounds, rfl, hGuards,

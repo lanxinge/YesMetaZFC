@@ -53,7 +53,7 @@ theorem cl_cone_iso_l {ω β T N G d C S F c A R e : M.Domain}
     obtain_dep ⟨u,iu,ug⟩ := (read i g).mp ig
     obtain_dep ⟨v,jv,vh⟩ := (read j h).mp jh
     obtain_dep ⟨w,yw,wz⟩ := (vh.2 y z).mp yz
-    exact (ug.2 x z).mpr ⟨w,cone.commute i j t u v ij iu jv x y w xy yw,wz⟩
+    exact (ug.2 x z).mpr ⟨w,by balance [cone.commute] ,wz⟩
   · intro y ya
     obtain_dep ⟨v,vc,vy⟩ := onto y ya
     obtain_dep ⟨i,f,x,hf,xv⟩ := cone.cover v vc

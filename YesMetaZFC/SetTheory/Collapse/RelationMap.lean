@@ -44,7 +44,7 @@ theorem Wc_map_d.graph_l {A R B F : M.Domain} (h : Wc_map_d A R B F) : Wc_graph_
   have hB := (h.function.bound_l ha).2
   refine ⟨hA, fun b hb _ => (h.function.2.1 b hb).imp fun y hy => hy.2, fun y => ⟨?_, ?_⟩⟩
   · intro hy
-    exact (h.equation a hA x hB ha y (h.transitive x hB y hy)).mp hy
+    balance [Iff.mp, h.equation, h.transitive]
   · rintro ⟨b, hb, hr, hf⟩
     exact (h.equation a hA x hB ha y (h.function.bound_l hf).2).mpr ⟨b, hb, hr, hf⟩
 

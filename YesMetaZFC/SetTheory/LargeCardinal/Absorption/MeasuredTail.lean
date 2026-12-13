@@ -122,7 +122,7 @@ theorem nm_tail_step_l {ω c X R d Y S π k u n N D κ μ V α ℓ : M.Domain} (
     let Dg : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨κ,κY⟩
     let Ug : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨μ,uY⟩
     let Vg : (smdl_structure_l I (R := S) my.1.2.1).Domain := ⟨V,vY⟩
-    have small : Nm_small_fibers_d Dg Ug Vg := nm_fibers_ground_l Z hZFC hw wκ regκ.isCardinal.1 rankV measure yt my rfl rfl rfl
+    have small : Nm_small_fibers_d Dg Ug Vg := by balance [nm_fibers_ground_l Z, Eq.refl, regκ.isCardinal.1]
     obtain_dep ⟨V',_,vV⟩ := frame.origin.1.1.2.2 V vY
     have nV' := (rs₀ N V').mpr ⟨nx,V,nV,vV⟩
     have pred := nm_tail_predecessors_l Z hw lim regκ.isCardinal.1 my yt frame (Dₛ := Dg) (Uₛ := Ug) (Vₛ := Vg)

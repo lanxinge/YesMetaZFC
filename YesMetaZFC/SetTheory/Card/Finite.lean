@@ -98,13 +98,13 @@ theorem delete_bound_l {X Y a n s} (hs : M.SuccessorOf s n) (hX : M.CardinalLess
     · exact hyk.trans hzk.symm
     · exact False.elim (hzn (hF.1.1.2 x z n hxz hxn))
     · exact False.elim (hyn (hF.1.1.2 x y n hxy hxn'))
-    · exact hF.1.1.2 x y z hxy hxz
+    · balance [hF.1.1.2]
   · intro x y hx hy
     rcases (hφ x y).mp hy with ⟨hxn, rfl⟩ | ⟨hxy, hyn⟩
     · apply in_n hak
       intro he
       exact ((hY x).mp hx).2 (hF.2 x a n hxn (he ▸ hak))
-    · exact in_n hxy hyn
+    · balance [in_n]
   · intro x y v hx hy hxy hyv
     rcases (hφ x v).mp hxy with ⟨hxn, hv⟩ | ⟨hxv, _⟩ <;>
       rcases (hφ y v).mp hyv with ⟨hyn, hv'⟩ | ⟨hyv, _⟩
@@ -162,7 +162,7 @@ theorem finite_insert_l {ω X Y a} (hω : M.IsOmega ω) (hX : Finite_d I ω X)
     (hY : ∀ x, M.mem x Y ↔ M.mem x X ∨ x = a) : Finite_d I ω Y := by
   obtain_dep ⟨n, hn, hX⟩ := hX
   obtain_dep ⟨s, hs, hsω⟩ := hω.1.2 n hn
-  exact ⟨s, hsω, insert_bound_l I hZF hs hX hY⟩
+  exact ⟨s, hsω, by balance [insert_bound_l]⟩
 
 theorem finite_countable_l {ω X} (hω : M.IsOmega ω) (hX : Finite_d I ω X) : M.CardinalLessOrEqual I X ω := by
   obtain_dep ⟨n, hn, F, hF⟩ := hX
@@ -198,7 +198,7 @@ theorem finite_ind_l {ω} (hω : M.IsOmega ω) {k} (φ : UnarySchema k) (ρ : En
       apply he X
       intro x hx
       obtain_dep ⟨y, hy, _⟩ := hF.1.2.2 x hx
-      exact h0 y hy
+      balance [h0]
     · intro n hn ih s hs X hX
       classical
       by_cases hx : ∃ a, M.mem a X

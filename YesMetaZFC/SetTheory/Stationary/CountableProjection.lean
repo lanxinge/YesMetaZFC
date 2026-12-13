@@ -49,6 +49,6 @@ theorem cs_lift_exists_l (hZFC : M.Models ZFC) {ω X Y S A : M.Domain}
   obtain ⟨T, hT⟩ := ZF.fseq_space_exists_l I hZF hω Y
   obtain_dep ⟨Q, _, hQ⟩ := ZFC.cc_all_l I hZFC hω Y
   obtain ⟨B, lift⟩ := sp_lift_exists_l hZF X Q A
-  exact_pack ⟨T, Q, B, hQ, lift, cs_lift_stationary_l I hZFC hω hA sub hT hQ lift⟩
+  exact_pack ⟨T, Q, B, hQ, lift, by balance [cs_lift_stationary_l]⟩
 
 end YesMetaZFC.SetTheory.Stationary

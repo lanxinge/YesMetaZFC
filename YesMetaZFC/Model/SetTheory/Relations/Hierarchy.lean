@@ -30,7 +30,7 @@ theorem rr_rank_low_l {Γ Y S H k α V v : M.Domain}
   refine ⟨fun a b ha hb hav sub => ?_, fun a ha hav => ?_⟩
   · obtain_dep ⟨x, hx, hxa⟩ := (pred V v hVv a).mp hav
     obtain_dep ⟨A, hA, hAb, bound⟩ := rr_capture_l I closed hΓ fk image pred hxa hb sub
-    exact (pred V v hVv b).mpr ⟨A, rank.subset_mem_l hΓ hV hx hA bound, hAb⟩
+    exact (pred V v hVv b).mpr ⟨A, by balance [rank.subset_mem_l] , hAb⟩
   · obtain_dep ⟨x, hx, hxa⟩ := (pred V v hVv a).mp hav
     exact small a ha ((image a).mpr ⟨x, hΓ V hV x hx, hxa⟩)
 

@@ -57,9 +57,7 @@ theorem inconsistent_cons_iff {σ : Signature.{u, v, w}}
     exact neg_intro hFalse
   · intro hNegation
     change Derives T Γ (.imp formula .falsum)
-    exact imp_elim
-      (logical_axiom (.explosion formula .falsum))
-      hNegation
+    balance [imp_elim, (logical_axiom (.explosion formula .falsum))]
 
 /-- 在上下文头部加入公式后仍一致，等价于原上下文不能推出其否定。 -/
 theorem consistent_cons_iff {σ : Signature.{u, v, w}}

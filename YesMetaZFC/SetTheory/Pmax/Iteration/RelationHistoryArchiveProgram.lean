@@ -176,7 +176,7 @@ theorem il_root_rules_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d M 
       apply (not_congr r₁).mpr
       rintro ⟨v,_,h,c⟩
       obtain_dep ⟨_,iq,no⟩ := (guard₁ v).mp h
-      have eq : v 0 = j := nr_tag_value_unique_l ext ref ff (c 0) read
+      have eq : v 0 = j := by balance [nr_tag_value_unique_l, (c 0)]
       have jq : Rd_entry_d j (v 1) k := eq ▸ iq
       have same := ref.function.2.2 j (ref.function.bound_l jp).1 (v 1) (ref.function.bound_l jq).2
         p (ref.function.bound_l jp).2 jq jp
@@ -381,7 +381,7 @@ theorem il_archive_scan_l (ext : Extensional M) (sep : Sep0_schema_d M)
     have fm := extra m (.tail _ (.tail _ (.head _)))
     have fg := extra g (.tail _ (.tail _ (.tail _ (.head _))))
     have fc := extra s (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))
-    have select : Nr_tag_value_d A k f ts z j := (fc z zw j).mpr ((code z zw).mpr zw)
+    have select : Nr_tag_value_d A k f ts z j := by balance [Iff.mpr, fc, code]
     have trueRoot := (nr_stores_root_l φ store p pX).mpr ((truth.read_l e ep).mpr rootEval)
     have matchRead i (hi : M.mem i E) x : Rd_entry_d i x H ↔ Nr_tag_value_d A k f tm i x :=
       (same i x hi).symm.trans (fm i (ew i hi) x).symm
@@ -466,12 +466,12 @@ theorem il_bad_archive_checks_l (ext : Extensional M) (sep : Sep0_schema_d M)
       · simp only [Fin.lastCases_last]
       · simp only [Fin.lastCases_castSucc]
     rw [eq]
-    exact il_bad_query_l (kpair_interpretation_l M ext pair) dw
+    balance [il_bad_query_l]
   constructor
   · rintro ⟨D,R,e,dw,rw,typed,h,ext',rk,H,anchor,slots⟩
     obtain_dep ⟨f,ff,pass,_,_⟩ := scan.1 D R H e ⟨dw,rw,typed,(eval dw e).mpr h,ext',rk,anchor,slots⟩ []
       (by simpa using distinct) (by simp) (by simp)
-    exact ⟨f,ff,(af_rules_avoid_l ext sep hw ord words spec ff).mpr pass⟩
+    exact ⟨f,ff,by balance [Iff.mpr, af_rules_avoid_l]⟩
   · rintro ⟨f,ff,pass⟩
     obtain_dep ⟨D,R,H,e,⟨dw,rw,typed,h,ext',rk,anchor,slots⟩,_⟩ :=
       scan.2 f ff ((af_rules_avoid_l ext sep hw ord words spec ff).mp pass)

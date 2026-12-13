@@ -66,7 +66,7 @@ theorem term_rec_m (η : Nat → Env 𝒩 Γ Δ) (h : Env_d X η) :
 theorem bounded_rec_m {φ : Formula τ Γ Δ} (h : Bounded_m φ)
     (η : Nat → Env 𝒩 Γ Δ) (hv : Env_d X η) : Test_d X (fun i => φ.satisfies (η i)) := by
   induction h with
-  | falsum => exact Test_d.const_m False
+  | falsum => balance [Test_d.const_m]
   | truth => exact Test_d.const_m True
   | eq s t => exact Test_d.eq_m (term_rec_m η hv s) (term_rec_m η hv t)
   | lt s t =>
@@ -138,7 +138,7 @@ private theorem params_m {S : (Nat → Bool) → Prop} (hs : Ideal_d S)
       intro t i
       cases i with
       | here => exact ⟨Z, Prim.join_left_m Z Y, fun _ => ez⟩
-      | there i => exact transport_m (e i) (Prim.join_right_m Z Y)
+      | there i => balance [transport_m, e, Prim.join_right_m]
 
 /-- 混合参数由一个 oracle 固定，另开的数变量可继续用作输入。 -/
 theorem section_m {F : (Nat → Bool) → Prop} (hI : Ideal_d F) (inc : ∀ P, C P → Family_d F P)
