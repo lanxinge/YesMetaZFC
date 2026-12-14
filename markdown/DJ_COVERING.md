@@ -130,3 +130,12 @@
 4. `CoverCofinalTarget`、`CoverSkolemGap`：将任意传递余域限制到所有取值的并，证明它是共尾的相对 Jensen 层，目标谓词由原谓词的像确定。`no_successor_trace_l` 排除首偏离后继层上送谓词到 K、并在 η 上与 j 同像的任意有界图。`no_successor_low_l` 在 τ 为 K 后继、R∈E、E 包含于该后继时，只需两类低码同像，无需另给余域的层级、共尾性或可迭代性。
 
 接口与剩余：二号叉库 #15 的 `double_reservoir_l` 在指定种子及宽度条件下给出的是**前驱**上的图。对该图，`no_generated_bound_l` 可排除由低参数生成；二号 `CoverSigmaFloor` 可接 Σ₁ 截面回收。这不等于已有后继图，也不等于高复杂度的定义截面已回收。真实前驱到首偏离的论证、非宽情形、低部及对角测度迹尚待进一步处理；本批无未合并的侧线导入，原覆盖闭句仍未证。
+
+## 第十一批：从同一首缺口抽出一张不能回收的合成矩阵
+
+1. `CoverOperationTable`、`CoverOperationImage`：以 K 内任意实际函数表替代固定 Skolem 结构，从模型自己的有限序列逐项转移。只要用这张表、一个参数和已覆盖的小初段就能逐步收回 j″η，便与原壳的大像条件矛盾；不要求解释关系本身在 K。
+2. `CoverFirstWindow`、`CoverTraceRank`、`CoverTraceLocal`、`CoverTraceExternal`、`CoverTraceObstruction`：E⊆H 时，前驱 H 内所有集合在任一 D∈E 上的交都在 E。若原谓词也有此性质，以模型的 ω 在实际宏后继序列中取首个失败步。它严格晚于第一步，且只有并集、值域、纤维族或外部索引的单纤维仍可能导致失败；没有从外部假设微步数为标准数。
+3. `CoverPatchAlgebra`、`CoverPatchRecovery`：使用 Jensen 关系代数的内部编码归纳。若宏后继 Y 的两张局部可读表的合成总在各测试域内可读，则传递容器的成员图和旧点对应图可以恢复每个遗漏的旧域子集。
+4. `CoverPatchWindow`、`CoverPatchMatrix`、`CoverPatchGap`、`CoverPatchIndex`、`CoverPatchCritical`：不设临界点为背景正则。若 R∈H，E⊆H，`first_matrix_l` 给同一对 P,Q∈Y；对任一 D∈E、W∈H 及 f∈H 且 f:D↠W，它们沿 f 的两张矩阵都在 E。然而至少有一张这样的 f 使合成 ∃z∈H (P(f(i),z)∧Q(z,f(j))) 的实际矩阵在 Y 而不在 H。若 τ 是 δ 在 K 中的后继，`critical_matrix_l` 将该见证压到 κ²，前两张表则对每个 H 内 κ→H 的代表逐表留在 E。这里的中间量 z 遍历 H，不能只在 W 中搜索。
+
+接口与剩余：侧线 `CoverSigmaFloor`、`CoverSigmaMatrix` 和 `CoverSigmaExtender` 分别处理第一投影界、内部 Σ₁ 测试和相应代表库。**不能**单由 P,Q 在 H 内每张表可读就把它们当成该 Σ₁ 谓词，或把前驱图当成后继图。仍需将高复杂度测试接到同一壳的实图、排除余下宽度与低部等分支。此次不导入未合并的侧线模块，原覆盖定理未闭合。
