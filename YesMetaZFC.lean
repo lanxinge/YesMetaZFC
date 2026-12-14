@@ -2,6 +2,7 @@ import YesMetaZFC.Tactic
 import YesMetaZFC.Basic
 import YesMetaZFC.LargeCardinals
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverSentence
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverStageAlternative
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverSelfWindow
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CriticalBlueprint
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverLongObstruction
