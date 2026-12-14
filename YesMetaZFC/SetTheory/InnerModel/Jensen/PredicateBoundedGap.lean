@@ -77,6 +77,41 @@ theoremₛ ra_first_gap_l (oe : M.IsOrdinal η) (lim : M.IsLimitOrdinal δ)
   · obtain_dep ⟨a,ab,X,lx,zx⟩ := (ja_limit_l K lb ly z).mp zy
     exact (min a ab ((sat a).mpr ⟨X,lx,u,ue,z,zx,low,out⟩)).elim
 
+/-- 在任意旧码库 L 外首度出现的小码。不要求 L 本身为 J[R] 层，亦不要求末层是极限层。 -/
+theoremₛ ra_first_gap_through_l {σ N} (oe : M.IsOrdinal σ) (cap : M.MemberSubset η σ) (od : M.IsOrdinal δ)
+    (le : Ja_value_d R σ N)
+    (old : ∀ ⦃u z⦄, M.mem u η → M.mem z N → Ra_bounded_d u z → M.mem z L)
+    (ld : Ja_value_d R δ T) (ie : M.mem i η)
+    (xt : M.mem x T) (bound : Ra_bounded_d i x) (miss : ¬ M.mem x L) :
+    ∃ a X Y, M.mem a δ ∧ M.MemberSubset σ a ∧ Ra_first_gap_d R η L a X Y := by
+  let φ : UnarySchema 3 := ⟨closedₛ ra_new_code_m (.bound 1) (.bound 2) (.bound 3) .newest⟩
+  let ρ : Env M 3 := ⟨Fin.cases R (Fin.cases η (fun _ => L)),fun _ => R⟩
+  have sat b : φ.denote ρ b ↔ Ra_new_code_d R η L b := readₛ ra_new_code_sat_l Z.1 ..
+  have final := (sat δ).mpr ⟨T,ld,i,ie,x,xt,bound,miss⟩
+  obtain_dep ⟨b,ob,first,min⟩ := ZF.ordinal_min_l Z φ ρ od final
+  have bd : M.MemberSubset b δ := by
+    rcases KP.ordinal_trichotomy_l k ob od with eq | lt | gt
+    · exact eq ▸ fun _ h => h
+    · exact od.transitive b lt
+    · exact (min δ gt final).elim
+  obtain_dep ⟨Y,ly,u,ue,z,zy,low,out⟩ := (sat b).mp first
+  rcases ob.classify Z.1 with zero | ⟨a,oa,s⟩ | lb
+  · exact (ja_zero_l K zero ly z zy).elim
+  · obtain_dep ⟨X,lx⟩ := ja_value_exists_l K R a
+    have ab := s.predecessor_mem
+    have ea : M.MemberSubset σ a := by
+      rcases KP.ordinal_trichotomy_l k oe oa with eq | lt | gt
+      · exact eq ▸ fun _ h => h
+      · exact oa.transitive σ lt
+      have be : M.MemberSubset b σ := fun t tb => ((s t).mp tb).elim (oe.transitive a gt t)
+        (fun same => (Z.1.eq_of_same_members t a same).symm ▸ gt)
+      exact (out (old ue (ja_value_mono_l K be ly le z zy) low)).elim
+    refine ⟨a,X,Y,bd a ab,ea,oa,(fun i hi => ea i (cap i hi)),lx,ja_successor_l K oa s lx ly,?_,u,ue,z,zy,low,out⟩
+    intro v y ve yx hy
+    exact Classical.byContradiction fun no => min a ab ((sat a).mpr ⟨X,lx,v,ve,y,yx,hy,no⟩)
+  · obtain_dep ⟨a,ab,X,lx,zx⟩ := (ja_limit_l K lb ly z).mp zy
+    exact (min a ab ((sat a).mpr ⟨X,lx,u,ue,z,zx,low,out⟩)).elim
+
 /-- 新关系连同它的指标界生成整个后继层。否则第一核会在前驱层里
 重新给出这份关系。 -/
 theoremₛ ja_new_generated_l (hw : M.IsOmega ω) (ok : M.IsOrdinal κ)
