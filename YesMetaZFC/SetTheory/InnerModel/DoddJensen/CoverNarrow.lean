@@ -57,12 +57,13 @@ end
 
 open Ideal
 
-/-- 每个成员都在 K 的分离族。族本身没有 K 内的 δ 小覆盖。 -/
+/-- 每个成员都在 K 的分离族。族本身没有 K 内的 δ 小覆盖。
+最小元可以取在同一个 L 中，L 的每个平稳子集仍可被 K 分裂。 -/
 def Dj_separation_d (l : M.Models KP) (ω μ δ : M.Domain) : Prop :=
-  ∃ ν T, (ν = μ ∨ M.mem ν μ) ∧ M.IsInfiniteCardinal (kp_pair_l l) ω ν ∧
+  ∃ ν T L, (ν = μ ∨ M.mem ν μ) ∧ M.IsInfiniteCardinal (kp_pair_l l) ω ν ∧
     M.IsCofinality (kp_pair_l l) ω ν ∧ M.CardinalLessOrEqual (kp_pair_l l) T ν ∧
-    (∀ X, M.mem X T → M.MemberSubset X δ ∧ Dj_core_d l ω X) ∧ Oc_separating_d ω δ T ∧
-    ∀ Y, M.MemberSubset T Y → ¬ Dj_small_d l ω δ Y
+    (∀ X, M.mem X T → M.MemberSubset X δ ∧ Dj_core_d l ω X) ∧ Oc_separating_d ω δ L T ∧
+    Dj_splitting_d l ω δ L ∧ ∀ Y, M.MemberSubset T Y → ¬ Dj_small_d l ω δ Y
 
 variable (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
@@ -71,11 +72,11 @@ local_alias "I" => kp_pair_l k
 
 theoremₛ Dj_separation_d.countable_l (hw : M.IsOmega ω)
     (hμ : M.IsHartogsNumber I μ ω) (sep : Dj_separation_d k ω μ δ) :
-    ∃ T, M.CardinalLessOrEqual I T ω ∧
-      (∀ X, M.mem X T → M.MemberSubset X δ ∧ Dj_core_d k ω X) ∧ Oc_separating_d ω δ T ∧
-      ∀ Y, M.MemberSubset T Y → ¬ Dj_small_d k ω δ Y := by
-  obtain_dep ⟨ν, T, low, inf, cof, ⟨_, tn⟩, all⟩ := sep
-  refine ⟨T, ?_, all⟩
+    ∃ T L, M.CardinalLessOrEqual I T ω ∧
+      (∀ X, M.mem X T → M.MemberSubset X δ ∧ Dj_core_d k ω X) ∧ Oc_separating_d ω δ L T ∧
+      Dj_splitting_d k ω δ L ∧ ∀ Y, M.MemberSubset T Y → ¬ Dj_small_d k ω δ Y := by
+  obtain_dep ⟨ν, T, L, low, inf, cof, ⟨_, tn⟩, all⟩ := sep
+  refine ⟨T, L, ?_, all⟩
   have nm : M.mem ν μ := by
     rcases low with same | lt
     · subst ν
@@ -91,7 +92,7 @@ theoremₛ Dj_separation_d.countable_l (hw : M.IsOmega ω)
 theoremₛ Dj_separation_d.unclosed_l (hd : M.IsHartogsNumber I δ μ)
     (reg : M.IsRegularCardinal I δ) (om : M.IsOrdinal μ)
     (sep) : ¬ Dj_count_bound_d k ω μ := by
-  obtain_dep ⟨ν, T, low, _, _, sm, _, st, _⟩ := sep
+  obtain_dep ⟨ν, T, L, low, _, _, sm, _, st, _⟩ := sep
   have tm : M.CardinalLessOrEqual I T μ := by
     rcases low with eq | lt
     · exact eq ▸ sm

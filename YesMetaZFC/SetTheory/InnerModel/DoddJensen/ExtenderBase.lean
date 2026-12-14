@@ -61,16 +61,42 @@ theoremₛ delta_l {n} {p} (dp : p.IsDelta0) (cp : p.FreeClosed)
   obtain_dep ⟨_, _, lx⟩ := s.level
   exact m.base_l I k sx sy (ja_value_trans_l K lx) s.trans dp cp ρ η par
 
+end Dj_base_d
+
+/-- 读出给定坐标的真值只需有界初等性、分离，以及指标上的统一化。
+此处不指定定义域的构造层次，也不要求映射保持额外谓词。 -/
+structure Dj_frame_d (l : M.Models KP) (κ X δ Y j : M.Domain) : Prop where
+  move : Rd_entry_d κ δ j
+  inject : M.IsSetInjectionFromTo (kp_pair_l l) j X Y
+  closed : Rd_closed_d X
+  delta : ∀ {n} {p : Formula 1 n}, p.IsDelta0 → p.FreeClosed → ∀ ρ η : Env M n,
+    (∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) → (Formula.satisfies ρ p ↔ Formula.satisfies η p)
+  sep : ∀ ⦃U⦄, M.mem U X → ∀ {n} (φ : Delta0UnarySchema n) (ρ : Env M n),
+    (∀ i, M.mem (ρ.bound i) X) → ∃ P, M.mem P X ∧ ∀ x, M.mem x P ↔ M.mem x U ∧ φ.denote ρ x
+  select : ∀ {n} (φ : Delta0BinarySchema n) (ρ : Env M n), (∀ i, M.mem (ρ.bound i) X) →
+    (∀ i, M.mem i κ → ∃ v, M.mem v κ ∧ φ.denote ρ v i) →
+    ∃ f, M.mem f X ∧ Fn0_d κ κ f ∧ ∀ i v, Rd_entry_d i v f → φ.denote ρ v i
+
+theoremₛ Dj_base_d.frame_l (s : Dj_base_d k κ X A δ Y B j) : Dj_frame_d k κ X δ Y j := by
+  obtain_dep ⟨_,oa,lx⟩ := s.level
+  have kx := (s.inject_l Z).1.input_mem_of_pairMember s.move
+  exact ⟨s.move,s.inject_l Z,s.closed_l Z,s.delta_l Z,fun _ h => ja_separation_l Z oa lx h,
+    fun φ ρ => ja_uniform_l Z oa lx kx kx φ ρ⟩
+
+namespace Dj_frame_d
+variable (s : Dj_frame_d k κ X δ Y j)
+include s
+
 theoremₛ separate_l {U V} (uv : Rd_entry_d U V j)
-    {n} (φ : Delta0UnarySchema n) (ρ η par) :
+    {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
+    (par : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j) :
     ∃ P T, Rd_entry_d P T j ∧
       (∀ x, M.mem x P ↔ M.mem x U ∧ φ.denote ρ x) ∧ (∀ y, M.mem y T ↔ M.mem y V ∧ φ.denote η y) := by
-  obtain_dep ⟨_, _, _, _, sx, sy, m⟩ := s.graph
-  obtain_dep ⟨_, oa, lx⟩ := s.level
-  obtain_dep ⟨P, px, read⟩ := ja_separation_l Z oa lx (m.inject.1.input_mem_of_pairMember uv)
-    φ ρ (fun i => m.inject.1.input_mem_of_pairMember (par i))
-  obtain_dep ⟨T, _, pt⟩ := m.inject.1.2.2 P px
-  exact ⟨P, T, pt, read, (m.separates_l I k sx sy (ja_value_trans_l K lx) s.trans φ ρ η par pt uv).mp read⟩
+  have fn := s.inject.1
+  obtain_dep ⟨P,px,read⟩ := s.sep (fn.input_mem_of_pairMember uv) φ ρ
+    (fun i => fn.input_mem_of_pairMember (par i))
+  obtain_dep ⟨T,_,pt⟩ := fn.2.2 P px
+  exact ⟨P,T,pt,read,(delta_separates_l I s.delta φ ρ η par pt uv).mp read⟩
 
 theoremₛ principal_l {ξ} (xd : M.mem ξ δ) : Dj_at_seed_d j ξ (fun i => M.mem i κ) :=
   ⟨κ, δ, s.move, xd, fun _ h => h⟩
@@ -96,11 +122,11 @@ theoremₛ witness_l .. (p) : ∃ i, P i := by
   have read x : Formula.satisfies (ρ x) φ ↔ ∃ i, M.mem i x := by
     simp only [φ, Formula.satisfies_existsMem_iff, Formula.satisfies_truth_iff, and_true]
     rfl
-  have abs := s.delta_l Z (p := φ) (.existsMem _ .truth) (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
+  have abs := s.delta (p := φ) (.existsMem _ .truth) (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed])
     (ρ U) (ρ V) (fun _ => uv)
   obtain_dep ⟨i, iu⟩ := (read U).mp (abs.mpr ((read V).mpr ⟨ξ, xv⟩))
   exact ⟨i, all i iu⟩
 
-end Dj_base_d
+end Dj_frame_d
 
 end YesMetaZFC.SetTheory.InnerModel

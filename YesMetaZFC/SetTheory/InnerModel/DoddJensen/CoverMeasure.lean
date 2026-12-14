@@ -58,15 +58,29 @@ theoremₛ Dj_hull_map_d.measure_l :
   obtain_dep ⟨_, U, field, u, ultra⟩ := ed_source_ultrafilter_l I Z hw emb g.trans tv cl h.move h.upper
   exact ⟨U, u, ultra.source_l field⟩
 
+omit hw h in
+/-- 正规性只在指定的一族集合和关系上检验。U 还可以包含这族以外的正集。 -/
+structure Dj_normal_d (κ B U : M.Domain) : Prop where
+  ordinal : M.IsOrdinal κ
+  ultra : Sf_ultra_d B κ U
+  tails : ∀ x, M.mem x κ → ∃ A, M.mem A U ∧ ∀ i, M.mem i A → M.mem x i
+  press : ∀ ⦃A f⦄, M.mem A U → M.mem f B → (∀ i, M.mem i A → ∃ y, M.mem y i ∧ Rd_entry_d i y f) →
+    ∃ y V, M.mem y κ ∧ M.mem V U ∧ ∀ i, M.mem i V → Rd_entry_d i y f
+
+theoremₛ Dj_hull_map_d.normal_l (u) : Dj_normal_d κ B U := by
+  obtain_dep ⟨V, v, ultra⟩ := h.measure_l Z hw
+  obtain rfl := ed_filter_unique_l I Z.1 v u
+  exact ⟨h.limit.1,ultra,h.tails_l Z hw u,fun _ _ => h.regressive_l Z hw u⟩
+
+omit hw h in
 /-- 只检验 Y 内 κ 的子集与 κ 上的二元关系，无需把整个 Y 放进小壳。 -/
-theoremₛ Dj_hull_map_d.stage_l {Y Q} (u)
+theoremₛ Dj_normal_d.stage_l {Y Q} (m : Dj_normal_d κ B U)
     (ly : Ra_level_d U Y) (ky : M.mem κ Y) (sq : M.IsCartesianProduct I Q κ κ)
     (has : ∀ x, M.mem x Y → (M.MemberSubset x κ ∨ M.MemberSubset x Q) → M.mem x B) :
     Dj_stage_d κ Y U := by
-  obtain_dep ⟨V, v, ultra⟩ := h.measure_l Z hw
-  obtain rfl := ed_filter_unique_l I Z.1 v u
-  refine ⟨ly, h.limit.1, ky, ⟨ultra.base, ultra.proper,
-    fun a b au by' bk => ultra.upward a b au (has b by' (.inl bk)) bk, ?_⟩, ?_, h.tails_l Z hw u⟩
+  have ultra := m.ultra
+  refine ⟨ly, m.ordinal, ky, ⟨ultra.base, ultra.proper,
+    fun a b au by' bk => ultra.upward a b au (has b by' (.inl bk)) bk, ?_⟩, ?_, m.tails⟩
   · intro a b ay ak by' diff
     have bk : M.MemberSubset b κ := fun i hi => ((diff i).mp hi).1
     balance [ultra.decides, (has a ay (.inl ak)), (has b by' (.inl bk))]
@@ -86,9 +100,9 @@ theoremₛ Dj_hull_map_d.stage_l {Y Q} (u)
     obtain_dep ⟨y, _, iy⟩ := ff.2.1 i ik
     have yi := reg i y ia iy
     obtain_dep ⟨p, pair, pf⟩ := iy
-    have pq := (sq p).mpr ⟨i, ik, y, h.limit.1.transitive i ik y yi, pair⟩
+    have pq := (sq p).mpr ⟨i, ik, y, m.ordinal.transitive i ik y yi, pair⟩
     exact ⟨y, yi, p, pair, (cut p).mpr ⟨pf, pq⟩⟩
-  obtain_dep ⟨y, D, yk, du, val⟩ := h.regressive_l Z hw u au gb hit
+  obtain_dep ⟨y, D, yk, du, val⟩ := m.press au gb hit
   refine ⟨y, D, yk, du, fun i hi => ?_⟩
   obtain_dep ⟨p, pair, pg⟩ := val i hi
   exact ⟨p, pair, ((cut p).mp pg).1⟩

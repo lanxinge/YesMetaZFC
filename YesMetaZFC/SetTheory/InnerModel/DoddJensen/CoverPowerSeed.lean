@@ -61,8 +61,14 @@ theoremₛ constant_l {a b x} (ax : Rd_entry_d a x i) (ab : Rd_entry_d a b j) :
 
 theoremₛ seed_l (ok : M.IsOrdinal κ) (ke : M.MemberSubset κ E) :
     ∃ v, Rd_entry_d v κ p := by
-  have pool : Dj_pool_d k ω κ E G := fun f => (r.space f).trans and_comm
-  obtain_dep ⟨f, fg, identity⟩ := pool.identity_l Z hw ok ke
+  let D := dj_core_model_l Z ω
+  let a : D.Domain := ⟨κ,dj_core_ordinal_l Z κ ok⟩
+  let l := ZF.modelsKP (dj_core_zf_l Z hw)
+  have im := dj_core_inner_l Z ω
+  obtain_dep ⟨t,ft,id⟩ := fn0_identity_l l a
+  let f := t.val
+  have fn := KP.kp_function_from_to_image_l l k Subtype.val im.inj im.full (fn0_function_l l ft)
+  have fg := (r.space f).mpr ⟨t.property,(fn0_of_function_l k fn).mono_target_l ke⟩
   obtain_dep ⟨v, _, fv⟩ := r.values.2.1 f fg
   obtain_dep ⟨A, fa⟩ := h.value_l (gb f fg)
   let φ : Formula 1 2 := Formula.forallMem .newest (rd_entry0_m .newest .newest (.bound 2))
@@ -71,8 +77,8 @@ theoremₛ seed_l (ok : M.IsOrdinal κ) (ke : M.MemberSubset κ E) :
     simp only [φ, Formula.satisfies_forallMem_iff, rd_entry0_sat_l Z.1]
     rfl
   have val x (xk : M.mem x κ) : Rd_entry_d x x f := by
-    obtain_dep ⟨b, _, xb⟩ := ((r.space f).mp fg).2.2.1 x xk
-    exact (identity x b xb).symm ▸ xb
+    let u : D.Domain := ⟨x,dj_core_ordinal_l Z x (ok.mem xk)⟩
+    exact KP.kp_edge_image_l l k Subtype.val im.inj im.full ((id u u).mpr ⟨xk,rfl⟩)
   have tr := h.delta_l Z hw φ (by simp -implicitDefEqProofs [φ]) (.forallMem _ (rd_entry0_delta_l ..))
     (ρ κ f) (ρ δ A) (Fin.cases move (fun _ => fa))
   exact ⟨v, (s.value v κ).mpr ⟨f, A, fv, fa, (read δ A).mp (tr.mp ((read κ f).mpr val)) κ kd⟩⟩

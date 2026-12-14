@@ -7,21 +7,28 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderRaw
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {θ ω κ X U δ Y V j A G : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-structure Dj_extension_d (k : M.Models KP) (ω κ X U δ Y V j A G T F : M.Domain) : Prop extends
-    Dj_ext_d k ω κ X U δ Y V j A G where
+structure Dj_real_d (k : M.Models KP) (κ X θ δ Y j A G T F : M.Domain) : Prop extends
+    Dj_ext_d k κ X θ δ Y j A G where
   project : Dj_projectable_d κ X A G
-  separate : Dj_distinguish_d G
+  distinguish : Dj_distinguish_d G
   raw : Dj_ext_raw_d k κ δ j G T F
+
+/-- 迭代得到的扩张另有原层的谓词数据，用于恢复相对 Jensen 层。 -/
+structure Dj_extension_d (k : M.Models KP) (ω κ X U δ Y V j A G T F : M.Domain) : Prop extends
+    Dj_real_d k κ X δ δ Y j A G T F where
+  base : Dj_base_d k κ X U δ Y V j
+  omega : M.IsOmega ω
+  limit : M.IsLimitOrdinal κ
 
 def Dj_term_m.value (t : Dj_term_m G δ) (F x : M.Domain) := Dj_realize_d F t.fn t.pt x
 
-namespace Dj_extension_d
-variable {T F : M.Domain} (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
+namespace Dj_real_d
+variable {T F : M.Domain} (s : Dj_real_d k κ X θ δ Y j A G T F)
   {x y z : Dj_term_m G δ} {u v w : M.Domain}
 include s
 
@@ -66,7 +73,7 @@ theoremₛ member_l (xu) (yv : y.value F v) :
   let t : Dj_term_m G δ := ⟨g, η, gg, yd⟩
   let w : Dj_term_m G δ := ⟨h, ζ, hg, zd⟩
   have same : t.test r κ j Eq := by
-    apply s.ext_l Z s.project s.separate
+    apply s.ext_l Z s.project s.distinguish
     intro z
     obtain_dep ⟨l, lz⟩ := I.total z.fn z.pt
     have ld := (prod l).mpr ⟨_, z.member, _, z.index, lz⟩
@@ -79,7 +86,7 @@ theoremₛ member_l (xu) (yv : y.value F v) :
 theoremₛ eq_l (xu yv) : u = v ↔ x.test y κ j Eq := by
   constructor
   · intro e
-    apply s.ext_l Z s.project s.separate
+    apply s.ext_l Z s.project s.distinguish
     intro z
     obtain_dep ⟨w, _, zw⟩ := s.value_l Z z
     exact (s.member_l Z zw xu).symm.trans (e.symm ▸ s.member_l Z zw yv)
@@ -95,6 +102,6 @@ theoremₛ eq_l (xu yv) : u = v ↔ x.test y κ j Eq := by
       exact iff_of_false (fun wu => wt (tr u (s.bound_l Z xu) w wu))
         (fun wv => wt (tr v (s.bound_l Z yv) w wv))
 
-end Dj_extension_d
+end Dj_real_d
 
 end YesMetaZFC.SetTheory.InnerModel

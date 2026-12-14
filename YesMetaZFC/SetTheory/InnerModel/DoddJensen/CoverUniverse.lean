@@ -1,7 +1,7 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverTail
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerUniverse
 
-/-! # 完整迹反例下核心模型等于全体低部
+/-! # 对角测度迹始终在 K 外时，核心模型等于全体低部
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
@@ -20,12 +20,10 @@ local_alias "J" => kp_pair_l l
 
 
 open Ideal
-namespace Dj_break_d
-variable {Q a X : M.Domain} {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
-  (sq : M.IsCartesianProduct I Q d.val d.val) (bound : ∀ z, M.mem z U → M.MemberSubset z d.val)
-  (cut : Dj_cutoff_d k ω d.val U V b Y) (br : Dj_break_d k ω d.val Q U a X V)
-  (cc : Dj_cc_d ω d.val V)
-include hw wk card sq bound cut br cc
+namespace Dj_outer_d
+variable {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
+  (cut : Dj_cutoff_d k ω d.val U V b Y) (out : Dj_outer_d k ω d.val Y V)
+include hw wk card cut out
 
 /-- 临界点取到超过传递闭包的 K 基数和原模型大小的正则基数。
 此时目标既包含给定集合，该集合的背景秩也在新临界点以下。 -/
@@ -49,7 +47,7 @@ theoremₛ capture_l {x} (i : M.Domain) (oi : M.IsOrdinal i) (cx : Dj_core_d k �
   have cr := KP.kp_cardinal_reflect_l l k Subtype.val im.inj im.full (a := r) reg.isCardinal
   obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J r
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
-  obtain_dep ⟨P, move, _, _⟩ := br.tail_l C hw wk card sq bound cut cc mr wr sm reg next hh club
+  obtain_dep ⟨P, move, _, _⟩ := out.tail_l C hw wk card cut mr wr sm reg next hh club
   have rt := (next.2 r cr.1).mpr (ZF.exists_inclusionInjection W J (fun _ h => h))
   have gt := next.1.transitive r rt γ gr
   have xh : M.mem x H.val := (hh u).mpr ⟨T, γ, tc, gt, _, inj.1⟩
@@ -62,11 +60,11 @@ theoremₛ capture_l {x} (i : M.Domain) (oi : M.IsOrdinal i) (cx : Dj_core_d k �
 /-- 迭代到足够高处即可见到任意给定的 K 集合。 -/
 theoremₛ core_lower_l .. (cx) : Dj_lower_d k x := by
   obtain_dep ⟨ρ, T, P, B, _, move, rank, xt, xb⟩ :=
-    br.capture_l C hw wk card sq bound cut cc b cut.limit.1 cx
+    out.capture_l C hw wk card cut b cut.limit.1 cx
   exact .inr ⟨ρ, T, P, B, move.iterable_l Z cut.iterable, rank, xt, xb⟩
 
 theoremₛ universe_l (x : M.Domain) : Dj_lower_d k x ↔ Dj_core_d k ω x :=
-  dj_lower_eq_l C hw (fun _ => br.core_lower_l C hw wk card sq bound cut cc) x
+  dj_lower_eq_l C hw (fun _ => out.core_lower_l C hw wk card cut) x
 
 /-- 每一阶段都容纳 K 中由该临界点以下秩的对象组成的任意集合。 -/
 theoremₛ read_l {i r T P H x} (move : Dj_iterate_d k d.val Y V i r T P)
@@ -74,9 +72,9 @@ theoremₛ read_l {i r T P H x} (move : Dj_iterate_d k d.val Y V i r T P)
   have oi : M.IsOrdinal i := by
     obtain_dep ⟨_, _, _, _, _, _, _, _, step, rec, _⟩ := move
     exact ((dj_history0_iff_l k).mp rec).diagram.order.ordinal.mem step.predecessor_mem
-  obtain_dep ⟨_, _, _, _, ij, later, _, xt, _⟩ := br.capture_l C hw wk card sq bound cut cc i oi cx
+  obtain_dep ⟨_, _, _, _, ij, later, _, xt, _⟩ := out.capture_l C hw wk card cut i oi cx
   exact move.later_rank_l Z ij later rank sub xt
 
-end Dj_break_d
+end Dj_outer_d
 
 end YesMetaZFC.SetTheory.InnerModel

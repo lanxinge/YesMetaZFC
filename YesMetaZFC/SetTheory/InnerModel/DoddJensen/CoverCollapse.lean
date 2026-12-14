@@ -20,7 +20,7 @@ include hw h
 
 namespace Dj_lift_d
 
-private theoremₛ iso_image_l {S R T f S' R' T' f'} (ss : Rd_entry_d S S' j) (rr : Rd_entry_d R R' j)
+theoremₛ iso_image_l {S R T f S' R' T' f'} (ss : Rd_entry_d S S' j) (rr : Rd_entry_d R R' j)
     (tt : Rd_entry_d T T' j) (ff : Rd_entry_d f f' j) (iso : Wc_iso_d S R T f) : Wc_iso_d S' R' T' f' := by
   let ψ := wc_iso_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
   let ρ (a b c d : M.Domain) : Env M 4 := ⟨fun i => [a,b,c,d].get i, fun _ => a⟩

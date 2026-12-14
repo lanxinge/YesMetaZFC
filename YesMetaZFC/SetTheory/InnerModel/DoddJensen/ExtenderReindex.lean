@@ -6,16 +6,16 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderAtomic
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {θ ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-theoremₛ Dj_base_d.dichotomy_l {ξ S} (s : Dj_base_d k κ X U δ Y V j)
+theoremₛ Dj_frame_d.dichotomy_l {ξ S} (s : Dj_frame_d k κ X δ Y j)
     (xd : M.mem ξ δ) (sx : M.mem S X) {P}
     (read : ∀ i, M.mem i S ↔ M.mem i κ ∧ P i) :
     Dj_at_seed_d j ξ P ∨ Dj_at_seed_d j ξ (fun i => ¬ P i) := by
-  obtain_dep ⟨R, _, sr⟩ := (s.inject_l Z).1.2.2 S sx
+  obtain_dep ⟨R, _, sr⟩ := s.inject.1.2.2 S sx
   by_cases hit : M.mem ξ R
   · exact .inl ⟨S, R, sr, hit, fun i hi => ((read i).mp hi).2⟩
   let φ : Delta0UnarySchema 1 := {
@@ -31,8 +31,8 @@ theoremₛ Dj_base_d.dichotomy_l {ξ S} (s : Dj_base_d k κ X U δ Y V j)
   obtain ⟨ik, miss⟩ := (src i).mp ia
   exact (sat S i).mp miss ((read i).mpr ⟨ik, p⟩)
 
-namespace Dj_extension_d
-variable (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
+namespace Dj_real_d
+variable (s : Dj_real_d k κ X θ δ Y j A G T F)
   {n : Nat} {φ ψ : Formula 1 n}
 include s
 
@@ -46,10 +46,10 @@ theoremₛ reindex_l {f u} (zd : M.mem ζ δ) (xd) (xp : Dj_proj_d κ j ζ ξ p)
   obtain_dep ⟨g, gg, comp⟩ := s.reduce_l Z (x := x) s.project xp
   let y : Dj_term_m G δ := ⟨g, ζ, gg, zd⟩
   obtain_dep ⟨v, _, gv⟩ := s.value_l Z y
-  obtain_dep ⟨q, zq, id⟩ := s.identity_l Z zd
+  obtain_dep ⟨q, zq, id⟩ := s.identity_l Z (s.sub _ zd)
   have eq : x.test y κ j Eq := by
-    apply (s.test_l Z zd xp zq (s.equal _ _ fg gg)).mpr
-    refine (s.principal_l Z zd).mono_l fun i ik a b ia ib => ?_
+    apply (s.test_l Z (s.sub _ zd) xp zq (s.equal _ _ fg gg)).mpr
+    refine (s.principal_l Z (s.sub _ zd)).mono_l fun i ik a b ia ib => ?_
     have ff := s.functions _ fg
     obtain_dep ⟨w, _, aw⟩ := ff.2.1 a (xp.1.bound_l ia).2
     have iw := (comp.value_l xp.1 ff ia).mpr aw
@@ -64,6 +64,6 @@ theoremₛ args_l {g : Fin n → M.Domain} {ρ : Env M n} (zd xd xp) (hg : ∀ r
   exact ⟨f, fun r => (prop r).1, fun r => (prop r).2.2, fun _ _ il r _ =>
     (prop r).2.1.value_l xp.1 (s.functions _ (hg r)) il⟩
 
-end Dj_extension_d
+end Dj_real_d
 
 end YesMetaZFC.SetTheory.InnerModel

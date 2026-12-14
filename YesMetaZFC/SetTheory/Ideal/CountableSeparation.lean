@@ -14,7 +14,7 @@ import YesMetaZFC.SetTheory.FunctionSpaceConstruction
 namespace YesMetaZFC.SetTheory
 open Definitional.Project InnerModel
 universe u
-variable {M : Structure.{u}} {ω δ μ P T S e : M.Domain}
+variable {M : Structure.{u}} {ω δ μ P T S e L : M.Domain}
 namespace Ideal
 
 /-- 在给定序数以下没有公共点，而该序数本身是公共点。 -/
@@ -22,9 +22,9 @@ set_predicate Oc_first_meet_d / oc_first_meet_m (κ F) in M :=
   ⟪(∀ i x, rd_entry0_sat_l(i,x,F) → κ ∈ x) ∧
     ¬ ∃ z ∈ κ, ∀ i x, rd_entry0_sat_l(i,x,F) → z ∈ x⟫
 
-/-- 同一子族的可数交可以分别以平稳多点为最小元。 -/
-set_predicate Oc_separating_d / oc_separating_m (ω δ T) in M :=
-  ⟪∃ S, Oc_stationary_d(δ,S) ∧ ∀ κ ∈ S, ∃ F, Fn0_d(ω,T,F) ∧ Oc_first_meet_d(κ,F)⟫
+/-- 同一子族的可数交可以分别以 L 中平稳多点为最小元。 -/
+set_predicate Oc_separating_d / oc_separating_m (ω δ L T) in M :=
+  ⟪∃ S, Oc_stationary_d(δ,S) ∧ S ⊆ L ∧ ∀ κ ∈ S, ∃ F, Fn0_d(ω,T,F) ∧ Oc_first_meet_d(κ,F)⟫
 
 private set_predicate Oc_codes_below_d / oc_codes_below_m (ω P e κ γ) in M :=
   ⟪γ ∈ κ ∧ ∃ F, Fn0_d(ω,P,F) ∧ Oc_first_meet_d(κ,F) ∧
@@ -38,10 +38,10 @@ local_alias "I" => kp_pair_l k
 variable (hw : M.IsOmega ω) (wd : M.mem ω δ) (reg : M.IsRegularCardinal I δ)
 include hw wd reg
 
-private theoremₛ oc_press_codes_l {β} (stat : Oc_stationary_d δ S)
+private theoremₛ oc_press_codes_l {β} (stat : Oc_stationary_d δ S) (sl : M.MemberSubset S L)
     (num : M.IsSetInjectionFromTo I e P β)
     (early : ∀ κ, M.mem κ S → ∃ γ, M.mem γ β ∧ Oc_codes_below_d ω P e κ γ) :
-    ∃ γ T, M.mem γ β ∧ M.MemberSubset T P ∧ M.CardinalLessOrEqual I T γ ∧ Oc_separating_d ω δ T := by
+    ∃ γ T, M.mem γ β ∧ M.MemberSubset T P ∧ M.CardinalLessOrEqual I T γ ∧ Oc_separating_d ω δ L T := by
   let φ : BinarySchema 3 := {code := closedₛ oc_codes_below_m (.bound 2) (.bound 3) (.bound 4) (.bound 1) .newest}
   let ρ : Env M 3 := ⟨fun i => [ω,P,e].get i, fun _ => ω⟩
   have sat a b : φ.denote ρ a b ↔ Oc_codes_below_d ω P e a b := readₛ oc_codes_below_sat_l Z.1 ..
@@ -68,7 +68,7 @@ private theoremₛ oc_press_codes_l {β} (stat : Oc_stationary_d δ S)
       num.2 x y i ((part.2 x i).mp xi).2 ((part.2 y i).mp yi).2⟩
     obtain_dep ⟨i, ig, xi⟩ := ((read x).mp xt).2
     exact ⟨i, ig, (part.2 x i).mpr ⟨xt, xi⟩⟩
-  refine ⟨γ, T, gd, sub, small, S', stat', ?_⟩
+  refine ⟨γ, T, gd, sub, small, S', stat', fun a ha => sl a ((fiber a).mp ha).1, ?_⟩
   intro a aS
   obtain_dep ⟨_, F, fn, first, code⟩ := (sat a γ).mp (choose a γ ((fiber a).mp aS).2)
   exact ⟨F, fn.retarget_l fun i x ix => (read x).mpr ⟨(fn.bound_l ix).2, code i x ix⟩, first⟩
@@ -78,41 +78,41 @@ def Oc_repeat_d (ω P e κ : M.Domain) : Prop :=
   ∀ F, Fn0_d ω P F → (∃ γ, M.mem γ κ ∧ ∀ i x, Rd_entry_d i x F → ∃ a, M.mem a γ ∧ Rd_entry_d x a e) →
     ¬ Oc_first_meet_d κ F
 
-theoremₛ oc_repeat_or_separating_l (num : M.IsSetInjectionFromTo I e P δ) :
-    (∃ D, Oc_club_d δ D ∧ ∀ κ, M.mem κ D → Oc_repeat_d ω P e κ) ∨
-      ∃ γ T, M.mem γ δ ∧ M.MemberSubset T P ∧ M.CardinalLessOrEqual I T γ ∧ Oc_separating_d ω δ T := by
-  obtainₛ S, view := ⟪a ∈ δ | ∃ b, Oc_codes_below_d(ω, P, e, a, b)⟫
+theoremₛ oc_repeat_or_separating_l (low : M.MemberSubset L δ) (num : M.IsSetInjectionFromTo I e P δ) :
+    (∃ D, Oc_club_d δ D ∧ ∀ κ, M.mem κ D → M.mem κ L → Oc_repeat_d ω P e κ) ∨
+      ∃ γ T, M.mem γ δ ∧ M.MemberSubset T P ∧ M.CardinalLessOrEqual I T γ ∧ Oc_separating_d ω δ L T := by
+  obtainₛ S, view := ⟪a ∈ L | ∃ b, Oc_codes_below_d(ω, P, e, a, b)⟫
   by_cases st : Oc_stationary_d δ S
-  · refine .inr (oc_press_codes_l C hw wd reg st num ?_)
+  · refine .inr (oc_press_codes_l C hw wd reg st (fun a ha => ((view a).mp ha).1) num ?_)
     intro a ha
     obtain_dep ⟨ad, b, test⟩ := (view a).mp ha
-    exact ⟨b, reg.isCardinal.1.transitive a ad b test.1, test⟩
+    exact ⟨b, reg.isCardinal.1.transitive a (low a ad) b test.1, test⟩
   · left
     apply Classical.byContradiction
     intro no
-    refine st ⟨fun a ha => ((view a).mp ha).1, fun D club => ?_⟩
+    refine st ⟨fun a ha => low a ((view a).mp ha).1, fun D club => ?_⟩
     apply Classical.byContradiction
     intro avoid
     apply no
-    refine ⟨D, club, fun a ha F fn small first => ?_⟩
+    refine ⟨D, club, fun a ha al F fn small first => ?_⟩
     obtain_dep ⟨b, ba, code⟩ := small
-    exact avoid ⟨a, (view a).mpr ⟨club.1.1 a ha, b, ba, F, fn, first, code⟩, ha⟩
+    exact avoid ⟨a, (view a).mpr ⟨al, b, ba, F, fn, first, code⟩, ha⟩
 
 /-- 在一条固定尾段上再使用压低引理，从任意不可数共尾的编号界降到严格更小的界。 -/
 private theoremₛ oc_shrink_l (md : M.mem μ δ) (num : M.IsSetInjectionFromTo I e P μ)
     (wide : ∀ f, Fn0_d ω μ f → ∃ γ, M.mem γ μ ∧ ∀ i x, Rd_entry_d i x f → M.mem x γ)
-    (h : Oc_separating_d ω δ P) :
-    ∃ γ T, M.mem γ μ ∧ M.MemberSubset T P ∧ M.CardinalLessOrEqual I T γ ∧ Oc_separating_d ω δ T := by
-  obtain_dep ⟨S, st, all⟩ := h
+    (h : Oc_separating_d ω δ L P) :
+    ∃ γ T, M.mem γ μ ∧ M.MemberSubset T P ∧ M.CardinalLessOrEqual I T γ ∧ Oc_separating_d ω δ L T := by
+  obtain_dep ⟨S, st, sub, all⟩ := h
   obtain_dep ⟨D, cd, high⟩ := oc_tail_club_l k reg.isLimitOrdinal md
-  obtainₛ L, meet := ⟪z ∈ S | z ∈ D⟫
-  have sl : Oc_stationary_d δ L := by
+  obtainₛ R, meet := ⟪z ∈ S | z ∈ D⟫
+  have sl : Oc_stationary_d δ R := by
     refine ⟨fun a al => st.1 a ((meet a).mp al).1, ?_⟩
     intro B cb
     obtain_dep ⟨E, ce, both⟩ := oc_inter_club_l I Z hw wd reg cd cb
     obtain_dep ⟨a, ha, ae⟩ := st.2 E ce
     exact ⟨a, (meet a).mpr ⟨ha, ((both a).mp ae).1⟩, ((both a).mp ae).2⟩
-  apply oc_press_codes_l C hw wd reg sl num
+  apply oc_press_codes_l C hw wd reg sl (fun i h => sub i ((meet i).mp h).1) num
   intro a al
   obtain ⟨ha, ad⟩ := (meet a).mp al
   obtain_dep ⟨F, fn, first⟩ := all a ha
@@ -124,9 +124,9 @@ private theoremₛ oc_shrink_l (md : M.mem μ δ) (num : M.IsSetInjectionFromTo 
   exact ⟨b, bd i b ((comp i b).mpr ⟨(fn.bound_l ix).1, x, ix, xb⟩), xb⟩
 
 variable {𝒞 : OrderedPairConvention} (J : 𝒞.Interpretation M) in
-private set_predicate Oc_weight_d / oc_weight_m (ω δ P μ) in M using J :=
+private set_predicate Oc_weight_d / oc_weight_m (ω δ L P μ) in M using J :=
   ⟪Formula.satisfies_cardinalLessOrEqual_iff(ω,μ) ∧ ∃ T, T ⊆ P ∧
-    Formula.satisfies_cardinalLessOrEqual_iff(T,μ) ∧ Oc_separating_d(ω,δ,T)⟫
+    Formula.satisfies_cardinalLessOrEqual_iff(T,μ) ∧ Oc_separating_d(ω,δ,L,T)⟫
 
 omit wd reg C in
 private theoremₛ oc_bounded_l (z₀ : M.Models ZF)
@@ -161,11 +161,11 @@ private theoremₛ oc_bounded_l (z₀ : M.Models ZF)
 theoremₛ Oc_separating_d.minimal_l (md) (inf : M.IsInfiniteCardinal I ω μ)
     (small : M.CardinalLessOrEqual I P μ) (h) :
     ∃ ν T, (ν = μ ∨ M.mem ν μ) ∧ M.IsInfiniteCardinal I ω ν ∧ M.IsCofinality I ω ν ∧
-      M.MemberSubset T P ∧ M.CardinalLessOrEqual I T ν ∧ Oc_separating_d ω δ T := by
-  let φ : UnarySchema 3 := {
-    code := closedₛ oc_weight_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) .newest }
-  let ρ : Env M 3 := ⟨fun i => [ω,δ,P].get i, fun _ => ω⟩
-  have sat b : φ.denote ρ b ↔ Oc_weight_d I ω δ P b := readₛ oc_weight_sat_l I Z.1 ..
+      M.MemberSubset T P ∧ M.CardinalLessOrEqual I T ν ∧ Oc_separating_d ω δ L T := by
+  let φ : UnarySchema 4 := {
+    code := closedₛ oc_weight_m (𝒞 := kpair_convention_l) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest }
+  let ρ : Env M 4 := ⟨fun i => [ω,δ,L,P].get i, fun _ => ω⟩
+  have sat b : φ.denote ρ b ↔ Oc_weight_d I ω δ L P b := readₛ oc_weight_sat_l I Z.1 ..
   have top := (sat μ).mpr ⟨inf.2, P, fun _ v => v, small, h⟩
   obtain_dep ⟨ν, ov, wt, least⟩ := ZF.ordinal_min_l Z φ ρ inf.1.1 top
   obtain_dep ⟨w, T, sub, ⟨f, ft⟩, sep⟩ := (sat ν).mp wt
@@ -212,10 +212,10 @@ theoremₛ Oc_stationary_d.full_l (z : M.Models ZF) {𝒞 : OrderedPairConventio
 
 omit hw wd in
 /-- 不同的最小元必来自不同的可数列。 -/
-theoremₛ Oc_separating_d.size_l {F} (h : Oc_separating_d ω δ T)
+theoremₛ Oc_separating_d.size_l {F} (h : Oc_separating_d ω δ L T)
     (small : M.CardinalLessOrEqual I T μ) (space : M.IsFunctionSpace I F ω μ) :
     M.CardinalLessOrEqual I δ F := by
-  obtain_dep ⟨S, st, hit⟩ := h
+  obtain_dep ⟨S, st, _, hit⟩ := h
   obtainₛ G, seq := ⟪ω ⟶ T⟫ using I
   let φ : BinarySchema 0 := {code := closedₛ oc_first_meet_m (.bound 1) .newest}
   let ρ : Env M 0 := ⟨Fin.elim0, fun _ => ω⟩

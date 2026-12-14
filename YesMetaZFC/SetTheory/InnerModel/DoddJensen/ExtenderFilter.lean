@@ -16,8 +16,8 @@ def Dj_two_d (κ j ξ η : M.Domain) (P : M.Domain → M.Domain → Prop) : Prop
   ∃ E F, Rd_entry_d E F j ∧ Rd_entry_d ξ η F ∧
     ∀ x, M.mem x κ → ∀ y, M.mem y κ → Rd_entry_d x y E → P x y
 
-namespace Dj_base_d
-variable (s : Dj_base_d k κ X A δ Y B j)
+namespace Dj_frame_d
+variable (s : Dj_frame_d k κ X δ Y j)
 include s
 
 variable {ξ η ζ p q : M.Domain}
@@ -67,6 +67,6 @@ theoremₛ pull_two_l {P} (zd xp) (yq : Dj_proj_d κ j ζ η q) (h : Dj_two_d κ
   obtain_dep ⟨x, xk, y, yk, ix, iy, e⟩ := (read κ p q E i).mp ((src i).mp hi).2
   exact ⟨x, y, ix, iy, all x xk y yk e⟩
 
-end Dj_base_d
+end Dj_frame_d
 
 end YesMetaZFC.SetTheory.InnerModel

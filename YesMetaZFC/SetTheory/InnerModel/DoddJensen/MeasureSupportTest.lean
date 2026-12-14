@@ -81,7 +81,7 @@ theoremₛ measure_test_l .. (hm) {r} (φ : Delta0UnarySchema r)
   obtain_dep ⟨P', _, pp⟩ := fn.2.2 P px
   obtain_dep ⟨E', _, ee⟩ := fn.2.2 E ex
   have sp := h.tuple_space_l z oj so sj hw hm space pp
-  have sep' := ((g.s0_l I).separates_l I k sm.2 tm.2 tx ty φ ρ η params ee pp).mp sep
+  have sep' := (delta_separates_l I ((g.s0_l I).base_l I k sm.2 tm.2 tx ty) φ ρ η params ee pp).mp sep
   have take t (ft : Fn0_d m b t) (test : Fn0_d m b t → φ.toUnarySchema.denote η t) :=
     (sep' t).mpr ⟨(sp t).mpr (fn0_function_l k ft), test ft⟩
   have hit : Dj_probe_d z K j b W m (fun t => M.mem t E') := by

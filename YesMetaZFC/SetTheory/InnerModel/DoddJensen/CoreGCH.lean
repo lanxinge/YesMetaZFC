@@ -22,15 +22,23 @@ theoremₛ dj_core_definable_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) :
     Im_class_d (N := dj_core_model_l Z ω) Z Subtype.val :=
   ⟨(dj_core_inner_l Z ω).ord, ω, dj_core_class_l Z hw⟩
 
-theoremₛ dj_core_gch_l (no : ¬ Im_measurable_d Z) : GCH_d I := by
-  intro w μ P κ wo inf power hk
-  apply ZF.hartogs_power_eq_l I W power hk
-  have all (x : D.Domain) (xp : D.mem x P) :=
-    And.intro ((power x).mp xp) (dj_core_internal_l Z hw wo x)
-  rcases dj_power_alternative_l (dj_core_zfc_l C hw) wo inf hk all with size | ⟨F, _, zfc, d, _, meas⟩
+/-- K 中每个遗传大小不超过 μ 的集合族都可以用 μ⁺ 编号。 -/
+theoremₛ dj_core_count_l (no : ¬ Im_measurable_d Z) {w μ κ P : D.Domain}
+    (wo : D.IsOmega w) (inf : D.IsInfiniteCardinal I w μ) (hk : D.IsHartogsNumber I κ μ)
+    (small : ∀ x, D.mem x P → Hmem_d I κ x) : D.CardinalLessOrEqual I P κ := by
+  have all (x : D.Domain) (xp : D.mem x P) := And.intro (small x xp) (dj_core_internal_l Z hw wo x)
+  rcases dj_hereditary_alternative_l (dj_core_zfc_l C hw) wo inf hk all with size | ⟨F,_,zfc,d,_,meas⟩
   · exact size
   · have bad : Im_measurable_d W := ⟨ja_model_l W F, Subtype.val, zfc, ja_class_l W F, d, meas⟩
     exact (no (bad.up_l (dj_core_definable_l Z hw))).elim
+
+theoremₛ dj_core_gch_l (no) : GCH_d I := by
+  intro w μ P κ wo inf power hk
+  apply ZF.hartogs_power_eq_l I W power hk
+  have self := ZF.exists_inclusionInjection W I (source := μ) (target := μ) (fun _ h => h)
+  have lim := (ZFC.hartogs_regular_l I (dj_core_zfc_l C hw) wo inf hk).isLimitOrdinal
+  exact dj_core_count_l C hw no wo inf hk (fun x xp =>
+    ZF.hmem_of_subset_l I W lim inf.1.1.transitive ((power x).mp xp) ((hk.2 μ inf.1.1).mpr self) self)
 
 include hw in
 theoremₛ dj_core_zfc_gch_l (no) : D.Models (ZFC_GCH kpair_convention_l) := by

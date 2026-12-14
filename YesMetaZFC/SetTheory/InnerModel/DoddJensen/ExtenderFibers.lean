@@ -31,7 +31,7 @@ theoremₛ bounded_matrix_l {R} (mat : Dj_matrix_in_d κ X R) :
   let φ : Delta0UnarySchema 1 := { code := closedₛ .mem .newest (.bound 1), delta0 := deltaₛ .mem .. }
   let ρ (x : M.Domain) : Env M 1 := ⟨fun _ => x, fun _ => x⟩
   have sat x p : φ.denote (ρ x) p ↔ M.mem p x := readₛ Formula.satisfies_mem_iff ..
-  obtain_dep ⟨E, D, ed, cut, cut'⟩ := s.separate_l Z qq φ (ρ L) (ρ L') (fun _ => ll)
+  obtain_dep ⟨E, D, ed, cut, cut'⟩ := (s.frame_l Z).separate_l Z qq φ (ρ L) (ρ L') (fun _ => ll)
   have bound {Q a U L} (sq : Rd_fun_d .prod a a a Q)
       (sep : ∀ p, M.mem p U ↔ M.mem p Q ∧ φ.denote (ρ L) p) :
       ∀ i t, Rd_entry_d i t U → M.mem i a := by
@@ -66,7 +66,7 @@ theoremₛ fiber_l {E D} (ed : Rd_entry_d E D j) :
   have sat a b i : φ.denote (ρ a b) i ↔ ∃ v, M.mem v a ∧ Rd_fiber_d b i v := by
     simp only [φ, schema_read, Formula.satisfies_existsMem_iff, rd_fiber0_sat_l Z.1]
     rfl
-  obtain_dep ⟨R, S, rs, sep, sep'⟩ := s.separate_l Z s.move φ (ρ Q E) (ρ Q' D) (Fin.cases qq (fun _ => ed))
+  obtain_dep ⟨R, S, rs, sep, sep'⟩ := (s.frame_l Z).separate_l Z s.move φ (ρ Q E) (ρ Q' D) (Fin.cases qq (fun _ => ed))
   have law {P Q U κ R E} (hp : Rd_fun_d .fibers E κ E P) (hq : Ra_cut_d U P Q)
       (hr : ∀ i, M.mem i R ↔ M.mem i κ ∧ φ.denote (ρ Q E) i) i := (hr i).trans
     (and_congr_right fun hi => (sat Q E i).trans (show (∃ x, M.mem x Q ∧ Rd_fiber_d E i x) ↔

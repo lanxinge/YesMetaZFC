@@ -30,7 +30,7 @@ theoremₛ Dj_club_top_d.successor_bound_l (hw : M.IsOmega ω) (wk : M.mem ω κ
   have ok := reg.isCardinal.1
   have inf : M.IsInfiniteCardinal I ω κ := ⟨reg.isCardinal, ZF.exists_inclusionInjection z I (ok.transitive ω wk)⟩
   obtain_dep ⟨a, X, oa, asub, lx, _, ax, small, _⟩ := ja_subset_hull_l Z hw inf ok
-    (ZF.exists_inclusionInjection z I (fun _ h => h)) (fun x hx => ((club x).mp hx).1) os ly ky ay (.inl stat.1)
+    (ZF.exists_inclusionInjection z I (fun _ h => h)) (fun x hx => .inl ((club x).mp hx).1) os ly ky ay (.inl stat.1)
   have ba : M.mem b a := by
     rcases KP.ordinal_trichotomy_l k oa ob with rfl | ab | ba
     · exact (fresh (ja_value_unique_l K lx lb ▸ ax)).elim

@@ -6,7 +6,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.TowerComposition
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ L U δ V j X Y H : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Λ ω κ L U δ V j X Y H : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
@@ -20,25 +20,25 @@ set_predicate Dj_build_d / dj_build_m (H B C d i T) in M using e, φ :=
     Dj_slot_d(i,R,B) ∧ Dj_slot_d(i,S,C) ∧ rd_entry0_sat_l(d,c,p) ∧
     ∀ z, z ∈ T ↔ ∃ x ∈ D, ∃ y ∈ D, kpair0_sat_l(z,x,y) ∧ binary_pred_anchor_l(rowₛ[D,W,R,S,c] ,x,y,D)⟫
 
-theoremₛ Dj_batch_d.later_l {R n m B} (h : Dj_batch_d k ω δ j H R n B)
-    (mw : M.mem m ω) (nm : M.MemberSubset n m) : Dj_batch_d k ω δ j H R m B :=
+theoremₛ Dj_batch_d.later_l {R n m B} (h : Dj_batch_d Λ ω δ j H R n B)
+    (mw : M.mem m ω) (nm : M.MemberSubset n m) : Dj_batch_d Λ ω δ j H R m B :=
   ⟨mw, fun a no => h.row a (fun e => no (nm _ e))⟩
 
 namespace Dj_tower_d
-variable (t : Dj_tower_d k ω κ L U δ V j X Y H)
+variable (t : Dj_tower_d k Λ ω κ L U δ V j X Y H)
 include t
 
 
-theoremₛ align_l {R S} (r : Dj_good_d k ω δ j H R) (s : Dj_good_d k ω δ j H S) :
-    ∃ n B C, Dj_batch_d k ω δ j H R n B ∧ Dj_batch_d k ω δ j H S n C := by
-  obtain_dep ⟨n, B, l⟩ := (dj_good_iff_l Z).mp r
-  obtain_dep ⟨m, C, h⟩ := (dj_good_iff_l Z).mp s
+theoremₛ align_l {R S} (r : Dj_good_d Λ ω δ j H R) (s : Dj_good_d Λ ω δ j H S) :
+    ∃ n B C, Dj_batch_d Λ ω δ j H R n B ∧ Dj_batch_d Λ ω δ j H S n C := by
+  obtain_dep ⟨n, B, l⟩ := (dj_good_iff_l).mp r
+  obtain_dep ⟨m, C, h⟩ := (dj_good_iff_l).mp s
   have ow := t.omega.isOrdinal k
   rcases ow.compare_eq_l Z.1 l.start h.start with eq | lt | gt
   · subst m
     exact ⟨n, B, C, l, h⟩
-  · exact ⟨m, B, C, l.later_l Z h.start ((ow.mem h.start).transitive n lt), h⟩
-  · exact ⟨n, B, C, l, h.later_l Z l.start ((ow.mem l.start).transitive m gt)⟩
+  · exact ⟨m, B, C, l.later_l h.start ((ow.mem h.start).transitive n lt), h⟩
+  · exact ⟨n, B, C, l, h.later_l l.start ((ow.mem l.start).transitive m gt)⟩
 
 theoremₛ later_l {n b} (nw : M.mem n ω) {a : Dj_node_m ω H} (an : ¬ M.mem a.i n)
     (ba : M.SuccessorOf b a.i) : ¬ M.mem b n :=
@@ -57,7 +57,7 @@ theoremₛ previous_l {n m} (nw) (mn : M.SuccessorOf m n)
   · exact KP.mem_irrefl_d k n (((ow.mem nw).transitive _ h) n lt)
   · exact KP.mem_irrefl_d k n (Z.1.eq_of_same_members n a.i eq ▸ h)
 
-variable {n B C R S d : M.Domain} (l : Dj_batch_d k ω δ j H R n B) (r : Dj_batch_d k ω δ j H S n C)
+variable {n B C R S d : M.Domain} (l : Dj_batch_d Λ ω δ j H R n B) (r : Dj_batch_d Λ ω δ j H S n C)
   (dl : M.mem d L) (φ : Delta0BinarySchema 5)
 
 /-- 成对分离给出的输出是规范的有序对集，因此可以沿整段取替换。 -/
@@ -84,7 +84,7 @@ include l r dl
 
 theoremₛ rows_l :
     ∃ E, ∀ a : Dj_node_m ω H, ¬ M.mem a.i n → ∀ P Q c, Dj_slot_d a.i P B → Dj_slot_d a.i Q C →
-      Rd_entry_d d c a.p → ∃ T, Dj_slot_d a.i T E ∧ Dj_core_d k ω T ∧
+      Rd_entry_d d c a.p → ∃ T, Dj_slot_d a.i T E ∧ M.mem T Λ ∧
         ∀ x, M.mem x a.D → ∀ y, M.mem y a.D →
           (Rd_entry_d x y T ↔ φ.denote (dj_row_env_l a.D a.W P Q c) x y) := by
   let ψ : BinarySchema 4 := ⟨closedₛ dj_build_m φ.toBinarySchema (.bound 2) (.bound 3)
@@ -92,15 +92,15 @@ theoremₛ rows_l :
   let ρ : Env M 4 := ⟨fun i => [H,B,C,d].get i, fun _ => d⟩
   have read i T : ψ.denote ρ i T ↔ Dj_build_d φ.toBinarySchema H B C d i T := readₛ dj_build_sat_l Z.1 φ.toBinarySchema ..
   obtainₛ A, tail := ⟪z ∈ ω | z ∉ n⟫
-  have ex i (ia : M.mem i A) : ∃ T, ψ.denote ρ i T ∧ Dj_core_d k ω T ∧ ∀ U, ψ.denote ρ i U → U = T := by
+  have ex i (ia : M.mem i A) : ∃ T, ψ.denote ρ i T ∧ M.mem T Λ ∧ ∀ U, ψ.denote ρ i U → U = T := by
     obtain ⟨iw, hin⟩ := (tail i).mp ia
     obtain_dep ⟨a, rfl⟩ := t.log.node_l Z iw
     obtain_dep ⟨P, lp, cp, _⟩ := l.row a hin
     obtain_dep ⟨Q, rq, cq, _⟩ := r.row a hin
     obtain ⟨p, _, cd, cw, _⟩ := (t.present_l Z a).base_l Z
     obtain_dep ⟨c, ca, dc⟩ := (p.inject_l Z).1.2.2 d dl
-    obtain_dep ⟨T, ct, out⟩ := cd.relation_l Z t.omega cd φ (dj_row_env_l a.D a.W P Q c)
-      (Fin.cases cd (Fin.cases cw (Fin.cases cp (Fin.cases cq (Fin.cases (cd.transitive_l Z ca) (fun i => i.elim0))))))
+    obtain_dep ⟨T, ct, out⟩ := t.host.relation_l Z cd φ (dj_row_env_l a.D a.W P Q c)
+      (Fin.cases cd (Fin.cases cw (Fin.cases cp (Fin.cases cq (Fin.cases (t.host.trans_l Z _ cd _ ca) (fun i => i.elim0))))))
     have spec := t.build_l Z φ a lp rq dc
     exact ⟨T, (read _ _).mpr ((spec T).mpr out), ct, fun U h => Z.1.eq_of_same_members U T fun z =>
       ((spec U).mp ((read _ _).mp h) z).trans (out z).symm⟩

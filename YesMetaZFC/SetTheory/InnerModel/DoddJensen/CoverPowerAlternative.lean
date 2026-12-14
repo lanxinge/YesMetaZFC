@@ -40,7 +40,7 @@ theoremₛ power_l (no : ¬ Im_measurable_d Z) :
   by_cases wf : Dj_power_wf_d k ω κ T
   · exact .inl wf
   have wk := g.limit.1.transitive μ g.lower ω wm
-  have thin := g.thin_of_bad_power_l C hw hd.1 bad.ordinal agree wk pow cut wf
+  have thin := g.thin_l C hw hd.1 bad.ordinal agree
   have fall : ∃ b, M.IsOrdinal b ∧ Dj_descent_d k ω κ U b := by
     apply Classical.byContradiction
     intro none

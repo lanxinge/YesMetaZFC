@@ -39,7 +39,7 @@ theoremₛ dj_holds_copy_l (Z : M.Models ZF)
   obtain_dep ⟨ψ,read⟩ := dj_point_schema_l k φ hφ cφ
   obtain_dep ⟨T,tY,hT⟩ := ja_separation_l Z oa hy dY ψ ρ (Fin.cases wY fY)
   obtain_dep ⟨T',t'X,tt⟩ := g.inject.1.2.2 T tY
-  have sep := (g.separates_l I k sy.2 sx.2 ty tx ψ ρ η (Fin.cases ww ff) tt dd).mp hT
+  have sep := (delta_separates_l I (g.base_l I k sy.2 sx.2 ty tx) ψ ρ η (Fin.cases ww ff) tt dd).mp hT
   have s x := (hT x).trans (and_congr_right fun _ => read ρ x (fun i y => inside x y i))
   have t x := (sep x).trans (and_congr_right fun _ => read η x (fun i y => inW i x y))
   have mark : M.mem T B ↔ M.mem T' U := (((ra_cut_iff_l.mp sy.1 T).trans (and_iff_right tY)).symm.trans

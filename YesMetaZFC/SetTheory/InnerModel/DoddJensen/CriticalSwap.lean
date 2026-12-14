@@ -23,12 +23,10 @@ local_alias "J" => kp_pair_l l
 
 
 open Ideal
-namespace Dj_break_d
-variable {Q a X : M.Domain} {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
-  (sq : M.IsCartesianProduct I Q d.val d.val) (bound : ∀ z, M.mem z U → M.MemberSubset z d.val)
-  (cut : Dj_cutoff_d k ω d.val U V b Y) (br : Dj_break_d k ω d.val Q U a X V)
-  (cc : Dj_cc_d ω d.val V)
-include hw wk card sq bound cut br cc
+namespace Dj_outer_d
+variable {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
+  (cut : Dj_cutoff_d k ω d.val U V b Y) (out : Dj_outer_d k ω d.val Y V)
+include hw wk card cut out
 
 variable {μ : M.Domain} {v R : D.Domain} (wm : M.mem ω μ) (size : M.CardinalLessOrEqual I Y μ)
 include wm size
@@ -70,11 +68,11 @@ theoremₛ swap_l (mv : M.mem μ v.val) (reg : M.IsRegularCardinal I v.val) (vr 
   obtain_dep ⟨w, right, vw, hi⟩ := re _ jv
   obtain_dep ⟨f, base, cof, move, fix, above⟩ :=
     h.tail_action_l Z (fun x xv => (cut.trace.1 x xv).1) si sj sv ij jv hw rank left right vu vw
-  obtain ⟨rt, inside, outside⟩ := br.rank_data_l C hw wk card sq bound cut cc atv vr
+  obtain ⟨rt, inside, outside⟩ := out.rank_data_l C hw wk card cut atv vr
   have rs := base.rank_l Z atv.stage_l.level cof rt rt inside inside outside outside
   refine ⟨f, base, rs, move, ?_, ?_⟩
   · intro x xa
-    have ar := (br.rank_data_l C hw wk card sq bound cut cc ati ai).1
+    have ar := (out.rank_data_l C hw wk card cut ati ai).1
     obtain_dep ⟨_, _, lx⟩ := ati.stage_l.level
     exact fix x.val (ja_value_trans_l K lx A.val ar x.val xa)
       ((rk_image_mem_l W Z Subtype.val im.inj im.full ai rank x).mp xa)
@@ -116,7 +114,7 @@ theoremₛ exchange_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed) (ρ σ : Env D
   have old h := sub (ρ.bound h) (all _ (List.mem_cons_of_mem _ (List.mem_append_left _ (List.mem_ofFn.mpr ⟨h, rfl⟩)))).2
   have new h := sub (σ.bound h) (all _ (List.mem_cons_of_mem _ (List.mem_append_right _ (List.mem_ofFn.mpr ⟨h, rfl⟩)))).2
   have mu := reg.isCardinal.1.transitive j.val jn μ (cj.1.transitive i.val ij μ mi)
-  obtain_dep ⟨_, _, _, p, _, swap⟩ := br.swap_l C hw wk card sq bound cut cc wm size (v := u) mu reg rank
+  obtain_dep ⟨_, _, _, p, _, swap⟩ := out.swap_l C hw wk card cut wm size (v := u) mu reg rank
   obtain_dep ⟨f, base, bb, move, fix, late⟩ := swap i j A mi ij jn (.inr ci) (.inr cj) ai
   have read h : Rd_entry_d (ρ.bound h).val (σ.bound h).val f := by
     rcases args h with ⟨x, y⟩ | ⟨eq, cond⟩
@@ -134,10 +132,10 @@ theoremₛ exchange_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed) (ρ σ : Env D
   have trans η : Formula.satisfies (η.push B) ψ ↔ Formula.satisfies (env η) ψ :=
     delta0_image_l Subtype.val im.inj im.full delta (η.push B)
   have same := base.delta_l Z delta closed (env ρ) (env σ) (Fin.cases bb read)
-  have reflect := br.reflect_l C hw wk card sq bound cut cc (r := u) p rank φ cl
+  have reflect := out.reflect_l C hw wk card cut (r := u) p rank φ cl
   exact (reflect ρ old).trans ((trans ρ).trans
     (same.trans ((trans σ).symm.trans (reflect σ new).symm)))
 
-end Dj_break_d
+end Dj_outer_d
 
 end YesMetaZFC.SetTheory.InnerModel

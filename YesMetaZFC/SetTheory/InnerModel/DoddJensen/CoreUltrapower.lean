@@ -1,5 +1,5 @@
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverPowerCoherence
-import YesMetaZFC.Model.SetTheory.LevyReflection.Gaifman
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreDiagram
 
 /-! # 核心模型的类超幂与共尾常值图
 
@@ -31,12 +31,6 @@ structure Dj_core_ultra_d (p : M.Models KP) (ω κ V : M.Domain) : Prop where
 
 def Dj_piece_d (p : M.Models KP) (ω κ V X Y j : M.Domain) : Prop :=
   Dj_core_d p ω X ∧ M.TransitiveSet X ∧ Dj_up_d p ω κ X V Y j
-
-def Dj_ult_d (p : M.Models KP) (ω κ V y : M.Domain) : Prop :=
-  ∃ X Y j, Dj_piece_d p ω κ V X Y j ∧ M.mem y Y
-
-def Dj_jump_d (p : M.Models KP) (ω κ V x y : M.Domain) : Prop :=
-  ∃ X Y j, Dj_piece_d p ω κ V X Y j ∧ Rd_entry_d x y j
 
 namespace Dj_core_ultra_d
 variable (u : Dj_core_ultra_d k ω κ V)
@@ -90,14 +84,6 @@ theoremₛ value_l (low high)
         obtain_dep ⟨v, vx, iv⟩ := (r.function_l Z fz).2.2.1 i ik
         exact ⟨v, sub v vx, X, xt, iv, val i ik, vx⟩⟩
   exact eq ▸ xl
-
-theoremₛ ordinal_l (oa : M.IsOrdinal x) : Dj_ult_d k ω κ V x := by
-  obtain_dep ⟨s, os, next⟩ := KP.ordinal_successor_l k oa
-  obtain_dep ⟨X, Y, j, part, _, sx⟩ := u.cover_l C hw (dj_core_ordinal_l Z s os)
-  obtain_dep ⟨_, _, _, _, src, dst, map⟩ := part.2.2.elementary
-  obtain_dep ⟨t, ty, st⟩ := map.1.1.2.2 s sx
-  have le := map.ordinal_le_l Z hw part.2.1 part.2.2.trans src dst st os
-  exact ⟨X, Y, j, part, part.2.2.trans t ty x (le x next.predecessor_mem)⟩
 
 end Dj_core_ultra_d
 

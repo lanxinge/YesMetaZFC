@@ -33,14 +33,14 @@ include s
 theoremₛ segment_l {a E Y}
     (reg : D.IsRegularCardinal J v) (strong : D.IsStrongLimitCardinal J v)
     (next : D.IsHartogsNumber J a v) (hh : H_d J a E)
-    (image : Dj_jump_d k ω κ V E.val Y.val) :
+    (image : Dj_jump_d (Dj_piece_d k ω κ V) E.val Y.val) :
     ∃ d t : D.Domain, d.val = b ∧ D.IsRegularCardinal J d ∧ D.IsStrongLimitCardinal J d ∧
-      Dj_jump_d k ω κ V a.val t.val ∧ D.IsHartogsNumber J t d ∧ H_d J t Y ∧ D.mem a d := by
-  have map := s.toDj_core_ultra_d.self_l C hw
+      Dj_jump_d (Dj_piece_d k ω κ V) a.val t.val ∧ D.IsHartogsNumber J t d ∧ H_d J t Y ∧ D.mem a d := by
+  have map := (s.toDj_core_ultra_d.diagram_l C hw).self_l C hw
   obtainₛ o, wo := ⟪ωₛ[D]⟫ via W
   obtain_dep ⟨d, kd⟩ := map.total v
   obtain_dep ⟨t, at'⟩ := map.total a
-  have eq := s.toDj_core_ultra_d.unique_l C hw kd s.move
+  have eq := (s.toDj_core_ultra_d.diagram_l C hw).unique_l C hw kd s.move
   let φ : Formula 1 3 := dj_segment_m .newest (.bound 1) (.bound 2)
   let ρ (x y z : D.Domain) : Env D 3 := ⟨Fin.cases x (Fin.cases y (fun _ => z)), fun _ => x⟩
   have read x y z : Formula.satisfies (ρ x y z) φ ↔ Dj_segment_d l x y z := dj_segment_sat_l l ..
@@ -64,8 +64,8 @@ end Dj_seed_ultra_d
 /-- 任一较大的 K 正则基数的常值像由原基数的逐点像共尾。 -/
 theoremₛ Dj_core_ultra_d.continuous_l (u : Dj_core_ultra_d k ω κ V)
     {a} (reg : D.IsRegularCardinal J a) (ka : M.mem κ a.val)
-    (jump : Dj_jump_d k ω κ V a.val b) {z} (zb : M.mem z b) :
-    ∃ x y, M.mem x a.val ∧ Dj_jump_d k ω κ V x y ∧ M.mem z y := by
+    (jump : Dj_jump_d (Dj_piece_d k ω κ V) a.val b) {z} (zb : M.mem z b) :
+    ∃ x y, M.mem x a.val ∧ Dj_jump_d (Dj_piece_d k ω κ V) x y ∧ M.mem z y := by
   obtain_dep ⟨X, Y, j, part, ab⟩ := jump
   obtain_dep ⟨_, _, ultra⟩ := u.measure
   obtain_dep ⟨_, _, r⟩ := part.2.2.rows_l Z ultra.base

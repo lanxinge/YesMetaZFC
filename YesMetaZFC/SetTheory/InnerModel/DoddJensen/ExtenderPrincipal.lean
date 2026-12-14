@@ -6,7 +6,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderConstants
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {θ ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
@@ -28,8 +28,8 @@ theoremₛ edge_l {a b x y R S} (ax by')
 
 end Dj_base_d
 
-namespace Dj_extension_d
-variable (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
+namespace Dj_real_d
+variable (s : Dj_real_d k κ X θ δ Y j A G T F)
   {n : Nat} {φ ψ : Formula 1 n}
 include s
 
@@ -49,20 +49,16 @@ theoremₛ principal_delta_l (choice : Dj_choice_d κ X G) (d : φ.IsDelta0) (c 
   have ex i : ∃ f, M.mem f G ∧ Rs_const_d κ (ρ.bound i) f :=
     ((main.2 _ _).mp (par i)).2.imp fun _ h => ⟨h.1, h.2.1⟩
   obtain_dep ⟨f, hf⟩ := Classical.axiomOfChoice ex
-  obtain_dep ⟨x, xk⟩ := s.limit.2.1
-  obtain_dep ⟨_, _, lx⟩ := s.level
-  have fn := (s.inject_l Z).1
-  obtain_dep ⟨ξ, _, xx⟩ := fn.2.2 x (ja_value_trans_l K lx κ (fn.input_mem_of_pairMember s.move) x xk)
-  have xd := (s.mem_iff_l Z xx s.move).mp xk
+  obtain_dep ⟨ξ,xd⟩ := s.ne
   have hit := s.los_l Z choice d c ξ xd f (fun i => (hf i).1) η
     (fun i => s.const_at_l Z main xd (hf i).1 (hf i).2 (par i))
-  obtain_dep ⟨u, uk, read⟩ := s.realize_l Z (s.principal_l Z xd) hit
+  obtain_dep ⟨u, uk, read⟩ := s.realize_l Z (s.principal_l Z (s.sub _ xd)) hit
   exact (Formula.closed_env_l φ c (ρ := ρ) (η := ⟨ρ.bound, fun _ => u⟩) rfl).trans (read ρ.bound (fun i => (hf i).2 u uk))
 
 theoremₛ principal_inj_l : M.IsSetInjectionFromTo I m A T := by
   refine ⟨fn0_function_l k main.1, fun a b x ax bx => ?_⟩
   exact (s.constant_iff_l Z ((main.2 _ _).mp ax).2 ((main.2 _ _).mp bx).2).mp rfl
 
-end Dj_extension_d
+end Dj_real_d
 
 end YesMetaZFC.SetTheory.InnerModel

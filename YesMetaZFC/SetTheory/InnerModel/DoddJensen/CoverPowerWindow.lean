@@ -47,23 +47,13 @@ namespace Dj_reduction_d
 variable (agree : Dj_agree_d k ω κ Q A)
 include hw od ot g agree
 
-theoremₛ thin_of_bad_power_l {R} (wk : M.mem ω κ) (pow : Dj_power_d k ω κ R)
-    (cut : Ra_cut_d U R V) (fail : ¬ Dj_power_wf_d k ω κ V) :
+theoremₛ thin_l :
     ¬ Lr_wide_d ω η ∧ ¬ Lr_wide_d ω τ ∧ ¬ Dj_count_bound_d k ω μ ∧ Dj_separation_d k ω μ δ := by
   rcases g.cases with ⟨b, bk, _, _, _, _, _, _, _, x, cx, xb, out⟩ | ⟨_, _, _, _, other⟩
   · exact (out (agree x cx (.inl (fun i ix => g.limit.1.transitive b.val bk i (xb i ix))))).elim
-  rcases other with ⟨⟨x, cx, loc, out⟩, _⟩ | ⟨_, _, u, t, uk, reg, _, _, cases'⟩
+  rcases other with ⟨⟨x, cx, loc, out⟩, _⟩ | ⟨_, _, _, _, _, _, _, _, thin⟩
   · exact (out (agree x cx loc)).elim
-  rcases cases' with thin | ⟨_, _, _, H, Y, _, cc, _, _, top, _⟩
-  · exact ⟨thin.1, thin.2.1, thin.2.2.1, thin.2.2.2.1⟩
-  have same : u = v := Subtype.ext uk
-  subst u
-  have vh : M.MemberSubset V H := by
-    intro x xv
-    obtain ⟨xr, xu⟩ := cut.1 x xv
-    obtain ⟨xk, cx⟩ := (pow x).mp xr
-    exact top.trace.2 x ((top.power_l C hw wk reg.isCardinal xk).mpr cx) xu
-  exact (fail (dj_power_wf_l C hw (fun _ fn => cc _ (fn.mono_target_l vh)))).elim
+  exact ⟨thin.1, thin.2.1, thin.2.2.1, thin.2.2.2.1⟩
 
 end Dj_reduction_d
 

@@ -61,7 +61,7 @@ private theoremₛ shrink_l {b Y x} (ob : M.IsOrdinal b) (ly ky) (xy : M.mem x Y
   obtainₛ _, inc := ⟪κ ↪ B⟫ using I via (h.trans κ (h.toLr_map_d.src_l h.move))
   obtain_dep ⟨_, size⟩ := h.size
   obtain_dep ⟨d, T, od, db, lt, kt, xt, _, r, kr, gen⟩ := ja_subset_hull_l C hw inf br.stage.ordinal
-    (ZF.exists_compositionInjection Z I inc size) (fun y hy => ((u y).mp hy).1) ob ly ky xy (.inl xk)
+    (ZF.exists_compositionInjection Z I inc size) (fun y hy => .inl ((u y).mp hy).1) ob ly ky xy (.inl xk)
   exact ⟨d, T, r, od, db, lt, kt, xt, kr, gen⟩
 
 theoremₛ proper_l .. (ba ly xy xk) : Dj_lower_d k x := by
@@ -73,7 +73,7 @@ theoremₛ proper_l .. (ba ly xy xk) : Dj_lower_d k x := by
       (fun i ir => ((kr i).mp ir).imp_right (Z.1.eq_of_same_members i κ)) gen
     obtain_dep ⟨_, _, _, it⟩ := br.small_initial_l C hw h u sq agree wide da lt kt sm
     exact it.subset_lower_l Z xt xk
-  · exact .inl ⟨b, Y, ⟨ob, (h.toDj_hull_map_d.below_l Z hw u ob ly ky).1⟩, xy⟩
+  · exact .inl ⟨b, Y, ⟨ob, (h.toDj_hull_map_d.normal_l Z hw u).below_l Z ob ly ky⟩, xy⟩
 
 theoremₛ nonlower_l .. (xx xk)
     (miss : ¬ Dj_lower_d k x) :

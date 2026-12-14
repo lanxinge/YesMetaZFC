@@ -32,7 +32,7 @@ theoremₛ higher_l (hd : M.IsHartogsNumber I δ μ) (wf : Dj_power_wf_d k ω κ
       M.mem η d.val ∧ M.mem d.val t.val ∧ M.mem t.val δ ∧
       K.IsRegularCardinal J d ∧ K.IsStrongLimitCardinal J d ∧ K.IsHartogsNumber J t d ∧ H_d J t Y ∧
       Dj_piece_d k ω κ V E Y.val i ∧ Ed_trace_d I i κ R V ∧
-      Dj_jump_d k ω κ V η t.val ∧ Dj_jump_d k ω κ V E Y.val ∧
+      Dj_jump_d (Dj_piece_d k ω κ V) η t.val ∧ Dj_jump_d (Dj_piece_d k ω κ V) E Y.val ∧
       ∀ z, M.mem z t.val → ∃ x y, M.mem x η ∧ Rd_entry_d x y i ∧ M.mem z y := by
   obtain_dep ⟨b, T, i, s, _, part, ct, sm, et, trace⟩ :=
     g.self_embedding_l C hw od ot agree wk pow ultra cut hd wf
@@ -70,7 +70,7 @@ theoremₛ higher_l (hd : M.IsHartogsNumber I δ μ) (wf : Dj_power_wf_d k ω κ
   have xe : M.mem x E := ZF.h_ordinal_l J W ra.isLimitOrdinal hh (α := ⟨x, dj_core_ordinal_l Z x (g.height.mem xa)⟩) xa
   obtain_dep ⟨_, _, _, _, _, _, map⟩ := part.2.2.elementary
   obtain_dep ⟨w, _, xw⟩ := map.1.1.2.2 x xe
-  have same := s.toDj_core_ultra_d.unique_l C hw (y := w) ⟨E, T, i, part, xw⟩ xy
+  have same := (s.toDj_core_ultra_d.diagram_l C hw).unique_l C hw (y := w) ⟨E, T, i, part, xw⟩ xy
   exact ⟨x, y, xa, same ▸ xw, zy⟩
 
 end Dj_reduction_d

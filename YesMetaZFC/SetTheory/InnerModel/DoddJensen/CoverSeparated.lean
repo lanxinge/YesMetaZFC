@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverRepeat
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverStationary
 import YesMetaZFC.SetTheory.Card.PowerBound
 
 /-! # 在 K 的强极限点上，分离族没有 K 内的同基数覆盖
@@ -71,10 +71,10 @@ private theoremₛ dj_pattern_l {d} (reg : M.IsRegularCardinal I d.val)
   exact ((read _ _).mp (code _ _ au) X (sub X xt) j jg edge).trans
     ((read _ _).mp (code _ _ bv) X (sub X xt) j jg edge).symm
 
-theoremₛ dj_separating_uncovered_l .. (reg strong md sm) (sep : Oc_separating_d ω d.val T)
+theoremₛ dj_separating_uncovered_l {L} .. (reg strong md sm) (sep : Oc_separating_d ω d.val L T)
     (sub sy) : False := by
   obtain_dep ⟨β, g, bd, fg, law⟩ := dj_pattern_l C hw reg strong md sm sub sy
-  obtain_dep ⟨S, stat, witness⟩ := sep
+  obtain_dep ⟨S, stat, _, witness⟩ := sep
   obtainₛ f, res := ⟪g ↾ S⟫ using I
   have ff := res.isSetFunctionFromTo fg stat.1
   have small : M.CardinalLessOrEqual I S β := by

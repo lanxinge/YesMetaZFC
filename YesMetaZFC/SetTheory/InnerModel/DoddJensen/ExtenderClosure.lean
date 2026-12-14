@@ -6,33 +6,26 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderMeasure
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Λ ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-namespace Dj_extension_d
-variable (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
+namespace Dj_real_d
+variable {θ : M.Domain} (s : Dj_real_d k κ X θ δ Y j A G T F)
 include s
-
-theoremₛ nonempty_l : ∃ ξ, M.mem ξ δ := by
-  obtain_dep ⟨x, xk⟩ := s.limit.2.1
-  obtain_dep ⟨_, _, lx⟩ := s.level
-  have fn := (s.inject_l Z).1
-  obtain_dep ⟨ξ, _, xx⟩ := fn.2.2 x (ja_value_trans_l K lx κ (fn.input_mem_of_pairMember s.move) x xk)
-  exact ⟨ξ, (s.mem_iff_l Z xx s.move).mp xk⟩
 
 theoremₛ common_l {n} (v : Fin n → M.Domain) (vt : ∀ i, M.mem (v i) T) :
     ∃ ξ, M.mem ξ δ ∧ ∃ f : Fin n → M.Domain, (∀ i, M.mem (f i) G) ∧
       ∀ i, Dj_realize_d F (f i) ξ (v i) := by
   induction n with
   | zero =>
-    obtain_dep ⟨ξ, xd⟩ := s.nonempty_l Z
+    obtain_dep ⟨ξ, xd⟩ := s.ne
     exact ⟨ξ, xd, Fin.elim0, fun i => i.elim0, fun i => i.elim0⟩
   | succ n ih =>
     obtain_dep ⟨ξ, xd, f, fg, read⟩ := ih (fun i => v i.succ) (fun i => vt i.succ)
     obtain_dep ⟨y, hy⟩ := s.onto_l Z (vt 0)
-    obtain_dep ⟨ζ, p, q, zd, xp, yq⟩ := s.directed_l Z s.omega s.limit xd y.index
+    obtain_dep ⟨ζ, p, q, zd, xp, yq⟩ := s.joint xd y.index
     obtain_dep ⟨g, gg, val, _⟩ := s.args_l Z (ρ := ⟨fun i => v i.succ, fun _ => ξ⟩) zd xd xp fg read
     obtain_dep ⟨h, hg, _, rep⟩ := s.reindex_l Z zd y.index yq y.member hy
     refine ⟨ζ, zd, Fin.cases h g, Fin.cases hg gg, ?_⟩
@@ -41,8 +34,14 @@ theoremₛ common_l {n} (v : Fin n → M.Domain) (vt : ∀ i, M.mem (v i) T) :
     | zero => exact rep
     | succ i => simpa only [Fin.cases_succ] using val i
 
-variable {L D W p : M.Domain} (pres : Dj_present_d k ω κ L U δ D W p A)
-  (pool : Dj_pool_d k ω κ A G) (choice : Dj_choice_d κ X G)
+end Dj_real_d
+
+namespace Dj_extension_d
+variable (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
+include s
+
+variable {L D W p : M.Domain} (pres : Dj_present_d k Λ κ L U δ D W p A)
+  (pool : Dj_pool_d Λ κ A G) (choice : Dj_choice_d κ X G)
 include pres pool choice
 
 /-- 原层逐参数成立的有界见证断言在扩张中仍逐参数成立。 -/
@@ -51,8 +50,8 @@ theoremₛ total_l {n} (φ : Delta0UnarySchema n)
     (η : Env M n) (inside : ∀ i, M.mem (η.bound i) T) : ∃ x, M.mem x T ∧ φ.denote η x := by
   obtain_dep ⟨ξ, xd, f, fg, val⟩ := s.common_l Z η.bound inside
   obtain ⟨base, level, cd, cw, _, ran⟩ := pres.base_l Z
-  obtain_dep ⟨g, gg, all⟩ := base.select_l Z s.omega level cd cw s.limit.1 ran pool f fg
-    (dj_core_ordinal_l Z (ω := ω) κ s.limit.1) (fun _ h => h) φ
+  obtain_dep ⟨g, gg, all⟩ := base.select_l Z level cd cw ran pool f fg
+    pool.1.1 (fun _ h => h) φ
     (fun i _ x _ _ par => total ⟨x, fun _ => i⟩ (fun t => (base.inject_l Z).1.input_mem_of_pairMember (par t)))
   obtain_dep ⟨x, xt, gx⟩ := s.value_l Z ⟨g, ξ, gg, xd⟩
   have test := s.los_l Z choice φ.delta0 φ.code.closed ξ xd (Fin.cases g f) (Fin.cases gg fg) (η.push x) (by

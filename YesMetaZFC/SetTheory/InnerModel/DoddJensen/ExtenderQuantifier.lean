@@ -6,13 +6,13 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderReindex
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {θ ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-namespace Dj_extension_d
-variable (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
+namespace Dj_real_d
+variable (s : Dj_real_d k κ X θ δ Y j A G T F)
   {n : Nat} {φ ψ : Formula 1 n}
 include s
 
@@ -51,14 +51,14 @@ theoremₛ exists_l (t : Term n) (ct : t.freeSupport = []) {χ}
     obtain_dep ⟨y, yv⟩ := s.onto_l Z (s.trans_l Z _ tt v vt)
     obtain_dep ⟨S, sx, trace⟩ := choice.trace g hg (.existsMem t d) ((Formula.existsMem_freeClosed ..).mpr ⟨ct, c⟩)
     suffices yes : Dj_at_seed_d j ξ (Dj_point_d g p) by
-      refine (s.inter_l Z (s.principal_l Z xd) yes).mono_l ?_
+      refine (s.inter_l Z (s.principal_l Z (s.sub _ xd)) yes).mono_l ?_
       exact fun i h e he => iff_of_true ((dj_point_env_l fg h.1 e he p).mp h.2) hit
-    apply (s.dichotomy_l Z xd sx trace).resolve_right
+    apply (s.dichotomy_l Z (s.sub _ xd) sx trace).resolve_right
     intro no
-    obtain_dep ⟨ζ, a, b, zd, xa, yb⟩ := s.directed_l Z s.omega s.limit xd y.index
+    obtain_dep ⟨ζ, a, b, zd, xa, yb⟩ := s.joint xd y.index
     obtain_dep ⟨f, hf, val, read⟩ := s.args_l Z (ρ := ρ) zd xd xa hg rep
     obtain_dep ⟨r, rg, _, rv⟩ := s.reindex_l Z zd y.index yb y.member yv
-    obtain_dep ⟨i, ⟨l, il, miss⟩, test⟩ := s.realize_l Z (s.pull_l Z zd xa no) (step ζ zd f hf ρ val r rg v rv)
+    obtain_dep ⟨i, ⟨l, il, miss⟩, test⟩ := s.realize_l Z (s.pull_l Z (s.sub _ zd) xa no) (step ζ zd f hf ρ val r rg v rv)
     have ik := (xa.1.bound_l il).1
     obtain_dep ⟨w, _, iw⟩ := (s.functions _ rg).2.1 i ik
     obtain_dep ⟨e, he⟩ := dj_point_coords_l (fun u => s.functions _ (hf u)) ik
@@ -71,13 +71,13 @@ theoremₛ exists_l (t : Term n) (ct : t.freeSupport = []) {χ}
   · obtain_dep ⟨r, rg, sel⟩ := choice.select g hg t ct d c
     let y : Dj_term_m G δ := ⟨r, ξ, rg, xd⟩
     obtain_dep ⟨v, _, rv⟩ := s.value_l Z y
-    refine (s.inter_l Z (s.principal_l Z xd) (step ξ xd g hg ρ rep r rg v rv)).mono_l ?_
+    refine (s.inter_l Z (s.principal_l Z (s.sub _ xd)) (step ξ xd g hg ρ rep r rg v rv)).mono_l ?_
     intro i hi e he
     refine iff_of_false (fun ex => ?_) hit
     obtain_dep ⟨u, hu, sat⟩ := sel i hi.1 ⟨e, he, ex⟩
     have vw := (body ρ v).mp ((hi.2 u hu).mp sat)
     exact hit ((Formula.satisfies_existsMem_iff ..).mpr ⟨v, vw⟩)
 
-end Dj_extension_d
+end Dj_real_d
 
 end YesMetaZFC.SetTheory.InnerModel

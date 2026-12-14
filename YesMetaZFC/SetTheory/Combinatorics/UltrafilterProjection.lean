@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Combinatorics.CanjarAdjunction
 import YesMetaZFC.SetTheory.Filter.Pushforward
+import YesMetaZFC.SetTheory.FunctionImage
 
 /-! # 推前保留小滤基与模超滤子支配族的大小界 -/
 
@@ -8,15 +9,7 @@ open Definitional.Project FilterZF
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-set_predicate Ev_image_d / ev_image_m (f A B) in M using I :=
-  ⟪∀ y, y ∈ B ↔ ∃ x ∈ A, Formula.satisfies_orderedPairMem_iff(x, y, f)⟫
-
-theoremₛ ev_image_l (h : M.Models ZF) {D E f A} (fn : M.IsSetFunctionFromTo I f D E) (ad : M.MemberSubset A D) :
-    ∃ B, Ev_image_d I f A B := by
-  obtainₛ g, hg := ⟪f ↾ A⟫ using I
-  have gt := hg.isSetFunctionFromTo fn ad
-  obtainₛ B, hB := ⟪ranₛ(g)⟫
-  exact ⟨B, fun y => (hB y).trans (exists_congr fun x => hg.2 x y)⟩
+slotsₛ ev_image_l [h, fn]
 
 /-- 滤基逐个取像即可生成推前滤子，大小保持原滤基的序数界。 -/
 theoremₛ ev_push_basis_l (h) {D E f U V B μ} (fn)
@@ -25,7 +18,7 @@ theoremₛ ev_push_basis_l (h) {D E f U V B μ} (fn)
     ∃ C, Ev_filter_basis_d V C ∧ M.CardinalLessOrEqual I C μ := by
   obtainₛ g, hg, read := ⟪A ∈ B ↦ T ∈ V | Ev_image_d(f, A, T)⟫ using I
   case total => exact fun A ha => ev_image_l I h fn (hu.1 A (basis.1 A ha))
-  case unique => exact fun A _ T C ht hc => h.1.eq_of_same_members T C (fun y => (ht y).trans (hc y).symm)
+  case unique => exact fun A _ T C ht hc => ht.unique_l I h.1 hc
   case bound =>
     intro A T ha ht
     have im := ht

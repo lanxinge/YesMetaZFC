@@ -14,8 +14,8 @@ local_alias "I" => kp_pair_l k
 def Dj_matrix_in_d (κ X : M.Domain) (P : M.Domain → M.Domain → Prop) : Prop :=
   ∃ E, M.mem E X ∧ ∀ x, M.mem x κ → ∀ y, M.mem y κ → (Rd_entry_d x y E ↔ P x y)
 
-namespace Dj_base_d
-variable (s : Dj_base_d k κ X A δ Y B j)
+namespace Dj_frame_d
+variable (s : Dj_frame_d k κ X δ Y j)
 include s
 
 variable {ξ η ζ p q : M.Domain} {P : M.Domain → M.Domain → Prop}
@@ -24,12 +24,12 @@ variable {ξ η ζ p q : M.Domain} {P : M.Domain → M.Domain → Prop}
 theoremₛ decide_l (xd : M.mem ξ δ) (yd : M.mem η δ) (mat : Dj_matrix_in_d κ X P) :
     Dj_two_d κ j ξ η P ∨ Dj_two_d κ j ξ η (fun x y => ¬ P x y) := by
   obtain_dep ⟨E, ex, read⟩ := mat
-  have fn := (s.inject_l Z).1
+  have fn := (s.inject).1
   obtain_dep ⟨F, _, ef⟩ := fn.2.2 E ex
   by_cases hit : Rd_entry_d ξ η F
   · exact .inl ⟨E, F, ef, hit, fun x xk y yk => (read x xk y yk).mp⟩
   have kx := fn.input_mem_of_pairMember s.move
-  have cl := s.closed_l Z
+  have cl := s.closed
   obtain_dep ⟨Q, qx, sq⟩ := ja_prod_l k cl kx kx
   obtain_dep ⟨T, tx, diff⟩ := cl.exists_l k .diff qx ex qx
   obtain_dep ⟨W, _, tw⟩ := fn.2.2 T tx
@@ -48,7 +48,7 @@ theoremₛ decide_l (xd : M.mem ξ δ) (yd : M.mem η δ) (mat : Dj_matrix_in_d 
     simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff, Formula.satisfies_neg_iff,
       rd_entry0_sat_l Z.1]
     rfl
-  have abs := s.delta_l Z (p := φ) (.forallMem _ (.forallMem _
+  have abs := s.delta (p := φ) (.forallMem _ (.forallMem _
     (.iff (rd_entry0_delta_l ..) (.neg (rd_entry0_delta_l ..)))))
     (by simp -implicitDefEqProofs [φ, Definitional.Formula.FreeClosed]) (ρ κ T E) (ρ δ W F)
     (Fin.cases s.move (Fin.cases tw (fun _ => ef)))
@@ -75,6 +75,6 @@ theoremₛ test_l (zd : M.mem ζ δ) (xp : Dj_proj_d κ j ζ ξ p) (yq : Dj_proj
     obtain_dep ⟨i, hi, x, y, ix, iy, miss⟩ := s.realize_l Z h (s.pull_two_l Z zd xp yq no)
     exact miss (hi x y ix iy)
 
-end Dj_base_d
+end Dj_frame_d
 
 end YesMetaZFC.SetTheory.InnerModel

@@ -81,7 +81,7 @@ theoremₛ ja_subsets_stable_l (large : ¬ M.CardinalLessOrEqual I a μ) {b Y}
     ∀ x, M.mem x Y → M.MemberSubset x κ → M.mem x X := by
   intro x xy xk
   obtain_dep ⟨c, T, oc, _, lt, _, xt, small, _⟩ :=
-    ja_subset_hull_l C hw inf ok km pred ob ly ky xy (.inl xk)
+    ja_subset_hull_l C hw inf ok km (fun x h => .inl (pred x h)) ob ly ky xy (.inl xk)
   have sub : M.MemberSubset c a := by
     rcases KP.ordinal_trichotomy_l k oc oa with eq | ca | ac
     · exact eq ▸ fun _ h => h

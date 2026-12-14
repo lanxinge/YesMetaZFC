@@ -15,6 +15,7 @@ variable (k : M.Models KP) in
 set_predicate Dj_basis_layers_d / dj_basis_layers_m (ω θ S) in M using k, k.1 :=
   ⟪Dj_basis_d(ω,θ,S) ∧ Dj_extract_d(ω,θ,S,S) ∧
     (∀ s ∈ S, ∀ D X U, Rd_triple_d(s,D,X,U) → Dj_hulls_d(ω,D,X,U)) ∧
+    (∀ s ∈ S, ∀ t ∈ S, esp_eq(s,t) ∨ Dj_mouse_lt_d(ω,s,t) ∨ Dj_mouse_lt_d(ω,t,s)) ∧
     ∀ r ∈ θ, ∀ a ∈ θ, ∀ t, (t ∈ S ∨ esp_eq(t,S)) →
       ∃ A T Y, Dj_cut_d(ω,S,r,t,A) ∧ Tc_d(A,T) ∧ Relative.ja_value_sat_l(T,a,Y) ∧ Dj_core_d(ω,Y)⟫
 
@@ -24,11 +25,12 @@ theoremₛ Dj_basis_d.pool_l (C : M.Models ZFC) (hw : M.IsOmega ω) (ot : M.IsOr
   let Z := ZFC.models_zf_l C
   let K := ZF.models_kpi_l Z
   have fam s hs := ((h s).mp hs).mouse_l
-  refine ⟨h, h.extract_l Z hw ot (dj_mouse_construct_self_l Z S), ?_, ?_⟩
+  refine ⟨h, h.extract_l Z hw ot (dj_mouse_construct_self_l Z S), ?_, ?_, ?_⟩
   · intro s hs D X U code
     obtain_dep ⟨_, _, _, c, m⟩ := fam s hs
     obtain ⟨rfl, rfl, rfl⟩ := rd_triple_injective_l code c
     exact m.hulls_l Z hw
+  · exact fun s hs t ht => dj_mouse_compare_l C hw (fam s hs) (fam t ht)
   · intro r hr a ha t ht
     obtain_dep ⟨A, cut⟩ := dj_cut_exists_l Z ω S r t
     obtain_dep ⟨T, tc⟩ := KPi.tc_exists_l K A

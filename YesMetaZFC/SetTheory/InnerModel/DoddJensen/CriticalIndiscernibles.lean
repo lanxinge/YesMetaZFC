@@ -24,12 +24,10 @@ local_alias "J" => kp_pair_l l
 
 
 open Ideal
-namespace Dj_break_d
-variable {Q a X : M.Domain} {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
-  (sq : M.IsCartesianProduct I Q d.val d.val) (bound : ∀ z, M.mem z U → M.MemberSubset z d.val)
-  (cut : Dj_cutoff_d k ω d.val U V b Y) (br : Dj_break_d k ω d.val Q U a X V)
-  (cc : Dj_cc_d ω d.val V)
-include hw wk card sq bound cut br cc
+namespace Dj_outer_d
+variable {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
+  (cut : Dj_cutoff_d k ω d.val U V b Y) (out : Dj_outer_d k ω d.val Y V)
+include hw wk card cut out
 
 variable {μ c S : M.Domain} {v R r A : D.Domain} (wm : M.mem ω μ) (size : M.CardinalLessOrEqual I Y μ)
   (reg : M.IsRegularCardinal I v.val) (vr : V_d J v R)
@@ -45,7 +43,7 @@ theoremₛ shifts_l :
   have mv := mr.elim (fun e => e.symm ▸ rv) (ov.transitive r.val rv μ)
   have wr := mr.elim (fun e => e ▸ wm) (fun mr => lr.1.transitive μ mr ω wm)
   have wv := ov.transitive μ mv ω wm
-  obtain_dep ⟨T, P, E, atv, ce, swap⟩ := br.swap_l C hw wk card sq bound cut cc wm size mv reg vr
+  obtain_dep ⟨T, P, E, atv, ce, swap⟩ := out.swap_l C hw wk card cut wm size mv reg vr
   obtain_dep ⟨E', ce', tail⟩ := oc_tail_club_l k reg.isLimitOrdinal rv
   obtain_dep ⟨H, club, both⟩ := oc_inter_club_l I Z hw wv reg ce ce'
   have high x xh := ((tail x).mp ((both x).mp xh).2).2
@@ -54,8 +52,8 @@ theoremₛ shifts_l :
   obtain_dep ⟨R', rank⟩ := ZF.v_exists_l I Z ov
   have sub : M.MemberSubset R.val R' := fun x xr =>
     (rk_image_mem_l W Z Subtype.val im.inj im.full vr rank ⟨x, R.property.transitive_l Z xr⟩).mp xr
-  have ft := br.read_l C hw wk card sq bound cut cc atv rank cf (fun x xf => sub x (fr x xf))
-  have gt := br.read_l C hw wk card sq bound cut cc atv rank cg (fun x xg => sub x (gr x xg))
+  have ft := out.read_l C hw wk card cut atv rank cf (fun x xf => sub x (fr x xf))
+  have gt := out.read_l C hw wk card cut atv rank cg (fun x xg => sub x (gr x xg))
   have tr : M.TransitiveSet A.val := fun x xa y yx =>
     v_transitive_l J ar ⟨x, A.property.transitive_l Z xa⟩ xa
       ⟨y, (A.property.transitive_l Z xa).transitive_l Z yx⟩ yx
@@ -92,12 +90,12 @@ theoremₛ club_l :
     ∃ H, Oc_club_d v.val H ∧ (∀ i, M.mem i H → M.mem r.val i) ∧
       Mc_indiscernible_d I ω c R.val A.val A.val H := by
   obtain_dep ⟨H, club, above, shifts⟩ :=
-    br.shifts_l C hw wk card sq bound cut cc wm size reg vr mr rv lr ar model
+    out.shifts_l C hw wk card cut wm size reg vr mr rv lr ar model
   have sub : M.MemberSubset H R.val := fun i ih =>
     ZF.v_ordinal_mem_l J W vr (show D.mem ⟨i, v.property.transitive_l Z (club.1.1 i ih)⟩ v from club.1.1 i ih)
   exact ⟨H, club, above, shifts.indiscernible_l Z hw model sub
     (fun i ih => reg.isCardinal.1.mem (club.1.1 i ih))⟩
 
-end Dj_break_d
+end Dj_outer_d
 
 end YesMetaZFC.SetTheory.InnerModel

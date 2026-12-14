@@ -33,7 +33,6 @@ local_alias "l" => (KPi.models_iff_l.mp h.native).1
 include h
 
 theoremₛ dj_span_l (mem : (⟨3, dj_basis_layers_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
-    (cmp : (⟨3, dj_ranked_m .newest (.bound 1) (.bound 2), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (core : (⟨2, dj_core_m .newest (.bound 1), by simp -implicitDefEqProofs⟩ : Lr_formula) ∈ Φ)
     (basis : Dj_basis_d k ω θ U) (lim : M.IsLimitOrdinal θ)
     (su : Rd_entry_d S U j) (et : Rd_entry_d η θ j) : Dj_span_d k ω η S j := by
@@ -48,6 +47,9 @@ theoremₛ dj_span_l (mem : (⟨3, dj_basis_layers_m .newest (.bound 1) (.bound 
   have le := (h.limit_l Z hw et).mpr lim
   exact ⟨pool.2.1.front_l Z hw h basis le su,
     fun ht hs le' => (pool.2.1.height_l Z hw h basis le su _ ht).2 _ hs le', fun hr ha f sub tc ly =>
-    pool.layer_l C hw h basis su le cmp core hr ha f sub tc ly⟩
+    by
+      obtain_dep ⟨V,rfl,cv⟩ := pool.recover_l C hw h basis su le hr ha f sub tc ly
+      obtain_dep ⟨W,vw⟩ := h.value_l V.property
+      exact ⟨W,vw,lr_core_image_l C hw h (V := V) core vw cv⟩⟩
 
 end YesMetaZFC.SetTheory.InnerModel

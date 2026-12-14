@@ -2,13 +2,13 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderCollapse
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureShift
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MouseKey
 
-/-! # 迭代根箭头与落在 K 中的表示
+/-! # 迭代根箭头与落在指定层中的表示
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Λ ω κ X U δ Y V j A G : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
@@ -22,10 +22,10 @@ set_predicate Dj_leg_d / dj_leg_m (κ X U δ Y V j) in M using l, l.1 :=
 
 variable (l : M.Models KP) in
 /-- 下一次扩张只需有界初等图，保留目标层和实际测度的 K 成员证书。 -/
-set_predicate Dj_present_d / dj_present_m (ω κ X U δ Y V j A) in M using l, l.1 :=
+set_predicate Dj_present_d / dj_present_m (Λ κ X U δ Y V j A) in M using l, l.1 :=
   ⟪(∃ a, KP.ord0_sat_l(a) ∧ Ja_value_d(U,a,X)) ∧
     (∃ b, KP.ord0_sat_l(b) ∧ Ja_value_d(V,b,Y)) ∧ U ⊆ X ∧ V ⊆ Y ∧
-    Dj_core_d(ω,Y) ∧ Dj_core_d(ω,V) ∧ Ra_fin_map0_d(X,U,Y,V,j) ∧ rd_entry0_sat_l(κ,δ,j) ∧
+    Y ∈ Λ ∧ V ∈ Λ ∧ Ra_fin_map0_d(X,U,Y,V,j) ∧ rd_entry0_sat_l(κ,δ,j) ∧
     (∀ x ∈ κ, rd_entry0_sat_l(x,x,j)) ∧ ∀ y, y ∈ A ↔ ∃ x, rd_entry0_sat_l(x,y,j)⟫
 
 theoremₛ Dj_iterate_d.leg_l {i} (p : Dj_iterate_d k κ X U i δ Y V) :
@@ -55,8 +55,8 @@ theoremₛ Dj_leg_d.base_l (leg : Dj_leg_d k κ X U δ Y V j) (ux : M.MemberSubs
     h.critical o i j κ δ map so.1 si.1⟩, dst.2.2.1, en.level, fun x xk => h.fixed_l Z map so.1 xk⟩
 
 theoremₛ Dj_leg_d.present_l (leg ux)
-    (cy : Dj_core_d k ω Y) (cv : Dj_core_d k ω V) :
-    ∃ A, Dj_present_d k ω κ X U δ Y V j A := by
+    (cy : M.mem Y Λ) (cv : M.mem V Λ) :
+    ∃ A, Dj_present_d k Λ κ X U δ Y V j A := by
   obtain ⟨s, vy, ly, fixed⟩ := leg.base_l Z ux
   obtain_dep ⟨_, _, _, _, src, dst, g⟩ := s.graph
   obtain_dep ⟨_, _, lx⟩ := s.level
@@ -64,8 +64,8 @@ theoremₛ Dj_leg_d.present_l (leg ux)
   exact ⟨A, s.level, ly, ux, vy, cy, cv,
     (ra_fin_map_iff_l k).mpr (g.fin_map_l k src dst (ja_value_trans_l K lx) s.trans), s.move, fixed, ran⟩
 
-theoremₛ Dj_present_d.base_l (p : Dj_present_d k ω κ X U δ Y V j A) :
-    Dj_base_d k κ X U δ Y V j ∧ Ra_level_d V Y ∧ Dj_core_d k ω Y ∧ Dj_core_d k ω V ∧
+theoremₛ Dj_present_d.base_l (p : Dj_present_d k Λ κ X U δ Y V j A) :
+    Dj_base_d k κ X U δ Y V j ∧ Ra_level_d V Y ∧ M.mem Y Λ ∧ M.mem V Λ ∧
       (∀ x, M.mem x κ → Rd_entry_d x x j) ∧ (∀ y, M.mem y A ↔ ∃ x, Rd_entry_d x y j) := by
   obtain ⟨lx, ly, ux, vy, cy, cv, code, move, fix, ran⟩ := p
   have g := (ra_fin_map_iff_l k).mp code

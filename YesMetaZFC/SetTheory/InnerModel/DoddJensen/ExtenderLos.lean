@@ -6,13 +6,13 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderQuantifier
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {θ ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-namespace Dj_extension_d
-variable (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
+namespace Dj_real_d
+variable (s : Dj_real_d k κ X θ δ Y j A G T F)
   {n : Nat} {φ ψ : Formula 1 n}
 include s
 
@@ -41,10 +41,10 @@ theoremₛ los_l (d : φ.IsDelta0) (c : φ.FreeClosed) : Dj_los_d δ j G F φ :=
   induction d with
   | falsum =>
     intro ξ xd _ _ _ _
-    exact (s.principal_l Z xd).mono_l fun _ _ _ _ => by simp only [Formula.satisfies_falsum_iff]
+    exact (s.principal_l Z (s.sub _ xd)).mono_l fun _ _ _ _ => by simp only [Formula.satisfies_falsum_iff]
   | truth =>
     intro ξ xd _ _ _ _
-    exact (s.principal_l Z xd).mono_l fun _ _ _ _ => by simp only [Formula.satisfies_truth_iff]
+    exact (s.principal_l Z (s.sub _ xd)).mono_l fun _ _ _ _ => by simp only [Formula.satisfies_truth_iff]
   | mem u v => exact s.mem_l Z u v c.1 c.2
   | atom r _ args =>
     cases r with
@@ -68,6 +68,6 @@ theoremₛ los_l (d : φ.IsDelta0) (c : φ.FreeClosed) : Dj_los_d δ j G F φ :=
     obtain ⟨ht, hc⟩ := (Formula.existsMem_freeClosed ..).mp c
     exact s.exists_l Z choice t ht d hc (ih hc)
 
-end Dj_extension_d
+end Dj_real_d
 
 end YesMetaZFC.SetTheory.InnerModel

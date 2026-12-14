@@ -22,12 +22,10 @@ local_alias "J" => kp_pair_l l
 
 
 open Ideal
-namespace Dj_break_d
-variable {Q a X : M.Domain} {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
-  (sq : M.IsCartesianProduct I Q d.val d.val) (bound : ∀ z, M.mem z U → M.MemberSubset z d.val)
-  (cut : Dj_cutoff_d k ω d.val U V b Y) (br : Dj_break_d k ω d.val Q U a X V)
-  (cc : Dj_cc_d ω d.val V)
-include hw wk card sq bound cut br cc
+namespace Dj_outer_d
+variable {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
+  (cut : Dj_cutoff_d k ω d.val U V b Y) (out : Dj_outer_d k ω d.val Y V)
+include hw wk card cut out
 
 private theoremₛ later_l {i r T P} (p : Dj_iterate_d k d.val Y V i r T P) (R x : D.Domain) :
     ∃ (j B N : M.Domain) (u S : D.Domain), M.mem i j ∧ Dj_iterate_d k d.val Y V j u.val B N ∧
@@ -36,7 +34,7 @@ private theoremₛ later_l {i r T P} (p : Dj_iterate_d k d.val Y V i r T P) (R x
     obtain_dep ⟨_, _, _, _, _, _, _, _, step, rec, _⟩ := p
     exact ((dj_history0_iff_l k).mp rec).diagram.order.ordinal.mem step.predecessor_mem
   obtainₛ A, pair := ⟪{R, x}⟫ via l
-  obtain_dep ⟨j, B, N, H, ij, q, rank, _, ah⟩ := br.capture_l C hw wk card sq bound cut cc i oi A.property
+  obtain_dep ⟨j, B, N, H, ij, q, rank, _, ah⟩ := out.capture_l C hw wk card cut i oi A.property
   let u : D.Domain := ⟨j, dj_core_ordinal_l Z j q.stage_l.ordinal⟩
   have im := dj_core_inner_l Z ω
   obtain_dep ⟨S, ls⟩ := ZF.v_exists_l J W ((KP.kp_ord_image_l l k Subtype.val im.inj im.full (a := u)).mpr
@@ -72,8 +70,8 @@ private theoremₛ rank_truth_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed)
     rw [Formula.satisfies_exists_iff]
     constructor
     · rintro ⟨x, hx⟩
-      obtain_dep ⟨j, B, N, u, S, ij, q, ls, rs, xs⟩ := br.later_l C hw wk card sq bound cut cc p R x
-      apply (br.rank_agree_l C hw wk card sq bound cut cc ij p q lr ls (.existsE φ) cl ρ par).mpr
+      obtain_dep ⟨j, B, N, u, S, ij, q, ls, rs, xs⟩ := out.later_l C hw wk card cut p R x
+      apply (out.rank_agree_l C hw wk card cut ij p q lr ls (.existsE φ) cl ρ par).mpr
       rw [Lr_env_d]
       exact ⟨x, xs, ((ih cl q ls (ρ.push x) (Fin.cases xs (fun t => rs _ (par t)))).trans (row ρ x S φ)).mp hx⟩
     · rw [Lr_env_d]
@@ -84,17 +82,17 @@ private theoremₛ rank_truth_l {n} (φ : Formula 1 n) (cl : φ.FreeClosed)
     · rw [Lr_env_d]
       exact fun h x xr => ((ih cl p lr (ρ.push x) (Fin.cases xr par)).trans (row ρ x R φ)).mp (h x)
     · intro h x
-      obtain_dep ⟨j, B, N, u, S, ij, q, ls, rs, xs⟩ := br.later_l C hw wk card sq bound cut cc p R x
-      have all := (br.rank_agree_l C hw wk card sq bound cut cc ij p q lr ls (.forallE φ) cl ρ par).mp h
+      obtain_dep ⟨j, B, N, u, S, ij, q, ls, rs, xs⟩ := out.later_l C hw wk card cut p R x
+      have all := (out.rank_agree_l C hw wk card cut ij p q lr ls (.forallE φ) cl ρ par).mp h
       rw [Lr_env_d] at all
       exact ((ih cl q ls (ρ.push x) (Fin.cases xs (fun t => rs _ (par t)))).trans (row ρ x S φ)).mpr (all x xs)
 
 theoremₛ reflect_l {i T P} {r R}
     (p lr) {n} (φ cl) : Lr_reflect_d φ R := by
   intro ρ par
-  exact (br.rank_truth_l C hw wk card sq bound cut cc φ cl p lr ρ par).trans
+  exact (out.rank_truth_l C hw wk card cut φ cl p lr ρ par).trans
     (lr_rel_open_sat_l φ (ρ.push R) (fun i => .bound i.succ) .newest).symm
 
-end Dj_break_d
+end Dj_outer_d
 
 end YesMetaZFC.SetTheory.InnerModel

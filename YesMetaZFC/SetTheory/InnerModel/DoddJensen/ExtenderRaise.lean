@@ -6,24 +6,24 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderLevel
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Λ ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 namespace Dj_extension_d
 variable (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
-  {Q L D W p : M.Domain} (pool : Dj_pool_d k ω κ A G) (sq : M.IsCartesianProduct I Q κ κ)
-  (full : ∀ R, M.MemberSubset R Q → Dj_core_d k ω R → M.mem R X)
+  {Q L D W p : M.Domain} (pool : Dj_pool_d Λ κ A G) (sq : M.IsCartesianProduct I Q κ κ)
+  (full : ∀ R, M.MemberSubset R Q → M.mem R Λ → M.mem R X)
   (choice : Dj_choice_d κ X G) (origin : ∀ a, M.mem a U → M.MemberSubset a κ)
-  (target : ∀ a, M.mem a V → M.MemberSubset a δ) (pres : Dj_present_d k ω κ L U δ D W p A)
+  (target : ∀ a, M.mem a V → M.MemberSubset a δ) (pres : Dj_present_d k Λ κ L U δ D W p A)
 include s pool sq full choice origin target pres
 
 theoremₛ principal_cut_l {m a b x y} (main : Dj_principal_d κ δ A G T F m)
     (ax : Rd_entry_d a x m) (by' : Rd_entry_d b y m) (cut : Ra_cut_d W a b) : Ra_cut_d V x y := by
   obtain_dep ⟨_, f, fg, cf, _, _, _⟩ := (main.2 a x).mp ax
   obtain_dep ⟨_, g, gg, cg, _, _, _⟩ := (main.2 b y).mp by'
-  obtain_dep ⟨ξ, xd⟩ := s.nonempty_l Z
+  obtain_dep ⟨ξ, xd⟩ := s.ne
   refine s.cut_l Z pool sq full choice origin target pres xd fg gg (s.const_at_l Z main xd fg cf ax)
     (s.const_at_l Z main xd gg cg by') ((s.principal_l Z xd).mono_l ?_)
   intro i ik u v iu iv
@@ -59,17 +59,17 @@ theoremₛ principal_map_finite_l {m V'} (main)
       (ρ a b c d) (ρ u v w z) (Fin.cases au (Fin.cases bv (Fin.cases cw (Fin.cases dz (fun i => i.elim0)))))
     exact (read u v w z).mp (eq.mp ((read a b c d).mpr val))
 
-/-- 再次得到与原模型同源、目标和谓词都在 K 中的表示。保留常值图和交换关系，
+/-- 目标入层后，得到与原模型同源的下一张表示。保留常值图和交换关系，
 以便逐层提升能被搬运的公式复杂度。 -/
-theoremₛ raise_l (cv : Dj_core_d k ω V) (fixed : ∀ i, M.mem i κ → Rd_entry_d i i j) :
+theoremₛ raise_l (cv : M.mem V Λ) (ct : M.mem T Λ) (fixed : ∀ i, M.mem i κ → Rd_entry_d i i j) :
     ∃ m V' q A', Dj_principal_d κ δ A G T F m ∧ Ra_cut_d V T V' ∧
-      Dj_present_d k ω κ L U δ T V' q A' ∧
+      Dj_present_d k Λ κ L U δ T V' q A' ∧
       ∀ x y z, Rd_entry_d x y p → Rd_entry_d y z m → Rd_entry_d x z q := by
   obtain ⟨base, _, cd, _, low, ran⟩ := pres.base_l Z
   have sub : M.MemberSubset A D := fun y ya => ((ran y).mp ya).elim fun _ xy =>
     (base.inject_l Z).1.output_mem_of_pairMember xy
   have crit := pres.critical_l Z s.limit.1
-  obtain_dep ⟨m, main⟩ := s.principal_map_l Z (s.nonempty_l Z) pool cd sub
+  obtain_dep ⟨m, main⟩ := s.principal_map_l Z (fun x xa => (pool.stock_l Z).constant_l Z cd sub (pool.1.trans_l Z _ cd x (sub x xa)) xa)
   obtain_dep ⟨V', cut⟩ := ra_cut_exists_l k V T
   have main' := s.principal_map_finite_l Z pool sq full choice origin target pres main cut
   have small : Ra_fin_map_d k L U A W p := by
@@ -80,13 +80,12 @@ theoremₛ raise_l (cv : Dj_core_d k ω V) (fixed : ∀ i, M.mem i κ → Rd_ent
   obtain_dep ⟨q, next, leg⟩ := small.comp_l Z main'
   obtainₛ A', ran' := ⟪ranₛ(q)⟫ via next.inject.1
   obtain_dep ⟨b, ob, lt⟩ := s.level_l Z pool sq full choice origin target pres
-  have ct := cv.jensen_l Z s.omega ob lt
   have kt := main.1.2.1 δ crit.hit
   obtain_dep ⟨v, _, dv⟩ := kt
   have eq := s.constant_subset_l Z pool sq full crit s.move (fun _ h => h) (fun _ h => h)
     (fun i ik => iff_of_true ik (crit.above i ik)) ((main.2 _ _).mp dv).2
   refine ⟨m, V', q, A', main, cut, ⟨base.level, ⟨b, ob, ja_value_trace_l K ob lt cut⟩, pres.2.2.1,
-    (fun x xv => (cut.1 x xv).1), ct, cv.cut_l Z s.omega ct cut, (ra_fin_map_iff_l k).mpr next,
+    (fun x xv => (cut.1 x xv).1), ct, pool.1.cut_l Z cv ct cut, (ra_fin_map_iff_l k).mpr next,
     leg κ δ δ base.move (eq ▸ dv), ?_, ran'⟩, leg⟩
   intro i ik
   obtain_dep ⟨z, _, iz⟩ := main.1.2.1 i (crit.lower i ik)

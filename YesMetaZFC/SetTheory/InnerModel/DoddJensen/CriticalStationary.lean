@@ -24,12 +24,10 @@ local_alias "J" => kp_pair_l l
 
 
 open Ideal
-namespace Dj_break_d
-variable {Q a X : M.Domain} {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
-  (sq : M.IsCartesianProduct I Q d.val d.val) (bound : ∀ z, M.mem z U → M.MemberSubset z d.val)
-  (cut : Dj_cutoff_d k ω d.val U V b Y) (br : Dj_break_d k ω d.val Q U a X V)
-  (cc : Dj_cc_d ω d.val V)
-include hw wk card sq bound cut br cc
+namespace Dj_outer_d
+variable {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
+  (cut : Dj_cutoff_d k ω d.val U V b Y) (out : Dj_outer_d k ω d.val Y V)
+include hw wk card cut out
 
 variable {μ : M.Domain} {v o c R B u : D.Domain} (mv : M.mem μ v.val) (wv : M.mem ω v.val)
   (size : M.CardinalLessOrEqual I Y μ) (reg : M.IsRegularCardinal I v.val)
@@ -46,14 +44,14 @@ theoremₛ stationary_l (c u : D.Domain) :
   obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J v
   obtain_dep ⟨T, ht⟩ := ZF.h_exists_l J W (next.isCardinal W J)
   obtain_dep ⟨F, club⟩ := oc_club_filter_exists_l Z v.val
-  obtain_dep ⟨P, atv, dest, _⟩ := br.tail_l C hw wk card sq bound cut cc mv wv size reg next ht club
-  obtain ⟨regular, strong, _⟩ := br.stage_l C hw wk card sq bound cut cc atv next ht
+  obtain_dep ⟨P, atv, dest, _⟩ := out.tail_l C hw wk card cut mv wv size reg next ht club
+  obtain ⟨regular, strong, _⟩ := out.stage_l C hw wk card cut atv next ht
   obtain_dep ⟨_, _, _, _, _, _, _, _, family⟩ := mc_family_exists_l W ho v c R B u
   obtain_dep ⟨α, S, N, E, table⟩ :=
     family.table_l (dj_core_zfc_l C hw) ho ov regular strong vr bv
   obtain_dep ⟨R', rank⟩ := ZF.v_exists_l I Z reg.isCardinal.1
   have low {x : D.Domain} (xr : D.MemberSubset x R) : M.mem x.val T.val := by
-    refine br.read_l C hw wk card sq bound cut cc atv rank x.property ?_
+    refine out.read_l C hw wk card cut atv rank x.property ?_
     intro y yx
     let z : D.Domain := ⟨y, x.property.transitive_l Z yx⟩
     exact (rk_image_mem_l W Z Subtype.val im.inj im.full vr rank z).mp (xr z yx)
@@ -76,6 +74,6 @@ theoremₛ stationary_l (c u : D.Domain) :
   have xl := al x ((read x).mp xq).1
   exact ⟨⟨x, L.property.transitive_l Z xl⟩, xl, ((read x).mp xq).2⟩
 
-end Dj_break_d
+end Dj_outer_d
 
 end YesMetaZFC.SetTheory.InnerModel

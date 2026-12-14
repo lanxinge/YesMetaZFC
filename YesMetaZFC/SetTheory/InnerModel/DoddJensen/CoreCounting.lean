@@ -2,10 +2,10 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreIndex
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreSmall
 import YesMetaZFC.SetTheory.GeneralizedContinuum
 
-/-! # 核心模型中幂集的大小
+/-! # 核心模型中遗传片段的大小
 
 在 μ⁺ 处比较全部遗传小鼠模型。若没有出现可测基数内模型，则每个
-核心模型的 μ 子集都由两个小序数和一个鼠模型标记落入一个 μ 小的层。
+遗传大小不超过 μ 的核心模型集合都由两个小序数和一个鼠模型标记落入一个 μ 小的层。
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
@@ -20,7 +20,7 @@ variable {ω κ μ P U : M.Domain}
 
 theoremₛ dj_count_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
     (hk : M.IsHartogsNumber I κ μ)
-    (power : ∀ x, M.mem x P → M.MemberSubset x μ ∧ Dj_core_d k ω x)
+    (smallTC : ∀ x, M.mem x P → Hmem_d I κ x ∧ Dj_core_d k ω x)
     (small : M.CardinalLessOrEqual I U κ)
     (fam : ∀ t, M.mem t U ↔ Hmem_d I κ t ∧ Dj_mouse_code_d k ω t) :
     M.CardinalLessOrEqual I P κ := by
@@ -45,9 +45,7 @@ theoremₛ dj_count_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
     dj_block_bound_l C (ω := ω) (U := U) (i := i) mk hk.1
       (fun x hx => (sat i x).mp ((cut x).mp hx).2)
   have cover x (xp : M.mem x P) : ∃ i, M.mem i J ∧ φ.denote η i x := by
-    obtain ⟨sub, hx⟩ := power x xp
-    have mem := ZF.hmem_of_subset_l I Z (ZFC.hartogs_regular_l I C hw inf hk).isLimitOrdinal
-      inf.1.1.transitive sub mk (self μ)
+    obtain ⟨mem, hx⟩ := smallTC x xp
     obtain_dep ⟨r, A, T, α, Y, rk, _, _, front, tc, ak, lev, xy, bound, low⟩ := hx.condense_l C hw inf hk mem
     obtain_dep ⟨t, tu, cut⟩ := front.index_l C hw
       (fun s sa => (fam s).mpr ⟨low s sa, (front s sa).1.mouse_l⟩) (fun s su => ((fam s).mp su).2)
@@ -61,7 +59,7 @@ theoremₛ dj_count_l (hw : M.IsOmega ω) (inf : M.IsInfiniteCardinal I ω μ)
   balance [ZF.exists_compositionInjection Z]
 
 /-- 计数失败时保留实际的 club 滤子、J[F] 及其测度基数。 -/
-theoremₛ dj_power_alternative_l (hw inf hk power) :
+theoremₛ dj_hereditary_alternative_l (hw inf hk smallTC) :
     M.CardinalLessOrEqual I P κ ∨
       ∃ F, Oc_club_filter_d κ F ∧ (ja_model_l Z F).Models ZFC ∧
         ∃ d : (ja_model_l Z F).Domain, d.val = κ ∧ Measurable_d (kp_pair_l (ZF.modelsKP (ja_model_zf_l Z F))) d := by
@@ -69,7 +67,7 @@ theoremₛ dj_power_alternative_l (hw inf hk power) :
   have wk := (hk.2 ω (hw.isOrdinal k)).mpr inf.2
   rcases dj_mice_bound_or_measurable_l C hw wk (ZFC.hartogs_regular_l I C hw inf hk) club with
     ⟨U, size, fam⟩ | ⟨zfc, _, meas⟩
-  · exact .inl (dj_count_l C hw inf hk power size fam)
+  · exact .inl (dj_count_l C hw inf hk smallTC size fam)
   · exact .inr ⟨F, club, zfc, meas⟩
 
 end YesMetaZFC.SetTheory.InnerModel

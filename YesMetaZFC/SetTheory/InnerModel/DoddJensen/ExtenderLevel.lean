@@ -7,23 +7,23 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGenerationBox
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Λ ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 /-- 用目标层的规范良序选取含生成证书的传递容器。 -/
 theoremₛ Dj_present_d.box_family_l {L D W p g} (hw : M.IsOmega ω)
-    (ok : M.IsOrdinal κ) (pres : Dj_present_d k ω κ L U δ D W p A)
-    (pool : Dj_pool_d k ω κ A G) (gg : M.mem g G) :
+    (pres : Dj_present_d k Λ κ L U δ D W p A)
+    (pool : Dj_pool_d Λ κ A G) (gg : M.mem g G) :
     ∃ h, M.mem h G ∧ ∀ i x y, Rd_entry_d i x g → Rd_entry_d i y h → Ra_box_d W x y := by
   obtain ⟨s, level, cd, cw, _, ran⟩ := pres.base_l Z
   obtain_dep ⟨_, _, _, _, src, dst, m⟩ := s.graph
   obtain_dep ⟨a, oa, ll⟩ := s.level
   obtain_dep ⟨b, ob, ld⟩ := level
-  obtain_dep ⟨β, P, oβ, order, cp⟩ := cw.order_l Z hw ob ld
+  obtain_dep ⟨β, P, oβ, order, cp⟩ := pool.1.order_l Z cd cw ob ld
   have wo := (ra_order_coherence_l K oβ order).2.1
-  obtain ⟨fg, cg⟩ := (pool _).mp gg
+  obtain ⟨fg, cg⟩ := (pool.2 _).mp gg
   let φ : Delta0BinarySchema 3 := {
     code := closedₛ Formula.existsMem (.bound 2)
       (.conj (rd_entry0_m (.bound 1) .newest (.bound 4)) (ra_box_m (.bound 5) .newest (.bound 2)))
@@ -42,19 +42,20 @@ theoremₛ Dj_present_d.box_family_l {L D W p g} (hw : M.IsOmega ω)
     obtain_dep ⟨v, inA, vd, box, min⟩ := m.box_l Z hw oa ll ob ld oβ order src dst ux
     exact ⟨v, (ran v).mpr inA, vd, (read v i).mpr ⟨x, m.inject.1.output_mem_of_pairMember ux, ix, box⟩,
       fun z zd zv hz => min z zd zv (sat ix hz)⟩
-  obtain_dep ⟨h, ch, fh, pick⟩ := (dj_core_ordinal_l Z (ω := ω) κ ok).choice_l Z hw cd cp wo φ ρ
+  obtain_dep ⟨_,_,o,lev⟩ := pool.1.2
+  obtain_dep ⟨h, ch, fh, pick⟩ := ja_bounded_choice_l Z o lev pool.1.1 cd cp wo φ ρ
     (Fin.cases cd (Fin.cases cg (fun _ => cw))) (fun i ik => (ex i ik).imp fun _ q => ⟨q.2.1, q.2.2.1⟩)
-  refine ⟨h, (pool h).mpr ⟨fh.retarget_l ?_, ch⟩, fun i _ y ix iy => sat ix (pick i y iy).2.1⟩
+  refine ⟨h, (pool.2 h).mpr ⟨fh.retarget_l ?_, ch⟩, fun i _ y ix iy => sat ix ((pick i y).mp iy).2.2.1⟩
   intro i y iy
   obtain_dep ⟨v, va, min⟩ := ex i (fh.bound_l iy).1
-  exact rw_fiber_min_unique_l k wo min (pick i y iy) ▸ va
+  exact rw_fiber_min_unique_l k wo min ((pick i y).mp iy).2 ▸ va
 
 namespace Dj_extension_d
 variable (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
-  {Q L D W p : M.Domain} (pool : Dj_pool_d k ω κ A G) (sq : M.IsCartesianProduct I Q κ κ)
-  (full : ∀ R, M.MemberSubset R Q → Dj_core_d k ω R → M.mem R X)
+  {Q L D W p : M.Domain} (pool : Dj_pool_d Λ κ A G) (sq : M.IsCartesianProduct I Q κ κ)
+  (full : ∀ R, M.MemberSubset R Q → M.mem R Λ → M.mem R X)
   (choice : Dj_choice_d κ X G) (origin : ∀ a, M.mem a U → M.MemberSubset a κ)
-  (target : ∀ a, M.mem a V → M.MemberSubset a δ) (pres : Dj_present_d k ω κ L U δ D W p A)
+  (target : ∀ a, M.mem a V → M.MemberSubset a δ) (pres : Dj_present_d k Λ κ L U δ D W p A)
 include s pool sq full choice origin target pres
 
 /-- 生成证书与容器上的谓词迹一同搬运，由所有元素的证书恢复整层。 -/
@@ -64,8 +65,8 @@ theoremₛ level_l : Ra_level_d V T := by
   apply ra_covered_level_l Z tr cl
   intro u ut
   obtain_dep ⟨t, tu⟩ := s.onto_l Z ut
-  obtain_dep ⟨g, gg, box⟩ := pres.box_family_l Z s.omega s.limit.1 pool t.member
-  obtain_dep ⟨r, rg, cut⟩ := pres.cut_family_l Z s.omega s.limit.1 pool gg
+  obtain_dep ⟨g, gg, box⟩ := pres.box_family_l Z s.omega pool t.member
+  obtain_dep ⟨r, rg, cut⟩ := pres.cut_family_l Z pool gg
   obtain_dep ⟨w, wt, gw⟩ := s.value_l Z ⟨g, t.pt, gg, t.index⟩
   obtain_dep ⟨v, _, rv⟩ := s.value_l Z ⟨r, t.pt, rg, t.index⟩
   have wv := s.cut_l Z pool sq full choice origin target pres t.index gg rg gw rv

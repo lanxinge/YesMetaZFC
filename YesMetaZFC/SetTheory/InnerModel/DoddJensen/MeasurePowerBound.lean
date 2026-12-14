@@ -53,9 +53,9 @@ theoremₛ Dj_iterable_d.no_power_l {α f P}
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let η (h : M.Domain) : Env M 2 := ⟨Fin.cases y (fun _ => h), fun _ => y⟩
   have sat h i : ψ.denote (η h) i ↔ Rd_entry_d i y h := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨R, S, rs, left, right⟩ := s.separate_l Z s.move ψ (η f) (η g) (Fin.cases yz (fun _ => fg))
+  obtain_dep ⟨R, S, rs, left, right⟩ := (s.frame_l Z).separate_l Z s.move ψ (η f) (η g) (Fin.cases yz (fun _ => fg))
   have ks := (right κ).mpr ⟨kd, (sat g κ).mpr ky⟩
-  obtain_dep ⟨i, ir⟩ := s.witness_l Z (show Dj_at_seed_d j κ (fun i => M.mem i R) from ⟨R, S, rs, ks, fun _ h => h⟩)
+  obtain_dep ⟨i, ir⟩ := (s.frame_l Z).witness_l Z (show Dj_at_seed_d j κ (fun i => M.mem i R) from ⟨R, S, rs, ks, fun _ h => h⟩)
   obtain ⟨ik, iy⟩ := (left i).mp ir
   have single t (tr : M.mem t R) : t = i :=
     inj.2 t i y ((sat f t).mp ((left t).mp tr).2) ((sat f i).mp iy)

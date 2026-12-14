@@ -64,7 +64,7 @@ theoremₛ minimum_l {n} (φ : Delta0UnarySchema n) (ρ η : Env M n)
   obtain_dep ⟨H, hx, test⟩ := ja_separation_l Z oa lx (f.inject.1.input_mem_of_pairMember tu) φ ρ
     (fun t => f.inject.1.input_mem_of_pairMember (par t))
   obtain_dep ⟨G, _, hg⟩ := f.inject.1.2.2 H hx
-  have out := (f.separates_l I k sx sy tx ty φ ρ η par hg tu).mp test
+  have out := (delta_separates_l I (f.base_l I k sx sy tx ty) φ ρ η par hg tu).mp test
   let ψ : Formula 1 3 := Formula.forallMem .newest (.neg (rd_entry0_m .newest (.bound 2) (.bound 3)))
   let ξ (a b c : M.Domain) : Env M 3 := ⟨Fin.cases a (Fin.cases b (fun _ => c)), fun _ => a⟩
   have read a b c : Formula.satisfies (ξ a b c) ψ ↔ ∀ t, M.mem t a → ¬ Rd_entry_d t b c := by

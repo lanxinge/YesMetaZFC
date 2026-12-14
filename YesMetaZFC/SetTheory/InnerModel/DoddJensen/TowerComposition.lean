@@ -6,22 +6,22 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.TowerChoice
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ L U δ V j X Y H : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Λ ω κ L U δ V j X Y H : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
 namespace Dj_tower_d
-variable (t : Dj_tower_d k ω κ L U δ V j X Y H)
+variable (t : Dj_tower_d k Λ ω κ L U δ V j X Y H)
 include t
 
 variable {a b : Dj_node_m ω H}
 
-theoremₛ decide_l {ξ f g P} (xd : M.mem ξ δ) (fg : M.mem f a.G) (gg : M.mem g a.G) (cp : Dj_core_d k ω P) :
+theoremₛ decide_l {ξ f g P} (xd : M.mem ξ δ) (fg : M.mem f a.G) (gg : M.mem g a.G) (cp : M.mem P Λ) :
     Dj_at_seed_d j ξ (fun i => ∃ x y, Rd_entry_d i x f ∧ Rd_entry_d i y g ∧ Rd_entry_d x y P) ∨
     Dj_at_seed_d j ξ (fun i => ¬ ∃ x y, Rd_entry_d i x f ∧ Rd_entry_d i y g ∧ Rd_entry_d x y P) := by
-  obtain ⟨ff, cf⟩ := (t.pool_l Z a f).mp fg
-  obtain ⟨gf, cg⟩ := (t.pool_l Z a g).mp gg
+  obtain ⟨ff, cf⟩ := ((t.pool_l Z a).2 f).mp fg
+  obtain ⟨gf, cg⟩ := ((t.pool_l Z a).2 g).mp gg
   have cd := ((t.present_l Z a).base_l Z).2.2.1
   let φ : Delta0UnarySchema 4 := {
     code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem (.bound 2)
@@ -30,9 +30,10 @@ theoremₛ decide_l {ξ f g P} (xd : M.mem ξ δ) (fg : M.mem f a.G) (gg : M.mem
     delta0 := deltaₛ .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..)
       (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))) }
   let ρ : Env M 4 := ⟨Fin.cases a.D (Fin.cases f (Fin.cases g (fun _ => P))), fun _ => δ⟩
-  obtain_dep ⟨T, ct, sep⟩ := (dj_core_ordinal_l Z (ω := ω) κ t.limit.1).sep_l Z t.omega φ ρ
+  obtain_dep ⟨_,_,oa,lev⟩ := t.host.2
+  obtain_dep ⟨T, ct, sep⟩ := ja_separation_l Z oa lev t.host.1 φ ρ
     (Fin.cases cd (Fin.cases cf (Fin.cases cg (fun _ => cp))))
-  apply t.root.dichotomy_l Z xd (t.power T (fun i hi => ((sep i).mp hi).1) ct)
+  apply (t.root.frame_l Z).dichotomy_l Z xd (t.power T (fun i hi => ((sep i).mp hi).1) ct)
   intro i
   refine (sep i).trans (and_congr_right fun _ => ?_)
   simp only [φ, schema_eval, Formula.satisfies_existsMem_iff, Formula.satisfies_conj_iff, rd_entry0_sat_l Z.1]
@@ -45,8 +46,8 @@ def Dj_composite_d (D R S P : M.Domain) : Prop :=
 /-- 原坐标不一定承载新见证。把三项拉回同一更强坐标即可排除原坐标上的否定。
 反方向用 K 内统一的最小见证函数，不需要变换坐标。 -/
 theoremₛ composition_l {R S R' S' P Q} (ab : M.SuccessorOf b.i a.i)
-    (cr : Dj_core_d k ω R) (cs : Dj_core_d k ω S) (cp)
-    (mins : Dj_minima_d k ω a.D a.A R S)
+    (cr : M.mem R Λ) (cs : M.mem S Λ) (cp)
+    (mins : Dj_minima_d k Λ a.D a.A R S)
     (src : Dj_composite_d a.D R S P) (dst : Dj_composite_d b.D R' S' Q)
     (l : Dj_law_d δ j a.G a.F R R') (r : Dj_law_d δ j a.G a.F S S') :
     Dj_law_d δ j a.G a.F P Q := by
@@ -67,7 +68,7 @@ theoremₛ composition_l {R S R' S' P Q} (ab : M.SuccessorOf b.i a.i)
         (fn0_function_l k gf).1.2 i y y' iy iy' ▸ xy) uv
     apply (t.decide_l Z xd fg gg cp).resolve_right
     intro no
-    obtain_dep ⟨η, p, q, yd, xp, hq⟩ := s.directed_l Z t.omega t.limit xd h.index
+    obtain_dep ⟨η, p, q, yd, xp, hq⟩ := s.joint xd h.index
     obtain_dep ⟨f', f'g, pf, f'u⟩ := s.reindex_l Z yd xd xp fg fu
     obtain_dep ⟨g', g'g, pg, g'v⟩ := s.reindex_l Z yd xd xp gg gv
     obtain_dep ⟨h', h'g, _, h'z⟩ := s.reindex_l Z yd h.index hq h.member hz

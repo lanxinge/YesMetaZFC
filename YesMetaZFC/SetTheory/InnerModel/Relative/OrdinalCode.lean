@@ -1,9 +1,6 @@
 import YesMetaZFC.SetTheory.InnerModel.Relative.SeedAbsoluteness
 import YesMetaZFC.SetTheory.InnerModel.Jensen.ZF.Choice
-import YesMetaZFC.SetTheory.Collapse.RelationMap
-import YesMetaZFC.SetTheory.Card.ChoiceCardinality
-import YesMetaZFC.Model.Forcing.Ground.Collapse
-import YesMetaZFC.Model.SetTheory.TransitiveImage
+import YesMetaZFC.SetTheory.InnerModel.OrdinalPresentation
 
 /-! # 相对构造类中用序数子集编码传递集
 
@@ -16,36 +13,6 @@ open Definitional.Project Internal Model.Forcing.Internal
 universe u v
 variable {M : Structure.{u}} {N : Structure.{v}}
 
-private theoremₛ wc_pullback_l (Z : M.Models ZF) {a T f} (tr : M.TransitiveSet T)
-    (bij : M.IsSetBijectionFromTo (kp_pair_l (ZF.modelsKP Z)) f a T) :
-    ∃ R, M.IsSetRelationOn (kp_pair_l (ZF.modelsKP Z)) R a ∧ Wc_map_d a R T f := by
-  let k := ZF.modelsKP Z
-  let I := kp_pair_l k
-  let η : Env M 1 := ⟨fun _ => f, fun _ => f⟩
-  obtain_dep ⟨R, rel, graph⟩ := ZF.exists_setRelationOn_of_denote Z I
-    (BinarySchema.transportedOrdinalMembership kpair_convention_l) η a
-  have read i j : Rd_entry_d i j R ↔ M.mem i a ∧ M.mem j a ∧
-      ∃ x y, Rd_entry_d i x f ∧ Rd_entry_d j y f ∧ M.mem x y :=
-    (graph i j).trans (and_congr_right fun _ => and_congr_right fun _ =>
-      Formula.denote_transportedOrdinalMembership_iff I η i j)
-  have fn := bij.1.1
-  refine ⟨R, rel, tr, fn0_of_function_l k fn, bij.2, fun i ia x _ ix y yt => ⟨?_, ?_⟩⟩
-  · intro yx
-    obtain_dep ⟨j, ja, jy⟩ := bij.2 y yt
-    exact ⟨j, ja, (read j i).mpr ⟨ja, ia, y, x, jy, ix, yx⟩, jy⟩
-  · rintro ⟨j, _, ji, jy⟩
-    obtain_dep ⟨_, _, u, v, ju, iv, uv⟩ := (read j i).mp ji
-    exact fn.1.2 j u y ju jy ▸ fn.1.2 i v x iv ix ▸ uv
-
-private theoremₛ wc_image_l (Z : Extensional M) (W : Extensional N) (e : M.Domain → N.Domain)
-    (ei : Function.Injective e) (full : ∀ a y, N.mem y (e a) ↔ ∃ x, M.mem x a ∧ e x = y)
-    {a R T f} (h : Wc_map_d a R T f) : Wc_map_d (e a) (e R) (e T) (e f) := by
-  let η : Env M 4 := ⟨Fin.cases a (Fin.cases R (Fin.cases T (fun _ => f))), fun _ => f⟩
-  let φ := wc_map_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-  have out := delta0_image_l e ei full (φ := φ) (wc_map_delta_l ..) η
-  balance [Iff.mp, wc_map_sat_l,
-    (out.mp ((wc_map_sat_l Z η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr h))]
-
 namespace Relative
 variable (Z : M.Models ZF) {S : M.Domain} (tr : M.TransitiveSet S)
 local_alias "k" => ZF.modelsKP Z
@@ -55,16 +22,14 @@ local_alias "L₀" => l_model_l K
 local_alias "Nₛ" => la_model_l S K
 
 include Z tr in
-theoremₛ la_collapse_l .. (ha : La_d S a) (hr : La_d S R)
-    (h) : La_d S T := by
+theoremₛ la_collapse_l {a R T f} (ha : La_d S a) (hr : La_d S R)
+    (h : Wc_map_d a R T f) : La_d S T := by
   let W := la_model_zf_l S Z tr
   let e : Nₛ.Domain → M.Domain := Subtype.val
   have ei : Function.Injective e := fun _ _ eq => Subtype.ext eq
   have full := la_full_l S K tr
-  have wf : Wf_rel_d (M := Nₛ) ⟨a, ha⟩ ⟨R, hr⟩ :=
-    image_wf_reflect_l e full (h.well_founded_l k)
-  obtain_dep ⟨B, g, iso⟩ := wc_map_exists_l W wf
-  exact (Wc_map_d.unique_l Z (wc_image_l W.1 Z.1 e ei full iso) h) ▸ B.property
+  obtain_dep ⟨B,eq⟩ := wc_recover_l W Z e ei full (a := ⟨a,ha⟩) (R := ⟨R,hr⟩) h
+  exact eq ▸ B.property
 
 /-- 只在 L 中选择序数对的枚举，因而同一张表在每个相对模型中可用。 -/
 private theoremₛ l_square_enum_l {a} (oa : M.IsOrdinal a) :

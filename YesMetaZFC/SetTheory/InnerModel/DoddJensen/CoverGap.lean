@@ -4,8 +4,8 @@ import YesMetaZFC.SetTheory.Ord.DefinableMinimum
 
 /-! # 由临界点测度得到第一处缺失
 
-若相对构造类中的 κ 子集和 κ 上的二元关系全在小壳中，测度在整个
-相对类上正规。没有可测基数内模型时，故有第一个添加壳外关系的后继步。
+若相对构造类中的 κ 子集和 κ 上的二元关系全在指定的集合族中，测度在整个
+相对类上正规。没有可测基数内模型时，故有第一个添加族外关系的后继步。
 -/
 
 namespace YesMetaZFC.SetTheory.InnerModel
@@ -38,23 +38,22 @@ theoremₛ dj_first_gap_l {b} (ob : M.IsOrdinal b) (h : Dj_gap_d κ Q B U b) :
   obtain_dep ⟨c, ca, P, lp, T, next, xt⟩ := (ja_value_equation_l K lx x).mp xx
   exact Classical.byContradiction fun no => min c ca ((read c).mpr ⟨P, T, x, lp, next, xt, kind, no⟩)
 
-variable (hw : M.IsOmega ω) (h : Dj_hull_map_d k ω μ δ κ B j Φ)
-  (u : Ed_filter_d I j κ κ U) (sq : M.IsCartesianProduct I Q κ κ)
-include hw h u sq
+variable (h : Dj_normal_d κ B U) (sq : M.IsCartesianProduct I Q κ κ)
+include h sq
 
-theoremₛ Dj_hull_map_d.total_l
+theoremₛ Dj_normal_d.total_l
     (all : ∀ R, Ja_member_d U R → (M.MemberSubset R κ ∨ M.MemberSubset R Q) → M.mem R B) :
     ∃ V, Dj_total_d κ U V := by
   obtain_dep ⟨V, vu, pred, _⟩ := ja_union_trace_l Z U
-  refine ⟨V, ja_member_ordinal_l Z U h.limit.1, vu, ?_⟩
+  refine ⟨V, ja_member_ordinal_l Z U h.ordinal, vu, ?_⟩
   intro a Y oa ly ky vy
-  have st := h.stage_l Z hw u ⟨a, oa, ly⟩ ky sq (fun x xy => all x ⟨a, Y, oa, ly, xy⟩)
+  have st := h.stage_l Z ⟨a, oa, ly⟩ ky sq (fun x xy => all x ⟨a, Y, oa, ly, xy⟩)
   have cut : Ra_cut_d U Y V := ⟨fun x xv =>
     ⟨ja_value_trans_l K ly V vy x xv, ((pred x).mp xv).1⟩,
     fun x xy xu => (pred x).mpr ⟨xu, a, Y, oa, ly, xy⟩⟩
   exact st.restrict_l Z oa ly (fun _ h => h) ky cut
 
-theoremₛ Dj_hull_map_d.gap_l {D} (wk : M.mem ω κ) (no : ¬ Im_measurable_d Z)
+theoremₛ Dj_normal_d.gap_l {D} (hw : M.IsOmega ω) (wk : M.mem ω κ) (no : ¬ Im_measurable_d Z)
     (sub : M.MemberSubset D B) :
     ∃ a X Y R, M.IsOrdinal a ∧ Ja_value_d U a X ∧ Ja_step_d U X Y ∧
       (∀ x, M.mem x X → (M.MemberSubset x κ ∨ M.MemberSubset x Q) → M.mem x D) ∧
@@ -64,7 +63,7 @@ theoremₛ Dj_hull_map_d.gap_l {D} (wk : M.mem ω κ) (no : ¬ Im_measurable_d Z
     apply Classical.byContradiction
     intro fail
     apply no
-    obtain_dep ⟨_, total⟩ := h.total_l Z hw u sq (by
+    obtain_dep ⟨_, total⟩ := h.total_l Z sq (by
       rintro R ⟨a, Y, oa, ly, ry⟩ rel
       obtain_dep ⟨b, ba, X, lx, T, step, rt⟩ := (ja_value_equation_l K ly R).mp ry
       exact sub R (Classical.byContradiction fun miss =>
@@ -73,6 +72,6 @@ theoremₛ Dj_hull_map_d.gap_l {D} (wk : M.mem ω κ) (no : ¬ Im_measurable_d Z
   obtain_dep ⟨b, ob, m⟩ := missing
   obtain_dep ⟨a, X, Y, R, oa, lx, step, low, ry, rel, rb⟩ := dj_first_gap_l Z ob m
   exact ⟨a, X, Y, R, oa, lx, step, low, ry, rel, rb,
-    fun kx => h.stage_l Z hw u ⟨a, oa, lx⟩ kx sq (fun x hx r => sub x (low x hx r))⟩
+    fun kx => h.stage_l Z ⟨a, oa, lx⟩ kx sq (fun x hx r => sub x (low x hx r))⟩
 
 end YesMetaZFC.SetTheory.InnerModel

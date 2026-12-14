@@ -131,9 +131,10 @@ theoremₛ Spred_s0map_d.transitive_l (k) {c d X A R Y B S j x y}
   exact (Formula.satisfies_isTransitive_iff ..).symm.trans (test.trans (Formula.satisfies_isTransitive_iff ..))
 
 /-- 有界初等图保持实际分离集的成员方程。 -/
-theoremₛ Spred_s0map_d.separates_l (k) {c d X A R Y B S j U U' D D'}
-    (sx sy) (f : Spred_s0map_d I c R d S j sx.1 sy.1)
-    (tx ty) {n} (ψ : Delta0UnarySchema n)
+theoremₛ delta_separates_l {j U U' D D'}
+    (map : ∀ {n} {p : Formula 1 n}, p.IsDelta0 → p.FreeClosed → ∀ ρ η : Env M n,
+      (∀ i, M.PairMember I (ρ.bound i) (η.bound i) j) → (Formula.satisfies ρ p ↔ Formula.satisfies η p))
+    {n} (ψ : Delta0UnarySchema n)
     (ρ η) (rep : ∀ i, M.PairMember I (ρ.bound i) (η.bound i) j)
     (uu : M.PairMember I U U' j) (dd : M.PairMember I D D' j) :
     (∀ x, M.mem x U ↔ M.mem x D ∧ ψ.toUnarySchema.denote ρ x) ↔
@@ -158,7 +159,7 @@ theoremₛ Spred_s0map_d.separates_l (k) {c d X A R Y B S j U U' D D'}
     exact ⟨fun ⟨sub,read⟩ i =>
       ⟨fun hi => ⟨sub i hi,(read i (sub i hi)).mp hi⟩,fun h => (read i h.1).mpr h.2⟩,
       fun read => ⟨fun i hi => ((read i).mp hi).1,fun i hi => (read i).trans (and_iff_right hi)⟩⟩
-  exact (read U D ρ).symm.trans ((f.base_l I k sx sy tx ty dp cp (ξ U D ρ) (ξ U' D' η)
+  exact (read U D ρ).symm.trans ((map dp cp (ξ U D ρ) (ξ U' D' η)
     (Fin.cases uu (Fin.cases dd rep))).trans (read U' D' η))
 
 /-- 幂集方程的反例是有界矩阵的一个存在见证，因此 Σ₁ 图搬运内部幂集。 -/

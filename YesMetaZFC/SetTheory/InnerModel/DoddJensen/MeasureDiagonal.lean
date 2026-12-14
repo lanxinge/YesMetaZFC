@@ -99,7 +99,7 @@ private theoremₛ Dj_succ_d.diag_l {b Y V f n B E} (hw st) (next : Dj_succ_d κ
   obtain_dep ⟨D, dx, sep⟩ := ja_separation_l Z oa lx st.index φ (η B E)
     (Fin.cases (tx κ st.index n nk) (Fin.cases bx (fun _ => ex)))
   obtain_dep ⟨D', _, dd⟩ := fn.2.2 D dx
-  have image := (p.separates_l I k sx sy tx ty φ (η B E) (η B' E')
+  have image := (delta_separates_l I (p.base_l I k sx sy tx ty) φ (η B E) (η B' E')
     (Fin.cases nn (Fin.cases bb (fun _ => ee))) dd mv).mp sep
   have dk : M.MemberSubset D κ := fun x hx => ((sep x).mp hx).1
   exact ⟨D, (next.seed_l Z st dd dk).mpr ((image κ).mpr ⟨kb, (read B' E' κ).mpr large⟩),

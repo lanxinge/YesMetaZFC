@@ -37,7 +37,7 @@ theoremₛ club_mem_l {L D} (club : Oc_club_d δ D) (ld : Rd_entry_d L D j) :
   obtain_dep ⟨y, yk, _, yd⟩ := hit μ h.lower
   exact club.1.2 κ h.upper ⟨⟨y, yk, yd⟩, hit⟩
 
-private theoremₛ index_low_l {x y f b} (xy : Rd_entry_d x y j) (fe : Rd_entry_d f e j)
+theoremₛ index_low_l {x y f b} (xy : Rd_entry_d x y j) (fe : Rd_entry_d f e j)
     (num : M.IsSetInjectionFromTo I e P δ) (yb : Rd_entry_d y b e) : M.mem b κ := by
   let φ := Formula.existsMem (.newest : Term 3) (rd_entry0_m (.bound 2) .newest (.bound 3))
   let ρ (v a g : M.Domain) : Env M 3 := ⟨fun i => [v,a,g].get i, fun _ => v⟩

@@ -72,7 +72,7 @@ private theoremₛ last_l {P} (pow : Dj_lower_power_d k κ P) (sm : Dj_small_d k
         · exact eq ▸ fun _ h => h
         · exact h.limit.1.transitive b lt
         · exact (ky (ja_value_ordinals_l K ob ly κ gt)).elim
-      exact dj_jensen_small_l C hw h.limit.1 wk ob bk (h.toDj_hull_map_d.below_l Z hw u ob ly ky).1
+      exact dj_jensen_small_l C hw h.limit.1 wk ob bk ((h.toDj_hull_map_d.normal_l Z hw u).below_l Z ob ly ky)
   exact ⟨⟨b, Y, step, ly, next, sy⟩, amen.step_l C hw h.limit.1 wk (ja_value_trans_l K ly) sy next,
     ⟨x, r, xv, out, kr, gen⟩, fun it => out (it.subset_lower_l Z xx xk)⟩
 

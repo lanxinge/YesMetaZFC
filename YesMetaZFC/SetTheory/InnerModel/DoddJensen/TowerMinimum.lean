@@ -6,7 +6,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.TowerWitness
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ L U δ V j X Y H : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Λ ω κ L U δ V j X Y H : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
@@ -19,14 +19,14 @@ set_predicate Dj_middle_d / dj_middle_m (D R S x y) in M using e :=
 theoremₛ dj_middle_delta_l {n} (D R S x y : Term n) : (dj_middle_m D R S x y).IsDelta0 :=
   .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))
 
-structure Dj_minima_d (k : M.Models KP) (ω D A P Q : M.Domain) : Prop where
-  order : ∃ O, Dj_core_d k ω O ∧ M.IsSetCodedWellOrder (kp_pair_l k) O D ∧
+structure Dj_minima_d (k : M.Models KP) (Λ D A P Q : M.Domain) : Prop where
+  order : ∃ O, M.mem O Λ ∧ M.IsSetCodedWellOrder (kp_pair_l k) O D ∧
     ∀ x y, M.mem x A → M.mem y A → Dj_middle_d D P Q x y →
       ∃ u, M.mem u A ∧ Rd_entry_d x u P ∧ Rd_entry_d u y Q ∧
         ∀ v, M.mem v D → Rd_entry_d v u O → Rd_entry_d x v P → ¬ Rd_entry_d v y Q
 
 namespace Dj_tower_d
-variable (t : Dj_tower_d k ω κ L U δ V j X Y H)
+variable (t : Dj_tower_d k Λ ω κ L U δ V j X Y H)
 include t
 
 variable {a b : Dj_node_m ω H} {R S P Q P' Q' : M.Domain} (ab : M.SuccessorOf b.i a.i)
@@ -47,12 +47,12 @@ theoremₛ middle_l {x y u v} (xu : Rd_entry_d x u b.p) (yv : Rd_entry_d y v b.p
 
 /-- 最小性只需在一个止于原像点的良序初段上检验。若目标有更小的解，
 带初段限制的反射就会给出更小的原解。 -/
-theoremₛ minima_l : Dj_minima_d k ω b.D b.A P' Q' := by
-  obtain ⟨p, lev, _, cw, _, ran⟩ := (t.present_l Z b).base_l Z
+theoremₛ minima_l : Dj_minima_d k Λ b.D b.A P' Q' := by
+  obtain ⟨p, lev, cd, cw, _, ran⟩ := (t.present_l Z b).base_l Z
   obtain_dep ⟨m, om, lm⟩ := p.level
   obtain_dep ⟨n, on', ln⟩ := lev
   obtain_dep ⟨α, B, oa, lb⟩ := ja_order_rep_l Z om lm
-  obtain_dep ⟨β, O, ob, lo, co⟩ := cw.order_l Z t.omega on' ln
+  obtain_dep ⟨β, O, ob, lo, co⟩ := t.host.order_l Z cd cw on' ln
   have wo := (ra_order_coherence_l K oa lb).2.1
   refine ⟨O, co, (ra_order_coherence_l K ob lo).2.1, ?_⟩
   intro u v ua va ex

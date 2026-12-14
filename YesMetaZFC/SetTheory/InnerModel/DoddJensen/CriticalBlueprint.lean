@@ -36,12 +36,10 @@ def Dj_shared_bp_d (z : M.Models ZF) (w : M.IsOmega ω) (v R o r A : (dj_core_mo
       ∃ E, Oc_club_d v.val E ∧ M.MemberSubset E H.val ∧ (∀ i, M.mem i E → M.mem r.val i) ∧
         Mc_shift_d I' ω c.val R.val A.val A.val E
 
-namespace Dj_break_d
-variable {Q a X : M.Domain} {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
-  (sq : M.IsCartesianProduct I Q d.val d.val) (bound : ∀ z, M.mem z U → M.MemberSubset z d.val)
-  (cut : Dj_cutoff_d k ω d.val U V b Y) (br : Dj_break_d k ω d.val Q U a X V)
-  (cc : Dj_cc_d ω d.val V)
-include hw wk card sq bound cut br cc
+namespace Dj_outer_d
+variable {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
+  (cut : Dj_cutoff_d k ω d.val U V b Y) (out : Dj_outer_d k ω d.val Y V)
+include hw wk card cut out
 
 variable {μ : M.Domain} {v R o r A : D.Domain} (wm : M.mem ω μ) (size : M.CardinalLessOrEqual I Y μ)
   (reg : M.IsRegularCardinal I v.val) (ho : D.IsOmega o) (vr : V_d J v R)
@@ -61,10 +59,10 @@ theoremₛ blueprint_l :
   obtain_dep ⟨c, S, model⟩ := smdl_membership_l J W ⟨A, av⟩
   have m : Smem_d J c R S := model
   obtain_dep ⟨H, stat, ind, E₀, c₀, sub⟩ :=
-    br.stationary_l C hw wk card sq bound cut cc mv wv size reg ho vr av c A
+    out.stationary_l C hw wk card cut mv wv size reg ho vr av c A
   obtain_dep ⟨C₀, Q₀, L, P, G, T, α, F, fam⟩ := mc_family_exists_l W ho v c R A A
   obtain_dep ⟨N, bp⟩ := bp_exists_l J W o c R A A H T
-  have rg := (br.cardinal_l C hw wk card sq bound cut cc (reg.isCardinal.1.mem mv) size mv wv reg.isCardinal).1
+  have rg := (out.cardinal_l C hw wk card cut (reg.isCardinal.1.mem mv) size mv wv reg.isCardinal).1
   have big : ¬ D.CardinalLessOrEqual J H o := by
     intro sm
     obtain_dep ⟨a, av', bd⟩ := (ZF.small_subset_bounded_l J W rg stat.1 ov sm).exists_bound
@@ -78,7 +76,7 @@ theoremₛ blueprint_l :
     (v_transitive_l J vr A av) av rg.isCardinal.1 stat.1
     (fun x hx => ZF.v_ordinal_mem_l J W vr (stat.1 x hx)) fam bp ind fn inc (card'.1.transitive o od)
   rw [eq] at outer fixed
-  obtain_dep ⟨E₁, c₁, high, shifts⟩ := br.shifts_l C hw wk card sq bound cut cc wm size reg vr mr rv lr ar
+  obtain_dep ⟨E₁, c₁, high, shifts⟩ := out.shifts_l C hw wk card cut wm size reg vr mr rv lr ar
     (image_smem_l Subtype.val im.inj im.full l k m)
   obtain_dep ⟨E, ce, both⟩ := oc_inter_club_l I Z hw wv reg c₀ c₁
   have keep x xe := ((both x).mp xe).2
@@ -88,6 +86,43 @@ theoremₛ blueprint_l :
   obtain_dep ⟨f, map, move, aa, fix, outside⟩ := shifts x y (keep x xe) (keep y ye) xy
   exact ⟨f, map, move, aa, fix, fun z ze => outside z (keep z ze)⟩
 
-end Dj_break_d
+end Dj_outer_d
+
+include hw in
+/-- 整条迹的极限层要么有一个迭代连同测度落入 K，要么给出可测内模型。
+后一种情形还给出所有高基数处的反射和正则点处的共同蓝图。 -/
+theoremₛ Dj_cutoff_d.alternative_l {μ} {d} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
+    (cut : Dj_cutoff_d k ω d.val U V b Y) (wm : M.mem ω μ) (om : M.IsOrdinal μ)
+    (size : M.CardinalLessOrEqual I Y μ) :
+    (∃ θ T P, M.IsLimitOrdinal θ ∧ Dj_iterate_d k d.val Y V θ θ T P ∧
+      Dj_core_d k ω T ∧ Dj_core_d k ω P) ∨
+    (Im_measurable_d Z ∧ (∀ x, Dj_lower_d k x ↔ Dj_core_d k ω x) ∧
+      ∀ q : D.Domain, M.mem μ q.val → M.IsCardinal I q.val →
+        D.IsRegularCardinal J q ∧ D.IsStrongLimitCardinal J q ∧
+        (∀ t : D.Domain, D.IsHartogsNumber J t q → ¬ Fc_high_d I μ t.val) ∧
+        ∀ L : D.Domain, V_d J q L →
+          (∀ {n} (φ : Formula 1 n), φ.FreeClosed → Lr_reflect_d φ L) ∧
+          (M.IsRegularCardinal I q.val → ∀ o r A : D.Domain, D.IsOmega o →
+            (μ = r.val ∨ M.mem μ r.val) → M.mem r.val q.val → M.IsLimitOrdinal r.val →
+            V_d J r A → Dj_shared_bp_d Z hw q L o r A)) := by
+  apply Classical.or_iff_not_imp_left.mpr
+  intro none
+  have out : Dj_outer_d k ω d.val Y V := by
+    intro θ T P lim p cp
+    obtain_dep ⟨_,oa,lev⟩ := p.stage_l.level
+    exact none ⟨θ,T,P,lim,p,cp.jensen_l Z hw oa lev,cp⟩
+  obtain_dep ⟨ρ,B,F,mr,wr,reg,_,club,_⟩ := dj_club_above_l C hw om Y
+  let r : D.Domain := ⟨ρ,dj_core_ordinal_l Z ρ reg.isCardinal.1⟩
+  obtain_dep ⟨t,nt⟩ := ZF.exists_hartogsNumber W J r
+  have measurable := ((cut.iterable.diagonal_l C hw size mr wr reg nt club
+    (cut.enumerable_l C hw wk card)).resolve_left (by
+      rintro ⟨θ,T,P,_,lim,p,ct,cp⟩
+      exact none ⟨θ,T,P,lim,p,ct,cp⟩)).1
+  refine ⟨measurable,out.universe_l C hw wk card cut,fun q mq cq => ?_⟩
+  obtain_dep ⟨rq,sq,co,_,_,p⟩ := out.cardinal_l C hw wk card cut om size mq
+    (cq.1.transitive μ mq ω wm) cq
+  refine ⟨rq,sq,co,fun L vl => ⟨fun φ cl => out.reflect_l C hw wk card cut p vl φ cl,?_⟩⟩
+  intro regular o v A ho mv vq lv av
+  exact out.blueprint_l C hw wk card cut wm size regular ho vl mv vq lv av
 
 end YesMetaZFC.SetTheory.InnerModel

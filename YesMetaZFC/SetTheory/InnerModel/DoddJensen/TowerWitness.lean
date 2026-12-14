@@ -6,7 +6,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.TowerRelation
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ L U δ V j X Y H : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Λ ω κ L U δ V j X Y H : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
@@ -24,13 +24,13 @@ theoremₛ Dj_base_d.predecessors_l {a b α β R S x u} (p : Dj_base_d k κ L U 
     delta0 := deltaₛ rd_entry0_delta_l .. }
   let ρ (x y : M.Domain) : Env M 2 := ⟨Fin.cases x (fun _ => y), fun _ => x⟩
   have read x y z : φ.denote (ρ x y) z ↔ Rd_entry_d z x y := readₛ rd_entry0_sat_l Z.1 ..
-  obtain_dep ⟨P, T, pt, first, last⟩ := p.separate_l Z ab φ (ρ x D) (ρ u E) (Fin.cases xu (fun _ => de))
+  obtain_dep ⟨P, T, pt, first, last⟩ := (p.frame_l Z).separate_l Z ab φ (ρ x D) (ρ u E) (Fin.cases xu (fun _ => de))
   have ub := (p.mem_iff_l Z xu ab).mp xa
   exact ⟨P, T, pt, fun z => (first z).trans ((and_congr_right fun _ => read x D z).trans (i.2 z x xa).symm),
     fun z => (last z).trans ((and_congr_right fun _ => read u E z).trans (i'.2 z u ub).symm)⟩
 
 namespace Dj_tower_d
-variable (t : Dj_tower_d k ω κ L U δ V j X Y H)
+variable (t : Dj_tower_d k Λ ω κ L U δ V j X Y H)
 include t
 
 variable {a b : Dj_node_m ω H} (ab : M.SuccessorOf b.i a.i)

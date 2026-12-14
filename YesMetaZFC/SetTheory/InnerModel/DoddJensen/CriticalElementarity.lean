@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverEvery
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CriticalRankMap
 
 /-! # 任意两个迭代临界点所截取的 K 秩层之间初等
@@ -22,12 +23,10 @@ local_alias "J" => kp_pair_l l
 
 
 open Ideal
-namespace Dj_break_d
-variable {Q a X : M.Domain} {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
-  (sq : M.IsCartesianProduct I Q d.val d.val) (bound : ∀ z, M.mem z U → M.MemberSubset z d.val)
-  (cut : Dj_cutoff_d k ω d.val U V b Y) (br : Dj_break_d k ω d.val Q U a X V)
-  (cc : Dj_cc_d ω d.val V)
-include hw wk card sq bound cut br cc
+namespace Dj_outer_d
+variable {d : D.Domain} (wk : M.mem ω d.val) (card : D.IsCardinal J d)
+  (cut : Dj_cutoff_d k ω d.val U V b Y) (out : Dj_outer_d k ω d.val Y V)
+include hw wk card cut out
 
 theoremₛ rank_data_l {i T P} {r R}
     (p : Dj_iterate_d k d.val Y V i r.val T P) (rank : V_d J r R) :
@@ -35,8 +34,8 @@ theoremₛ rank_data_l {i T P} {r R}
       ∀ B, M.mem B T → Dj_rank_outside_d r.val R.val B := by
   obtain_dep ⟨t, next⟩ := ZF.exists_hartogsNumber W J r
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l J W (next.isCardinal W J)
-  obtain ⟨reg, strong, eq, _⟩ := br.stage_l C hw wk card sq bound cut cc p next hh
-  have wr := (br.stage_cut_l C hw wk card sq bound cut cc p next).1
+  obtain ⟨reg, strong, eq, _⟩ := out.stage_l C hw wk card cut p next hh
+  have wr := (out.stage_cut_l C hw wk card cut p next).1
   obtain ⟨inside, collect⟩ := dj_rank_test_l C hw wr reg strong rank
   have rh := dj_inaccessible_mem_l C hw wr reg strong next hh rank
   subst T
@@ -47,8 +46,8 @@ theoremₛ rank_arrow_l {i j T P B N} {r u R S} (ij : M.mem i j)
     (lr : V_d J r R) (ls : V_d J u S) :
     ∃ f, Dj_base_d k r.val T P u.val B N f ∧ Rd_entry_d R.val S.val f ∧
       ∀ x, D.mem x R → Rd_entry_d x.val x.val f := by
-  obtain ⟨rt, ri, ro⟩ := br.rank_data_l C hw wk card sq bound cut cc p lr
-  obtain ⟨sb, si, so⟩ := br.rank_data_l C hw wk card sq bound cut cc q ls
+  obtain ⟨rt, ri, ro⟩ := out.rank_data_l C hw wk card cut p lr
+  obtain ⟨sb, si, so⟩ := out.rank_data_l C hw wk card cut q ls
   obtain_dep ⟨_, _, _, _, _, _, c, L, e, F, f, h, s, t, leg⟩ := p.arrow_l Z ij q
   have vy : M.MemberSubset V Y := fun x xv => (cut.trace.1 x xv).1
   have src := (h.trace_model_l Z vy s).2
@@ -69,7 +68,7 @@ theoremₛ rank_arrow_l {i j T P B N} {r u R S} (ij : M.mem i j)
 theoremₛ rank_agree_l {i j T P B N} {r u R S} (ij p q lr ls)
     {n} (φ : Formula 1 n) (cl : φ.FreeClosed) (ρ : Env D n) (par : ∀ i, D.mem (ρ.bound i) R) :
     Lr_env_d R ρ.free φ ρ.bound ↔ Lr_env_d S ρ.free φ ρ.bound := by
-  obtain_dep ⟨f, base, rs, fix⟩ := br.rank_arrow_l C hw wk card sq bound cut cc ij p q lr ls
+  obtain_dep ⟨f, base, rs, fix⟩ := out.rank_arrow_l C hw wk card cut ij p q lr ls
   let e := fun i : Fin n => (Definitional.Term.bound i.succ : Term (n+1))
   let ψ := lr_rel_m φ .newest e
   have delta : ψ.IsDelta0 := lr_rel_delta_l ..
@@ -84,6 +83,6 @@ theoremₛ rank_agree_l {i j T P B N} {r u R S} (ij p q lr ls)
     (Fin.cases rs (fun i => fix (ρ.bound i) (par i)))
   exact (sat R).symm.trans (same.trans (sat S))
 
-end Dj_break_d
+end Dj_outer_d
 
 end YesMetaZFC.SetTheory.InnerModel

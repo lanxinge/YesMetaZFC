@@ -6,7 +6,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderLog
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ L U δ V j X Y H : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Λ ω κ L U δ V j X Y H : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
@@ -36,20 +36,21 @@ structure Dj_step_d (k : M.Models KP) (κ X U δ Y V j : M.Domain) {ω H : M.Dom
   cut : Ra_cut_d V b.D b.W
   comp : ∀ x y z, Rd_entry_d x y a.p → Rd_entry_d y z a.m → Rd_entry_d x z b.p
 
-structure Dj_tower_d (k : M.Models KP) (ω κ L U δ V j X Y H : M.Domain) : Prop where
+structure Dj_tower_d (k : M.Models KP) (Λ ω κ L U δ V j X Y H : M.Domain) : Prop where
   omega : M.IsOmega ω
   root : Dj_base_d k κ X U δ Y V j
   limit : M.IsLimitOrdinal κ
-  power : ∀ S, M.MemberSubset S κ → Dj_core_d k ω S → M.mem S X
+  host : Dj_host_d κ Λ
+  power : ∀ S, M.MemberSubset S κ → M.mem S Λ → M.mem S X
   square : ∀ {Q}, M.IsCartesianProduct (kp_pair_l k) Q κ κ →
-    ∀ R, M.MemberSubset R Q → Dj_core_d k ω R → M.mem R X
+    ∀ R, M.MemberSubset R Q → M.mem R Λ → M.mem R X
   origin : ∀ a, M.mem a U → M.MemberSubset a κ
   target : ∀ a, M.mem a V → M.MemberSubset a δ
-  log : Dj_log_d k ω κ L U δ V j H
+  log : Dj_log_d k Λ ω κ L U δ V j H
   step : ∀ a b : Dj_node_m ω H, M.SuccessorOf b.i a.i → Dj_step_d k κ X U δ Y V j a b
 
 namespace Dj_log_d
-variable (log : Dj_log_d k ω κ L U δ V j H)
+variable (log : Dj_log_d k Λ ω κ L U δ V j H)
 include log
 
 theoremₛ node_l {i} (iw : M.mem i ω) : ∃ a : Dj_node_m ω H, a.i = i := by
@@ -71,7 +72,7 @@ theoremₛ unique_l (a b : Dj_node_m ω H) (e : a.i = b.i) : a = b := by
       rfl
 
 theoremₛ left_l (a) :
-    Dj_present_d k ω κ L U δ a.D a.W a.p a.A ∧ Dj_pool_d k ω κ a.A a.G := by
+    Dj_present_d k Λ κ L U δ a.D a.W a.p a.A ∧ Dj_pool_d Λ κ a.A a.G := by
   obtain_dep ⟨r, x, _, z, ir, cr, src, act⟩ := a.code
   obtain_dep ⟨s, _, _, is', _, _, _, _, _, _, _, _, _, _, _, _, cs, dst, _, act', pres, _, pool, _⟩ :=
     log.row a.i a.iw

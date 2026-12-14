@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreDescentReflection
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverComparison
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverDescent
 
@@ -55,17 +56,8 @@ theoremₛ descent_bound_l {α} (no : ¬ Im_measurable_d Z)
   have low z (zw : M.mem z W) : Dj_core_d k ω z := by
     obtain_dep ⟨y, zy⟩ := m.value_l (m.trans W (m.src_l wy) z zw)
     exact h.pull z y zy (core y ((m.mem_l Z hw zy wy).mp zw))
-  let ρ (x : M.Domain) : Env M 1 := ⟨fun _ => x, fun _ => x⟩
-  have ord := m.delta_l Z hw (KP.ord0_m (.newest : Term 1)) (by simp -implicitDefEqProofs)
-    (KP.ord0_delta_l ..) (ρ a) (ρ α) (fun _ => aa)
-  have o : M.IsOrdinal a := (KP.ord0_sat_l k (ρ a) .newest).mp
-    (ord.mpr ((KP.ord0_sat_l k (ρ α) .newest).mpr oa))
-  have le := map.ordinal_le_l Z hw m.trans tr src dst aa o
-  have eq : a = α := by
-    rcases KP.ordinal_trichotomy_l k o oa with e | lt | gt
-    · exact e
-    · exact (first a lt ⟨W, small, low⟩).elim
-    · exact (KP.mem_irrefl_d k α (le α gt)).elim
+  have eq := (dj_ordinal_preimage_l Z hw m aa oa).resolve_right
+    (fun lt => first a lt ⟨W,small,low⟩)
   subst a
   obtainₛ _, i := ⟪α ↪ N⟫ using I via (m.trans α (m.src_l aa))
   obtain_dep ⟨_, j⟩ := h.size

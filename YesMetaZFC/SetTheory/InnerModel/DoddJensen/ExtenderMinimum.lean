@@ -9,31 +9,14 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderMap
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {Λ ω κ X U δ Y V j A G : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
 
-/-- 在 K 中重算规范有序微层，所得良序就是背景所见的良序。 -/
-theoremₛ Dj_core_d.order_l {b} (hw : M.IsOmega ω) (cv : Dj_core_d k ω V)
-    (ob : M.IsOrdinal b) (ly : Ja_value_d V b Y) :
-    ∃ β P, M.IsOrdinal β ∧ Ra_order_value_d V β Y P ∧ Dj_core_d k ω P := by
-  let D := dj_core_model_l Z ω
-  let W := dj_core_zf_l Z hw
-  let e : D.Domain → M.Domain := Subtype.val
-  let v : D.Domain := ⟨V, cv⟩
-  let a : D.Domain := ⟨b, dj_core_ordinal_l Z b ob⟩
-  have im := dj_core_inner_l Z ω
-  have oa := (KP.kp_ord_image_l (ZF.modelsKP W) k e im.inj im.full (a := a)).mpr ob
-  obtain_dep ⟨H, lev⟩ := ja_value_exists_l (ZF.models_kpi_l W) v a
-  obtain_dep ⟨β, P, oβ, order⟩ := ja_order_rep_l W oa lev
-  have same : H.val = Y := ja_value_unique_l K (lev.image_l e im.inj im.full) ly
-  have ord : Ra_order_value_d V β.val H.val P.val := order.image_l e im.inj im.full
-  exact ⟨β.val, P.val, (KP.kp_ord_image_l (ZF.modelsKP W) k e im.inj im.full).mp oβ, same ▸ ord, P.property⟩
-
 /-- 原层中有解时，目标层的最小解必落在像内。 -/
 theoremₛ Dj_base_d.minimum_l {b β P} (s : Dj_base_d k κ X U δ Y V j)
-    (ob ly) (oβ : M.IsOrdinal β) (ord : Ra_order_value_d V β Y P)
+    (ob : M.IsOrdinal b) (ly : Ja_value_d V b Y) (oβ : M.IsOrdinal β) (ord : Ra_order_value_d V β Y P)
     {n} (φ : Delta0UnarySchema n) (ρ η : Env M n) (par : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) j)
     (ex : ∃ x, M.mem x X ∧ φ.denote ρ x) :
     ∃ x y, Rd_entry_d x y j ∧ φ.denote η y ∧ ∀ t, M.mem t Y → Rd_entry_d t y P → ¬ φ.denote η t := by

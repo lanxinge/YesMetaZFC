@@ -6,7 +6,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.ExtenderChoice
 namespace YesMetaZFC.SetTheory.InnerModel
 open Definitional.Project Internal LargeCardinal
 universe u
-variable {M : Structure.{u}} {ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
+variable {M : Structure.{u}} {θ ω κ X U δ Y V j A G T F : M.Domain} (Z : M.Models ZF)
 local_alias "k" => ZF.modelsKP Z
 local_alias "K" => ZF.models_kpi_l Z
 local_alias "I" => kp_pair_l k
@@ -34,8 +34,8 @@ theoremₛ neg_l (h) : Dj_los_d δ j G F (.neg φ) := by
 
 end Dj_los_d
 
-namespace Dj_extension_d
-variable (s : Dj_extension_d k ω κ X U δ Y V j A G T F)
+namespace Dj_real_d
+variable (s : Dj_real_d k κ X θ δ Y j A G T F)
   {n : Nat} {φ ψ : Formula 1 n}
 include s
 
@@ -44,7 +44,7 @@ theoremₛ simultaneous_l {ξ : M.Domain} {x y : Dj_term_m G δ} {P : M.Domain �
     (mat : Dj_matrix_in_d κ X (Dj_apply_d x.fn y.fn P)) :
     Dj_at_seed_d j ξ (fun i => ∀ u v, Rd_entry_d i u x.fn → Rd_entry_d i v y.fn →
       (P u v ↔ x.test y κ j P)) := by
-  obtain_dep ⟨p, id, same⟩ := s.identity_l Z xd
+  obtain_dep ⟨p, id, same⟩ := s.identity_l Z (s.sub _ xd)
   have comp g (gg : M.mem g G) : Cp0_d κ κ A p g g := by
     have fg := s.functions g gg
     refine ⟨fg, fun i ik => ?_⟩
@@ -97,6 +97,6 @@ theoremₛ bool_l {χ} (op : Prop → Prop → Prop) (p : Dj_los_d δ j G F φ)
 theoremₛ and_l (p q) : Dj_los_d δ j G F (.conj φ ψ) :=
   s.bool_l Z And p q (fun _ => Formula.satisfies_conj_iff ..)
 
-end Dj_extension_d
+end Dj_real_d
 
 end YesMetaZFC.SetTheory.InnerModel

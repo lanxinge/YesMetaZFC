@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateBoundedGap
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreSpan
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverBoundaries
 
@@ -18,30 +19,21 @@ local_alias "I" => kp_pair_l k
 variable (h : Dj_lift_d k ω μ δ κ τ η B j A Φ)
 include hw h
 
-variable (e : Extensional M) in
-private set_predicate Dj_low_code_d / dj_low_code_m (α x) in M using e :=
-  ⟪x ⊆ α ∨ ∀ p ∈ x, ∃ i ∈ α, ∃ t ∈ α, kpair0_sat_l(p,i,t)⟫
-
-omit h hw in
-private theoremₛ dj_low_code_l {α x Q} (sq : M.IsCartesianProduct I Q α α) :
-    Dj_low_code_d α x ↔ M.MemberSubset x α ∨ M.MemberSubset x Q :=
-  or_congr Iff.rfl ⟨fun rel p hp => (sq p).mpr (rel p hp), fun sub p hp => (sq p).mp (sub p hp)⟩
-
 theoremₛ Dj_lift_d.low_code_l {α x y} (ae : M.mem α η)
-    (sq) (loc : M.MemberSubset x α ∨ M.MemberSubset x Q)
+    (sq : M.IsCartesianProduct I Q α α) (loc : M.MemberSubset x α ∨ M.MemberSubset x Q)
     (xy : Rd_entry_d x y j) (cy : Dj_core_d k ω y) : M.mem x A := by
   have m := h.toLr_map_d
   obtain_dep ⟨β, ab⟩ := m.value_l (m.trans η (m.src_l h.image) α ae)
   obtain_dep ⟨G, V, ag, rank, lim, _, read⟩ := h.slice
   obtainₛ P, prod := ⟪β ×ₖ β⟫
-  let φ := dj_low_code_m (.newest : Term 2) (.bound 1)
+  let φ := ra_bounded_m (.newest : Term 2) (.bound 1)
   let ρ (i x : M.Domain) : Env M 2 := ⟨Fin.cases i (fun _ => x), fun _ => x⟩
-  have sat i x : Formula.satisfies (ρ i x) φ ↔ Dj_low_code_d i x := dj_low_code_sat_l Z.1 ..
+  have sat i x : Formula.satisfies (ρ i x) φ ↔ Ra_bounded_d i x := ra_bounded_sat_l Z.1 ..
   have eq := m.delta_l Z hw φ (by simp -implicitDefEqProofs [φ])
     (.disj (.atom ..) (.forallMem _ (.existsMem _ (.existsMem _ (kpair0_delta_l ..)))))
     (ρ α x) (ρ β y) (Fin.cases ab (fun _ => xy))
-  have low := (dj_low_code_l Z prod).mp ((sat β y).mp
-    (eq.mp ((sat α x).mpr ((dj_low_code_l Z sq).mpr loc))))
+  have low := (ra_bounded_iff_l prod).mp ((sat β y).mp
+    (eq.mp ((sat α x).mpr ((ra_bounded_iff_l sq).mpr loc))))
   have bv := ZF.v_ordinal_mem_l I Z rank ((m.mem_l Z hw ab h.image).mp ae)
   have pv := ZF.v_product_mem_l I Z rank lim bv bv prod
   have yv := low.elim (v_subset_mem_l I rank bv) (v_subset_mem_l I rank pv)

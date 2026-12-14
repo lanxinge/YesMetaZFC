@@ -14,18 +14,20 @@ open Ideal
 
 def Dj_repeat_d (k : M.Models KP) (ω δ R : M.Domain) : Prop :=
   ∃ P e D, Dj_power_d k ω δ P ∧ M.IsSetInjectionFromTo (kp_pair_l k) e P δ ∧
-    Oc_club_d δ D ∧ M.mem e R ∧ M.mem D R ∧ ∀ κ, M.mem κ D → Oc_repeat_d ω P e κ
+    Oc_club_d δ D ∧ M.mem e R ∧ M.mem D R ∧ ∀ κ, M.mem κ D → Dj_early_d k ω P e κ → Oc_repeat_d ω P e κ
 
-theoremₛ Dj_repeat_d.cc_l {Φ} (Z : M.Models ZF) (hw : M.IsOmega ω)
+theoremₛ Dj_repeat_d.cc_l {Φ} {Q : M.Domain} (Z : M.Models ZF) (hw : M.IsOmega ω)
     (rep : Dj_repeat_d (ZF.modelsKP Z) ω δ R)
     (g : Dj_lift_d (ZF.modelsKP Z) ω μ δ κ τ η B j A Φ)
     (hit : ∀ x, M.mem x R → ∃ y, Rd_entry_d y x j) (wide : Lr_wide_d ω κ)
+    (agree : Dj_agree_d (ZF.modelsKP Z) ω κ Q A)
     (u : Ed_filter_d (kp_pair_l (ZF.modelsKP Z)) j κ κ U)
     (vu : M.MemberSubset V U) (va : M.MemberSubset V A) : Dj_cc_d ω κ V := by
   obtain_dep ⟨P, e, D, pow, num, club, er, dr, repeat'⟩ := rep
   obtain_dep ⟨f, fe⟩ := hit e er
   obtain_dep ⟨L, ld⟩ := hit D dr
-  exact g.repeat_cc_l Z hw wide pow num fe (repeat' κ (g.club_mem_l Z hw club ld)) u vu va
+  exact g.repeat_cc_l Z hw wide pow num fe (repeat' κ (g.club_mem_l Z hw club ld)
+    (g.early_l Z hw pow num fe agree)) u vu va
 
 variable (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
@@ -50,20 +52,24 @@ theoremₛ Dj_failure_d.reserve_l (no : ¬ Im_measurable_d Z) (extra : M.Cardina
     have md := (hd.2 μ inf.1.1).mpr (ZF.exists_inclusionInjection Z I (fun _ y => y))
     have wd := (hd.2 ω (hw.isOrdinal k)).mpr inf.2
     have reg := ZFC.hartogs_regular_l I C hw inf hd
-    rcases oc_repeat_or_separating_l C hw wd reg num with ⟨L, cl, rep⟩ | ⟨γ, T, gd, sub, sm, sep⟩
+    obtainₛ G, read := ⟪κ ∈ δ | Dj_early_d(ω,P,e,κ)⟫
+    have gd : M.MemberSubset G δ := fun i ig => ((read i).mp ig).1
+    rcases oc_repeat_or_separating_l C hw wd reg gd num with ⟨L, cl, rep⟩ | ⟨γ, T, gd, sub, sm, sep⟩
     · obtainₛ R', add := ⟪R ∪ {e}⟫
       obtainₛ E, put := ⟪R' ∪ {L}⟫
       exact ⟨E, ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf extra add) put,
         fun y yr => (put y).mpr (.inl ((add y).mpr (.inl yr))),
         fun _ _ => .inr ⟨P, e, L, pow, num, cl, (put e).mpr (.inl ((add e).mpr (.inr rfl))),
-          (put L).mpr (.inr rfl), rep⟩⟩
+          (put L).mpr (.inr rfl), fun a ad early => rep a ad ((read a).mpr ⟨cl.1.1 a ad,early⟩)⟩⟩
     · obtain_dep ⟨_, gm⟩ := (hd.2 γ (hd.1.mem gd)).mp gd
       obtain_dep ⟨_, tg⟩ := sm
       obtain_dep ⟨ν, S, low, iv, cof, st, size, cut⟩ := sep.minimal_l C hw wd reg md inf
         (ZF.exists_compositionInjection Z I tg gm)
       have vd := low.elim (fun eq => eq.symm ▸ md) (hd.1.transitive μ md ν)
-      exact ⟨R, extra, fun _ y => y, fun _ _ => .inl ⟨ν, S, low, iv, cof, size,
+      exact ⟨R, extra, fun _ y => y, fun _ _ => .inl ⟨ν, S, G, low, iv, cof, size,
         (fun y ys => (pow y).mp (sub y (st y ys))), cut,
+        (fun H st sub => dj_early_split_l C hw wd reg st pow num
+          (fun a ah => ((read a).mp (sub a ah)).2) no),
         fun _ sy => dj_separating_uncovered_l C hw reg top.1 vd size cut sy⟩⟩
   · exact ⟨R, extra, fun _ y => y, fun s n => (top ⟨s, n⟩).elim⟩
 

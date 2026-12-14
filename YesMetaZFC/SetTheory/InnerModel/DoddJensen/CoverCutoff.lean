@@ -43,32 +43,56 @@ theoremₛ Dj_small_d.sub_l (Z : M.Models ZF) {ω κ Y T} (hw : M.IsOmega ω)
 private set_predicate Dj_has_trace_d / dj_has_trace_m (U V b) in M :=
   ⟪∃ Y, Ja_value_d(U,b,Y) ∧ V ⊆ Y⟫
 
-theoremₛ Dj_break_d.cutoff_l (hw) (wk : M.mem ω κ)
-    (sq : M.IsCartesianProduct I Q κ κ) (pred : ∀ x, M.mem x U → M.MemberSubset x κ)
-    (amen : Dj_amen_d k ω κ U) (br : Dj_break_d k ω κ Q U a X V) (cc : Dj_cc_d ω κ V) :
+variable (hw : M.IsOmega ω) (wk : M.mem ω κ) (sq : M.IsCartesianProduct I Q κ κ)
+  (oa : M.IsOrdinal a) (lx : Ja_value_d U a X) (tr : Ra_cut_d U X V)
+  (it : Dj_iterable_d k κ X V)
+include hw wk sq oa lx tr it
+
+/-- 临界点加一个低关系生成的壳坍塌成原层的一个 K 小初段。 -/
+theoremₛ Dj_iterable_d.small_segment_l {p} (px : M.mem p X)
+    (rel : M.MemberSubset p κ ∨ M.MemberSubset p Q) :
+    ∃ c T, M.IsOrdinal c ∧ Ja_value_d U c T ∧ Dj_small_d k ω κ T ∧ M.mem κ T ∧ M.mem p T := by
+  have lev := ja_value_trace_l K oa lx tr
+  obtain_dep ⟨b, Y, T, ob, ba, ly, cut, ky, py, _, _, gen⟩ :=
+    it.critical_segment_l Z hw oa lev sq px rel
+  have part := it.initial_l Z ⟨b, a, ob, oa, ba, ly, lev, cut⟩ ky
+  have gen' : Ra_generated_d k ω T Y κ p := by
+    obtain_dep ⟨P, β, L, E, cp, oβ, ord, seed, hull⟩ := gen
+    have eq := ra_cut_unique_l Z.1 cp cut
+    subst P
+    exact ⟨T, β, L, E, ⟨fun i hi => ⟨(cut.1 i hi).1, hi⟩, fun _ _ hi => hi⟩, oβ, ord, seed, hull⟩
+  have size := part.critical_small_l C hw wk gen'
+  have sub := ja_value_mono_l K ba ly lev
+  have same i (iy : M.mem i Y) : M.mem i V ↔ M.mem i U :=
+    ⟨fun iv => (tr.1 i iv).2, tr.2 i (sub i iy)⟩
+  exact ⟨b,Y,ob,ja_value_congr_l K ob ly same,size,ky,py⟩
+
+/-- 若测度迹逃出每个 K 小族，最早容纳它的高度是极限。
+论证只用原层的可迭代性，无须给出覆盖反例。 -/
+theoremₛ Dj_iterable_d.cutoff_l (esc : ∀ T, Dj_small_d k ω κ T → ∃ x, M.mem x V ∧ ¬ M.mem x T) :
     ∃ b Y, M.MemberSubset b a ∧ Dj_cutoff_d k ω κ U V b Y ∧
       ∀ p, M.mem p X → (M.MemberSubset p κ ∨ M.MemberSubset p Q) → M.mem p Y := by
   let ρ : Env M 2 := ⟨Fin.cases V (fun _ => U), fun _ => U⟩
   let φ : UnarySchema 2 := ⟨closedₛ dj_has_trace_m (.bound 2) (.bound 1) .newest⟩
   have read i : φ.denote ρ i ↔ Dj_has_trace_d U V i := readₛ dj_has_trace_sat_l ..
-  have top := (read a).mpr ⟨X, br.level, fun x hx => (br.cut.1 x hx).1⟩
-  obtain_dep ⟨b, ob, has, first⟩ := ZF.ordinal_min_l Z φ ρ br.ordinal top
+  have top := (read a).mpr ⟨X, lx, fun x hx => (tr.1 x hx).1⟩
+  obtain_dep ⟨b, ob, has, first⟩ := ZF.ordinal_min_l Z φ ρ oa top
   obtain_dep ⟨Y, ly, vy⟩ := (read b).mp has
   have ba : M.MemberSubset b a := by
-    rcases KP.ordinal_trichotomy_l k ob br.ordinal with eq | lt | gt
+    rcases KP.ordinal_trichotomy_l k ob oa with eq | lt | gt
     · exact eq ▸ fun _ h => h
-    · exact br.ordinal.transitive b lt
+    · exact oa.transitive b lt
     · exact (first a gt top).elim
-  have esc T (small : Dj_small_d k ω κ T) := br.escape_l C hw wk pred amen small
+  have st := it.stage_l Z
   have earlier p (px : M.mem p X) (kind : M.MemberSubset p κ ∨ M.MemberSubset p Q) :
       ∃ c T, M.mem c b ∧ Ja_value_d U c T ∧ Dj_small_d k ω κ T ∧ M.mem κ T ∧ M.mem p T := by
-    obtain_dep ⟨c, T, _, ca, lt, _, kt, pt, small, _⟩ := br.earlier_l C hw wk sq cc px kind
+    obtain_dep ⟨c,T,oc,lt,small,kt,pt⟩ := it.small_segment_l C hw wk sq oa lx tr px kind
     have cb : M.mem c b := by
       obtain_dep ⟨x, xv, nx⟩ := esc T small
-      rcases KP.ordinal_trichotomy_l k (br.ordinal.mem ca) ob with eq | lt' | gt
+      rcases KP.ordinal_trichotomy_l k oc ob with eq | lt' | gt
       · exact (nx (ja_value_unique_l K ly (eq ▸ lt) ▸ vy x xv)).elim
       · exact lt'
-      · exact (nx (ja_value_mono_l K ((br.ordinal.mem ca).transitive b gt) ly lt x (vy x xv))).elim
+      · exact (nx (ja_value_mono_l K (oc.transitive b gt) ly lt x (vy x xv))).elim
     exact ⟨c, T, cb, lt, small, kt, pt⟩
   have later c (cb : M.mem c b) : ∃ d T, M.mem d b ∧ M.mem c d ∧ Ja_value_d U d T ∧ Dj_small_d k ω κ T := by
     obtain_dep ⟨S, ls⟩ := ja_value_exists_l K U c
@@ -76,30 +100,30 @@ theoremₛ Dj_break_d.cutoff_l (hw) (wk : M.mem ω κ)
       first c cb ((read c).mpr ⟨S, ls, fun x xv => Classical.byContradiction fun ns => no ⟨x, xv, ns⟩⟩)
     obtain_dep ⟨x, xv, ns⟩ := miss
     obtain_dep ⟨d, T, db, lt, small, _, xt⟩ :=
-      earlier x (br.cut.1 x xv).1 (.inl (br.stage.ultra.base.bounds x xv))
+      earlier x (tr.1 x xv).1 (.inl (st.ultra.base.bounds x xv))
     refine ⟨d, T, db, ?_, lt, small⟩
     rcases ob.compare_eq_l Z.1 cb db with eq | cd | dc
     · exact (ns (ja_value_unique_l K (eq ▸ ls) lt ▸ xt)).elim
     · exact cd
     · exact (ns (ja_value_mono_l K ((ob.mem cb).transitive d dc) lt ls x xt)).elim
-  obtain_dep ⟨i, P, ib, lp, _, kp, _⟩ := earlier κ br.stage.index (.inl (fun _ h => h))
+  obtain_dep ⟨i, P, ib, lp, _, kp, _⟩ := earlier κ st.index (.inl (fun _ h => h))
   have lim : M.IsLimitOrdinal b := by
     refine ⟨ob, ⟨i, ib⟩, ?_⟩
     intro c cb
     obtain_dep ⟨d, _, db, cd, _⟩ := later c cb
     exact ⟨d, db, cd⟩
-  have cut : Ra_cut_d U Y V := ⟨fun x xv => ⟨vy x xv, (br.cut.1 x xv).2⟩,
-    fun x xy => br.cut.2 x (ja_value_mono_l K ba ly br.level x xy)⟩
+  have cut : Ra_cut_d U Y V := ⟨fun x xv => ⟨vy x xv, (tr.1 x xv).2⟩,
+    fun x xy => tr.2 x (ja_value_mono_l K ba ly lx x xy)⟩
   have ky := ja_value_mono_l K (ob.transitive i ib) lp ly κ kp
   have initial : Dj_initial_d Y V X V :=
-    ⟨b, a, ob, br.ordinal, ba, ja_value_trace_l K ob ly cut, ja_value_trace_l K br.ordinal br.level br.cut,
+    ⟨b, a, ob, oa, ba, ja_value_trace_l K ob ly cut, ja_value_trace_l K oa lx tr,
       fun x xv => ⟨vy x xv, xv⟩, fun _ _ h => h⟩
-  have it := (br.stage.countable_iterable_l C hw cc).initial_l Z initial ky
-  refine ⟨b, Y, ba, ⟨lim, ly, cut, it, ?_, esc⟩, ?_⟩
+  have smallIt := it.initial_l Z initial ky
+  refine ⟨b, Y, ba, ⟨lim, ly, cut, smallIt, ?_, esc⟩, ?_⟩
   · intro c cb S ls
     obtain_dep ⟨d, T, _, cd, lt, small⟩ := later c cb
-    have st := ja_value_mem_l K cd ls lt
-    exact small.sub_l Z hw br.stage.ordinal (small.1.transitive_l Z st) (ja_value_trans_l K lt S st)
+    have sd := ja_value_mem_l K cd ls lt
+    exact small.sub_l Z hw st.ordinal (small.1.transitive_l Z sd) (ja_value_trans_l K lt S sd)
   · intro p px kind
     obtain_dep ⟨c, T, cb, lt, _, _, pt⟩ := earlier p px kind
     exact ja_value_mono_l K (ob.transitive c cb) lt ly p pt

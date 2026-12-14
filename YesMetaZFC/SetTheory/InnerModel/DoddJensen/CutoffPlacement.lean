@@ -35,18 +35,18 @@ theoremₛ Dj_break_d.full_iterate_l {Q a X i θ T B} {d}
   exact ⟨H, full⟩
 
 /-- 极限层的像给出测度，大层的像则由这一测度和自己的序数高度恢复。 -/
-theoremₛ Dj_break_d.placement_l {μ Q a X} {d r t}
-    (inf : M.IsInfiniteCardinal I ω μ) (km : M.CardinalLessOrEqual I d.val μ)
-    (bm : M.CardinalLessOrEqual I b μ) (wk card)
-    (mr : M.mem μ r.val) (wr : M.mem ω r.val) (reg : M.IsRegularCardinal I r.val)
-    (next : D.IsHartogsNumber J t r) (high : Fc_high_d I μ t.val)
+theoremₛ Dj_break_d.placement_l {μ Q a X} {d} {r : M.Domain}
+    (no : ¬ Im_measurable_d Z) (wk card)
+    (ym : M.CardinalLessOrEqual I Y μ) (mr : M.mem μ r)
+    (wr : M.mem ω r) (reg : M.IsRegularCardinal I r)
     (cut br it) :
-    ∃ θ H P, (r.val = θ ∨ M.mem r.val θ) ∧ M.IsLimitOrdinal θ ∧
+    ∃ θ H P, (r = θ ∨ M.mem r θ) ∧ M.IsLimitOrdinal θ ∧
       Dj_iterate_d k d.val X V θ θ H P ∧ Dj_core_d k ω H ∧ Dj_core_d k ω P := by
-  have st := cut.iterable.stage_l Z
-  have ym := ja_cardinal_bound_l C hw inf st.ordinal km st.ultra.base.bounds cut.limit.1 (cut.level_l C) bm
-  obtain_dep ⟨θ, T, B, le, lim, move, _, cb⟩ := cut.iterable.placement_l C hw inf.1.1 ym mr wr reg next high
-    (cut.enumerable_l C hw wk card)
+  let q : D.Domain := ⟨r,dj_core_ordinal_l Z r reg.isCardinal.1⟩
+  obtain_dep ⟨t,next⟩ := ZF.exists_hartogsNumber W J q
+  obtain_dep ⟨F,club⟩ := Ideal.oc_club_filter_exists_l Z r
+  obtain_dep ⟨θ,T,B,le,lim,move,_,cb⟩ := (cut.iterable.diagonal_l C hw ym mr wr reg next club
+    (cut.enumerable_l C hw wk card)).resolve_right (fun p => no p.1)
   obtain_dep ⟨H, full⟩ := br.full_iterate_l C hw wk card cut it lim.1 move
   obtain_dep ⟨v, ov, lv⟩ := full.stage_l.level
   exact ⟨θ, H, B, le, lim, full, cb.jensen_l Z hw ov lv, cb⟩

@@ -19,7 +19,7 @@ variable (hw : M.IsOmega ω) (wt : M.mem ω θ)
   (ht : M.IsCardinal I θ) (ha : Hmem_d I θ A)
 include hw wt ht ha
 
-private theoremₛ dj_parameter_pair_l (hx : Hmem_d I θ x) (Φ : List Lr_formula) :
+theoremₛ dj_parameter_pair_l (hx : Hmem_d I θ x) (Φ : List Lr_formula) :
     ∃ μ B j, M.mem μ θ ∧ Lr_map_d k ω B j Φ ∧ M.CardinalLessOrEqual I B μ ∧ Rd_entry_d A A j ∧ Rd_entry_d x x j := by
   obtain_dep ⟨R, r, tr, rt, _, f⟩ := ha
   obtain_dep ⟨S, s, ts, st, _, g⟩ := hx

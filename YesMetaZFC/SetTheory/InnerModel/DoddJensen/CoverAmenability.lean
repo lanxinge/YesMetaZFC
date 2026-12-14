@@ -59,6 +59,28 @@ theoremₛ dj_matrix_l {T f} (ok : M.IsOrdinal κ) (sq : M.IsCartesianProduct I 
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair code
     exact (fi.2 x y i xi yt).symm ▸ by'
 
+/-- 只需在 K 中找到一张矩阵，其 κ 列读出给定族的滤子判定。 -/
+theoremₛ dj_column_cut_l {T f S} (ok : M.IsOrdinal κ)
+    (tk : Dj_core_d k ω T) (fk : Dj_core_d k ω f) (sk : Dj_core_d k ω S)
+    (fn : Fn0_d T κ f) (bound : ∀ x, M.mem x U → M.MemberSubset x κ)
+    (test : ∀ x i, Rd_entry_d x i f → M.MemberSubset x κ → (M.mem x U ↔ Rd_entry_d i κ S)) :
+    ∃ V, Dj_core_d k ω V ∧ Ra_cut_d U T V := by
+  let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases f (fun _ => S)), fun _ => S⟩
+  let φ : Delta0UnarySchema 3 := {
+    code := closedₛ dj_seed_column_m (.bound 1) (.bound 2) (.bound 3) .newest
+    delta0 := deltaₛ .conj (.atom ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) }
+  have read x : φ.toUnarySchema.denote ρ x ↔ Dj_seed_column_d κ f S x := readₛ dj_seed_column_sat_l Z.1 ..
+  obtain_dep ⟨V, vk, cut⟩ := tk.sep_l Z hw φ ρ
+    (Fin.cases (dj_core_ordinal_l Z κ ok) (Fin.cases fk (fun _ => sk)))
+  refine ⟨V, vk, ra_cut_iff_l.mpr (fun x => (cut x).trans (and_congr_right fun xt => (read x).trans ?_))⟩
+  constructor
+  · rintro ⟨xk, i, _, xi, ik⟩
+    exact (test x i xi xk).mpr ik
+  · intro xu
+    obtain_dep ⟨i, ik, xi⟩ := fn.2.1 x xt
+    have xk := bound x xu
+    exact ⟨xk, i, ik, xi, (test x i xi xk).mp xu⟩
+
 variable {Φ : List Lr_formula} (h : Dj_lift_d k ω μ δ κ τ η B j A Φ)
 include h
 
@@ -89,22 +111,10 @@ theoremₛ Dj_lift_d.amen_l (u sq)
   obtain_dep ⟨R, rk, rq, row⟩ := dj_matrix_l Z hw h.limit.1 sq tk fk fi
   have ra := agree R rk (.inr rq)
   obtain_dep ⟨S, rs⟩ := h.toLr_map_d.value_l (h.subLevel R ra)
-  let ρ : Env M 3 := ⟨Fin.cases κ (Fin.cases f (fun _ => S)), fun _ => S⟩
-  let φ : Delta0UnarySchema 3 := {
-    code := closedₛ dj_seed_column_m (.bound 1) (.bound 2) (.bound 3) .newest
-    delta0 := deltaₛ .conj (.atom ..) (.existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) }
-  have read x : φ.toUnarySchema.denote ρ x ↔ Dj_seed_column_d κ f S x := readₛ dj_seed_column_sat_l Z.1 ..
-  obtain_dep ⟨V, vk, cut⟩ := tk.sep_l Z hw φ ρ
-    (Fin.cases (dj_core_ordinal_l Z κ h.limit.1) (Fin.cases fk (fun _ => h.target R S ra rs)))
-  refine ⟨V, vk, ra_cut_iff_l.mpr (fun x => (cut x).trans (and_congr_right fun xt => (read x).trans ?_))⟩
-  have test i (xi : Rd_entry_d x i f) (xk : M.MemberSubset x κ) := h.column_l Z hw u rs
-    (h.subLevel x (agree x (tk.transitive_l Z xt) (.inl xk))) xk (fi.1.output_mem_of_pairMember xi) (row x i xi)
-  constructor
-  · rintro ⟨xk, i, _, xi, ik⟩
-    exact (test i xi xk).mpr ik
-  · intro xu
-    obtain_dep ⟨i, ik, xi⟩ := fi.1.2.2 x xt
-    have xk := ((u x).mp xu).1
-    exact ⟨xk, i, ik, xi, (test i xi xk).mp xu⟩
+  refine dj_column_cut_l Z hw h.limit.1 tk fk (h.target R S ra rs) (fn0_of_function_l k fi.1)
+    (fun x xu => ((u x).mp xu).1) (fun x i xi xk => ?_)
+  have xt := fi.1.input_mem_of_pairMember xi
+  exact h.column_l Z hw u rs (h.subLevel x (agree x (tk.transitive_l Z xt) (.inl xk)))
+    xk (fi.1.output_mem_of_pairMember xi) (row x i xi)
 
 end YesMetaZFC.SetTheory.InnerModel

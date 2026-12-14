@@ -1,4 +1,4 @@
-import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoverEvery
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CutoffInaccessible
 import YesMetaZFC.SetTheory.InaccessibleEnumeration
 
 /-! # 不可达临界点处的 K 秩层有界刻画
