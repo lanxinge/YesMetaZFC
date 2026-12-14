@@ -113,10 +113,10 @@ theoremₛ Dj_reduction_d.low_hered_l {b H x y}
   exact (m.mem_l Z hw xy g.part).mpr ((g.targetPart y).mpr
     (dj_bounded_hered_l C hw (d := t) (v := v) wt ct bt prod cy low))
 
-theoremₛ Dj_reduction_d.iterate_hered_l {a N H R L J' b Q' x}
+theoremₛ Dj_reduction_d.iterate_hered_l {d a N H R L J' b Q' x}
     (nr : Rd_entry_d N R j) (cr : Dj_core_d k ω R)
-    (left : Dj_iterate_d k κ X W' η a N H) (ea : M.MemberSubset η a)
-    (right : Dj_iterate_d k κ X W' δ δ L J')
+    (left : Dj_iterate_d k d X W' η a N H) (ea : M.MemberSubset η a)
+    (right : Dj_iterate_d k d X W' δ δ L J')
     (be : M.mem b η) (sq : M.IsCartesianProduct I Q' b b)
     (loc : M.MemberSubset x b ∨ M.MemberSubset x Q') (xl : M.mem x L) :
     M.mem x E := by

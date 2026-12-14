@@ -59,10 +59,10 @@ variable (bad : Dj_failure_d k ω μ τ T)
 local_alias "t" => (⟨τ,dj_core_ordinal_l Z τ bad.ordinal⟩ : D.Domain)
 include bad g
 
-theoremₛ Dj_reduction_d.iterate_no_collapse_l {a N H L J'}
+theoremₛ Dj_reduction_d.iterate_no_collapse_l {d a N H L J'}
     (nr : Rd_entry_d N R j) (cr : Dj_core_d k ω R)
-    (left : Dj_iterate_d k κ X W' η a N H) (ea : M.MemberSubset η a)
-    (right : Dj_iterate_d k κ X W' δ δ L J') : Dj_no_collapse_d k η L := by
+    (left : Dj_iterate_d k d X W' η a N H) (ea : M.MemberSubset η a)
+    (right : Dj_iterate_d k d X W' δ δ L J') : Dj_no_collapse_d k η L := by
   intro b be f fl inj
   have st := left.stage_l
   obtain_dep ⟨G,rank⟩ := ZF.v_exists_l I Z st.ordinal

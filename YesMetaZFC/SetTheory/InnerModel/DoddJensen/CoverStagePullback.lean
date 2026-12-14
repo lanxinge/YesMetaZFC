@@ -32,32 +32,41 @@ theoremₛ Dj_local_stage_d.trace_l (s : Dj_local_stage_d k ω δ Y U) :
 variable (g : Dj_hull_map_d k ω μ δ κ B j Φ)
 include g
 
-theoremₛ Dj_hull_map_d.stage_pull_l
+theoremₛ Dj_hull_map_d.upper_pull_l {u v} (uv₀ : Rd_entry_d u v j)
     (read : (⟨3,dj_stage_m .newest (.bound 1) (.bound 2),by simp -implicitDefEqProofs⟩ :
       Lr_formula) ∈ Φ)
-    (s : Dj_local_stage_d k ω δ Y V) (sub : M.MemberSubset V Y)
+    (cy : Dj_core_d k ω Y) (cv : Dj_core_d k ω V)
+    (it : Dj_iterable_d k v Y V) (sub : M.MemberSubset V Y)
     (xy : Rd_entry_d X Y j) (uv : Rd_entry_d U V j) :
-    Dj_core_d k ω X ∧ Dj_core_d k ω U ∧ M.MemberSubset U X ∧ Dj_iterable_d k κ X U := by
+    Dj_core_d k ω X ∧ Dj_core_d k ω U ∧ M.MemberSubset U X ∧ Dj_iterable_d k u X U := by
   have m := g.toLr_map_d
   have ux : M.MemberSubset U X := by
     intro t tu
     obtain_dep ⟨z,tz⟩ := m.value_l (m.trans U (m.src_l uv) t tu)
     exact (m.mem_l Z hw tz xy).mpr (sub z ((m.mem_l Z hw tz uv).mp tu))
-  refine ⟨g.pull X Y xy s.1,g.pull U V uv s.2.1,ux,
-    dj_lr_iterable_l Z hw m ?_ ux s.2.2.1 sub g.move xy uv⟩
+  refine ⟨g.pull X Y xy cy,g.pull U V uv cv,ux,
+    dj_lr_iterable_l Z hw m ?_ ux it sub uv₀ xy uv⟩
   let N := rt_model_l B m.ne_l
   let l := (KPi.models_iff_l.mp m.native).1
-  let d : N.Domain := ⟨κ,m.src_l g.move⟩
+  let d : N.Domain := ⟨u,m.src_l uv₀⟩
   let x : N.Domain := ⟨X,m.src_l xy⟩
   let u : N.Domain := ⟨U,m.src_l uv⟩
   let ρ : Env N 3 := ⟨Fin.cases d (Fin.cases x (fun _ => u)),fun _ => d⟩
-  let σ : Env M 3 := ⟨Fin.cases δ (Fin.cases Y (fun _ => V)),fun _ => δ⟩
-  have eq := m.sat_l Z hw read ρ σ (Fin.cases g.move (Fin.cases xy (fun _ => uv)))
+  let σ : Env M 3 := ⟨Fin.cases v (Fin.cases Y (fun _ => V)),fun _ => v⟩
+  have eq := m.sat_l Z hw read ρ σ (Fin.cases uv₀ (Fin.cases xy (fun _ => uv)))
   have r : Dj_stage_d d x u := (dj_stage_read_l l ρ .newest (.bound 1) (.bound 2)).mp
-    (eq.mpr ((dj_stage_read_l k σ .newest (.bound 1) (.bound 2)).mpr (s.2.2.1.stage_l Z)))
+    (eq.mpr ((dj_stage_read_l k σ .newest (.bound 1) (.bound 2)).mpr (it.stage_l Z)))
   obtain_dep ⟨a,oa,lev⟩ := r.level
   exact (dj_stage_image_iff_l l k Subtype.val (fun _ _ h => Subtype.ext h)
     (rt_model_full_l m.trans m.ne_l) oa lev).mp r
+
+theoremₛ Dj_hull_map_d.stage_pull_l
+    (read : (⟨3,dj_stage_m .newest (.bound 1) (.bound 2),by simp -implicitDefEqProofs⟩ :
+      Lr_formula) ∈ Φ)
+    (s : Dj_local_stage_d k ω δ Y V) (sub : M.MemberSubset V Y)
+    (xy : Rd_entry_d X Y j) (uv : Rd_entry_d U V j) :
+    Dj_core_d k ω X ∧ Dj_core_d k ω U ∧ M.MemberSubset U X ∧ Dj_iterable_d k κ X U :=
+  g.upper_pull_l Z hw g.move read s.1 s.2.1 s.2.2.1 sub xy uv
 
 end
 
