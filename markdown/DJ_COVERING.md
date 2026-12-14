@@ -96,3 +96,11 @@
 5. `CoverStageRelations`、`CoverStageLift`、`CoverStageGate`：X₀ 的规范 δ 迭代 N₀ 是 B₀ 的真初段。不仅 κ 子集，κ² 上关系也与 X₀ 双向一致：向前方向在目标层用实际过渡像与原 κ² 相交。同一遗漏码在 B₀ 而不在 N₀。给定一份从 N₀ 以上开始的首个新 κ 码，前驱 H 在 K 中，容纳 κ，其 κ 和 κ² 码恰是 X₀ 的。这是可供代表函数使用的载体，而非假设 X₀ 含有 K 中的全部 κ 子集；后一断言已被上述遗漏码排除。
 
 严格分界：本批在 #8 内独立编译。真正产生两份首缺口须用 #9 的 `ra_first_gap_through_l`，而 r₀ 对整段 δ 的长良基性在两支分别使用二号的 `dj_internal_stage_l` 和 `Dj_frame_d.history_tests_wf_l`。这些前置变更未并入本分支。尚需从 H 的真实代表层继续提升和比较、排除剩余的测度迹和小种子支。本批不证明覆盖闭句。
+
+## 第七批：代表层上的测度搬运与三层比较
+
+1. `CoverStageMoveTrace`、`CoverStageMoveLevel`：只从传递集合间的有界公式映射 m:H→T 及下面的值域条件出发。用分离定义 V 为各 m(D) 的并（D∈H，D⊆W），证明每个 m(B∩W)=m(B)∩V，并从有限参数的共同传递界及生成池得到 T 是真实的有谓词 Jensen 层。没有假设 W∈H。
+2. `CoverStageMoveUltra`、`CoverStageMoveNormal`、`CoverStageMoveBase`、`CoverStageMoveIterable`：`Dj_bounded_map_d.move_iterable_l` 取 κ∈δ、m(δ)=d、H 上的 δ 测度 W⊆H 及其可数完备性。所需值域条件为：每个 t∈T 落在某个 m(S)，其中 S∈H 且 H 内有 κ 到 S 的满射。逐项验证目标层上所有相关集合和函数的超滤、尾段及正规性。对 t∈V，将旧的正集表 S∩W 在 H 内用 κ 枚举，由旧测度完备性得 B∈W 且 m(B)⊆t。于是对任意内部 ω 列可在背景模型内选择这些 B，并把原共同点送至目标。故 d 上的 V 可数完备，T 连同 V 可迭代。
+3. `CoverStageMoveCopy`、`CoverStageMoveBound`、`CoverStageMoveChain`：给定 m 在 κ 以下逐点固定且 m(κ)=δ，另有 δ 上可迭代层 J 和 κ 或 κ² 有界的新码 x∈J 而 x∉T。`Dj_shift_d.move_chain_l` 在同一正则 θ>d 比较三条迭代，得到 H*≤T*<J*（第二处为 T*∈J*）及与两条迭代图交换的共尾提升映射；在 δ 及 δ² 有界码上有 H 到 T 再到 J 的逐项包含。第一处未断言严格，也不将 H* 等同于 J 的迭代图作用于 H 的值。
+
+接口和剩余：二号叉库 #8 的 `Dj_frame_d.reservoir_l`、#9 的 `reservoir_range_l`、`reservoir_frame_l`、`reservoir_agree_l` 正供给本批的值域和原像参数；#10 的 `boundary_bounded_l` 用于后继基数支排除 x∈T。这里只提交独立主线证明，不将这些前置 PR 编入本分支。尚需排除比较余支、小种子及对角测度迹分支。原覆盖闭句未证。
